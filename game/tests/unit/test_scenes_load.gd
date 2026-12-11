@@ -26,8 +26,8 @@ func test_atmosphere_loads():
 	var a: Node = load("res://world/atmosphere.tscn").instantiate()
 	(Engine.get_main_loop() as SceneTree).root.add_child(a)
 	var cm: CanvasModulate = a.get_node("Grade")
-	T.eq(cm.color, Color(0.40, 0.45, 0.60))
-	T.eq(a.fog_density, 0.55)
+	T.eq(cm.color, Color(0.56, 0.59, 0.74))
+	T.eq(a.fog_density, 0.45)
 	a.free()
 
 
