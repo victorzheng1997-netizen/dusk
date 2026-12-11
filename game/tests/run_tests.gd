@@ -10,6 +10,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	var catcher = load("res://tests/error_catcher.gd").new()
+	OS.add_logger(catcher)
 	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
@@ -36,9 +38,14 @@ func _run() -> void:
 					root.add_child(inst)
 				T.current = name
 				var before := T.failures.size()
+				catcher.take()
+				T.errors_allowed = false
 				await inst.call(m)
 				if inst is Node:
 					inst.queue_free()
+				for e in catcher.take():
+					if not T.errors_allowed:
+						T.failures.append("%s: engine error: %s" % [name, e])
 				if T.failures.size() == before:
 					passed += 1
 				else:

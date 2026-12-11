@@ -4,6 +4,7 @@ extends RefCounted
 
 static var current := ""
 static var failures: Array[String] = []
+static var errors_allowed := false
 
 
 static func eq(a, b, msg := "") -> void:
@@ -16,6 +17,11 @@ static func eq(a, b, msg := "") -> void:
 static func ok(cond: bool, msg := "") -> void:
 	if not cond:
 		_fail("not ok %s" % msg)
+
+
+## Call from a test that deliberately triggers engine errors.
+static func allow_errors() -> void:
+	errors_allowed = true
 
 
 static func _is_num(v) -> bool:

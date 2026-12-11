@@ -17,7 +17,10 @@ static func save(state: GameStateData, path := "user://save.json") -> Error:
 static func load_state(path := "user://save.json") -> GameStateData:
 	if not FileAccess.file_exists(path):
 		return null
-	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return null
+	var data = json.data
 	if not data is Dictionary:
 		return null
 	var v = data.get("version")

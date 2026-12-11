@@ -133,6 +133,7 @@ func test_end_and_fall_off_end():
 
 
 func test_goto_loop_guard():
+	T.allow_errors()
 	var parsed := DlgParser.parse("=== x\n@goto x")
 	var r := DlgRunner.new(parsed.nodes, GameStateData.new())
 	r.start("x")
