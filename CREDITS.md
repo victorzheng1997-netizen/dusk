@@ -22,6 +22,10 @@ listed here, people and models alike.
   Sol painted image-generation references first, then reduced and
   hand-cleaned them to the grid. Credited as co-author on the commits that
   contain its work.
+- **Gemini 4 Neon** (Google, via Antigravity): dev tools. The event-driven
+  shot director, `tools/shoot.sh` (clips, stills and contact sheets from shot
+  lists), `tools/setup.sh` and `tools/dev.sh`. Credited as co-author on its
+  commits.
 - **Codex built-in image generation** (OpenAI; the exact model was not
   reported): the high-resolution reference paintings Sol worked from. They
   are kept under `art/reference/` and the `work/` folders.
