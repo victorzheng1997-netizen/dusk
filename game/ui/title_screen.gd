@@ -12,6 +12,10 @@ var _confirming := false
 
 func _ready() -> void:
 	Game.options.apply(get_tree())
+	# Benchmark, in any build: Dusk --bench[=quick|full]. See bench_runner.gd.
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a == "--bench" or a.begins_with("--bench=")):
+		_start_bench.call_deferred()
+		return
 	if OS.is_debug_build() and Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--dev-")):
 		Game.save_path = "user://dev_save.json"  # never touch the player's save
 		Game.new_game()
@@ -101,3 +105,9 @@ func choose(item: String) -> void:
 func _start_new() -> void:
 	Game.new_game()
 	get_tree().change_scene_to_file(HARBOUR)
+
+
+func _start_bench() -> void:
+	var tree := get_tree()
+	tree.root.add_child(BenchRunner.new())
+	queue_free()
