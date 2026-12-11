@@ -90,6 +90,7 @@ func _ready() -> void:
 	_vp = _sv.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_vp, true)
 	_map = load(HARBOUR).instantiate()
+	_map.run_dialogue = false  # no intro, no autosave over the player's save
 	_sv.add_child(_map)
 	var layer := CanvasLayer.new()
 	add_child(layer)

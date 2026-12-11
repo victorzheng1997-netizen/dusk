@@ -3,6 +3,7 @@ extends RefCounted
 
 func _scene() -> Node3D:
 	var h: Node3D = load("res://maps/harbour.tscn").instantiate()
+	h.run_dialogue = false
 	(Engine.get_main_loop() as SceneTree).root.add_child(h)
 	return h
 

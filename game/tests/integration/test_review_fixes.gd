@@ -48,6 +48,26 @@ func test_win_does_not_autosave_mid_dialogue():
 	Game.save_path = old
 
 
+func test_dialogue_end_autosaves():
+	var old := Game.save_path
+	Game.save_path = SAVE
+	_rm(SAVE)
+	Game.new_game()
+	Game.state.set_flag("intro_done")
+	var ow: Node = load("res://maps/harbour.tscn").instantiate()
+	_root().add_child(ow)
+	_rm(SAVE)  # the map-enter autosave
+	ow.dialogue_requested.emit("inn_door")
+	for i in 8:
+		ow.dialogue.advance()
+	T.ok(not Game.busy)
+	T.ok(FileAccess.file_exists(SAVE), "saved after the dialogue")
+	ow.free()
+	Game.busy = false
+	_rm(SAVE)
+	Game.save_path = old
+
+
 # Important: malformed saves.
 func test_malformed_saves_rejected():
 	for text in ['{"version":1}', '{"version":1.5,"party":[]}', '{"version":1,"flags":null,"party":[{"species_id":"wick","level":12}]}',

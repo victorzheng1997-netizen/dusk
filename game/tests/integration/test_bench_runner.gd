@@ -24,6 +24,7 @@ func test_quick_run_reports_every_station():
 
 func test_stations_stand_on_walkable_ground():
 	var h: Node3D = load("res://maps/harbour.tscn").instantiate()
+	h.run_dialogue = false
 	(Engine.get_main_loop() as SceneTree).root.add_child(h)
 	await (Engine.get_main_loop() as SceneTree).physics_frame
 	var space := h.get_world_3d().direct_space_state

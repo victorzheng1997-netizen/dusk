@@ -9,6 +9,7 @@ func _tree() -> SceneTree:
 
 func _load() -> void:
 	_h = load("res://maps/harbour.tscn").instantiate()
+	_h.run_dialogue = false
 	_tree().root.add_child(_h)
 
 

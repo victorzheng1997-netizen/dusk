@@ -9,6 +9,7 @@ func _tree() -> SceneTree:
 
 func _rook(at = null) -> Walker:
 	_h = load("res://maps/harbour.tscn").instantiate()
+	_h.run_dialogue = false
 	_tree().root.add_child(_h)
 	var r: Walker = _h.get_node("Rook")
 	if at != null:

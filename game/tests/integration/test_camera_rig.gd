@@ -14,6 +14,7 @@ func _ticks(n: int) -> void:
 
 func _rig() -> CameraRig:
 	_h = load("res://maps/harbour.tscn").instantiate()
+	_h.run_dialogue = false
 	_tree().root.add_child(_h)
 	return _h.get_node("CameraRig")
 

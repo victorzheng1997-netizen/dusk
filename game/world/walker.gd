@@ -29,6 +29,8 @@ var facing_vec := Vector2(0, 1)
 ## When set to a Vector2, replaces keyboard input (tests, dev walks).
 var input_override = null
 var running := false
+## A held story pose (Wick's "alert", "sniff"...), cleared when they move.
+var pose := ""
 
 var _sprite: Sprite3D
 var _frames := {}
@@ -105,6 +107,30 @@ func _game_busy() -> bool:
 	return g != null and g.busy
 
 
+## Holds a story pose until the next step. Without a pose_<name>.png frame
+## the idle frame stays (Wick's pose art lands with chunk 5).
+func set_pose(p: String) -> void:
+	pose = p
+	_animate(0.0, 0.0)
+
+
+## A small emote above the head (res://art/world/icons/<icon>.png) for a
+## moment. Without the icon art nothing shows.
+func show_icon(icon: String) -> void:
+	var path := "res://art/world/icons/%s.png" % icon
+	if not ResourceLoader.exists(path):
+		return
+	var s := WorldScale.sprite(load(path))
+	s.position.y = WorldScale.px(_sprite.texture.get_height()) + 0.1
+	s.layers = 1 | CHAR_LAYER
+	add_child(s)
+	get_tree().create_timer(1.5).timeout.connect(s.queue_free)
+
+
+func _has_frame(name: String) -> bool:
+	return frames_dir != "" and ResourceLoader.exists("%s/%s.png" % [frames_dir, name])
+
+
 ## Turns to look at a world point (an NPC turning to Rook, Rook to a door).
 func face_toward(p: Vector3) -> void:
 	var v := Vector2(p.x - global_position.x, p.z - global_position.z)
@@ -127,11 +153,15 @@ func _animate(delta: float, speed: float) -> void:
 	var dir := "right" if facing == "left" else facing
 	_sprite.flip_h = facing == "left"
 	if speed > 0.2:
+		pose = ""
 		_walk_time += delta * (speed / walk_speed)
 		_sprite.texture = _frame("walk", dir, int(_walk_time * WALK_FPS) % 4)
 	else:
 		_walk_time = 0.0
-		_sprite.texture = _frame("idle", dir, 0)
+		if pose != "" and _has_frame("pose_" + pose):
+			_sprite.texture = load("%s/pose_%s.png" % [frames_dir, pose])
+		else:
+			_sprite.texture = _frame("idle", dir, 0)
 
 
 ## The named frame, else that direction's idle, else idle down, else a

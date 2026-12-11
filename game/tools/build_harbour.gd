@@ -33,6 +33,7 @@ func _init() -> void:
 	var spawn := _add(_root, Marker3D.new(), "Spawn")
 	spawn.position = HarbourLayout.SPAWN
 	_extend(_root)
+	_attach_story_script(_root)
 	var packed := PackedScene.new()
 	var err := packed.pack(_root)
 	if err == OK:
@@ -41,6 +42,21 @@ func _init() -> void:
 	print("harbour.tscn: ", "OK" if err == OK else error_string(err))
 	_root.free()
 	quit(0 if err == OK else 1)
+
+
+## The root runs res://world/harbour.gd in the game. That script uses the
+## Game autoload, which this builder (a --script run) can't compile, so the
+## root gets a stand-in script that claims the real path; the saved scene
+## then refers to the real file.
+const STORY_SCRIPT := "res://world/harbour.gd"
+
+
+func _attach_story_script(r: Node3D) -> void:
+	var stub := GDScript.new()
+	stub.source_code = "extends Node3D\n"
+	stub.reload()
+	stub.resource_path = STORY_SCRIPT
+	r.set_script(stub)
 
 
 ## The cast and the camera.
