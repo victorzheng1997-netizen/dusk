@@ -11,6 +11,7 @@ var state := GameStateData.new()
 var story := {}
 var story_errors: Array[String] = []
 var save_path := "user://save.json"
+var options := Options.load_from()
 var busy := false:
 	set(v):
 		if v != busy:

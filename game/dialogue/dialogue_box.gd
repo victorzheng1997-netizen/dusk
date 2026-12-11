@@ -14,8 +14,6 @@ const PORTRAIT_SIZE := 56
 const CHOICE_DELAY := 0.25
 const TOAST_TIME := 2.5
 
-var text_cps := 45.0
-
 var _runner: DlgRunner
 var _label := ""
 var _open := false
@@ -237,7 +235,7 @@ func _process(delta: float) -> void:
 	if not _open or _waiting_battle:
 		return
 	if _typing():
-		_typed += delta * text_cps
+		_typed += delta * Game.options.text_cps()
 		_text.visible_characters = mini(int(_typed), _text.text.length())
 	if Engine.get_process_frames() == _opened_frame:
 		return

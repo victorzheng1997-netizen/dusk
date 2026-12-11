@@ -9,12 +9,14 @@ const TILE := 16
 const DialogueBoxScene := preload("res://dialogue/dialogue_box.tscn")
 const CaseFileScene := preload("res://case/case_file_ui.tscn")
 const BattleSceneRes := preload("res://battle/battle_scene.tscn")
+const PauseScene := preload("res://ui/pause_menu.tscn")
 
 ## Tests turn this off to check interact() without opening a dialogue.
 @export var run_dialogue := true
 var dialogue: DialogueBox
 var case_ui: CaseFileUI
 var battle: BattleScene
+var pause_menu: PauseMenu
 
 var grid: MapGrid
 var trail: FollowerTrail
@@ -50,6 +52,10 @@ func _ready() -> void:
 		case_ui = CaseFileScene.instantiate()
 		add_child(case_ui)
 		case_ui.deduction_dialogue.connect(_on_deduction_dialogue)
+		pause_menu = PauseScene.instantiate()
+		add_child(pause_menu)
+		pause_menu.open_case_file.connect(func(): case_ui.open.call_deferred())
+		Game.autosave()
 		if _dev_label != "":
 			_run_dialogue.call_deferred(_dev_label)
 		elif _dev_case:
@@ -247,6 +253,9 @@ func _process(_delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("case_file") and case_ui:
 		case_ui.open()
+		return
+	if Input.is_action_just_pressed("pause") and pause_menu:
+		pause_menu.open()
 		return
 	var dir := Vector2i.ZERO
 	if Input.is_action_pressed("move_up"):
