@@ -85,6 +85,7 @@ const PROPS := [
 	{"name": "RockWall", "tex": "rock_small", "pos": Vector3(-3.6, 0, -8.6)},
 	{"name": "RockHill", "tex": "rock_small", "pos": Vector3(3.0, 2.0, -12.5)},
 	{"name": "LampPath", "tex": "lamp_post", "pos": Vector3(2.1, 2.0, -9.6)},
+	{"name": "LampGate", "tex": "lamp_post", "pos": Vector3(18.6, 0, 2.0)},
 	# The east barricade, front to back.
 	{"name": "BarricadeBarrels", "tex": "barrels", "pos": Vector3(17.0, 0, 0.3)},
 	{"name": "BarricadeCrates", "tex": "crates", "pos": Vector3(17.0, 0, -1.2)},
@@ -128,6 +129,9 @@ const LIGHTS := [
 	{"name": "PathLantern", "pos": Vector3(2.1, 2.0 + LAMP_HEAD, -9.5), "color": Color("#EEA964"), "energy": 2.2, "radius": 7.0, "shadow": false, "flicker": 0.06, "source": "LampPath"},
 	{"name": "LampWestLight", "pos": Vector3(-2.2, LAMP_HEAD, 2.1), "color": Color("#EEA964"), "energy": 3.0, "radius": 10.0, "shadow": true, "flicker": 0.06, "source": "LampWest", "reflect": true},
 	{"name": "LampEastLight", "pos": Vector3(6.2, LAMP_HEAD, 2.1), "color": Color("#EEA964"), "energy": 3.0, "radius": 10.0, "shadow": true, "flicker": 0.06, "source": "LampEast", "reflect": true},
+	# Lights the lad's gate and Gull (and the fight there). No shadow: the
+	# budget is spent on the two main lamps.
+	{"name": "LampGateLight", "pos": Vector3(18.6, LAMP_HEAD, 2.1), "color": Color("#EEA964"), "energy": 2.6, "radius": 9.0, "shadow": false, "flicker": 0.06, "source": "LampGate", "reflect": true},
 ]
 
 ## Moonlight: dim, cool, from the upper left and a little in front, so the

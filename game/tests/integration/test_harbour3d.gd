@@ -251,3 +251,17 @@ func test_tobias_lantern_has_source():
 	if l is OmniLight3D:
 		T.ok(l.light_cull_mask & 1, "lights the world, not only characters")
 	h.free()
+
+
+# The lad and Gull stood in the dark on the first chunk 1 capture.
+func test_east_quay_npcs_stand_in_lamplight():
+	for who in ["Lad", "Gull"]:
+		var pos: Vector3
+		for d in HarbourLayout.NPCS:
+			if d.name == who:
+				pos = d.pos
+		var lit := false
+		for l in HarbourLayout.LIGHTS:
+			if Vector2(l.pos.x - pos.x, l.pos.z - pos.z).length() < 0.6 * l.radius:
+				lit = true
+		T.ok(lit, "%s is within a lamp's pool" % who)
