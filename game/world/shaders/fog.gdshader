@@ -1,5 +1,6 @@
 shader_type canvas_item;
-// Drifting fog, quantised to the 320x180 game grid so it stays chunky.
+// Drifting fog at full screen resolution (smooth, not on the pixel grid),
+// anchored to the world so it slides with the camera.
 
 uniform vec4 fog_color : source_color = vec4(0.70, 0.75, 0.84, 1.0);
 uniform float density = 0.55;
@@ -18,17 +19,20 @@ float noise(vec2 p) {
 float fbm(vec2 p) {
 	float v = 0.0;
 	float a = 0.5;
-	for (int k = 0; k < 4; k++) { v += a * noise(p); p *= 2.0; a *= 0.5; }
+	for (int k = 0; k < 5; k++) { v += a * noise(p); p *= 2.0; a *= 0.5; }
 	return v;
 }
 
 void fragment() {
-	vec2 px = floor(SCREEN_UV * vec2(320.0, 180.0));
-	vec2 world = (px + floor(cam_offset)) / 96.0;
+	vec2 world = (SCREEN_UV * vec2(320.0, 180.0) + cam_offset) / 96.0;
 	float n = fbm(world + vec2(TIME * 0.035, TIME * 0.01)) * 0.6
 			+ fbm(world * 1.7 - vec2(TIME * 0.06, 0.0)) * 0.4;
 	float a = smoothstep(0.40, 0.85, n) * density;
-	// thicker low over the water, thinner up the slope
-	a *= mix(0.55, 1.0, SCREEN_UV.y);
+	// Keep the quay (where people walk) mostly clear; fog pools over the
+	// water and drifts on the hill, as in the target.
+	float wy = SCREEN_UV.y * 180.0 + cam_offset.y;
+	float over_water = smoothstep(150.0, 230.0, wy);
+	float on_hill = 1.0 - smoothstep(40.0, 100.0, wy);
+	a *= mix(0.22, 1.0, max(over_water, on_hill * 0.7));
 	COLOR = vec4(fog_color.rgb, a);
 }

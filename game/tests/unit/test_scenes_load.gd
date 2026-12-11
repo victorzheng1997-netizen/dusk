@@ -45,3 +45,20 @@ func test_lamp_light_mirrors_with_actor():
 	l._process(0.0)
 	T.eq(l.position.x, -right_x)
 	actor.free()
+
+
+func test_lamps_cast_soft_shadows():
+	Game.new_game()
+	var h: Node = load("res://maps/harbour.tscn").instantiate()
+	h.run_dialogue = false
+	(Engine.get_main_loop() as SceneTree).root.add_child(h)
+	var lamp: PointLight2D = h.get_node("Lights/LampPost")
+	T.ok(lamp.shadow_enabled, "lamp post casts shadows")
+	T.ok(lamp.shadow_filter != Light2D.SHADOW_FILTER_NONE, "soft shadows")
+	var occluders := h.find_children("*", "LightOccluder2D", true, false)
+	T.ok(occluders.size() >= 8, "props and people occlude: %d" % occluders.size())
+	h.free()
+
+
+func test_subpixel_motion_enabled():
+	T.eq(ProjectSettings.get_setting("rendering/2d/snap/snap_2d_transforms_to_pixel"), false)

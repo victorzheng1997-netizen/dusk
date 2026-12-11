@@ -44,6 +44,11 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
 	add_child(_sprite)
+	# Feet occlude lamplight, so people and creatures cast soft shadows.
+	var occ := LightOccluder2D.new()
+	occ.occluder = OccluderPolygon2D.new()
+	occ.occluder.polygon = PackedVector2Array([Vector2(-4, -3), Vector2(4, -3), Vector2(4, 0), Vector2(-4, 0)])
+	add_child(occ)
 	_load_frames()
 	_update_frame()
 	queue_redraw()

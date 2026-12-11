@@ -11,6 +11,8 @@ extends PointLight2D
 @export var flicker := 0.0
 @export var radius := 1.0
 @export var mirror_with_actor := false
+## Soft shadows from LightOccluder2D (props, people).
+@export var cast_shadows := false
 
 static var _tex: GradientTexture2D
 
@@ -24,6 +26,11 @@ func _ready() -> void:
 	color = light_color
 	energy = base_energy
 	texture_scale = radius
+	shadow_enabled = cast_shadows
+	if cast_shadows:
+		shadow_filter = Light2D.SHADOW_FILTER_PCF13
+		shadow_filter_smooth = 4.0
+		shadow_color = Color(0.0, 0.0, 0.02, 0.6)
 	_base_x = absf(position.x)
 	_seed = randf() * 100.0
 

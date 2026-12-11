@@ -71,8 +71,8 @@ const LIGHTS := [
 	["InnWindowEast", "", Vector2(120, 74), Color(1.0, 0.75, 0.4), 1.0, 0.8, 0.0, false],
 	["InnUpper", "", Vector2(88, 40), Color(1.0, 0.75, 0.4), 0.8, 0.9, 0.0, false],
 	["InnDoor", "", Vector2(88, 96), Color(1.0, 0.72, 0.38), 1.1, 1.0, 0.0, false],
-	["LampPost", "", Vector2(376, 84), Color(1.0, 0.78, 0.45), 0.8, 1.2, 0.04, false],
-	["KeeperLantern", "Tobias", Vector2(6, -6), Color(1.0, 0.8, 0.5), 0.7, 0.8, 0.15, false],
+	["LampPost", "", Vector2(376, 84), Color(1.0, 0.76, 0.42), 1.25, 1.7, 0.04, false],
+	["KeeperLantern", "Tobias", Vector2(6, -6), Color(1.0, 0.78, 0.45), 1.0, 1.1, 0.15, false],
 	["WickFlame", "Wick", Vector2(-8, -10), Color(1.0, 0.62, 0.25), 0.5, 0.45, 0.25, true],
 ]
 const REFLECTIONS := [56.0, 120.0, 376.0]
@@ -125,6 +125,16 @@ func _build() -> void:
 		s.position = Vector2(cell.x * 16, (cell.y + r.size.y) * 16)
 		s.offset = Vector2(0, -r.size.y * 16)
 		(below if p[3] else ents).add_child(s)
+		if not p[3] and p[0] != "LampPostProp":
+			# Base of the prop occludes lamplight (buildings: the wall band).
+			var occ := LightOccluder2D.new()
+			occ.name = "Occluder"
+			var band := 24.0 if r.size.y >= 5 else 8.0
+			var poly := OccluderPolygon2D.new()
+			var w := r.size.x * 16.0
+			poly.polygon = PackedVector2Array([Vector2(2, -band), Vector2(w - 2, -band), Vector2(w - 2, 0), Vector2(2, 0)])
+			occ.occluder = poly
+			s.add_child(occ)
 
 	ents.add_child(_actor("Rook", "rook", Color("#8a6a4a"), Vector2i(10, 20)))
 	ents.add_child(_actor("Wick", "wick", Color("#3a4466"), Vector2i(12, 10)))
@@ -175,6 +185,7 @@ func _build() -> void:
 		light.radius = l[5]
 		light.flicker = l[6]
 		light.mirror_with_actor = l[7]
+		light.cast_shadows = l[0] in ["LampPost", "KeeperLantern"]
 		var parent: Node = lights if l[1] == "" else ents.get_node(l[1])
 		parent.add_child(light)
 
