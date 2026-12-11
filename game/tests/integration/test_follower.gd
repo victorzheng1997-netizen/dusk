@@ -43,11 +43,35 @@ func test_follows_round_a_corner():
 	var corner_x := rook.global_position.x
 	rook.input_override = Vector2(0, 1)
 	await _ticks(60)
-	rook.input_override = Vector2.ZERO
-	await _ticks(60)
+	# Mid second leg: down the trail, shifted to one side, not cutting the corner.
 	T.ok(wick.global_position.z > -1.5, "wick went down the second leg, z %.2f" % wick.global_position.z)
-	T.ok(absf(wick.global_position.x - corner_x) < 0.3, "wick on the trail, not cutting across: x %.2f vs %.2f" % [wick.global_position.x, corner_x])
+	var off := absf(wick.global_position.x - corner_x)
+	T.ok(off > 0.3 and off < 1.0, "wick a little to the side of the trail: %.2f" % off)
+	rook.input_override = Vector2.ZERO
+	await _ticks(90)
+	_assert_beside(rook, wick)
 	_h.free()
+
+
+func test_stands_beside_when_stopped_walking_down():
+	_load()
+	var rook: Walker = _h.get_node("Rook")
+	var wick: Follower = _h.get_node("Wick")
+	rook.input_override = Vector2(0, 1)
+	await _ticks(60)
+	# Walking down, Wick must not be hidden straight behind Rook.
+	T.ok(absf(wick.global_position.x - rook.global_position.x) > 0.4, "wick off to the side while walking down")
+	rook.input_override = Vector2.ZERO
+	await _ticks(90)
+	_assert_beside(rook, wick)
+	T.eq(wick.facing, rook.facing)
+	_h.free()
+
+
+func _assert_beside(rook: Walker, wick: Follower) -> void:
+	var dx := absf(wick.global_position.x - rook.global_position.x)
+	var dz := absf(wick.global_position.z - rook.global_position.z)
+	T.ok(dx > 0.7 and dx < 1.3 and dz < 0.35, "wick beside rook: dx %.2f dz %.2f" % [dx, dz])
 
 
 func test_flame_light_exists():

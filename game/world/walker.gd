@@ -6,6 +6,9 @@ extends CharacterBody3D
 signal moved(pos: Vector3)
 
 const WALK_FPS := 10.0
+## Render layer bit for character sprites, so a fill light can reach them
+## without lighting the ground (see build_harbour.gd, Rook/Fill).
+const CHAR_LAYER := 2
 const GRAVITY := 20.0
 const DIRS := {"down": Vector2(0, 1), "up": Vector2(0, -1), "right": Vector2(1, 0), "left": Vector2(-1, 0)}
 
@@ -35,6 +38,7 @@ func _ready() -> void:
 	_sprite = WorldScale.sprite(_frame("idle", "down", 0))
 	_sprite.name = "Sprite"
 	_sprite.position.y = -WorldScale.px(foot_inset_px)
+	_sprite.layers = 1 | CHAR_LAYER
 	add_child(_sprite)
 	if OS.is_debug_build() and player_controlled:
 		for a in OS.get_cmdline_user_args():

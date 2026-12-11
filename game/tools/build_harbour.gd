@@ -72,6 +72,20 @@ func _extend(r: Node3D) -> void:
 	flame.shadow_enabled = false
 	flame.position = Vector3(0, 0.6, 0)
 	_add(wick, flame, "Flame")
+	# Fill: a flat sprite goes near black when the only light hits it from the
+	# side or behind. A soft cool light between Rook and the camera, culled to
+	# the character layer, keeps faces readable without a pool on the ground.
+	var fill := OmniLight3D.new()
+	fill.light_color = HarbourLayout.MOON.color.lerp(Color("#EEA964"), 0.35)
+	fill.light_energy = 1.4
+	fill.omni_range = 4.0
+	fill.omni_attenuation = 0.6
+	fill.shadow_enabled = false
+	fill.light_cull_mask = Walker.CHAR_LAYER
+	fill.light_specular = 0.0
+	fill.light_volumetric_fog_energy = 0.0
+	fill.position = Vector3(0, 1.6, 2.4)
+	_add(rook, fill, "Fill")
 	var rig := CameraRig.new()
 	_add(r, rig, "CameraRig")
 	rig.target_path = rig.get_path_to(rook)
