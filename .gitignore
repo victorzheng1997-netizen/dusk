@@ -1,0 +1,9 @@
+# Godot import cache and editor state
+.godot/
+*.import
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
