@@ -40,3 +40,19 @@ How Dusk's 2.5D world is drawn and built, from what Square Enix has said about O
 - Sprites are never plotted from code. Sol paints image-generation references first, then reduces, palette-maps and hand-cleans them. Scripts may only downscale, palette-map, assemble sheets and check.
 - Key designs (characters, creatures) need Vic's pick before they are turned into game frames.
 - Check art with: python3 tools/art/check_world_art.py --root game/art/world --palette art/palette/master_palette.txt --require all
+
+## Look pass 3 rules (2026-12-11)
+
+- Crisp, not hazy: no full-frame bloom (glow on lights only), faint distance
+  fog, mist only low over the water. Vic found the soft version too soft.
+- Motion moves in whole texels: wind sway, boat bob, cloud drift and sky
+  parallax all snap to the 32 px per metre grid.
+- Particles are Sol's frames on quads with hard alpha. They fade by an
+  ordered dither in texels, never by soft alpha (shaders/fx.gdshader).
+- The sky and far lighthouse sit on camera cards at world texel density
+  (one sky texel is the size of a world texel on the crest). The sky shows
+  from the top terrace; the camera pitch (32 degrees) is kept for the street.
+- Normal maps come only from Sol's hand-painted height maps
+  (tools/art/height_to_normal.py), at strength 2.
+- Foreground pieces (posts, nets) stand in the water near the camera and
+  are blurred by the tilt-shift, as in Octopath.
