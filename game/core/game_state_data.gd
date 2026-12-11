@@ -37,10 +37,12 @@ func to_dict() -> Dictionary:
 
 static func from_dict(d: Dictionary) -> GameStateData:
 	var s := GameStateData.new()
-	for f in d.get("flags", []):
+	var fl = d.get("flags", [])
+	for f in (fl if fl is Array else []):
 		if f is String:
 			s.flags[f] = true
-	for cd in d.get("party", []):
+	var pa = d.get("party", [])
+	for cd in (pa if pa is Array else []):
 		if cd is Dictionary:
 			var c := Creature.from_dict(cd)
 			if c != null:

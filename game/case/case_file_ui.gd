@@ -17,6 +17,7 @@ var _index := 0
 var _marked: Array[String] = []
 var _message := ""
 var _message_left := 0.0
+var _pending_label := ""
 
 var _root: Control
 var _list: VBoxContainer
@@ -112,9 +113,21 @@ func submit_pair(a: String, b: String) -> String:
 			_card_text.text = d.text
 			_card.visible = true
 	var label := "deduce_" + id
-	if Game.story.has(label):
-		deduction_dialogue.emit(label)
+	_pending_label = label if Game.story.has(label) else ""
 	return id
+
+
+func card_visible() -> bool:
+	return _card.visible
+
+
+## The player has read the deduction card: hand over to its dialogue.
+func dismiss_card() -> void:
+	_card.visible = false
+	if _pending_label != "":
+		var label := _pending_label
+		_pending_label = ""
+		deduction_dialogue.emit(label)
 
 
 func message() -> String:
@@ -136,7 +149,7 @@ func _process(delta: float) -> void:
 		return
 	if _card.visible:
 		if Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("cancel"):
-			_card.visible = false
+			dismiss_card()
 		return
 	if Input.is_action_just_pressed("cancel"):
 		if _marked.is_empty():

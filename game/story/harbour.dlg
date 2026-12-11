@@ -67,12 +67,10 @@ rook(wry): That used to get me in after curfew.
 rook(neutral): Not tonight.
 
 === lad
-@if lad_quay_won -> lad_already_won
+# A save taken after the win but before the follow-up lands here.
+@if lad_quay_won -> lad_after_win
 lad(sneer): Mayor's town, detective. Go home.
 @battle lad_quay
-
-=== lad_already_won
-lad(rattled): Quay's all yours, detective.
 
 === lad_after_win
 rook(wary): Quay always closed this late?

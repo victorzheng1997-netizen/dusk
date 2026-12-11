@@ -85,8 +85,9 @@ func make_deduction(a: String, b: String) -> String:
 func handle_battle_end(battle_id: String, result: String) -> String:
 	var b := GameData.battle(battle_id)
 	if result == "won":
+		# No autosave here: the follow-up dialogue still has to run. The
+		# overworld saves when that dialogue ends.
 		state.set_flag(battle_id + "_won")
-		autosave()
 		return b.get("on_win", "")
 	for c in state.party:
 		c.heal_full()

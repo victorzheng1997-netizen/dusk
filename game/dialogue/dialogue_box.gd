@@ -64,7 +64,7 @@ func begin(label: String) -> bool:
 
 ## Awaitable: runs a whole dialogue.
 func run(label: String) -> void:
-	if begin(label):
+	if begin(label) and _open:
 		await closed
 
 

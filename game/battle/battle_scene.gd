@@ -55,7 +55,7 @@ func start(battle_id: String) -> String:
 	var foe := Creature.create(_battle.get("enemy", {}).get("species", ""), int(_battle.get("enemy", {}).get("level", 1)))
 	if player == null or foe == null:
 		push_error("battle %s: bad setup" % battle_id)
-		return "won"
+		return "lost"
 	engine = BattleEngine.new(player, foe, randi() if not autoplay else 7)
 	_ai_rng.seed = 11
 	_root.visible = true
@@ -102,7 +102,7 @@ func _play(e: Dictionary) -> void:
 		"miss":
 			await _say("It misses.")
 		"damage":
-			_refresh_plates()
+			_set_plate(e.side, int(e.hp))
 			if e.get("source", "") == "burn":
 				await _say("%s smarts from its burn." % who)
 			elif e.mult >= 2.0:
@@ -228,17 +228,25 @@ func _set_sprite(r: TextureRect, species: String, view: String, mood: String) ->
 
 
 func _refresh_plates() -> void:
-	for pair in [[_enemy_plate, engine.enemy], [_player_plate, engine.player]]:
+	_set_plate("enemy", engine.enemy.hp)
+	_set_plate("player", engine.player.hp)
+
+
+## Shows `hp` on one side's plate (the HP as of the event being played).
+func _set_plate(side: String, hp: int) -> void:
+	for pair in [[_enemy_plate, engine.enemy, "enemy"], [_player_plate, engine.player, "player"]]:
+		if pair[2] != side:
+			continue
 		var plate: Dictionary = pair[0]
 		var c: Creature = pair[1]
 		plate.name.text = c.display_name()
 		plate.level.text = "Lv %d" % c.level
-		var w := 96.0 * float(c.hp) / float(maxi(c.max_hp(), 1))
+		var w := 96.0 * float(hp) / float(maxi(c.max_hp(), 1))
 		var bar: ColorRect = plate.bar
 		var tw := create_tween()
 		tw.tween_property(bar, "size:x", w, 0.25 if text_time > 0.0 else 0.0)
 		if plate.has("hp"):
-			plate.hp.text = "%d/%d" % [c.hp, c.max_hp()]
+			plate.hp.text = "%d/%d" % [hp, c.max_hp()]
 
 
 func _build() -> void:

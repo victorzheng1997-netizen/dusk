@@ -39,6 +39,8 @@ func test_right_pair_calls_make_deduction():
 	T.eq(Game.state.case_file.deductions, ["d_sabotage"])
 	T.ok(Game.state.has_flag("ded_sabotage"))
 	T.eq(u.message(), "The pier was sabotaged")
+	T.eq(labels, [], "waits for the card to be read")
+	u.dismiss_card()
 	T.eq(labels, ["deduce_d_sabotage"])
 	T.eq(u.submit_pair("new_boards", "sawn_planks"), "", "already made")
 	Game.load_story()

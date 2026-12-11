@@ -75,7 +75,7 @@ func _act(side: String, index: int, ev: Array) -> void:
 	if m.get("category", "") != "status":
 		var hit := damage(me, foe, m)
 		foe.hp = maxi(foe.hp - hit.amount, 0)
-		ev.append({"t": "damage", "side": _other(side), "amount": hit.amount, "mult": hit.mult})
+		ev.append({"t": "damage", "side": _other(side), "amount": hit.amount, "mult": hit.mult, "hp": foe.hp})
 		if foe.fainted():
 			return
 	_apply_effect(side, m, effect, ev)
@@ -139,7 +139,7 @@ func _end_of_turn(ev: Array) -> void:
 		if c.status == "Burned":
 			var amount := maxi(1, c.max_hp() / 16)
 			c.hp = maxi(c.hp - amount, 0)
-			ev.append({"t": "damage", "side": side, "amount": amount, "mult": 1.0, "source": "burn"})
+			ev.append({"t": "damage", "side": side, "amount": amount, "mult": 1.0, "source": "burn", "hp": c.hp})
 		elif c.status == "Soaked":
 			c.status_turns -= 1
 			if c.status_turns <= 0:

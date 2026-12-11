@@ -111,6 +111,7 @@ func _on_deduction_dialogue(label: String) -> void:
 func _run_dialogue(label: String) -> void:
 	await dialogue.run(label)
 	refresh()
+	Game.autosave()
 
 
 func actor_named(id: String) -> Actor:

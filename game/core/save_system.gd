@@ -24,6 +24,11 @@ static func load_state(path := "user://save.json") -> GameStateData:
 	if not data is Dictionary:
 		return null
 	var v = data.get("version")
-	if not (v is float or v is int) or int(v) != GameStateData.SAVE_VERSION:
+	if not (v is float or v is int) or float(v) != float(GameStateData.SAVE_VERSION):
 		return null
-	return GameStateData.from_dict(data)
+	if not data.get("flags") is Array or not data.get("party") is Array or not data.get("case_file") is Dictionary:
+		return null
+	var s := GameStateData.from_dict(data)
+	if s.party.is_empty():
+		return null
+	return s

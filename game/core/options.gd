@@ -43,7 +43,10 @@ static func load_from(path := PATH) -> Options:
 ## Applies volume and window size. Window changes are skipped headless.
 func apply(tree: SceneTree) -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
-	if DisplayServer.get_name() == "headless" or tree == null:
+	if tree == null:
+		return
+	tree.root.min_size = Vector2i(320, 180)
+	if DisplayServer.get_name() == "headless":
 		return
 	var win := tree.root.get_window()
 	if window == "fullscreen":

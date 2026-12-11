@@ -1,14 +1,19 @@
 extends Control
-## Title: New Game, Continue (greyed with no valid save), Quit.
+## Title: Continue (default when a save exists), New Game (asks before
+## replacing a save), Quit.
 
 const HARBOUR := "res://maps/harbour.tscn"
+const MAIN_ITEMS := ["New Game", "Continue", "Quit"]
 
 var _menu: MenuList
+var _prompt: Label
+var _confirming := false
 
 
 func _ready() -> void:
 	Game.options.apply(get_tree())
 	if OS.is_debug_build() and Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--dev-")):
+		Game.save_path = "user://dev_save.json"  # never touch the player's save
 		Game.new_game()
 		get_tree().change_scene_to_file.call_deferred(HARBOUR)
 		return
@@ -37,28 +42,59 @@ func _ready() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.modulate = Color(0.6, 0.58, 0.6)
 	add_child(sub)
+	_prompt = Label.new()
+	_prompt.position = Vector2(0, 96)
+	_prompt.size = Vector2(320, 12)
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.modulate = Color(0.95, 0.75, 0.45)
+	add_child(_prompt)
 	_menu = MenuList.new()
-	_menu.position = Vector2(124, 108)
+	_menu.position = Vector2(124, 112)
 	add_child(_menu)
-	_menu.set_items(["New Game", "Continue", "Quit"], [] if Game.has_save() else ["Continue"])
-	_menu.chosen.connect(_on_chosen)
+	_menu.chosen.connect(choose)
+	_show_main()
+
+
+func _show_main() -> void:
+	_confirming = false
+	_prompt.text = ""
+	var has_save := Game.has_save()
+	_menu.set_items(MAIN_ITEMS, [] if has_save else ["Continue"], "Continue" if has_save else "New Game")
 
 
 func continue_enabled() -> bool:
-	return not _menu.is_disabled(1)
+	return not _menu.is_disabled(1) and not _confirming
 
 
 func selected_item() -> String:
 	return _menu.selected()
 
 
-func _on_chosen(item: String) -> void:
+func confirming() -> bool:
+	return _confirming
+
+
+## Menu seam (keyboard and tests).
+func choose(item: String) -> void:
 	match item:
 		"New Game":
-			Game.new_game()
-			get_tree().change_scene_to_file(HARBOUR)
+			if Game.has_save():
+				_confirming = true
+				_prompt.text = "Start over? Your save will be replaced."
+				_menu.set_items(["No", "Yes"], [], "No")
+			else:
+				_start_new()
+		"Yes":
+			_start_new()
+		"No":
+			_show_main()
 		"Continue":
 			if Game.continue_game():
 				get_tree().change_scene_to_file(HARBOUR)
 		"Quit":
 			get_tree().quit()
+
+
+func _start_new() -> void:
+	Game.new_game()
+	get_tree().change_scene_to_file(HARBOUR)

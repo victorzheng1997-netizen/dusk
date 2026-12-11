@@ -28,6 +28,4 @@ func test_won_sets_flag_and_returns_on_win():
 	var g := _game()
 	T.eq(g.handle_battle_end("lad_quay", "won"), "lad_after_win")
 	T.ok(g.state.has_flag("lad_quay_won"))
-	T.ok(SaveSystem.load_state(g.save_path) != null, "autosaved")
-	DirAccess.remove_absolute(g.save_path)
 	g.free()

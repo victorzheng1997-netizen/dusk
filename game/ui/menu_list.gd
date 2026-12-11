@@ -12,12 +12,12 @@ var active := true
 var _built_frame := -1
 
 
-func set_items(list: Array, disabled_items := []) -> void:
+func set_items(list: Array, disabled_items := [], start := "") -> void:
 	items.assign(list)
 	disabled = {}
 	for d in disabled_items:
 		disabled[d] = true
-	index = 0
+	index = maxi(items.find(start), 0)
 	if is_disabled(index):
 		move(1)
 	_built_frame = Engine.get_process_frames()
