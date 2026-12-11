@@ -1,0 +1,59 @@
+# Dusk blues and slate
+#141725
+#1B1E2F
+#242638
+#2C2C3E
+#35364A
+#3D3D53
+#464863
+#54566F
+
+# Wet cobble and masonry
+#303347
+#414355
+#51526A
+#5E5F79
+#6B6880
+#7A6C7A
+#90808A
+#9C9297
+
+# Verge and lichen
+#252D35
+#303A3E
+#3A4544
+#4A5148
+#555746
+#68634C
+#7B755A
+#9A8968
+
+# Weathered timber and fresh cuts
+#312933
+#443641
+#574550
+#6D5960
+#866D6B
+#9E8078
+#C79E84
+#DBB795
+
+# Sea blacks and teals
+#171D2C
+#1C2635
+#222F41
+#273949
+#314655
+#3C5561
+#4C6570
+#5F7880
+
+# Lamp, cream and police tape
+#9E6950
+#BF815A
+#EEA964
+#F8C786
+#F5D4AC
+#F3E5CC
+#A08057
+#D8AD59
