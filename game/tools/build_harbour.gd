@@ -566,21 +566,27 @@ func _build_environment() -> void:
 	e.ambient_light_color = Color("#5F7880")
 	e.ambient_light_energy = 1.0
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
-	# Octopath's glow: wide soft halos round every flame and window.
+	# Octopath's glow: halos round every flame and window. No bloom: bloom
+	# blurs the whole frame, not just the lights, and made it look soft.
 	e.glow_enabled = true
-	e.glow_intensity = 1.4
-	e.glow_bloom = 0.12
+	e.glow_intensity = 1.2
+	e.glow_bloom = 0.0
 	e.glow_hdr_threshold = 0.8
 	for lv in [1, 2, 3, 4, 5]:
 		e.set_glow_level(lv - 1, 1.0 if lv >= 2 else 0.0)
 	e.volumetric_fog_enabled = true
-	e.volumetric_fog_density = 0.018
+	# Thin, so lamps still throw shafts without hazing the whole frame.
+	e.volumetric_fog_density = 0.008
 	e.volumetric_fog_albedo = Color("#5F7880")
 	e.volumetric_fog_anisotropy = 0.3
 	e.volumetric_fog_length = 48.0
 	e.fog_enabled = true
 	e.fog_light_color = Color("#262C3C")
-	e.fog_density = 0.012
+	# The camera is always ~32 m out, so plain distance fog is a flat haze
+	# over everything. Keep it faint; mist lies low over the water instead.
+	e.fog_density = 0.003
+	e.fog_height = -0.5
+	e.fog_height_density = 0.25
 	e.fog_sky_affect = 1.0
 	# No SSR: it drops whatever is off-screen. The water shader draws lamp
 	# reflections itself (see _build_water).

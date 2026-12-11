@@ -302,6 +302,10 @@ func test_grade_and_glow():
 	var e: Environment = h.get_node("Environment").environment
 	T.ok(e.glow_intensity >= 1.2, "glow %.2f" % e.glow_intensity)
 	T.ok(e.glow_hdr_threshold <= 0.9, "threshold %.2f" % e.glow_hdr_threshold)
+	# Crisp, not hazy (Vic, 12-11): no full-frame bloom, faint distance fog.
+	T.eq(e.glow_bloom, 0.0)
+	T.ok(e.fog_density <= 0.005, "distance fog %.3f" % e.fog_density)
+	T.ok(e.volumetric_fog_density <= 0.01, "volumetric fog %.3f" % e.volumetric_fog_density)
 	var g = h.get_node_or_null("Grade")
 	T.ok(g is CanvasLayer, "grade layer")
 	if g is CanvasLayer:

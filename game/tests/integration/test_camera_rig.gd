@@ -77,8 +77,10 @@ func _clear_npcs() -> void:
 
 
 # Look pass 3: a clear tilt-shift, Octopath's diorama look.
-func test_tilt_shift_is_strong():
+# Tilt-shift reads as a miniature without making the whole frame soft
+# (Vic, 12-11: 0.12 was too soft).
+func test_tilt_shift_is_visible_but_not_soft():
 	var rig := _rig()
 	var a: CameraAttributesPractical = rig.get_node("Camera").attributes
-	T.ok(a.dof_blur_amount >= 0.1, "blur %.2f" % a.dof_blur_amount)
+	T.ok(a.dof_blur_amount >= 0.06 and a.dof_blur_amount <= 0.1, "blur %.2f" % a.dof_blur_amount)
 	_h.free()
