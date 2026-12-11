@@ -1,0 +1,175 @@
+class_name BattleEngine
+extends RefCounted
+## One-on-one battle rules. Pure logic: take_turn() returns events for the
+## battle scene to play back. All randomness goes through `rng`.
+
+const STATUS_TURNS := {"Shaken": [2, 4], "Asleep": [1, 3], "Soaked": [3, 3], "Burned": [0, 0]}
+
+var player: Creature
+var enemy: Creature
+var rng := RandomNumberGenerator.new()
+var ai_rng := RandomNumberGenerator.new()
+var result := ""
+var turn := 0
+
+
+func _init(p: Creature, e: Creature, rng_seed: int) -> void:
+	player = p
+	enemy = e
+	rng.seed = rng_seed
+	ai_rng.seed = rng_seed * 7919 + 1
+
+
+func take_turn(action: Dictionary) -> Array:
+	if result != "" or action.get("kind", "") != "move":
+		return []
+	var p_index := int(action.get("index", -1))
+	if p_index < 0 or p_index >= player.moves.size():
+		return []
+	turn += 1
+	var ev: Array = []
+	var e_index := BattleAI.choose(enemy, player, ai_rng)
+	var order := [["player", p_index], ["enemy", e_index]]
+	var ps := player.stat("spd")
+	var es := enemy.stat("spd")
+	if es > ps or (es == ps and rng.randf() < 0.5):
+		order.reverse()
+	for step in order:
+		var side: String = step[0]
+		if _creature(side).fainted() or result != "":
+			continue
+		_act(side, step[1], ev)
+		_check_end(ev)
+	if result == "":
+		_end_of_turn(ev)
+		_check_end(ev)
+	return ev
+
+
+func _act(side: String, index: int, ev: Array) -> void:
+	var me := _creature(side)
+	var foe := _creature(_other(side))
+	match me.status:
+		"Asleep":
+			me.status_turns -= 1
+			ev.append({"t": "skip", "side": side, "reason": "asleep"})
+			if me.status_turns <= 0:
+				_cure(me, side, ev)
+			return
+		"Shaken":
+			me.status_turns -= 1
+			var lost := rng.randf() < 0.25
+			if me.status_turns <= 0:
+				_cure(me, side, ev)
+			if lost:
+				ev.append({"t": "skip", "side": side, "reason": "shaken"})
+				return
+	var id: String = me.moves[index]
+	var m := GameData.move(id)
+	ev.append({"t": "move", "side": side, "move": id})
+	var effect: Dictionary = m.get("effect", {})
+	var self_target: bool = effect.get("target", "") == "self"
+	if not self_target and rng.randi_range(1, 100) > int(m.get("accuracy", 100)):
+		ev.append({"t": "miss", "side": side})
+		return
+	if m.get("category", "") != "status":
+		var hit := damage(me, foe, m)
+		foe.hp = maxi(foe.hp - hit.amount, 0)
+		ev.append({"t": "damage", "side": _other(side), "amount": hit.amount, "mult": hit.mult})
+		if foe.fainted():
+			return
+	_apply_effect(side, m, effect, ev)
+
+
+func _apply_effect(side: String, m: Dictionary, effect: Dictionary, ev: Array) -> void:
+	if effect.is_empty():
+		return
+	var status_move: bool = m.get("category", "") == "status"
+	match effect.get("kind", ""):
+		"stat":
+			var who := side if effect.get("target", "") == "self" else _other(side)
+			var c := _creature(who)
+			var key: String = effect.stat
+			var before: int = c.stages[key]
+			c.stages[key] = clampi(before + int(effect.stages), -6, 6)
+			if c.stages[key] == before:
+				ev.append({"t": "noeffect", "side": who})
+			else:
+				ev.append({"t": "stat", "side": who, "key": key, "stages": c.stages[key] - before})
+		"status":
+			var who := _other(side)
+			var c := _creature(who)
+			if c.status != "":
+				if status_move:
+					ev.append({"t": "noeffect", "side": who})
+				return
+			if rng.randi_range(1, 100) > int(effect.get("chance", 100)):
+				return
+			var s: String = effect.status
+			c.status = s
+			var span: Array = STATUS_TURNS.get(s, [0, 0])
+			c.status_turns = rng.randi_range(span[0], span[1])
+			ev.append({"t": "status", "side": who, "status": s})
+
+
+## Damage of move `m` from `a` to `d`: {amount, mult}.
+func damage(a: Creature, d: Creature, m: Dictionary) -> Dictionary:
+	var physical: bool = m.get("category", "") == "physical"
+	var atk := a.stat("atk" if physical else "foc")
+	var def := maxi(d.stat("def" if physical else "res"), 1)
+	var base := floori(floori(floori(2.0 * a.level / 5.0 + 2.0) * int(m.get("power", 0)) * atk / float(def)) / 50.0) + 2
+	var mult := TypeChart.multiplier_vs(m.get("type", ""), d.types())
+	var f := float(base)
+	if a.types().has(m.get("type", "")):
+		f *= 1.25
+	f *= mult
+	f *= rng.randf_range(0.85, 1.0)
+	if physical and a.status == "Burned":
+		f *= 0.5
+	if m.get("type", "") == "Ember" and a.status == "Soaked":
+		f *= 0.5
+	return {"amount": maxi(int(f), 1), "mult": mult}
+
+
+func _end_of_turn(ev: Array) -> void:
+	for side in ["player", "enemy"]:
+		var c := _creature(side)
+		if c.fainted():
+			continue
+		if c.status == "Burned":
+			var amount := maxi(1, c.max_hp() / 16)
+			c.hp = maxi(c.hp - amount, 0)
+			ev.append({"t": "damage", "side": side, "amount": amount, "mult": 1.0, "source": "burn"})
+		elif c.status == "Soaked":
+			c.status_turns -= 1
+			if c.status_turns <= 0:
+				_cure(c, side, ev)
+
+
+func _check_end(ev: Array) -> void:
+	if result != "":
+		return
+	if enemy.fainted():
+		ev.append({"t": "faint", "side": "enemy"})
+		result = "won"
+		var amount := floori(int(enemy.data().get("xp_yield", 0)) * enemy.level / 7.0)
+		ev.append({"t": "xp", "amount": amount})
+		for lvl in player.gain_xp(amount):
+			ev.append({"t": "level", "level": lvl})
+	elif player.fainted():
+		ev.append({"t": "faint", "side": "player"})
+		result = "lost"
+
+
+func _cure(c: Creature, side: String, ev: Array) -> void:
+	c.status = ""
+	c.status_turns = 0
+	ev.append({"t": "status", "side": side, "status": ""})
+
+
+func _creature(side: String) -> Creature:
+	return player if side == "player" else enemy
+
+
+func _other(side: String) -> String:
+	return "enemy" if side == "player" else "player"
