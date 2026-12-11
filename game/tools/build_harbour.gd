@@ -38,9 +38,24 @@ func _init() -> void:
 	quit(0 if err == OK else 1)
 
 
-## Later tasks add the player, Wick and the camera here.
-func _extend(_r: Node3D) -> void:
-	pass
+## The cast and the camera.
+func _extend(r: Node3D) -> void:
+	var rook := Walker.new()
+	rook.frames_dir = "res://art/world/chars/rook"
+	rook.foot_inset_px = 4
+	rook.position = HarbourLayout.SPAWN
+	_add(r, rook, "Rook")
+	_capsule(rook, 0.3, 1.6)
+
+
+func _capsule(body: Node3D, radius: float, height: float) -> void:
+	var shape := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = radius
+	cap.height = height
+	shape.shape = cap
+	shape.position.y = height / 2.0
+	_add(body, shape, "Shape")
 
 
 func _add(parent: Node, child: Node, name: String) -> Node:

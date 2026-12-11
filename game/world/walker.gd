@@ -1,0 +1,119 @@
+class_name Walker
+extends CharacterBody3D
+## A free-moving character on foot (Rook). 8-way input with a little weight;
+## the sprite faces 4 ways (left mirrors right) and steps at WALK_FPS.
+
+signal moved(pos: Vector3)
+
+const WALK_FPS := 10.0
+const GRAVITY := 20.0
+const DIRS := {"down": Vector2(0, 1), "up": Vector2(0, -1), "right": Vector2(1, 0), "left": Vector2(-1, 0)}
+const PLACEHOLDER := "res://art/world/placeholder/checker_64.png"
+
+@export var walk_speed := 3.2
+@export var run_speed := 5.6
+@export var accel := 28.0
+@export var decel := 36.0
+@export var frames_dir := ""
+## Transparent rows below the feet in the frame canvas.
+@export var foot_inset_px := 0
+## Reads keyboard input when true; followers and NPCs turn it off.
+@export var player_controlled := true
+
+var facing := "down"
+## When set to a Vector2, replaces keyboard input (tests, dev walks).
+var input_override = null
+var running := false
+
+var _sprite: Sprite3D
+var _frames := {}
+var _walk_time := 0.0
+var _script_steps := []
+
+
+func _ready() -> void:
+	floor_snap_length = 0.3
+	_sprite = WorldScale.sprite(_frame("idle", "down", 0))
+	_sprite.name = "Sprite"
+	_sprite.position.y = -WorldScale.px(foot_inset_px)
+	add_child(_sprite)
+	if OS.is_debug_build() and player_controlled:
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--dev-walk="):
+				_script_steps = parse_walk(a.substr(11))
+
+
+## "R40,D20" -> [[Vector2(1,0), 40], [Vector2(0,1), 20]]. Letters U D L R,
+## with C for standing still; counts are physics ticks.
+static func parse_walk(spec: String) -> Array:
+	var out := []
+	var dirs := {"U": Vector2(0, -1), "D": Vector2(0, 1), "L": Vector2(-1, 0), "R": Vector2(1, 0), "C": Vector2.ZERO}
+	for part in spec.split(",", false):
+		var p := part.strip_edges()
+		if p.length() < 2 or not dirs.has(p[0]) or not p.substr(1).is_valid_int():
+			return []
+		out.append([dirs[p[0]], int(p.substr(1))])
+	return out
+
+
+func _physics_process(delta: float) -> void:
+	var input := _read_input()
+	var speed := run_speed if running else walk_speed
+	var flat := Vector2(velocity.x, velocity.z)
+	if input.length() > 0.0:
+		flat = flat.move_toward(input * speed, accel * delta)
+	else:
+		flat = flat.move_toward(Vector2.ZERO, decel * delta)
+	velocity.x = flat.x
+	velocity.z = flat.y
+	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
+	if input.length() > 0.2:
+		_face(input)
+	var before := global_position
+	move_and_slide()
+	if global_position.distance_squared_to(before) > 0.000001:
+		moved.emit(global_position)
+	_animate(delta, flat.length())
+
+
+func _read_input() -> Vector2:
+	if input_override != null:
+		return (input_override as Vector2).limit_length(1.0)
+	if not _script_steps.is_empty():
+		var step: Array = _script_steps[0]
+		step[1] -= 1
+		if step[1] <= 0:
+			_script_steps.pop_front()
+		return step[0]
+	if not player_controlled:
+		return Vector2.ZERO
+	running = Input.is_action_pressed("run")
+	return Input.get_vector("move_left", "move_right", "move_up", "move_down").limit_length(1.0)
+
+
+func _face(v: Vector2) -> void:
+	if absf(v.x) > absf(v.y):
+		facing = "right" if v.x > 0 else "left"
+	else:
+		facing = "down" if v.y > 0 else "up"
+
+
+func _animate(delta: float, speed: float) -> void:
+	if _sprite == null:
+		return
+	var dir := "right" if facing == "left" else facing
+	_sprite.flip_h = facing == "left"
+	if speed > 0.2:
+		_walk_time += delta * (speed / walk_speed)
+		_sprite.texture = _frame("walk", dir, int(_walk_time * WALK_FPS) % 4)
+	else:
+		_walk_time = 0.0
+		_sprite.texture = _frame("idle", dir, 0)
+
+
+func _frame(kind: String, dir: String, n: int) -> Texture2D:
+	var key := "%s_%s_%d" % [kind, dir, n]
+	if not _frames.has(key):
+		var p := "%s/%s.png" % [frames_dir, key]
+		_frames[key] = load(p) if frames_dir != "" and ResourceLoader.exists(p) else load(PLACEHOLDER)
+	return _frames[key]

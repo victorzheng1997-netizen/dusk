@@ -1,0 +1,101 @@
+extends RefCounted
+
+var _h: Node3D
+
+
+func _tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+func _rook(at = null) -> Walker:
+	_h = load("res://maps/harbour.tscn").instantiate()
+	_tree().root.add_child(_h)
+	var r: Walker = _h.get_node("Rook")
+	if at != null:
+		r.global_position = at
+		r.reset_physics_interpolation()
+	return r
+
+
+func _ticks(n: int) -> void:
+	for i in n:
+		await _tree().physics_frame
+
+
+func _done() -> void:
+	_h.free()
+
+
+func test_walks_right_at_speed():
+	var r := _rook()
+	var x0 := r.global_position.x
+	r.input_override = Vector2(1, 0)
+	await _ticks(60)
+	var dx := r.global_position.x - x0
+	T.ok(dx > 2.6 and dx < 3.3, "moved %.2f" % dx)
+	T.eq(r.facing, "right")
+	_done()
+
+
+func test_diagonal_not_faster():
+	var r := _rook()
+	r.input_override = Vector2(1, 1)
+	await _ticks(60)
+	var v := Vector2(r.velocity.x, r.velocity.z).length()
+	T.ok(v <= r.walk_speed + 0.01, "speed %.2f" % v)
+	_done()
+
+
+func test_run_is_faster():
+	var r := _rook()
+	var x0 := r.global_position.x
+	r.running = true
+	r.input_override = Vector2(1, 0)
+	await _ticks(60)
+	T.ok(r.global_position.x - x0 >= 4.5, "ran %.2f" % (r.global_position.x - x0))
+	_done()
+
+
+func test_stops_at_quay_edge():
+	var r := _rook(Vector3(-8, 0, 1))
+	r.input_override = Vector2(0, 1)
+	await _ticks(120)
+	T.ok(r.global_position.z <= HarbourLayout.QUAY_EDGE_Z, "z %.2f" % r.global_position.z)
+	T.ok(absf(r.global_position.y) < 0.05, "y %.2f" % r.global_position.y)
+	_done()
+
+
+func test_can_walk_to_pier_end():
+	var r := _rook()
+	r.input_override = Vector2(1, 0)
+	while r.global_position.x < 4.0:
+		await _ticks(1)
+	r.input_override = Vector2(0, 1)
+	await _ticks(300)
+	T.ok(r.global_position.z >= HarbourLayout.PIER_END_Z - 1.0, "z %.2f" % r.global_position.z)
+	T.ok(r.global_position.y > -0.3, "y %.2f" % r.global_position.y)
+	_done()
+
+
+func test_blocked_by_inn():
+	var r := _rook(Vector3(-9, 0, -3))
+	r.input_override = Vector2(0, -1)
+	await _ticks(120)
+	T.ok(r.global_position.z >= -4.0 - 0.35, "z %.2f" % r.global_position.z)
+	_done()
+
+
+func test_facing_follows_dominant_axis():
+	var r := _rook()
+	r.input_override = Vector2(0.3, -1)
+	await _ticks(5)
+	T.eq(r.facing, "up")
+	r.input_override = Vector2(-1, 0.2)
+	await _ticks(5)
+	T.eq(r.facing, "left")
+	_done()
+
+
+func test_dev_walk_parses():
+	T.eq(Walker.parse_walk("R40,D20,U10"), [[Vector2(1, 0), 40], [Vector2(0, 1), 20], [Vector2(0, -1), 10]])
+	T.eq(Walker.parse_walk("bad"), [])
