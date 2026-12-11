@@ -284,7 +284,7 @@ Everything else is ×1.
 
 | id | name | type | base stats | xp yield | learnset |
 | --- | --- | --- | --- | --- | --- |
-| `wick` | Wick | Ember | 55/60/50/65/55/70 | 64 | 1 ember_flick, 1 lunge, 8 low_growl, 11 hold_fast |
+| `wick` | Wick | Ember + Gloom | 55/60/50/65/55/70 | 64 | 1 ember_flick, 1 lunge, 8 low_growl, 11 hold_fast |
 | `tinclaw` | Tinclaw | Stone | 60/70/75/30/45/40 | 60 | 1 pinch, 1 brine_spray, 7 shell_up |
 | `gull` | Mourngull | Gale | 50/55/40/55/50/80 | 58 | 1 peck, 1 gust, 9 mourning_cry |
 
@@ -305,16 +305,19 @@ Everything else is ×1.
 
 **Interfaces:**
 - `TypeChart.multiplier(atk: String, def: String) -> float`
+- `TypeChart.multiplier_vs(atk: String, def_types: Array) -> float`: the product across the defender's types.
+- In `species.json`, each species has `types` as an array of 1 or 2 type names.
 - `Creature` (`RefCounted`):
   - `species_id`, `level`, `xp`, `hp`, `moves: Array[String]`, `status := ""`, `status_turns := 0`, `stages := {atk:0, def:0, foc:0, res:0, spd:0}`
   - `static create(species_id: String, level: int) -> Creature`: hp is max, xp is `level³`, and moves are the last 4 learned at or below the level.
-  - `max_hp() -> int`, `stat(key) -> int` (with stages applied), `type() -> String`, `fainted() -> bool`
+  - `max_hp() -> int`, `stat(key) -> int` (with stages applied), `types() -> Array`, `fainted() -> bool`
   - `gain_xp(n) -> Array[int]`: returns the new levels reached, recomputes max HP, keeps damage taken, and adds moves learned at the new levels (the oldest move drops when over 4).
   - `heal_full()`: restores HP, clears status and resets stages.
   - `to_dict()` and `from_dict()`.
 
 - [ ] **Step 1: Write failing tests:**
   - `test_type_chart`: `multiplier("Tide","Ember") == 2.0`, `("Ember","Stone") == 0.5`, `("Gale","Tide") == 1.0`.
+  - `test_dual_type`: against `["Ember","Gloom"]` (Wick): Stone, Tide and Gale give 2.0, Wild gives 0.5, Ember and Gloom give 1.0. `Creature.create("wick", 12).types() == ["Ember","Gloom"]`.
   - `test_stat_formula`: `Creature.create("wick", 12)`: `max_hp() == 35`, `stat("spd") == 21`.
   - `test_learnset_at_level`: Wick at level 12 knows all 4 moves; Tinclaw at level 6 knows 2.
   - `test_stage_multiplier`: def +1 gives ×1.5; −2 gives ×0.5.
@@ -335,8 +338,8 @@ Everything else is ×1.
 - **Order:** higher Speed acts first. Ties are broken by the RNG.
 - **Accuracy:** roll against the move's accuracy.
 - **Damage** = `floor(floor(floor(2*L/5+2) * power * A / D) / 50) + 2`, then:
-  - × 1.25 STAB (same-type bonus)
-  - × the type multiplier
+  - × 1.25 STAB (same-type bonus) when the move's type is any of the user's types
+  - × `multiplier_vs` the defender's types
   - × a random factor from 0.85 to 1.0
   - physical attacks: A = atk and D = def; focus attacks: A = foc and D = res
   - × 0.5 for a physical attack by a Burned creature
@@ -366,7 +369,7 @@ Everything else is ×1.
     - `{t:"xp", amount}`
     - `{t:"level", level}`
   - `result: String`, which is `""`, `"won"` or `"lost"`.
-- **AI:** pick the damaging move with the highest expected damage (power × type multiplier × STAB × accuracy). Use a status move instead when the target has no status and the RNG rolls below 0.3.
+- **AI:** pick the damaging move with the highest expected damage (power × `multiplier_vs` × STAB × accuracy). Use a status move instead when the target has no status and the RNG rolls below 0.3.
 
 - [ ] **Step 1: Write failing tests** (all with a fixed seed):
   - `test_faster_moves_first`

@@ -221,6 +221,9 @@ Everything else in this section is **Claude's proposal**, written at Vic's reque
 - Each creature has up to 4 moves.
 - Stats: HP, Attack, Defence, Focus (special), Resolve (special defence), Speed. Levels and experience.
 - **Six types**, with a type chart: Tide, Ember, Stone, Gale, Wild, Gloom.
+- **Creatures can have one or two types (decided, Vic, 2026-12-11).** Against a dual type, the two multipliers multiply together. The same-type bonus applies when the move matches either of the user's types.
+  - **Wick is Ember and Gloom:** fire and ghost, a candle that burns at funerals.
+  - Wick is weak to Tide, Stone and Gale, and resists Wild.
 - **Statuses:** Soaked, Burned, Shaken, Asleep.
 - **Battle screen:** its own layout, deliberately not Pokémon's. Painted backdrop per area, 96×96 sprites, HP shown in Dusk's style.
 - **Chapter 1 battles (decided: fights with shady townsfolk are how clues come loose):**
