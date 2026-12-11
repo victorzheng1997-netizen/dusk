@@ -74,3 +74,11 @@ func test_rook_in_frame_at_bounds():
 func _clear_npcs() -> void:
 	for n in _h.get_node("Npcs").get_children():
 		n.set_present(false)
+
+
+# Look pass 3: a clear tilt-shift, Octopath's diorama look.
+func test_tilt_shift_is_strong():
+	var rig := _rig()
+	var a: CameraAttributesPractical = rig.get_node("Camera").attributes
+	T.ok(a.dof_blur_amount >= 0.1, "blur %.2f" % a.dof_blur_amount)
+	_h.free()

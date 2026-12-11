@@ -282,3 +282,31 @@ func test_terraces_do_not_go_round_the_lad():
 		r.input_override = Vector2.ZERO
 		T.ok(r.global_position.x < 16.4, "from %s ended at %s" % [start, r.global_position])
 	h.free()
+
+
+# Look pass 3: moonlight on the water. The moon is at infinity, so its
+# glade sits at a fixed offset from the camera, like the real thing.
+func test_water_draws_the_moon_glade():
+	var h := _scene()
+	var m := (h.get_node("World/Water") as MeshInstance3D).get_active_material(0) as ShaderMaterial
+	T.ok(m.get_shader_parameter("moon_strength") > 0.0, "moon glade on")
+	T.eq(m.get_shader_parameter("moon_offset_x"), HarbourLayout.MOON.sky_offset_x)
+	T.ok(m.get_shader_parameter("moon_sheen") > 0.0, "moonlit wave crests")
+	h.free()
+
+
+# Look pass 3: Octopath's glow, a vignette and warm-cool grading, drawn
+# under the UI so dialogue and menus stay clean.
+func test_grade_and_glow():
+	var h := _scene()
+	var e: Environment = h.get_node("Environment").environment
+	T.ok(e.glow_intensity >= 1.2, "glow %.2f" % e.glow_intensity)
+	T.ok(e.glow_hdr_threshold <= 0.9, "threshold %.2f" % e.glow_hdr_threshold)
+	var g = h.get_node_or_null("Grade")
+	T.ok(g is CanvasLayer, "grade layer")
+	if g is CanvasLayer:
+		T.ok(g.layer < 10, "under the dialogue box (layer 10)")
+		var m := (g.get_node("Rect") as ColorRect).material as ShaderMaterial
+		T.ok(m.get_shader_parameter("vignette") > 0.0, "vignette")
+		T.ok(m.get_shader_parameter("split_tone") > 0.0, "warm-cool split tone")
+	h.free()

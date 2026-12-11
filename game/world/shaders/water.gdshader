@@ -25,6 +25,16 @@ uniform float view_pitch_deg = 32.0;
 uniform float glint_strength = 1.4;
 uniform float column_glow = 0.018;
 
+// The moon's glade: a silver path of glints from the far water toward the
+// viewer. The moon is at infinity, so the path keeps a fixed x offset from
+// the camera. moon_sheen lifts every wave crest a little, so open water reads
+// as moving water, not a black hole.
+uniform float moon_offset_x = -5.0;
+uniform vec4 moon_color : source_color = vec4(0.79, 0.84, 0.92, 1.0);
+uniform float moon_strength = 0.0;
+uniform float moon_glade_width = 2.6;
+uniform float moon_sheen = 0.0;
+
 varying vec2 world_xz;
 
 void vertex() {
@@ -62,6 +72,20 @@ void fragment() {
 		// The soft glow shimmers with the waves so it never reads as a beam.
 		float shimmer = clamp(0.5 + n.x * 1.5, 0.0, 1.0);
 		em += reflect_color[i].rgb * k * (column_glow * shimmer + glint * glint_strength);
+	}
+
+	if (moon_strength > 0.0) {
+		float along = p.y - edge_z;
+		float gx = CAMERA_POSITION_WORLD.x + moon_offset_x;
+		// Wider and sparser toward the viewer, as glades are.
+		float w = moon_glade_width * (0.6 + 0.04 * max(along, 0.0));
+		float across = 1.0 - smoothstep(w * 0.25, w, abs(p.x - gx));
+		float near_edge = smoothstep(0.0, 1.0, along);
+		float glint = step(0.40 - 0.24 * across, slope) * across;
+		float shimmer = clamp(0.5 + n.x * 1.5, 0.0, 1.0);
+		em += moon_color.rgb * near_edge * moon_strength * (glint * 0.9 + across * shimmer * 0.09);
+		// Crests catch a little moonlight everywhere.
+		em += moon_color.rgb * near_edge * moon_sheen * step(0.7, slope);
 	}
 
 	ALBEDO = albedo.rgb;

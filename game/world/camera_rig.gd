@@ -34,7 +34,7 @@ func _ready() -> void:
 	attrs.dof_blur_near_enabled = true
 	attrs.dof_blur_near_distance = distance - 10.0
 	attrs.dof_blur_near_transition = 4.0
-	attrs.dof_blur_amount = 0.06
+	attrs.dof_blur_amount = 0.12
 	_cam.attributes = attrs
 	_target = get_node_or_null(target_path)
 	if _target:

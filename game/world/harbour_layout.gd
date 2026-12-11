@@ -143,7 +143,10 @@ const LIGHTS := [
 
 ## Moonlight: dim, cool, from the upper left and a little in front, so the
 ## camera-facing walls and steps get form. {rotation_degrees, color, energy}.
-const MOON := {"rotation": Vector3(-50, -35, 0), "color": Color("#9DB4D8"), "energy": 0.35}
+const MOON := {"rotation": Vector3(-50, -35, 0), "color": Color("#9DB4D8"), "energy": 0.5,
+	# The moon hangs upper left in the sky; being at infinity it keeps this
+	# x offset from the camera, and so does its glade on the water.
+	"sky_offset_x": -5.0, "glade_width": 3.4, "glade_color": Color("#C9D6EA"), "glade_strength": 1.8, "sheen": 0.08}
 
 ## Invisible collision walls: {name, min, max}.
 const WALLS := [

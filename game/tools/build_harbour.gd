@@ -368,6 +368,12 @@ func _build_water(world: Node) -> void:
 	m.set_shader_parameter("reflect_color", col)
 	m.set_shader_parameter("water_y", mi.position.y)
 	m.set_shader_parameter("edge_z", HarbourLayout.QUAY_EDGE_Z)
+	var moon: Dictionary = HarbourLayout.MOON
+	m.set_shader_parameter("moon_offset_x", moon.sky_offset_x)
+	m.set_shader_parameter("moon_color", moon.glade_color)
+	m.set_shader_parameter("moon_strength", moon.glade_strength)
+	m.set_shader_parameter("moon_sheen", moon.sheen)
+	m.set_shader_parameter("moon_glade_width", moon.glade_width)
 	var rig := CameraRig.new()
 	m.set_shader_parameter("view_pitch_deg", rig.pitch_deg)
 	rig.free()
@@ -511,7 +517,8 @@ func _build_lights(lights: Node) -> void:
 		fl.omni_range = l.radius
 		fl.shadow_enabled = l.shadow
 		fl.flicker = l.flicker
-		fl.light_volumetric_fog_energy = 1.5
+		# Lamps light the fog hard enough to read as shafts of light.
+		fl.light_volumetric_fog_energy = 4.0
 		_add(lights, fl, l.name)
 
 
@@ -535,13 +542,17 @@ func _build_environment() -> void:
 	e.background_color = Color("#1B1E2F")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color("#5F7880")
-	e.ambient_light_energy = 0.85
+	e.ambient_light_energy = 1.0
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	# Octopath's glow: wide soft halos round every flame and window.
 	e.glow_enabled = true
-	e.glow_intensity = 0.8
-	e.glow_bloom = 0.1
+	e.glow_intensity = 1.4
+	e.glow_bloom = 0.12
+	e.glow_hdr_threshold = 0.8
+	for lv in [1, 2, 3, 4, 5]:
+		e.set_glow_level(lv - 1, 1.0 if lv >= 2 else 0.0)
 	e.volumetric_fog_enabled = true
-	e.volumetric_fog_density = 0.012
+	e.volumetric_fog_density = 0.018
 	e.volumetric_fog_albedo = Color("#5F7880")
 	e.volumetric_fog_anisotropy = 0.3
 	e.volumetric_fog_length = 48.0
@@ -554,6 +565,27 @@ func _build_environment() -> void:
 	e.ssr_enabled = false
 	we.environment = e
 	_add(_root, we, "Environment")
+	_build_grade()
+
+
+## Warm-cool grade and vignette over the 3D, under the UI (layer 10 up).
+func _build_grade() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	_add(_root, layer, "Grade")
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = load("res://world/shaders/grade.gdshader")
+	m.set_shader_parameter("split_tone", 0.22)
+	m.set_shader_parameter("contrast", 1.08)
+	m.set_shader_parameter("vignette", 0.35)
+	m.set_shader_parameter("vignette_soft", 0.6)
+	m.set_shader_parameter("shadow_tint", Color(0.23, 0.30, 0.45))
+	m.set_shader_parameter("light_tint", Color(1.0, 0.80, 0.55))
+	rect.material = m
+	_add(layer, rect, "Rect")
 
 
 func _build_fog(fog: Node) -> void:
