@@ -1,0 +1,9 @@
+[
+  {
+    "id": "d_sabotage",
+    "clues": ["new_boards", "sawn_planks"],
+    "title": "The pier was sabotaged",
+    "text": "Someone sawed through the planks at the pier's end, then swapped in new boards to hide it. Ada didn't fall. The pier was made to fail.",
+    "sets_flag": "ded_sabotage"
+  }
+]

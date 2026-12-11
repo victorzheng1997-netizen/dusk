@@ -1,0 +1,32 @@
+{
+  "keepers_lamp": {
+    "id": "keepers_lamp",
+    "title": "A lamp at midnight",
+    "text": "Tobias saw a lamp moving on the pier near midnight. Two shapes, he thinks. He went back to bed.",
+    "source": "Old Tobias"
+  },
+  "new_boards": {
+    "id": "new_boards",
+    "title": "New boards at the pier's end",
+    "text": "The last stretch of the pier is pale, fresh timber. Salt hasn't touched it. Someone replaced it in the last day or two.",
+    "source": "The pier"
+  },
+  "changed_lock": {
+    "id": "changed_lock",
+    "title": "Ada's lock was changed",
+    "text": "The lock on Ada's door is brand new and stiff. Her old key on my ring doesn't fit it.",
+    "source": "Ada's door"
+  },
+  "working_late": {
+    "id": "working_late",
+    "title": "\"Working late\"",
+    "text": "Coyle's lad says the cannery crew were working late the night Ada died. He said it before I asked.",
+    "source": "Coyle's lad"
+  },
+  "sawn_planks": {
+    "id": "sawn_planks",
+    "title": "Sawn plank ends",
+    "text": "Old pier planks hidden under the quay steps. The breaks are clean saw cuts, most of the way through.",
+    "source": "Gull"
+  }
+}
