@@ -92,10 +92,17 @@ func _read_input() -> Vector2:
 		if step[1] <= 0:
 			_script_steps.pop_front()
 		return step[0]
-	if not player_controlled or Game.busy:
+	if not player_controlled or _game_busy():
 		return Vector2.ZERO
 	running = Input.is_action_pressed("run")
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down").limit_length(1.0)
+
+
+## Game.busy (a dialogue or menu is open). Looked up by path, because the
+## harbour builder runs without autoloads and can't compile a `Game` reference.
+func _game_busy() -> bool:
+	var g := get_node_or_null("/root/Game")
+	return g != null and g.busy
 
 
 ## Turns to look at a world point (an NPC turning to Rook, Rook to a door).

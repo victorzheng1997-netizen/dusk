@@ -31,12 +31,13 @@ func test_framing():
 func test_follows_and_clamps():
 	var rig := _rig()
 	var rook: Walker = _h.get_node("Rook")
+	_clear_npcs()
 	rook.running = true
 	rook.input_override = Vector2(1, 0)
-	await _ticks(200)
+	await _ticks(260)
 	rook.input_override = Vector2.ZERO
 	await _ticks(180)
-	T.ok(rook.global_position.x > 12.0, "rook x %.2f" % rook.global_position.x)
+	T.ok(rook.global_position.x > 19.0, "rook x %.2f" % rook.global_position.x)
 	T.ok(absf(rig.global_position.x - rig.limits_x.y) < 0.1, "rig x %.2f" % rig.global_position.x)
 	_h.free()
 
@@ -54,6 +55,7 @@ func test_rook_in_frame_at_bounds():
 	for dir in [1.0, -1.0]:
 		var rig := _rig()
 		var rook: Walker = _h.get_node("Rook")
+		_clear_npcs()
 		rook.running = true
 		rook.input_override = Vector2(dir, 0)
 		await _ticks(360)
@@ -64,3 +66,10 @@ func test_rook_in_frame_at_bounds():
 		var w := cam.get_viewport().get_visible_rect().size.x
 		T.ok(p.x > 0.05 * w and p.x < 0.95 * w, "dir %d: rook at %.0f%% of width (x %.1f)" % [dir, 100.0 * p.x / w, rook.global_position.x])
 		_h.free()
+
+
+## Tobias stands in the spawn lane and the lad shuts the east quay; these
+## tests are about the camera, so clear the way.
+func _clear_npcs() -> void:
+	for n in _h.get_node("Npcs").get_children():
+		n.set_present(false)

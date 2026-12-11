@@ -56,6 +56,9 @@ func test_sprites_use_world_scale():
 	var sprites := h.find_children("*", "Sprite3D", true, false)
 	T.ok(sprites.size() >= 5, "props %d" % sprites.size())
 	for s in sprites:
+		# Stand-ins from the 2D build are scaled up until Sol's sprites land.
+		if s.texture and s.texture.resource_path.contains("/placeholder/"):
+			continue
 		T.eq(s.pixel_size, 1.0 / 32.0, s.name)
 	h.free()
 
@@ -168,4 +171,82 @@ func test_terrace_walls_wear_a_fringe():
 	if f:
 		var s: Sprite3D = f.get_child(0)
 		T.eq(s.billboard, BaseMaterial3D.BILLBOARD_DISABLED)
+	h.free()
+
+
+func _tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+func _ticks(n: int) -> void:
+	for i in n:
+		await _tree().physics_frame
+
+
+func test_harbour_has_npcs_and_triggers():
+	var h := _scene()
+	for n in ["Tobias", "Lad", "Gull"]:
+		T.ok(h.get_node_or_null("Npcs/" + n) is Npc, "Npcs/" + n)
+	T.eq(h.get_node("Npcs/Tobias").dlg_label, "keeper")
+	T.eq(h.get_node("Npcs/Lad").hidden_if_flag, "lad_gone")
+	T.eq(h.get_node("Npcs/Gull").hidden_if_flag, "gull_befriended")
+	var required := []
+	for n in ["PierEnd", "AdaDoor", "InnDoor", "QuaySteps"]:
+		var t = h.get_node_or_null("Triggers/" + n)
+		T.ok(t is Trigger, "Triggers/" + n)
+		if t is Trigger and t.required_for_slice:
+			required.append(t.trigger_id)
+	required.sort()
+	T.eq(required, ["ada_door", "pier_end", "quay_steps"])
+	T.eq(h.get_node("Triggers/QuaySteps").kind, "step")
+	T.eq(h.get_node("Triggers/QuaySteps").requires_flag, "gull_befriended")
+	T.ok(h.has_node("World/EastBarricade"), "barricade wall")
+	h.free()
+
+
+func test_npcs_stand_on_the_quay():
+	var h := _scene()
+	await _ticks(2)
+	var space := h.get_world_3d().direct_space_state
+	for n in h.get_node("Npcs").get_children():
+		var from: Vector3 = n.global_position + Vector3(0, 1, 0)
+		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, -2.1, 0), 1, [n.get_rid()])
+		T.ok(not space.intersect_ray(q).is_empty(), "%s stands on ground" % n.name)
+	h.free()
+
+
+func _walk_east(h: Node3D, z: float, ticks: int) -> float:
+	var r: Walker = h.get_node("Rook")
+	r.global_position = Vector3(14, 0.05, z)
+	r.reset_physics_interpolation()
+	r.running = true
+	r.input_override = Vector2(1, 0)
+	await _ticks(ticks)
+	r.input_override = Vector2.ZERO
+	return r.global_position.x
+
+
+# Review Focus 1: no lane round the lad while he's there.
+func test_lad_shuts_every_lane():
+	var h := _scene()
+	for z in [-8.5, -6.0, -4.2, -2.0, 0.0, 1.2, 2.2]:
+		var x: float = await _walk_east(h, z, 120)
+		T.ok(x < 16.4, "lane z %.1f stopped at x %.2f" % [z, x])
+	h.free()
+
+
+func test_lane_opens_when_lad_gone():
+	var h := _scene()
+	(h.get_node("Npcs/Lad") as Npc).set_present(false)
+	var x: float = await _walk_east(h, 1.7, 120)
+	T.ok(x > 18.0, "past the gate at x %.2f" % x)
+	h.free()
+
+
+func test_tobias_lantern_has_source():
+	var h := _scene()
+	var l = h.get_node_or_null("Npcs/Tobias/Lantern")
+	T.ok(l is OmniLight3D, "lantern light")
+	if l is OmniLight3D:
+		T.ok(l.light_cull_mask & 1, "lights the world, not only characters")
 	h.free()

@@ -85,6 +85,33 @@ const PROPS := [
 	{"name": "RockWall", "tex": "rock_small", "pos": Vector3(-3.6, 0, -8.6)},
 	{"name": "RockHill", "tex": "rock_small", "pos": Vector3(3.0, 2.0, -12.5)},
 	{"name": "LampPath", "tex": "lamp_post", "pos": Vector3(2.1, 2.0, -9.6)},
+	# The east barricade, front to back.
+	{"name": "BarricadeBarrels", "tex": "barrels", "pos": Vector3(17.0, 0, 0.3)},
+	{"name": "BarricadeCrates", "tex": "crates", "pos": Vector3(17.0, 0, -1.2)},
+	{"name": "BarricadeNet", "tex": "net", "pos": Vector3(17.1, 0, -2.6)},
+	{"name": "BarricadeCratesBack", "tex": "crates", "pos": Vector3(17.0, 0, -4.2)},
+	{"name": "BarricadeBarrel", "tex": "barrel", "pos": Vector3(16.9, 0, -6.0)},
+	{"name": "BarricadeCratesLawn", "tex": "crates", "pos": Vector3(17.0, 0, -7.8)},
+]
+
+## People and creatures: {name, label, frames, pos, facing, hidden_if,
+## block_size, scale}. frames is under res://art/world/chars. scale is for
+## the 2D stand-ins only (placeholder/), 1.0 once Sol's sprites land.
+const NPCS := [
+	{"name": "Tobias", "label": "keeper", "frames": "placeholder/tobias", "pos": Vector3(7.2, 0, 1.0), "facing": "left", "scale": 1.75,
+		"lantern": {"pos": Vector3(0.35, 0.8, 0.1), "color": Color("#EEA964"), "energy": 1.2, "radius": 4.0}},
+	{"name": "Lad", "label": "lad", "frames": "placeholder/lad", "pos": Vector3(17.0, 0, 1.7), "facing": "left", "hidden_if": "lad_gone", "scale": 1.75,
+		"block_size": Vector3(1.2, 2.0, 1.8)},
+	{"name": "Gull", "label": "gull", "frames": "placeholder/gull", "pos": Vector3(20.5, 0, 1.6), "facing": "left", "hidden_if": "gull_befriended", "scale": 1.25},
+]
+
+## Story hotspots, boxes standing on the ground at pos: {name, id, label, kind,
+## pos, size, requires, hidden_if, required}.
+const TRIGGERS := [
+	{"name": "PierEnd", "id": "pier_end", "label": "pier_end", "kind": "examine", "pos": Vector3(4.0, 0, 13.5), "size": Vector3(2, 1.5, 1), "required": true},
+	{"name": "AdaDoor", "id": "ada_door", "label": "ada_door", "kind": "examine", "pos": Vector3(8.5, 0, -4.4), "size": Vector3(1.4, 2, 0.6), "required": true},
+	{"name": "InnDoor", "id": "inn_door", "label": "inn_door", "kind": "examine", "pos": Vector3(-9.0, 0, -3.9), "size": Vector3(1.4, 2, 0.6)},
+	{"name": "QuaySteps", "id": "quay_steps", "label": "quay_steps", "kind": "step", "pos": Vector3(22.5, 0, 2.0), "size": Vector3(2, 1, 1.2), "requires": "gull_befriended", "required": true},
 ]
 
 ## {name, pos, color, energy, radius, shadow, flicker, source, reflect}.
@@ -118,6 +145,9 @@ const WALLS := [
 	{"name": "BoundEast", "min": Vector3(24, -1, -24), "max": Vector3(24.4, 6, 3)},
 	{"name": "BoundNorth", "min": Vector3(-24.4, -1, -20.4), "max": Vector3(24.4, 8, -20.0)},
 	{"name": "LampPathPost", "min": Vector3(1.95, 2.0, -9.75), "max": Vector3(2.25, 4.5, -9.45)},
+	# Crates and barrels shut the east quay from the terrace wall down to the
+	# lad, who fills the last gap to the water (his block_size, NPCS).
+	{"name": "EastBarricade", "min": Vector3(16.4, -1, -9.2), "max": Vector3(17.6, 3, 0.8)},
 ]
 
 ## Lamp glass drawn over-bright on top of its prop: {prop tex: region in px}.

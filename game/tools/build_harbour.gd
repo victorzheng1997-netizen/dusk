@@ -86,9 +86,70 @@ func _extend(r: Node3D) -> void:
 	fill.light_volumetric_fog_energy = 0.0
 	fill.position = Vector3(0, 1.6, 2.4)
 	_add(rook, fill, "Fill")
+	_build_npcs(_add(r, Node3D.new(), "Npcs"))
+	_build_triggers(_add(r, Node3D.new(), "Triggers"))
 	var rig := CameraRig.new()
 	_add(r, rig, "CameraRig")
 	rig.target_path = rig.get_path_to(rook)
+
+
+func _build_npcs(parent: Node) -> void:
+	for d in HarbourLayout.NPCS:
+		var n := Npc.new()
+		n.frames_dir = "res://art/world/chars/" + d.frames
+		n.dlg_label = d.label
+		n.hidden_if_flag = d.get("hidden_if", "")
+		n.start_facing = d.get("facing", "down")
+		n.placeholder_scale = d.get("scale", 1.0)
+		n.position = d.pos
+		_add(parent, n, d.name)
+		_capsule(n, 0.3, 1.6)
+		# NPCs are solid to Rook and Wick (who collide with layer 1).
+		n.collision_layer = 1
+		n.collision_mask = 1
+		var bs: Vector3 = d.get("block_size", Vector3.ZERO)
+		n.block_size = bs
+		if bs != Vector3.ZERO:
+			var gate := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = bs
+			gate.shape = box
+			gate.position.y = bs.y / 2.0
+			_add(n, gate, "Gate")
+		if d.has("lantern"):
+			var l: Dictionary = d.lantern
+			var fl := FlickerLight.new()
+			fl.position = l.pos
+			fl.light_color = l.color
+			fl.base_energy = l.energy
+			fl.light_energy = l.energy
+			fl.omni_range = l.radius
+			fl.shadow_enabled = false
+			fl.flicker = 0.08
+			fl.light_volumetric_fog_energy = 1.5
+			_add(n, fl, "Lantern")
+
+
+func _build_triggers(parent: Node) -> void:
+	for d in HarbourLayout.TRIGGERS:
+		var t := Trigger.new()
+		t.trigger_id = d.id
+		t.dlg_label = d.label
+		t.kind = d.kind
+		t.requires_flag = d.get("requires", "")
+		t.hidden_if_flag = d.get("hidden_if", "")
+		t.required_for_slice = d.get("required", false)
+		t.size = d.size
+		t.position = d.pos + Vector3(0, d.size.y / 2.0, 0)
+		# Watches the character layer (Rook and Wick); Harbour checks it's Rook.
+		t.collision_layer = 0
+		t.collision_mask = 2
+		_add(parent, t, d.name)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = d.size
+		shape.shape = box
+		_add(t, shape, "Shape")
 
 
 func _capsule(body: Node3D, radius: float, height: float) -> void:

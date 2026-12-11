@@ -1,0 +1,27 @@
+class_name Trigger
+extends Area3D
+## A story hotspot: a box on the ground. "examine": face it and press
+## confirm. "step": fires when Rook walks into it.
+
+@export var trigger_id := ""
+@export var dlg_label := ""
+@export_enum("examine", "step") var kind := "examine"
+@export var requires_flag := ""
+@export var hidden_if_flag := ""
+@export var required_for_slice := false
+@export var size := Vector3.ONE
+
+
+func is_active(state: GameStateData) -> bool:
+	if requires_flag != "" and not state.has_flag(requires_flag):
+		return false
+	return hidden_if_flag == "" or not state.has_flag(hidden_if_flag)
+
+
+## Ground distance (x and z) from p to the box; 0 inside it.
+func distance_to_point(p: Vector3) -> float:
+	var local := to_local(p)
+	var half := size / 2.0
+	var dx := maxf(absf(local.x) - half.x, 0.0)
+	var dz := maxf(absf(local.z) - half.z, 0.0)
+	return Vector2(dx, dz).length()
