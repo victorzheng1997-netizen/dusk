@@ -31,7 +31,7 @@ CONTRACT = {
         "flowers_a": (15, 12), "flowers_b": (18, 10), "weeds_wall": (64, 14), "pebbles": (16, 8),
     },
 }
-CHAR_CANVAS = {"rook": (64, 64), "wick": (48, 48)}
+CHAR_CANVAS = {"rook": (64, 64), "wick": (48, 48), "tobias": (64, 64), "lad": (64, 64), "gull": (32, 32)}
 
 
 def char_names():
