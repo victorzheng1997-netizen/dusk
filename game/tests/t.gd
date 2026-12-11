@@ -1,0 +1,26 @@
+class_name T
+extends RefCounted
+## Tiny assertion helpers for the headless test runner.
+
+static var current := ""
+static var failures: Array[String] = []
+
+
+static func eq(a, b, msg := "") -> void:
+	if typeof(a) != typeof(b) and not (_is_num(a) and _is_num(b)):
+		_fail("expected %s (%s), got %s (%s) %s" % [var_to_str(b), type_string(typeof(b)), var_to_str(a), type_string(typeof(a)), msg])
+	elif a != b:
+		_fail("expected %s, got %s %s" % [var_to_str(b), var_to_str(a), msg])
+
+
+static func ok(cond: bool, msg := "") -> void:
+	if not cond:
+		_fail("not ok %s" % msg)
+
+
+static func _is_num(v) -> bool:
+	return typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT
+
+
+static func _fail(text: String) -> void:
+	failures.append("%s: %s" % [current, text.strip_edges()])
