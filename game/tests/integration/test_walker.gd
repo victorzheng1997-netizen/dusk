@@ -160,3 +160,44 @@ func test_climbs_to_the_top_terrace():
 	await _ticks(600)
 	T.ok(r.global_position.y > 3.9 and r.global_position.z < -16.0, "y %.2f z %.2f" % [r.global_position.y, r.global_position.z])
 	_done()
+
+
+func test_busy_ignores_keyboard():
+	var r := _rook()
+	var x0 := r.global_position.x
+	Game.busy = true
+	Input.action_press("move_right")
+	await _ticks(30)
+	Input.action_release("move_right")
+	Game.busy = false
+	T.ok(absf(r.global_position.x - x0) < 0.05, "moved %.2f while busy" % (r.global_position.x - x0))
+	_done()
+
+
+func test_keyboard_moves_when_not_busy():
+	var r := _rook()
+	var x0 := r.global_position.x
+	Input.action_press("move_right")
+	await _ticks(30)
+	Input.action_release("move_right")
+	T.ok(r.global_position.x - x0 > 0.5, "moved %.2f" % (r.global_position.x - x0))
+	_done()
+
+
+func test_facing_vec_follows_diagonal():
+	var r := _rook()
+	r.input_override = Vector2(1, -1)
+	await _ticks(20)
+	T.ok(r.facing_vec.is_equal_approx(Vector2(1, -1).normalized()), "facing_vec %s" % r.facing_vec)
+	T.ok(r.facing == "right" or r.facing == "up", r.facing)
+	_done()
+
+
+func test_face_toward():
+	var r := _rook()
+	r.face_toward(r.global_position + Vector3(0, 0, -3))
+	T.eq(r.facing, "up")
+	T.ok(r.facing_vec.is_equal_approx(Vector2(0, -1)), "facing_vec %s" % r.facing_vec)
+	r.face_toward(r.global_position + Vector3(-2, 0, 0.5))
+	T.eq(r.facing, "left")
+	_done()
