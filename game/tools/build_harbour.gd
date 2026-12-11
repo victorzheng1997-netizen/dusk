@@ -14,15 +14,20 @@ func _init() -> void:
 	_root.name = "Harbour"
 	var world := _add(_root, Node3D.new(), "World")
 	_build_blocks(world)
-	_build_slopes(world)
+	_build_terraces(world)
 	_build_steps(world)
 	_build_posts(world)
 	_build_roofs(world)
 	_build_facades(world)
 	_build_water(world)
 	_build_walls(world)
-	_build_props(_add(_root, Node3D.new(), "Props"))
-	_build_lights(_add(_root, Node3D.new(), "Lights"))
+	var props := _add(_root, Node3D.new(), "Props")
+	_build_props(props)
+	_build_ground(_add(props, Node3D.new(), "Ground"))
+	_build_fringe(_add(props, Node3D.new(), "Fringe"))
+	var lights := _add(_root, Node3D.new(), "Lights")
+	_build_lights(lights)
+	_build_moon(lights)
 	_build_environment()
 	_build_fog(_add(_root, Node3D.new(), "Fog"))
 	var spawn := _add(_root, Marker3D.new(), "Spawn")
@@ -97,10 +102,12 @@ func _tex(rel: String) -> Texture2D:
 	return load(p)
 
 
-func _block_mat(tex_name: String, rough: float) -> StandardMaterial3D:
-	var key := "%s/%s" % [tex_name, rough]
+func _block_mat(tex_name: String, rough: float, tint := Color.WHITE) -> StandardMaterial3D:
+	var key := "%s/%s/%s" % [tex_name, rough, tint]
 	if not _materials.has(key):
-		_materials[key] = WorldScale.block_material(_tex("textures/" + tex_name), rough)
+		var m := WorldScale.block_material(_tex("textures/" + tex_name), rough)
+		m.albedo_color = tint
+		_materials[key] = m
 	return _materials[key]
 
 
@@ -148,16 +155,24 @@ func _slab_size(x: Vector2, z_from: float, z_to: float, y_from: float, y_to: flo
 	return Vector3(x.y - x.x, SLAB, Vector2(z_from - z_to, y_to - y_from).length())
 
 
-func _build_slopes(world: Node) -> void:
-	for sl in HarbourLayout.SLOPES:
-		var mi := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = _slab_size(sl.x, sl.z_from, sl.z_to, sl.y_from, sl.y_to)
-		mi.mesh = mesh
-		mi.material_override = _block_mat(sl.tex, 0.9)
-		mi.transform = _tilted(sl.x, sl.z_from, sl.z_to, sl.y_from, sl.y_to)
-		_add(world, mi, sl.name)
-		_collider(mi, mesh.size)
+## Each terrace: a retaining wall block, topped by a thin cap that is grass
+## either side of the path and cobbles on it. The cap lips 8 cm over the
+## wall face so the top edge reads as a line.
+func _build_terraces(world: Node) -> void:
+	var wall_tex := "terrace_wall" if ResourceLoader.exists(ART + "textures/terrace_wall.png") else "stone_wall"
+	var grass_tex := "grass_v2" if ResourceLoader.exists(ART + "textures/grass_v2.png") else "grass"
+	var x: Vector2 = HarbourLayout.TERRACE_X
+	var px: Vector2 = HarbourLayout.PATH_X
+	for t in HarbourLayout.TERRACES:
+		var top: float = t.y_to
+		_box(world, "TerraceWall" + t.name, Vector3(x.x, -0.2, t.z_back), Vector3(x.y, top - 0.1, t.z_front), _block_mat(wall_tex, 0.9))
+		var lip: float = t.z_front + 0.08
+		if not t.get("path", true):
+			_box(world, "TerraceGrass" + t.name, Vector3(x.x, top - 0.1, t.z_back), Vector3(x.y, top, lip), _block_mat(grass_tex, 0.9))
+			continue
+		_box(world, "TerraceGrassWest" + t.name, Vector3(x.x, top - 0.1, t.z_back), Vector3(px.x, top, lip), _block_mat(grass_tex, 0.9))
+		_box(world, "TerraceGrassEast" + t.name, Vector3(px.y, top - 0.1, t.z_back), Vector3(x.y, top, lip), _block_mat(grass_tex, 0.9))
+		_box(world, "TerracePath" + t.name, Vector3(px.x, top - 0.1, t.z_back), Vector3(px.y, top, lip), _block_mat("cobbles", 0.85))
 
 
 ## Invisible walkable ramp under a stair flight.
@@ -172,7 +187,13 @@ func _ramp(world: Node, name: String, x: Vector2, z_from: float, z_to: float, y_
 	_add(body, shape, "Shape")
 
 
+## Each step is a darker riser block plus a light tread slab that noses
+## 5 cm forward, so every step edge catches light as a line.
 func _build_steps(world: Node) -> void:
+	var tread_tex := "step_tread" if ResourceLoader.exists(ART + "textures/step_tread.png") else "steps"
+	var riser_tex := "step_riser" if ResourceLoader.exists(ART + "textures/step_riser.png") else "steps"
+	var riser := _block_mat(riser_tex, 0.9, Color(0.62, 0.62, 0.68))
+	var tread := _block_mat(tread_tex, 0.85)
 	var i := 0
 	for f in HarbourLayout.STEPS:
 		var n: int = f.count
@@ -180,10 +201,13 @@ func _build_steps(world: Node) -> void:
 			var z0: float = lerpf(f.z_from, f.z_to, float(k) / n)
 			var z1: float = lerpf(f.z_from, f.z_to, float(k + 1) / n)
 			var top: float = lerpf(f.y_from, f.y_to, float(k + 1) / n)
-			_box(world, "Steps%d" % i, Vector3(f.x.x, 0, z1), Vector3(f.x.y, top, z0), _block_mat("steps", 0.85), false)
+			_box(world, "Steps%d" % i, Vector3(f.x.x, f.y_from - 0.2, z1), Vector3(f.x.y, top - 0.06, z0), riser, false)
+			_box(world, "Tread%d" % i, Vector3(f.x.x, top - 0.06, z1), Vector3(f.x.y, top, z0 + 0.05), tread, false)
 			i += 1
 		# Characters have no step-up, so each flight walks as one smooth ramp.
-		_ramp(world, "StepsRamp%d" % i, f.x, f.z_from, f.z_to, f.y_from, f.y_to)
+		# It tops out 0.4 m early so it meets the terrace cap flush instead of
+		# leaving the cap's lip as a 5 cm ledge to snag on.
+		_ramp(world, "StepsRamp%d" % i, f.x, f.z_from, f.z_to + 0.4, f.y_from, f.y_to)
 
 
 func _build_posts(world: Node) -> void:
@@ -237,8 +261,24 @@ func _build_water(world: Node) -> void:
 	m.set_shader_parameter("texel_density", WorldScale.TEXELS_PER_METRE)
 	m.set_shader_parameter("normal_a", _wave_normals(11, 0.9))
 	m.set_shader_parameter("normal_b", _wave_normals(29, 1.6))
-	mi.material_override = m
 	mi.position = Vector3(0, -1.6, 16.3)
+	var pos := PackedVector4Array()
+	var col := PackedVector4Array()
+	for l in HarbourLayout.LIGHTS:
+		if l.get("reflect", false):
+			pos.append(Vector4(l.pos.x, l.pos.y, l.pos.z, l.energy))
+			col.append(Vector4(l.color.r, l.color.g, l.color.b, 1.0))
+	m.set_shader_parameter("reflect_count", pos.size())
+	pos.resize(8)
+	col.resize(8)
+	m.set_shader_parameter("reflect_pos", pos)
+	m.set_shader_parameter("reflect_color", col)
+	m.set_shader_parameter("water_y", mi.position.y)
+	m.set_shader_parameter("edge_z", HarbourLayout.QUAY_EDGE_Z)
+	var rig := CameraRig.new()
+	m.set_shader_parameter("view_pitch_deg", rig.pitch_deg)
+	rig.free()
+	mi.material_override = m
 	_add(world, mi, "Water")
 
 
@@ -280,6 +320,74 @@ func _build_props(props: Node) -> void:
 			_add_glass(s, HarbourLayout.PROP_GLOWS[p.tex])
 
 
+## Tufts, flowers and pebbles on the grass. Small and many, so they cast no
+## shadow; the ground under them is already lit.
+func _build_ground(ground: Node) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = HarbourLayout.SCATTER_SEED
+	var kinds: Array = HarbourLayout.SCATTER_KINDS
+	var total := 0
+	for k in kinds:
+		total += k.weight
+	var i := 0
+	for a in HarbourLayout.SCATTER_AREAS:
+		var area: float = (a.x.y - a.x.x) * (a.z.y - a.z.x)
+		# Clumps average (1 + CLUMP_MAX) / 2 items.
+		var clumps := int(area * HarbourLayout.SCATTER_DENSITY * 2.0 / (1 + HarbourLayout.CLUMP_MAX))
+		for j in clumps:
+			var c := Vector2(rng.randf_range(a.x.x, a.x.y), rng.randf_range(a.z.x, a.z.y))
+			for m in rng.randi_range(1, HarbourLayout.CLUMP_MAX):
+				var r := HarbourLayout.CLUMP_RADIUS
+				var p := c + Vector2(rng.randf_range(-r, r), rng.randf_range(-r, r))
+				var pick := rng.randi_range(1, total)
+				var flip := rng.randf() < 0.5
+				if _kept_out(p):
+					continue
+				var kind: Dictionary = kinds[0]
+				for k in kinds:
+					pick -= k.weight
+					if pick <= 0:
+						kind = k
+						break
+				var s := WorldScale.sprite(_tex("props/" + kind.tex))
+				s.flip_h = flip
+				s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				# Snap to the texel grid so nothing sits between pixels.
+				s.position = Vector3(snappedf(p.x, 1.0 / 32.0), a.y, snappedf(p.y, 1.0 / 32.0))
+				_add(ground, s, "%s%d" % [kind.tex, i])
+				i += 1
+
+
+func _kept_out(p: Vector2) -> bool:
+	for r in HarbourLayout.SCATTER_KEEP_OUT:
+		if p.x > r.min.x and p.x < r.max.x and p.y > r.min.y and p.y < r.max.y:
+			return true
+	return false
+
+
+## Ivy hanging over each terrace wall's lip: flat sprites on the wall face,
+## top row level with the terrace top. The path gap stays clear.
+func _build_fringe(fringe: Node) -> void:
+	var tex := _tex("props/" + HarbourLayout.FRINGE_TEX)
+	var w := WorldScale.px(tex.get_width())
+	var i := 0
+	for t in HarbourLayout.TERRACES:
+		var x: float = HarbourLayout.FRINGE_X.x
+		while x + w <= HarbourLayout.FRINGE_X.y:
+			var cx := x + w / 2.0
+			x += w
+			var on_path: bool = cx + w / 2.0 > HarbourLayout.PATH_X.x and cx - w / 2.0 < HarbourLayout.PATH_X.y
+			if on_path and t.get("path", true):
+				continue
+			var s := WorldScale.sprite(tex)
+			s.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			s.flip_h = i % 2 == 1
+			s.position = Vector3(cx, t.y_to - WorldScale.px(tex.get_height()), t.z_front + 0.1)
+			_add(fringe, s, "Fringe%d" % i)
+			i += 1
+
+
 ## Re-draws a prop's lamp glass unshaded and over-bright so it glows and blooms.
 func _add_glass(prop: Sprite3D, region: Rect2) -> void:
 	var g := Sprite3D.new()
@@ -314,6 +422,19 @@ func _build_lights(lights: Node) -> void:
 		_add(lights, fl, l.name)
 
 
+func _build_moon(lights: Node) -> void:
+	var m := HarbourLayout.MOON
+	var d := DirectionalLight3D.new()
+	d.rotation_degrees = m.rotation
+	d.light_color = m.color
+	d.light_energy = m.energy
+	d.shadow_enabled = true
+	d.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	d.directional_shadow_max_distance = 60.0
+	d.light_volumetric_fog_energy = 0.4
+	_add(lights, d, "Moon")
+
+
 func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
@@ -335,8 +456,9 @@ func _build_environment() -> void:
 	e.fog_light_color = Color("#262C3C")
 	e.fog_density = 0.012
 	e.fog_sky_affect = 1.0
-	e.ssr_enabled = true
-	e.ssr_max_steps = 48
+	# No SSR: it drops whatever is off-screen. The water shader draws lamp
+	# reflections itself (see _build_water).
+	e.ssr_enabled = false
 	we.environment = e
 	_add(_root, we, "Environment")
 

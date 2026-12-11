@@ -13,30 +13,40 @@ const SPAWN := Vector3(0, 0, 1)
 ## {name, min, max, tex, rough, solid}. tex is relative to res://art/world/textures.
 const BLOCKS := [
 	{"name": "QuaySlab", "min": Vector3(-40, -0.2, -4), "max": Vector3(40, 0, 0), "tex": "cobbles"},
-	{"name": "QuayWet", "min": Vector3(-40, -0.2, 0), "max": Vector3(40, 0, 2.6), "tex": "cobbles_wet", "rough": 0.3},
+	# Wet only in look: glossy stone threw window lights into floating blobs.
+	{"name": "QuayWet", "min": Vector3(-40, -0.2, 0), "max": Vector3(40, 0, 2.6), "tex": "cobbles_wet", "rough": 0.75},
 	{"name": "QuayWall", "min": Vector3(-40, -2.4, 2.2), "max": Vector3(40, -0.2, 2.6), "tex": "quay_wall"},
 	{"name": "PierDeck", "min": Vector3(3, -0.25, 2.6), "max": Vector3(5, -0.05, 14), "tex": "planks"},
 	{"name": "Inn", "min": Vector3(-14, 0, -8), "max": Vector3(-4, 6, -4), "tex": "plaster_wall"},
 	{"name": "Cottage", "min": Vector3(5, 0, -8), "max": Vector3(12, 4.5, -4.5), "tex": "stone_wall"},
-	{"name": "RockLeft", "min": Vector3(-4.6, 0.4, -9.6), "max": Vector3(-2.0, 1.9, -7.4), "tex": "rock"},
-	{"name": "RockRight", "min": Vector3(2.0, 1.7, -14.6), "max": Vector3(4.8, 3.0, -12.0), "tex": "rock"},
+	# Ground behind the quay, split round the cobbled path.
+	{"name": "LawnWest", "min": Vector3(-40, -0.2, -9), "max": Vector3(-1.5, 0, -4), "tex": "grass_v2"},
+	{"name": "LawnEast", "min": Vector3(1.5, -0.2, -9), "max": Vector3(40, 0, -4), "tex": "grass_v2"},
+	{"name": "PathFoot", "min": Vector3(-1.5, -0.2, -9), "max": Vector3(1.5, 0, -4), "tex": "cobbles"},
 ]
+
+## The hill as stone-walled terraces (Octopath reads: big things are blocks,
+## the drop between levels is a wall). {name, z_front, z_back, y_from, y_to}.
+## Each is a retaining wall whose top is a grass cap split round the path.
+const TERRACES := [
+	{"name": "1", "z_front": -9.0, "z_back": -15.0, "y_from": 0.0, "y_to": 2.0},
+	{"name": "2", "z_front": -15.0, "z_back": -21.0, "y_from": 2.0, "y_to": 4.0},
+	# Not walkable (BoundNorth stops you first): closes the view at the top.
+	{"name": "3", "z_front": -21.0, "z_back": -40.0, "y_from": 4.0, "y_to": 7.0, "path": false},
+]
+const PATH_X := Vector2(-1.5, 1.5)
+const TERRACE_X := Vector2(-40, 40)
 
 ## Pier posts: 0.25 m square, visual only.
 const POST_XS := [3.0, 5.0]
 const POST_ZS := [3.5, 6.0, 8.5, 11.0, 13.5]
 const POST_Y := Vector2(-3.0, 0.6)
 
-## The hill behind the quay: sloped slabs {name, x, z_from, z_to, y_from, y_to, tex}.
-## Rises 4 m over 18 m, about 12.5 degrees.
-const SLOPES := [
-	{"name": "HillWest", "x": Vector2(-40, -1.5), "z_from": -4.0, "z_to": -22.0, "y_from": 0.0, "y_to": 4.0, "tex": "grass"},
-	{"name": "HillEast", "x": Vector2(1.5, 40), "z_from": -4.0, "z_to": -22.0, "y_from": 0.0, "y_to": 4.0, "tex": "grass"},
-]
-
-## Stair flights up the hill path: {x, z_from, z_to, y_from, y_to, count}.
+## Stair flights up the path, one in front of each terrace wall:
+## {x, z_from, z_to, y_from, y_to, count}.
 const STEPS := [
-	{"x": Vector2(-1.5, 1.5), "z_from": -4.0, "z_to": -22.0, "y_from": 0.0, "y_to": 4.0, "count": 14},
+	{"x": Vector2(-1.5, 1.5), "z_from": -5.6, "z_to": -9.0, "y_from": 0.0, "y_to": 2.0, "count": 10},
+	{"x": Vector2(-1.5, 1.5), "z_from": -11.6, "z_to": -15.0, "y_from": 2.0, "y_to": 4.0, "count": 10},
 ]
 
 ## Roofs as prisms: {name, min, max} of the roof volume; the ridge runs along x.
@@ -69,23 +79,33 @@ const PROPS := [
 	{"name": "BollardD", "tex": "bollard", "pos": Vector3(14.0, 0, 2.3)},
 	{"name": "Boat", "tex": "boat", "pos": Vector3(13.8, 0, -2.6)},
 	{"name": "Fence", "tex": "fence", "pos": Vector3(13.4, 0, -4.7)},
-	{"name": "BushPath", "tex": "bush", "pos": Vector3(2.4, 0.27, -5.2)},
-	{"name": "BushHill", "tex": "bush", "pos": Vector3(-3.4, 1.56, -11.0)},
-	{"name": "RockPath", "tex": "rock_small", "pos": Vector3(-2.2, 0.22, -5.0)},
-	{"name": "RockHill", "tex": "rock_small", "pos": Vector3(3.0, 1.67, -11.5)},
+	{"name": "BushPath", "tex": "bush", "pos": Vector3(2.4, 0, -5.2)},
+	{"name": "BushHill", "tex": "bush", "pos": Vector3(-3.4, 2.0, -11.0)},
+	{"name": "RockPath", "tex": "rock_small", "pos": Vector3(-2.2, 0, -5.0)},
+	{"name": "RockWall", "tex": "rock_small", "pos": Vector3(-3.6, 0, -8.6)},
+	{"name": "RockHill", "tex": "rock_small", "pos": Vector3(3.0, 2.0, -12.5)},
+	{"name": "LampPath", "tex": "lamp_post", "pos": Vector3(2.1, 2.0, -9.6)},
 ]
 
-## {name, pos, color, energy, radius, shadow, flicker}
+## {name, pos, color, energy, radius, shadow, flicker, source, reflect}.
+## source is the prop or wall node the light comes from; a light with no
+## visible source makes no sense on screen. reflect: the water draws its
+## reflection (only lamps on the edge are close enough to be seen in it).
+const LAMP_HEAD := 2.85
 const LIGHTS := [
-	{"name": "InnWindowsWest", "pos": Vector3(-12, 2.6, -3.3), "color": Color("#F8C786"), "energy": 1.6, "radius": 6.0, "shadow": false, "flicker": 0.04},
-	{"name": "InnDoorLantern", "pos": Vector3(-9, 2.8, -3.4), "color": Color("#EEA964"), "energy": 1.8, "radius": 6.0, "shadow": false, "flicker": 0.1},
-	{"name": "InnWindowsEast", "pos": Vector3(-6, 2.6, -3.3), "color": Color("#F8C786"), "energy": 1.6, "radius": 6.0, "shadow": false, "flicker": 0.04},
-	{"name": "InnSideWindow", "pos": Vector3(-3.4, 2.6, -6), "color": Color("#F8C786"), "energy": 1.0, "radius": 4.0, "shadow": false, "flicker": 0.04},
-	{"name": "CottageCrack", "pos": Vector3(8.5, 1.6, -4.0), "color": Color("#EEA964"), "energy": 0.25, "radius": 2.0, "shadow": false, "flicker": 0.15},
-	{"name": "PathLantern", "pos": Vector3(1.9, 2.6, -11.0), "color": Color("#EEA964"), "energy": 1.4, "radius": 6.0, "shadow": false, "flicker": 0.08},
-	{"name": "LampWestLight", "pos": Vector3(-2.2, 2.85, 2.1), "color": Color("#EEA964"), "energy": 3.0, "radius": 10.0, "shadow": true, "flicker": 0.06},
-	{"name": "LampEastLight", "pos": Vector3(6.2, 2.85, 2.1), "color": Color("#EEA964"), "energy": 3.0, "radius": 10.0, "shadow": true, "flicker": 0.06},
+	{"name": "InnWindowsWest", "pos": Vector3(-12, 2.6, -3.6), "color": Color("#F8C786"), "energy": 1.4, "radius": 5.0, "shadow": false, "flicker": 0.04, "source": "InnFront"},
+	{"name": "InnDoorLantern", "pos": Vector3(-9, 2.8, -3.6), "color": Color("#EEA964"), "energy": 1.6, "radius": 5.0, "shadow": false, "flicker": 0.1, "source": "InnFront"},
+	{"name": "InnWindowsEast", "pos": Vector3(-6, 2.6, -3.6), "color": Color("#F8C786"), "energy": 1.4, "radius": 5.0, "shadow": false, "flicker": 0.04, "source": "InnFront"},
+	{"name": "InnSideWindow", "pos": Vector3(-3.5, 2.6, -6), "color": Color("#F8C786"), "energy": 1.0, "radius": 4.0, "shadow": false, "flicker": 0.04, "source": "InnSide"},
+	{"name": "CottageCrack", "pos": Vector3(8.5, 1.6, -4.2), "color": Color("#EEA964"), "energy": 0.25, "radius": 2.0, "shadow": false, "flicker": 0.15, "source": "CottageFront"},
+	{"name": "PathLantern", "pos": Vector3(2.1, 2.0 + LAMP_HEAD, -9.5), "color": Color("#EEA964"), "energy": 2.2, "radius": 7.0, "shadow": false, "flicker": 0.06, "source": "LampPath"},
+	{"name": "LampWestLight", "pos": Vector3(-2.2, LAMP_HEAD, 2.1), "color": Color("#EEA964"), "energy": 3.0, "radius": 10.0, "shadow": true, "flicker": 0.06, "source": "LampWest", "reflect": true},
+	{"name": "LampEastLight", "pos": Vector3(6.2, LAMP_HEAD, 2.1), "color": Color("#EEA964"), "energy": 3.0, "radius": 10.0, "shadow": true, "flicker": 0.06, "source": "LampEast", "reflect": true},
 ]
+
+## Moonlight: dim, cool, from the upper left and a little in front, so the
+## camera-facing walls and steps get form. {rotation_degrees, color, energy}.
+const MOON := {"rotation": Vector3(-50, -35, 0), "color": Color("#9DB4D8"), "energy": 0.35}
 
 ## Invisible collision walls: {name, min, max}.
 const WALLS := [
@@ -97,6 +117,7 @@ const WALLS := [
 	{"name": "BoundWest", "min": Vector3(-24.4, -1, -24), "max": Vector3(-24, 6, 3)},
 	{"name": "BoundEast", "min": Vector3(24, -1, -24), "max": Vector3(24.4, 6, 3)},
 	{"name": "BoundNorth", "min": Vector3(-24.4, -1, -20.4), "max": Vector3(24.4, 8, -20.0)},
+	{"name": "LampPathPost", "min": Vector3(1.95, 2.0, -9.75), "max": Vector3(2.25, 4.5, -9.45)},
 ]
 
 ## Lamp glass drawn over-bright on top of its prop: {prop tex: region in px}.
@@ -110,3 +131,32 @@ const FOG_BANKS := [
 	{"name": "BankEast", "pos": Vector3(37, 1, -4), "size": Vector3(10, 6, 30), "density": 0.2},
 	{"name": "BankSea", "pos": Vector3(0, -1, 18), "size": Vector3(86, 3, 24), "density": 0.12},
 ]
+
+## Ground dressing, scattered with a fixed seed: {name, y, x, z}. Areas where
+## tufts, flowers and pebbles stand. Paths and buildings are kept clear by
+## SCATTER_KEEP_OUT ({min, max} on x and z).
+const SCATTER_SEED := 7
+const SCATTER_DENSITY := 0.5  # items per square metre
+## Items come in clumps of 1 to CLUMP_MAX within CLUMP_RADIUS metres.
+const CLUMP_MAX := 3
+const CLUMP_RADIUS := 0.35
+const SCATTER_AREAS := [
+	{"name": "Lawn", "y": 0.0, "x": Vector2(-26, 26), "z": Vector2(-8.8, -4.3)},
+	{"name": "Terrace1", "y": 2.0, "x": Vector2(-26, 26), "z": Vector2(-14.8, -9.3)},
+	{"name": "Terrace2", "y": 4.0, "x": Vector2(-26, 26), "z": Vector2(-20.7, -15.3)},
+	{"name": "Terrace3", "y": 7.0, "x": Vector2(-26, 26), "z": Vector2(-26.0, -21.3)},
+]
+const SCATTER_KEEP_OUT := [
+	{"min": Vector2(-1.9, -21.0), "max": Vector2(1.9, 0)},
+	{"min": Vector2(-14.3, -8.3), "max": Vector2(-3.7, -3.7)},
+	{"min": Vector2(4.7, -8.3), "max": Vector2(12.3, -4.2)},
+	{"min": Vector2(1.6, -10.0), "max": Vector2(2.6, -9.2)},
+]
+## {tex, weight}
+const SCATTER_KINDS := [
+	{"tex": "tuft_a", "weight": 3}, {"tex": "tuft_b", "weight": 3}, {"tex": "tuft_c", "weight": 2},
+	{"tex": "flowers_a", "weight": 1}, {"tex": "flowers_b", "weight": 1}, {"tex": "pebbles", "weight": 1},
+]
+## Ivy hanging over each terrace wall's top edge, one 2 m sprite per step.
+const FRINGE_TEX := "weeds_wall"
+const FRINGE_X := Vector2(-26, 26)

@@ -14,7 +14,8 @@ from PIL import Image
 TEX = (64, 64)
 CONTRACT = {
     "textures": {n: TEX for n in ["cobbles", "cobbles_wet", "quay_wall", "steps", "planks",
-                                  "grass", "rock", "slate_roof", "plaster_wall", "stone_wall"]},
+                                  "grass", "rock", "slate_roof", "plaster_wall", "stone_wall",
+                                  "grass_v2", "step_tread", "step_riser", "terrace_wall"]},
     "facades": {
         "inn_front": (320, 192), "inn_front_glow": (320, 192),
         "inn_side": (128, 192), "inn_side_glow": (128, 192),
@@ -25,6 +26,9 @@ CONTRACT = {
         "barrel": (32, 32), "barrels": (64, 40), "crates": (64, 48), "net": (48, 40),
         "inn_sign": (48, 80), "lamp_post": (24, 112), "bollard": (16, 24), "boat": (112, 48),
         "fence": (64, 32), "rock_small": (32, 24), "bush": (48, 32),
+        # Ground kit: small things are sprites, not geometry.
+        "tuft_a": (16, 11), "tuft_b": (17, 10), "tuft_c": (13, 14),
+        "flowers_a": (15, 12), "flowers_b": (18, 10), "weeds_wall": (64, 14), "pebbles": (16, 8),
     },
 }
 CHAR_CANVAS = {"rook": (64, 64), "wick": (48, 48)}

@@ -143,3 +143,20 @@ func test_idle_frame_when_pushing_a_wall():
 	var idle: Texture2D = load("res://art/world/chars/rook/idle_down_0.png")
 	T.eq(r.get_node("Sprite").texture, idle)
 	_done()
+
+
+# Terraces: the retaining wall stops you; only the stairs go up.
+func test_terrace_wall_blocks():
+	var r := _rook(Vector3(-20, 0, -6))
+	r.input_override = Vector2(0, -1)
+	await _ticks(180)
+	T.ok(r.global_position.y < 0.2 and r.global_position.z > -9.5, "y %.2f z %.2f" % [r.global_position.y, r.global_position.z])
+	_done()
+
+
+func test_climbs_to_the_top_terrace():
+	var r := _rook(Vector3(0, 0, -3))
+	r.input_override = Vector2(0, -1)
+	await _ticks(600)
+	T.ok(r.global_position.y > 3.9 and r.global_position.z < -16.0, "y %.2f z %.2f" % [r.global_position.y, r.global_position.z])
+	_done()
