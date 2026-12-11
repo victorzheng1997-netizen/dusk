@@ -7,10 +7,12 @@ signal dialogue_requested(label: String)
 
 const TILE := 16
 const DialogueBoxScene := preload("res://dialogue/dialogue_box.tscn")
+const CaseFileScene := preload("res://case/case_file_ui.tscn")
 
 ## Tests turn this off to check interact() without opening a dialogue.
 @export var run_dialogue := true
 var dialogue: DialogueBox
+var case_ui: CaseFileUI
 
 var grid: MapGrid
 var trail: FollowerTrail
@@ -20,6 +22,7 @@ var trail: FollowerTrail
 var camera: Camera2D
 var _dev_walk := ""  # debug: queued steps, e.g. "RRRUUL"
 var _dev_label := ""
+var _dev_case := false
 
 
 func _ready() -> void:
@@ -37,8 +40,18 @@ func _ready() -> void:
 		dialogue_requested.connect(_run_dialogue)
 		dialogue.request_pose.connect(_on_pose)
 		dialogue.request_icon.connect(_on_icon)
+		case_ui = CaseFileScene.instantiate()
+		add_child(case_ui)
+		case_ui.deduction_dialogue.connect(_on_deduction_dialogue)
 		if _dev_label != "":
 			_run_dialogue.call_deferred(_dev_label)
+		elif _dev_case:
+			case_ui.open.call_deferred()
+
+
+func _on_deduction_dialogue(label: String) -> void:
+	case_ui.close()
+	_run_dialogue(label)
 
 
 func _run_dialogue(label: String) -> void:
@@ -186,6 +199,9 @@ func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("confirm"):
 		interact()
 		return
+	if Input.is_action_just_pressed("case_file") and case_ui:
+		case_ui.open()
+		return
 	var dir := Vector2i.ZERO
 	if Input.is_action_pressed("move_up"):
 		dir = Vector2i.UP
@@ -221,6 +237,11 @@ func _apply_dev_args() -> void:
 				Game.state.cell = Vector2i(int(p[0]), int(p[1]))
 		elif a.begins_with("--dev-label="):
 			_dev_label = a.substr(12)
+		elif a.begins_with("--dev-clues="):
+			for c in a.substr(12).split(",", false):
+				Game.state.case_file.add_clue(c)
+		elif a == "--dev-case":
+			_dev_case = true
 		elif a.begins_with("--dev-walk="):
 			_dev_walk = a.substr(11)
 		elif a.begins_with("--dev-flags="):
