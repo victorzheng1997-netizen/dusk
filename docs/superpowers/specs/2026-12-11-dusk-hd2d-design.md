@@ -74,7 +74,7 @@ stand in it. The screen renders at the display's own resolution.
 
 **Proposal**
 - **Pixel density:** 32 texels per metre everywhere: textures, props and
-  sprites. A 1.75 m adult sprite is about 56 px tall; Wick is about 28 px.
+  sprites. A 1.75 m adult sprite is about 56 px tall. Wick, a lean hound about 1.1 m to the ear tips, is about 36 px.
   Mixed densities break the look, so the scale is the same on every asset.
 - **Filtering:** nearest-neighbour sampling, with mipmaps on world textures to
   stop distant shimmer. Sprites have no mipmaps.
@@ -130,7 +130,7 @@ keep the old work.
 **Carries over unchanged:**
 - **Code:** data JSON, the story format and runner, the battle engine and AI,
   case-file logic, game state, saves, options, text rules and the test runner.
-- **Art:** painted portraits, the title painting, UI frames, cursor, type icons and the font.
+- **Art:** painted portraits (except Wick's, repainted mature), the title painting, UI frames, cursor, type icons and the font.
 
 **Deleted:**
 - 2D overworld, actors, NPCs, triggers, camera, atmosphere shaders and harbour builder.
@@ -156,6 +156,15 @@ a review finding with a test; the tests went with the code):
 
 ## 8. Art needed for the harbour
 
+**Wick is the mature form only (decided, Vic, 2026-12-11).** That's the tall,
+lean hound with the long feathered tail and candle-flame tip:
+`art/reference/wick/wick_v2.png` and Sol's "evo" drawings, restored to
+`art/reference/wick/mature/`. The round, floppy-eared baby form is not used
+anywhere. **Proposal:** the six painted portraits are repainted in the mature
+form so dialogue matches the world, keeping the moods and Vic's note that only
+"sad" droops. The title painting is touched up the same way, since its Wick
+is the baby form. Both happen in milestone 2.
+
 All new art is pixel art at 32 texels per metre, in the master palette, judged
 against the render. Sol drafts and Claude checks. Vic signs off the harbour
 kit and each character's new sprite set.
@@ -172,7 +181,7 @@ kit and each character's new sprite set.
   Ada's cottage (boarded, police tape), front and side.
 - **Prop sprites:** barrels, crates, nets, the inn sign, lamp post, bollards
   and chains, fence, the upturned boat, rocks and bushes.
-- **Characters, 4 directions with walk cycles:** Rook, Wick, Tobias, Coyle's
+- **Characters, 4 directions with walk cycles:** Rook, Wick (mature), Tobias, Coyle's
   lad, Gull (perched and hop), plus Wick's 5 poses and 2 emote icons.
 - **Side-view battle sprites** for Wick, Tinclaw and Gull: idle, attack and hurt.
 
