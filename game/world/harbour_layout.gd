@@ -200,11 +200,15 @@ const SCATTER_KEEP_OUT := [
 	{"min": Vector2(4.7, -8.3), "max": Vector2(12.3, -4.2)},
 	{"min": Vector2(1.6, -10.0), "max": Vector2(2.6, -9.2)},
 ]
-## {tex, weight}
+## {tex, weight, sway}: sway is the wind lean of the top edge in texels.
 const SCATTER_KINDS := [
-	{"tex": "tuft_a", "weight": 3}, {"tex": "tuft_b", "weight": 3}, {"tex": "tuft_c", "weight": 2},
-	{"tex": "flowers_a", "weight": 1}, {"tex": "flowers_b", "weight": 1}, {"tex": "pebbles", "weight": 1},
+	{"tex": "tuft_a", "weight": 3, "sway": 1.5}, {"tex": "tuft_b", "weight": 3, "sway": 1.5},
+	{"tex": "tuft_c", "weight": 2, "sway": 1.5}, {"tex": "flowers_a", "weight": 1, "sway": 1.0},
+	{"tex": "flowers_b", "weight": 1, "sway": 1.0}, {"tex": "pebbles", "weight": 1},
 ]
 ## Ivy hanging over each terrace wall's top edge, one 2 m sprite per step.
 const FRINGE_TEX := "weeds_wall"
+const FRINGE_SWAY := 1.0
+## Depth of the normal maps on blocks (StandardMaterial3D.normal_scale).
+const NORMAL_SCALE := 2.0
 const FRINGE_X := Vector2(-26, 26)

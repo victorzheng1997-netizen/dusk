@@ -195,11 +195,30 @@ func _tex(rel: String) -> Texture2D:
 	return load(p)
 
 
+## Shared wind-sway material per texture (see shaders/sway.gdshader).
+func _sway_mat(tex: Texture2D, billboard: bool, amp_px: float) -> ShaderMaterial:
+	var key := "sway/%s/%s/%s" % [tex.resource_path, billboard, amp_px]
+	if not _materials.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://world/shaders/sway.gdshader")
+		m.set_shader_parameter("tex", tex)
+		m.set_shader_parameter("billboard_y", billboard)
+		m.set_shader_parameter("amp_px", amp_px)
+		_materials[key] = m
+	return _materials[key]
+
+
 func _block_mat(tex_name: String, rough: float, tint := Color.WHITE) -> StandardMaterial3D:
 	var key := "%s/%s/%s" % [tex_name, rough, tint]
 	if not _materials.has(key):
 		var m := WorldScale.block_material(_tex("textures/" + tex_name), rough)
 		m.albedo_color = tint
+		# Sol's height maps, made into normals by tools/art/height_to_normal.py.
+		var normals := ART + "normals/" + tex_name + ".png"
+		if ResourceLoader.exists(normals):
+			m.normal_enabled = true
+			m.normal_texture = load(normals)
+			m.normal_scale = HarbourLayout.NORMAL_SCALE
 		_materials[key] = m
 	return _materials[key]
 
@@ -321,7 +340,7 @@ func _build_roofs(world: Node) -> void:
 		# ridge runs along world x.
 		prism.size = Vector3(size.z, size.y, size.x)
 		mi.mesh = prism
-		mi.material_override = _block_mat("slate_roof", 0.7)
+		mi.material_override = _block_mat("slate_roof_v2", 0.7)
 		mi.position = (r.min + r.max) / 2.0
 		mi.rotation_degrees = Vector3(0, 90, 0)
 		_add(world, mi, r.name)
@@ -450,6 +469,8 @@ func _build_ground(ground: Node) -> void:
 						break
 				var s := WorldScale.sprite(_tex("props/" + kind.tex))
 				s.flip_h = flip
+				if kind.has("sway"):
+					s.material_override = _sway_mat(s.texture, true, kind.sway)
 				s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				# Snap to the texel grid so nothing sits between pixels.
 				s.position = Vector3(snappedf(p.x, 1.0 / 32.0), a.y, snappedf(p.y, 1.0 / 32.0))
@@ -482,6 +503,7 @@ func _build_fringe(fringe: Node) -> void:
 			s.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			s.flip_h = i % 2 == 1
+			s.material_override = _sway_mat(tex, false, HarbourLayout.FRINGE_SWAY)
 			s.position = Vector3(cx, t.y_to - WorldScale.px(tex.get_height()), t.z_front + 0.1)
 			_add(fringe, s, "Fringe%d" % i)
 			i += 1

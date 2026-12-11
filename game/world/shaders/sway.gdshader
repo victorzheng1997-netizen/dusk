@@ -1,0 +1,38 @@
+// Wind sway for grass, flowers, wall weeds and later trees. Replaces a
+// Sprite3D's own material: the top edge leans in whole texels while the
+// base stays put, so the pixel art stays crisp. Optional Y billboard as
+// in WorldScale.sprite().
+shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque;
+
+uniform sampler2D tex : source_color, filter_nearest;
+uniform bool billboard_y = true;
+// Lean of the top edge at the strongest gust, in texels.
+uniform float amp_px = 1.5;
+uniform float speed = 1.0;
+const float TEXEL = 1.0 / 32.0;
+
+void vertex() {
+	if (billboard_y) {
+		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+				vec4(normalize(cross(vec3(0.0, 1.0, 0.0), MAIN_CAM_INV_VIEW_MATRIX[2].xyz)), 0.0),
+				vec4(0.0, 1.0, 0.0, 0.0),
+				vec4(normalize(cross(MAIN_CAM_INV_VIEW_MATRIX[0].xyz, vec3(0.0, 1.0, 0.0))), 0.0),
+				MODEL_MATRIX[3]);
+		MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	}
+	vec2 w = MODEL_MATRIX[3].xz;
+	// A slow gust rolling in from the sea plus a quicker flutter.
+	float gust = sin(TIME * 0.7 * speed - w.x * 0.15 + w.y * 0.1);
+	float flutter = sin(TIME * 2.3 * speed + w.x * 1.7 + w.y * 2.9);
+	float lean = round((0.65 * gust + 0.35 * flutter) * amp_px) * TEXEL;
+	VERTEX.x += lean * (1.0 - UV.y);
+}
+
+void fragment() {
+	vec4 c = texture(tex, UV);
+	ALBEDO = c.rgb * COLOR.rgb;
+	ALPHA = c.a * COLOR.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	ROUGHNESS = 1.0;
+}

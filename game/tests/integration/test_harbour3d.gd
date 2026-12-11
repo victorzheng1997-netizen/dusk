@@ -310,3 +310,47 @@ func test_grade_and_glow():
 		T.ok(m.get_shader_parameter("vignette") > 0.0, "vignette")
 		T.ok(m.get_shader_parameter("split_tone") > 0.0, "warm-cool split tone")
 	h.free()
+
+
+# Look pass 3: grass, flowers and wall weeds sway in the wind, in whole
+# texels. Pebbles do not.
+func test_grass_and_weeds_sway():
+	var h := _scene()
+	var swaying := 0
+	for s in h.get_node("Props/Ground").get_children():
+		var m := (s as Sprite3D).material_override as ShaderMaterial
+		var pebble := (s as Sprite3D).texture.resource_path.ends_with("pebbles.png")
+		if pebble:
+			T.ok(m == null, "%s stays still" % s.name)
+		elif m:
+			swaying += 1
+			T.eq(m.shader.resource_path, "res://world/shaders/sway.gdshader")
+			T.eq(m.get_shader_parameter("tex"), (s as Sprite3D).texture)
+			T.ok(m.get_shader_parameter("billboard_y"), "%s faces the camera" % s.name)
+	T.ok(swaying >= 80, "swaying ground sprites %d" % swaying)
+	var f: Sprite3D = h.get_node("Props/Fringe").get_child(0)
+	var fm := f.material_override as ShaderMaterial
+	T.ok(fm != null and not fm.get_shader_parameter("billboard_y"), "fringe sways flat to its wall")
+	h.free()
+
+
+# Look pass 3: every block whose texture has one of Sol's height maps wears
+# its normal map, and roofs use the deeper slate.
+func test_blocks_wear_normal_maps():
+	var h := _scene()
+	var lit := 0
+	var roofs := 0
+	for mi in h.find_children("*", "MeshInstance3D", true, false):
+		var m = mi.get_active_material(0)
+		if not (m is StandardMaterial3D and m.uv1_triplanar):
+			continue
+		var name: String = m.albedo_texture.resource_path.get_file()
+		T.ok(not name.begins_with("slate_roof.png"), "%s uses slate_roof_v2" % mi.name)
+		roofs += int(name == "slate_roof_v2.png")
+		if ResourceLoader.exists("res://art/world/normals/" + name):
+			lit += 1
+			T.ok(m.normal_enabled, "%s normal on" % mi.name)
+			T.eq(m.normal_texture.resource_path, "res://art/world/normals/" + name)
+	T.ok(lit >= 6, "blocks with normal maps %d" % lit)
+	T.ok(roofs >= 2, "slate_roof_v2 roofs %d" % roofs)
+	h.free()
