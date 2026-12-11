@@ -7,6 +7,7 @@ func _spawn() -> Node:
 	Game.new_game()
 	Game.busy = false
 	var ow: Node = load(HARBOUR).instantiate()
+	ow.run_dialogue = false
 	(Engine.get_main_loop() as SceneTree).root.add_child(ow)
 	return ow
 

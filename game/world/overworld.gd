@@ -6,6 +6,11 @@ extends Node2D
 signal dialogue_requested(label: String)
 
 const TILE := 16
+const DialogueBoxScene := preload("res://dialogue/dialogue_box.tscn")
+
+## Tests turn this off to check interact() without opening a dialogue.
+@export var run_dialogue := true
+var dialogue: DialogueBox
 
 var grid: MapGrid
 var trail: FollowerTrail
@@ -14,6 +19,7 @@ var trail: FollowerTrail
 @onready var follower: Actor = $Entities/Wick
 var camera: Camera2D
 var _dev_walk := ""  # debug: queued steps, e.g. "RRRUUL"
+var _dev_label := ""
 
 
 func _ready() -> void:
@@ -25,6 +31,43 @@ func _ready() -> void:
 	place_player(start, Game.state.facing)
 	refresh()
 	_setup_camera()
+	if run_dialogue:
+		dialogue = DialogueBoxScene.instantiate()
+		add_child(dialogue)
+		dialogue_requested.connect(_run_dialogue)
+		dialogue.request_pose.connect(_on_pose)
+		dialogue.request_icon.connect(_on_icon)
+		if _dev_label != "":
+			_run_dialogue.call_deferred(_dev_label)
+
+
+func _run_dialogue(label: String) -> void:
+	await dialogue.run(label)
+	refresh()
+
+
+func actor_named(id: String) -> Actor:
+	match id:
+		"rook":
+			return player
+		"wick":
+			return follower
+	for n in npcs():
+		if n.dlg_label == id or n.sprite_set == id:
+			return n
+	return null
+
+
+func _on_pose(actor: String, pose: String) -> void:
+	var a := actor_named(actor)
+	if a:
+		a.set_pose(pose)
+
+
+func _on_icon(actor: String, icon: String) -> void:
+	var a := actor_named(actor)
+	if a:
+		a.show_icon(icon)
 
 
 func place_player(c: Vector2i, face: Vector2i) -> void:
@@ -176,6 +219,8 @@ func _apply_dev_args() -> void:
 			var p := a.substr(11).split(",")
 			if p.size() == 2:
 				Game.state.cell = Vector2i(int(p[0]), int(p[1]))
+		elif a.begins_with("--dev-label="):
+			_dev_label = a.substr(12)
 		elif a.begins_with("--dev-walk="):
 			_dev_walk = a.substr(11)
 		elif a.begins_with("--dev-flags="):

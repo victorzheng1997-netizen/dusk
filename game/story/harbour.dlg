@@ -1,0 +1,12 @@
+# Harbour, slice script. Placeholder lines until Task 14.
+
+=== wick_idle
+wick(neutral): Wick leans into your leg, flame low and steady.
+* Scratch behind its ears -> wick_scratch
+* Not now -> wick_not_now
+
+=== wick_scratch
+wick(happy): The flame flares warm. For a moment it almost looks like a smile.
+
+=== wick_not_now
+> Wick settles at your heel, watching the water.
