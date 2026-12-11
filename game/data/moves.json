@@ -1,0 +1,18 @@
+{
+  "ember_flick": {"id": "ember_flick", "name": "Ember Flick", "type": "Ember", "category": "focus", "power": 40, "accuracy": 100,
+    "effect": {"kind": "status", "target": "foe", "status": "Burned", "chance": 10}},
+  "lunge": {"id": "lunge", "name": "Lunge", "type": "Wild", "category": "physical", "power": 50, "accuracy": 95},
+  "low_growl": {"id": "low_growl", "name": "Low Growl", "type": "Gloom", "category": "status", "power": 0, "accuracy": 85,
+    "effect": {"kind": "status", "target": "foe", "status": "Shaken", "chance": 100}},
+  "hold_fast": {"id": "hold_fast", "name": "Hold Fast", "type": "Wild", "category": "status", "power": 0, "accuracy": 100,
+    "effect": {"kind": "stat", "target": "self", "stat": "def", "stages": 1}},
+  "pinch": {"id": "pinch", "name": "Pinch", "type": "Stone", "category": "physical", "power": 45, "accuracy": 100},
+  "brine_spray": {"id": "brine_spray", "name": "Brine Spray", "type": "Tide", "category": "focus", "power": 40, "accuracy": 100,
+    "effect": {"kind": "status", "target": "foe", "status": "Soaked", "chance": 30}},
+  "shell_up": {"id": "shell_up", "name": "Shell Up", "type": "Stone", "category": "status", "power": 0, "accuracy": 100,
+    "effect": {"kind": "stat", "target": "self", "stat": "def", "stages": 1}},
+  "peck": {"id": "peck", "name": "Peck", "type": "Wild", "category": "physical", "power": 35, "accuracy": 100},
+  "gust": {"id": "gust", "name": "Gust", "type": "Gale", "category": "focus", "power": 40, "accuracy": 100},
+  "mourning_cry": {"id": "mourning_cry", "name": "Mourning Cry", "type": "Gloom", "category": "status", "power": 0, "accuracy": 75,
+    "effect": {"kind": "status", "target": "foe", "status": "Asleep", "chance": 100}}
+}

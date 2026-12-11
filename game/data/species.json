@@ -1,0 +1,20 @@
+{
+  "wick": {
+    "id": "wick", "name": "Wick", "types": ["Ember", "Gloom"],
+    "base": {"hp": 55, "atk": 60, "def": 50, "foc": 65, "res": 55, "spd": 70},
+    "xp_yield": 64,
+    "learnset": [[1, "ember_flick"], [1, "lunge"], [8, "low_growl"], [11, "hold_fast"]]
+  },
+  "tinclaw": {
+    "id": "tinclaw", "name": "Tinclaw", "types": ["Stone"],
+    "base": {"hp": 60, "atk": 70, "def": 75, "foc": 30, "res": 45, "spd": 40},
+    "xp_yield": 60,
+    "learnset": [[1, "pinch"], [1, "brine_spray"], [7, "shell_up"]]
+  },
+  "gull": {
+    "id": "gull", "name": "Mourngull", "types": ["Gale"],
+    "base": {"hp": 50, "atk": 55, "def": 40, "foc": 55, "res": 50, "spd": 80},
+    "xp_yield": 58,
+    "learnset": [[1, "peck"], [1, "gust"], [9, "mourning_cry"]]
+  }
+}
