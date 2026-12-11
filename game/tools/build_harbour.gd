@@ -117,6 +117,8 @@ func _build_npcs(parent: Node) -> void:
 		n.hidden_if_flag = d.get("hidden_if", "")
 		n.start_facing = d.get("facing", "down")
 		n.placeholder_scale = d.get("scale", 1.0)
+		# Sol's frames keep 4 empty rows under the feet, like Rook's.
+		n.foot_inset_px = d.get("inset", 4)
 		n.position = d.pos
 		_add(parent, n, d.name)
 		_capsule(n, 0.3, 1.6)

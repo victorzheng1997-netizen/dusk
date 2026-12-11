@@ -105,11 +105,12 @@ const PROPS := [
 ## block_size, scale}. frames is under res://art/world/chars. scale is for
 ## the 2D stand-ins only (placeholder/), 1.0 once Sol's sprites land.
 const NPCS := [
-	{"name": "Tobias", "label": "keeper", "frames": "placeholder/tobias", "pos": Vector3(7.2, 0, 1.0), "facing": "left", "scale": 1.75,
-		"lantern": {"pos": Vector3(0.35, 0.8, 0.1), "color": Color("#EEA964"), "energy": 1.2, "radius": 4.0}},
-	{"name": "Lad", "label": "lad", "frames": "placeholder/lad", "pos": Vector3(17.0, 0, 1.7), "facing": "left", "hidden_if": "lad_gone", "scale": 1.75,
+	{"name": "Tobias", "label": "keeper", "frames": "tobias", "pos": Vector3(7.2, 0, 1.0), "facing": "left",
+		# His lantern hangs on screen-left when he faces left or down.
+		"lantern": {"pos": Vector3(-0.35, 0.6, 0.1), "color": Color("#EEA964"), "energy": 1.2, "radius": 4.0}},
+	{"name": "Lad", "label": "lad", "frames": "lad", "pos": Vector3(17.0, 0, 1.7), "facing": "left", "hidden_if": "lad_gone",
 		"block_size": Vector3(1.2, 2.0, 1.8)},
-	{"name": "Gull", "label": "gull", "frames": "placeholder/gull", "pos": Vector3(20.5, 0, 1.6), "facing": "left", "hidden_if": "gull_befriended", "scale": 1.25},
+	{"name": "Gull", "label": "gull", "frames": "gull", "pos": Vector3(20.5, 0, 1.6), "facing": "left", "hidden_if": "gull_befriended"},
 ]
 
 ## Story hotspots, boxes standing on the ground at pos: {name, id, label, kind,

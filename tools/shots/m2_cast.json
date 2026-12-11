@@ -1,0 +1,21 @@
+{
+	"name": "m2_cast",
+	"beat": 1.0,
+	"steps": [
+		{"wait": 0.3},
+		{"walk_to": "tobias"},
+		{"face": "tobias"},
+		{"still": "tobias"},
+		{"talk": true, "lines": 2},
+		{"still": "tobias_talk"},
+		{"talk": true},
+		{"teleport": [13.5, 1.7]},
+		{"wait": 0.4},
+		{"walk_to": [16.0, 1.7]},
+		{"face": "lad"},
+		{"wait": 0.3},
+		{"still": "lad_gate"},
+		{"talk": true, "lines": 1},
+		{"still": "lad_talk"}
+	]
+}
