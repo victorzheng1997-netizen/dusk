@@ -40,6 +40,13 @@ static func load_from(path := PATH) -> Options:
 	return o
 
 
+## True while recording a movie (--write-movie): the capture's resolution
+## stands and the window option must not shrink it. (Godot strips the flags
+## it handles, so --resolution itself can't be seen from script.)
+static func size_fixed_by_capture(movie_path: String) -> bool:
+	return movie_path != ""
+
+
 ## Applies volume and window size. Window changes are skipped headless.
 func apply(tree: SceneTree) -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
@@ -49,6 +56,8 @@ func apply(tree: SceneTree) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var win := tree.root.get_window()
+	if size_fixed_by_capture(Engine.get_write_movie_path()):
+		return
 	if window == "fullscreen":
 		win.mode = Window.MODE_FULLSCREEN
 	else:

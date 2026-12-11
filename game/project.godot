@@ -24,6 +24,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 window/stretch/scale_mode="integer"
 
+[editor]
+
+movie_writer/mjpeg_quality=0.95
+
 [gui]
 
 theme/custom="res://ui/theme.tres"

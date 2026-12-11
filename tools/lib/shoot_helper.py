@@ -60,15 +60,19 @@ def encode_clip(ff, movie, out_mp4, start_frame, end_frame):
     # and inter-shot reload frames are excluded.
     s = max(0, int(start_frame))
     e = max(s + 1, int(end_frame))
-    vf = f"trim=start_frame={s}:end_frame={e},setpts=PTS-STARTPTS"
+    # Godot's MJPEG frames are full range; convert to the limited range an mp4
+    # player expects, or blacks come out lifted and the clip looks washed out.
+    vf = f"trim=start_frame={s}:end_frame={e},setpts=PTS-STARTPTS,scale=in_range=full:out_range=limited"
     run_ffmpeg(ff, [
         "-i", movie,
         "-vf", vf,
         "-an",
         "-c:v", "libx264",
         "-pix_fmt", "yuv420p",
-        "-crf", "20",
+        "-crf", "14",
         "-preset", "fast",
+        "-tune", "animation",
+        "-color_range", "tv",
         "-movflags", "+faststart",
         out_mp4,
     ])

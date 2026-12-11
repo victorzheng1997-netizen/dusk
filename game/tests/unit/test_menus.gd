@@ -75,3 +75,10 @@ func test_party_lines():
 	var p: Node = _add(load("res://ui/pause_menu.tscn").instantiate())
 	T.eq(p.party_lines(), ["Wick  Lv 12  HP 35/35"])
 	p.free()
+
+
+# Captures asked for 1920x1080 but the x4 window option resized them to
+# 1280x720, so every clip was upscaled and soft.
+func test_capture_size_beats_the_window_option():
+	T.ok(Options.size_fixed_by_capture("/tmp/m.avi"))
+	T.ok(not Options.size_fixed_by_capture(""))
