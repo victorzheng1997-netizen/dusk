@@ -9,7 +9,15 @@ folder that the contract doesn't name are reported, and so are contract files
 missing from the required folders. Prints one line per problem, exits 1 on any.
 """
 import argparse, os, re, sys
-from PIL import Image
+
+try:
+    from PIL import Image
+except ImportError:
+    _venv_py = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".venv", "bin", "python"))
+    if os.path.isfile(_venv_py) and os.path.realpath(sys.executable) != os.path.realpath(_venv_py):
+        os.execv(_venv_py, [_venv_py, "-I", os.path.abspath(__file__), *sys.argv[1:]])
+    sys.stderr.write("check_world_art.py: Pillow not found (run tools/setup.sh)\n")
+    sys.exit(1)
 
 TEX = (64, 64)
 CONTRACT = {

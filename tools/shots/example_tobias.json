@@ -1,0 +1,16 @@
+{
+	"name": "example_tobias",
+	"beat": 1.2,
+	"steps": [
+		{"wait": 0.3},
+		{"still": "spawn"},
+		{"walk_to": [7.2, 1.0], "stop_distance": 1.0},
+		{"face": [7.2, 1.0]},
+		{"still": "at_tobias"},
+		{"talk": true, "lines": 3},
+		{"still": "tobias_mid"},
+		{"talk": true},
+		{"wait": 0.4},
+		{"still": "after_talk"}
+	]
+}
