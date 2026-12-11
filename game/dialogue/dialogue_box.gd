@@ -192,7 +192,7 @@ func _show_choices(options: Array) -> void:
 		var l := Label.new()
 		l.text = o.text
 		_choices.add_child(l)
-	var h := 6 + options.size() * 12
+	var h := 10 + options.size() * 12
 	_choice_panel.size = Vector2(180, h)
 	_choice_panel.position = Vector2(BOX_RECT.end.x - 180, BOX_RECT.position.y - h - 2)
 	_choice_panel.visible = true
@@ -204,7 +204,8 @@ func _highlight() -> void:
 	for i in _choices.get_child_count():
 		var l: Label = _choices.get_child(i)
 		var t: String = _choice_options[i].text
-		l.text = ("> " if i == _choice_index else "  ") + t
+		l.text = t
+		UiArt.set_cursor(l, i == _choice_index)
 		l.modulate = Color(1, 0.85, 0.55) if i == _choice_index else Color(0.8, 0.78, 0.74)
 
 
@@ -260,7 +261,7 @@ func _build() -> void:
 	_frame = Panel.new()
 	_frame.position = BOX_RECT.position
 	_frame.size = BOX_RECT.size
-	_frame.add_theme_stylebox_override("panel", _style())
+	_frame.add_theme_stylebox_override("panel", UiArt.frame("dialogue_frame"))
 	_root.add_child(_frame)
 	_portrait = TextureRect.new()
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -280,7 +281,7 @@ func _build() -> void:
 	_text.modulate = Color(0.93, 0.9, 0.84)
 	_root.add_child(_text)
 	_choice_panel = Panel.new()
-	_choice_panel.add_theme_stylebox_override("panel", _style())
+	_choice_panel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_choice_panel.visible = false
 	_root.add_child(_choice_panel)
 	_choices = VBoxContainer.new()
@@ -293,11 +294,3 @@ func _build() -> void:
 	_toast.modulate = Color(0.95, 0.8, 0.5)
 	add_child(_toast)
 
-
-## Placeholder frame until Task A5's UI art lands.
-func _style() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color("#1c1b26f0")
-	s.border_color = Color("#b8a88a")
-	s.set_border_width_all(1)
-	return s

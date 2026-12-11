@@ -47,7 +47,8 @@ func _redraw() -> void:
 		c.free()
 	for i in items.size():
 		var l := Label.new()
-		l.text = ("> " if i == index else "  ") + items[i]
+		l.text = items[i]
+		UiArt.set_cursor(l, i == index)
 		if is_disabled(i):
 			l.modulate = Color(0.45, 0.43, 0.42)
 		elif i == index:

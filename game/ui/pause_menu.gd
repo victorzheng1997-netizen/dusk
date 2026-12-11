@@ -21,10 +21,10 @@ func _ready() -> void:
 	var panel := Panel.new()
 	panel.position = Vector2(220, 8)
 	panel.size = Vector2(92, 74)
-	panel.add_theme_stylebox_override("panel", _style())
+	panel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(panel)
 	_menu = MenuList.new()
-	_menu.position = Vector2(6, 4)
+	_menu.position = Vector2(7, 6)
 	_menu.add_theme_constant_override("separation", 0)
 	panel.add_child(_menu)
 	_menu.chosen.connect(_on_chosen)
@@ -32,11 +32,11 @@ func _ready() -> void:
 	dpanel.name = "Detail"
 	dpanel.position = Vector2(8, 8)
 	dpanel.size = Vector2(206, 74)
-	dpanel.add_theme_stylebox_override("panel", _style())
+	dpanel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(dpanel)
 	_detail = Label.new()
-	_detail.position = Vector2(6, 4)
-	_detail.size = Vector2(194, 66)
+	_detail.position = Vector2(8, 6)
+	_detail.size = Vector2(190, 62)
 	_detail.modulate = Color(0.93, 0.9, 0.84)
 	dpanel.add_child(_detail)
 	_root.visible = false
@@ -154,10 +154,3 @@ func _process(_d: float) -> void:
 	if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
 		close()
 
-
-func _style() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color("#1c1b26f0")
-	s.border_color = Color("#b8a88a")
-	s.set_border_width_all(1)
-	return s

@@ -6,10 +6,6 @@ extends CanvasLayer
 signal _picked(index: int)
 signal _text_done
 
-const TYPE_COLORS := {
-	"Tide": Color("#3f6f8f"), "Ember": Color("#d0713a"), "Stone": Color("#8a7c68"),
-	"Gale": Color("#8fb0b8"), "Wild": Color("#6f8a4a"), "Gloom": Color("#5b4a7a"),
-}
 const TUTORIAL_HINTS := [
 	"Its shell shrugs off fire. Go for it with Lunge.",
 	"Brine soaks embers. Keep your distance from that spray.",
@@ -171,7 +167,7 @@ func _show_moves() -> void:
 		if i < engine.player.moves.size():
 			var m := GameData.move(engine.player.moves[i])
 			l.text = m.get("name", "")
-			l.get_parent().get_child(0).color = TYPE_COLORS.get(m.get("type", ""), Color.GRAY)
+			l.get_parent().get_child(0).texture = UiArt.type_icon(m.get("type", ""))
 			l.get_parent().visible = true
 		else:
 			l.get_parent().visible = false
@@ -182,7 +178,7 @@ func _show_moves() -> void:
 func _highlight() -> void:
 	for i in 4:
 		_move_labels[i].modulate = Color(1, 0.85, 0.55) if i == _cursor else Color(0.85, 0.82, 0.78)
-		_move_labels[i].text = ("> " if i == _cursor else "  ") + _move_labels[i].text.trim_prefix("> ").trim_prefix("  ")
+		UiArt.set_cursor(_move_labels[i], i == _cursor)
 
 
 func _process(delta: float) -> void:
@@ -253,21 +249,10 @@ func _build() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
-	# Placeholder backdrop until Task A5's painted harbour backdrop.
-	var sky := ColorRect.new()
-	sky.color = Color("#262a3a")
-	sky.size = Vector2(320, 180)
-	_root.add_child(sky)
-	var sea := ColorRect.new()
-	sea.color = Color("#151b28")
-	sea.position = Vector2(0, 70)
-	sea.size = Vector2(320, 110)
-	_root.add_child(sea)
-	var quay := ColorRect.new()
-	quay.color = Color("#3b3946")
-	quay.position = Vector2(0, 112)
-	quay.size = Vector2(320, 20)
-	_root.add_child(quay)
+	var backdrop := TextureRect.new()
+	backdrop.texture = load("res://art/backdrops/harbour_battle.png")
+	backdrop.size = Vector2(320, 180)
+	_root.add_child(backdrop)
 	_enemy_sprite = _sprite(Vector2(196, 6))
 	_player_sprite = _sprite(Vector2(22, 34))
 	_enemy_plate = _plate(Vector2(10, 12), false)
@@ -275,11 +260,7 @@ func _build() -> void:
 	var panel := Panel.new()
 	panel.position = Vector2(4, 134)
 	panel.size = Vector2(312, 42)
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color("#1c1b26f0")
-	st.border_color = Color("#b8a88a")
-	st.set_border_width_all(1)
-	panel.add_theme_stylebox_override("panel", st)
+	panel.add_theme_stylebox_override("panel", UiArt.frame("battle_panel"))
 	_root.add_child(panel)
 	_text = Label.new()
 	_text.position = Vector2(10, 6)
@@ -293,12 +274,12 @@ func _build() -> void:
 	for i in 4:
 		var cell := Control.new()
 		cell.position = Vector2(10 + (i % 2) * 150, 6 + (i / 2) * 16)
-		var tag := ColorRect.new()
-		tag.size = Vector2(4, 10)
-		tag.position = Vector2(0, 2)
+		var tag := TextureRect.new()
+		tag.size = Vector2(10, 10)
+		tag.position = Vector2(0, 1)
 		cell.add_child(tag)
 		var l := Label.new()
-		l.position = Vector2(8, 0)
+		l.position = Vector2(12, 0)
 		cell.add_child(l)
 		_moves_panel.add_child(cell)
 		_move_labels.append(l)
@@ -318,6 +299,11 @@ func _sprite(pos: Vector2) -> TextureRect:
 
 
 func _plate(pos: Vector2, show_hp: bool) -> Dictionary:
+	var frame := Panel.new()
+	frame.add_theme_stylebox_override("panel", UiArt.frame("nameplate"))
+	frame.position = pos + Vector2(-6, -3)
+	frame.size = Vector2(108, 30 if show_hp else 21)
+	_root.add_child(frame)
 	var box := Control.new()
 	box.position = pos
 	_root.add_child(box)
