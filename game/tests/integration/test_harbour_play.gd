@@ -187,3 +187,24 @@ func test_dev_flag_skips_intro():
 	T.ok(Game.state.has_flag("lad_gone"))
 	T.ok(not h.find_npc("lad").visible, "refreshed after dev flags")
 	_done(h)
+
+
+func test_dev_keys_parse():
+	T.eq(Harbour.parse_keys("120:confirm,180:case_file"), [[120, "confirm"], [180, "case_file"]])
+	T.eq(Harbour.parse_keys("12:confirm,oops"), [])
+	T.eq(Harbour.parse_keys("x:confirm"), [])
+
+
+func test_dev_keys_press_confirm():
+	var h := _spawn(false, PackedStringArray(["--dev-keys=3:confirm"]))
+	_put(h, Vector3(6.2, 0, 1.0), Vector3(7.2, 0, 1.0))
+	h.run_dialogue = true  # read input, but no dialogue box: catch the request
+	h.set_process(true)
+	await _ticks(8)
+	# After a load the engine catches up several physics ticks in one frame;
+	# the press is read on the next process frames.
+	for i in 3:
+		await _tree().process_frame
+	h.run_dialogue = false
+	T.eq(_asked, ["keeper"], "one press, one request")
+	_done(h)

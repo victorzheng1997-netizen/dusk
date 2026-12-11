@@ -26,6 +26,11 @@ var pause_menu: PauseMenu
 var _dev_label := ""
 var _dev_case := false
 var _dev_start := false
+## Scripted presses for captures: [[physics tick, action], ...].
+var _dev_keys: Array = []
+var _tick := 0
+var _held := ""
+var _held_frame := 0
 
 @onready var rook: Walker = $Rook
 @onready var wick: Walker = $Wick
@@ -182,6 +187,7 @@ func _on_befriend(species: String, level: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	_release_dev_key()
 	if not run_dialogue or Game.busy:
 		return
 	if Input.is_action_just_pressed("confirm"):
@@ -190,6 +196,37 @@ func _process(_delta: float) -> void:
 		case_ui.open()
 	elif Input.is_action_just_pressed("pause"):
 		pause_menu.open()
+
+
+## "120:confirm,180:case_file" -> [[120, "confirm"], [180, "case_file"]];
+## [] if any part is malformed.
+static func parse_keys(spec: String) -> Array:
+	var out := []
+	for part in spec.split(",", false):
+		var kv := part.strip_edges().split(":")
+		if kv.size() != 2 or not kv[0].is_valid_int() or kv[1] == "":
+			return []
+		out.append([int(kv[0]), kv[1]])
+	return out
+
+
+## Presses each scripted action on its physics tick. It's released on the
+## next process frame, so every _process sees exactly one "just pressed"
+## even when several physics ticks run between frames.
+func _physics_process(_delta: float) -> void:
+	if _dev_keys.is_empty():
+		return
+	_tick += 1
+	if _held == "" and _tick >= _dev_keys[0][0]:
+		_held = _dev_keys.pop_front()[1]
+		_held_frame = Engine.get_process_frames()
+		Input.action_press(_held)
+
+
+func _release_dev_key() -> void:
+	if _held != "" and Engine.get_process_frames() > _held_frame:
+		Input.action_release(_held)
+		_held = ""
 
 
 func _apply_dev_args() -> void:
@@ -210,6 +247,8 @@ func _apply_dev_args() -> void:
 		elif a.begins_with("--dev-flags="):
 			for f in a.substr(12).split(",", false):
 				Game.state.set_flag(f)
+		elif a.begins_with("--dev-keys="):
+			_dev_keys = parse_keys(a.substr(11))
 		elif a.begins_with("--dev-pos="):
 			var p := a.substr(10).split(",")
 			if p.size() == 2:
