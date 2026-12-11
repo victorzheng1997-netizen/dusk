@@ -1,0 +1,101 @@
+#!/bin/sh
+# Pre-flight + test runner: refreshes Godot's import/class cache, rebuilds
+# game/maps/harbour.tscn only when harbour_layout.gd or build_harbour.gd
+# changed since the last build, then runs the headless test suite.
+# Prints one short summary line (plus failure lines if tests fail).
+#
+# Usage: tools/dev.sh [--only=substring] [--no-test] [--force-harbour]
+set -e
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$repo"
+
+only=""
+run_tests=1
+force_harbour=0
+for arg in "$@"; do
+	case "$arg" in
+		--only=*) only="$arg" ;;
+		--no-test) run_tests=0 ;;
+		--force-harbour) force_harbour=1 ;;
+		-h|--help)
+			sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+			exit 0
+			;;
+		*)
+			echo "dev.sh: unknown option: $arg" >&2
+			exit 2
+			;;
+	esac
+done
+
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/dusk-dev.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT INT TERM
+
+t0="$(python3 -c 'import time; print(time.time())')"
+
+# 1. Re-import assets and refresh Godot's global script class cache.
+if ! godot --headless --path game --import >"$tmp/import.log" 2>&1; then
+	echo "dev.sh: godot --import failed:" >&2
+	tail -20 "$tmp/import.log" >&2
+	exit 1
+fi
+
+# 2. Rebuild harbour.tscn only when layout or builder changed.
+layout="game/world/harbour_layout.gd"
+builder="game/tools/build_harbour.gd"
+scene="game/maps/harbour.tscn"
+stamp="game/.godot/harbour_build.sha256"
+
+cur_hash="$(shasum -a 256 "$layout" "$builder")"
+need_build=0
+if [ "$force_harbour" -eq 1 ] || [ ! -f "$scene" ]; then
+	need_build=1
+elif [ -f "$stamp" ]; then
+	prev_hash="$(cat "$stamp")"
+	if [ "$cur_hash" != "$prev_hash" ] || [ "$layout" -nt "$scene" ] || [ "$builder" -nt "$scene" ]; then
+		need_build=1
+	fi
+elif [ "$layout" -nt "$scene" ] || [ "$builder" -nt "$scene" ]; then
+	need_build=1
+fi
+
+harbour_status="skipped"
+if [ "$need_build" -eq 1 ]; then
+	if ! godot --headless --path game --script res://tools/build_harbour.gd >"$tmp/harbour.log" 2>&1; then
+		echo "dev.sh: build_harbour.gd failed:" >&2
+		tail -20 "$tmp/harbour.log" >&2
+		exit 1
+	fi
+	harbour_status="rebuilt"
+fi
+mkdir -p "$(dirname "$stamp")"
+printf '%s\n' "$cur_hash" >"$stamp"
+
+# 3. Run the headless test suite (unless --no-test).
+test_status="tests skipped"
+rc=0
+if [ "$run_tests" -eq 1 ]; then
+	if [ -n "$only" ]; then
+		godot --headless --fixed-fps 60 --path game --script res://tests/run_tests.gd -- "$only" >"$tmp/test.log" 2>&1 || rc=$?
+	else
+		godot --headless --fixed-fps 60 --path game --script res://tests/run_tests.gd >"$tmp/test.log" 2>&1 || rc=$?
+	fi
+	summary="$(grep -E '^PASS [0-9]+ / FAIL [0-9]+' "$tmp/test.log" | tail -1 || true)"
+	if [ "$rc" -ne 0 ]; then
+		grep -E '^FAIL |^SCRIPT ERROR:|^ERROR:' "$tmp/test.log" >&2 || tail -20 "$tmp/test.log" >&2
+	fi
+	if [ -n "$summary" ]; then
+		if [ -n "$only" ]; then
+			test_status="$summary ($only)"
+		else
+			test_status="$summary"
+		fi
+	else
+		test_status="tests failed (rc=$rc)"
+	fi
+fi
+
+elapsed="$(python3 -c 'import sys, time; print(f"{time.time() - float(sys.argv[1]):.1f}s")' "$t0")"
+echo "dev.sh: import ok | harbour $harbour_status | $test_status ($elapsed)"
+exit "$rc"
