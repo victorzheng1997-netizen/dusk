@@ -213,7 +213,7 @@ const FRINGE_SWAY := 1.0
 ## Sol's night sky on cards hung off the camera (as if at infinity). Card
 ## units are metres at `distance`, measured from the view axis; texel_m
 ## keeps sky pixels the size of world pixels on the crest, ~34 m out.
-## Sky choice is Vic's: "sky_a" (clear) or "sky_b" (cloud banks).
+## Vic picked sky_a (clear, 12-11). sky_b (cloud banks) is kept for rain.
 const SKY := {
 	"tex": "sky_a", "distance": 100.0, "texel_m": 0.092, "bottom_y": 11.0,
 	"parallax": 0.25, "moon": Vector2(-12.0, 21.0), "moon_energy": 2.2,
