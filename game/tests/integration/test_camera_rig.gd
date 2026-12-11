@@ -47,3 +47,20 @@ func test_dof_enabled():
 	T.ok(attrs is CameraAttributesPractical)
 	T.ok(attrs.dof_blur_far_enabled and attrs.dof_blur_near_enabled)
 	_h.free()
+
+
+# Final review: Rook stays in frame at the east and west walk bounds.
+func test_rook_in_frame_at_bounds():
+	for dir in [1.0, -1.0]:
+		var rig := _rig()
+		var rook: Walker = _h.get_node("Rook")
+		rook.running = true
+		rook.input_override = Vector2(dir, 0)
+		await _ticks(360)
+		rook.input_override = Vector2.ZERO
+		await _ticks(120)
+		var cam: Camera3D = rig.get_node("Camera")
+		var p := cam.unproject_position(rook.global_position + Vector3(0, 0.9, 0))
+		var w := cam.get_viewport().get_visible_rect().size.x
+		T.ok(p.x > 0.05 * w and p.x < 0.95 * w, "dir %d: rook at %.0f%% of width (x %.1f)" % [dir, 100.0 * p.x / w, rook.global_position.x])
+		_h.free()

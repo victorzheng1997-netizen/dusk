@@ -12,9 +12,9 @@ const SPAWN := Vector3(0, 0, 1)
 
 ## {name, min, max, tex, rough, solid}. tex is relative to res://art/world/textures.
 const BLOCKS := [
-	{"name": "QuaySlab", "min": Vector3(-32, -0.2, -4), "max": Vector3(32, 0, 0), "tex": "cobbles"},
-	{"name": "QuayWet", "min": Vector3(-32, -0.2, 0), "max": Vector3(32, 0, 2.6), "tex": "cobbles_wet", "rough": 0.3},
-	{"name": "QuayWall", "min": Vector3(-32, -2.4, 2.2), "max": Vector3(32, -0.2, 2.6), "tex": "quay_wall"},
+	{"name": "QuaySlab", "min": Vector3(-40, -0.2, -4), "max": Vector3(40, 0, 0), "tex": "cobbles"},
+	{"name": "QuayWet", "min": Vector3(-40, -0.2, 0), "max": Vector3(40, 0, 2.6), "tex": "cobbles_wet", "rough": 0.3},
+	{"name": "QuayWall", "min": Vector3(-40, -2.4, 2.2), "max": Vector3(40, -0.2, 2.6), "tex": "quay_wall"},
 	{"name": "PierDeck", "min": Vector3(3, -0.25, 2.6), "max": Vector3(5, -0.05, 14), "tex": "planks"},
 	{"name": "Inn", "min": Vector3(-14, 0, -8), "max": Vector3(-4, 6, -4), "tex": "plaster_wall"},
 	{"name": "Cottage", "min": Vector3(5, 0, -8), "max": Vector3(12, 4.5, -4.5), "tex": "stone_wall"},
@@ -30,8 +30,8 @@ const POST_Y := Vector2(-3.0, 0.6)
 ## The hill behind the quay: sloped slabs {name, x, z_from, z_to, y_from, y_to, tex}.
 ## Rises 4 m over 18 m, about 12.5 degrees.
 const SLOPES := [
-	{"name": "HillWest", "x": Vector2(-32, -1.5), "z_from": -4.0, "z_to": -22.0, "y_from": 0.0, "y_to": 4.0, "tex": "grass"},
-	{"name": "HillEast", "x": Vector2(1.5, 32), "z_from": -4.0, "z_to": -22.0, "y_from": 0.0, "y_to": 4.0, "tex": "grass"},
+	{"name": "HillWest", "x": Vector2(-40, -1.5), "z_from": -4.0, "z_to": -22.0, "y_from": 0.0, "y_to": 4.0, "tex": "grass"},
+	{"name": "HillEast", "x": Vector2(1.5, 40), "z_from": -4.0, "z_to": -22.0, "y_from": 0.0, "y_to": 4.0, "tex": "grass"},
 ]
 
 ## Stair flights up the hill path: {x, z_from, z_to, y_from, y_to, count}.
@@ -96,6 +96,7 @@ const WALLS := [
 	{"name": "PierEnd", "min": Vector3(2.6, -1, 14), "max": Vector3(5.4, 3, 14.4)},
 	{"name": "BoundWest", "min": Vector3(-24.4, -1, -24), "max": Vector3(-24, 6, 3)},
 	{"name": "BoundEast", "min": Vector3(24, -1, -24), "max": Vector3(24.4, 6, 3)},
+	{"name": "BoundNorth", "min": Vector3(-24.4, -1, -20.4), "max": Vector3(24.4, 8, -20.0)},
 ]
 
 ## Lamp glass drawn over-bright on top of its prop: {prop tex: region in px}.
@@ -105,7 +106,7 @@ const PROP_GLOWS := {
 
 ## Fog banks: {name, pos, size, density}.
 const FOG_BANKS := [
-	{"name": "BankWest", "pos": Vector3(-29, 1, -4), "size": Vector3(10, 6, 30), "density": 0.2},
-	{"name": "BankEast", "pos": Vector3(29, 1, -4), "size": Vector3(10, 6, 30), "density": 0.2},
-	{"name": "BankSea", "pos": Vector3(0, -1, 18), "size": Vector3(70, 3, 24), "density": 0.12},
+	{"name": "BankWest", "pos": Vector3(-37, 1, -4), "size": Vector3(10, 6, 30), "density": 0.2},
+	{"name": "BankEast", "pos": Vector3(37, 1, -4), "size": Vector3(10, 6, 30), "density": 0.2},
+	{"name": "BankSea", "pos": Vector3(0, -1, 18), "size": Vector3(86, 3, 24), "density": 0.12},
 ]

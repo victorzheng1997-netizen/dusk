@@ -131,25 +131,45 @@ func _build_blocks(world: Node) -> void:
 		_box(world, b.name, b.min, b.max, _block_mat(b.tex, b.get("rough", 0.85)))
 
 
+const SLAB := 1.0
+
+
+## A box tilted about x whose top face runs from (z_from, y_from) up to (z_to, y_to).
+func _tilted(x: Vector2, z_from: float, z_to: float, y_from: float, y_to: float) -> Transform3D:
+	var run := z_from - z_to
+	var rise := y_to - y_from
+	var angle := atan2(rise, run)
+	var top_mid := Vector3((x.x + x.y) / 2.0, (y_from + y_to) / 2.0, (z_from + z_to) / 2.0)
+	var down := Vector3(0, -cos(angle), -sin(angle)) * (SLAB / 2.0)
+	return Transform3D(Basis.from_euler(Vector3(angle, 0, 0)), top_mid + down)
+
+
+func _slab_size(x: Vector2, z_from: float, z_to: float, y_from: float, y_to: float) -> Vector3:
+	return Vector3(x.y - x.x, SLAB, Vector2(z_from - z_to, y_to - y_from).length())
+
+
 func _build_slopes(world: Node) -> void:
-	const THICK := 1.0
 	for sl in HarbourLayout.SLOPES:
-		var run: float = sl.z_from - sl.z_to
-		var rise: float = sl.y_to - sl.y_from
-		var length := sqrt(run * run + rise * rise)
 		var mi := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
-		mesh.size = Vector3(sl.x.y - sl.x.x, THICK, length)
+		mesh.size = _slab_size(sl.x, sl.z_from, sl.z_to, sl.y_from, sl.y_to)
 		mi.mesh = mesh
 		mi.material_override = _block_mat(sl.tex, 0.9)
-		# Tilt about x so the top face runs from (z_from, y_from) up to (z_to, y_to).
-		var angle := atan2(rise, run)
-		var top_mid := Vector3((sl.x.x + sl.x.y) / 2.0, (sl.y_from + sl.y_to) / 2.0, (sl.z_from + sl.z_to) / 2.0)
-		var down := Vector3(0, -cos(angle), -sin(angle)) * (THICK / 2.0)
-		mi.position = top_mid + down
-		mi.rotation = Vector3(angle, 0, 0)
+		mi.transform = _tilted(sl.x, sl.z_from, sl.z_to, sl.y_from, sl.y_to)
 		_add(world, mi, sl.name)
 		_collider(mi, mesh.size)
+
+
+## Invisible walkable ramp under a stair flight.
+func _ramp(world: Node, name: String, x: Vector2, z_from: float, z_to: float, y_from: float, y_to: float) -> void:
+	var body := StaticBody3D.new()
+	body.transform = _tilted(x, z_from, z_to, y_from, y_to)
+	_add(world, body, name)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = _slab_size(x, z_from, z_to, y_from, y_to)
+	shape.shape = box
+	_add(body, shape, "Shape")
 
 
 func _build_steps(world: Node) -> void:
@@ -160,8 +180,10 @@ func _build_steps(world: Node) -> void:
 			var z0: float = lerpf(f.z_from, f.z_to, float(k) / n)
 			var z1: float = lerpf(f.z_from, f.z_to, float(k + 1) / n)
 			var top: float = lerpf(f.y_from, f.y_to, float(k + 1) / n)
-			_box(world, "Steps%d" % i, Vector3(f.x.x, 0, z1), Vector3(f.x.y, top, z0), _block_mat("steps", 0.85))
+			_box(world, "Steps%d" % i, Vector3(f.x.x, 0, z1), Vector3(f.x.y, top, z0), _block_mat("steps", 0.85), false)
 			i += 1
+		# Characters have no step-up, so each flight walks as one smooth ramp.
+		_ramp(world, "StepsRamp%d" % i, f.x, f.z_from, f.z_to, f.y_from, f.y_to)
 
 
 func _build_posts(world: Node) -> void:

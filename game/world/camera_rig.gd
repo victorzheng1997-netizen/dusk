@@ -8,7 +8,7 @@ extends Node3D
 @export var fov := 30.0
 @export var distance := 32.0
 @export var smoothing := 6.0
-@export var limits_x := Vector2(-10, 10)
+@export var limits_x := Vector2(-13, 13)
 ## Aim this far up-screen (toward -z) of the target, to frame the buildings.
 @export var look_ahead_z := -3.0
 

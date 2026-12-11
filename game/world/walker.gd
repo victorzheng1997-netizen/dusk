@@ -72,7 +72,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if global_position.distance_squared_to(before) > 0.000001:
 		moved.emit(global_position)
-	_animate(delta, flat.length())
+	# Speed after sliding, so pushing into a wall shows the idle frame.
+	_animate(delta, Vector2(velocity.x, velocity.z).length())
 
 
 func _read_input() -> Vector2:

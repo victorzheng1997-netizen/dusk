@@ -114,3 +114,32 @@ func test_missing_frames_fall_back_to_idle():
 	T.ok(bare.get_node("Sprite").texture != null, "no frames at all still shows something")
 	w.free()
 	bare.free()
+
+
+# Final review: the hill must be sealed at the back.
+func test_cannot_fall_off_the_hill():
+	var r := _rook(Vector3(-20, 0, -3))
+	r.input_override = Vector2(0, -1)
+	await _ticks(900)
+	T.ok(r.global_position.y > -0.1, "y %.2f" % r.global_position.y)
+	T.ok(r.global_position.z > -22.0, "z %.2f" % r.global_position.z)
+	_done()
+
+
+# Final review: the path stairs are climbable from the front.
+func test_can_climb_the_stairs():
+	var r := _rook(Vector3(0, 0, -3))
+	r.input_override = Vector2(0, -1)
+	await _ticks(600)
+	T.ok(r.global_position.y > 3.0, "y %.2f z %.2f" % [r.global_position.y, r.global_position.z])
+	_done()
+
+
+# Final review: no walk cycle while pressing into a wall.
+func test_idle_frame_when_pushing_a_wall():
+	var r := _rook(Vector3(-8, 0, 1))
+	r.input_override = Vector2(0, 1)
+	await _ticks(120)
+	var idle: Texture2D = load("res://art/world/chars/rook/idle_down_0.png")
+	T.eq(r.get_node("Sprite").texture, idle)
+	_done()
