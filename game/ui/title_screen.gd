@@ -8,6 +8,10 @@ var _menu: MenuList
 
 func _ready() -> void:
 	Game.options.apply(get_tree())
+	if OS.is_debug_build() and Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--dev-")):
+		Game.new_game()
+		get_tree().change_scene_to_file.call_deferred(HARBOUR)
+		return
 	var bg := ColorRect.new()
 	bg.color = Color("#141621")
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)

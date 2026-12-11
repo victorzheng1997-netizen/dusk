@@ -46,6 +46,17 @@ const TILES := {
 
 const PLAYER_START := Vector2i(17, 7)
 
+# Lamp lights: [name, parent ("" = map, or an entity name), position, colour, energy, radius, flicker, mirror]
+const LIGHTS := [
+	["InnWindowWest", "", Vector2(56, 44), Color(1.0, 0.75, 0.4), 1.0, 0.8, 0.0, false],
+	["InnWindowEast", "", Vector2(136, 44), Color(1.0, 0.75, 0.4), 1.0, 0.8, 0.0, false],
+	["InnDoor", "", Vector2(88, 90), Color(1.0, 0.72, 0.38), 1.1, 1.0, 0.0, false],
+	["LampPost", "", Vector2(376, 98), Color(1.0, 0.78, 0.45), 1.2, 1.4, 0.04, false],
+	["KeeperLantern", "Tobias", Vector2(6, -6), Color(1.0, 0.8, 0.5), 0.9, 0.9, 0.15, false],
+	["WickFlame", "Wick", Vector2(-7, -5), Color(1.0, 0.62, 0.25), 0.9, 0.7, 0.25, true],
+]
+const REFLECTIONS := [56.0, 136.0, 376.0]
+
 # [node name, script, props]
 const NPCS := [
 	["Tobias", "keeper", Vector2i(26, 8), Vector2i.DOWN, "", Color("#7d8a96")],
@@ -115,6 +126,26 @@ func _build() -> void:
 		m.width = t[7]
 		trig.add_child(m)
 
+	var atmo: Node = load("res://world/atmosphere.tscn").instantiate()
+	atmo.water_rect = Rect2i(0, 10, W, LAYOUT.size() - 10)
+	atmo.reflections = PackedFloat32Array(REFLECTIONS)
+	root.add_child(atmo)
+	var lights := Node2D.new()
+	lights.name = "Lights"
+	root.add_child(lights)
+	for l in LIGHTS:
+		var light := PointLight2D.new()
+		light.set_script(load("res://world/lamp_light.gd"))
+		light.name = l[0]
+		light.position = l[2]
+		light.light_color = l[3]
+		light.base_energy = l[4]
+		light.radius = l[5]
+		light.flicker = l[6]
+		light.mirror_with_actor = l[7]
+		var parent: Node = lights if l[1] == "" else ents.get_node(l[1])
+		parent.add_child(light)
+
 	var start := Marker2D.new()
 	start.name = "PlayerStart"
 	start.position = Vector2(PLAYER_START * 16) + Vector2(8, 8)
@@ -170,4 +201,5 @@ func _tileset() -> TileSet:
 func _own(n: Node, owner_node: Node) -> void:
 	for c in n.get_children():
 		c.owner = owner_node
-		_own(c, owner_node)
+		if c.scene_file_path == "":
+			_own(c, owner_node)
