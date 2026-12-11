@@ -13,7 +13,7 @@ const SPAWN := Vector3(0, 0, 1)
 ## {name, min, max, tex, rough, solid}. tex is relative to res://art/world/textures.
 const BLOCKS := [
 	{"name": "QuaySlab", "min": Vector3(-16, -0.2, -4), "max": Vector3(16, 0, 0), "tex": "cobbles"},
-	{"name": "QuayWet", "min": Vector3(-16, -0.2, 0), "max": Vector3(16, 0, 2.6), "tex": "cobbles_wet"},
+	{"name": "QuayWet", "min": Vector3(-16, -0.2, 0), "max": Vector3(16, 0, 2.6), "tex": "cobbles_wet", "rough": 0.3},
 	{"name": "QuayWall", "min": Vector3(-16, -2.4, 2.2), "max": Vector3(16, -0.2, 2.6), "tex": "quay_wall"},
 	{"name": "PierDeck", "min": Vector3(3, -0.25, 2.6), "max": Vector3(5, -0.05, 14), "tex": "planks"},
 	{"name": "Inn", "min": Vector3(-14, 0, -8), "max": Vector3(-4, 6, -4), "tex": "plaster_wall"},

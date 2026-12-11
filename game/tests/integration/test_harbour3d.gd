@@ -67,3 +67,18 @@ func test_flicker_light_varies():
 		T.ok(l.light_energy >= 0.7 - 0.001 and l.light_energy <= 1.3 + 0.001)
 	T.ok(seen.size() > 1, "energy changes over time")
 	l.free()
+
+
+func test_water_and_wet_stone():
+	var h := _scene()
+	var water: MeshInstance3D = h.get_node("World/Water")
+	var m := water.get_active_material(0) as ShaderMaterial
+	T.ok(m != null and m.shader.resource_path.ends_with("water.gdshader"), "water shader")
+	if m:
+		T.eq(m.get_shader_parameter("texel_density"), 32.0)
+		T.ok(m.get_shader_parameter("normal_a") is Texture2D and m.get_shader_parameter("normal_b") is Texture2D)
+	var wet: MeshInstance3D = h.get_node("World/QuayWet")
+	T.ok(is_equal_approx(wet.get_active_material(0).roughness, 0.3), "wet roughness")
+	var dry: MeshInstance3D = h.get_node("World/QuaySlab")
+	T.ok(is_equal_approx(dry.get_active_material(0).roughness, 0.85), "dry roughness")
+	h.free()

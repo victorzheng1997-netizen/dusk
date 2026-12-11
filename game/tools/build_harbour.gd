@@ -186,12 +186,29 @@ func _build_water(world: Node) -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(80, 27.4)
 	mi.mesh = plane
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("#171D2C")
-	m.roughness = 0.1
+	var m := ShaderMaterial.new()
+	m.shader = load("res://world/shaders/water.gdshader")
+	m.set_shader_parameter("texel_density", WorldScale.TEXELS_PER_METRE)
+	m.set_shader_parameter("normal_a", _wave_normals(11, 0.9))
+	m.set_shader_parameter("normal_b", _wave_normals(29, 1.6))
 	mi.material_override = m
 	mi.position = Vector3(0, -1.6, 16.3)
 	_add(world, mi, "Water")
+
+
+func _wave_normals(seed: int, freq: float) -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.seed = seed
+	noise.frequency = freq * 0.02
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	var t := NoiseTexture2D.new()
+	t.width = 256
+	t.height = 256
+	t.seamless = true
+	t.as_normal_map = true
+	t.bump_strength = 6.0
+	t.noise = noise
+	return t
 
 
 func _build_walls(world: Node) -> void:
