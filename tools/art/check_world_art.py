@@ -37,8 +37,33 @@ CONTRACT = {
         # Ground kit: small things are sprites, not geometry.
         "tuft_a": (16, 11), "tuft_b": (17, 10), "tuft_c": (13, 14),
         "flowers_a": (15, 12), "flowers_b": (18, 10), "weeds_wall": (64, 14), "pebbles": (16, 8),
+        # Look pass 3: set dressing, foreground occluders, puddles.
+        "string_lanterns": (192, 48), "washing_line": (160, 64), "lobster_pots": (64, 40),
+        "moored_boat": (128, 64), "fg_post_rope": (32, 128), "fg_net_hanging": (64, 96),
+        "puddle_a": (64, 24), "puddle_b": (48, 20),
+        "chimney_smoke_0": (32, 64), "chimney_smoke_1": (32, 64), "chimney_smoke_2": (32, 64), "chimney_smoke_3": (32, 64),
+        "tern_0": (16, 16), "tern_1": (16, 16),
     },
+    # Look pass 3: the sky flat behind the hill and the skyline on it.
+    "backdrops": {
+        "sky_a": (1600, 480), "sky_b": (1600, 480), "clouds": (1024, 160), "moon": (48, 48),
+        "lighthouse": (96, 288), "lighthouse_glow": (96, 288), "chapel": (192, 192), "chapel_glow": (192, 192),
+        "tree_a": (96, 128), "tree_b": (80, 112), "hill_roofs": (256, 96),
+    },
+    # Look pass 3: particles and contact shadows.
+    "fx": {
+        "moth_0": (6, 6), "moth_1": (6, 6), "ember_a": (2, 2), "ember_b": (3, 3), "dust": (2, 2),
+        "mist_wisp": (64, 24), "rain_streak": (1, 8), "splash_0": (8, 6), "splash_1": (8, 6), "splash_2": (8, 6),
+        "ripple_0": (16, 8), "ripple_1": (16, 8), "ripple_2": (16, 8), "ripple_3": (16, 8),
+        "leaf_0": (6, 6), "leaf_1": (6, 6),
+        "shadow_person": (24, 8), "shadow_creature": (20, 6), "shadow_small": (12, 4),
+    },
+    # Look pass 3: hand-painted greyscale height maps, one per block texture,
+    # turned into normal maps by tools/art/height_to_normal.py. Greyscale, not palette.
+    "heights": {n: TEX for n in ["cobbles", "cobbles_wet", "quay_wall", "planks", "plaster_wall", "stone_wall",
+                                 "slate_roof_v2", "terrace_wall", "step_tread", "step_riser", "grass_v2"]},
 }
+CONTRACT["textures"]["slate_roof_v2"] = TEX
 CHAR_CANVAS = {"rook": (64, 64), "wick": (48, 48), "tobias": (64, 64), "lad": (64, 64), "gull": (32, 32)}
 
 
@@ -68,6 +93,11 @@ def check_file(path, rel, want, palette):
     im = Image.open(path).convert("RGBA")
     if im.size != want:
         problems.append(f"{rel}: size {im.size[0]}x{im.size[1]}, want {want[0]}x{want[1]}")
+    if rel.startswith("heights/"):
+        bad = {p[:3] for p in im.getdata() if not (p[0] == p[1] == p[2])}
+        if bad:
+            problems.append(f"{rel}: height maps must be greyscale ({len(bad)} coloured values)")
+        return problems
     allowed = palette | ({(0, 0, 0)} if rel.endswith("_glow.png") else set())
     bad = {p[:3] for p in im.getdata() if p[3] > 0 and p[:3] not in allowed}
     if bad:
