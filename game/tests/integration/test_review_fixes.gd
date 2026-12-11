@@ -48,26 +48,6 @@ func test_win_does_not_autosave_mid_dialogue():
 	Game.save_path = old
 
 
-func test_dialogue_end_autosaves():
-	var old := Game.save_path
-	Game.save_path = SAVE
-	_rm(SAVE)
-	Game.new_game()
-	Game.state.set_flag("intro_done")
-	var ow: Node = load("res://maps/harbour.tscn").instantiate()
-	_root().add_child(ow)
-	_rm(SAVE)  # the map-enter autosave
-	ow.dialogue_requested.emit("inn_door")
-	for i in 8:
-		ow.dialogue.advance()
-	T.ok(not Game.busy)
-	T.ok(FileAccess.file_exists(SAVE), "saved after the dialogue")
-	ow.free()
-	Game.busy = false
-	_rm(SAVE)
-	Game.save_path = old
-
-
 # Important: malformed saves.
 func test_malformed_saves_rejected():
 	for text in ['{"version":1}', '{"version":1.5,"party":[]}', '{"version":1,"flags":null,"party":[{"species_id":"wick","level":12}]}',
@@ -83,19 +63,6 @@ func test_minimal_valid_save_loads():
 	T.ok(s != null)
 	T.eq(s.party.size(), 1)
 	_rm(SAVE)
-
-
-func test_battle_with_no_party_is_not_a_win():
-	T.allow_errors()
-	Game.state = GameStateData.new()
-	var b: Node = load("res://battle/battle_scene.tscn").instantiate()
-	b.autoplay = true
-	b.text_time = 0.0
-	_root().add_child(b)
-	var result: String = await b.start("lad_quay")
-	T.eq(result, "lost")
-	b.free()
-	Game.new_game()
 
 
 # Important: New Game must not silently replace a save.

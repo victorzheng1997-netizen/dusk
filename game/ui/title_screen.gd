@@ -2,7 +2,7 @@ extends Control
 ## Title: Continue (default when a save exists), New Game (asks before
 ## replacing a save), Quit.
 
-const HARBOUR := "res://maps/harbour.tscn"
+const HARBOUR := "res://maps/harbour.tscn"  # rebuilt in 2.5D on branch hd2d
 const MAIN_ITEMS := ["New Game", "Continue", "Quit"]
 
 var _menu: MenuList
