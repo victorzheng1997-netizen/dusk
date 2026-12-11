@@ -208,3 +208,21 @@ func test_dev_keys_press_confirm():
 	h.run_dialogue = false
 	T.eq(_asked, ["keeper"], "one press, one request")
 	_done(h)
+
+
+# Review (important): standing against a door, the door must not answer
+# when Rook faces away from it.
+func test_door_behind_does_not_answer():
+	var h := _spawn()
+	var w: Walker = h.get_node("Wick")
+	w.global_position = Vector3(8.5, 0, -3.3)
+	_put(h, Vector3(8.5, 0, -4.2), Vector3(8.5, 0, -3.3))
+	T.ok(h.interact())
+	T.eq(_asked, ["wick_idle"], "facing Wick, back to the door")
+	w.global_position = Vector3(2, 0, 1)
+	_put(h, Vector3(8.5, 0, -4.2), Vector3(10, 0, -4.2))
+	T.ok(not h.interact(), "facing along the wall, nothing there")
+	_put(h, Vector3(8.5, 0, -4.2), Vector3(8.5, 0, -6))
+	T.ok(h.interact(), "facing the door")
+	T.eq(_asked, ["wick_idle", "ada_door"])
+	_done(h)

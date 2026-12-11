@@ -122,7 +122,9 @@ func interact() -> bool:
 			continue
 		var dist: float = t.distance_to_point(rook.global_position)
 		var toward := _flat(t.global_position - rook.global_position)
-		if dist <= REACH and (dist == 0.0 or _in_front(toward)) and dist < best_d:
+		# The box centre must be in front even when Rook stands in the box, or
+		# a door answers with Rook's back to it.
+		if dist <= REACH and _in_front(toward) and dist < best_d:
 			best_d = dist
 			best_label = t.dlg_label
 			best_actor = null

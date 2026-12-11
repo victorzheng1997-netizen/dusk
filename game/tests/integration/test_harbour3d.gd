@@ -265,3 +265,20 @@ func test_east_quay_npcs_stand_in_lamplight():
 			if Vector2(l.pos.x - pos.x, l.pos.z - pos.z).length() < 0.6 * l.radius:
 				lit = true
 		T.ok(lit, "%s is within a lamp's pool" % who)
+
+
+# Review (critical): the terraces were a way round the lad.
+func test_terraces_do_not_go_round_the_lad():
+	var h := _scene()
+	var r: Walker = h.get_node("Rook")
+	for start in [Vector3(14, 2.05, -12), Vector3(14, 4.05, -18)]:
+		r.global_position = start
+		r.reset_physics_interpolation()
+		r.running = true
+		r.input_override = Vector2(1, 0)
+		await _ticks(150)
+		r.input_override = Vector2(0, 1)
+		await _ticks(150)
+		r.input_override = Vector2.ZERO
+		T.ok(r.global_position.x < 16.4, "from %s ended at %s" % [start, r.global_position])
+	h.free()

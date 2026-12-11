@@ -93,6 +93,12 @@ const PROPS := [
 	{"name": "BarricadeCratesBack", "tex": "crates", "pos": Vector3(17.0, 0, -4.2)},
 	{"name": "BarricadeBarrel", "tex": "barrel", "pos": Vector3(16.9, 0, -6.0)},
 	{"name": "BarricadeCratesLawn", "tex": "crates", "pos": Vector3(17.0, 0, -7.8)},
+	{"name": "BarricadeCratesT1", "tex": "crates", "pos": Vector3(17.0, 2.0, -10.2)},
+	{"name": "BarricadeBarrelsT1", "tex": "barrels", "pos": Vector3(17.0, 2.0, -12.6)},
+	{"name": "BarricadeCratesT1b", "tex": "crates", "pos": Vector3(17.0, 2.0, -14.4)},
+	{"name": "BarricadeCratesT2", "tex": "crates", "pos": Vector3(17.0, 4.0, -16.2)},
+	{"name": "BarricadeNetT2", "tex": "net", "pos": Vector3(17.1, 4.0, -18.2)},
+	{"name": "BarricadeCratesT2b", "tex": "crates", "pos": Vector3(17.0, 4.0, -19.8)},
 ]
 
 ## People and creatures: {name, label, frames, pos, facing, hidden_if,
@@ -152,6 +158,10 @@ const WALLS := [
 	# Crates and barrels shut the east quay from the terrace wall down to the
 	# lad, who fills the last gap to the water (his block_size, NPCS).
 	{"name": "EastBarricade", "min": Vector3(16.4, -1, -9.2), "max": Vector3(17.6, 3, 0.8)},
+	# It carries on up both terraces, or Rook walks round it on the hill and
+	# drops down behind the lad.
+	{"name": "EastBarricadeT1", "min": Vector3(16.4, 1, -15.2), "max": Vector3(17.6, 5, -9.0)},
+	{"name": "EastBarricadeT2", "min": Vector3(16.4, 3, -20.4), "max": Vector3(17.6, 7, -15.0)},
 ]
 
 ## Lamp glass drawn over-bright on top of its prop: {prop tex: region in px}.

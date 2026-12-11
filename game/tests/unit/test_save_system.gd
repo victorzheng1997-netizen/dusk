@@ -145,3 +145,18 @@ func test_battle_data():
 	T.ok(b.tutorial)
 	for id in ["rook", "wick", "gull", "keeper", "lad"]:
 		T.ok(GameData.speaker(id).has("name"), id)
+
+
+# Review (important): a scene started without the title has no party; its
+# autosave must not replace the player's save with one that won't load.
+func test_autosave_skips_a_state_with_no_party():
+	var old := Game.save_path
+	var old_state := Game.state
+	Game.save_path = "user://test_empty_party_save.json"
+	if FileAccess.file_exists(Game.save_path):
+		DirAccess.remove_absolute(Game.save_path)
+	Game.state = GameStateData.new()
+	Game.autosave()
+	T.ok(not FileAccess.file_exists(Game.save_path), "no save with an empty party")
+	Game.state = old_state
+	Game.save_path = old

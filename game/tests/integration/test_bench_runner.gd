@@ -18,6 +18,7 @@ func test_quick_run_reports_every_station():
 	T.ok(b.done, "finished")
 	T.eq(b.rows.size(), BenchRunner.STATIONS.size())
 	T.ok(FileAccess.file_exists(b.report_path), "report written")
+	DirAccess.remove_absolute(b.report_path)  # don't pile reports up on disk
 	b.queue_free()
 	await tree.process_frame
 

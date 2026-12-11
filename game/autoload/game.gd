@@ -62,7 +62,12 @@ func save_now() -> Error:
 	return SaveSystem.save(state, save_path)
 
 
+## Skips a state with no party: SaveSystem won't load one, so writing it
+## would lose the player's real save (a scene run without the title).
 func autosave() -> void:
+	if state.party.is_empty():
+		push_warning("autosave skipped: no party")
+		return
 	var err := save_now()
 	if err != OK:
 		push_warning("autosave failed: %s" % error_string(err))
