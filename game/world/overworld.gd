@@ -8,11 +8,13 @@ signal dialogue_requested(label: String)
 const TILE := 16
 const DialogueBoxScene := preload("res://dialogue/dialogue_box.tscn")
 const CaseFileScene := preload("res://case/case_file_ui.tscn")
+const BattleSceneRes := preload("res://battle/battle_scene.tscn")
 
 ## Tests turn this off to check interact() without opening a dialogue.
 @export var run_dialogue := true
 var dialogue: DialogueBox
 var case_ui: CaseFileUI
+var battle: BattleScene
 
 var grid: MapGrid
 var trail: FollowerTrail
@@ -23,6 +25,7 @@ var camera: Camera2D
 var _dev_walk := ""  # debug: queued steps, e.g. "RRRUUL"
 var _dev_label := ""
 var _dev_case := false
+var _dev_battle := ""
 
 
 func _ready() -> void:
@@ -40,6 +43,10 @@ func _ready() -> void:
 		dialogue_requested.connect(_run_dialogue)
 		dialogue.request_pose.connect(_on_pose)
 		dialogue.request_icon.connect(_on_icon)
+		battle = BattleSceneRes.instantiate()
+		add_child(battle)
+		dialogue.request_battle.connect(_on_battle)
+		dialogue.request_befriend.connect(_on_befriend)
 		case_ui = CaseFileScene.instantiate()
 		add_child(case_ui)
 		case_ui.deduction_dialogue.connect(_on_deduction_dialogue)
@@ -47,6 +54,45 @@ func _ready() -> void:
 			_run_dialogue.call_deferred(_dev_label)
 		elif _dev_case:
 			case_ui.open.call_deferred()
+		elif _dev_battle != "":
+			_dev_start_battle.call_deferred()
+
+
+func _on_battle(battle_id: String) -> void:
+	var result := await battle.start(battle_id)
+	var label := Game.handle_battle_end(battle_id, result)
+	if result == "lost":
+		place_after_loss(battle_id)
+	dialogue.resume(label)
+
+
+func _dev_start_battle() -> void:
+	Game.busy = true
+	var result := await battle.start(_dev_battle)
+	print("dev battle: ", result, " -> ", Game.handle_battle_end(_dev_battle, result))
+	Game.busy = false
+
+
+func _on_befriend(species: String, level: int) -> void:
+	if Game.state.party.size() >= 4:
+		return
+	var c := Creature.create(species, level)
+	if c:
+		Game.state.party.append(c)
+
+
+## After a lost story fight: Rook stands in front of the opponent, facing
+## them, ready to talk and try again.
+func place_after_loss(battle_id: String) -> void:
+	var npc := find_npc(GameData.battle(battle_id).get("opponent", ""))
+	if npc == null:
+		return
+	var occ := occupied()
+	for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.UP]:
+		var c: Vector2i = npc.cell + d
+		if grid.can_enter(c, occ):
+			place_player(c, -d)
+			return
 
 
 func _on_deduction_dialogue(label: String) -> void:
@@ -240,6 +286,8 @@ func _apply_dev_args() -> void:
 		elif a.begins_with("--dev-clues="):
 			for c in a.substr(12).split(",", false):
 				Game.state.case_file.add_clue(c)
+		elif a.begins_with("--dev-battle="):
+			_dev_battle = a.substr(13)
 		elif a == "--dev-case":
 			_dev_case = true
 		elif a.begins_with("--dev-walk="):
