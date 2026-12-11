@@ -225,3 +225,100 @@ on `body_entered` by Rook, once per entry. Dev flags carry over from
   frame isn't identical (a stalled run); score the stills against the style
   guide before sending.
 - [ ] **Step 4:** Report to Vic: clip, stills, short list, questions last.
+
+---
+
+## Chunk 2: The lad fight, side-on
+
+Port `main:game/battle/battle_scene.gd` (the 2D overlay) and stage it in the
+lit harbour. Rules, AI and engine are unchanged. Run tests with
+`tools/test.sh`; capture with the shot tools Neon is building (fallback
+`tools/capture.sh`).
+
+### Task 2.1: BattleStage: the fight staged in the scene
+
+**Files:**
+- Create: `game/battle/battle_stage.gd` (`class_name BattleStage extends Node3D`)
+- Modify: `game/world/camera_rig.gd`, `game/world/harbour_layout.gd` (`ARENAS`), `game/tools/build_harbour.gd` (adds `Harbour/BattleStage`)
+- Create: `game/art/world/battle/placeholder/tinclaw/idle.png` (the old 2D `front_neutral.png` from `main`, a stand-in)
+- Test: `game/tests/integration/test_battle_stage.gd`
+
+**Interfaces:**
+- Produces `HarbourLayout.ARENAS`: `{"lad_quay": {"centre": Vector3(14.0, 0, 1.4), "spread": 1.6, "rook_back": 1.6}}`.
+  Wick stands at centre - (spread, 0, 0) facing right, the foe at centre + (spread, 0, 0)
+  facing left, Rook a further `rook_back` behind Wick, the opponent NPC stays where it stands.
+- Produces `BattleStage.enter(battle_id: String, player_species: String, foe_species: String) -> void`
+  (awaitable, about 0.8 s: places everyone, hides the follower, swings the camera),
+  `exit() -> void` (awaitable: removes the combatants, shows the follower beside Rook, swings back),
+  `act(side: String, kind: String) -> void` (awaitable; kind `"attack"` lunges 0.5 m at the other side and back,
+  `"hurt"` flashes and knocks back 0.15 m, `"faint"` fades out), `combatant(side) -> Sprite3D`.
+- Produces `CameraRig.frame_battle(centre: Vector3) -> void` and `release() -> void`, both awaitable tweens:
+  battle framing is pitch 14°, distance 16 m, aimed at the arena centre with no look-ahead.
+  Outside a battle the framing tests keep passing unchanged.
+- Combatant frames: `res://art/world/battle/<species>/{idle,attack,hurt}.png` (Sol, chunk 5); missing frames
+  fall back to `idle`, then to `res://art/world/battle/placeholder/<species>/idle.png`, then for Wick to its
+  overworld `idle_right_0.png`. Combatants are `WorldScale.sprite`s on the character layer, so the fill light reaches them.
+
+- [ ] **Step 1: Write the failing tests**
+  - `test_enter_places_side_on`: after `enter("lad_quay", "wick", "tinclaw")`, the player combatant is left of the foe on x,
+    both within 0.05 m of centre z, Rook is left of Wick, the follower Wick is hidden.
+  - `test_camera_swings_low_and_back`: after `enter`, the camera pitch is between -18° and -10°; after `exit`, back to -32° ± 1°.
+  - `test_exit_restores`: combatants freed, follower visible again within 1.5 m of Rook.
+  - `test_attack_lunges_and_returns`: during `act("player", "attack")` the combatant's x rises by at least 0.4 m; afterwards it's back within 0.01 m.
+  - `test_missing_art_falls_back`: a species with no frames gets the placeholder or Wick's overworld frame, never a null texture.
+- [ ] **Step 2: Run, expect FAIL** `tools/test.sh --only=battle_stage`
+- [ ] **Step 3: Implement** stage, arena row, camera methods; rebuild the harbour.
+- [ ] **Step 4: Run, expect PASS**, then the full suite.
+- [ ] **Step 5: Commit** `BattleStage: fights staged side-on in the lit harbour`
+
+### Task 2.2: BattleScene: the 2D battle UI over the 3D stage
+
+**Files:**
+- Create: `game/battle/battle_scene.gd`, `game/battle/battle_scene.tscn` (restored from `main`, backdrop and TextureRect sprites removed)
+- Test: `game/tests/integration/test_battle_scene.gd` (restored from `main`, adapted)
+
+**Interfaces:**
+- Consumes: `BattleStage.act` (Task 2.1).
+- Produces: `BattleScene.start(battle_id: String, stage: BattleStage = null) -> String` (awaitable, `"won"` or `"lost"`),
+  test seams `autoplay`, `autoplay_move`, `text_time` as on `main`. With a stage, each `move` event plays
+  `act(side, "attack")`, each `damage` event `act(target, "hurt")` before its plate moves, each `faint` `act(side, "faint")`.
+
+- [ ] **Step 1: Write the failing tests** (restored from `main` plus one)
+  - `test_autoplay_fight_finishes`, `test_low_growl_only_can_lose_without_game_over`, `test_battle_with_no_party_is_not_a_win` (spec §7).
+  - `test_plate_moves_only_when_hit_shown` (spec §7): play a damage event for the foe with `hp` 10 while the
+    foe's real hp is already 0; the foe bar width is `96 * 10 / max_hp`, not 0.
+- [ ] **Step 2: Run, expect FAIL** `tools/test.sh --only=battle_scene`
+- [ ] **Step 3: Implement** the port; plates, move menu, tutorial hints and text unchanged.
+- [ ] **Step 4: Run, expect PASS**, then the full suite.
+- [ ] **Step 5: Commit** `Battle UI over the 3D stage`
+
+### Task 2.3: The fight from the lad's dialogue, win and loss
+
+**Files:**
+- Modify: `game/world/harbour.gd` (`_on_battle`, `place_after_loss`, `--dev-battle=`)
+- Test: `game/tests/integration/test_harbour_battle.gd`
+
+**Interfaces:**
+- Consumes: Tasks 2.1, 2.2; `Game.handle_battle_end(id, result) -> String`; `DialogueBox.resume(label)`.
+- Produces: `Harbour.battle: BattleScene`, `Harbour.place_after_loss(battle_id: String) -> void`.
+  `_on_battle(id)`: stage enter, `battle.start(id, stage)`, stage exit, `handle_battle_end`, after a loss
+  `place_after_loss`, then `dialogue.resume(label)`. `place_after_loss` puts Rook 1.0 m from the opponent toward
+  the arena centre, facing the opponent, Wick beside Rook.
+
+- [ ] **Step 1: Write the failing tests** (`autoplay` on, `text_time` 0)
+  - `test_win_runs_follow_up_and_opens_the_gate`: run the `lad` dialogue with a winning autoplay; afterwards `lad_gone` is set,
+    the lad is hidden and `working_late` is in the case file.
+  - `test_loss_puts_rook_in_front_of_lad` (spec §7): after a loss the party is at full HP, Rook is within `Harbour.REACH`
+    of the lad and `interact()` returns true with `"lad"` requested.
+  - `test_win_saves_only_after_follow_up` (spec §7): no save file exists between the win and the end of `lad_after_win`; one exists after.
+- [ ] **Step 2: Run, expect FAIL** `tools/test.sh --only=harbour_battle`
+- [ ] **Step 3: Implement** the wiring and `--dev-battle=`.
+- [ ] **Step 4: Run, expect PASS**, then the full suite.
+- [ ] **Step 5: Commit** `The lad fight: from dialogue to side-on battle and back`
+
+### Task 2.4: Captures for Vic
+
+- [ ] **Step 1:** One shot: talk to the lad, the camera swings in, a few turns (scripted picks: Lunge), the win, the
+  swing back, the lad walks off, Rook walks through the open gate. Stills: swing-in, a lunge, a hurt flash, the follow-up line.
+- [ ] **Step 2:** A second shot of a loss (Low Growl only) ending with Rook in front of the lad.
+- [ ] **Step 3:** Report: clip, stills, short list, questions last. Raw frames deleted.
