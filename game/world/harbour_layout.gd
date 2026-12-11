@@ -32,7 +32,8 @@ const TERRACES := [
 	{"name": "1", "z_front": -9.0, "z_back": -15.0, "y_from": 0.0, "y_to": 2.0},
 	{"name": "2", "z_front": -15.0, "z_back": -21.0, "y_from": 2.0, "y_to": 4.0},
 	# Not walkable (BoundNorth stops you first): closes the view at the top.
-	{"name": "3", "z_front": -21.0, "z_back": -40.0, "y_from": 4.0, "y_to": 7.0, "path": false},
+	# A narrow crest, so the sky shows behind the skyline from terrace 2.
+	{"name": "3", "z_front": -21.0, "z_back": -26.0, "y_from": 4.0, "y_to": 7.0, "path": false},
 ]
 const PATH_X := Vector2(-1.5, 1.5)
 const TERRACE_X := Vector2(-40, 40)
@@ -209,6 +210,27 @@ const SCATTER_KINDS := [
 ## Ivy hanging over each terrace wall's top edge, one 2 m sprite per step.
 const FRINGE_TEX := "weeds_wall"
 const FRINGE_SWAY := 1.0
+## Sol's night sky on cards hung off the camera (as if at infinity). Card
+## units are metres at `distance`, measured from the view axis; texel_m
+## keeps sky pixels the size of world pixels on the crest, ~34 m out.
+## Sky choice is Vic's: "sky_a" (clear) or "sky_b" (cloud banks).
+const SKY := {
+	"tex": "sky_a", "distance": 100.0, "texel_m": 0.092, "bottom_y": 11.0,
+	"parallax": 0.25, "moon": Vector2(-12.0, 21.0), "moon_energy": 2.2,
+	"clouds_y": 18.5, "clouds_speed": 0.004,
+	# Far out on a headland, so only its top shows over the hill.
+	"lighthouse": {"x": 24.0, "top_y": 25.5, "glow": 3.0, "pulse": 0.9},
+}
+## Skyline flats on the crest of terrace 3 (backdrops/), billboard off.
+## sway in texels; glow = backdrops/<tex>_glow at glow energy.
+const SKYLINE := [
+	{"name": "TreeWest", "tex": "tree_a", "pos": Vector3(-17.0, 7, -23.5), "sway": 2.0},
+	{"name": "Chapel", "tex": "chapel", "pos": Vector3(-9.0, 7, -24.5), "glow": 2.0},
+	{"name": "HillRoofs", "tex": "hill_roofs", "pos": Vector3(2.5, 7, -25.0)},
+	{"name": "TreeMid", "tex": "tree_b", "pos": Vector3(8.5, 7, -23.0), "sway": 2.0},
+	{"name": "TreeEast", "tex": "tree_a", "pos": Vector3(25.0, 7, -23.5), "sway": 2.0},
+]
+
 ## Depth of the normal maps on blocks (StandardMaterial3D.normal_scale).
 const NORMAL_SCALE := 2.0
 const FRINGE_X := Vector2(-26, 26)

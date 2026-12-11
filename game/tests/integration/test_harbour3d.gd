@@ -358,3 +358,33 @@ func test_blocks_wear_normal_maps():
 	T.ok(lit >= 6, "blocks with normal maps %d" % lit)
 	T.ok(roofs >= 2, "slate_roof_v2 roofs %d" % roofs)
 	h.free()
+
+
+# Look pass 3: climbing the hill reveals Sol's night sky behind a skyline on
+# the crest. The sky hangs off the camera, as if at infinity, behind
+# everything, unlit and unfogged; clouds drift and the moon glows.
+func test_sky_and_skyline():
+	var h := _scene()
+	var sky := h.get_node_or_null("CameraRig/Camera/Sky")
+	T.ok(sky != null, "sky on the camera")
+	if sky:
+		var flat := (sky.get_node("Flat") as MeshInstance3D).material_override as ShaderMaterial
+		T.eq(flat.shader.resource_path, "res://world/shaders/backdrop.gdshader")
+		T.eq(flat.get_shader_parameter("tex").resource_path, "res://art/world/backdrops/%s.png" % HarbourLayout.SKY.tex)
+		T.ok(flat.shader.code.contains("unshaded") and flat.shader.code.contains("fog_disabled"), "unlit, unfogged")
+		var clouds := (sky.get_node("Clouds") as MeshInstance3D).material_override as ShaderMaterial
+		T.ok(clouds.get_shader_parameter("scroll_speed") != 0.0, "clouds drift")
+		var moon := (sky.get_node("Moon") as MeshInstance3D).material_override as ShaderMaterial
+		T.ok(moon.get_shader_parameter("energy") > 1.0, "moon glows")
+		T.ok((sky.get_node("Flat") as Node3D).position.z < (sky.get_node("Moon") as Node3D).position.z, "moon in front of the sky")
+		T.ok((sky.get_node("Moon") as Node3D).position.z < (sky.get_node("Clouds") as Node3D).position.z, "clouds cross the moon")
+		var beam := (sky.get_node("Lighthouse") as MeshInstance3D).material_override as ShaderMaterial
+		T.ok(beam.get_shader_parameter("glow_energy") > 0.0 and beam.get_shader_parameter("pulse_speed") > 0.0, "far lighthouse beam turns")
+	var line := h.get_node_or_null("Skyline")
+	T.ok(line != null and line.get_child_count() >= 5, "skyline")
+	if line:
+		for s in line.get_children():
+			T.ok(absf(s.position.y - 7.0) < 0.01, "%s stands on the crest" % s.name)
+		var chapel := (line.get_node("Chapel") as Sprite3D).material_override as ShaderMaterial
+		T.ok(chapel.get_shader_parameter("glow_energy") > 0.0, "chapel windows lit")
+	h.free()

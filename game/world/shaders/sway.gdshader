@@ -1,4 +1,5 @@
-// Wind sway for grass, flowers, wall weeds and later trees. Replaces a
+// Wind sway for grass, flowers, wall weeds and trees, with optional
+// emissive windows and a turning beam for the skyline. Replaces a
 // Sprite3D's own material: the top edge leans in whole texels while the
 // base stays put, so the pixel art stays crisp. Optional Y billboard as
 // in WorldScale.sprite().
@@ -10,6 +11,11 @@ uniform bool billboard_y = true;
 // Lean of the top edge at the strongest gust, in texels.
 uniform float amp_px = 1.5;
 uniform float speed = 1.0;
+// Lit windows: a glow layer, its strength, and how fast a lighthouse beam
+// turns (0 = steady). The beam flares as it sweeps past the viewer.
+uniform sampler2D glow : source_color, filter_nearest, hint_default_black;
+uniform float glow_energy = 0.0;
+uniform float pulse_speed = 0.0;
 const float TEXEL = 1.0 / 32.0;
 
 void vertex() {
@@ -35,4 +41,9 @@ void fragment() {
 	ALPHA = c.a * COLOR.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ROUGHNESS = 1.0;
+	float pulse = 1.0;
+	if (pulse_speed > 0.0) {
+		pulse = 0.3 + 0.7 * pow(max(cos(TIME * pulse_speed), 0.0), 6.0);
+	}
+	EMISSION = texture(glow, UV).rgb * glow_energy * pulse;
 }

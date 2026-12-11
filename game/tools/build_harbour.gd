@@ -107,6 +107,67 @@ func _extend(r: Node3D) -> void:
 	var rig := CameraRig.new()
 	_add(r, rig, "CameraRig")
 	rig.target_path = rig.get_path_to(rook)
+	var cam := Camera3D.new()
+	_add(rig, cam, "Camera")
+	_build_sky(_add(cam, Node3D.new(), "Sky"))
+	_build_skyline(_add(r, Node3D.new(), "Skyline"))
+
+
+## Sky flat, moon and drifting clouds on cards facing the camera.
+func _build_sky(sky: Node3D) -> void:
+	var k: Dictionary = HarbourLayout.SKY
+	var flat := _tex("backdrops/" + k.tex)
+	var width: float = flat.get_width() * k.texel_m
+	var bottom: float = k.bottom_y
+	var add_card := func(name: String, tex: Texture2D, size: Vector2, centre: Vector2, dist: float) -> ShaderMaterial:
+		var mi := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = size
+		mi.mesh = q
+		mi.position = Vector3(centre.x, centre.y, -dist)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := ShaderMaterial.new()
+		m.shader = load("res://world/shaders/backdrop.gdshader")
+		m.set_shader_parameter("tex", tex)
+		m.set_shader_parameter("texel_m", k.texel_m)
+		m.set_shader_parameter("parallax", k.parallax)
+		mi.material_override = m
+		_add(sky, mi, name)
+		return m
+	var h: float = flat.get_height() * k.texel_m
+	add_card.call("Flat", flat, Vector2(width, h), Vector2(0, bottom + h / 2.0), k.distance)
+	var moon := _tex("backdrops/moon")
+	var ms: float = moon.get_width() * k.texel_m
+	var m: ShaderMaterial = add_card.call("Moon", moon, Vector2(ms, ms), k.moon, k.distance - 0.5)
+	m.set_shader_parameter("energy", k.moon_energy)
+	var lh: Dictionary = k.lighthouse
+	var lt := _tex("backdrops/lighthouse")
+	var ls: Vector2 = Vector2(lt.get_width(), lt.get_height()) * k.texel_m
+	m = add_card.call("Lighthouse", lt, ls, Vector2(lh.x, lh.top_y - ls.y / 2.0), k.distance - 1.5)
+	m.set_shader_parameter("glow", _tex("backdrops/lighthouse_glow"))
+	m.set_shader_parameter("glow_energy", lh.glow)
+	m.set_shader_parameter("pulse_speed", lh.pulse)
+	var clouds := _tex("backdrops/clouds")
+	var ch: float = clouds.get_height() * k.texel_m
+	m = add_card.call("Clouds", clouds, Vector2(width, ch), Vector2(0, k.clouds_y), k.distance - 1.0)
+	m.set_shader_parameter("repeat_x", width / (clouds.get_width() * k.texel_m))
+	m.set_shader_parameter("scroll_speed", k.clouds_speed)
+
+
+## Chapel, roofs and trees on the crest, against the sky.
+func _build_skyline(line: Node3D) -> void:
+	for d in HarbourLayout.SKYLINE:
+		var s := WorldScale.sprite(_tex("backdrops/" + d.tex))
+		s.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		s.position = d.pos
+		var m := _sway_mat(s.texture, false, d.get("sway", 0.0))
+		if d.has("glow"):
+			m = m.duplicate()
+			m.set_shader_parameter("glow", _tex("backdrops/" + d.tex + "_glow"))
+			m.set_shader_parameter("glow_energy", d.glow)
+			m.set_shader_parameter("pulse_speed", d.get("pulse", 0.0))
+		s.material_override = m
+		_add(line, s, d.name)
 
 
 func _build_npcs(parent: Node) -> void:

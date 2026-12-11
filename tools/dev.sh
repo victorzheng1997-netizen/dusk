@@ -62,7 +62,9 @@ fi
 
 harbour_status="skipped"
 if [ "$need_build" -eq 1 ]; then
-	if ! godot --headless --path game --script res://tools/build_harbour.gd >"$tmp/harbour.log" 2>&1; then
+	# Godot exits 0 when a --script fails to parse, so check the log too.
+	if ! godot --headless --path game --script res://tools/build_harbour.gd >"$tmp/harbour.log" 2>&1 \
+		|| grep -q "SCRIPT ERROR\|Parse Error\|Failed to load script" "$tmp/harbour.log"; then
 		echo "dev.sh: build_harbour.gd failed:" >&2
 		tail -20 "$tmp/harbour.log" >&2
 		exit 1
