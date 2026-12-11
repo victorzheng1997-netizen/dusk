@@ -46,6 +46,30 @@ func _extend(r: Node3D) -> void:
 	rook.position = HarbourLayout.SPAWN
 	_add(r, rook, "Rook")
 	_capsule(rook, 0.3, 1.6)
+	var wick := Follower.new()
+	wick.frames_dir = "res://art/world/chars/wick"
+	wick.foot_inset_px = 4
+	wick.position = HarbourLayout.SPAWN + Vector3(-1, 0, 0)
+	_add(r, wick, "Wick")
+	wick.target_path = wick.get_path_to(rook)
+	_capsule(wick, 0.25, 0.8)
+	# Characters sit on layer 2 and only collide with the world (layer 1),
+	# so Wick never shoves Rook.
+	for c in [rook, wick]:
+		c.collision_layer = 2
+		c.collision_mask = 1
+	var flame := FlickerLight.new()
+	flame.light_color = Color("#EEA964")
+	flame.base_energy = 0.6
+	flame.light_energy = 0.6
+	flame.omni_range = 2.5
+	flame.flicker = 0.25
+	flame.shadow_enabled = false
+	flame.position = Vector3(0, 0.6, 0)
+	_add(wick, flame, "Flame")
+	var rig := CameraRig.new()
+	_add(r, rig, "CameraRig")
+	rig.target_path = rig.get_path_to(rook)
 
 
 func _capsule(body: Node3D, radius: float, height: float) -> void:
