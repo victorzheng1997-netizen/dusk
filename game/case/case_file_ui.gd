@@ -5,7 +5,6 @@ extends CanvasLayer
 
 signal deduction_dialogue(label: String)
 
-const PAPER := Color("#d9ccb0")
 const INK := Color("#2b241f")
 const FADED := Color("#6d6152")
 const MARK := Color("#8a3b22")

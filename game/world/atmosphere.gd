@@ -3,8 +3,8 @@ extends Node2D
 ## The dusk grade, drifting fog, water shimmer and lamplight reflections.
 ## Fog follows the active camera.
 
-@export var grade := Color(0.40, 0.45, 0.60)
-@export var fog_density := 0.55
+@export var grade := Color(0.56, 0.59, 0.74)
+@export var fog_density := 0.45
 ## Water area in tiles, for the shimmer overlay.
 @export var water_rect := Rect2i(0, 10, 40, 8)
 ## World x positions (px) of lights that throw reflections onto the water.
@@ -47,12 +47,14 @@ func _add_water() -> void:
 	m.set_shader_parameter("size_px", r.size)
 	sheen.material = m
 	add_child(sheen)
+	# Broken lamplight columns on the water, brightest near the quay.
 	for x in reflections:
-		for i in 5:
+		for i in 9:
 			var streak := ColorRect.new()
-			streak.color = Color(1.0, 0.72, 0.38, 0.22 - i * 0.035)
-			streak.size = Vector2(6 - (i % 2) * 2, 1)
-			streak.position = Vector2(x - streak.size.x / 2 + (i % 2) * 2, r.position.y + 4 + i * 3)
+			var fade := 1.0 - i / 9.0
+			streak.color = Color(1.0, 0.7, 0.36, 0.55 * fade)
+			streak.size = Vector2(round(10 - i * 0.6 - (i % 2) * 3), 1)
+			streak.position = Vector2(round(x - streak.size.x / 2 + ((i % 3) - 1) * 2), r.position.y + 3 + i * 3)
 			streak.material = add
 			add_child(streak)
 

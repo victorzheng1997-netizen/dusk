@@ -3,7 +3,7 @@ shader_type canvas_item;
 // highlights drift smoothly (sub-pixel) and fade in and out.
 
 uniform vec4 glint : source_color = vec4(0.45, 0.55, 0.75, 1.0);
-uniform float strength = 0.22;
+uniform float strength = 0.34;
 uniform vec2 size_px = vec2(640.0, 128.0);
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 15731.743); }
