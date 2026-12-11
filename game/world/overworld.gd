@@ -58,12 +58,12 @@ func _ready() -> void:
 		Game.autosave()
 		if _dev_label != "":
 			_run_dialogue.call_deferred(_dev_label)
-		elif not Game.state.has_flag("intro_done") and Game.story.has("intro"):
-			_run_dialogue("intro")
 		elif _dev_case:
 			case_ui.open.call_deferred()
 		elif _dev_battle != "":
 			_dev_start_battle.call_deferred()
+		elif not Game.state.has_flag("intro_done") and Game.story.has("intro"):
+			_run_dialogue("intro")
 
 
 func _on_battle(battle_id: String) -> void:
