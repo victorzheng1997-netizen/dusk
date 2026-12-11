@@ -28,6 +28,8 @@ var moving := false
 
 var _sprite: Sprite2D
 var _frames := {}  # "down"/"up"/"right" -> Array[Texture2D]
+var _idle_frames := {}  # dir -> 2 frames that alternate while standing
+var _idle_t := 0.0
 var _pose: Texture2D
 var _icon: Sprite2D
 var _step_phase := 0
@@ -83,6 +85,25 @@ func show_icon(icon: String, seconds := 1.5) -> void:
 	get_tree().create_timer(seconds).timeout.connect(func(): if is_instance_valid(_icon): _icon.visible = false)
 
 
+func _process(delta: float) -> void:
+	if moving or _idle_frames.is_empty() or _pose != null:
+		return
+	_idle_t += delta
+	var key := _dir_key()
+	if _idle_frames.has(key):
+		var tex: Texture2D = _idle_frames[key][int(_idle_t / 0.8) % 2]
+		if _sprite.texture != tex:
+			_sprite.texture = tex
+
+
+func _dir_key() -> String:
+	if facing == Vector2i.UP:
+		return "up"
+	if facing.x != 0:
+		return "right"
+	return "down"
+
+
 func _on_step_done() -> void:
 	moving = false
 	position = cell_to_pos(cell)
@@ -93,14 +114,27 @@ func _on_step_done() -> void:
 func _load_frames() -> void:
 	if sprite_set == "":
 		return
+	var base := "res://art/sprites/%s/" % sprite_set
 	for dir in ["down", "up", "right"]:
 		var list: Array[Texture2D] = []
 		for i in 3:
-			var path := "res://art/sprites/%s/walk_%s_%d.png" % [sprite_set, dir, i]
+			var path := base + "walk_%s_%d.png" % [dir, i]
 			if ResourceLoader.exists(path):
 				list.append(load(path))
 		if list.size() == 3:
 			_frames[dir] = list
+			continue
+		# Standing characters: idle_<dir>.png or a 2-frame idle_<dir>_0/1.
+		var idle: Array[Texture2D] = []
+		for path in [base + "idle_%s.png" % dir, base + "idle_%s_0.png" % dir, base + "idle_%s_1.png" % dir]:
+			if ResourceLoader.exists(path):
+				idle.append(load(path))
+		if not idle.is_empty():
+			_frames[dir] = [idle[0], idle[0], idle[0]] as Array[Texture2D]
+			if idle.size() > 1:
+				_idle_frames[dir] = idle
+	if not _frames.has("right") and _frames.has("down"):
+		_frames["right"] = _frames["down"]
 
 
 func _update_frame(i := 0) -> void:
@@ -109,11 +143,7 @@ func _update_frame(i := 0) -> void:
 	var tex: Texture2D = _pose
 	var flip := facing == Vector2i.LEFT
 	if tex == null:
-		var key := "down"
-		if facing == Vector2i.UP:
-			key = "up"
-		elif facing.x != 0:
-			key = "right"
+		var key := _dir_key()
 		if _frames.has(key):
 			tex = _frames[key][i]
 	_sprite.texture = tex

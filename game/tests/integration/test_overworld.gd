@@ -101,3 +101,31 @@ func test_harbour_has_all_triggers():
 	for id in ["keeper", "pier_end", "ada_door", "inn_door", "lad", "gull", "quay_steps"]:
 		T.ok(ids.has(id), id)
 	ow.free()
+
+
+func test_new_game_plays_intro_once():
+	var old_path := Game.save_path
+	Game.save_path = "user://test_intro_save.json"
+	Game.new_game()
+	Game.busy = false
+	var ow: Node = load(HARBOUR).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(ow)
+	T.ok(ow.dialogue.is_open(), "intro opens on a new game")
+	T.ok(Game.busy)
+	ow.free()
+	Game.busy = false
+	Game.state.set_flag("intro_done")
+	ow = load(HARBOUR).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(ow)
+	T.ok(not ow.dialogue.is_open(), "not again once intro_done")
+	ow.free()
+	Game.busy = false
+	DirAccess.remove_absolute(Game.save_path)
+	Game.save_path = old_path
+
+
+func test_characters_use_their_sprites():
+	var ow := _spawn()
+	for n in [ow.player, ow.find_npc("keeper"), ow.find_npc("lad")]:
+		T.ok(n._sprite.texture != null, "%s has a sprite" % n.name)
+	ow.free()

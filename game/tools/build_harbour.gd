@@ -1,23 +1,30 @@
 extends SceneTree
 ## Builds res://maps/harbour.tscn from the ASCII layout below.
+## godot --headless --path game --import
 ## godot --headless --path game --script res://tools/build_harbour.gd
 ##
-## Placeholder tiles for now. Task A6 swaps TILES for Sol's harbour atlas.
+## Ground tiles come from Sol's harbour terrain atlas (16 px cells).
+## Buildings and props are sprites cut from the props atlas, depth-sorted
+## with the characters. The layout chars only decide the ground tile and
+## whether a cell is solid.
 
 const W := 40
+const TERRAIN := "res://art/tiles/harbour_terrain.png"
+const PROPS := "res://art/tiles/harbour_props.png"
+
 const LAYOUT := [
-	",##########,,,,pppp,,,,,,,,,,,,,,r,,,,,,",
-	",##########,r,,pppp,,,,,,#######,r,,,,,,",
-	",##########,,,,pppp,r,,,,#######,r,,r,,,",
-	",##########,,,,pppp,,,,,,#######,r,,,,,,",
-	",##########,,,,pppp,,,,,,#######,r,,,,,,",
-	",####D#####,,,,pppp,,,,,,###D###,r,,,,,,",
-	"bb.........bb..........l.........b..buu.",
+	",#########,,,,,pppp,,,,,,,,,,,,,,r,,,,,,",
+	",#########,,r,,pppp,,,,,,,######,r,,,,,,",
+	",#########,,,,,pppp,,r,,,,######,r,,r,,,",
+	",#########,,,,,pppp,,,,,,,######,r,,,,,,",
+	",#########,,,,,pppp,,,,,,,######,r,,,,,,",
+	",####D####,,,,,pppp,,,,,,,###D##,r,,,,,,",
+	"bb.........bbbb........l........bb..uuu.",
 	"........................................",
-	".................................b......",
-	"wwwwwwwwwwwwwwwwwwwPPwwwwwwwwwwwwwwwwsww",
-	"~~~~~~~~~~~~~~~~~~~PP~~~~~~~~~~~~~~~~s~~",
-	"~~~~~~~~~~~~~~~~~~~PP~~~~~~~~~~~~~~~~s~~",
+	".................................o......",
+	"wwwwwwwwwwwwwwwwwwwPPwwwwwwwwwwwwwwwwssw",
+	"~~~~~~~~~~~~~~~~~~~PP~~~~~~~~~~~~~~~~ss~",
+	"~~~~~~~~~~~~~~~~~~~PP~~~~~~~~~~~~~~~~~~~",
 	"~~~~~~~~~~~~~~~~~~~PP~~~~~~~~~~~~~~~~~~~",
 	"~~~~~~~~~~~~~~~~~~~PP~~~~~~~~~~~~~~~~~~~",
 	"~~~~~~~~~~~~~~~~~~~NN~~~~~~~~~~~~~~~~~~~",
@@ -26,38 +33,24 @@ const LAYOUT := [
 	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
 ]
 
-# char: [atlas x, solid, colour]
-const TILES := {
-	".": [0, false, Color("#5d5a6b")],  # cobble
-	",": [1, false, Color("#3c4a3a")],  # grass verge
-	"p": [2, false, Color("#6b6676")],  # slope path
-	"P": [3, false, Color("#5a4636")],  # old pier planks
-	"N": [4, false, Color("#b08d62")],  # new pale planks
-	"s": [5, false, Color("#4d5446")],  # quay steps
-	"#": [6, true, Color("#3a3440")],   # building
-	"D": [7, true, Color("#6e4a2e")],   # door
-	"r": [8, true, Color("#2a2a33")],   # rock / fence
-	"w": [9, true, Color("#3b3946")],   # quay wall
-	"~": [10, true, Color("#141a26")],  # sea
-	"b": [11, true, Color("#7a5a3a")],  # barrels, crates
-	"l": [12, true, Color("#c9933e")],  # lamp post
-	"u": [13, true, Color("#4b3f3a")],  # upturned boat
-}
+const SOLID := "#Drwb~lou"
+
+# Props atlas: name -> [atlas cell rect, map cell of the top-left, below]
+# "below" props draw under the characters (steps); the rest are y-sorted.
+const PROP_LIST := [
+	["Inn", Rect2i(0, 0, 9, 6), Vector2i(1, 0), false],
+	["Cottage", Rect2i(9, 0, 6, 5), Vector2i(26, 1), false],
+	["Crates", Rect2i(2, 6, 2, 2), Vector2i(0, 5), false],
+	["Barrels", Rect2i(0, 6, 2, 2), Vector2i(11, 5), false],
+	["Nets", Rect2i(4, 6, 2, 2), Vector2i(13, 5), false],
+	["LampPostProp", Rect2i(6, 6, 1, 2), Vector2i(23, 5), false],
+	["BarrelsGap", Rect2i(0, 6, 2, 2), Vector2i(32, 5), false],
+	["Boat", Rect2i(7, 6, 3, 2), Vector2i(36, 5), false],
+	["Steps", Rect2i(10, 6, 2, 2), Vector2i(37, 9), true],
+]
 
 const PLAYER_START := Vector2i(17, 7)
 
-# Lamp lights: [name, parent ("" = map, or an entity name), position, colour, energy, radius, flicker, mirror]
-const LIGHTS := [
-	["InnWindowWest", "", Vector2(56, 44), Color(1.0, 0.75, 0.4), 1.0, 0.8, 0.0, false],
-	["InnWindowEast", "", Vector2(136, 44), Color(1.0, 0.75, 0.4), 1.0, 0.8, 0.0, false],
-	["InnDoor", "", Vector2(88, 90), Color(1.0, 0.72, 0.38), 1.1, 1.0, 0.0, false],
-	["LampPost", "", Vector2(376, 98), Color(1.0, 0.78, 0.45), 1.2, 1.4, 0.04, false],
-	["KeeperLantern", "Tobias", Vector2(6, -6), Color(1.0, 0.8, 0.5), 0.9, 0.9, 0.15, false],
-	["WickFlame", "Wick", Vector2(-7, -5), Color(1.0, 0.62, 0.25), 0.9, 0.7, 0.25, true],
-]
-const REFLECTIONS := [56.0, 136.0, 376.0]
-
-# [node name, script, props]
 const NPCS := [
 	["Tobias", "keeper", Vector2i(26, 8), Vector2i.DOWN, "", Color("#7d8a96")],
 	["Lad", "lad", Vector2i(33, 7), Vector2i.LEFT, "lad_gone", Color("#8a4a3a")],
@@ -67,10 +60,22 @@ const NPCS := [
 # [id, label, cell, kind, requires, hidden_if, required, width]
 const TRIGGERS := [
 	["pier_end", "pier_end", Vector2i(19, 16), "examine", "", "", true, 2],
-	["ada_door", "ada_door", Vector2i(28, 5), "examine", "", "", true, 1],
+	["ada_door", "ada_door", Vector2i(29, 5), "examine", "", "", true, 1],
 	["inn_door", "inn_door", Vector2i(5, 5), "examine", "", "", false, 1],
-	["quay_steps", "quay_steps", Vector2i(37, 11), "step", "gull_befriended", "", true, 1],
+	["quay_steps", "quay_steps", Vector2i(37, 10), "step", "gull_befriended", "", true, 2],
 ]
+
+# Lamp lights: [name, parent ("" = map, or an entity name), position, colour, energy, radius, flicker, mirror]
+const LIGHTS := [
+	["InnWindowWest", "", Vector2(56, 74), Color(1.0, 0.75, 0.4), 1.0, 0.8, 0.0, false],
+	["InnWindowEast", "", Vector2(120, 74), Color(1.0, 0.75, 0.4), 1.0, 0.8, 0.0, false],
+	["InnUpper", "", Vector2(88, 40), Color(1.0, 0.75, 0.4), 0.8, 0.9, 0.0, false],
+	["InnDoor", "", Vector2(88, 96), Color(1.0, 0.72, 0.38), 1.1, 1.0, 0.0, false],
+	["LampPost", "", Vector2(376, 84), Color(1.0, 0.78, 0.45), 0.8, 1.2, 0.04, false],
+	["KeeperLantern", "Tobias", Vector2(6, -6), Color(1.0, 0.8, 0.5), 0.7, 0.8, 0.15, false],
+	["WickFlame", "Wick", Vector2(-9, -6), Color(1.0, 0.62, 0.25), 0.45, 0.45, 0.25, true],
+]
+const REFLECTIONS := [56.0, 120.0, 376.0]
 
 
 func _init() -> void:
@@ -82,27 +87,54 @@ func _build() -> void:
 	root.name = "Harbour"
 	root.set_script(load("res://world/overworld.gd"))
 
+	var ts := _tileset()
 	var ground := TileMapLayer.new()
 	ground.name = "Ground"
-	ground.tile_set = _tileset()
+	ground.tile_set = ts
 	root.add_child(ground)
+	var decor := TileMapLayer.new()
+	decor.name = "Decor"
+	decor.tile_set = ts
+	root.add_child(decor)
 	for y in LAYOUT.size():
 		assert(LAYOUT[y].length() == W, "row %d is %d wide" % [y, LAYOUT[y].length()])
 		for x in W:
-			ground.set_cell(Vector2i(x, y), 0, Vector2i(TILES[LAYOUT[y][x]][0], 0))
+			var c := Vector2i(x, y)
+			ground.set_cell(c, _src_for(c), _ground_tile(c))
+			if _ch(c) == "o":
+				decor.set_cell(c, 1, Vector2i(7, 2))
 
+	var below := Node2D.new()
+	below.name = "BelowProps"
+	root.add_child(below)
 	var ents := Node2D.new()
 	ents.name = "Entities"
 	ents.y_sort_enabled = true
 	root.add_child(ents)
+	var props_tex: Texture2D = load(PROPS)
+	for p in PROP_LIST:
+		var s := Sprite2D.new()
+		s.name = p[0]
+		var at := AtlasTexture.new()
+		at.atlas = props_tex
+		var r: Rect2i = p[1]
+		at.region = Rect2(r.position * 16, r.size * 16)
+		s.texture = at
+		s.centered = false
+		var cell: Vector2i = p[2]
+		s.position = Vector2(cell.x * 16, (cell.y + r.size.y) * 16)
+		s.offset = Vector2(0, -r.size.y * 16)
+		(below if p[3] else ents).add_child(s)
+
 	ents.add_child(_actor("Rook", "rook", Color("#8a6a4a"), Vector2i(10, 20)))
 	ents.add_child(_actor("Wick", "wick", Color("#3a4466"), Vector2i(12, 10)))
 	for n in NPCS:
-		var npc := _actor(n[0], n[0].to_lower(), n[5], Vector2i(10, 20) if n[0] != "Gull" else Vector2i(10, 10))
+		var small: bool = n[0] == "Gull"
+		var npc := _actor(n[0], n[0].to_lower(), n[5], Vector2i(10, 10) if small else Vector2i(10, 20))
 		npc.set_script(load("res://world/npc.gd"))
 		npc.sprite_set = n[0].to_lower()
 		npc.placeholder_color = n[5]
-		npc.placeholder_size = Vector2i(10, 20) if n[0] != "Gull" else Vector2i(10, 10)
+		npc.placeholder_size = Vector2i(10, 10) if small else Vector2i(10, 20)
 		npc.dlg_label = n[1]
 		npc.position = Actor.cell_to_pos(n[2])
 		npc.start_facing = n[3]
@@ -161,14 +193,77 @@ func _build() -> void:
 	quit(0 if err == OK else 1)
 
 
-func _actor(n: String, sprite_set: String, col: Color, size: Vector2i) -> Node2D:
-	var a := Node2D.new()
-	a.set_script(load("res://world/actor.gd"))
-	a.name = n
-	a.sprite_set = sprite_set
-	a.placeholder_color = col
-	a.placeholder_size = size
-	return a
+func _ch(c: Vector2i) -> String:
+	if c.y < 0 or c.y >= LAYOUT.size() or c.x < 0 or c.x >= W:
+		return ""
+	return LAYOUT[c.y][c.x]
+
+
+func _h(c: Vector2i, n: int) -> int:
+	return absi(hash(c * 7919 + Vector2i(13, 101))) % n
+
+
+## Source 0 holds the walkable/solid variants of each atlas tile, keyed by
+## custom data; source 1 is the same atlas with every tile solid.
+func _src_for(c: Vector2i) -> int:
+	return 1 if SOLID.contains(_ch(c)) else 0
+
+
+func _ground_tile(c: Vector2i) -> Vector2i:
+	var ch := _ch(c)
+	match ch:
+		".", "b", "l", "u", "o":
+			if _ch(c + Vector2i.DOWN) == "w" or _ch(c + Vector2i.DOWN) == "s":
+				return Vector2i(4 + c.x % 2, 0)  # quay lip
+			return Vector2i(_h(c, 4), 0)  # cobble A to D
+		",", "#", "D":
+			var k := _h(c, 10)
+			if k < 2:
+				return Vector2i(k, 3)  # dark grass
+			return Vector2i(6 + k % 2, 1)  # grass
+		"r":
+			return Vector2i(2 + _h(c, 2), 3)
+		"p":
+			if _ch(c + Vector2i.LEFT) != "p":
+				return Vector2i(5, 3)
+			if _ch(c + Vector2i.RIGHT) != "p":
+				return Vector2i(6, 3)
+			return Vector2i(4 if _h(c, 2) == 0 else 7, 3)
+		"w", "s":
+			if ch == "s" and c.y > 9:
+				return _water(c)
+			return _wall(c)
+		"P":
+			return Vector2i(3 if _ch(c + Vector2i.LEFT) != "P" else 4, 2)
+		"N":
+			return Vector2i(5 if _ch(c + Vector2i.LEFT) != "N" else 6, 2)
+		"~":
+			return _water(c)
+	return Vector2i(0, 0)
+
+
+func _wall(c: Vector2i) -> Vector2i:
+	# ring, chain, chain, ring ... with posts between
+	match posmod(c.x, 9):
+		1:
+			return Vector2i(3, 4)  # ring, chain right
+		2:
+			return Vector2i(2, 1)  # chain left half
+		3:
+			return Vector2i(3, 1)  # chain right half
+		4:
+			return Vector2i(4, 4)  # ring, chain left
+		6:
+			return Vector2i(4, 1)  # face post
+		7:
+			return Vector2i(5, 1)  # wet face
+	return Vector2i(0, 1)
+
+
+func _water(c: Vector2i) -> Vector2i:
+	if _ch(c + Vector2i.UP) == "w":
+		return Vector2i(5 + c.x % 2, 5)  # waterline
+	return Vector2i(0, [2, 4, 5, 6][posmod(c.y, 4)])
 
 
 func _tileset() -> TileSet:
@@ -177,25 +272,42 @@ func _tileset() -> TileSet:
 	ts.add_custom_data_layer()
 	ts.set_custom_data_layer_name(0, "solid")
 	ts.set_custom_data_layer_type(0, TYPE_BOOL)
-	var img := Image.create(16 * TILES.size(), 16, false, Image.FORMAT_RGBA8)
-	for ch in TILES:
-		var t: Array = TILES[ch]
-		var c: Color = t[2]
-		img.fill_rect(Rect2i(t[0] * 16, 0, 16, 16), c)
-		# a little texture so movement reads against flat colour
-		for i in 6:
-			img.set_pixel(t[0] * 16 + (i * 7) % 16, (i * 5 + 3) % 16, c.lightened(0.12))
-			img.set_pixel(t[0] * 16 + (i * 11 + 4) % 16, (i * 3 + 9) % 16, c.darkened(0.15))
-	img.save_png("res://art/placeholder/harbour_placeholder.png")
-	var src := TileSetAtlasSource.new()
-	src.texture = ImageTexture.create_from_image(img)
-	src.texture_region_size = Vector2i(16, 16)
-	ts.add_source(src, 0)
-	for ch in TILES:
-		var t: Array = TILES[ch]
-		src.create_tile(Vector2i(t[0], 0))
-		src.get_tile_data(Vector2i(t[0], 0), 0).set_custom_data("solid", t[1])
+	var tex: Texture2D = load(TERRAIN)
+	for solid in [false, true]:
+		var src := TileSetAtlasSource.new()
+		src.texture = tex
+		src.texture_region_size = Vector2i(16, 16)
+		ts.add_source(src, 1 if solid else 0)
+		var animated := [Vector2i(0, 2), Vector2i(0, 4), Vector2i(0, 5), Vector2i(0, 6)]
+		var skip := {}
+		for a in animated:
+			skip[a + Vector2i(1, 0)] = true
+			skip[a + Vector2i(2, 0)] = true
+		for y in 7:
+			for x in 8:
+				var at := Vector2i(x, y)
+				if skip.has(at):
+					continue
+				if tex.get_image().get_region(Rect2i(at * 16, Vector2i(16, 16))).is_invisible():
+					continue
+				src.create_tile(at)
+				src.get_tile_data(at, 0).set_custom_data("solid", solid)
+				if animated.has(at):
+					src.set_tile_animation_columns(at, 3)
+					src.set_tile_animation_frames_count(at, 3)
+					for f in 3:
+						src.set_tile_animation_frame_duration(at, f, 0.45)
 	return ts
+
+
+func _actor(n: String, sprite_set: String, col: Color, size: Vector2i) -> Node2D:
+	var a := Node2D.new()
+	a.set_script(load("res://world/actor.gd"))
+	a.name = n
+	a.sprite_set = sprite_set
+	a.placeholder_color = col
+	a.placeholder_size = size
+	return a
 
 
 func _own(n: Node, owner_node: Node) -> void:
