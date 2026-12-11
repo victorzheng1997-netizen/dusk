@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless test runner.
-## godot --headless --path game --script res://tests/run_tests.gd [-- --only=substring]
+## tools/test.sh [--only=substring]  (fast: --fixed-fps 60 + uncapped frames)
 
 const DIRS := ["res://tests/unit", "res://tests/integration"]
 
@@ -10,6 +10,10 @@ func _init() -> void:
 
 
 func _run() -> void:
+	# Physics tests wait on ticks; run them as fast as the CPU allows instead
+	# of in real time (pairs with --fixed-fps 60 on the command line).
+	Engine.max_fps = 0
+	OS.low_processor_usage_mode = false
 	var catcher = load("res://tests/error_catcher.gd").new()
 	OS.add_logger(catcher)
 	var only := ""
