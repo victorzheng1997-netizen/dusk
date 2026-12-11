@@ -84,7 +84,23 @@ godot --path game --resolution "$res" --disable-vsync \
 	"--dev-shot=$shot_abs" \
 	"--dev-shot-report=$report" \
 	"--dev-shot-stills=$stills" \
-	>"$tmp/godot.log" 2>&1 || true
+	>"$tmp/godot.log" 2>&1 &
+gpid=$!
+# A stalled shot records forever (~1 GB a minute of raw movie). Stop it
+# after SHOOT_MAX_SECONDS (default 240) or 6 GB, whichever comes first.
+max_s="${SHOOT_MAX_SECONDS:-240}"
+waited=0
+while kill -0 "$gpid" 2>/dev/null; do
+	sleep 1
+	waited=$((waited + 1))
+	size=$(stat -f %z "$movie" 2>/dev/null || echo 0)
+	if [ "$waited" -ge "$max_s" ] || [ "$size" -gt 6000000000 ]; then
+		kill "$gpid" 2>/dev/null
+		echo "shoot.sh: stopped Godot after ${waited}s (a step probably stalled; see the report)" >&2
+		break
+	fi
+done
+wait "$gpid" 2>/dev/null || true
 
 if [ ! -f "$report" ]; then
 	echo "shoot.sh: Godot did not write a shot report" >&2

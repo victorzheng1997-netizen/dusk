@@ -25,6 +25,9 @@ func _init() -> void:
 	_build_props(props)
 	_build_ground(_add(props, Node3D.new(), "Ground"))
 	_build_fringe(_add(props, Node3D.new(), "Fringe"))
+	_build_dressing(_add(props, Node3D.new(), "Dressing"))
+	_build_puddles(_add(props, Node3D.new(), "Puddles"))
+	_build_fx(_add(_root, Node3D.new(), "Fx"))
 	var lights := _add(_root, Node3D.new(), "Lights")
 	_build_lights(lights)
 	_build_moon(lights)
@@ -74,6 +77,9 @@ func _extend(r: Node3D) -> void:
 	_add(r, wick, "Wick")
 	wick.target_path = wick.get_path_to(rook)
 	_capsule(wick, 0.25, 0.8)
+	_shadow(rook, "person")
+	_shadow(wick, "creature")
+	_add(wick, _particles(HarbourLayout.EMBERS), "Embers")
 	# Characters sit on layer 2 and only collide with the world (layer 1),
 	# so Wick never shoves Rook.
 	for c in [rook, wick]:
@@ -110,6 +116,13 @@ func _extend(r: Node3D) -> void:
 	var cam := Camera3D.new()
 	_add(rig, cam, "Camera")
 	_build_sky(_add(cam, Node3D.new(), "Sky"))
+	var weather := Weather.new()
+	_add(rig, weather, "Weather")
+	for d in HarbourLayout.RAIN:
+		var p := _particles(d)
+		p.emitting = false
+		p.visible = false
+		_add(weather, p, d.name)
 	_build_skyline(_add(r, Node3D.new(), "Skyline"))
 
 
@@ -183,6 +196,7 @@ func _build_npcs(parent: Node) -> void:
 		n.position = d.pos
 		_add(parent, n, d.name)
 		_capsule(n, 0.3, 1.6)
+		_shadow(n, d.get("shadow", "person"))
 		# NPCs are solid to Rook and Wick (who collide with layer 1).
 		n.collision_layer = 1
 		n.collision_mask = 1
@@ -434,7 +448,7 @@ func _build_water(world: Node) -> void:
 	m.set_shader_parameter("texel_density", WorldScale.TEXELS_PER_METRE)
 	m.set_shader_parameter("normal_a", _wave_normals(11, 0.9))
 	m.set_shader_parameter("normal_b", _wave_normals(29, 1.6))
-	mi.position = Vector3(0, -1.6, 16.3)
+	mi.position = Vector3(0, HarbourLayout.WATER_Y, 16.3)
 	var pos := PackedVector4Array()
 	var col := PackedVector4Array()
 	for l in HarbourLayout.LIGHTS:
@@ -497,6 +511,136 @@ func _build_props(props: Node) -> void:
 			# A lamp's own post would block its light, so lit props cast no shadow.
 			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_add_glass(s, HarbourLayout.PROP_GLOWS[p.tex])
+
+
+## Sol's set dressing (see HarbourLayout.DRESSING).
+func _build_dressing(parent: Node) -> void:
+	for d in HarbourLayout.DRESSING:
+		var s := WorldScale.sprite(_tex("props/" + d.tex))
+		s.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		s.position = d.pos
+		var m := _sway_mat(s.texture, false, d.get("sway", 0.0)).duplicate() as ShaderMaterial
+		m.set_shader_parameter("hang", d.get("hang", false))
+		m.set_shader_parameter("bob_px", d.get("bob", 0.0))
+		m.set_shader_parameter("self_glow", d.get("glow", 0.0))
+		if d.has("glow"):
+			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		s.material_override = m
+		_add(parent, s, d.name)
+
+
+## Flat, glossy puddles that catch the lamps.
+func _build_puddles(parent: Node) -> void:
+	var i := 0
+	for d in HarbourLayout.PUDDLES:
+		var tex := _tex("props/" + d.tex)
+		var mi := _flat_quad(tex)
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = tex
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		m.roughness = 0.08
+		m.metallic_specular = 1.0
+		mi.material_override = m
+		mi.position = d.pos
+		_add(parent, mi, "Puddle%d" % i)
+		i += 1
+
+
+## A quad lying on the ground at the texture's world size.
+func _flat_quad(tex: Texture2D) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.orientation = PlaneMesh.FACE_Y
+	q.size = WorldScale.facade_size(tex)
+	mi.mesh = q
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## Sol's contact shadow under a character's feet (fx/shadow_<kind>).
+func _shadow(who: Node3D, kind: String) -> void:
+	var tex := _tex("fx/shadow_" + kind)
+	var mi := _flat_quad(tex)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mi.material_override = m
+	mi.position = Vector3(0, 0.02, 0)
+	_add(who, mi, "Shadow")
+
+
+## Ambient particles: HarbourLayout.FX plus moths and dust at every lamp.
+func _build_fx(fx: Node) -> void:
+	for d in HarbourLayout.FX:
+		_add(fx, _particles(d), d.name)
+	for p in HarbourLayout.PROPS:
+		if p.tex != "lamp_post":
+			continue
+		var head: Vector3 = p.pos + Vector3(0, HarbourLayout.LAMP_HEAD, 0.1)
+		var moths: Dictionary = HarbourLayout.LAMP_FX.moths.duplicate()
+		moths.pos = head
+		_add(fx, _particles(moths), "Moths" + p.name)
+		var dust: Dictionary = HarbourLayout.LAMP_FX.dust.duplicate()
+		dust.pos = head + Vector3(0, -1.4, 0.3)
+		_add(fx, _particles(dust), "Dust" + p.name)
+
+
+## One pixel-particle emitter from a HarbourLayout FX entry.
+func _particles(d: Dictionary) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	var life: float = d.life
+	p.amount = d.amount
+	p.lifetime = life
+	p.preprocess = life
+	p.local_coords = false
+	p.position = d.get("pos", Vector3.ZERO)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = d.box
+	pm.direction = d.get("dir", Vector3.UP)
+	pm.spread = d.get("spread", 0.0)
+	var speed: Vector2 = d.speed
+	pm.initial_velocity_min = speed.x
+	pm.initial_velocity_max = speed.y
+	pm.gravity = d.get("gravity", Vector3.ZERO)
+	if d.get("turb", 0.0) > 0.0:
+		pm.turbulence_enabled = true
+		pm.turbulence_noise_strength = d.turb
+		pm.turbulence_influence_min = 0.1
+		pm.turbulence_influence_max = 0.3
+	if d.get("fade", false):
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 0))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.2, Color.WHITE)
+		g.add_point(0.8, Color.WHITE)
+		var gt := GradientTexture1D.new()
+		gt.gradient = g
+		pm.color_ramp = gt
+	p.process_material = pm
+	var reach: Vector3 = d.box + Vector3.ONE * (speed.y * life + 2.0)
+	p.visibility_aabb = AABB(-reach, reach * 2.0)
+	var frames: Array = d.frames
+	var f0 := _tex("fx/" + frames[0]) if ResourceLoader.exists(ART + "fx/" + frames[0] + ".png") else _tex("props/" + frames[0])
+	var q := QuadMesh.new()
+	q.size = WorldScale.facade_size(f0)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://world/shaders/fx.gdshader")
+	for i in frames.size():
+		var dir := "fx/" if ResourceLoader.exists(ART + "fx/" + frames[i] + ".png") else "props/"
+		m.set_shader_parameter("f%d" % i, _tex(dir + frames[i]))
+	m.set_shader_parameter("frames", frames.size())
+	m.set_shader_parameter("fps", d.get("fps", 1.0))
+	m.set_shader_parameter("energy", d.get("energy", 1.0))
+	m.set_shader_parameter("billboard", d.get("billboard", 1))
+	m.set_shader_parameter("by_age", d.get("by_age", false))
+	q.material = m
+	p.draw_pass_1 = q
+	return p
 
 
 ## Tufts, flowers and pebbles on the grass. Small and many, so they cast no

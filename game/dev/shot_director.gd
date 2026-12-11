@@ -312,6 +312,11 @@ func _run_step(step: Dictionary, _idx: int, shot_name: String, default_beat: flo
 		return await _step_open(str(step.open), float(step.get("timeout", DEFAULT_WAIT_TIMEOUT)))
 	if step.has("close"):
 		return await _step_close(str(step.close))
+	if step.has("weather"):
+		var w := _harbour.get_node_or_null("CameraRig/Weather") as Weather
+		if w:
+			w.set_rain(str(step.weather) == "rain")
+		return {"action": "weather", "weather": str(step.weather)}
 	if step.has("set_flags"):
 		return await _step_set_flags(step.set_flags)
 	if step.has("clear_flags"):

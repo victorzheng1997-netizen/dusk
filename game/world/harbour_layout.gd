@@ -111,7 +111,8 @@ const NPCS := [
 		"lantern": {"pos": Vector3(-0.35, 0.6, 0.1), "color": Color("#EEA964"), "energy": 1.2, "radius": 4.0}},
 	{"name": "Lad", "label": "lad", "frames": "lad", "pos": Vector3(17.0, 0, 1.7), "facing": "left", "hidden_if": "lad_gone",
 		"block_size": Vector3(1.2, 2.0, 1.8)},
-	{"name": "Gull", "label": "gull", "frames": "gull", "pos": Vector3(20.5, 0, 1.6), "facing": "left", "hidden_if": "gull_befriended"},
+	{"name": "Gull", "label": "gull", "frames": "gull", "pos": Vector3(20.5, 0, 1.6), "facing": "left", "hidden_if": "gull_befriended",
+		"shadow": "small"},
 ]
 
 ## Story hotspots, boxes standing on the ground at pos: {name, id, label, kind,
@@ -229,6 +230,62 @@ const SKYLINE := [
 	{"name": "HillRoofs", "tex": "hill_roofs", "pos": Vector3(2.5, 7, -25.0)},
 	{"name": "TreeMid", "tex": "tree_b", "pos": Vector3(8.5, 7, -23.0), "sway": 2.0},
 	{"name": "TreeEast", "tex": "tree_a", "pos": Vector3(25.0, 7, -23.5), "sway": 2.0},
+]
+
+## Look pass 3 set dressing, upright sprites with feet at pos (props/):
+## {name, tex, pos, sway (texels), hang (swings from the top), bob (texels),
+## glow (bright pixels glow)}. The boat's canvas has 12 rows under its
+## waterline; the foreground posts and net stand in the water near the
+## camera, where the tilt-shift blurs them.
+const WATER_Y := -1.6
+const DRESSING := [
+	{"name": "MooredBoat", "tex": "moored_boat", "pos": Vector3(-2.0, WATER_Y - 12.0 / 32.0, 6.0), "bob": 1.0},
+	{"name": "StringLanterns", "tex": "string_lanterns", "pos": Vector3(-9.0, 4.4, -3.85), "glow": 4.0},
+	{"name": "WashingLine", "tex": "washing_line", "pos": Vector3(14.5, 2.0, -9.6), "sway": 2.0, "hang": true},
+	{"name": "LobsterPotsInn", "tex": "lobster_pots", "pos": Vector3(-4.9, 0, -3.4)},
+	{"name": "LobsterPotsCottage", "tex": "lobster_pots", "pos": Vector3(11.4, 0, -3.9)},
+	{"name": "FgPostWest", "tex": "fg_post_rope", "pos": Vector3(-8.0, -2.4, 8.6)},
+	{"name": "FgPostEast", "tex": "fg_post_rope", "pos": Vector3(12.5, -2.4, 8.8)},
+	{"name": "FgNet", "tex": "fg_net_hanging", "pos": Vector3(5.3, -2.4, 8.5), "sway": 1.0, "hang": true},
+]
+## Rain puddles lying flat on the quay: {tex, pos}.
+const PUDDLES := [
+	{"tex": "puddle_a", "pos": Vector3(-7.5, 0.012, 1.0)}, {"tex": "puddle_b", "pos": Vector3(1.2, 0.012, 1.6)},
+	{"tex": "puddle_a", "pos": Vector3(10.5, 0.012, 0.8)}, {"tex": "puddle_b", "pos": Vector3(-1.0, 0.012, -2.2)},
+]
+## Pixel particles (fx/ frames, shaders/fx.gdshader): {name, frames, pos,
+## box (half extents), amount, life, dir, spread, speed (min, max), gravity,
+## fps, energy, billboard (1 face camera, 2 turn about Y), turb, fade,
+## by_age}. Moths and dust are added at every lamp head by the builder.
+const FX := [
+	{"name": "Mist", "frames": ["mist_wisp"], "pos": Vector3(0, WATER_Y + 0.25, 7.5), "box": Vector3(26, 0.1, 4.5),
+		"amount": 10, "life": 40.0, "dir": Vector3.RIGHT, "spread": 4.0, "speed": Vector2(0.15, 0.3),
+		"energy": 0.5, "billboard": 2, "fade": true},
+	{"name": "Leaves", "frames": ["leaf_0", "leaf_1"], "pos": Vector3(4, 6.5, -19.5), "box": Vector3(20, 1, 1.5),
+		"amount": 5, "life": 9.0, "dir": Vector3(1, -0.2, 0.4), "spread": 20.0, "speed": Vector2(0.6, 1.0),
+		"gravity": Vector3(0, -0.15, 0), "fps": 6.0, "energy": 0.8, "turb": 1.0, "fade": true},
+	{"name": "Terns", "frames": ["tern_0", "tern_1"], "pos": Vector3(-34, 10, 2), "box": Vector3(1, 1.5, 4),
+		"amount": 2, "life": 30.0, "dir": Vector3.RIGHT, "spread": 4.0, "speed": Vector2(2.0, 2.6),
+		"fps": 4.0, "energy": 0.8},
+]
+const LAMP_FX := {
+	"moths": {"frames": ["moth_0", "moth_1"], "box": Vector3(0.4, 0.3, 0.4), "amount": 3, "life": 3.0,
+		"spread": 180.0, "speed": Vector2(0.2, 0.5), "fps": 14.0, "energy": 1.3, "turb": 1.0, "fade": true},
+	"dust": {"frames": ["dust"], "box": Vector3(1.2, 1.2, 1.0), "amount": 8, "life": 6.0, "dir": Vector3.UP,
+		"spread": 180.0, "speed": Vector2(0.02, 0.08), "gravity": Vector3(0, 0.01, 0), "energy": 2.0, "fade": true},
+}
+const EMBERS := {"frames": ["ember_a", "ember_b"], "pos": Vector3(0, 0.6, 0), "box": Vector3(0.08, 0.05, 0.08),
+	"amount": 5, "life": 1.0, "dir": Vector3.UP, "spread": 20.0, "speed": Vector2(0.3, 0.7),
+	"gravity": Vector3(0, 0.3, 0), "fps": 10.0, "energy": 4.0, "fade": true}
+## Rain, round the camera rig (positions relative to it): --dev-weather=rain.
+const RAIN := [
+	{"name": "Rain", "frames": ["rain_streak"], "pos": Vector3(0, 9, 0), "box": Vector3(20, 1, 12),
+		"amount": 1000, "life": 1.1, "dir": Vector3(0.12, -1, 0), "spread": 0.0, "speed": Vector2(11, 13),
+		"energy": 1.3, "billboard": 2},
+	{"name": "Splashes", "frames": ["splash_0", "splash_1", "splash_2"], "pos": Vector3(0, 0.12, 0.5),
+		"box": Vector3(18, 0, 3), "amount": 90, "life": 0.3, "speed": Vector2(0, 0), "energy": 0.8, "by_age": true},
+	{"name": "Ripples", "frames": ["ripple_0", "ripple_1", "ripple_2", "ripple_3"], "pos": Vector3(0, WATER_Y + 0.02, 8),
+		"box": Vector3(18, 0, 4), "amount": 60, "life": 0.5, "speed": Vector2(0, 0), "energy": 0.7, "by_age": true},
 ]
 
 ## Depth of the normal maps on blocks (StandardMaterial3D.normal_scale).

@@ -16,6 +16,13 @@ uniform float speed = 1.0;
 uniform sampler2D glow : source_color, filter_nearest, hint_default_black;
 uniform float glow_energy = 0.0;
 uniform float pulse_speed = 0.0;
+// Bright pixels of the sprite itself glow (lantern glass on a string).
+uniform float self_glow = 0.0;
+uniform float self_glow_min = 0.75;
+// Hung from the top (washing): the bottom edge swings, not the top.
+uniform bool hang = false;
+// Floating: bob up and down this many texels (a moored boat).
+uniform float bob_px = 0.0;
 const float TEXEL = 1.0 / 32.0;
 
 void vertex() {
@@ -32,7 +39,8 @@ void vertex() {
 	float gust = sin(TIME * 0.7 * speed - w.x * 0.15 + w.y * 0.1);
 	float flutter = sin(TIME * 2.3 * speed + w.x * 1.7 + w.y * 2.9);
 	float lean = round((0.65 * gust + 0.35 * flutter) * amp_px) * TEXEL;
-	VERTEX.x += lean * (1.0 - UV.y);
+	VERTEX.x += lean * (hang ? UV.y : 1.0 - UV.y);
+	VERTEX.y += round(sin(TIME * 1.1 + w.x * 0.7) * bob_px) * TEXEL;
 }
 
 void fragment() {
@@ -46,4 +54,5 @@ void fragment() {
 		pulse = 0.3 + 0.7 * pow(max(cos(TIME * pulse_speed), 0.0), 6.0);
 	}
 	EMISSION = texture(glow, UV).rgb * glow_energy * pulse;
+	EMISSION += c.rgb * self_glow * step(self_glow_min, max(c.r, max(c.g, c.b)));
 }

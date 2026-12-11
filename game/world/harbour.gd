@@ -254,6 +254,10 @@ func _apply_dev_args() -> void:
 				Game.state.set_flag(f)
 		elif a.begins_with("--dev-keys="):
 			_dev_keys = parse_keys(a.substr(11))
+		elif a == "--dev-weather=rain":
+			var w := get_node_or_null("CameraRig/Weather") as Weather
+			if w:
+				w.set_rain(true)
 		elif a.begins_with("--dev-shot="):
 			_dev_shot = a.substr(11)
 		elif a.begins_with("--dev-pos="):

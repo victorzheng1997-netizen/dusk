@@ -388,3 +388,91 @@ func test_sky_and_skyline():
 		var chapel := (line.get_node("Chapel") as Sprite3D).material_override as ShaderMaterial
 		T.ok(chapel.get_shader_parameter("glow_energy") > 0.0, "chapel windows lit")
 	h.free()
+
+
+# Look pass 3: Sol's set dressing. The moored boat bobs, the string
+# lanterns glow, the washing hangs and swings from its line, puddles lie flat
+# and glossy, and foreground posts stand in the water near the camera.
+func test_set_dressing():
+	var h := _scene()
+	var d := h.get_node_or_null("Props/Dressing")
+	T.ok(d != null, "Props/Dressing")
+	if d:
+		var boat := d.get_node("MooredBoat") as Sprite3D
+		T.ok((boat.material_override as ShaderMaterial).get_shader_parameter("bob_px") > 0.0, "boat bobs")
+		T.ok(boat.position.y < -1.6, "boat sits in the water")
+		var lan := (d.get_node("StringLanterns") as Sprite3D).material_override as ShaderMaterial
+		T.ok(lan.get_shader_parameter("self_glow") > 0.0, "lanterns glow")
+		var wash := (d.get_node("WashingLine") as Sprite3D).material_override as ShaderMaterial
+		T.ok(wash.get_shader_parameter("hang"), "washing swings from the line")
+		for n in ["FgPostWest", "FgPostEast", "FgNet"]:
+			T.ok((d.get_node(n) as Node3D).position.z > HarbourLayout.QUAY_EDGE_Z + 4.0, "%s in the foreground" % n)
+	var puddles := h.get_node_or_null("Props/Puddles")
+	T.ok(puddles != null and puddles.get_child_count() >= 3, "puddles")
+	if puddles:
+		var p := puddles.get_child(0) as MeshInstance3D
+		T.eq((p.mesh as QuadMesh).orientation, PlaneMesh.FACE_Y)
+		T.ok((p.material_override as StandardMaterial3D).roughness < 0.2, "puddles are glossy")
+	h.free()
+
+
+# Look pass 3: moths and dust at the lamps, embers off Wick's flame, mist
+# over the water, leaves on the hill, terns overhead. Pixel particles: Sol's
+# frames on quads, hard alpha, fading by dither.
+func test_ambient_particles():
+	var h := _scene()
+	var fx := h.get_node_or_null("Fx")
+	T.ok(fx != null, "Fx")
+	var want := ["MothsLampWest", "DustLampWest", "Mist", "Leaves", "Terns"]
+	for n in want:
+		var p := fx.get_node_or_null(n) if fx else null
+		T.ok(p is GPUParticles3D, "%s particles" % n)
+		if p is GPUParticles3D:
+			T.ok(p.emitting and p.amount > 0, "%s emits" % n)
+			var m := (p.draw_pass_1 as QuadMesh).material as ShaderMaterial
+			T.eq(m.shader.resource_path, "res://world/shaders/fx.gdshader")
+			T.ok(m.get_shader_parameter("f0") is Texture2D, "%s has Sol's frame" % n)
+	T.ok(h.get_node_or_null("Wick/Embers") is GPUParticles3D, "Wick's embers")
+	h.free()
+
+
+# Look pass 3: everyone stands on a soft contact shadow.
+func test_contact_shadows():
+	var h := _scene()
+	for path in ["Rook", "Wick", "Npcs/Tobias", "Npcs/Lad", "Npcs/Gull"]:
+		var s := h.get_node_or_null(path + "/Shadow") as MeshInstance3D
+		T.ok(s != null, "%s shadow" % path)
+		if s:
+			T.eq((s.mesh as QuadMesh).orientation, PlaneMesh.FACE_Y)
+			T.ok(s.position.y > 0.0 and s.position.y < 0.05, "%s shadow on the ground" % path)
+	h.free()
+
+
+# Look pass 3: --dev-weather=rain turns on rain, splashes and ripples and
+# wets the stone; it is off by default.
+func test_rain_weather():
+	var h := _scene()
+	var w := h.get_node_or_null("CameraRig/Weather")
+	T.ok(w != null, "weather rig")
+	if w:
+		T.ok(not w.raining, "dry by default")
+		T.ok(not (w.get_node("Rain") as GPUParticles3D).emitting, "no rain")
+		var cobbles: StandardMaterial3D = h.get_node("World/QuaySlab").get_active_material(0)
+		var dry := cobbles.roughness
+		w.set_rain(true)
+		for n in ["Rain", "Splashes", "Ripples"]:
+			T.ok((w.get_node(n) as GPUParticles3D).emitting, "%s on" % n)
+		T.ok(cobbles.roughness < dry, "stone wet")
+		w.set_rain(false)
+		T.eq(cobbles.roughness, dry)
+	h.free()
+
+
+func test_dev_weather_flag_starts_rain():
+	var h: Node3D = load("res://maps/harbour.tscn").instantiate()
+	h.run_dialogue = false
+	h.dev_args = PackedStringArray(["--dev-weather=rain"])
+	_tree().root.add_child(h)
+	T.ok(h.get_node("CameraRig/Weather").raining, "raining")
+	h.get_node("CameraRig/Weather").set_rain(false)
+	h.free()
