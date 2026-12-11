@@ -2,31 +2,31 @@
   "keepers_lamp": {
     "id": "keepers_lamp",
     "title": "A lamp at midnight",
-    "text": "Tobias saw a lamp moving on the pier near midnight. Two shapes, he thinks. He went back to bed.",
+    "text": "Tobias saw a lamp moving along the pier near midnight. Maybe two shapes. The light went out. He went back to bed.",
     "source": "Old Tobias"
   },
   "new_boards": {
     "id": "new_boards",
     "title": "New boards at the pier's end",
-    "text": "The last stretch of the pier is pale, fresh timber. Salt hasn't touched it. Someone replaced it in the last day or two.",
+    "text": "Pale timber at the pier's end. The old boards are grey with salt and the new nail heads still shine.",
     "source": "The pier"
   },
   "changed_lock": {
     "id": "changed_lock",
     "title": "Ada's lock was changed",
-    "text": "The lock on Ada's door is brand new and stiff. Her old key on my ring doesn't fit it.",
+    "text": "Police tape across Ada's cottage door. Bright brass on the lock. My old key stops halfway in.",
     "source": "Ada's door"
   },
   "working_late": {
     "id": "working_late",
     "title": "\"Working late\"",
-    "text": "Coyle's lad says the cannery crew were working late the night Ada died. He said it before I asked.",
+    "text": "Coyle's lad said the whole cannery crew was working late. I hadn't asked about the night Ada died.",
     "source": "Coyle's lad"
   },
   "sawn_planks": {
     "id": "sawn_planks",
     "title": "Sawn plank ends",
-    "text": "Old pier planks hidden under the quay steps. The breaks are clean saw cuts, most of the way through.",
+    "text": "Gull dragged two old plank ends out from under the quay steps. Saw marks cross most of the wood.",
     "source": "Gull"
   }
 }

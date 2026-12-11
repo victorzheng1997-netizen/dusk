@@ -1,12 +1,134 @@
-# Harbour, slice script. Placeholder lines until Task 14.
+# Greyhallow harbour, vertical slice. Drafted by Sol, edited by Claude.
+# Narration is third person (Rook). Creatures never speak: their lines are behaviour.
+
+=== intro
+> Night on Greyhallow quay. A funeral wreath turns slowly in the black water below.
+wick(sad): Wick leans against Rook's leg, flame no higher than a match.
+rook(neutral): Ada said you'd grow out of that.
+rook(neutral): Glad you didn't.
+@set intro_done
 
 === wick_idle
-wick(neutral): Wick leans into your leg, flame low and steady.
+@if wick_idle_2 -> wick_idle_third
+@if wick_idle_1 -> wick_idle_second
+@set wick_idle_1
+@pose wick alert
+wick(neutral): Wick leans into Rook's leg, flame low and steady.
 * Scratch behind its ears -> wick_scratch
 * Not now -> wick_not_now
 
 === wick_scratch
-wick(happy): The flame flares warm. For a moment it almost looks like a smile.
+@pose wick happy
+wick(happy): Wick tips its head into Rook's hand. The flame warms cold knuckles.
 
 === wick_not_now
-> Wick settles at your heel, watching the water.
+wick(neutral): Wick settles at Rook's heel, watching the water.
+
+=== wick_idle_second
+@clear wick_idle_1
+@set wick_idle_2
+@pose wick sniff
+wick(alert): Wick noses Rook's coat pocket, where Ada used to tuck a biscuit.
+
+=== wick_idle_third
+@clear wick_idle_2
+@pose wick uneasy
+wick(uneasy): A chain knocks against the quay wall. Wick edges closer.
+
+=== keeper
+@if met_keeper -> keeper_again
+keeper(neutral): Heard your step and thought it was Ada. Still doing that.
+rook(wary): What did you see that night, Tobias?
+keeper(grim): A lamp moving out along the pier. Midnight, near enough.
+keeper(grim): Might've been two shapes. The light went out and that was that.
+rook(wary): Did you go down?
+keeper(grim): I got as far as putting my boots on. Then I went back to bed.
+@clue keepers_lamp
+@set met_keeper
+
+=== keeper_again
+keeper(grim): Been leaving my boots by the door since.
+
+=== pier_end
+> At the end of the pier, pale boards stand out against the salt-grey wood.
+> The new nail heads still shine.
+@pose wick uneasy
+wick(uneasy): Wick puts one foot on the pale wood, then backs off.
+@clue new_boards
+
+=== ada_door
+> Police tape runs across Ada's cottage door. The lock is bright brass.
+> Rook lifts the handle out of habit. The old key stops halfway in.
+rook(wry): That used to get me in after curfew.
+@clue changed_lock
+
+=== inn_door
+> A chair scrapes inside the Drowned Lantern. Somebody starts the same song over.
+rook(neutral): Not tonight.
+
+=== lad
+@if lad_quay_won -> lad_already_won
+lad(sneer): Mayor's town, detective. Go home.
+@battle lad_quay
+
+=== lad_already_won
+lad(rattled): Quay's all yours, detective.
+
+=== lad_after_win
+rook(wary): Quay always closed this late?
+lad(rattled): We were working late that night. The whole cannery crew.
+rook(wry): Which night?
+> The lad starts to answer, thinks better of it, and walks off.
+@clue working_late
+@set lad_gone
+
+=== lad_after_lose
+lad(sneer): That all they teach you in the city?
+wick(uneasy): Wick tries to stand. The flame gutters.
+rook(neutral): Easy. I've got you.
+> Rook cups a hand around Wick's flame.
+
+=== gull
+@if gull_befriended -> gull_again
+gull(wary): Gull hunches on the upturned boat, claws hooked into the wood.
+* Walk straight up to Gull -> gull_flees
+* Sit down on the quay -> gull_sit
+
+=== gull_flees
+gull(wary): One hard beat of its wings takes Gull out over the water.
+> It circles back toward the boat when Rook steps away.
+
+=== gull_sit
+> Rook sits on the cold stone. After a while, Gull loosens its grip on the boat.
+* Hold out a hand to Gull -> gull_flees
+* Let Wick go to Gull -> gull_trust
+
+=== gull_trust
+wick(neutral): Wick pads over and stops just short of the boat.
+gull(trusting): Gull hops down and folds its wings beside Wick.
+> When Rook gets up, Gull follows.
+@befriend gull 10
+@set gull_befriended
+
+=== gull_again
+gull(trusting): Gull shuffles closer to Wick's flame.
+
+=== quay_steps
+@ifnot gull_befriended -> harbour_end
+@if quay_steps_searched -> harbour_end
+> Gull scrambles down the quay steps and tugs at something underneath.
+> It drags two dark plank ends onto the stone. The cut faces catch the light.
+rook(wary): Saw marks. Almost all the way through.
+@clue sawn_planks
+@set quay_steps_searched
+
+=== harbour_end
+@end
+
+=== deduce_d_sabotage
+rook(wary): Someone sawed far enough for the boards to give underfoot.
+rook(wary): Then they pulled up what was left and put down fresh boards.
+@pose wick growl
+wick(growl): Wick turns uphill toward the lit windows of the town hall. A low growl.
+@set slice_complete
+> To be continued.

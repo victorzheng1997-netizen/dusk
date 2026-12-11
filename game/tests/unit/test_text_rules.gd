@@ -1,0 +1,127 @@
+extends RefCounted
+
+const REQUIRED := {
+	"intro": ["set intro_done"],
+	"wick_idle": ["pose wick"],
+	"keeper": ["clue keepers_lamp", "set met_keeper"],
+	"pier_end": ["pose wick uneasy", "clue new_boards"],
+	"ada_door": ["clue changed_lock"],
+	"inn_door": [],
+	"lad": ["battle lad_quay"],
+	"lad_after_win": ["clue working_late", "set lad_gone"],
+	"lad_after_lose": [],
+	"gull": ["befriend gull 10", "set gull_befriended"],
+	"quay_steps": ["clue sawn_planks"],
+	"deduce_d_sabotage": ["pose wick growl", "set slice_complete"],
+}
+## Text area of the dialogue box (DialogueBox: width with a portrait, and
+## the height under the name line).
+const LINE_W := 232.0
+const NARR_W := 292.0
+const LINE_H := 40.0
+const NARR_H := 50.0
+
+
+func _story_files() -> Array:
+	var out := []
+	for f in DirAccess.get_files_at("res://story"):
+		if f.ends_with(".dlg"):
+			out.append("res://story/" + f)
+	return out
+
+
+func _merged() -> Dictionary:
+	var nodes := {}
+	for p in _story_files():
+		nodes.merge(DlgParser.parse(FileAccess.get_file_as_string(p)).nodes)
+	return nodes
+
+
+## Every command in a node and the nodes it reaches by jumps and choices.
+func _reachable_ops(nodes: Dictionary, start: String) -> Array:
+	var seen := {}
+	var queue := [start]
+	var ops := []
+	while not queue.is_empty():
+		var l: String = queue.pop_back()
+		if seen.has(l) or not nodes.has(l):
+			continue
+		seen[l] = true
+		for c in nodes[l]:
+			ops.append(c)
+			if c.has("label"):
+				queue.append(c.label)
+			if c.op == "goto":
+				queue.append(c.arg)
+			if c.op == "choice":
+				for o in c.options:
+					queue.append(o.label)
+	return ops
+
+
+func _op_text(c: Dictionary) -> String:
+	var s: String = c.op + " " + str(c.get("arg", ""))
+	if c.has("value"):
+		s += " " + c.value
+	if c.has("level"):
+		s += " " + str(c.level)
+	return s.strip_edges()
+
+
+func test_story_parses():
+	T.ok(_story_files().size() > 0)
+	for p in _story_files():
+		var r := DlgParser.parse(FileAccess.get_file_as_string(p))
+		T.eq(r.errors, [], p)
+
+
+func test_no_dashes():
+	var files := _story_files()
+	for f in DirAccess.get_files_at("res://data"):
+		if f.ends_with(".json"):
+			files.append("res://data/" + f)
+	for p in files:
+		var t := FileAccess.get_file_as_string(p)
+		T.ok(not t.contains("—") and not t.contains("–"), p)
+
+
+func test_line_fits_box():
+	var font: Font = ThemeDB.get_project_theme().default_font
+	var size: int = ThemeDB.get_project_theme().default_font_size
+	var spacing := ThemeDB.get_project_theme().get_constant("line_spacing", "Label")
+	for label in _merged():
+		for c in _merged()[label]:
+			if c.op != "line" and c.op != "narr":
+				continue
+			var w := LINE_W if c.op == "line" else NARR_W
+			var h := NARR_H if c.op == "narr" else LINE_H
+			var lines := font.get_multiline_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, w, size).y / font.get_height(size)
+			var px := roundi(lines) * (font.get_height(size) + spacing)
+			T.ok(px <= h, "%s: %d px tall: %s" % [label, px, c.text])
+
+
+func test_required_labels_exist():
+	var nodes := _merged()
+	for label in REQUIRED:
+		T.ok(nodes.has(label), label)
+		var ops := _reachable_ops(nodes, label).map(_op_text)
+		for need in REQUIRED[label]:
+			var found := ops.any(func(o): return o == need or o.begins_with(need + " "))
+			T.ok(found, "%s needs @%s" % [label, need])
+
+
+func test_rook_gender_neutral():
+	var re := RegEx.create_from_string("(?i)\\b(he|she|him|her|his|hers|himself|herself)\\b")
+	for label in _merged():
+		for c in _merged()[label]:
+			if c.op != "line" and c.op != "narr":
+				continue
+			var t: String = c.text
+			if (t.contains("detective") or t.contains("Rook") or t.contains("you")) and c.get("speaker", "") != "rook":
+				T.ok(re.search(t) == null or _about_someone_else(t), "%s: %s" % [label, t])
+
+
+## Lines can gender other people (Tobias, the lad, Ada) as long as they
+## don't also address Rook. Ada is she; that is fine.
+func _about_someone_else(t: String) -> bool:
+	return t.contains("Ada") or t.contains("Tobias") or t.contains("Coyle") or t.contains("mayor") or t.contains("Mayor")

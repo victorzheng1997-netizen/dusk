@@ -5,3 +5,4 @@
 [resource]
 default_font = ExtResource("1")
 default_font_size = 8
+Label/constants/line_spacing = -3
