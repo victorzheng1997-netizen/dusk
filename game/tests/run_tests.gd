@@ -19,8 +19,8 @@ func _run() -> void:
 	for dir in DIRS:
 		for file in _test_files(dir):
 			var script: GDScript = load(dir + "/" + file)
-			if script == null:
-				print("LOAD ERROR ", file)
+			if script == null or not script.can_instantiate():
+				T.failures.append("%s: failed to load (parse error?)" % file)
 				failed += 1
 				continue
 			var methods := []
