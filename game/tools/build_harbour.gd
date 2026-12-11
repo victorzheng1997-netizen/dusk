@@ -73,7 +73,7 @@ const LIGHTS := [
 	["InnDoor", "", Vector2(88, 96), Color(1.0, 0.72, 0.38), 1.1, 1.0, 0.0, false],
 	["LampPost", "", Vector2(376, 84), Color(1.0, 0.78, 0.45), 0.8, 1.2, 0.04, false],
 	["KeeperLantern", "Tobias", Vector2(6, -6), Color(1.0, 0.8, 0.5), 0.7, 0.8, 0.15, false],
-	["WickFlame", "Wick", Vector2(-9, -6), Color(1.0, 0.62, 0.25), 0.45, 0.45, 0.25, true],
+	["WickFlame", "Wick", Vector2(-8, -10), Color(1.0, 0.62, 0.25), 0.5, 0.45, 0.25, true],
 ]
 const REFLECTIONS := [56.0, 120.0, 376.0]
 
