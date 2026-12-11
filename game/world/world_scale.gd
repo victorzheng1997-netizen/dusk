@@ -34,8 +34,8 @@ static func facade_material(tex: Texture2D, glow: Texture2D = null) -> StandardM
 	if glow:
 		m.emission_enabled = true
 		m.emission_texture = glow
-		m.emission = Color.WHITE
-		m.emission_energy_multiplier = 1.0
+		m.emission = Color.BLACK  # ADD operator: the glow texture alone lights it
+		m.emission_energy_multiplier = 2.0
 	return m
 
 

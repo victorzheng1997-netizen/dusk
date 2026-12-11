@@ -14,6 +14,7 @@ func _init() -> void:
 	_root.name = "Harbour"
 	var world := _add(_root, Node3D.new(), "World")
 	_build_blocks(world)
+	_build_slopes(world)
 	_build_steps(world)
 	_build_posts(world)
 	_build_roofs(world)
@@ -130,6 +131,27 @@ func _build_blocks(world: Node) -> void:
 		_box(world, b.name, b.min, b.max, _block_mat(b.tex, b.get("rough", 0.85)))
 
 
+func _build_slopes(world: Node) -> void:
+	const THICK := 1.0
+	for sl in HarbourLayout.SLOPES:
+		var run: float = sl.z_from - sl.z_to
+		var rise: float = sl.y_to - sl.y_from
+		var length := sqrt(run * run + rise * rise)
+		var mi := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(sl.x.y - sl.x.x, THICK, length)
+		mi.mesh = mesh
+		mi.material_override = _block_mat(sl.tex, 0.9)
+		# Tilt about x so the top face runs from (z_from, y_from) up to (z_to, y_to).
+		var angle := atan2(rise, run)
+		var top_mid := Vector3((sl.x.x + sl.x.y) / 2.0, (sl.y_from + sl.y_to) / 2.0, (sl.z_from + sl.z_to) / 2.0)
+		var down := Vector3(0, -cos(angle), -sin(angle)) * (THICK / 2.0)
+		mi.position = top_mid + down
+		mi.rotation = Vector3(angle, 0, 0)
+		_add(world, mi, sl.name)
+		_collider(mi, mesh.size)
+
+
 func _build_steps(world: Node) -> void:
 	var i := 0
 	for f in HarbourLayout.STEPS:
@@ -230,6 +252,30 @@ func _build_props(props: Node) -> void:
 		var s := WorldScale.sprite(_tex("props/" + p.tex))
 		s.position = p.pos
 		_add(props, s, p.name)
+		if HarbourLayout.PROP_GLOWS.has(p.tex):
+			# A lamp's own post would block its light, so lit props cast no shadow.
+			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_add_glass(s, HarbourLayout.PROP_GLOWS[p.tex])
+
+
+## Re-draws a prop's lamp glass unshaded and over-bright so it glows and blooms.
+func _add_glass(prop: Sprite3D, region: Rect2) -> void:
+	var g := Sprite3D.new()
+	g.texture = prop.texture
+	g.region_enabled = true
+	g.region_rect = region
+	g.pixel_size = prop.pixel_size
+	g.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	g.shaded = false
+	g.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	g.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.modulate = Color(2.2, 1.9, 1.5)
+	var h: float = prop.texture.get_height()
+	var w: float = prop.texture.get_width()
+	var centre := region.get_center()
+	g.position = Vector3(WorldScale.px(centre.x - w / 2.0), WorldScale.px(h - centre.y), 0.02)
+	_add(prop, g, "Glass")
 
 
 func _build_lights(lights: Node) -> void:
@@ -250,19 +296,23 @@ func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("#0A0D16")
+	e.background_color = Color("#1B1E2F")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("#3C5561")
-	e.ambient_light_energy = 0.25
+	e.ambient_light_color = Color("#5F7880")
+	e.ambient_light_energy = 0.85
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
 	e.glow_enabled = true
 	e.glow_intensity = 0.8
 	e.glow_bloom = 0.1
 	e.volumetric_fog_enabled = true
-	e.volumetric_fog_density = 0.02
-	e.volumetric_fog_albedo = Color("#9FB0C8")
+	e.volumetric_fog_density = 0.012
+	e.volumetric_fog_albedo = Color("#5F7880")
 	e.volumetric_fog_anisotropy = 0.3
-	e.volumetric_fog_length = 64.0
+	e.volumetric_fog_length = 48.0
+	e.fog_enabled = true
+	e.fog_light_color = Color("#262C3C")
+	e.fog_density = 0.012
+	e.fog_sky_affect = 1.0
 	e.ssr_enabled = true
 	e.ssr_max_steps = 48
 	we.environment = e
@@ -270,12 +320,13 @@ func _build_environment() -> void:
 
 
 func _build_fog(fog: Node) -> void:
-	for side in [-1, 1]:
+	for f in HarbourLayout.FOG_BANKS:
 		var fv := FogVolume.new()
-		fv.size = Vector3(8, 6, 40)
-		fv.position = Vector3(18 * side, 1, -2)
+		fv.size = f.size
+		fv.position = f.pos
 		var fm := FogMaterial.new()
-		fm.density = 0.35
+		fm.density = f.density
 		fm.albedo = Color("#9FB0C8")
+		fm.edge_fade = 0.6
 		fv.material = fm
-		_add(fog, fv, "Bank" + ("West" if side < 0 else "East"))
+		_add(fog, fv, f.name)

@@ -24,6 +24,9 @@ func test_facade_size_and_glow():
 	var m := WorldScale.facade_material(tex, tex)
 	T.ok(m.emission_enabled)
 	T.eq(m.emission_texture, tex)
+	# Default emission operator adds colour and texture: the colour must be black so only the glow mask lights.
+	T.eq(m.emission_operator, BaseMaterial3D.EMISSION_OP_ADD)
+	T.eq(m.emission, Color.BLACK)
 	T.eq(m.transparency, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR)
 	T.eq(m.texture_filter, BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS)
 	T.ok(not WorldScale.facade_material(tex).emission_enabled, "no glow without a glow layer")

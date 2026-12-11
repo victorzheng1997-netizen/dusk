@@ -5,10 +5,12 @@ extends Node3D
 
 @export var target_path: NodePath
 @export var pitch_deg := 32.0
-@export var fov := 28.0
-@export var distance := 22.0
+@export var fov := 30.0
+@export var distance := 32.0
 @export var smoothing := 6.0
 @export var limits_x := Vector2(-10, 10)
+## Aim this far up-screen (toward -z) of the target, to frame the buildings.
+@export var look_ahead_z := -3.0
 
 var _target: Node3D
 var _cam: Camera3D
@@ -42,7 +44,7 @@ func _ready() -> void:
 
 func _goal() -> Vector3:
 	var t := _target.global_position
-	return Vector3(clampf(t.x, limits_x.x, limits_x.y), t.y, t.z)
+	return Vector3(clampf(t.x, limits_x.x, limits_x.y), t.y, t.z + look_ahead_z)
 
 
 func _physics_process(delta: float) -> void:

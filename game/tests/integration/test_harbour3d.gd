@@ -34,7 +34,7 @@ func test_environment_features():
 	var e: Environment = h.get_node("Environment").environment
 	T.ok(e.volumetric_fog_enabled and e.glow_enabled and e.ssr_enabled)
 	T.eq(e.tonemap_mode, Environment.TONE_MAPPER_AGX)
-	T.eq(h.get_node("Fog").get_child_count(), 2)
+	T.ok(h.get_node("Fog").get_child_count() >= 2, "fog banks")
 	h.free()
 
 
@@ -81,4 +81,13 @@ func test_water_and_wet_stone():
 	T.ok(is_equal_approx(wet.get_active_material(0).roughness, 0.3), "wet roughness")
 	var dry: MeshInstance3D = h.get_node("World/QuaySlab")
 	T.ok(is_equal_approx(dry.get_active_material(0).roughness, 0.85), "dry roughness")
+	h.free()
+
+
+func test_lamp_posts_glow_and_do_not_block_their_light():
+	var h := _scene()
+	var lamp: Sprite3D = h.get_node("Props/LampWest")
+	T.eq(lamp.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var glass: Sprite3D = lamp.get_node("Glass")
+	T.ok(not glass.shaded and glass.region_enabled)
 	h.free()
