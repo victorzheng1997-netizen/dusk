@@ -10,6 +10,10 @@ run/main_scene="res://ui/title_screen.tscn"
 config/features=PackedStringArray("4.7")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Game="*res://autoload/game.gd"
+
 [display]
 
 window/size/viewport_width=320

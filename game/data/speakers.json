@@ -1,0 +1,7 @@
+{
+  "rook": {"name": "Rook", "portrait_dir": "res://art/portraits/rook"},
+  "wick": {"name": "Wick", "portrait_dir": "res://art/portraits/wick"},
+  "gull": {"name": "Gull", "portrait_dir": "res://art/portraits/gull"},
+  "keeper": {"name": "Tobias", "portrait_dir": "res://art/portraits/tobias"},
+  "lad": {"name": "Coyle's lad", "portrait_dir": "res://art/portraits/lad"}
+}

@@ -1,0 +1,9 @@
+{
+  "lad_quay": {
+    "enemy": {"species": "tinclaw", "level": 8},
+    "tutorial": true,
+    "opponent": "lad",
+    "on_win": "lad_after_win",
+    "on_lose": "lad_after_lose"
+  }
+}
