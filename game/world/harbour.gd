@@ -26,6 +26,7 @@ var pause_menu: PauseMenu
 var _dev_label := ""
 var _dev_case := false
 var _dev_start := false
+var _dev_shot := ""
 ## Scripted presses for captures: [[physics tick, action], ...].
 var _dev_keys: Array = []
 var _tick := 0
@@ -63,6 +64,8 @@ func _ready() -> void:
 		case_ui.open.call_deferred()
 	elif not _dev_start and not Game.state.has_flag("intro_done") and Game.story.has("intro"):
 		_run_dialogue("intro")
+	if _dev_shot != "":
+		ShotDirector.attach(self, _dev_shot)
 
 
 func npcs() -> Array:
@@ -249,6 +252,8 @@ func _apply_dev_args() -> void:
 				Game.state.set_flag(f)
 		elif a.begins_with("--dev-keys="):
 			_dev_keys = parse_keys(a.substr(11))
+		elif a.begins_with("--dev-shot="):
+			_dev_shot = a.substr(11)
 		elif a.begins_with("--dev-pos="):
 			var p := a.substr(10).split(",")
 			if p.size() == 2:
