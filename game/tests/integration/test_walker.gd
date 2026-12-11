@@ -99,3 +99,18 @@ func test_facing_follows_dominant_axis():
 func test_dev_walk_parses():
 	T.eq(Walker.parse_walk("R40,D20,U10"), [[Vector2(1, 0), 40], [Vector2(0, 1), 20], [Vector2(0, -1), 10]])
 	T.eq(Walker.parse_walk("bad"), [])
+
+
+func test_missing_frames_fall_back_to_idle():
+	var w := Walker.new()
+	w.frames_dir = "res://art/world/chars/rook"
+	w.player_controlled = false
+	_tree().root.add_child(w)
+	var idle: Texture2D = load("res://art/world/chars/rook/idle_right_0.png")
+	T.eq(w._frame("run", "right", 2), idle, "unknown frame uses idle of that direction")
+	var bare := Walker.new()
+	bare.player_controlled = false
+	_tree().root.add_child(bare)
+	T.ok(bare.get_node("Sprite").texture != null, "no frames at all still shows something")
+	w.free()
+	bare.free()

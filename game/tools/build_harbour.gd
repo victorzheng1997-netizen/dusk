@@ -4,7 +4,6 @@ extends SceneTree
 
 const OUT := "res://maps/harbour.tscn"
 const ART := "res://art/world/"
-const PLACEHOLDER := "res://art/world/placeholder/checker_64.png"
 
 var _root: Node3D
 var _materials := {}
@@ -91,7 +90,10 @@ func _add(parent: Node, child: Node, name: String) -> Node:
 
 func _tex(rel: String) -> Texture2D:
 	var p := ART + rel + ".png"
-	return load(p) if ResourceLoader.exists(p) else load(PLACEHOLDER)
+	if not ResourceLoader.exists(p):
+		push_error("missing world art: " + p)
+		return null
+	return load(p)
 
 
 func _block_mat(tex_name: String, rough: float) -> StandardMaterial3D:

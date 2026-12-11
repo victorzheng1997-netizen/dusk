@@ -8,7 +8,6 @@ signal moved(pos: Vector3)
 const WALK_FPS := 10.0
 const GRAVITY := 20.0
 const DIRS := {"down": Vector2(0, 1), "up": Vector2(0, -1), "right": Vector2(1, 0), "left": Vector2(-1, 0)}
-const PLACEHOLDER := "res://art/world/placeholder/checker_64.png"
 
 @export var walk_speed := 3.2
 @export var run_speed := 5.6
@@ -111,9 +110,19 @@ func _animate(delta: float, speed: float) -> void:
 		_sprite.texture = _frame("idle", dir, 0)
 
 
+## The named frame, else that direction's idle, else idle down, else a
+## blank pixel, so a missing file never leaves the sprite without a texture.
 func _frame(kind: String, dir: String, n: int) -> Texture2D:
 	var key := "%s_%s_%d" % [kind, dir, n]
 	if not _frames.has(key):
-		var p := "%s/%s.png" % [frames_dir, key]
-		_frames[key] = load(p) if frames_dir != "" and ResourceLoader.exists(p) else load(PLACEHOLDER)
+		var tex: Texture2D = null
+		for k in [key, "idle_%s_0" % dir, "idle_down_0"]:
+			var p := "%s/%s.png" % [frames_dir, k]
+			if frames_dir != "" and ResourceLoader.exists(p):
+				tex = load(p)
+				break
+		if tex == null:
+			var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+			tex = ImageTexture.create_from_image(img)
+		_frames[key] = tex
 	return _frames[key]

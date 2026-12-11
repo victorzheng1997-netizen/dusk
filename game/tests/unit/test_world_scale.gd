@@ -1,6 +1,6 @@
 extends RefCounted
 
-const CHECKER := "res://art/world/placeholder/checker_64.png"
+const CHECKER := "res://art/world/textures/cobbles.png"
 
 
 func test_px():
