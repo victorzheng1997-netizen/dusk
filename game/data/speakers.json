@@ -1,6 +1,6 @@
 {
-  "ada": {"name": "Ada"},
-  "young_rook": {"name": "Rook"},
+  "ada": {"name": "Ada", "portrait_dir": "res://art/portraits/ada"},
+  "young_rook": {"name": "Rook", "portrait_dir": "res://art/portraits/young_rook"},
   "pike": {
     "name": "Sergeant Pike",
     "portrait_dir": "res://art/portraits/pike"

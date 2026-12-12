@@ -269,6 +269,10 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   because the box mirrors whoever is on the right. Review with
   `tools/shoot.sh tools/shots/dialogue.json build/dialogue`. See the
   [design](superpowers/specs/2026-12-12-dusk-dialogue-flow-design.md).
+- Vic chose Ada A and young Rook B for the prologue portraits, painted by
+  Astra. Ada also has `warm` and `soft`. Young Rook has `nervous` and `happy`.
+  The [portrait notes](../art/reference/prologue/portraits/README.md) hold the
+  prompts. The memory shows Rook at eighteen while `prologue_pending` is set.
 - Camera stays at a 32 degree pitch; the sky is a reveal from the hilltop.
 - Look: crisp, not hazy (no full-frame bloom, faint fog). Motion and
   particles move in whole texels with hard alpha.

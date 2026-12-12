@@ -202,7 +202,8 @@ func _show(speaker: String, mood: String, text: String) -> void:
 	if speaker != "":
 		_cast[left] = _portrait_path
 		if not left and _portrait_path != "" and not _cast.has(true):
-			_cast[true] = _find_portrait(GameData.speaker("rook").portrait_dir, "rook", "neutral")
+			var rook := "young_rook" if Game.state.has_flag("prologue_pending") else "rook"
+			_cast[true] = _find_portrait(GameData.speaker(rook).portrait_dir, rook, "neutral")
 	_place(speaker, left)
 	_text.text = text
 	_text.visible_characters = 0

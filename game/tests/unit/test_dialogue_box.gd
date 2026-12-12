@@ -198,3 +198,13 @@ func test_words_wait_for_the_box_and_the_portraits():
 	b._type(DialogueBox.SWAP * 0.9)
 	T.eq(b.visible_text(), "", "the portraits change first")
 	_done(b)
+
+
+func test_the_memory_shows_rook_at_eighteen():
+	var b := _box()
+	Game.story = DlgParser.parse("=== call\nada: Have you got your ticket?\n").nodes
+	Game.state.set_flag("prologue_pending")
+	b.begin("call")
+	T.ok(b.portrait_path().ends_with("ada_neutral.png"), b.portrait_path())
+	T.ok(str(b._cast[true]).ends_with("young_rook_neutral.png"), str(b._cast[true]))
+	_done(b)

@@ -4,7 +4,7 @@
 > Greyhallow, nine years ago. The morning Rook left home.
 > From upstairs comes the sound of Ada wrestling with a cupboard that sticks.
 ada: At eighteen I was already on my second job.
-young_rook: I've got a job.
+young_rook(nervous): I've got a job.
 ada: I know. I was going to say I got the sack from the first one.
 > The cupboard gives.
 ada: Have you got your ticket?
@@ -47,12 +47,12 @@ ada: You came through with that tray. Look by the pot!
 === morning_ada_coat
 > Rook's old school coat hangs on its peg. A thumb still fits through the hole in the cuff.
 ada: You'll have to come round for tea sometimes.
-young_rook: I thought you'd ask me to stay and take over.
-ada: I've had eighteen years of telling you what to do. I'm ready for a cup of tea.
+young_rook(nervous): I thought you'd ask me to stay and take over.
+ada(warm): I've had eighteen years of telling you what to do. I'm ready for a cup of tea.
 
 === morning_ada_chair
 > A woollen sock peeps out from under the chair.
-young_rook: I found the other one!
+young_rook(happy): I found the other one!
 ada: Leave it. That little one sleeps with it.
 > Rook slides the sock back under the chair.
 
@@ -69,7 +69,7 @@ ada: Did you take the ticket off the tea tray?
 young_rook: Ada? There's a child's fare here.
 ada: Driver said if it takes up a seat, it pays.
 young_rook: What takes up a seat?
-ada: You'll see. Put them somewhere safe.
+ada(warm): You'll see. Put them somewhere safe.
 @set packed_ticket
 @pose memory pocket
 > Rook buttons both tickets into a pocket. The front door is behind the boots.
@@ -87,19 +87,19 @@ ada: Try the table. Lift the pot this time.
 @pose memory ears
 > Two ears rise. Ada has tied a burgundy ribbon to the collar. One small loop, one long tail.
 @pose memory boot
-young_rook: The one who sleeps on my boot.
+young_rook(happy): The one who sleeps on my boot.
 ada: Eight weeks today. Enough food in there till payday. And your sock.
 @pose memory knew
 young_rook: You knew I asked about dogs?
-ada: You asked before you asked about the rent.
+ada(warm): You asked before you asked about the rent.
 @pose memory smooth
 > Ada smooths the ribbon flat with her thumb.
 @pose memory camera
-ada: Hold still, both of you.
+ada(warm): Hold still, both of you.
 @pose memory photograph
 > Rook lifts the puppy with both hands. The camera clicks.
 @pose memory ask
-ada: What are you going to miss?
+ada(soft): What are you going to miss?
 * The kettle rattling at five. -> morning_kettle
 * All those feet on the stairs. -> morning_pups
 * You. -> morning_ada
@@ -115,10 +115,10 @@ young_rook: I know. I took it out.
 === morning_pups
 @set miss_pups
 @pose memory four
-ada: You'll have four of them.
+ada(warm): You'll have four of them.
 @pose memory tip
 > The basket tips. Rook catches it against one shin.
-young_rook: That's plenty.
+young_rook(happy): That's plenty.
 @goto morning_ticket
 
 === morning_ada
@@ -126,20 +126,20 @@ young_rook: That's plenty.
 @pose memory fuss
 > Ada fusses with the knot again.
 @pose memory joke
-ada: I had something funny ready in case you said that.
+ada(soft): I had something funny ready in case you said that.
 @goto morning_ticket
 
 === morning_ticket
 @pose memory money
 ada: Money?
 young_rook: In the biscuit tin.
-ada: And if it all goes wrong?
-young_rook: Come home.
-ada: Good.
+ada(soft): And if it all goes wrong?
+young_rook(nervous): Come home.
+ada(soft): Good.
 @pose memory tickets
 > The driver takes both tickets.
 @pose memory teach
-ada: You'll have to teach her to sleep on her own.
+ada(soft): You'll have to teach her to sleep on her own.
 young_rook: I know.
 @pose memory tried
 ada: I tried.

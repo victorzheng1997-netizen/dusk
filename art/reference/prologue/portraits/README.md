@@ -1,0 +1,97 @@
+# The morning bus | Dialogue portraits
+
+Vic chose **Ada A** and **young Rook B** as the neutral faces. The opening scene uses these six portraits.
+
+| Character | Neutral | First mood | Second mood |
+| --- | --- | --- | --- |
+| Ada Morrow | [Ada A](ada_a.png) | [Warm](ada_warm.png). Her cheeks lift and her eyes crinkle shut as she laughs about the rent. | [Soft](ada_soft.png). She lowers her chin and holds a small smile through the goodbye. |
+| Rook at eighteen | [Rook B](young_rook_b.png) | [Nervous](young_rook_nervous.png). They look down, brows pinched up and lips pressed tight. | [Happy](young_rook_happy.png). Their eyes widen and they break into a grin at the sight of the puppy. |
+
+## Expression sheets
+
+Each 1774 x 887 sheet came from a single built-in image edit of the approved 887 x 887 source crop. The two moods appear in table order from left to right. I consulted [Ada B](ada_b.png) for the teasing smile, the [prologue](../../../../game/story/prologue.dlg) for the emotional beats, and the [Kit](../../../../game/art/portraits/kit/) and [Wick](../../../../game/art/portraits/wick/) portraits for the range of expression.
+
+I cropped and reduced each square to 160 x 160 with Lanczos in PhotoCraft, then used light surface smoothing with less smoothing around the eyes and mouth. I mapped the colours by material using the neutral portraits and the [master palette](../../../palette/master_palette.txt), with no dithering. In PhotoCraft I masked each head and upper neck over the approved neutral to keep the shoulders and clothes fixed. I used the pencil for the eyelids, catchlights and Rook's tight mouth.
+
+I compared each trio at 160 px and 98 px in full light and at 42% brightness. The four finished portraits are opaque RGB PNGs on flat `#1B1E2F`. The source paintings retain their original colours.
+
+### [Ada, warm and soft](ada-moods-source.png)
+
+Sole image input
+
+Left square of [ada-source.png](ada-source.png), starting at (0, 0).
+
+Exact prompt
+
+```text
+Edit this exact portrait into a wide 2:1 expression sheet of TWO equal square portraits side by side, meeting at the exact midpoint. Start by duplicating the attached square painting unchanged into each half. Change ONLY facial acting and a very small tilt of the head. These are swap frames in a dialogue box. Precise registration is essential. Lock both shoulders, collar, neck, clothing folds, framing, head scale, hair silhouette and lighting exactly to the input in each square. Keep the crown at 4 percent from top, chin about 60 percent down. Preserve the exact likeness, age, complexion, hair, anatomy and original quiet opaque gouache brushwork. Keep clean planes of colour. Same three quarter angle facing SCREEN RIGHT in BOTH squares. Plain flat opaque midnight #1B1E2F backdrop. No extra marks, no words, no divider, border, symbols, props, gradients or grain. Make each expression immediately legible at tiny thumbnail size.
+Ada Morrow in her early sixties. Preserve the strong angular chin, copper tan, long nose, swept silver wave, teal work jacket and mustard scarf with the knot in the identical position.
+LEFT square: Openly fond, amused, teasing someone she raised. She is caught in a broad genuine laugh of delight. Both cheeks lift high, her eyes crinkle almost shut in happy smiling arcs, outer smile lines fan out, brows lift jauntily. A wide curved open smile with a glimpse of warm ivory upper teeth and dark space below them. Her chin tips up a fraction. A warm spontaneous grin, no caricature.
+RIGHT square: A tender bittersweet goodbye. Her chin dips a few degrees towards the person on the right. Her eyes are OPEN, gentle, looking slightly down to the right with soft heavy upper lids and a tiny glint of light. Ease the brows and lift their inner ends with unmistakable tenderness. A small brave CLOSED mouth smile, lips pressed together, corners just curving up with effort. She has to work to hold it steady. Strong, loving, quietly moved, no tears, no despair, no frailty.
+```
+
+### [Rook, nervous and happy](young-rook-moods-source.png)
+
+Sole image input
+
+Right square of [young-rook-source.png](young-rook-source.png), starting at (887, 0).
+
+Exact prompt
+
+```text
+Edit this exact portrait into a wide 2:1 expression sheet of TWO equal square portraits side by side, meeting at the exact midpoint. Start by duplicating the attached square painting unchanged into each half. Change ONLY facial acting and a very small tilt of the head. These are swap frames in a dialogue box. Precise registration is essential. Lock both shoulders, collar, neck, clothing folds, framing, head scale, hair silhouette and lighting exactly to the input in each square. Keep the crown at 4 percent from top, chin about 60 percent down. Preserve the exact likeness, age, complexion, hair, anatomy and original quiet opaque gouache brushwork. Keep clean planes of colour. Same three quarter angle facing SCREEN RIGHT in BOTH squares. Plain flat opaque midnight #1B1E2F backdrop. No extra marks, no words, no divider, border, symbols, props, gradients or grain. Make each expression immediately legible at tiny thumbnail size.
+Rook at eighteen, androgynous young adult. Preserve the warm light peach skin, small firm chin, straight nose, brown eyes, strong dark brows, espresso forelock, rust jacket and buttoned chest pocket over the oatmeal crew neck.
+LEFT square: Visibly nervous, worried and trying to hide it. Their chin tucks down just a few degrees. Break eye contact. Both eyes glance DOWN and slightly aside towards the floor, irises clearly lowered, upper lids following. The thick brows pinch together and rise steeply at their inner ends in an anxious crease, outer ends droop. Lips compressed into a small tight downturned line, one corner drawn in. No smile. Self conscious, no tears, no panic or terror.
+RIGHT square: Surprised into a delighted real grin. Their chin lifts just a few degrees. Both brows fly up and relax into high arcs, eyes open bright and sparkling looking up to screen right, cheeks lift, the corners of the mouth pull high and out into a wide joyful OPEN grin, upper teeth visible in one warm ivory shape with a dark wedge of open mouth below. A sudden burst of happiness at seeing a beloved puppy. Keep the eyes human and the same size. No cartoon exaggeration.
+```
+
+## Original neutral studies
+
+| Character | A | B |
+| --- | --- | --- |
+| Ada Morrow | [Level gaze](ada_a.png). Shoulders square, one brow up, a joke held in reserve. | [Leaning in](ada_b.png). She tips her head toward Rook and lets the smile show. |
+| Rook at eighteen | [Chin up](young_rook_a.png). A guarded look toward the road. | [Looking back](young_rook_b.png). They turn toward Ada with a tentative smile. |
+
+Each source is a full resolution pair from built-in image generation. A is on the left and B on the right. PhotoCraft cropped the 887 px squares and reduced them with Lanczos. I used light surface smoothing in PhotoCraft to keep the colour planes clean, protecting the eyes, mouths and ticket pockets. I mapped each material to a subset of the [master palette](../../../palette/master_palette.txt) without dithering and used the PhotoCraft pencil for the final details, including the catchlights and buttons.
+
+The finished PNGs face screen right on solid `#1B1E2F`. I compared them with Grace and adult Rook at 160 px, then at 98 px in full light and at 42% brightness. The [opening scene](../../../../game/story/prologue.dlg) informed the poses. I used the [approved designs](../README.md), the [portrait method](../../portraits/wick_gull_ab.md) and the in-game neutral portraits of Rook, Grace, Harrow, Bryony and Kit for reference.
+
+### [Ada Morrow](ada-source.png)
+
+Image inputs in order
+
+1. [art/reference/funeral/grace/grace_neutral.png](../../../../art/reference/funeral/grace/grace_neutral.png)
+2. [art/rook/portraits/rook_neutral.png](../../../../art/rook/portraits/rook_neutral.png)
+3. [art/reference/prologue/approved.png](../../../../art/reference/prologue/approved.png)
+4. [art/reference/prologue/ada-study.png](../../../../art/reference/prologue/ada-study.png)
+
+Exact prompt
+
+```text
+Paint a wide 2:1 diptych for Dusk, an original seaside mystery RPG. EXACTLY TWO equal square dialogue portraits side by side, touching at the precise vertical midpoint. Each half is a complete separate painting of the SAME person, same clothes and light. BOTH faces and eyes turned toward SCREEN RIGHT, both noses pointing to the viewer's right. Never arrange them facing each other. Plain opaque flat midnight indigo #1B1E2F throughout. No divider, frames, gutters, lettering, labels, props, scenery, gradient or vignette.
+Match the attached full scale game portraits closely in hand, quiet light, framing, natural anatomy and taste. Beautiful figurative illustration in opaque, layered gouache, broad angular shapes of light, beautifully observed eyes with a tiny pin of light, lost and found edges, inky violet contact shadows, restrained warm highlights from upper left. Economical, expressive dry brush touches in hair and cloth. Keep facial planes calm and simple, clear at 98 pixels. No stipple or grain, no heavy outlines, no glossy 3D, no anime exaggeration, no pixel grid. Frame EACH like the examples, tight on head and upper chest, whole crown with 6 to 8 percent breathing space above, chin about 64 percent down the square, shoulders cropped by the bottom edge. Leave dark space in front of the nose. No crossing between portraits.
+Image 1 (Grace) and image 2 (Rook) set the painting style only. Image 3 is the approved cast. Paint ONLY Ada Morrow, the silver-haired woman on the far left of image 3, also the RIGHT pair of sprites in image 4.
+Ada is in her early sixties, tall, broad across the shoulders, straight backed. She raises hounds by the sea and raised the protagonist. A distinctive quick, kind, shrewd face, angular with broad high cheekbones, a strong nose, weatherbeaten warm copper tan, a few smile folds at the eyes and mouth, dark lively eyes, one expressive arched brow. Short thick windblown SILVER hair, a striking pale cool swoop curling across one temple and swept back in a few bold locks just behind the visible ear, cropped at the nape. No bun. Deep saturated sea TEAL blue-green canvas chore jacket with plain fold-down collar, small knotted golden mustard neckerchief. No jewelry or hat. She has packed the sandwiches and is keeping a joke ready in case the goodbye gets difficult. Warm and amused in repose, no sternness, sadness or frailty.
+LEFT HALF: Composed, steady, upright, level chin. Squared shoulders, face at a shallow three quarter angle to screen right, both eyes clear, one eyebrow noticeably lifted with dry humor, closed mouth just barely curling at one corner.
+RIGHT HALF: Same woman in a distinctly different silhouette. Shoulder turned towards us, head leaning forward and tipped affectionately down toward the person on the right, deeper turn toward right, almost profile, cheek lifted by the beginning of a fond closed-mouth smile. Still quiet and conversational, eyes open. Keep the strong nose, silver wave, skin tone, scarf knot and jacket identical.
+```
+
+### [Rook at eighteen](young-rook-source.png)
+
+Image inputs in order
+
+1. [art/rook/portraits/rook_neutral.png](../../../../art/rook/portraits/rook_neutral.png)
+2. [art/reference/funeral/grace/grace_neutral.png](../../../../art/reference/funeral/grace/grace_neutral.png)
+3. [art/reference/prologue/approved.png](../../../../art/reference/prologue/approved.png)
+4. [art/reference/prologue/young-rook-study.png](../../../../art/reference/prologue/young-rook-study.png)
+
+Exact prompt
+
+```text
+Paint a wide 2:1 diptych for Dusk, an original seaside mystery RPG. EXACTLY TWO equal square dialogue portraits side by side, touching at the precise vertical midpoint. Each half is a complete separate painting of the SAME person, same clothes and light. BOTH faces and eyes turned toward SCREEN RIGHT, both noses pointing to the viewer's right. Never arrange them facing each other. Plain opaque flat midnight indigo #1B1E2F throughout. No divider, frames, gutters, lettering, labels, props, scenery, gradient or vignette.
+Match the attached full scale game portraits closely in hand, quiet light, framing, natural anatomy and taste. Beautiful figurative illustration in opaque, layered gouache, broad angular shapes of light, beautifully observed eyes with a tiny pin of light, lost and found edges, inky violet contact shadows, restrained warm highlights from upper left. Economical, expressive dry brush touches in hair and cloth. Keep facial planes calm and simple, clear at 98 pixels. No stipple or grain, no heavy outlines, no glossy 3D, no anime exaggeration, no pixel grid. Frame EACH like the examples, tight on head and upper chest, whole crown with 6 to 8 percent breathing space above, chin about 64 percent down the square, shoulders cropped by the bottom edge. Leave dark space in front of the nose. No crossing between portraits.
+Image 1 is the exact person to paint, Rook at 27. Paint them NINE YEARS YOUNGER with their hat off. Image 2 is only a painting style reference. Image 3 shows the approved cast, Rook in the middle, also the LEFT pair of sprites in image 4. Follow this youthful haircut and outfit precisely.
+Rook at EIGHTEEN, a gender-neutral androgynous young adult leaving home this morning for a first job in the city. Preserve image 1's very distinctive gaze, straight strong dark brows, compact oval face tapering to a small firm chin, straight nose with defined tip, small closed mouth and small watchful warm brown almond eyes. Same warm PALE peach complexion as image 1 in daylight, with smoother cheeks and fresh rested eyes. Soft young adult features, slim neck. Dark espresso short tousled layered hair, irregular short messy fringe broken by an unruly lifting forelock, little pointed locks at temple and nape as in sprite. A plain open warm rust-brown work jacket, small turned-down collar, high buttoned flap chest pocket just visible at lower edge, over a pale oatmeal crewneck sweater. NO hat, scarf, trench coat, straps, jewelry, makeup or facial hair. Neither a little kid nor a rugged man. Both are quiet neutrals with a sense of hope.
+LEFT HALF: Shoulders turned toward screen right, head raised, near profile with the far eye still just visible, chin up, a steady level gaze into the distance right, mouth set with a trace of resolve. Guarded but hopeful.
+RIGHT HALF: Same person, shoulders nearer front, head inclined slightly down and turned three quarters to the right showing both eyes clearly. Looking up to the right at the person saying goodbye, a hint of uncertainty in the lifted inner brow and the beginning of a tentative closed half smile. Open, vulnerable. Keep the very same nose, jaw, eyes, warm pale skin, forelock and costume. Make the two poses clearly distinct.
+```

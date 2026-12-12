@@ -16,6 +16,7 @@ listed here, people and models alike.
   Side-on battle staging, camera, UI, encounter flow and captures.
   Gull's harbour scenes, the landing, case file and animated ending card.
   Wick and Gull dialogue portraits and expression captures.
+  Portraits and moods for Ada and Rook at eighteen.
   Rook and Wick's shared history and optional quay conversations.
   Sound editing, effects, music placement and the harbour mix.
   Harbour acting frames, choreography and animation tests for Rook,
