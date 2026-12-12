@@ -1,6 +1,6 @@
 # Dusk | Storyboard
 
-**Working outline for Vic. Full spoilers.** The prologue and Chapter 1 are playable through the office latch. The other sections, the culprit's methods and the ending choices are proposals. This draft draws on [Rook and Wick](rook-and-wick.md) and the [original mystery outline](../superpowers/specs/2026-12-10-dusk-chapter-1-design.md#6-story-chapter-1).
+**Working outline for Vic. Full spoilers.** The prologue and Chapter 1 are playable through the office latch. The remaining chapters describe one possible solution. Vic is open to changing the culprit, motives, character roles and ending if it makes the story stronger. This draft draws on [Rook and Wick](rook-and-wick.md) and the [original mystery outline](../superpowers/specs/2026-12-10-dusk-chapter-1-design.md#6-story-chapter-1).
 
 **Throughline.** Rook comes home desperate to tell one family what happened. Last time they felt that certain, an innocent man spent the night in custody.
 

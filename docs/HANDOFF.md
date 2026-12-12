@@ -1,7 +1,65 @@
 # Handoff: Dusk, 2026-12-12
 
-For the incoming head dev (Astra). Read `AGENTS.md` first: its rules bind
-every agent. Then this page, then the plan.
+For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
+
+## Next session | Finish the prologue for Vic's playtest
+
+**Start with the existing playable prologue on `hd2d`.** Vic plans to play
+once it's finished. Give Vic a chance to play through Chapter 1 before
+starting Chapter 2. Vic is happy with the writing overall and dropped the
+strict 9/10 target. No more scoring rounds.
+
+At `b993157`, the prologue and Chapter 1 were pushed to GitHub, all 375
+tests passed and the world art check was clean. The Desktop app contains
+that playable draft. Its opening still uses temporary visuals.
+
+1. **Watch the opening first.** Run
+   `tools/shoot.sh --prologue tools/shots/prologue.json build/prologue`.
+   Look at `kitchen`, `basket`, `promise` and `present`. Read
+   [the script](../game/story/prologue.dlg), [scene code](../game/world/prologue.gd)
+   and [art guide](art/hd2d-style-guide.md). The memory reuses the cottage
+   and churchyard. Keep changes local to the memory.
+2. **First deliverable for Vic is a design choice.** Show side-by-side A/B
+   concepts for each of Ada, Rook at 18 (they/them, before the detective
+   coat and hat) and Wick at eight weeks. Get Vic's picks before making
+   the production character frames. Keep the approved burgundy collar
+   ribbon with one small loop and one long tail.
+3. **Fix the two prop mismatches Claude spotted.** Both kitchen windows
+   still show the moon and night sea through the warm tint. Give them a
+   daytime view. At the bus stop, replace the knitting basket with a
+   wicker basket the puppy can actually peek out of. Keep the original
+   night windows and knitting basket for the present-day cottage.
+4. **Stage the goodbye.** Ada can speak from upstairs during the ticket
+   hunt. Show her at the bus stop with young Rook and the puppy. Let us
+   see the ears rise, Ada finish tying the ribbon and Rook lift Wick for
+   the photograph. Match the words to the action. Give Ada her own rhythm
+   through the practical details of sending Rook away. Keep the two taps,
+   then make the nine-year cut to adult Rook and Wick at the same stop
+   easy to follow. Check the bedroom photo and quay memory for continuity.
+5. **Verify and deliver.** Capture the revised sequence and inspect it in
+   motion. Test all three goodbye answers and their homecoming callbacks,
+   Continue during the ticket hunt, the transition into the funeral and
+   older saves that skip the memory. See [prologue tests](../game/tests/integration/test_prologue.gd).
+   Run `tools/dev.sh`, the world art check below and `tools/export_mac.sh`.
+   Refresh `~/Desktop/Dusk.app` with the verified build, preserve saves
+   and show Vic a short clip and stills. Start with New Game to see it.
+
+### After the playtest
+
+- Use Vic's experience to decide where Chapter 1 still needs work. Watch
+  for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct.
+  Claude's rough single-move simulations suggested Pike may be harder than
+  Drownbell. Check real fights with switching before changing balance.
+- Read the [eight-chapter storyboard](story/storyboard.md) before planning
+  Chapter 2, *The Paper Trail*. **Vic is open to changing who the villain is.**
+  Harrow's role, Ada's responsibility, the motives and the ending are all
+  open to revision if it makes the story stronger. A useful question for
+  the playtest is what Vic thinks happened and which clues led there.
+  If the solution changes, revisit earlier clues so players can work it out
+  and the characters' choices still make sense in hindsight.
+- Consider moving location-specific behaviour out of `game/world/harbour.gd`
+  before adding more maps. Separately, check which old clips Vic wants to
+  keep before removing anything from earlier sessions.
 
 ## What Dusk is
 
@@ -20,7 +78,7 @@ battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
 - Story and cast: `docs/superpowers/specs/2026-12-10-dusk-chapter-1-design.md`
 - 2.5D design: `docs/superpowers/specs/2026-12-11-dusk-hd2d-design.md`
 - Art rules: `docs/art/hd2d-style-guide.md`
-- Current plan: `docs/superpowers/plans/2026-12-11-dusk-hd2d-slice.md`
+- Original slice plan: `docs/superpowers/plans/2026-12-11-dusk-hd2d-slice.md`
 
 ## Where things stand
 
@@ -32,8 +90,9 @@ with Vic's OK. The current Chapter 1 preview ends in the cannery office.
   The return trip begins the present-day chapel and
   churchyard. The first descent skips ahead to the wreath on the quay.
   A later walk up the harbour steps reaches the quiet chapel. Old saves
-  can visit without replaying the funeral. Only New Game opts in with
-  `funeral_pending`. A reload before a scene finishes repeats that scene.
+  can visit without replaying the funeral. New Game sets `prologue_pending`
+  and `funeral_pending`. The bus transition clears `prologue_pending` and
+  sets `prologue_done`. A reload before a scene finishes repeats that scene.
 - Harrow A wears a carnation and Grace A wears a teal scarf. The eulogy
   and Wick's response are required. Conversations with Harrow, Tobias and
   Grace are optional. Keep both paths at the marker and the link between
@@ -191,9 +250,9 @@ with Vic's OK. The current Chapter 1 preview ends in the cannery office.
 
 - Befriending replaces capture. Wick permanently occupies one of four
   party places. She can switch out in battle.
-- Wick is the mature form only: tall, lean hound, feathered tail, candle
-  flame tip. Never the round baby form. Portraits must read calm and kind
-  at neutral; only "sad" droops.
+- Present-day Wick stays a tall, lean hound with a feathered tail and candle
+  flame tip. The puppy design is for the memory only and awaits Vic's pick.
+  Portraits must read calm and kind at neutral. Only "sad" droops.
 - Approved designs: Rook B and Wick B overworld sprites, the 48-colour
   master palette, sky B (cloud banks). Tobias A, the lad B and Gull B were
   picked by Claude when Vic said to pick.
