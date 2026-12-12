@@ -52,6 +52,27 @@ templates installed, `tools/export_mac.sh` creates an ad-hoc signed
 `tools/bench.sh --app` to measure the exported game. See the
 [handoff](docs/HANDOFF.md) for controls, captures and testing details.
 
-Created in [T3 Code](https://t3.codes).
+## Credits
 
-Credits for people, AI models, fonts and tools are in [CREDITS.md](CREDITS.md).
+Dusk is made by one person working with AI models.
+
+| Who | Role |
+|---|---|
+| **Vic (Victor Zheng)** | Creator and director. The idea, story, characters and world, and every key design decision. |
+| **GPT-6.3 Astra** (OpenAI) | Lead developer. Story, scenes, battles, world art, lighting and sound editing from the harbour through Chapter 1, plus the prologue. |
+| **Claude Opus 5.5** (Anthropic) | Original lead developer. Design docs, the first game code, art tools, lighting, saves, tests and story reviews. |
+| **GPT-6.2 Sol** (OpenAI) | Artist and first-draft writer. Characters, creatures, portraits, textures, props and the first harbour script. |
+| **Gemini 4 Neon** (Google) | Capture and setup tools, and story reviews. |
+| **Codex image generation** (OpenAI) | Reference paintings that Sol and Astra worked from. |
+
+**Music and sound:** piano from "Regret" by Wolfgang_ (source credits Ted Kerr),
+with recordings shared by the OpenGameArt and Freesound communities. Every
+music and sound source is CC0.
+
+**Fonts:** Jersey 10 and Pixelify Sans, both under the SIL Open Font License.
+
+**Made with:** [Godot](https://godotengine.org), PhotoCraft and
+[T3 Code](https://t3.codes).
+
+See [CREDITS.md](CREDITS.md) for each model's full contribution, every sound
+artist by name, and licenses. Commits also name the models whose work they contain.
