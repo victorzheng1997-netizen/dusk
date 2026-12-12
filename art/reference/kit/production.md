@@ -8,6 +8,12 @@ The worried portrait comes from the approved painting. The neutral reference use
 
 Identity-preserve. Edit this exact square Dusk RPG dialogue portrait of Kit to create the neutral expression. Keep every aspect of the painting, exact crop with head left of center, angle, windswept red hair, freckles, teal oilskin, collar, lighting, brushwork and plain solid midnight indigo #1B1E2F background unchanged. Only relax the expression: eyebrows resting naturally and level, eyes meeting someone at screen right calmly, lips closed and relaxed. Serious, attentive, quietly composed, no smile. No other changes. No text or additional objects.
 
+## Worried, full size
+
+Inputs in order were [neutral](kit_neutral.png), [Kit A/B](kit_ab.png) (left painting) and the [160 px worried portrait](../../../game/art/portraits/kit/kit_worried.png). After built-in image generation, I placed the edit 2 px left and 4 px down over neutral in PhotoCraft and masked in only the brows and eyes (3 px feather) and mouth (4 px feather) for [worried](kit_worried.png).
+
+Edit image 1, the square neutral painting of Kit. Return one 1254 x 1254 opaque square painting with exactly the same framing. Change only their brows, eyes and lips to the worried expression of the painted bust at far left in panel A of image 2. Image 3 is a small expression reference only. Kit is seventeen, grieving, guilty and trying to be brave. Raise and pinch the inner ends of both brows distinctly, with a small crease between them. Lift their gaze tentatively towards someone at screen right. Part their lips just slightly as if about to say too much. Quiet, immediately readable worry. No tears, melodrama or cartoon exaggeration. Lock the exact head size, position and angle, face shape, freckles, windswept copper hair silhouette, teal oilskin, hood, toggle, oatmeal collar, shoulders, light, matte gouache brushwork and plain dark #1B1E2F background of image 1. Keep every other pixel unchanged. No text, labels, sprites, pixel grid or added objects.
+
 ## [Overworld](kit_poses.png)
 
 The first input was the Kit A figure cropped at (595, 191), 255 by 625. The second was [the lad](../../../game/art/world/chars/lad/idle_right_0.png). Read across for down, up, right, hesitate and key. The three right views share the same lower body from row 42, with boot soles on row 59. The key hangs from the fingers in both gestures.

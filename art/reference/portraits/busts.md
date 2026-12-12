@@ -9,13 +9,11 @@ Astra with the background removed in PhotoCraft. Nothing was repainted.
 | Rook at eighteen, Ada | B and A on the sheets in `art/reference/prologue/portraits/` |
 | Wick | `art/portraits/wick/` |
 | Gull, the lad, Tobias | `art/gull/`, `art/lad/`, `art/tobias/` |
-| Kit | `art/reference/kit/kit_neutral.png` |
+| Kit | `art/reference/kit/` |
 | Bryony, Lettie | `art/reference/inn/` |
 | Harrow, Grace | `art/reference/funeral/`. Harrow neutral is A on `cast/choices.png` |
 | Ferris, Haarmoth, Tinclaw | `art/reference/marsh/`. Ferris neutral is bottom left on `cast/choices.png` |
 | Pike, Drownbell | `art/reference/cannery/` |
-
-Kit has no large `worried` painting, so the game shows `neutral`.
 
 ## Adding one
 
