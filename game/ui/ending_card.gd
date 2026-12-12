@@ -17,7 +17,7 @@ var _return_hint: Label
 
 
 func _ready() -> void:
-	size = Vector2(320, 180)
+	size = Vector2(640, 360)
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_layer("sky_b", -208, -37)
@@ -43,7 +43,7 @@ func _ready() -> void:
 	wash.fill_from = Vector2(0, 0.46)
 	wash.fill_to = Vector2(0, 0.63)
 	wash.width = 1
-	wash.height = 180
+	wash.height = 360
 	shade.texture = wash
 	shade.size = size
 	add_child(shade)
@@ -61,7 +61,7 @@ func _ready() -> void:
 func _layer(id: String, x: int, y: int, tint := Color.WHITE) -> TextureRect:
 	var rect := TextureRect.new()
 	rect.texture = load(SKY + id + ".png")
-	rect.position = Vector2(x, y)
+	rect.position = Vector2(x, y) * 2
 	rect.scale = Vector2(0.5, 0.5)
 	rect.modulate = tint
 	if id.ends_with("_glow"):
@@ -74,10 +74,10 @@ func _layer(id: String, x: int, y: int, tint := Color.WHITE) -> TextureRect:
 
 func _label(y: int, font_size: int, tint: Color) -> Label:
 	var label := Label.new()
-	label.position.y = y
-	label.size.x = 320
+	label.position.y = y * 2
+	label.size.x = 640
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_font_size_override("font_size", font_size * 2)
 	label.self_modulate = tint
 	add_child(label)
 	return label
@@ -96,7 +96,7 @@ func _build_reveal() -> void:
 	_return_hint = _label(166, 9, Color("#DBB795"))
 	_return_hint.text = "Z   Return to the office"
 	for label in [_quote, _continuation, _return_hint]:
-		label.add_theme_constant_override("outline_size", 3)
+		label.add_theme_constant_override("outline_size", 5)
 		label.add_theme_color_override("font_outline_color", Color("#141421"))
 	move_child(_dark, -1)
 
@@ -133,5 +133,5 @@ func _process(delta: float) -> void:
 		return
 	_caption.modulate.a = smoothstep(0.58, 1.28, _time)
 	_hint.modulate.a = smoothstep(2.5, 2.9, _time)
-	_clouds.position.x = -100.0 - floor(sin(_time * 0.055) * 106.0) * 0.5
+	_clouds.position.x = -200.0 - floor(sin(_time * 0.055) * 212.0) * 0.5
 	_light.modulate.a = 0.12 + 0.88 * pow(maxf(cos((_time - 1.2) * 1.4), 0.0), 6.0)

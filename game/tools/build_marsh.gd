@@ -74,6 +74,7 @@ func _bank(rect: Rect2i) -> Material:
 	mat.shader = load("res://world/shaders/marsh_bank.gdshader")
 	mat.set_shader_parameter("turf", b._tex("textures/grass_v2"))
 	mat.set_shader_parameter("soil", b._tex("textures/rock"))
+	mat.set_shader_parameter("density", WorldScale.TEXELS_PER_METRE)
 	var ends: Vector2 = M.TRAILS[rect.position.x]
 	mat.set_shader_parameter("route", Vector4(rect.position.x, ends.x, rect.end.x, ends.y))
 	return mat
@@ -199,7 +200,7 @@ func _sprite(key: String, x: float, y: float, z: float) -> Sprite3D:
 func _grass(key: String, x: float, y: float, z: float) -> void:
 	var p := _sprite(key, x,y,z)
 	p.flip_h = rng.randf() < 0.5
-	p.material_override = b._sway_mat(p.texture, true, 1.4 if key.begins_with("marsh_") else 0.5)
+	p.material_override = b._sway_mat(p.texture, true, 2.8 if key.begins_with("marsh_") else 1.0)
 
 
 func _reed_beds() -> void:

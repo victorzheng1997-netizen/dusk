@@ -21,27 +21,27 @@ static func build(builder, world: Node3D) -> void:
 		builder._add(world, face, f.name + "Trim")
 		match f.name:
 			"InnFront":
-				# Keep the heads behind the lantern string, 4.48 texels off the wall.
-				_window(builder, face, "UpperWest", Rect2i(43, 18, 48, 56), wood, wood, 3)
-				_window(builder, face, "UpperEast", Rect2i(228, 18, 48, 56), wood, wood, 3)
-				_window(builder, face, "LowerWest", Rect2i(33, 108, 63, 61), wood, wood)
-				_window(builder, face, "LowerEast", Rect2i(224, 108, 63, 61), wood, wood)
-				_door(builder, face, 132, 120, wood, stone)
-				_trim(builder, face, "FloorBeam", Rect2i(2, 85, 316, 9), 7, wood)
-				for x in [4, 108, 206, 309]:
-					_trim(builder, face, "Post%d" % x, Rect2i(x, 94, 7, 83), 4, wood)
-					_trim(builder, face, "Corbel%d" % x, Rect2i(x - 1, 94, 9, 7), 6, wood)
-					_trim(builder, face, "Foot%d" % x, Rect2i(x - 1, 177, 9, 15), 6, stone)
+				# Keep the heads behind the lantern string, 8.96 texels off the wall.
+				_window(builder, face, "UpperWest", Rect2i(86, 36, 96, 112), wood, wood, 6)
+				_window(builder, face, "UpperEast", Rect2i(456, 36, 96, 112), wood, wood, 6)
+				_window(builder, face, "LowerWest", Rect2i(66, 216, 126, 122), wood, wood)
+				_window(builder, face, "LowerEast", Rect2i(448, 216, 126, 122), wood, wood)
+				_door(builder, face, 264, 240, wood, stone)
+				_trim(builder, face, "FloorBeam", Rect2i(4, 170, 632, 18), 14, wood)
+				for x in [8, 216, 412, 618]:
+					_trim(builder, face, "Post%d" % x, Rect2i(x, 188, 14, 166), 8, wood)
+					_trim(builder, face, "Corbel%d" % x, Rect2i(x - 2, 188, 18, 14), 12, wood)
+					_trim(builder, face, "Foot%d" % x, Rect2i(x - 2, 354, 18, 30), 12, stone)
 			"InnSide":
-				_window(builder, face, "Upper", Rect2i(45, 20, 39, 51), wood, wood)
-				_window(builder, face, "Lower", Rect2i(33, 108, 55, 57), wood, wood)
-				_trim(builder, face, "FloorBeam", Rect2i(1, 85, 126, 9), 7, wood)
+				_window(builder, face, "Upper", Rect2i(90, 40, 78, 102), wood, wood)
+				_window(builder, face, "Lower", Rect2i(66, 216, 110, 114), wood, wood)
+				_trim(builder, face, "FloorBeam", Rect2i(2, 170, 252, 18), 14, wood)
 			"CottageFront":
-				_window(builder, face, "West", Rect2i(22, 44, 50, 53), wood, stone)
-				_window(builder, face, "East", Rect2i(152, 43, 51, 53), wood, stone)
-				_door(builder, face, 84, 72, wood, stone)
+				_window(builder, face, "West", Rect2i(44, 88, 100, 106), wood, stone)
+				_window(builder, face, "East", Rect2i(304, 86, 102, 106), wood, stone)
+				_door(builder, face, 168, 144, wood, stone)
 			"CottageSide":
-				_window(builder, face, "Side", Rect2i(33, 42, 48, 53), wood, stone)
+				_window(builder, face, "Side", Rect2i(66, 84, 96, 106), wood, stone)
 
 	for r in HarbourLayout.ROOFS:
 		if r.name not in ["InnRoof", "CottageRoof"]:
@@ -58,23 +58,23 @@ static func build(builder, world: Node3D) -> void:
 			_chimney(builder, roof, Vector3(2.375, size.y, -1.25), 0.75, brick, stone, slate)
 
 
-# Bounds in source texels, inset one texel where the painted outline should show.
+# Bounds in source texels, inset two texels where the painted outline should show.
 static func _trim(builder, face: Node3D, label: String, rect: Rect2i, depth: int, mat: Material) -> void:
-	var lo := Vector3(rect.position.x, -rect.end.y, -1) * PX
+	var lo := Vector3(rect.position.x, -rect.end.y, -2) * PX
 	var hi := Vector3(rect.end.x, -rect.position.y, depth) * PX
 	builder._box(face, label, lo, hi, mat, false)
 
 
 static func _window(builder, face: Node3D, label: String, rect: Rect2i,
-		head: Material, sill: Material, depth := 5) -> void:
-	var lintel := Rect2i(rect.position.x + 1, rect.position.y + 1, rect.size.x - 2, 3)
+		head: Material, sill: Material, depth := 10) -> void:
+	var lintel := Rect2i(rect.position.x + 2, rect.position.y + 2, rect.size.x - 4, 6)
 	_trim(builder, face, label + "Lintel", lintel, depth, head)
-	_trim(builder, face, label + "Sill", Rect2i(rect.position.x, rect.end.y - 5, rect.size.x, 4), 8, sill)
+	_trim(builder, face, label + "Sill", Rect2i(rect.position.x, rect.end.y - 10, rect.size.x, 8), 16, sill)
 
 
 static func _door(builder, face: Node3D, x: int, y: int, wood: Material, stone: Material) -> void:
-	_trim(builder, face, "DoorHead", Rect2i(x, y + 1, 56, 4), 8, wood)
-	_trim(builder, face, "Threshold", Rect2i(x - 1, y + 68, 58, 4), 12, stone)
+	_trim(builder, face, "DoorHead", Rect2i(x, y + 2, 112, 8), 16, wood)
+	_trim(builder, face, "Threshold", Rect2i(x - 2, y + 136, 116, 8), 24, stone)
 
 
 # The roof's origin is the middle of its street eave. Follow both pitches
@@ -84,14 +84,14 @@ static func _roof_edges(builder, roof: Node3D, size: Vector3, wood: Material, st
 	var run := size.z * 0.5
 	var length := Vector2(run, size.y).length()
 	var pitch := atan2(size.y, run)
-	builder._box(roof, "Fascia", Vector3(-half, -4 * PX, -0.5),
-			Vector3(half, 0, PX), wood, false)
-	builder._box(roof, "Ridge", Vector3(-half - 3 * PX, size.y - 5 * PX, -run - 6 * PX),
-			Vector3(half + 3 * PX, size.y + 3 * PX, -run + 6 * PX), stone, false)
+	builder._box(roof, "Fascia", Vector3(-half, -8 * PX, -0.5),
+			Vector3(half, 0, 2 * PX), wood, false)
+	builder._box(roof, "Ridge", Vector3(-half - 6 * PX, size.y - 10 * PX, -run - 12 * PX),
+			Vector3(half + 6 * PX, size.y + 6 * PX, -run + 12 * PX), stone, false)
 	for side in [-1, 1]:
 		for slope in [-1, 1]:
 			var centre := Vector3(side * half, size.y * 0.5, -run + slope * run * 0.5)
-			var extent := Vector3(2 * PX, 2 * PX, length * 0.5)
+			var extent := Vector3(4 * PX, 4 * PX, length * 0.5)
 			var verge: MeshInstance3D = builder._box(roof, "Verge%d_%d" % [side, slope],
 					centre - extent, centre + extent, wood, false)
 			verge.rotation.x = slope * pitch
@@ -106,9 +106,9 @@ static func _chimney(builder, roof: Node3D, top: Vector3, width: float,
 	builder._add(roof, stack, "Chimney")
 	var w := width * 0.5
 	builder._box(stack, "Stack", Vector3(-w, -top.y, -0.375), Vector3(w, 0, 0.375), brick, false)
-	builder._box(stack, "Course", Vector3(-w - 2 * PX, 0, -0.4375), Vector3(w + 2 * PX, 4 * PX, 0.4375), stone, false)
-	builder._box(stack, "Neck", Vector3(-w, 4 * PX, -0.375), Vector3(w, 10 * PX, 0.375), slate, false)
-	builder._box(stack, "Cap", Vector3(-w - 3 * PX, 10 * PX, -0.46875), Vector3(w + 3 * PX, 15 * PX, 0.46875), stone, false)
+	builder._box(stack, "Course", Vector3(-w - 4 * PX, 0, -0.4375), Vector3(w + 4 * PX, 8 * PX, 0.4375), stone, false)
+	builder._box(stack, "Neck", Vector3(-w, 8 * PX, -0.375), Vector3(w, 20 * PX, 0.375), slate, false)
+	builder._box(stack, "Cap", Vector3(-w - 6 * PX, 20 * PX, -0.46875), Vector3(w + 6 * PX, 30 * PX, 0.46875), stone, false)
 
 
 # A louvred loft over the inn door. The rear of the gable dies into the
@@ -125,6 +125,6 @@ static func _dormer(builder, roof: Node3D, wood: Material, slate: Material) -> v
 	builder._add(roof, gable, "LoftRoof")
 	builder._box(roof, "Vent", Vector3(-0.5625, 0.5, -0.3125), Vector3(0.5625, 1.1875, -0.21875), slate, false)
 	for i in 3:
-		var y := (18 + 7 * i) * PX
+		var y := (36 + 14 * i) * PX
 		builder._box(roof, "Louvre%d" % i, Vector3(-0.59375, y, -0.25),
-				Vector3(0.59375, y + 3 * PX, -0.09375), wood, false)
+				Vector3(0.59375, y + 6 * PX, -0.09375), wood, false)

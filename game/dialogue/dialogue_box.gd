@@ -10,8 +10,8 @@ signal request_pose(actor: String, pose: String)
 signal request_sound(cue: String)
 signal request_icon(actor: String, icon: String)
 
-const BOX_RECT := Rect2(4, 116, 312, 60)
-const PORTRAIT_SIZE := 56
+const BOX_RECT := Rect2(8, 232, 624, 120)
+const PORTRAIT_SIZE := 112
 const CHOICE_DELAY := 0.25
 const TOAST_TIME := 2.5
 
@@ -182,11 +182,13 @@ func _show(speaker: String, mood: String, text: String) -> void:
 	_portrait_path = _find_portrait(info.get("portrait_dir", ""), speaker, mood)
 	_portrait.texture = load(_portrait_path) if _portrait_path != "" else null
 	_portrait.visible = _portrait_path != ""
-	var left := 8 + PORTRAIT_SIZE + 6 if _portrait.visible else 10
+	var left := 16 + PORTRAIT_SIZE + 12 if _portrait.visible else 20
 	_name.position.x = BOX_RECT.position.x + left
 	_text.position.x = BOX_RECT.position.x + left
-	_text.size.x = BOX_RECT.size.x - left - 8
-	_text.position.y = BOX_RECT.position.y + (16 if _name.text != "" else 6)
+	_text.size.x = BOX_RECT.size.x - left - 16
+	_text.position.y = BOX_RECT.position.y + (32 if _name.text != "" else 12)
+	_text.size.y = 80 if _name.text != "" else 100
+	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if _name.text == "" else VERTICAL_ALIGNMENT_TOP
 	_text.text = text
 	_text.visible_characters = 0
 	_typed = 0.0
@@ -214,10 +216,10 @@ func _show_choices(options: Array) -> void:
 		l.text = o.text
 		_choices.add_child(l)
 	var content := _choices.get_combined_minimum_size()
-	var h := content.y + 10
-	var w := maxf(180, content.x + 22)
+	var h := content.y + 20
+	var w := maxf(360, content.x + 44)
 	_choice_panel.size = Vector2(w, h)
-	_choice_panel.position = Vector2(BOX_RECT.end.x - w, BOX_RECT.position.y - h - 2)
+	_choice_panel.position = Vector2(BOX_RECT.end.x - w, BOX_RECT.position.y - h - 4)
 	_choice_panel.visible = true
 	_text.visible_characters = -1
 	_highlight()
@@ -280,7 +282,7 @@ func _process(delta: float) -> void:
 
 static func style_body(label: Label) -> void:
 	label.add_theme_font_override("font", ThemeDB.fallback_font)
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_font_size_override("font_size", 20)
 	label.add_theme_constant_override("line_spacing", 0)
 
 
@@ -298,18 +300,19 @@ func _build() -> void:
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_portrait.position = BOX_RECT.position + Vector2(6, 2)
+	_portrait.position = BOX_RECT.position + Vector2(12, 4)
 	_portrait.size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)
 	_root.add_child(_portrait)
 	_name = Label.new()
-	_name.position = BOX_RECT.position + Vector2(70, 3)
+	_name.position = BOX_RECT.position + Vector2(140, 6)
+	_name.add_theme_font_size_override("font_size", 22)
 	_name.modulate = Color(0.95, 0.75, 0.45)
 	_root.add_child(_name)
 	_text = Label.new()
 	style_body(_text)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.position = BOX_RECT.position + Vector2(70, 16)
-	_text.size = Vector2(232, 40)
+	_text.position = BOX_RECT.position + Vector2(140, 32)
+	_text.size = Vector2(464, 80)
 	_text.modulate = Color(0.93, 0.9, 0.84)
 	_root.add_child(_text)
 	_choice_panel = Panel.new()
@@ -317,12 +320,12 @@ func _build() -> void:
 	_choice_panel.visible = false
 	_root.add_child(_choice_panel)
 	_choices = VBoxContainer.new()
-	_choices.position = Vector2(6, 3)
+	_choices.position = Vector2(14, 9)
 	_choices.add_theme_constant_override("separation", 0)
 	_choice_panel.add_child(_choices)
 	_toast = Label.new()
-	_toast.position = Vector2(146, 6)
-	_toast.size.x = 164
+	_toast.position = Vector2(292, 12)
+	_toast.size.x = 328
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_toast.modulate = Color(0.95, 0.8, 0.5)
 	add_child(_toast)

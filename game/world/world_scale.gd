@@ -1,9 +1,9 @@
 class_name WorldScale
 extends RefCounted
-## The 2.5D texel-density contract: 32 texels per metre on every texture,
+## The 2.5D texel-density contract: 64 texels per metre on every texture,
 ## facade, prop and sprite, so pixels are the same size everywhere.
 
-const TEXELS_PER_METRE := 32.0
+const TEXELS_PER_METRE := 64.0
 
 
 static func px(n: float) -> float:

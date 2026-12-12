@@ -4,7 +4,11 @@ extends RefCounted
 
 const PATH := "user://options.cfg"
 const SPEEDS := {"slow": 25.0, "normal": 45.0, "fast": 90.0}
-const WINDOWS := ["x4", "x6", "fullscreen"]
+const GRID := Vector2i(640, 360)
+const WINDOWS := ["windowed", "fullscreen"]
+const RESOLUTIONS := {"720p": 2, "1080p": 3, "1440p": 4, "4K": 6, "Native": 0}
+const SCALES := [50, 75, 100]
+const FPS_LIMITS := [30, 60, 120, 0]
 const GRAPHICS := ["high", "balanced", "low"]
 const GraphicsQuality := preload("res://world/graphics_quality.gd")
 
@@ -13,8 +17,24 @@ var volume := 0.8
 var music := 1.0
 var ambience := 1.0
 var effects := 1.0
-var window := "x4"
+var window := "windowed"
+var resolution := "1080p"
+var render_percent := 100
+var fps_limit := 0
+var vsync := true
 var graphics := "high"
+
+
+static func choices(key: String) -> Array:
+	match key:
+		"text_speed": return SPEEDS.keys()
+		"window": return WINDOWS
+		"resolution": return RESOLUTIONS.keys()
+		"render_percent": return SCALES
+		"fps_limit": return FPS_LIMITS
+		"vsync": return [true, false]
+		"graphics": return GRAPHICS
+	return []
 
 
 func text_cps() -> float:
@@ -28,8 +48,8 @@ func save(path := PATH) -> Error:
 	c.set_value("audio", "music", music)
 	c.set_value("audio", "ambience", ambience)
 	c.set_value("audio", "effects", effects)
-	c.set_value("display", "window", window)
-	c.set_value("display", "graphics", graphics)
+	for key in ["window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]:
+		c.set_value("display", key, get(key))
 	return c.save(path)
 
 
@@ -45,12 +65,17 @@ static func load_from(path := PATH) -> Options:
 		var v = c.get_value("audio", key, o.get(key))
 		if (v is float or v is int) and is_finite(float(v)):
 			o.set(key, clampf(float(v), 0.0, 1.0))
-	var w = c.get_value("display", "window", o.window)
-	if w is String and WINDOWS.has(w):
-		o.window = w
-	var g = c.get_value("display", "graphics", o.graphics)
-	if g is String and GRAPHICS.has(g):
-		o.graphics = g
+	# Original builds combined window mode and resolution in a single key.
+	match c.get_value("display", "window", ""):
+		"x4": o.resolution = "720p"
+		"x6": o.resolution = "1080p"
+		"fullscreen":
+			o.window = "fullscreen"
+			o.resolution = "Native"
+	for key in ["resolution", "graphics", "render_percent", "fps_limit", "vsync"]:
+		var value = c.get_value("display", key, o.get(key))
+		if typeof(value) == typeof(o.get(key)) and choices(key).has(value):
+			o.set(key, value)
 	return o
 
 
@@ -74,24 +99,68 @@ static func _gain(bus: StringName, level: float) -> void:
 	AudioServer.set_bus_mute(index, level <= 0.0)
 
 
-## Applies volume and window size. Window changes are skipped headless.
+## Fixed sizes are whole multiples of the UI grid. Native fills the largest
+## 16:9 area, even on screens between two integer steps.
+static func fit_size(bounds: Vector2i, native: bool) -> Vector2i:
+	if native:
+		return Vector2i(16, 9) * maxi(40, mini(bounds.x / 16, bounds.y / 9))
+	return GRID * maxi(1, mini(bounds.x / GRID.x, bounds.y / GRID.y))
+
+
+func window_size(usable: Vector2i) -> Vector2i:
+	var fit := fit_size(usable, resolution == "Native")
+	var requested := GRID * int(RESOLUTIONS[resolution])
+	return fit if requested.x == 0 or requested.x > fit.x else requested
+
+
+## The 3D pass can supersample up to 2x on each axis. Keep the interface
+## at output resolution, even when reducing the cost of the world.
+func world_scale(output_width: int) -> float:
+	var target := GRID.x * int(RESOLUTIONS[resolution])
+	var ratio := float(target) / maxi(output_width, 1) if target else 1.0
+	return clampf(ratio * render_percent / 100.0, 0.25, 2.0)
+
+
+static func output_size(win: Window) -> Vector2i:
+	# Read Godot's actual canvas transform after a manual resize or screen change.
+	return Vector2i((Vector2(GRID) * win.get_stretch_transform().get_scale()).round())
+
+
+func sync_render_size(win: Window) -> void:
+	if DisplayServer.get_name() == "headless" or size_fixed_by_capture(Engine.get_write_movie_path()):
+		return
+	win.scaling_3d_scale = world_scale(output_size(win).x)
+
+
+func apply_display(win: Window) -> void:
+	win.min_size = GRID
+	if DisplayServer.get_name() == "headless" or size_fixed_by_capture(Engine.get_write_movie_path()):
+		return
+	win.content_scale_stretch = (Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+		if resolution == "Native" else Window.CONTENT_SCALE_STRETCH_INTEGER)
+	if window == "fullscreen":
+		win.mode = Window.MODE_FULLSCREEN
+	else:
+		win.mode = Window.MODE_WINDOWED
+		var area := DisplayServer.screen_get_usable_rect(win.current_screen)
+		var trim := DisplayServer.window_get_size_with_decorations() - win.size
+		win.size = window_size(area.size - trim)
+		win.position = area.position + (area.size - win.size + trim) / 2
+	sync_render_size(win)
+	apply_pacing()
+
+
+func apply_pacing() -> void:
+	if DisplayServer.get_name() == "headless" or size_fixed_by_capture(Engine.get_write_movie_path()):
+		return
+	Engine.max_fps = fps_limit
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+
+
 func apply(tree: SceneTree) -> void:
 	_gain(&"Master", volume)
 	_gain(&"Music", music)
 	_gain(&"Ambience", ambience)
 	_gain(&"Effects", effects)
-	if tree == null:
-		return
-	tree.root.min_size = Vector2i(320, 180)
-	if DisplayServer.get_name() == "headless":
-		return
-	var win := tree.root.get_window()
-	if size_fixed_by_capture(Engine.get_write_movie_path()):
-		return
-	if window == "fullscreen":
-		win.mode = Window.MODE_FULLSCREEN
-	else:
-		win.mode = Window.MODE_WINDOWED
-		var k := 6 if window == "x6" else 4
-		win.size = Vector2i(320 * k, 180 * k)
-		win.move_to_center()
+	if tree:
+		apply_display(tree.root)

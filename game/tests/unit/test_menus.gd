@@ -39,7 +39,11 @@ func test_options_persist():
 	o.music = 0.0
 	o.ambience = 0.6
 	o.effects = 0.9
-	o.window = "x6"
+	o.window = "fullscreen"
+	o.resolution = "4K"
+	o.render_percent = 75
+	o.fps_limit = 120
+	o.vsync = false
 	T.eq(o.save(OPTS), OK)
 	var back := Options.load_from(OPTS)
 	T.eq(back.text_speed, "fast")
@@ -47,7 +51,11 @@ func test_options_persist():
 	T.eq(back.music, 0.0)
 	T.eq(back.ambience, 0.6)
 	T.eq(back.effects, 0.9)
-	T.eq(back.window, "x6")
+	T.eq(back.window, "fullscreen")
+	T.eq(back.resolution, "4K")
+	T.eq(back.render_percent, 75)
+	T.eq(back.fps_limit, 120)
+	T.ok(not back.vsync)
 	T.eq(back.text_cps(), Options.SPEEDS.fast)
 	_rm(OPTS)
 
@@ -57,9 +65,10 @@ func test_bad_options_fall_back_to_defaults():
 	f.store_string("[display]\nwindow=\"x99\"\n[text]\nspeed=7\n")
 	f.close()
 	var o := Options.load_from(OPTS)
-	T.eq(o.window, "x4")
+	T.eq(o.window, "windowed")
+	T.eq(o.resolution, "1080p")
 	T.eq(o.text_speed, "normal")
-	T.eq(Options.load_from("user://nope.cfg").window, "x4")
+	T.eq(Options.load_from("user://nope.cfg").resolution, "1080p")
 	_rm(OPTS)
 
 
@@ -123,7 +132,7 @@ func test_full_party_health_status_and_back():
 	T.eq(p._roster.get_child(1).get_child(-1).text, "Fainted")
 	T.eq(p._roster.get_child(2).get_child(-1).text, "Burned")
 	p._on_chosen("Options")
-	T.ok(not p._roster.visible and p._detail.visible)
+	T.ok(not p._roster.visible and p._settings.visible)
 	p.close()
 	p.free()
 

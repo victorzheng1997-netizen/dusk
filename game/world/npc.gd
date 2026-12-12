@@ -57,7 +57,7 @@ func _process(_delta: float) -> void:
 	if frame:
 		_show_frame(frame)
 	if flying:
-		_sprite.position.y = WorldScale.px(8 + roundf(sin(time * 3.2) * 2.0))
+		_sprite.position.y = WorldScale.px(16 + roundf(sin(time * 3.2) * 4.0))
 
 
 func is_present(state: GameStateData) -> bool:
@@ -71,11 +71,20 @@ func set_present(on: bool) -> void:
 		c.disabled = not on
 
 
-## Tobias lowers his lantern with his arm. Its glow follows the glass.
+## Centres of Tobias's painted glass, measured in texels from his feet.
+static func lantern_position(direction: String, frame: String) -> Vector3:
+	var centre := Vector2(21, 32)
+	if frame == "dip":
+		centre = Vector2(23, 24)
+	elif frame == "regret":
+		centre = Vector2(20, 11)
+	if direction == "left" or (direction == "down" and frame == ""):
+		centre.x = -centre.x
+	return Vector3(WorldScale.px(centre.x), WorldScale.px(centre.y), 0.1)
+
+
 func set_pose(frame: String) -> void:
 	super.set_pose(frame)
 	var lantern := get_node_or_null("Lantern") as OmniLight3D
 	if lantern:
-		var drop := 8 if frame == "regret" else (3 if frame == "dip" else 0)
-		lantern.position.x = absf(lantern.position.x) * (1 if facing == "right" else -1)
-		lantern.position.y = 0.6 - WorldScale.px(drop)
+		lantern.position = lantern_position(pose_facing if pose_facing != "" else facing, frame)

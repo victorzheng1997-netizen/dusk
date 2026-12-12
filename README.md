@@ -44,7 +44,22 @@ to bring everyone back to full health.
 Use the arrows or WASD to move and hold Shift to run. Face a person or
 object and press Z to interact. C opens the case file, X goes back and
 Esc opens the pause menu. Choose Options there to change graphics,
-sound, text speed and window size. The game saves as the story advances.
+sound, text speed and display settings. The game saves as the story advances.
+
+New installations start in a 1080p window. Earlier settings carry over.
+In Options, use left and right to choose 720p, 1080p, 1440p, 4K or Native.
+The fixed presets scale the 640 x 360 interface in whole steps. Native
+uses the largest 16:9 area available, including fractional steps.
+For a 4K display, use Fullscreen and 4K at 100% render scale.
+
+World art uses 64 texels per metre at every resolution. The camera
+shows the same area at each preset.
+
+The Options panel shows the 3D render size and the visible output.
+A large preset on a smaller screen renders extra detail and scales it
+down, up to twice the output width and height. Lowering render scale
+reduces the cost of the 3D world while keeping text at output resolution.
+The frame limit and VSync can both cap the frame rate.
 
 For local development, run `tools/dev.sh`. With matching macOS export
 templates installed, `tools/export_mac.sh` creates an ad-hoc signed

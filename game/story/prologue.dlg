@@ -8,6 +8,7 @@ young_rook: I've got a job.
 ada: I know. I was going to say I got the sack from the first one.
 > The cupboard gives.
 ada: Have you got your ticket?
+@pose memory receipt
 young_rook: It's in my hand.
 > Rook looks down at a receipt for half a pound of butter.
 ada: Where did you have it last?
@@ -31,6 +32,7 @@ ada: Start with the breakfast table.
 
 === morning_ada_note
 @sound paper
+@pose memory read
 > Number six, Laundry Row. The landlady's letter is folded along the same line twice.
 > "Yes, dogs. No, I don't mind how big. It's the man with the cornet I'm trying to get rid of."
 @if packed_ticket -> morning_packed
@@ -62,12 +64,14 @@ ada: Did you take the ticket off the tea tray?
 === morning_ada_tea
 @if packed_ticket -> morning_packed
 @sound paper
+@pose memory found
 > The corner of a bus ticket sticks to the bottom of the pot. A second ticket comes away with it.
 young_rook: Ada? There's a child's fare here.
 ada: Driver said if it takes up a seat, it pays.
 young_rook: What takes up a seat?
 ada: You'll see. Put them somewhere safe.
 @set packed_ticket
+@pose memory pocket
 > Rook buttons both tickets into a pocket. The front door is behind the boots.
 
 === morning_packed
@@ -77,16 +81,24 @@ ada: You'll see. Put them somewhere safe.
 ada: Try the table. Lift the pot this time.
 
 === morning_goodbye
+@pose memory set_down
 > At the bus stop Ada sets down a washing basket. A little flame dips below the wicker.
 @sound bedding
+@pose memory ears
 > Two ears rise. Ada has tied a burgundy ribbon to the collar. One small loop, one long tail.
+@pose memory boot
 young_rook: The one who sleeps on my boot.
 ada: Eight weeks today. Enough food in there till payday. And your sock.
+@pose memory knew
 young_rook: You knew I asked about dogs?
 ada: You asked before you asked about the rent.
+@pose memory smooth
 > Ada smooths the ribbon flat with her thumb.
+@pose memory camera
 ada: Hold still, both of you.
+@pose memory photograph
 > Rook lifts the puppy with both hands. The camera clicks.
+@pose memory ask
 ada: What are you going to miss?
 * The kettle rattling at five. -> morning_kettle
 * All those feet on the stairs. -> morning_pups
@@ -94,32 +106,42 @@ ada: What are you going to miss?
 
 === morning_kettle
 @set miss_kettle
+@pose memory kettle
 ada: A twist of paper under the lid would stop that.
+@pose memory kettle_out
 young_rook: I know. I took it out.
 @goto morning_ticket
 
 === morning_pups
 @set miss_pups
+@pose memory four
 ada: You'll have four of them.
+@pose memory tip
 > The basket tips. Rook catches it against one shin.
 young_rook: That's plenty.
 @goto morning_ticket
 
 === morning_ada
 @set miss_ada
+@pose memory fuss
 > Ada fusses with the knot again.
+@pose memory joke
 ada: I had something funny ready in case you said that.
 @goto morning_ticket
 
 === morning_ticket
+@pose memory money
 ada: Money?
 young_rook: In the biscuit tin.
 ada: And if it all goes wrong?
 young_rook: Come home.
 ada: Good.
+@pose memory tickets
 > The driver takes both tickets.
+@pose memory teach
 ada: You'll have to teach her to sleep on her own.
 young_rook: I know.
+@pose memory tried
 ada: I tried.
 @sound bus_memory
 > The bus pulls away. A small nose pushes through the wicker.
@@ -127,11 +149,14 @@ ada: I tried.
 * Offer a hand. -> morning_paw
 
 === morning_paw
+@pose memory paw
 > A paw lands in Rook's palm. Then another. There isn't room for the rest.
 @goto morning_taps
 
 === morning_taps
 @sound two_taps
 > Rook taps twice on one knee. Up comes the whole dog.
+@pose memory sleep
 > Forty miles from the city, Rook needs the toilet. The puppy sleeps all the way.
+@pose memory years
 > Nine years later, the last bus back to Greyhallow.

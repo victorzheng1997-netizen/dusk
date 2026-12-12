@@ -278,7 +278,7 @@ func _refresh() -> void:
 		c.free()
 	# All six original clues fit together. On longer pages keep context on
 	# both sides of the cursor, except at the beginning and end.
-	_list.add_theme_constant_override("separation", 0 if total >= ROWS else 4)
+	_list.add_theme_constant_override("separation", 0 if total >= ROWS else 8)
 	var first := clampi(_index - 2, 0, maxi(0, total - ROWS))
 	for i in range(first, mini(first + ROWS, total)):
 		_add_row(_entries[i], i == _index)
@@ -292,22 +292,22 @@ func _details(entry: Dictionary) -> void:
 	_portrait.texture = load(path) if path != "" and ResourceLoader.exists(path) else null
 	_portrait.visible = _portrait.texture != null
 	var person := _portrait.visible
-	_title.position = Vector2(205, 31) if person else Vector2(156, 25)
+	_title.position = Vector2(410, 62) if person else Vector2(312, 50)
 	_title.text = entry.get("title", EMPTY[_page])
-	_title.size = Vector2(86 if person else 135, 16)
-	_source.position = Vector2(205, 47) if person else Vector2(156, 106)
+	_title.size = Vector2(172 if person else 270, 32)
+	_source.position = Vector2(410, 94) if person else Vector2(312, 212)
 	_source.text = entry.get("relation", "")
 	if _page == Page.EVIDENCE and not entry.is_empty():
 		_source.text = "Source: " + entry.source
 	elif _page == Page.PLACES and entry.get("id", "") == Game.state.map:
 		_source.text = "You are here"
-	_source.size = Vector2(86 if person else 135, 15)
-	_body.position.y = 73 if person else 42
+	_source.size = Vector2(172 if person else 270, 30)
+	_body.position.y = 146 if person else 84
 	_body.text = entry.get("text", "")
 	if _page == Page.DEDUCTIONS and entry.is_empty():
 		_body.text = "Mark two clues on Evidence, then connect the pair."
-	var bottom := 121 if person or _source.text == "" else 105
-	_body.size = Vector2(135, bottom - _body.position.y)
+	var bottom := 242 if person or _source.text == "" else 210
+	_body.size = Vector2(270, bottom - _body.position.y)
 
 
 func _update_slots() -> void:
@@ -342,31 +342,31 @@ func _update_hint() -> void:
 func _add_row(entry: Dictionary, selected: bool) -> void:
 	var row := Label.new()
 	row.text = entry.title
-	row.custom_minimum_size = Vector2(136, 16)
+	row.custom_minimum_size = Vector2(272, 32)
 	row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_theme_color_override("font_color", CREAM if selected else INK)
 	# Keep both gutters fixed so marking a clue never shifts its title or cursor.
 	var style := StyleBoxFlat.new()
 	style.draw_center = selected
 	style.bg_color = MARK
-	style.content_margin_left = 11
-	style.content_margin_right = 15
+	style.content_margin_left = 22
+	style.content_margin_right = 30
 	style.content_margin_top = 0
 	style.content_margin_bottom = 0
 	row.add_theme_stylebox_override("normal", style)
 	UiArt.set_cursor(row, selected)
 	if selected:
 		var cursor: TextureRect = row.get_node("Cursor")
-		cursor.position = Vector2(3, 5)
+		cursor.position = Vector2(6, 10)
 	_list.add_child(row)
 	var slot := _marked.find(entry.id) if _page == Page.EVIDENCE else -1
 	if slot >= 0:
-		var number := _label(row, Rect2(121, 0, 13, 16), GOLD if selected else MARK)
+		var number := _label(row, Rect2(242, 0, 26, 32), GOLD if selected else MARK)
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		number.text = "[%d]" % (slot + 1)
 
 
-func _label(parent: Node, rect: Rect2, color: Color, font_size := 10) -> Label:
+func _label(parent: Node, rect: Rect2, color: Color, font_size := 20) -> Label:
 	var l := Label.new()
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_font_size_override("font_size", font_size)
@@ -394,72 +394,72 @@ func _build() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(shade)
 	_paper = Panel.new()
-	_paper.position = Vector2(10, 4)
-	_paper.size = Vector2(300, 172)
+	_paper.position = Vector2(20, 8)
+	_paper.size = Vector2(600, 344)
 	_paper.add_theme_stylebox_override("panel", UiArt.frame("paper_frame"))
 	_root.add_child(_paper)
 	for i in TABS.size():
-		var tab := _label(_paper, Rect2(9 + 61 * i, 6, 61, 16), FADED, 12)
+		var tab := _label(_paper, Rect2(18 + 122 * i, 12, 122, 32), FADED, 24)
 		tab.text = TABS[i]
 		tab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var style := StyleBoxFlat.new()
 		style.bg_color = MARK
 		tab.add_theme_stylebox_override("normal", style)
 		_tabs.append(tab)
-	_count = _label(_paper, Rect2(254, 6, 37, 16), FADED)
+	_count = _label(_paper, Rect2(508, 12, 74, 32), FADED)
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rule(_paper, Rect2(9, 23, 282, 1))
+	_rule(_paper, Rect2(18, 46, 564, 1))
 	_list = VBoxContainer.new()
-	_list.position = Vector2(8, 25)
+	_list.position = Vector2(16, 50)
 	_paper.add_child(_list)
-	_rule(_paper, Rect2(149, 26, 1, 95))
+	_rule(_paper, Rect2(298, 52, 1, 190))
 	_portrait = TextureRect.new()
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_portrait.position = Vector2(156, 27)
-	_portrait.size = Vector2(44, 44)
+	_portrait.position = Vector2(312, 54)
+	_portrait.size = Vector2(88, 88)
 	_paper.add_child(_portrait)
-	_title = _label(_paper, Rect2(), MARK, 12)
-	_body = _label(_paper, Rect2(156, 42, 135, 63), INK, 11)
+	_title = _label(_paper, Rect2(), MARK, 24)
+	_body = _label(_paper, Rect2(312, 84, 270, 126), INK, 22)
 	_body.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.add_theme_constant_override("line_spacing", 0)
 	_source = _label(_paper, Rect2(), FADED)
-	_rule(_paper, Rect2(9, 123, 282, 1))
-	_slots.append(_label(_paper, Rect2(10, 125, 135, 16), MARK))
-	_slots.append(_label(_paper, Rect2(156, 125, 135, 16), MARK))
-	_msg = _label(_paper, Rect2(9, 125, 282, 16), MARK, 11)
+	_rule(_paper, Rect2(18, 246, 564, 1))
+	_slots.append(_label(_paper, Rect2(20, 250, 270, 32), MARK))
+	_slots.append(_label(_paper, Rect2(312, 250, 270, 32), MARK))
+	_msg = _label(_paper, Rect2(18, 250, 564, 32), MARK, 22)
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rule(_paper, Rect2(9, 142, 282, 1))
-	_hint = _label(_paper, Rect2(9, 145, 282, 18), MARK)
+	_rule(_paper, Rect2(18, 284, 564, 1))
+	_hint = _label(_paper, Rect2(18, 290, 564, 36), MARK)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_build_card()
 
 
 func _build_card() -> void:
 	_card = Panel.new()
-	_card.position = Vector2(28, 26)
-	_card.size = Vector2(264, 128)
+	_card.position = Vector2(56, 52)
+	_card.size = Vector2(528, 256)
 	_card.add_theme_stylebox_override("panel", UiArt.frame("paper_frame"))
 	_card.visible = false
 	_root.add_child(_card)
-	_rule(_card, Rect2(16, 16, 88, 1))
-	_rule(_card, Rect2(160, 16, 88, 1))
-	var kicker := _label(_card, Rect2(104, 9, 56, 13), FADED)
+	_rule(_card, Rect2(32, 32, 176, 1))
+	_rule(_card, Rect2(320, 32, 176, 1))
+	var kicker := _label(_card, Rect2(208, 18, 112, 26), FADED)
 	kicker.text = "DEDUCTION"
 	kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_card_title = _label(_card, Rect2(12, 22, 240, 24), MARK, 19)
+	_card_title = _label(_card, Rect2(24, 44, 480, 48), MARK, 38)
 	_card_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_card_text = _label(_card, Rect2(16, 47, 232, 49), INK, 12)
+	_card_text = _label(_card, Rect2(32, 94, 464, 98), INK, 24)
 	_card_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_card_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_card_text.add_theme_constant_override("line_spacing", -1)
+	_card_text.add_theme_constant_override("line_spacing", -2)
 	var prompt := Panel.new()
-	prompt.position = Vector2(86, 98)
-	prompt.size = Vector2(92, 21)
+	prompt.position = Vector2(172, 196)
+	prompt.size = Vector2(184, 42)
 	prompt.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_card.add_child(prompt)
-	var hint := _label(prompt, Rect2(6, 3, 80, 15), GOLD, 11)
+	var hint := _label(prompt, Rect2(12, 6, 160, 30), GOLD, 22)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.text = "Z or X   Continue"

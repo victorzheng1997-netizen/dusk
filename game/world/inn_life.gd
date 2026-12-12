@@ -26,7 +26,7 @@ func _ready() -> void:
 	if sleeping:
 		wick.set_physics_process(false)
 		wick.get_node("Shadow").hide()
-		wick.position = $"../World/Bed".position + Vector3(0.21, WorldScale.px(29), 0.045)
+		wick.position = $"../World/Bed".position + Vector3(0.21, WorldScale.px(58), 0.045)
 		wick.reset_physics_interpolation()
 		wick.face_toward(wick.position + Vector3.RIGHT)
 		wick.set_pose("sleep")

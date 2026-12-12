@@ -1,10 +1,21 @@
 extends RefCounted
 
 const SAVE := "user://test_departure.json"
+const GESTURES := {
+	"Ada sets down": "set_down", "Two ears rise": "ears", "smooths the ribbon": "smooth",
+	"Hold still": "camera", "Rook lifts the puppy": "photograph", "going to miss": "ask",
+	"basket tips": "tip", "fusses with the knot": "fuss", "driver takes both": "tickets",
+	"bus pulls away": "departure", "paw lands": "paw", "Rook taps twice": "taps",
+	"puppy sleeps": "sleep", "Nine years later": "years",
+}
 var tree := Engine.get_main_loop() as SceneTree
 var old_state := Game.state
 var old_path := Game.save_path
 var old_busy := Game.busy
+
+
+func _near(a: float, b: float, msg := "") -> void:
+	T.ok(absf(a - b) < 0.002, "%s: %s is not %s" % [msg, a, b])
 
 
 func _start() -> void:
@@ -87,7 +98,7 @@ func test_departure_choice_survives_reload_and_changes_the_kitchen_once():
 		var state := GameStateData.new()
 		var runner := DlgRunner.new(Game.story, state)
 		T.ok(runner.start("morning_goodbye"))
-		for i in 48:
+		for i in 96:
 			if not runner.is_active():
 				break
 			var event := runner.next()
@@ -110,3 +121,228 @@ func test_departure_choice_survives_reload_and_changes_the_kitchen_once():
 		T.ok(runner.start("ada_tea"))
 		runner.next()
 		T.ok(runner.next().text != first.text)
+
+
+## The memory's own stop, with everyone in place and the curtain up.
+func _at_stop() -> Harbour:
+	await _start()
+	Game.state.set_flag("packed_ticket")
+	T.eq(Game.travel("churchyard", Vector3.INF, Vector2.DOWN), OK)
+	await tree.scene_changed
+	return tree.current_scene
+
+
+func _lines(choices: Array) -> Array:
+	# [beat, line] for everything the player reads, at a chosen pace.
+	var h := tree.current_scene as Harbour
+	var memory := h.get_node("Prologue")
+	var out := []
+	for i in 80:
+		if not h.dialogue.is_open():
+			return out
+		if h.dialogue.choice_pending():
+			h.dialogue.choose(choices.pop_front())
+		else:
+			h.dialogue.advance()
+		if h.dialogue.is_open() and not h.dialogue.choice_pending():
+			var line := [memory.beat, h.dialogue._text.text]
+			if out.is_empty() or out[-1] != line:
+				out.append(line)
+	T.ok(false, "unclosed goodbye")
+	return out
+
+
+func test_memory_is_a_sunny_morning_and_the_present_keeps_its_night():
+	await _start()
+	var h := tree.current_scene as Harbour
+	T.eq(h.rook.frames_dir, "res://art/world/chars/young_rook")
+	for window in ["WestWindow", "EastWindow"]:
+		var pane := h.get_node("World/" + window) as Sprite3D
+		T.ok(pane.texture.resource_path.ends_with("/day_window.png"), window)
+		var light := h.get_node("Lights/" + window) as OmniLight3D
+		T.ok(light.light_color.r > light.light_color.b, "warm " + window)
+		T.ok(light.get_node("Sun").light_energy > 0.0)
+	for lamp in ["DeskLight", "TeaLight", "StairLight"]:
+		T.ok(not h.get_node("Lights/" + lamp).visible, lamp)
+	# Hold the memory's scene so any shared resource would still be loaded.
+	var night: PackedScene = load(Game.map_path("cottage"))
+	var later := night.instantiate()
+	for window in ["WestWindow", "EastWindow"]:
+		T.ok(later.get_node("World/" + window).texture.resource_path.ends_with("/cottage_window.png"), window)
+	T.ok(not later.get_node("Environment").environment == h.get_node("Environment").environment)
+	later.free()
+	T.eq(Game.travel("churchyard", Vector3.INF, Vector2.DOWN), OK)
+	await tree.scene_changed
+	h = tree.current_scene
+	T.eq(h.rook.frames_dir, "res://art/world/chars/young_rook")
+	T.ok(not h.wick.visible and h.get_node("World/Bus").visible)
+	T.eq(h.get_node("World/Bus").material_override.get_shader_parameter("self_glow"), 0.0)
+	T.ok(not h.get_node("World/Ada").visible, "Ada has no grave yet")
+	var hill: PackedScene = load(Game.map_path("churchyard"))
+	later = hill.instantiate()
+	_near(later.get_node("World/Bus").material_override.get_shader_parameter("self_glow"), 0.6)
+	_near(later.get_node("Grade/Rect").material.get_shader_parameter("vignette"), 0.24)
+	T.ok(later.get_node("Environment").environment.fog_enabled)
+	later.free()
+	_finish()
+
+
+func test_ticket_acting_lets_go_before_rook_walks():
+	await _start()
+	var h := tree.current_scene as Harbour
+	var memory := h.get_node("Prologue")
+	_read(h.dialogue)
+	T.eq([memory.beat, h.rook.pose, h.rook.pose_facing], ["receipt", "", ""])
+	h.dialogue_requested.emit("morning_ada_tea")
+	T.eq([memory.beat, h.rook.pose], ["found", "reach"])
+	memory.land()
+	T.eq(h.rook.pose, "ticket")
+	_read(h.dialogue)
+	T.eq([memory.beat, h.rook.pose, h.rook.pose_facing], ["pocket", "", ""])
+	_finish()
+
+
+func test_every_goodbye_line_arrives_with_its_own_gesture():
+	var endings := [["morning_kettle", "kettle", "kettle_out"], ["morning_pups", "four", "tip"], ["morning_ada", "fuss", "joke"]]
+	for answer in 3:
+		var h := await _at_stop()
+		T.ok(h.dialogue.is_open(), "the stop starts the goodbye on arrival")
+		var seen := _lines([answer, answer % 2])
+		var beats := {}
+		for s in seen:
+			for words in GESTURES:
+				if s[1].contains(words):
+					T.eq(s[0], GESTURES[words], s[1])
+			beats[s[0]] = true
+		for cue in endings[answer].slice(1):
+			T.ok(beats.has(cue), "%s plays %s" % [endings[answer][0], cue])
+		T.eq(beats.has("paw"), answer % 2 == 1)
+		# The final line starts a root-level MapPassage. Let it finish before
+		# freeing the map or its pending travel will replace the next test's scene.
+		for tick in 120:
+			if not tree.root.has_node("MapPassage"):
+				break
+			await tree.process_frame
+		T.ok(not tree.root.has_node("MapPassage"), "return trip finished")
+		T.ok(Game.state.has_flag("prologue_done") and not tree.current_scene.has_node("Prologue"))
+		T.ok(Game.state.has_flag(["miss_kettle", "miss_pups", "miss_ada"][answer]))
+		_finish()
+
+
+func test_goodbye_gestures_land_where_the_hands_are():
+	var h := await _at_stop()
+	var memory := h.get_node("Prologue")
+	var at := h.rook.position
+	# Skipping ahead must leave each prop resting, never halfway.
+	T.eq(memory.beat, "set_down")
+	T.ok(memory.basket.position.y > 0.2, "Ada still holds it")
+	memory.play("ears")
+	_near(memory.basket.position.y, 0.0)
+	T.eq([memory.ada.get_meta("frame"), memory.pup.get_meta("frame")], ["tie", "peek"])
+	memory.land()
+	T.eq([memory.ada.get_meta("frame"), memory.pup.get_meta("frame")], ["idle_right_0", "idle_down_0"])
+	T.ok(memory.ada.flip_h, "Ada faces Rook")
+	memory.play("camera")
+	memory.play("photograph")
+	T.eq(memory.ada.get_meta("frame"), "camera")
+	memory.land()
+	T.eq([h.rook.pose, memory.pup.get_meta("frame")], ["hold", "held"])
+	var feet: Vector3 = memory.pup.global_position - at
+	_near(feet.x, 28.0 / 64.0)
+	_near(feet.y, 56.0 / 64.0)
+	_near(memory._shade.modulate.a, 0.0)
+	memory.play("ask")
+	memory.land()
+	_near(memory.pup.position.y, 19.0 / 64.0)
+	memory.play("tip")
+	memory._tween.custom_step(0.35)
+	T.ok(memory.basket.rotation.z > 0.2, "towards Rook's shin")
+	T.eq(h.rook.pose, "reach")
+	memory.land()
+	_near(memory.basket.rotation.z, 0.0)
+	memory.play("departure")
+	memory._tween.custom_step(0.5)
+	T.eq(memory.ada.get_meta("frame"), "wave")
+	T.ok(not h.rook.visible and not memory.basket.visible)
+	memory.land()
+	T.ok(h.rook.visible and memory.basket.visible and h.get_node("World/Bus").position.x < -20.0)
+	T.ok(h.rook.position.distance_to(at) > 20.0, "aboard")
+	_finish()
+
+
+func test_two_taps_bring_the_puppy_up_then_nine_years_pass_in_the_same_place():
+	var h := await _at_stop()
+	var memory := h.get_node("Prologue")
+	memory.play("departure")
+	memory.land()
+	var seat := h.rook.position
+	h.dialogue.request_sound.emit("two_taps")
+	var taps := 0
+	var last := ""
+	for i in 120:
+		memory._tween.custom_step(1.0 / 60.0)
+		if h.rook.pose == "tap" and last != "tap":
+			taps += 1
+			_near(memory.pup.position.y, 19.0 / 64.0, "she waits for both")
+		last = h.rook.pose
+		if not memory._tween.is_valid() or not memory._tween.is_running():
+			break
+	T.eq(taps, 2)
+	T.eq([h.rook.pose, memory.pup.get_meta("frame")], ["lift", "held"])
+	memory.play("sleep")
+	T.eq([h.rook.pose, memory.pup.get_meta("frame")], ["tap", "sleep"])
+	memory.play("years")
+	memory.land()
+	T.eq(h.rook.frames_dir, "res://art/world/chars/rook")
+	T.eq(h.rook.position, seat)
+	T.ok(h.wick.visible and not memory.basket.visible)
+	_finish()
+
+
+func test_puppy_light_tracks_the_painted_candle_in_both_directions():
+	var h := await _at_stop()
+	var memory := h.get_node("Prologue")
+	var pup: Sprite3D = memory.pup
+	for frame in ["idle_down_0", "idle_right_0", "peek", "paw", "held", "sleep"]:
+		for left in [false, true]:
+			memory._look(pup, frame, left)
+			var image := pup.texture.get_image()
+			var tip: Vector3 = memory.flame.position * WorldScale.TEXELS_PER_METRE
+			var x := floori(image.get_width() * 0.5 + (-tip.x if pup.flip_h else tip.x))
+			var y := floori(image.get_height() - memory.FOOT_PX - tip.y)
+			T.eq(image.get_pixel(x, y).to_html(), "f8c786ff", "%s left=%s" % [frame, left])
+	_finish()
+
+
+func test_everyone_stays_in_frame_and_clear_of_the_words():
+	var h := await _at_stop()
+	var memory := h.get_node("Prologue")
+	var rig := h.get_node("CameraRig") as CameraRig
+	var cam := rig.get_node("Camera") as Camera3D
+	# Project by hand. Physics interpolation keeps unproject_position on the
+	# last drawn transform, and nothing draws in a headless test.
+	var screen := func(p: Vector3) -> Vector2:
+		var local := cam.global_transform.affine_inverse() * p
+		var scale := 180.0 / (tan(deg_to_rad(cam.fov) * 0.5) * -local.z)
+		return Vector2(320 + local.x * scale, 180 - local.y * scale)
+	for cue in ["set_down", "ears", "smooth", "camera", "photograph", "ask", "kettle", "four", "tip", "fuss", "money", "tickets", "teach", "departure", "paw", "taps", "sleep", "years"]:
+		memory.play(cue)
+		memory.land()
+		if rig._swing_tween.is_running():
+			rig._swing_tween.custom_step(1.0)
+		var cast := [h.rook]
+		if cue not in ["departure", "paw", "taps", "sleep", "years"]:
+			cast.append(memory.ada)
+		if cue == "years":
+			cast.append(h.wick)
+		else:
+			cast.append(memory.pup)
+		for who: Node3D in cast:
+			var tall := 0.6 if who in [memory.pup, h.wick] else 1.7
+			var feet := screen.call(who.global_position) as Vector2
+			var head := screen.call(who.global_position + Vector3.UP * tall) as Vector2
+			T.ok(feet.x > 30.0 and feet.x < 610.0, "%s %s x=%d" % [cue, who.name, feet.x])
+			T.ok(head.y > 4.0 and feet.y < DialogueBox.BOX_RECT.position.y, "%s %s %d to %d" % [cue, who.name, head.y, feet.y])
+			if cue in ["ask", "departure"]:
+				T.ok(feet.x < 258.0, "%s %s stands clear of the answers, x=%d" % [cue, who.name, feet.x])
+	_finish()

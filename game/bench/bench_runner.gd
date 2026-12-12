@@ -11,15 +11,21 @@ extends Node
 ## Writes a report to user://bench/ and prints lines starting BENCH, ending in
 ## "BENCH result: PASS", "SLOW" or "INVALID".
 ##
-## Extra args: --bench-baseline=<file.json> compares GPU times with a saved
-## run; --bench-save=<file.json> merges this run into that file;
-## --bench-graphics=high|balanced|low picks the preset (default high, never
-## the player's own option).
+## Extra args:
+##   --bench-suite=quick|world|stress|all  station set (default quick)
+##   --bench-only=a,b                      substring filter on station names
+##   --bench-baseline=<file.json>          compare GPU times with a saved run
+##   --bench-save=<file.json>              merge this run into that baseline file
+##   --bench-json=<file.json>              write structured JSON report
+##   --bench-graphics=high|balanced|low    graphics preset (default high)
 ##
 ## Exit codes: 0 pass, 1 over the 60 fps budget or slower than the baseline,
 ## 2 the run is not usable (bad arguments, missing timings, failed write).
 
-## Group by map to keep scene changes out of the timed samples.
+const TitleHarbour := preload("res://ui/title_harbour.gd")
+
+## Default 10-viewpoint quick suite. Group by map to keep scene changes out of
+## timed samples.
 const STATIONS := {
 	"quay": ["harbour", Vector3(0, 0, 1)],
 	"pier_end": ["harbour", Vector3(4, -0.05, 13.2)],
@@ -29,16 +35,42 @@ const STATIONS := {
 	"hilltop": ["harbour", Vector3(0, 4, -18.5)],
 	"willow": ["marsh", Vector3(-0.9, 0, -4)],
 	"gate": ["marsh", Vector3(13.6, 0, 2)],
-	"works": ["cannery", Vector3(-3,0,1)],
-	"office": ["office", Vector3(0,0,1)],
+	"works": ["cannery", Vector3(-3, 0, 1)],
+	"office": ["office", Vector3(0, 0, 1)],
 }
+
+## Remaining six maps so the world suite covers all ten maps in Dusk.
+const EXTRA_WORLD_STATIONS := {
+	"cottage": ["cottage", Vector3(0, 0, 2.4)],
+	"bedroom": ["bedroom", Vector3(3.3, 0, 1.55)],
+	"churchyard": ["churchyard", Vector3(-7, 0, 3.7)],
+	"chapel": ["chapel", Vector3(0, 0, 4.4)],
+	"tavern": ["inn", Vector3(0, 0, 3.32)],
+	"inn_room": ["inn_room", Vector3(3.3, 0, 1.55)],
+}
+
+## Special rendering scenarios: rain particles and wet stone, active movement,
+## side-on 3D battle stages, and the live high-tide title screen.
+const STRESS_SPECS := [
+	{"name": "quay_rain", "kind": "map", "map": "harbour", "pos": Vector3(0, 0, 1), "rain": true},
+	{"name": "pier_rain", "kind": "map", "map": "harbour", "pos": Vector3(4, -0.05, 13.2), "rain": true},
+	{"name": "walk_quay", "kind": "walk", "map": "harbour", "pos": Vector3(-4, 0, 1), "rain": false},
+	{"name": "battle_quay", "kind": "battle", "map": "harbour", "battle": "lad_quay", "player": "wick", "foe": "tinclaw"},
+	{"name": "battle_ring", "kind": "battle", "map": "cannery", "battle": "ring", "player": "wick", "foe": "drownbell"},
+	{"name": "title", "kind": "title"},
+]
+
+const SUITES := ["quick", "world", "stress", "all"]
+
 ## Render sizes per mode. Vector2i.ZERO means this screen's native size.
 const MODES := {
 	"quick": [Vector2i(1920, 1080)],
-	"full": [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i.ZERO],
+	"full": [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160), Vector2i.ZERO],
 }
 
 var mode := "quick"
+var suite := "quick"
+var only_filter := ""
 var graphics := "high"
 var quit_when_done := true
 var warmup_frames := 60  # per view, untimed: first frames compile pipelines
@@ -47,6 +79,7 @@ var resize_settle_frames := 20  # after a size change
 var frames_per_station := 180
 var baseline_path := ""
 var save_path := ""
+var json_path := ""
 
 var done := false
 var rows: Array = []
@@ -65,7 +98,10 @@ var _extra: Array[SubViewport] = []
 var _cam: Camera3D
 var _sv: SubViewport
 var _scenes := {}
+var _active: Array[Dictionary] = []
+var _view_key := ""
 var _map: Harbour
+var _title: Node
 var _rook: Walker
 var _wick: Walker
 var _rig: CameraRig
@@ -75,6 +111,8 @@ var _station_i := -1
 var _pass := "warmup"  # warmup, game, load
 var _phase := "settle"  # settle, measure
 var _resized := false
+var _walking := false
+var _walk_dir := 1.0
 var _game := {}  # station -> game pass timings at this size
 var _baseline := {}  # this adapter's saved GPU times
 var _count := 0
@@ -82,30 +120,70 @@ var _wait := 0
 var _gpu: Array = []
 var _cpu: Array = []
 var _frame: Array = []
+var _draws: Array = []
+var _prims: Array = []
+var _objs: Array = []
 var _last_us := 0
+
+
+## Builds the ordered station list for a suite and optional substring filter.
+static func build_station_list(suite_name: String, filter := "") -> Array[Dictionary]:
+	var specs: Array[Dictionary] = []
+	if suite_name in ["quick", "world", "all"]:
+		for name in STATIONS:
+			var v: Array = STATIONS[name]
+			specs.append({"name": name, "kind": "map", "map": v[0], "pos": v[1], "rain": false})
+	if suite_name in ["world", "all"]:
+		for name in EXTRA_WORLD_STATIONS:
+			var v: Array = EXTRA_WORLD_STATIONS[name]
+			specs.append({"name": name, "kind": "map", "map": v[0], "pos": v[1], "rain": false})
+	if suite_name in ["stress", "all"]:
+		for s in STRESS_SPECS:
+			specs.append(s.duplicate())
+	if filter.strip_edges() == "":
+		return specs
+	var needles := Array(filter.split(",", false)).map(func(x): return x.strip_edges().to_lower())
+	var kept: Array[Dictionary] = []
+	for s in specs:
+		var lower := String(s.name).to_lower()
+		for n in needles:
+			if n != "" and lower.contains(n):
+				kept.append(s)
+				break
+	return kept
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--bench="):
 			mode = a.trim_prefix("--bench=")
+		elif a.begins_with("--bench-suite="):
+			suite = a.trim_prefix("--bench-suite=")
+		elif a.begins_with("--bench-only="):
+			only_filter = a.trim_prefix("--bench-only=")
 		elif a.begins_with("--bench-baseline="):
 			baseline_path = a.trim_prefix("--bench-baseline=")
 		elif a.begins_with("--bench-save="):
 			save_path = a.trim_prefix("--bench-save=")
+		elif a.begins_with("--bench-json="):
+			json_path = a.trim_prefix("--bench-json=")
 		elif a.begins_with("--bench-graphics="):
 			graphics = a.trim_prefix("--bench-graphics=")
-	for station in STATIONS.values():
-		var id: String = station[0]
-		if not _scenes.has(id):
-			_scenes[id] = load(Game.map_path(id))
-			if _scenes[id] == null:
-				_abort("cannot load " + id)
-				return
 	var why := _check_args()
 	if why != "":
 		_abort(why)
 		return
+	_active = build_station_list(suite, only_filter)
+	if _active.is_empty():
+		_abort("no viewpoints matched suite '%s' filter '%s'" % [suite, only_filter])
+		return
+	for spec in _active:
+		var id: String = spec.get("map", "")
+		if id != "" and not _scenes.has(id):
+			_scenes[id] = load(Game.map_path(id))
+			if _scenes[id] == null:
+				_abort("cannot load " + id)
+				return
 	if DisplayServer.get_name() != "headless":
 		# Same small window whatever the player's window option says.
 		get_window().mode = Window.MODE_WINDOWED
@@ -136,6 +214,8 @@ func _ready() -> void:
 func _check_args() -> String:
 	if not MODES.has(mode):
 		return "unknown mode '%s'" % mode
+	if not SUITES.has(suite):
+		return "unknown suite '%s'" % suite
 	if not Options.GRAPHICS.has(graphics):
 		return "unknown graphics preset '%s'" % graphics
 	if save_path != "" and graphics != "high":
@@ -155,11 +235,26 @@ func _process(_delta: float) -> void:
 	if done:
 		return
 	var now := Time.get_ticks_usec()
+	if _walking and _rook:
+		if _rook.global_position.x >= 5.0:
+			_walk_dir = -1.0
+		elif _rook.global_position.x <= -5.0:
+			_walk_dir = 1.0
+		_rook.input_override = Vector2(_walk_dir, 0.0)
 	_sync_cameras()
 	if _phase == "measure":
 		_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(_vp))
 		_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(_vp))
 		_frame.append((now - _last_us) / 1000.0 / copies)
+		_draws.append(RenderingServer.viewport_get_render_info(
+			_vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME))
+		_prims.append(RenderingServer.viewport_get_render_info(
+			_vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+			RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME))
+		_objs.append(RenderingServer.viewport_get_render_info(
+			_vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+			RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME))
 	_last_us = now
 	_count += 1
 	if _count < _wait:
@@ -176,6 +271,9 @@ func _process(_delta: float) -> void:
 		_gpu.clear()
 		_cpu.clear()
 		_frame.clear()
+		_draws.clear()
+		_prims.clear()
+		_objs.clear()
 
 
 func _begin_pass(p: String) -> void:
@@ -206,9 +304,24 @@ func _next_pass() -> void:
 			_begin_pass("game")
 
 
-func _load_view(id: String) -> void:
+func _clear_view() -> void:
+	_walking = false
+	if _title:
+		_title.stop_audio()
+		_title.free()
+		_title = null
 	if _map:
 		_map.free()
+		_map = null
+	_rook = null
+	_wick = null
+	_rig = null
+	_cam = null
+	_view_key = ""
+
+
+func _load_map_view(id: String, key: String) -> void:
+	_clear_view()
 	_map = _scenes[id].instantiate()
 	_map.run_dialogue = false
 	_sv.add_child(_map)
@@ -217,25 +330,106 @@ func _load_view(id: String) -> void:
 	_wick = _map.get_node("Wick")
 	_rig = _map.get_node("CameraRig")
 	_cam = _rig.get_node("Camera")
+	_view_key = key
 	_resized = true  # allow scene setup to settle before taking samples
+
+
+func _load_battle_view(spec: Dictionary) -> void:
+	var key := "battle:%s:%s" % [spec.map, spec.battle]
+	_load_map_view(spec.map, key)
+	var stage := _map.get_node("BattleStage") as BattleStage
+	var arena: Dictionary = HarbourLayout.ARENAS[spec.battle]
+	var centre: Vector3 = arena.centre
+	var left := centre - Vector3.RIGHT * float(arena.spread)
+	var right := centre + Vector3.RIGHT * float(arena.spread)
+	for actor in [_rook, _wick]:
+		actor.set_physics_process(false)
+		actor.velocity = Vector3.ZERO
+	_wick.hide()
+	var fx := BattleEffects.new()
+	stage.add_child(fx)
+	var player := stage._spawn("player", spec.player, left)
+	var foe := stage._spawn("enemy", spec.foe, right)
+	player.set_physics_process(true)
+	foe.set_physics_process(true)
+	var fill := _rook.get_node("Fill") as OmniLight3D
+	fill.light_energy = 4.4
+	fill.omni_range = 6.5
+	fill.position.x = float(arena.spread) + float(arena.rook_back)
+	_rook.global_position = left - Vector3.RIGHT * float(arena.rook_back)
+	_rook.face_toward(left)
+	_rook.reset_physics_interpolation()
+	# Match CameraRig.frame_battle final pose without waiting on an 0.8 s tween.
+	_rig._framing = true
+	var aim := centre + Vector3.UP * 0.47
+	var p := deg_to_rad(14.0)
+	var radius := 16.0
+	_rig.global_position = aim
+	_cam.position = Vector3(0.0, sin(p), cos(p)) * radius
+	_cam.rotation = Vector3(-p, 0.0, 0.0)
+	_cam.fov = CameraRig.BATTLE_FOV
+	var attrs := _cam.attributes as CameraAttributesPractical
+	if attrs:
+		attrs.dof_blur_far_distance = radius + 0.55
+		attrs.dof_blur_far_transition = 3.0
+		attrs.dof_blur_near_distance = radius * 0.6875
+	_rig.reset_physics_interpolation()
+
+
+func _load_title_view() -> void:
+	_clear_view()
+	_title = TitleHarbour.new()
+	_sv.add_child(_title)
+	_title.stop_audio()
+	_cam = _title.harbour.get_node("CameraRig/Camera")
+	_view_key = "title"
+	_resized = true
+
+
+func _set_rain(on: bool) -> void:
+	if not _map:
+		return
+	var w := _map.get_node_or_null("CameraRig/Weather") as Weather
+	if w and w.raining != on:
+		w.set_rain(on)
 
 
 func _next_station() -> void:
 	_station_i += 1
-	if _station_i >= STATIONS.size():
+	if _station_i >= _active.size():
 		_next_pass()
 		return
-	var view: Array = STATIONS.values()[_station_i]
-	if not _map or _map.map_id != view[0]:
-		_load_view(view[0])
-	var p: Vector3 = view[1]
-	for w in [_rook, _wick]:
-		w.velocity = Vector3.ZERO
-		w.global_position = p + (Vector3(-1, 0, 0) if w == _wick else Vector3.ZERO)
-		w.reset_physics_interpolation()
-	(_wick as Follower)._trail.clear()
-	_rig.global_position = _rig._goal()
-	_rig.reset_physics_interpolation()
+	var spec: Dictionary = _active[_station_i]
+	var kind: String = spec.kind
+	_walking = false
+	if _rook:
+		_rook.input_override = null
+		_rook.running = false
+	if kind == "title":
+		if _view_key != "title":
+			_load_title_view()
+	elif kind == "battle":
+		var key := "battle:%s:%s" % [spec.map, spec.battle]
+		if _view_key != key:
+			_load_battle_view(spec)
+	else:
+		var map_id: String = spec.map
+		if _view_key != "map:" + map_id:
+			_load_map_view(map_id, "map:" + map_id)
+		_set_rain(bool(spec.get("rain", false)))
+		var p: Vector3 = spec.pos
+		for w in [_rook, _wick]:
+			w.velocity = Vector3.ZERO
+			w.global_position = p + (Vector3(-1, 0, 0) if w == _wick else Vector3.ZERO)
+			w.reset_physics_interpolation()
+		(_wick as Follower)._trail.clear()
+		_rig.global_position = _rig._goal()
+		_rig.reset_physics_interpolation()
+		if kind == "walk":
+			_walking = true
+			_walk_dir = 1.0
+			_rook.running = true
+			_rook.input_override = Vector2(_walk_dir, 0.0)
 	_phase = "settle"
 	_wait = settle_frames
 	if _pass == "warmup":
@@ -271,6 +465,8 @@ func _set_copies(n: int) -> void:
 
 ## Extra views share the world and copy the game camera exactly.
 func _sync_cameras() -> void:
+	if _cam == null:
+		return
 	for v in _extra:
 		var c: Camera3D = v.get_child(0)
 		c.global_transform = _cam.global_transform
@@ -280,7 +476,7 @@ func _sync_cameras() -> void:
 
 
 func _record() -> void:
-	var station: String = STATIONS.keys()[_station_i]
+	var station: String = _active[_station_i].name
 	var frame := BenchStats.summarize(_frame)
 	var gpu := BenchStats.summarize(_gpu)
 	if _pass == "game":
@@ -292,6 +488,10 @@ func _record() -> void:
 			"cost": minf(frame.p50, gpu.p50) if gpu.p50 > 0.0 else frame.p50,
 		}
 		return
+	var draws_p50 := int(roundf(BenchStats.summarize(_draws).p50))
+	var prims_p50 := int(roundf(BenchStats.summarize(_prims).p50))
+	var objs_p50 := int(roundf(BenchStats.summarize(_objs).p50))
+	var vram_mb := float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)) / (1024.0 * 1024.0)
 	rows.append({
 		"res": "%dx%d" % [_sv.size.x, _sv.size.y],
 		"station": station,
@@ -302,11 +502,16 @@ func _record() -> void:
 		"cpu": BenchStats.summarize(_cpu),
 		"gpu": gpu,
 		"copies": copies,
+		"draws": draws_p50,
+		"prims": prims_p50,
+		"objs": objs_p50,
+		"vram_mb": vram_mb,
 	})
 
 
 func _finish() -> void:
 	done = true
+	_clear_view()
 	var adapter := RenderingServer.get_video_adapter_name()
 	var has_gpu := rows.any(func(r): return r.gpu.max > 0.0)
 	var compare := has_gpu and graphics == "high" and not _baseline.is_empty()
@@ -314,16 +519,18 @@ func _finish() -> void:
 	var problems: Array[String] = []
 	var notes: Array[String] = []
 	var lines: Array[String] = []
-	lines.append("BENCH %s, %s, Godot %s %s, %s, mode %s, graphics %s" % [
+	lines.append("BENCH %s, %s, Godot %s %s, %s, mode %s, suite %s, graphics %s" % [
 		adapter, OS.get_name(), Engine.get_version_info().string,
 		"debug" if OS.is_debug_build() else "release",
-		RenderingServer.get_current_rendering_driver_name(), mode, graphics])
+		RenderingServer.get_current_rendering_driver_name(), mode, suite, graphics])
 	lines.append("BENCH All times in ms, vsync off; the 60 fps budget is %.1f." % BenchStats.BUDGET_MS)
 	lines.append("BENCH game: whole frames, view drawn once (macOS may pace these). load: per copy, drawn x times a frame.")
-	lines.append("BENCH %-10s %-9s | %8s %6s %6s %5s | %8s %6s %6s %3s | gpu vs baseline" % ["render", "view", "game p50", "p95", "max", ">16.7", "load p95", "cpu95", "gpu95", "x"])
+	lines.append("BENCH %-10s %-12s | %8s %6s %6s %5s | %8s %6s %6s %3s | %5s %7s | gpu vs baseline" % [
+		"render", "view", "game p50", "p95", "max", ">16.7", "load p95", "cpu95", "gpu95", "x", "draws", "prims"])
 	var worst := {}
 	var save := {}
 	var unmatched := 0
+	var peak_vram := 0.0
 	for r in rows:
 		var key := "%s/%s" % [r.res, r.station]
 		var gpu: float = r.gpu.p95
@@ -341,18 +548,23 @@ func _finish() -> void:
 						slow.append(key + " slower than baseline")
 			else:
 				unmatched += 1
-		lines.append("BENCH %-10s %-9s | %8.2f %6.2f %6.1f %5d | %8.2f %6.2f %6s %3d | %s" % [
+		var prim_str := "%.1fk" % (float(r.prims) / 1000.0) if r.prims >= 1000 else str(r.prims)
+		lines.append("BENCH %-10s %-12s | %8.2f %6.2f %6.1f %5d | %8.2f %6.2f %6s %3d | %5d %7s | %s" % [
 			r.res, r.station, r.game.p50, r.game.p95, r.game.max, r.missed,
-			r.frame.p95, r.cpu.p95, "%.2f" % gpu if has_gpu else "-", r.copies, vs])
+			r.frame.p95, r.cpu.p95, "%.2f" % gpu if has_gpu else "-", r.copies,
+			r.draws, prim_str, vs])
 		# CPU and GPU overlap, so the slower of the two sets the frame rate.
 		var cost := maxf(gpu, r.cpu.p95) if has_gpu else float(r.frame.p95)
 		worst[r.res] = maxf(cost, worst.get(r.res, 0.0))
+		peak_vram = maxf(peak_vram, float(r.vram_mb))
 		save[key] = gpu
 	for res in worst:
 		var h := BenchStats.headroom(worst[res])
 		lines.append("BENCH %s: slowest view %.2f ms p95, %.1fx headroom for 60 fps -> %s" % [res, worst[res], h, "OK" if h >= 1.0 else "TOO SLOW"])
 		if h < 1.0:
 			slow.append(res + " over the 60 fps budget")
+	if peak_vram > 0.0:
+		lines.append("BENCH peak VRAM: %.1f MB" % peak_vram)
 	if not has_gpu:
 		notes.append("no GPU timers on this driver, so headroom uses the frame clock (run with --rendering-driver vulkan)")
 		if baseline_path != "" or save_path != "":
@@ -387,6 +599,10 @@ func _finish() -> void:
 		code = 1
 		result = "BENCH result: SLOW: " + "; ".join(slow)
 	lines.append(result)
+	if json_path != "":
+		var jerr := _write_json_report(adapter, has_gpu, peak_vram, worst, result, code)
+		if jerr != OK:
+			lines.append("BENCH note: json not written: " + error_string(jerr))
 	if f:
 		f.store_string("\n".join(lines) + "\n")
 		f.close()
@@ -396,8 +612,40 @@ func _finish() -> void:
 		get_tree().quit(code)
 
 
+func _write_json_report(adapter: String, has_gpu: bool, peak_vram: float, worst: Dictionary, result: String, code: int) -> Error:
+	var summary := {}
+	for res in worst:
+		summary[res] = {
+			"slowest_ms": worst[res],
+			"headroom_60fps": BenchStats.headroom(worst[res]),
+		}
+	var payload := {
+		"adapter": adapter,
+		"os": OS.get_name(),
+		"godot": Engine.get_version_info().string,
+		"build": "debug" if OS.is_debug_build() else "release",
+		"driver": RenderingServer.get_current_rendering_driver_name(),
+		"mode": mode,
+		"suite": suite,
+		"graphics": graphics,
+		"has_gpu_timers": has_gpu,
+		"peak_vram_mb": peak_vram,
+		"summary": summary,
+		"rows": rows,
+		"result": result,
+		"exit_code": code,
+	}
+	var out := FileAccess.open(json_path, FileAccess.WRITE)
+	if out == null:
+		return FileAccess.get_open_error()
+	var ok := out.store_string(JSON.stringify(payload, "\t") + "\n")
+	out.close()
+	return OK if ok else ERR_FILE_CANT_WRITE
+
+
 func _abort(why: String) -> void:
 	done = true
+	_clear_view()
 	print("BENCH result: INVALID: " + why)
 	if quit_when_done:
 		get_tree().quit(2)

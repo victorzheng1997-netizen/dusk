@@ -1,5 +1,5 @@
 // Night harbour water. Two scrolling wave normal maps, sampled on the world
-// texel grid (32 per metre) so the surface breaks into pixel ripples.
+// texel grid (64 per metre) so the surface breaks into pixel ripples.
 //
 // Lamp reflections are drawn here, not left to specular and SSR: those put
 // floating patches far from their lamps and cut off at the frame edge. Each
@@ -9,7 +9,7 @@
 uniform vec4 albedo : source_color = vec4(0.105, 0.159, 0.235, 1.0);
 uniform float roughness = 0.2;
 uniform float wave_speed = 0.24;
-uniform float texel_density = 32.0;
+uniform float texel_density = 64.0;
 uniform float wave_scale = 0.12;
 uniform float normal_strength = 0.6;
 uniform sampler2D normal_a : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -62,12 +62,12 @@ void fragment() {
 	float texel = 1.0 / texel_density;
 	vec2 p = floor(world_xz * texel_density) * texel;
 	vec3 n = waves(p, vec2(1.0));
-	// Glints come in short horizontal dashes, 3 texels wide.
+	// Glints come in short horizontal dashes, 6 texels wide.
 #ifndef TITLE_VIEW
-	vec2 dash = vec2(floor(world_xz.x * texel_density / 3.0) * 3.0 * texel, p.y);
+	vec2 dash = vec2(floor(world_xz.x * texel_density / 6.0) * 6.0 * texel, p.y);
 #else
 	// The pier view looks east. Keep the dashes across the waves there too.
-	vec2 dash = vec2(p.x, floor(world_xz.y * texel_density / 3.0) * 3.0 * texel);
+	vec2 dash = vec2(p.x, floor(world_xz.y * texel_density / 6.0) * 6.0 * texel);
 #endif
 	vec3 nd = waves(dash, vec2(1.0));
 	float slope = nd.x * 0.6 + nd.y * 0.8;

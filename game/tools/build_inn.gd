@@ -63,7 +63,7 @@ func _taproom() -> void:
 	_lamp("SupperLamp", -5.24, 0.83, 1.23, 2.55)
 	for i in 2:
 		var x := -6.24 if i == 0 else -3.36
-		var guest := _item("Guest%d" % i, "regular_a_0" if i == 0 else "regular_b_0", x, -WorldScale.px(4), 1.57)
+		var guest := _item("Guest%d" % i, "regular_a_0" if i == 0 else "regular_b_0", x, -WorldScale.px(8), 1.57)
 		guest.flip_h = i == 1
 		guest.layers = 1 | Walker.CHAR_LAYER
 		_solid("Stool%d" % i, Vector3(x, 0.47, 1.51), Vector3(0.83, 0.94, 0.8))

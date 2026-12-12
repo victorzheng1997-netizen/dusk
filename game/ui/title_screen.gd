@@ -17,25 +17,25 @@ class TitleMenu extends MenuList:
 	func _redraw() -> void:
 		super._redraw()
 		for row in get_children():
-			row.add_theme_font_size_override("font_size", 13)
+			row.add_theme_font_size_override("font_size", 26)
 			row.add_theme_color_override("font_shadow_color", Color("#121424"))
 			row.add_theme_constant_override("shadow_offset_y", 1)
 			row.add_theme_constant_override("shadow_offset_x", 1)
-			row.custom_minimum_size.x = 86
+			row.custom_minimum_size.x = 172
 			row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			var cursor := row.get_node_or_null("Cursor") as TextureRect
 			if cursor:
 				var font: Font = row.get_theme_font("font")
-				var width := font.get_string_size(row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-				cursor.position = Vector2(floorf(36 - width / 2), 5)
+				var width := font.get_string_size(row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+				cursor.position = Vector2(floorf(72 - width / 2), 10)
 
 
 func _ready() -> void:
-	Game.options.apply(get_tree())
 	# Benchmark, in any build: Dusk --bench[=quick|full]. See bench_runner.gd.
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a == "--bench" or a.begins_with("--bench=")):
 		_start_bench.call_deferred()
 		return
+	Game.options.apply(get_tree())
 	if OS.is_debug_build() and Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--dev-")):
 		Game.save_path = "user://dev_save.json"  # never touch the player's save
 		Game.new_game()
@@ -58,24 +58,24 @@ func _ready() -> void:
 	_pier.name = "TitleHarbour"
 	add_child(_pier)
 	# The working title stays separate from the illustration and the save path.
-	var title := _label(ProjectSettings.get_setting("application/config/name").to_upper(), 15, 48, Color("#F3E5CC"))
+	var title := _label(ProjectSettings.get_setting("application/config/name").to_upper(), 30, 96, Color("#F3E5CC"))
 	var lettering := FontVariation.new()
 	lettering.base_font = title.get_theme_font("font")
-	lettering.spacing_glyph = 3
+	lettering.spacing_glyph = 6
 	title.add_theme_font_override("font", lettering)
-	title.position.x += 1
-	for x in [181, 282]:
+	title.position.x += 2
+	for x in [362, 564]:
 		var rule := ColorRect.new()
 		rule.color = Color("#DBB795")
-		rule.position = Vector2(x, 67)
-		rule.size = Vector2(17, 1)
+		rule.position = Vector2(x, 134)
+		rule.size = Vector2(34, 1)
 		add_child(rule)
-	_label("Greyhallow Harbour", 61, 11, Color("#F8C786"))
-	_prompt = _label("", 77, 10, Color("#F8C786"))
-	_label("W / S   Move       Z   Select", 156, 9, Color("#B9BDCC"))
+	_label("Greyhallow Harbour", 122, 22, Color("#F8C786"))
+	_prompt = _label("", 154, 20, Color("#F8C786"))
+	_label("W / S   Move       Z   Select", 312, 18, Color("#B9BDCC"))
 	_menu = TitleMenu.new()
-	_menu.position = Vector2(193, 89)
-	_menu.add_theme_constant_override("separation", 2)
+	_menu.position = Vector2(394, 178)
+	_menu.add_theme_constant_override("separation", 4)
 	add_child(_menu)
 	_menu.chosen.connect(choose)
 	_show_main()
@@ -84,13 +84,13 @@ func _ready() -> void:
 func _label(text: String, y: float, points: int, tint: Color) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.position = Vector2(168, y)
-	label.size = Vector2(144, points)
+	label.position = Vector2(336, y)
+	label.size = Vector2(288, points)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", points)
 	label.add_theme_color_override("font_color", tint)
 	label.add_theme_color_override("font_shadow_color", Color("#151826"))
-	label.add_theme_constant_override("shadow_offset_y", 2 if points > 20 else 1)
+	label.add_theme_constant_override("shadow_offset_y", 4 if points > 40 else 2)
 	add_child(label)
 	return label
 
@@ -103,7 +103,7 @@ func _process(_delta: float) -> void:
 func _show_main() -> void:
 	_confirming = false
 	_prompt.text = ""
-	_menu.position.y = 89
+	_menu.position.y = 178
 	var has_save := Game.has_save()
 	_menu.set_items(MAIN_ITEMS, [] if has_save else ["Continue"], "Continue" if has_save else "New Game")
 
@@ -129,7 +129,7 @@ func choose(item: String) -> void:
 			if Game.has_save():
 				_confirming = true
 				_prompt.text = "Replace your saved game?"
-				_menu.position.y = 96
+				_menu.position.y = 192
 				_menu.set_items(["No", "Yes"], [], "No")
 			else:
 				_start_new()

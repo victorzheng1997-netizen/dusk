@@ -1,76 +1,585 @@
 extends Node
 ## The kitchen and bus stop are fresh instances of the present-day maps.
 ## The memory never changes a shared environment, a door or a party member.
+##
+## Story beats arrive as `@pose memory <beat>`. Each one owns a single tween.
+## A quick confirm runs the last beat to its end before the next begins, so
+## the actors always start from the place the words expect.
+
+const YOUNG := "res://art/world/chars/young_rook"
+const ADA := "res://art/world/chars/ada"
+const PUP := "res://art/world/chars/puppy_wick"
+const DAY_WINDOW := "res://art/world/props/day_window.png"
+const BASKET := "res://art/world/props/wicker_basket.png"
+const BASKET_FRONT := "res://art/world/props/wicker_front.png"
+const BUS := preload("res://art/world/props/chapel_bus.png")
+const FOOT_PX := 8
+# Candle centres measured from the middle of the puppy's foot line, y up.
+const PUP_FLAME := {
+	"idle_down_0": Vector2(-14, 20),
+	"idle_right_0": Vector2(-16, 21),
+	"peek": Vector2(-13, 16),
+	"paw": Vector2(-18, 20),
+	"held": Vector2(-18, 19),
+	"sleep": Vector2(-17, 10),
+}
+
+# Marks on the cobbles. Hands meet the basket from either side.
+const BASKET_X := 0.72
+## Puts the actors' hands over the puppy and behind the basket's near rim.
+const BASKET_Z := -0.045
+const ADA_NEAR := 1.27
+const ADA_BACK := 1.85
+## Feet on the folded blanket, in painted pixels above the cobbles. The
+## ribbon clears the near rim and the paws stay behind it.
+const NEST := 19.0
+## Inside the bus. Far above the hill, where the same sun still reaches.
+const RIDE := Vector3(0, 60, 0)
+const RIDE_BASKET := 0.875
+
+var ada: Sprite3D
+var pup: Sprite3D
+var basket: Node3D
+var flame: OmniLight3D
+var ride: Node3D
+var beat := ""
+
+var _tween: Tween
+var _landing := false
+var _shade: ColorRect
+var _sway: Tween
 
 @onready var room: Harbour = get_parent()
+@onready var rook: Walker = room.rook
+@onready var rig: CameraRig = room.get_node("CameraRig")
 
 
 func _ready() -> void:
 	room.wick.hide()
 	room.wick.set_physics_process(false)
+	rook.use_frames(YOUNG)
+	rook.get_node("Fill").light_energy = 0.8
+	room.dialogue.request_pose.connect(_on_pose)
 	var world := room.get_node("Environment") as WorldEnvironment
 	world.environment = world.environment.duplicate()
-	world.environment.ambient_light_color = Color("#F5D4AC")
-	world.environment.ambient_light_energy = 1.12
+	# Night needs a heavy bloom. In daylight it only washes out the ink.
+	world.environment.glow_intensity = 0.3
+	var rect := room.get_node("Grade/Rect") as ColorRect
+	rect.material = rect.material.duplicate()
+	rect.material.set_shader_parameter("vignette", 0.1)
+	rect.material.set_shader_parameter("split_tone", 0.1)
+	rect.material.set_shader_parameter("contrast", 1.12)
 	if room.map_id == "cottage":
-		# Begin halfway across the kitchen, looking up to Ada on the landing.
-		# Keep Rook above the dialogue panel by the table and the front door.
-		if not Game.state.has_position():
-			room.rook.position = Vector3(0, 0, 0.25)
-			room.rook.face_toward(Vector3(5, 0, -1))
-			room.rook.reset_physics_interpolation()
-		var kitchen := room.get_node("CameraRig") as CameraRig
-		kitchen.limits_z = Vector2(-1.55, 2.45)
-		kitchen.look_ahead_z = -0.58
-		kitchen.position = kitchen._goal()
-		kitchen.reset_physics_interpolation()
-		for spot in room.triggers():
-			spot.dlg_label = "morning_bus" if spot.dlg_label == "go_out" else "morning_" + spot.dlg_label
-		for window in ["WestWindow", "EastWindow"]:
-			var pane := room.get_node("World/" + window) as Sprite3D
-			pane.modulate = Color(1.75, 1.48, 1.17)
-			var light := room.get_node("Lights/" + window) as OmniLight3D
-			light.light_color = Color("#F8C786")
-			light.light_energy = 4.0
-			light.omni_range = 6.0
-		return
-	var sun := room.get_node("Lights/Moon") as DirectionalLight3D
-	sun.light_color = Color("#F5D4AC")
-	sun.light_energy = 1.05
-	world.environment.fog_enabled = false
-	world.environment.volumetric_fog_enabled = false
+		_kitchen(world.environment)
+	else:
+		_bus_stop(world.environment)
+
+
+func _kitchen(air: Environment) -> void:
+	air.ambient_light_color = Color("#FFF1D8")
+	air.ambient_light_energy = 2.0
+	# Begin halfway across the kitchen, looking up to Ada on the landing.
+	# Keep Rook above the dialogue panel by the table and the front door.
+	if not Game.state.has_position():
+		rook.position = Vector3(0, 0, 0.25)
+		rook.face_toward(Vector3(5, 0, -1))
+		rook.reset_physics_interpolation()
+	rig.limits_z = Vector2(-1.55, 2.45)
+	rig.look_ahead_z = -0.58
+	rig.position = rig._goal()
+	rig.reset_physics_interpolation()
+	for spot in room.triggers():
+		spot.dlg_label = "morning_bus" if spot.dlg_label == "go_out" else "morning_" + spot.dlg_label
+	for lamp in ["DeskLight", "TeaLight", "StairLight"]:
+		room.get_node("Lights/" + lamp).hide()
+	for window in ["WestWindow", "EastWindow"]:
+		var pane := room.get_node("World/" + window) as Sprite3D
+		pane.texture = load(DAY_WINDOW)
+		pane.modulate = Color(1.3, 1.26, 1.16)
+		var light := room.get_node("Lights/" + window) as OmniLight3D
+		light.light_color = Color("#FFE9BE")
+		light.light_energy = 3.4
+		light.omni_range = 6.0
+		# A patch of morning on the boards below each window.
+		var sun := SpotLight3D.new()
+		sun.name = "Sun"
+		sun.light_color = Color("#FFDFA0")
+		sun.light_energy = 18.0
+		sun.light_specular = 0.0
+		sun.spot_range = 9.0
+		sun.spot_angle = 16.0
+		sun.spot_attenuation = 0.4
+		light.add_child(sun)
+		sun.look_at_from_position(light.global_position + Vector3(-0.5, 2.1, -0.4), Vector3(light.global_position.x + 0.75, 0, 0.1))
+	room.dialogue.closed.connect(func(_label):
+		rook.pose_facing = ""
+		rook.set_pose("")
+	)
+
+
+func _bus_stop(air: Environment) -> void:
+	air.background_color = Color("#A9C6D2")
+	air.ambient_light_color = Color("#E4ECE8")
+	air.ambient_light_energy = 1.05
+	air.fog_enabled = false
+	air.volumetric_fog_enabled = false
 	room.get_node("World/Mist").hide()
-	var basket := WorldScale.sprite(preload("res://art/world/props/cottage_basket.png"))
+	# Nine years before the funeral nobody has lit a candle here.
+	for light: Light3D in room.get_node("Lights").get_children():
+		light.visible = light.name == "Moon"
+	for id in ["Flat", "Moon", "Clouds"]:
+		rig.get_node("Camera/Sky/" + id).hide()
+	var sun := room.get_node("Lights/Moon") as DirectionalLight3D
+	sun.light_color = Color("#FFEBC8")
+	sun.light_energy = 2.0
+	for id in ["Bus", "Post-1", "Post1"]:
+		var lit := room.get_node("World/" + id) as Sprite3D
+		lit.material_override = lit.material_override.duplicate()
+		lit.material_override.set_shader_parameter("self_glow", 0.0)
+		lit.material_override.set_shader_parameter("glow_energy", 0.0)
+	for id in ["Ada", "Wreath", "ForAda", "East", "West", "Welcome-1", "Welcome1"]:
+		room.get_node("World/" + id).hide()
+
+	# Story beats place everyone by hand, a pixel at a time.
+	rook.set_physics_process(false)
+	rook.face_toward(rook.position + Vector3.RIGHT)
+	ada = _actor("Ada", ADA)
+	basket = Node3D.new()
 	basket.name = "Basket"
-	basket.position = room.rook.position + Vector3(0.88, 0, 0.08)
 	add_child(basket)
-	room.rook.face_toward(basket.position)
-	var glow := OmniLight3D.new()
-	glow.light_color = Color("#F8C786")
-	glow.light_energy = 1.45
-	glow.omni_range = 1.22
-	glow.position = Vector3.UP * 0.4
-	basket.add_child(glow)
-	var breath := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	breath.tween_property(glow, "light_energy", 0.4, 0.85)
-	breath.tween_property(glow, "light_energy", 1.45, 0.7)
-	var rig := room.get_node("CameraRig") as CameraRig
-	rig.frame_story(basket.position + Vector3(-0.45, 0.08, 0), 19, 16)
+	_shadow(basket)
+	for part in [["Back", BASKET, 0.0], ["Front", BASKET_FRONT, 0.06]]:
+		var side := WorldScale.sprite(load(part[1]))
+		side.name = part[0]
+		# The rig only pitches. Without the billboard the basket can tip.
+		side.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		side.position.z = part[2]
+		basket.add_child(side)
+	pup = _actor("Puppy", PUP, basket)
+	pup.material_override.set_shader_parameter("candle_energy", 0.45)
+	flame = OmniLight3D.new()
+	flame.name = "Flame"
+	flame.light_color = Color("#F8C786")
+	flame.light_energy = 0.3
+	flame.omni_range = 0.9
+	flame.light_specular = 0.0
+	pup.add_child(flame)
+	_shade = ColorRect.new()
+	_shade.name = "Shade"
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shade.color = Color("#100F1A")
+	_shade.modulate.a = 0.0
+	var curtain := CanvasLayer.new()
+	curtain.layer = 6  # Above the grade, below the words.
+	curtain.add_child(_shade)
+	add_child(curtain)
+
+	# Ada arrives with the basket still in both hands.
+	ada.position = rook.position + Vector3(ADA_NEAR, 0, 0)
+	_look(ada, "bend", true)
+	basket.position = rook.position + Vector3(BASKET_X, 0.3, BASKET_Z)
+	_nest("sleep", 3)
+	rig.cut_story(_stage(0.62), 19, 19.5)
 	room.dialogue.request_sound.disconnect(room.acting.sound)
 	room.dialogue.request_sound.connect(_cue)
 
 
+func _actor(id: String, dir: String, parent: Node = self) -> Sprite3D:
+	var tex: Texture2D = load(dir + "/idle_down_0.png")
+	var s := WorldScale.sprite(tex)
+	s.name = id
+	s.offset.y -= FOOT_PX
+	s.layers = 1 | Walker.CHAR_LAYER
+	s.material_override = Walker.actor_material(tex, id == "Puppy")
+	s.set_meta("dir", dir)
+	parent.add_child(s)
+	if id == "Ada":
+		_shadow(s)
+	return s
+
+
+func _shadow(under: Node3D) -> void:
+	var shadow := rook.get_node("Shadow").duplicate() as Node3D
+	under.add_child(shadow)
+
+
+## Show a painted frame, named without its `pose_`. Frames face right.
+func _look(who: Sprite3D, frame: String, left := false) -> void:
+	var path := "%s/%s.png" % [who.get_meta("dir"), frame if frame.begins_with("idle") else "pose_" + frame]
+	var tex: Texture2D = load(path)
+	who.texture = tex
+	who.flip_h = left
+	who.set_meta("frame", frame)
+	who.material_override.set_shader_parameter("tex", tex)
+	if who == pup and flame:
+		var tip: Vector2 = PUP_FLAME[frame]
+		flame.position = Vector3(WorldScale.px(-tip.x if left else tip.x), WorldScale.px(tip.y), 0.1)
+
+
+func _rook(frame: String, left := false) -> void:
+	rook.pose_facing = "left" if left else "right"
+	rook.set_pose(frame)
+
+
+## The puppy between the two halves of the basket, feet on the blanket.
+func _nest(frame: String, height := NEST, left := false) -> void:
+	_look(pup, frame, left)
+	pup.position = Vector3(0, WorldScale.px(height), 0.03)
+
+
+func _stage(x: float) -> Vector3:
+	return rook.position + Vector3(x, 0.08, 0.08)
+
+
+## Where a painted point of Rook's right-facing frame sits inside the basket.
+func _hand(x: float, y: float) -> Vector3:
+	return rook.position + Vector3(WorldScale.px(x), WorldScale.px(y), 0.12) - basket.position
+
+
+func _on_pose(actor: String, pose: String) -> void:
+	if actor == "memory":
+		play(pose)
+
+
 func _cue(cue: String) -> void:
-	room.get_node("HarbourSound").play_cue(cue)
-	if cue == "bedding":
-		var bob := create_tween()
-		bob.tween_property($Basket, "rotation_degrees:z", 6.0, 0.15)
-		bob.tween_property($Basket, "rotation_degrees:z", 0.0, 0.26)
-	elif cue == "bus_memory":
-		room.rook.hide()
-		$Basket.hide()
-		room.get_node("HarbourSound").play_cue("bus")
-		create_tween().tween_property(room.get_node("World/Bus"), "position:x", -23.0, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if cue == "bus_memory":
+		room.get_node("HarbourSound").play_cue(cue)
+		play("departure")
+	elif cue == "two_taps":
+		play("taps")
+	else:
+		room.get_node("HarbourSound").play_cue(cue)
+
+
+func _noise(cue: String) -> void:
+	if not _landing:
+		room.get_node("HarbourSound").play_cue(cue)
+
+
+## Finish the current gesture at once. Never leaves a prop in mid-air.
+func land() -> void:
+	if _tween and _tween.is_valid() and _tween.is_running():
+		_landing = true
+		_tween.custom_step(60.0)
+		_landing = false
+		for node: Node3D in [ada, basket]:
+			if node:
+				node.reset_physics_interpolation()
+
+
+func play(next: String) -> void:
+	land()
+	beat = next
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	var t := _tween
+	if room.map_id == "cottage":
+		_kitchen_beat(t, next)
+	else:
+		_stop_beat(t, next)
+	t.tween_interval(0.01)
+
+
+func _kitchen_beat(t: Tween, next: String) -> void:
+	match next:
+		"receipt":
+			_rook("ticket")
+		"read", "found":
+			var left := rook.facing_vec.x < -0.1
+			_rook("reach", left)
+			if next == "found":
+				t.tween_interval(0.42)
+				t.tween_callback(_rook.bind("ticket", left))
+		"pocket":
+			rook.pose_facing = ""
+			rook.set_pose("")
+
+
+func _stop_beat(t: Tween, next: String) -> void:
+	match next:
+		"set_down":
+			t.tween_interval(0.2)
+			t.tween_property(basket, "position:y", 0.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			t.tween_property(flame, "light_energy", 0.05, 0.16)
+			t.tween_property(flame, "light_energy", 0.3, 0.3)
+			t.tween_callback(_look.bind(ada, "tie", true))
+		"ears":
+			_look(ada, "tie", true)
+			_nest("peek", 4)
+			rig.frame_story(_stage(0.62), 19, 15.5)
+			t.tween_property(pup, "position:y", WorldScale.px(NEST), 0.3).set_trans(Tween.TRANS_SINE)
+			t.tween_interval(0.2)
+			t.tween_callback(_look.bind(pup, "idle_down_0"))
+			t.tween_property(pup, "position:y", WorldScale.px(NEST + 3), 0.08)
+			t.tween_property(pup, "position:y", WorldScale.px(NEST), 0.1)
+			# One last pull on the long end, then both hands away.
+			_frames(t, ada, [["bend", 0.2], ["tie", 0.3], ["bend", 0.16], ["idle_right_0", 0.1]])
+		"boot":
+			_rook("reach")
+			_nest("idle_right_0", NEST, true)
+		"knew":
+			_rook("")
+			_nest("idle_down_0")
+		"smooth":
+			_frames(t, ada, [["bend", 0.14], ["tie", 0.1]])
+			var thumb := ada.position.x
+			t.tween_property(ada, "position:x", thumb + WorldScale.px(3), 0.3).set_trans(Tween.TRANS_SINE)
+			t.tween_property(ada, "position:x", thumb, 0.2)
+		"camera":
+			_look(ada, "idle_right_0", true)
+			_rook("reach")
+			_step(t, ada, rook.position.x + ADA_BACK)
+			t.tween_callback(_look.bind(ada, "camera", true))
+		"photograph":
+			# Both hands under the puppy. She looks at Rook instead of Ada.
+			rig.frame_story(_stage(0.74) + Vector3(0, 0.1, 0), 19, 14.5)
+			_rook("lift")
+			_look(pup, "held", true)
+			t.tween_property(pup, "position", _hand(31, 36), 0.24).set_trans(Tween.TRANS_SINE)
+			t.tween_callback(_rook.bind("hold"))
+			t.tween_property(pup, "position", _hand(28, 56), 0.2).set_trans(Tween.TRANS_SINE)
+			t.tween_interval(0.5)
+			t.tween_callback(_noise.bind("confirm"))  # Mechanical click of Ada's shutter.
+			t.tween_callback(func(): _shade.color = Color("#F3E5CC"))
+			t.tween_property(_shade, "modulate:a", 0.55, 0.035)
+			t.tween_property(_shade, "modulate:a", 0.0, 0.28)
+			t.tween_callback(func(): _shade.color = Color("#100F1A"))
+		"ask":
+			# Keep all three faces to the left of the answers.
+			rig.frame_story(_stage(2.2), 19, 16)
+			_rook("lift")
+			_look(ada, "idle_right_0", true)
+			t.tween_property(pup, "position", _hand(31, 36), 0.16)
+			t.tween_callback(func(): _look(pup, "idle_right_0", true))
+			t.tween_property(pup, "position", Vector3(0, WorldScale.px(NEST), 0.03), 0.22).set_trans(Tween.TRANS_SINE)
+			t.tween_callback(_rook.bind(""))
+			_step(t, ada, rook.position.x + ADA_NEAR)
+		"kettle":
+			_two_shot()
+			_frames(t, ada, [["idle_down_0", 0.5], ["idle_right_0", 0.1]])
+		"kettle_out":
+			rook.pose_facing = "down"
+			rook.set_pose("")
+			_nest("idle_right_0", NEST, true)
+		"four":
+			_two_shot()
+			_nest("paw", NEST, true)
+		"tip":
+			# The near rim goes over first. Rook gets a shin there in time.
+			_nest("paw", NEST, true)
+			var rest := basket.position.x
+			t.tween_property(basket, "rotation:z", 0.24, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			t.parallel().tween_property(basket, "position:x", rest - 0.12, 0.2)
+			t.tween_callback(_rook.bind("reach"))
+			t.tween_interval(0.3)
+			t.tween_property(basket, "rotation:z", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			t.parallel().tween_property(basket, "position:x", rest, 0.3)
+			t.tween_callback(func(): _nest("idle_down_0"))
+		"fuss":
+			_two_shot()
+			_nest("idle_down_0")
+			_frames(t, ada, [["tie", 0.28], ["bend", 0.2], ["tie", 0.24], ["bend", 0.2], ["tie", 0.1]])
+		"joke":
+			_frames(t, ada, [["idle_down_0", 0.62], ["idle_right_0", 0.1]])
+		"money":
+			_two_shot()
+			_rook("")
+			_look(ada, "idle_right_0", true)
+			_nest("idle_down_0")
+		"tickets":
+			rig.frame_story(_stage(0.3), 19, 17)
+			_rook("", true)
+			t.tween_interval(0.14)
+			t.tween_callback(_rook.bind("ticket", true))
+		"teach":
+			_two_shot()
+			_rook("")
+			_look(ada, "bend", true)
+			_nest("peek")
+		"tried":
+			_frames(t, ada, [["idle_down_0", 0.1]])
+		"departure":
+			_depart(t)
+		"paw":
+			_rook("offer")
+			_nest("paw", NEST, true)
+			t.tween_interval(0.3)
+			t.tween_property(pup, "position", Vector3(-0.07, WorldScale.px(NEST + 4), 0.03), 0.12)
+			t.tween_property(pup, "position:y", WorldScale.px(NEST), 0.1)
+		"taps":
+			_taps(t)
+		"sleep":
+			_rook("tap")
+			_look(pup, "sleep", true)
+			pup.position = _hand(20, 27)
+		"years":
+			_years(t)
+
+
+func _two_shot() -> void:
+	rig.frame_story(_stage(0.66), 19, 15.5)
+
+
+func _frames(t: Tween, who: Sprite3D, frames: Array) -> void:
+	for f in frames:
+		t.tween_callback(_look.bind(who, f[0], f[0] != "idle_down_0"))
+		t.tween_interval(f[1])
+
+
+## Two short steps. Ada has no walk cycle in this scene.
+func _step(t: Tween, who: Sprite3D, x: float) -> void:
+	var from := who.position.x
+	for i in 2:
+		t.tween_property(who, "position:x", lerpf(from, x, 0.5 * (i + 1)), 0.15).set_trans(Tween.TRANS_SINE)
+		t.parallel().tween_property(who, "position:y", WorldScale.px(2), 0.07)
+		t.parallel().tween_property(who, "position:y", 0.0, 0.08).set_delay(0.07)
+
+
+## Ada waves from the kerb while the bus goes. Then join the two inside.
+func _depart(t: Tween) -> void:
+	var bus := room.get_node("World/Bus") as Sprite3D
+	t.tween_property(_shade, "modulate:a", 1.0, 0.2)
+	t.tween_callback(func():
+		rook.hide()
+		basket.hide()
+		_look(ada, "wave", true)
+		rig.cut_story(ada.position + Vector3(-0.9, 0.2, 0.1), 19, 19)
+		_noise("bus")
+	)
+	t.tween_property(_shade, "modulate:a", 0.0, 0.22)
+	t.tween_property(bus, "position:x", -23.0, 2.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(_shade, "modulate:a", 1.0, 0.24)
+	t.tween_callback(_board)
+	t.tween_property(_shade, "modulate:a", 0.0, 0.3)
+	t.tween_property(pup, "position:y", WorldScale.px(NEST), 0.36).set_trans(Tween.TRANS_SINE)
+
+
+func _board() -> void:
+	if not ride:
+		_build_ride()
+	rook.position = RIDE
+	rook.show()
+	_rook("")
+	rook.reset_physics_interpolation()
+	basket.position = RIDE + Vector3(RIDE_BASKET, 0, BASKET_Z)
+	basket.show()
+	basket.reset_physics_interpolation()
+	_nest("peek", 3)
+	pup.reset_physics_interpolation()
+	# Leave room for the two answers on the right.
+	rig.cut_story(_stage(1.75), 19, 16)
+
+
+func _taps(t: Tween) -> void:
+	rig.frame_story(_stage(0.5), 19, 14.5)
+	_nest("idle_right_0", NEST, true)
+	_rook("offer")
+	t.tween_interval(0.12)
+	t.tween_callback(_noise.bind("two_taps"))
+	# The second knock in the recording lands 211 ms after the first.
+	for i in 2:
+		t.tween_callback(_rook.bind("tap"))
+		t.tween_interval(0.1055)
+		t.tween_callback(_rook.bind("offer"))
+		t.tween_interval(0.1055)
+	t.tween_callback(_rook.bind("lift"))
+	t.tween_callback(func(): _look(pup, "held", true))
+	var from := Vector3(0, WorldScale.px(NEST), 0.03)
+	var to := _hand(31, 36)
+	t.tween_method(func(w: float):
+		pup.position = from.lerp(to, w) + Vector3.UP * sin(w * PI) * 0.2
+	, 0.0, 1.0, 0.32)
+
+
+## The same seat and the same knee, nine years apart.
+func _years(t: Tween) -> void:
+	t.tween_property(_shade, "modulate:a", 1.0, 0.26)
+	t.tween_callback(func():
+		basket.hide()
+		rook.use_frames("res://art/world/chars/rook")
+		_rook("kneel")
+		var wick := room.wick
+		wick.position = RIDE + Vector3(0.95, 0, 0.06)
+		wick.facing = "left"
+		wick.set_pose("sit")
+		wick.show()
+		wick.reset_physics_interpolation()
+		var air := (room.get_node("Environment") as WorldEnvironment).environment
+		air.ambient_light_color = Color("#828FAE")
+		air.ambient_light_energy = 0.8
+		var sun := room.get_node("Lights/Moon") as DirectionalLight3D
+		sun.light_color = Color("#9DB4D8")
+		sun.light_energy = 0.4
+		for panel: Sprite3D in ride.get_node("Wall").get_children():
+			panel.modulate = Color(0.62, 0.62, 0.86)
+		ride.get_node("Daylight").hide()
+		ride.get_node("Lamp").show()
+	)
+	t.tween_property(_shade, "modulate:a", 0.0, 0.32)
+
+
+## The bus from the aisle, made of its own painted panels.
+func _build_ride() -> void:
+	ride = Node3D.new()
+	ride.name = "Ride"
+	ride.position = RIDE
+	add_child(ride)
+	var wall := Node3D.new()
+	wall.name = "Wall"
+	wall.position = Vector3(0.6, 0, -0.75)
+	ride.add_child(wall)
+	# Five windows, twice over, above the long green panel.
+	for i in 3:
+		_panel(wall, Rect2(155, 26, 288, 96), Vector3((i - 1) * 4.5, 0.75, 0))
+	for i in 5:
+		_panel(wall, Rect2(160, 122, 192, 48), Vector3((i - 2) * 3.0, 0, 0))
+	var floorboards := _box(Vector3(14, 0.1, 9), Vector3(0.6, -0.05, 3.5))
+	floorboards.name = "Floor"
+	for x in [-1.5, 2.9]:
+		_box(Vector3(1.25, 0.1, 0.48), Vector3(x, 0.44, -0.46))
+		_box(Vector3(1.25, 0.62, 0.08), Vector3(x, 0.78, -0.68))
+		for leg in [-0.52, 0.52]:
+			_box(Vector3(0.08, 0.4, 0.4), Vector3(x + leg, 0.2, -0.46))
+	# Morning passes over the seats as the road turns.
+	var light := OmniLight3D.new()
+	light.name = "Daylight"
+	light.light_color = Color("#FFDFA0")
+	light.light_energy = 0.8
+	light.omni_range = 4.0
+	light.light_specular = 0.0
+	light.position = Vector3(-2.5, 1.7, 0.4)
+	ride.add_child(light)
+	var lamp := light.duplicate() as OmniLight3D
+	lamp.name = "Lamp"
+	lamp.position = Vector3(0.5, 2.0, 0.7)
+	lamp.light_energy = 1.1
+	lamp.hide()
+	ride.add_child(lamp)
+	_sway = create_tween().set_loops().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_sway.tween_property(light, "position:x", 3.5, 2.6).from(-2.5)
+	_sway.parallel().tween_property(wall, "position:y", WorldScale.px(1), 0.2).set_delay(0.7)
+	_sway.parallel().tween_property(wall, "position:y", 0.0, 0.2).set_delay(1.1)
+
+
+func _panel(wall: Node3D, part: Rect2, at: Vector3) -> void:
+	var s := WorldScale.sprite(BUS)
+	s.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	s.region_enabled = true
+	s.region_rect = part
+	s.offset = Vector2(0, part.size.y * 0.5)
+	s.position = at
+	wall.add_child(s)
+
+
+func _box(size: Vector3, at: Vector3) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var box := MeshInstance3D.new()
+	box.mesh = mesh
+	box.material_override = WorldScale.block_material(preload("res://art/world/textures/planks.png"))
+	box.position = at
+	ride.add_child(box)
+	return box
 
 
 func arrive() -> void:

@@ -75,8 +75,8 @@ func _ready() -> void:
 	dialogue = DialogueBoxScene.instantiate()
 	add_child(dialogue)
 	_hint = Label.new()
-	_hint.position = Vector2(229, 154)
-	_hint.size = Vector2(83, 18)
+	_hint.position = Vector2(458, 308)
+	_hint.size = Vector2(166, 36)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_hint.add_theme_stylebox_override("normal", UiArt.frame("nameplate"))
@@ -213,7 +213,7 @@ func refresh() -> void:
 	if map_id == "cannery":
 		$World/Latch.visible = not Game.state.has_flag("pike_won")
 		$World/Sleeper.visible = Game.state.has_flag("ring_won")
-		$World/Pulley.material_override.set_shader_parameter("amp_px",0.0 if Game.state.has_flag("bell_tied") else 2.0)
+		$World/Pulley.material_override.set_shader_parameter("amp_px",0.0 if Game.state.has_flag("bell_tied") else 4.0)
 	if map_id == "marsh":
 		$World/Chain.visible = not Game.state.has_flag("gate_open")
 	for n in npcs():

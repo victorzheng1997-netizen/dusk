@@ -4,10 +4,13 @@ extends Sprite3D
 
 const ART := "res://art/world/battle/"
 const POSES := ["idle", "breathe", "windup", "attack", "cast", "guard", "hurt", "faint"]
+## Transparent rows below the feet on every battle canvas.
+const FOOT_INSET := 8
+## Bright texel nearest the centre of Wick's flame on each battle frame.
 const FLAME_TEXELS := {
-	"idle": Vector2(11, 45), "breathe": Vector2(11, 45), "windup": Vector2(13, 35),
-	"attack": Vector2(5, 41), "cast": Vector2(14, 33), "guard": Vector2(9, 37),
-	"hurt": Vector2(14, 49), "faint": Vector2(6, 54),
+	"idle": Vector2(23, 89), "breathe": Vector2(23, 89), "windup": Vector2(27, 70),
+	"attack": Vector2(9, 82), "cast": Vector2(28, 65), "guard": Vector2(20, 75),
+	"hurt": Vector2(28, 97), "faint": Vector2(13, 108),
 }
 
 var species: String
@@ -71,12 +74,12 @@ func lift(metres: float) -> void:
 func _place() -> void:
 	var hover := 0
 	if species == "haarmoth" and pose != "faint":
-		hover = 14 if pose == "breathe" else 11
-	offset.y = texture.get_height() * 0.5 - 4 + _lift + hover
+		hover = 28 if pose == "breathe" else 22
+	offset.y = texture.get_height() * 0.5 - FOOT_INSET + _lift + hover
 	if flame:
 		var anchor: Vector2 = FLAME_TEXELS[pose]
 		var x := anchor.x + 0.5 - texture.get_width() * 0.5
-		var y := texture.get_height() - 4 + _lift - anchor.y - 0.5
+		var y := texture.get_height() - FOOT_INSET + _lift - anchor.y - 0.5
 		flame.position = Vector3(WorldScale.px(-x if flip_h else x), WorldScale.px(y), 0.05)
 		sparks.position = flame.position
 

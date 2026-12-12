@@ -278,8 +278,9 @@ anything in the case file.
   discarded planks.
 - Wick occupies one of four party places permanently. She can rest or
   switch out of battle. Keep her with Rook when the roster grows.
-- Wick is fully grown throughout the playable story. Use the mature
-  artwork. Puppyhood lives in memories, objects and habits.
+- Wick is eight weeks old in the departure memory and the bedroom
+  photograph. Switch to adult Wick at the nine-year cut on the bus
+  and keep her grown throughout the present-day story.
 - Wick speaks to Rook in short, familiar sentences. She knows their habits,
   notices scents and sounds, and takes her share of the bed seriously.
   Keep room for silent gestures. Other creatures communicate through

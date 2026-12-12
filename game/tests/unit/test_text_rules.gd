@@ -19,10 +19,10 @@ const REQUIRED := {
 }
 ## Text area of the dialogue box (DialogueBox: width with a portrait, and
 ## the height under the name line).
-const LINE_W := 232.0
-const NARR_W := 292.0
-const LINE_H := 40.0
-const NARR_H := 50.0
+const LINE_W := 464.0
+const NARR_W := 584.0
+const LINE_H := 80.0
+const NARR_H := 100.0
 
 
 func _story_files() -> Array:
@@ -140,7 +140,7 @@ func test_every_choice_fits_above_the_dialogue():
 			if command.op == "choice":
 				box._show_choices(command.options)
 				var rect := box._choice_panel.get_rect()
-				T.ok(rect.position.x >= 4 and rect.position.y >= 0, label)
+				T.ok(rect.position.x >= 8 and rect.position.y >= 0, label)
 				T.ok(rect.end.y < DialogueBox.BOX_RECT.position.y, label)
 			elif command.op == "reward":
 				var battle := GameData.battle(command.arg)

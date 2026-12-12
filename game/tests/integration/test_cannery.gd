@@ -80,8 +80,8 @@ func _finish(h: Harbour, choice := 0) -> bool:
 			reveal = true
 			var e := h.dialogue.ending
 			T.ok(e._reveal.visible and e._reveal.texture != null)
-			T.ok(e._quote.get_rect().end.x <= 320)
-			T.ok(e._continuation.get_rect().end.y <= 180)
+			T.ok(e._quote.get_rect().end.x <= 640)
+			T.ok(e._continuation.get_rect().end.y <= 360)
 		if h.dialogue.choice_pending():
 			h.dialogue.choose(choice)
 		else:

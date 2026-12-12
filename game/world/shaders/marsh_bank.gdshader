@@ -3,6 +3,7 @@
 shader_type spatial;
 uniform sampler2D turf : source_color, filter_nearest_mipmap_anisotropic, repeat_enable;
 uniform sampler2D soil : source_color, filter_nearest_mipmap_anisotropic, repeat_enable;
+uniform float density = 64.0; // texels per metre
 uniform vec4 route; // west x,z and east x,z
 varying vec2 metres;
 
@@ -11,8 +12,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 grass = texture(turf, metres * 32.0 / vec2(textureSize(turf, 0))).rgb;
-	vec3 rock = texture(soil, metres * 32.0 / vec2(textureSize(soil, 0))).rgb;
+	vec3 grass = texture(turf, metres * density / vec2(textureSize(turf, 0))).rgb;
+	vec3 rock = texture(soil, metres * density / vec2(textureSize(soil, 0))).rgb;
 	float t = clamp((metres.x - route.x) / (route.z - route.x), 0.0, 1.0);
 	float path = mix(route.y, route.w, t) + sin(t * TAU) * 0.31;
 	float width = 0.66 + cos(t * TAU) * 0.14 + 0.11 * sin(3.0 * metres.x);

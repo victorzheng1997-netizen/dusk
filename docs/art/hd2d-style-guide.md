@@ -14,8 +14,10 @@ How Dusk's 2.5D world is drawn and built, from what Square Enix has said about O
 ## Dusk's rules
 
 **Scale and pixels**
-- 32 texels per metre on everything: textures, facades, props, characters. Never mix pixel sizes.
-- Rook is about 56 px tall on a 64x64 canvas; Wick about 36 px on 48x48. Feet sit 4 empty rows above the canvas bottom.
+- 64 texels per metre on everything: textures, facades, props, characters. Never mix pixel sizes.
+- Rook is about 112 px tall on a 128x128 canvas. Wick is about 72 px tall on 96x96. Feet sit 8 empty rows above the canvas bottom.
+- Battle frames are 128x128 with the same eight clear rows. Wick's sleeping frames are 160x96. Measure the centre of her flame on each finished frame for Follower and BattleFighter.
+- The world grid is independent of the 640x360 UI and the selected output resolution.
 - Hard pixels only: no anti-aliasing, no blur, alpha 0 or 255.
 - Every colour comes from art/palette/master_palette.txt.
 
@@ -25,8 +27,22 @@ How Dusk's 2.5D world is drawn and built, from what Square Enix has said about O
 - Outlines near-black, highlights light grey. Never pure black or pure white.
 - Readable clusters of 2 to 6 pixels; no noisy single-pixel speckle.
 
+**Human sprites**
+- Vic chose the original in-game Rook as the benchmark for all human
+  sprites. Use the [front](../../game/art/world/chars/rook/idle_down_0.png)
+  and [profile](../../game/art/world/chars/rook/idle_right_0.png) when
+  designing a character. The simplified Rook studies were experiments.
+- Match Rook's level of detail while keeping each person's age, build
+  and posture distinct. Use small expressive eyes, a few shapes for the
+  face and broad areas of light and shadow on fabric. Aim for three or
+  four tones per material. Group hair and beards into solid shapes.
+- Keep the dark painted contour. Avoid bright edge pixels, individual
+  hairs, fabric grain and a continuous rim of light in the shader.
+- Check the idle, walk and acting poses beside Rook at gameplay distance
+  and in a conversation close-up. Review existing characters individually.
+
 **What is a sprite and what is a block**
-- Buildings, walls, terraces, stairs, quay, pier: blocks with tiling pixel textures (64x64, seamless).
+- Buildings, walls, terraces, stairs, quay, pier: blocks with tiling pixel textures (128x128, seamless).
 - Building fronts: painted facade sprites on the block's face, with a separate glow layer for lit windows.
 - People, creatures, lamps, barrels, signs, tufts, flowers, pebbles, ivy: upright sprites.
 - No smooth slopes or bare flat planes: a drop between levels is a wall, and open grass gets tufts and flowers.
@@ -74,7 +90,7 @@ For a working example, see [the two taps on the quay](../superpowers/plans/2026-
 - Crisp, not hazy: no full-frame bloom (glow on lights only), faint distance
   fog, mist only low over the water. Vic found the soft version too soft.
 - Motion moves in whole texels: wind sway, boat bob, cloud drift and sky
-  parallax all snap to the 32 px per metre grid.
+  parallax all snap to the 64 px per metre grid.
 - Particles are Sol's frames on quads with hard alpha. They fade by an
   ordered dither in texels, never by soft alpha (shaders/fx.gdshader).
 - The sky and far lighthouse sit on camera cards at world texel density

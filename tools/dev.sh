@@ -1,7 +1,7 @@
 #!/bin/sh
 # Pre-flight + test runner: refreshes Godot's import/class cache, rebuilds
-# game/maps/harbour.tscn only when harbour_layout.gd or build_harbour.gd
-# changed since the last build, then runs the headless test suite.
+# the maps when a layout, builder or world scale changes, then runs
+# the headless test suite.
 # Prints one short summary line (plus failure lines if tests fail).
 #
 # Usage: tools/dev.sh [--only=substring] [--no-test] [--force-harbour]
@@ -47,7 +47,7 @@ builder="game/tools/build_harbour.gd"
 scene="game/maps/harbour.tscn"
 stamp="game/.godot/harbour_build.sha256"
 
-cur_hash="$(shasum -a 256 "$layout" "$builder" game/tools/harbour_architecture.gd game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd game/tools/build_cannery.gd)"
+cur_hash="$(shasum -a 256 "$layout" "$builder" game/world/world_scale.gd game/tools/harbour_architecture.gd game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd game/tools/build_cannery.gd)"
 need_build=0
 if [ "$force_harbour" -eq 1 ] || [ ! -f game/maps/cannery.tscn ] || [ ! -f game/maps/office.tscn ] || [ ! -f game/maps/marsh.tscn ] || [ ! -f "$scene" ] || [ ! -f game/maps/cottage.tscn ] || [ ! -f game/maps/bedroom.tscn ] || [ ! -f game/maps/churchyard.tscn ] || [ ! -f game/maps/chapel.tscn ] || [ ! -f game/maps/inn.tscn ] || [ ! -f game/maps/inn_room.tscn ]; then
 	need_build=1

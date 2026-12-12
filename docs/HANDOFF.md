@@ -2,47 +2,29 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
-## Next session | Finish the prologue for Vic's playtest
+## Next session | Vic's Chapter 1 playtest
 
-**Start with the existing playable prologue on `hd2d`.** Vic plans to play
-once it's finished. Give Vic a chance to play through Chapter 1 before
-starting Chapter 2. Vic is happy with the writing overall and dropped the
-strict 9/10 target. No more scoring rounds.
+Give Vic a chance to play through Chapter 1 before starting Chapter 2.
+Vic is happy with the writing overall and dropped the strict 9/10 target.
+No more scoring rounds.
 
-At `b993157`, the prologue and Chapter 1 were pushed to GitHub, all 375
-tests passed and the world art check was clean. The Desktop app contains
-that playable draft. Its opening still uses temporary visuals.
+The playable morning bus sequence is on `hd2d`. Choose **New Game** to
+start in the cottage. Confirming a new game replaces the existing save.
+To see the opening without touching that save, use the clip in
+`build/prologue` or run
+`tools/shoot.sh --prologue tools/shots/prologue.json build/prologue`.
 
-1. **Watch the opening first.** Run
-   `tools/shoot.sh --prologue tools/shots/prologue.json build/prologue`.
-   Look at `kitchen`, `basket`, `promise` and `present`. Read
-   [the script](../game/story/prologue.dlg), [scene code](../game/world/prologue.gd)
-   and [art guide](art/hd2d-style-guide.md). The memory reuses the cottage
-   and churchyard. Keep changes local to the memory.
-2. **First deliverable for Vic is a design choice.** Show side-by-side A/B
-   concepts for each of Ada, Rook at 18 (they/them, before the detective
-   coat and hat) and Wick at eight weeks. Get Vic's picks before making
-   the production character frames. Keep the approved burgundy collar
-   ribbon with one small loop and one long tail.
-3. **Fix the two prop mismatches Claude spotted.** Both kitchen windows
-   still show the moon and night sea through the warm tint. Give them a
-   daytime view. At the bus stop, replace the knitting basket with a
-   wicker basket the puppy can actually peek out of. Keep the original
-   night windows and knitting basket for the present-day cottage.
-4. **Stage the goodbye.** Ada can speak from upstairs during the ticket
-   hunt. Show her at the bus stop with young Rook and the puppy. Let us
-   see the ears rise, Ada finish tying the ribbon and Rook lift Wick for
-   the photograph. Match the words to the action. Give Ada her own rhythm
-   through the practical details of sending Rook away. Keep the two taps,
-   then make the nine-year cut to adult Rook and Wick at the same stop
-   easy to follow. Check the bedroom photo and quay memory for continuity.
-5. **Verify and deliver.** Capture the revised sequence and inspect it in
-   motion. Test all three goodbye answers and their homecoming callbacks,
-   Continue during the ticket hunt, the transition into the funeral and
-   older saves that skip the memory. See [prologue tests](../game/tests/integration/test_prologue.gd).
-   Run `tools/dev.sh`, the world art check below and `tools/export_mac.sh`.
-   Refresh `~/Desktop/Dusk.app` with the verified build, preserve saves
-   and show Vic a short clip and stills. Start with New Game to see it.
+Vic chose [Ada B, Rook A at 18 and Wick B at eight weeks](../art/reference/prologue/approved.png).
+The [production sheets](../art/reference/prologue/production/README.md)
+cover the walk, gestures, basket, day window and bedroom photograph.
+Keep the puppy separate from Rook for the flame shader. Her collar has one
+small loop and one long tail of burgundy ribbon. She has no name tag yet.
+
+[Story cues](../game/story/prologue.dlg) drive the [memory](../game/world/prologue.gd).
+Ada calls from upstairs while Rook finds the tickets. The stop, the ride
+and the nine-year cut all play before the funeral. Only the memory uses
+the daylight windows and the wicker basket. Check all three goodbyes,
+their callbacks and Continue with [the prologue tests](../game/tests/integration/test_prologue.gd).
 
 ### After the playtest
 
@@ -192,8 +174,11 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   normal maps from Sol's height maps, the night sky over the hill, set
   dressing, pixel particles, contact shadows, rain (`--dev-weather=rain`).
 - **Waterfront art pass:** revised stonework, decking and the pier clue,
-  architectural trim, chimney smoke, foliage, water, wet stone and character
-  rim lighting. Reproduce with `tools/shoot.sh tools/shots/waterfront.json build/waterfront`.
+  architectural trim, chimney smoke, foliage, water and wet stone.
+  Reproduce with `tools/shoot.sh tools/shots/waterfront.json build/waterfront`.
+- **Human sprites.** Original Rook is the [style benchmark](art/hd2d-style-guide.md).
+  Tobias uses the expressive C design with more adult proportions. The shared
+  actor shader preserves painted contours without the blue highlight.
 - **Lighting and motion pass.** Characters align to screen pixels while
   movement and camera follow stay continuous. Wick's embers track the flame
   in each frame. The quay samples stone, normals and sheen together, and
@@ -205,8 +190,8 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   with `godot --path game -- --dev-battle=lad_quay` or record the full
   encounter with `tools/shoot.sh tools/shots/lad_win.json build/lad/win`
   and `tools/shoot.sh tools/shots/lad_loss.json build/lad/loss`.
-  Wick, Tinclaw, Haarmoth, Drownbell and Gull each use eight 64x64 right-facing poses under
-  `game/art/world/battle/<species>/`. Keep four clear rows below the feet.
+  Wick, Tinclaw, Haarmoth, Drownbell and Gull each use eight 128x128 right-facing poses under
+  `game/art/world/battle/<species>/`. Keep eight clear rows below the feet.
   `BattleFighter.FLAME_TEXELS` follows Wick's tail. Her light also responds
   to health, status and exertion. See the [battle sound notes](audio/battle.md).
   `BattleScene` displays the state at each event because the engine resolves
@@ -233,8 +218,18 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   camera, fog, water and actors belong to an instance with dialogue and
   saving disabled. The title water shader shares wave math with gameplay.
   Its beacon and flame reflections compile only into the title.
-  Wick's three seated poses share the same flame anchor at (7, 36).
+  Wick's three seated poses share the same flame anchor at (14, 71).
   See [the reference and prompt](../art/reference/title/wick/prompt.md).
+- **World art.** Vic selected the 64 texels per metre version. See the
+  [style guide](art/hd2d-style-guide.md) for the current canvas sizes.
+  Earlier reference notes describe the source reductions at half size.
+  The map builders and shaders use the new grid. Run `tools/dev.sh --force-harbour`
+  after changing texture dimensions. Keep the map geometry and camera distances in metres.
+  The original paintings supplied 232 of the 381 world images. The
+  [native art pass](../art/reference/native64/README.md) replaced all
+  138 temporary enlargements, including the height and glow maps.
+  Regenerate the other 11 normal maps from their heights
+  with `tools/.venv/bin/python tools/art/height_to_normal.py --strength 2`.
 - **Mac demo.** Run `tools/dev.sh` and then `tools/export_mac.sh` with the
   Godot 4.7.2 release template installed. The script checks the pack,
   including dialogue and JSON, plays the opening, saves and continues
@@ -244,6 +239,12 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
 - **Options.** High is the default. Balanced removes volumetric fog.
   Low also removes depth of field and shadows from the two quay lamps.
   Resolution, moon shadows, contact shadows and reflections stay intact.
+  The UI uses a 640 x 360 grid. Dialogue and choices use Godot's built-in font at 20 px.
+  New installs start windowed at 1080p. Legacy x4 and x6 preferences map
+  to 720p and 1080p, and fullscreen defaults to Native. Fixed resolutions
+  use integer UI scaling. Native allows a fractional fit. The readout in
+  Options separates internal 3D size from output. Render scale affects
+  the 3D pass only. Keep world art at 64 texels per metre.
   Window size and audio levels are independent. The pause menu shows
   controls, and standing still near a target shows the current Z action.
 
@@ -252,7 +253,7 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
 - Befriending replaces capture. Wick permanently occupies one of four
   party places. She can switch out in battle.
 - Present-day Wick stays a tall, lean hound with a feathered tail and candle
-  flame tip. The puppy design is for the memory only and awaits Vic's pick.
+  flame tip. Use puppy Wick B in the departure memory and bedroom photograph.
   Portraits must read calm and kind at neutral. Only "sad" droops.
 - Approved designs: Rook B and Wick B overworld sprites, the 48-colour
   master palette, sky B (cloud banks). Tobias A, the lad B and Gull B were
@@ -294,7 +295,9 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   Each pass uses a disposable home. Only High compares with the existing
   GPU baseline. The single-view frame times include macOS display pacing.
   Keep their p95 and missed-frame counts distinct from the per-view GPU
-  time under load. Use `full` for more resolutions.
+  time under load. Use `full` for 720p, 1080p, 1440p, 4K and the raw
+  display dimensions. The last benchmark size includes the full panel
+  height, unlike the 16:9 Native game image.
 - `tools/capture.sh build/demo/opening.mp4 1210 --stills=91,662,890,1180 --title-tour`
   captures New Game and the first line. The save lives in the temporary
   movie folder. `tools/shots/demo_settings.json` covers the pause menu.

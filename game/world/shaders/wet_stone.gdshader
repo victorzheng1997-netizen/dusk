@@ -47,7 +47,8 @@ void fragment() {
 	// Damp joints stay dark between the bands of reflected window light.
 	ALBEDO *= 1.0 - 0.19 * mask * top;
 	float shine = smoothstep(0.29, 0.42, h) * (1.0 - smoothstep(0.46, 0.61, h));
-	float detail = 1.0 - smoothstep(0.85, 1.8, max(footprint.x, footprint.y));
+	// Footprint in texels: the fade starts about 2.7 cm per screen pixel.
+	float detail = 1.0 - smoothstep(1.7, 3.6, max(footprint.x, footprint.y));
 	float fleck = shine * smoothstep(0.38, 0.58, facet) * mask * detail;
 	vec3 reflection = vec3(0.0);
 	for (int i = 0; i < source_count; i++) {

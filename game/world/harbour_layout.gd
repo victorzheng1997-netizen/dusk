@@ -69,10 +69,10 @@ const ROOFS := [
 ## Wall faces: {name, tex, glow, size_px, centre_x, centre_z, facing}. facing is
 ## the outward normal. Bottom edge sits on y 0.
 const FACADES := [
-	{"name": "InnFront", "tex": "inn_front", "glow": "inn_front_glow", "size_px": Vector2(320, 192), "centre": Vector2(-9, -3.99), "facing": Vector3.BACK},
-	{"name": "InnSide", "tex": "inn_side", "glow": "inn_side_glow", "size_px": Vector2(128, 192), "centre": Vector2(-3.99, -6), "facing": Vector3.RIGHT},
-	{"name": "CottageFront", "tex": "cottage_front", "glow": "cottage_front_glow", "size_px": Vector2(224, 144), "centre": Vector2(8.5, -4.49), "facing": Vector3.BACK},
-	{"name": "CottageSide", "tex": "cottage_side", "glow": "", "size_px": Vector2(112, 144), "centre": Vector2(4.99, -6.25), "facing": Vector3.LEFT},
+	{"name": "InnFront", "tex": "inn_front", "glow": "inn_front_glow", "size_px": Vector2(640, 384), "centre": Vector2(-9, -3.99), "facing": Vector3.BACK},
+	{"name": "InnSide", "tex": "inn_side", "glow": "inn_side_glow", "size_px": Vector2(256, 384), "centre": Vector2(-3.99, -6), "facing": Vector3.RIGHT},
+	{"name": "CottageFront", "tex": "cottage_front", "glow": "cottage_front_glow", "size_px": Vector2(448, 288), "centre": Vector2(8.5, -4.49), "facing": Vector3.BACK},
+	{"name": "CottageSide", "tex": "cottage_side", "glow": "", "size_px": Vector2(224, 288), "centre": Vector2(4.99, -6.25), "facing": Vector3.LEFT},
 ]
 
 # Keep the post clear of Rook when facing Tobias from the west.
@@ -125,8 +125,7 @@ const PROPS := [
 const NPCS := [
 	{"name": "Kit", "label": "kit", "frames": "kit", "pos": Vector3(10.8, 0, -3.1), "facing": "left"},
 	{"name": "Tobias", "label": "keeper", "frames": "tobias", "pos": Vector3(7.2, 0, 1.0), "facing": "left",
-		# His lantern hangs on screen-left when he faces left or down.
-		"lantern": {"pos": Vector3(-0.35, 0.6, 0.1), "color": Color("#EEA964"), "energy": 1.2, "radius": 4.0}},
+		"lantern": {"color": Color("#EEA964"), "energy": 1.2, "radius": 4.0}},
 	{"name": "Lad", "label": "lad", "frames": "lad", "pos": Vector3(17.0, 0, 1.7), "facing": "left", "hidden_if": "lad_gone",
 		"block_size": Vector3(1.2, 2.0, 1.8)},
 	{"name": "Gull", "label": "gull", "frames": "gull", "pos": GULL_PERCH, "facing": "left", "hidden_if": "gull_befriended",
@@ -193,7 +192,7 @@ const WALLS := [
 
 ## Lamp glass drawn over-bright on top of its prop: {prop tex: region in px}.
 const PROP_GLOWS := {
-	"lamp_post": Rect2(6, 15, 13, 14),
+	"lamp_post": Rect2(12, 30, 26, 28),
 }
 
 ## Fog banks: {name, pos, size, density}.
@@ -225,19 +224,19 @@ const SCATTER_KEEP_OUT := [
 ]
 ## {tex, weight, sway}: sway is the wind lean of the top edge in texels.
 const SCATTER_KINDS := [
-	{"tex": "tuft_a", "weight": 3, "sway": 1.5}, {"tex": "tuft_b", "weight": 3, "sway": 1.5},
-	{"tex": "tuft_c", "weight": 2, "sway": 1.5}, {"tex": "flowers_a", "weight": 1, "sway": 1.0},
-	{"tex": "flowers_b", "weight": 1, "sway": 1.0}, {"tex": "pebbles", "weight": 1},
+	{"tex": "tuft_a", "weight": 3, "sway": 3.0}, {"tex": "tuft_b", "weight": 3, "sway": 3.0},
+	{"tex": "tuft_c", "weight": 2, "sway": 3.0}, {"tex": "flowers_a", "weight": 1, "sway": 2.0},
+	{"tex": "flowers_b", "weight": 1, "sway": 2.0}, {"tex": "pebbles", "weight": 1},
 ]
 ## Ivy hanging over each terrace wall's top edge, one 2 m sprite per step.
 const FRINGE_TEX := "weeds_wall"
-const FRINGE_SWAY := 1.0
+const FRINGE_SWAY := 2.0
 ## Sol's night sky on cards hung off the camera (as if at infinity). Card
 ## units are metres at `distance`, measured from the view axis; texel_m
 ## keeps sky pixels the size of world pixels on the crest, ~34 m out.
 ## Vic picked sky_b (cloud banks, 12-11) over sky_a (clear).
 const SKY := {
-	"tex": "sky_b", "distance": 100.0, "texel_m": 0.092, "bottom_y": 11.0,
+	"tex": "sky_b", "distance": 100.0, "texel_m": 0.046, "bottom_y": 11.0,
 	"parallax": 0.25, "moon": Vector2(-12.0, 21.0), "moon_energy": 2.2,
 	"clouds_y": 18.5, "clouds_speed": 0.004,
 	# Far out on a headland, so only its top shows over the hill.
@@ -246,44 +245,44 @@ const SKY := {
 ## Skyline flats on the crest of terrace 3 (backdrops/), billboard off.
 ## sway in texels; glow = backdrops/<tex>_glow at glow energy.
 const SKYLINE := [
-	{"name": "TreeWest", "tex": "tree_a", "pos": Vector3(-17.0, 7, -23.5), "sway": 2.0},
+	{"name": "TreeWest", "tex": "tree_a", "pos": Vector3(-17.0, 7, -23.5), "sway": 4.0},
 	{"name": "Chapel", "tex": "chapel", "pos": Vector3(-9.0, 7, -24.5), "glow": 2.0},
 	{"name": "HillRoofs", "tex": "hill_roofs", "pos": Vector3(2.5, 7, -25.0)},
-	{"name": "TreeMid", "tex": "tree_b", "pos": Vector3(8.5, 7, -23.0), "sway": 2.0},
-	{"name": "TreeEast", "tex": "tree_a", "pos": Vector3(25.0, 7, -23.5), "sway": 2.0},
+	{"name": "TreeMid", "tex": "tree_b", "pos": Vector3(8.5, 7, -23.0), "sway": 4.0},
+	{"name": "TreeEast", "tex": "tree_a", "pos": Vector3(25.0, 7, -23.5), "sway": 4.0},
 ]
 
 ## Look pass 3 set dressing, upright sprites with feet at pos (props/):
 ## {name, tex, pos, sway (texels), hang (swings from the top), bob (texels),
-## glow (bright pixels glow)}. The boat's canvas has 12 rows under its
+## glow (bright pixels glow)}. The boat's canvas has 24 rows under its
 ## waterline; the foreground posts and net stand in the water near the
 ## camera, where the tilt-shift blurs them.
 const WATER_Y := -1.6
 const DRESSING := [
-	{"name": "TreeByInn", "dir": "backdrops", "tex": "tree_b", "pos": Vector3(-3.45, 0, -8.6), "sway": 2.0},
-	{"name": "TreeByCottage", "dir": "backdrops", "tex": "tree_a", "pos": Vector3(3.45, 0, -8.65), "sway": 2.0},
-	{"name": "TreeByBoat", "dir": "backdrops", "tex": "tree_b", "pos": Vector3(13.6, 0, -8.6), "sway": 2.0, "flip": true},
-	{"name": "TreeWestHill", "dir": "backdrops", "tex": "tree_a", "pos": Vector3(-6.6, 2, -14.6), "sway": 2.0},
-	{"name": "IvyInn", "tex": "ivy", "pos": Vector3(-12.45, 4.78, -3.53), "sway": 1.0, "hang": true},
-	{"name": "IvyCottage", "tex": "ivy", "pos": Vector3(10.45, 3.28, -4.03), "sway": 1.0, "hang": true, "flip": true},
-	{"name": "IvyPath", "tex": "ivy", "pos": Vector3(3.55, 0.76, -8.86), "sway": 1.0, "hang": true},
-	{"name": "IvyTerrace", "tex": "ivy", "pos": Vector3(-3.6, 2.76, -14.86), "sway": 1.0, "hang": true, "flip": true},
-	{"name": "IvyBoat", "tex": "ivy", "pos": Vector3(14.25, 0.76, -8.86), "sway": 1.0, "hang": true, "flip": true},
-	{"name": "GorseFoot", "tex": "gorse", "pos": Vector3(3.2, 0, -4.7), "sway": 1.0},
-	{"name": "GorseWest", "tex": "gorse", "pos": Vector3(-3.35, 0, -7.9), "sway": 1.0, "flip": true},
-	{"name": "GorseCottage", "tex": "gorse", "pos": Vector3(12.5, 0, -5.2), "sway": 1.0},
-	{"name": "GorseEast", "tex": "gorse", "pos": Vector3(20.0, 0, -4.1), "sway": 1.0, "flip": true},
-	{"name": "GorseInn", "tex": "gorse", "pos": Vector3(-15.4, 0, -4.5), "sway": 1.0, "flip": true},
-	{"name": "GorseTerrace", "tex": "gorse", "pos": Vector3(-4.1, 2, -10.0), "sway": 1.0},
-	{"name": "GorseHigh", "tex": "gorse", "pos": Vector3(4.6, 4, -15.6), "sway": 1.0},
-	{"name": "MooredBoat", "tex": "moored_boat", "pos": Vector3(-2.0, WATER_Y - 12.0 / 32.0, 6.0), "bob": 1.0},
+	{"name": "TreeByInn", "dir": "backdrops", "tex": "tree_b", "pos": Vector3(-3.45, 0, -8.6), "sway": 4.0},
+	{"name": "TreeByCottage", "dir": "backdrops", "tex": "tree_a", "pos": Vector3(3.45, 0, -8.65), "sway": 4.0},
+	{"name": "TreeByBoat", "dir": "backdrops", "tex": "tree_b", "pos": Vector3(13.6, 0, -8.6), "sway": 4.0, "flip": true},
+	{"name": "TreeWestHill", "dir": "backdrops", "tex": "tree_a", "pos": Vector3(-6.6, 2, -14.6), "sway": 4.0},
+	{"name": "IvyInn", "tex": "ivy", "pos": Vector3(-12.45, 4.78, -3.53), "sway": 2.0, "hang": true},
+	{"name": "IvyCottage", "tex": "ivy", "pos": Vector3(10.45, 3.28, -4.03), "sway": 2.0, "hang": true, "flip": true},
+	{"name": "IvyPath", "tex": "ivy", "pos": Vector3(3.55, 0.76, -8.86), "sway": 2.0, "hang": true},
+	{"name": "IvyTerrace", "tex": "ivy", "pos": Vector3(-3.6, 2.76, -14.86), "sway": 2.0, "hang": true, "flip": true},
+	{"name": "IvyBoat", "tex": "ivy", "pos": Vector3(14.25, 0.76, -8.86), "sway": 2.0, "hang": true, "flip": true},
+	{"name": "GorseFoot", "tex": "gorse", "pos": Vector3(3.2, 0, -4.7), "sway": 2.0},
+	{"name": "GorseWest", "tex": "gorse", "pos": Vector3(-3.35, 0, -7.9), "sway": 2.0, "flip": true},
+	{"name": "GorseCottage", "tex": "gorse", "pos": Vector3(12.5, 0, -5.2), "sway": 2.0},
+	{"name": "GorseEast", "tex": "gorse", "pos": Vector3(20.0, 0, -4.1), "sway": 2.0, "flip": true},
+	{"name": "GorseInn", "tex": "gorse", "pos": Vector3(-15.4, 0, -4.5), "sway": 2.0, "flip": true},
+	{"name": "GorseTerrace", "tex": "gorse", "pos": Vector3(-4.1, 2, -10.0), "sway": 2.0},
+	{"name": "GorseHigh", "tex": "gorse", "pos": Vector3(4.6, 4, -15.6), "sway": 2.0},
+	{"name": "MooredBoat", "tex": "moored_boat", "pos": Vector3(-2.0, WATER_Y - 24.0 / WorldScale.TEXELS_PER_METRE, 6.0), "bob": 2.0},
 	{"name": "StringLanterns", "tex": "string_lanterns", "pos": Vector3(-9.0, 4.4, -3.85), "glow": 10.0},
-	{"name": "WashingLine", "tex": "washing_line", "pos": Vector3(14.5, 2.0, -9.6), "sway": 2.0, "hang": true},
+	{"name": "WashingLine", "tex": "washing_line", "pos": Vector3(14.5, 2.0, -9.6), "sway": 4.0, "hang": true},
 	{"name": "LobsterPotsInn", "tex": "lobster_pots", "pos": Vector3(-4.9, 0, -3.4)},
 	{"name": "LobsterPotsCottage", "tex": "lobster_pots", "pos": Vector3(11.4, 0, -3.9)},
 	{"name": "FgPostWest", "tex": "fg_post_rope", "pos": Vector3(-8.0, -2.4, 8.6)},
 	{"name": "FgPostEast", "tex": "fg_post_rope", "pos": Vector3(12.5, -2.4, 8.8)},
-	{"name": "FgNet", "tex": "fg_net_hanging", "pos": Vector3(5.3, -2.4, 8.5), "sway": 1.0, "hang": true},
+	{"name": "FgNet", "tex": "fg_net_hanging", "pos": Vector3(5.3, -2.4, 8.5), "sway": 2.0, "hang": true},
 ]
 ## Rain puddles lying flat on the quay: {tex, pos}.
 const PUDDLES := [

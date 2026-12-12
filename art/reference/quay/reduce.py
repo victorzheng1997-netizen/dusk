@@ -21,8 +21,8 @@ def reduce(name, folder, size):
 
 
 if __name__ == '__main__':
-    reduce('moorings', 'facades', (160, 52))
-    reduce('gorse', 'props', (96, 48))
-    reduce('repairs', 'textures', (64, 48))
-    reduce('decking', 'textures', (64, 64))
-    reduce('ivy', 'props', (120, 40))
+    reduce('moorings', 'facades', (320, 104))
+    reduce('gorse', 'props', (192, 96))
+    reduce('repairs', 'textures', (128, 96))
+    reduce('decking', 'textures', (128, 128))
+    reduce('ivy', 'props', (240, 80))

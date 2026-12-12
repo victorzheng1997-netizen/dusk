@@ -131,6 +131,13 @@ func set_pose(p: String) -> void:
 	_animate(0.0, 0.0)
 
 
+## Change the painted set in place (young Rook). Every set shares one canvas.
+func use_frames(dir: String) -> void:
+	frames_dir = dir
+	_frames.clear()
+	_animate(0.0, 0.0)
+
+
 ## A small emote above the head (res://art/world/icons/<icon>.png) for a
 ## moment. Without the icon art nothing shows.
 func show_icon(icon: String) -> void:

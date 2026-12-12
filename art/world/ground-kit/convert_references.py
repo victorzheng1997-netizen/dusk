@@ -84,7 +84,7 @@ def extract(scratch):
         x = index % 2 * half
         y = index // 2 * half
         bottom = y + half - (9 if name == "step_tread" else 0)
-        tile = source.crop((x, y, x + half, bottom)).resize((64, 64), Image.Resampling.BOX)
+        tile = source.crop((x, y, x + half, bottom)).resize((128, 128), Image.Resampling.BOX)
         write_grid(scratch, name, tile, periodic=True)
 
     source = Image.open(FOLDER / "props_reference.png").convert("RGBA")
@@ -98,14 +98,14 @@ def extract(scratch):
         art = cell.crop(bounds)
         if name == "pebbles":
             canvas = Image.new("RGBA", size)
-            canvas.paste(art.resize((size[0], 6), Image.Resampling.BOX), (0, 2))
+            canvas.paste(art.resize((size[0], 12), Image.Resampling.BOX), (0, 4))
         else:
             canvas = art.resize(size, Image.Resampling.BOX)
         write_grid(scratch, name, canvas)
 
 
 def export(scratch, root):
-    for name, size in [(name, (64, 64)) for name in TEXTURES] + list(SPRITES.items()):
+    for name, size in [(name, (128, 128)) for name in TEXTURES] + list(SPRITES.items()):
         folder = "textures" if name in TEXTURES else "props"
         colors = {key: (*color, 255) for key, color in zip(INDICES, palette_for(name))}
         colors["."] = (0, 0, 0, 0)

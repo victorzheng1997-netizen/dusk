@@ -114,7 +114,7 @@ func test_battle_frames_breathing_and_flame_anchors():
 				T.eq(actor.ink.get_shader_parameter("tex"), actor.texture)
 				if actor.species == "wick":
 					var texel: Vector2 = BattleFighter.FLAME_TEXELS[pose]
-					var xy := Vector2((texel.x - 31.5) * actor.forward.x, 59.5 - texel.y)
+					var xy := Vector2((texel.x - 63.5) * actor.forward.x, 119.5 - texel.y)
 					var wanted := Vector3(WorldScale.px(xy.x), WorldScale.px(xy.y), 0.05)
 					T.ok(actor.flame.position.is_equal_approx(wanted), path)
 					T.eq(actor.sparks.position, actor.flame.position)

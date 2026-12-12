@@ -10,6 +10,8 @@ Sol (art), others as Vic brings them in. These rules apply to every agent.
   for all pixel cleanup and editing. Do not install or use any other image
   editor, and remove any you installed earlier.
 - Read `docs/art/hd2d-style-guide.md` before drawing anything for the world.
+- Use the original in-game Rook in `game/art/world/chars/rook/` as the
+  benchmark for every human sprite. Compare new art beside Rook in game.
 - Method: image-generation references first, then reduce, palette-map and
   hand-clean in PhotoCraft. Never plot sprites from code. Scripts may only
   downscale, palette-map, assemble sheets and check.

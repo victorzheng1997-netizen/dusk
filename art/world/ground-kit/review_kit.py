@@ -1,4 +1,4 @@
-"""Validate the new ground kit and assemble its 6x review image."""
+"""Validate the new ground kit and assemble its 3x review image."""
 
 from collections import Counter
 from pathlib import Path
@@ -12,15 +12,15 @@ ROOT = FOLDER.parents[2]
 WORLD = ROOT / "game/art/world"
 TEXTURES = ("grass_v2", "step_tread", "step_riser", "terrace_wall")
 SPRITES = {
-    "tuft_a": (16, 11),
-    "tuft_b": (17, 10),
-    "tuft_c": (13, 14),
-    "flowers_a": (15, 12),
-    "flowers_b": (18, 10),
-    "weeds_wall": (64, 14),
-    "pebbles": (16, 8),
+    "tuft_a": (32, 22),
+    "tuft_b": (34, 20),
+    "tuft_c": (26, 28),
+    "flowers_a": (30, 24),
+    "flowers_b": (36, 20),
+    "weeds_wall": (128, 28),
+    "pebbles": (32, 16),
 }
-ZOOM = 6
+ZOOM = 3
 
 
 def inspect():
@@ -31,7 +31,7 @@ def inspect():
         if re.fullmatch(r"#[\dA-Fa-f]{6}", line)
     }
     images = {}
-    for name, size in [(name, (64, 64)) for name in TEXTURES] + list(SPRITES.items()):
+    for name, size in [(name, (128, 128)) for name in TEXTURES] + list(SPRITES.items()):
         folder = "textures" if name in TEXTURES else "props"
         asset = Image.open(WORLD / folder / f"{name}.png").convert("RGBA")
         pixels = Counter(asset.getdata())
@@ -41,16 +41,16 @@ def inspect():
         assert not colors - palette, f"{name}: off-palette colors {colors - palette}"
         if folder == "textures":
             assert alphas == {255}, f"{name}: texture has transparency"
-            assert asset.crop((0, 0, 1, 64)).tobytes() == asset.crop((63, 0, 64, 64)).tobytes(), (
+            assert asset.crop((0, 0, 1, 128)).tobytes() == asset.crop((127, 0, 128, 128)).tobytes(), (
                 f"{name}: horizontal wrap has mismatching edge pixels"
             )
-            assert asset.crop((0, 0, 64, 1)).tobytes() == asset.crop((0, 63, 64, 64)).tobytes(), (
+            assert asset.crop((0, 0, 128, 1)).tobytes() == asset.crop((0, 127, 128, 128)).tobytes(), (
                 f"{name}: vertical wrap has mismatching edge pixels"
             )
             if name == "step_tread":
-                middle = list(asset.crop((0, 8, 64, 56)).getdata())
-                bottom = asset.crop((0, 63, 64, 64)).getdata()
-                assert sum(sum(p[:3]) for p in bottom) / 64 > sum(sum(p[:3]) for p in middle) / len(middle), (
+                middle = list(asset.crop((0, 16, 128, 112)).getdata())
+                bottom = asset.crop((0, 127, 128, 128)).getdata()
+                assert sum(sum(p[:3]) for p in bottom) / 128 > sum(sum(p[:3]) for p in middle) / len(middle), (
                     f"{name}: front edge is not brighter than the slab faces"
                 )
         else:
@@ -76,21 +76,21 @@ def tiled_crop(tile, bounds):
 
 
 def assemble_mock(assets):
-    mock = tiled_crop(assets["grass_v2"], (0, 0, 268, 121))
-    wall = tiled_crop(assets["terrace_wall"], (0, 0, 192, 64))
-    mock.paste(wall, (0, 27))
-    for x in (0, 64, 128):
-        mock.alpha_composite(assets["weeds_wall"], (x, 27))
+    mock = tiled_crop(assets["grass_v2"], (0, 0, 536, 242))
+    wall = tiled_crop(assets["terrace_wall"], (0, 0, 384, 128))
+    mock.paste(wall, (0, 54))
+    for x in (0, 128, 256):
+        mock.alpha_composite(assets["weeds_wall"], (x, 54))
 
     tread, riser = assets["step_tread"], assets["step_riser"]
-    for y, u in ((28, 12), (49, 25), (70, 8)):
-        mock.paste(tiled_crop(tread, (u, 51, u + 76, 64)), (192, y))
-        mock.paste(tiled_crop(riser, (u, 14, u + 76, 22)), (192, y + 13))
+    for y, u in ((56, 24), (98, 50), (140, 16)):
+        mock.paste(tiled_crop(tread, (u, 102, u + 152, 128)), (384, y))
+        mock.paste(tiled_crop(riser, (u, 28, u + 152, 44)), (384, y + 26))
 
     for name, point in (
-        ("tuft_a", (44, 13)), ("tuft_b", (115, 6)), ("flowers_a", (161, 12)),
-        ("tuft_c", (11, 86)), ("flowers_b", (52, 96)), ("pebbles", (84, 104)),
-        ("tuft_b", (137, 91)), ("flowers_a", (172, 98)), ("tuft_a", (232, 103)),
+        ("tuft_a", (88, 26)), ("tuft_b", (230, 12)), ("flowers_a", (322, 24)),
+        ("tuft_c", (22, 172)), ("flowers_b", (104, 192)), ("pebbles", (168, 208)),
+        ("tuft_b", (274, 182)), ("flowers_a", (344, 196)), ("tuft_a", (464, 206)),
     ):
         mock.alpha_composite(assets[name], point)
     return mock
@@ -110,11 +110,11 @@ def contact_sheet(assets):
     title = ImageFont.truetype(font_path, 32)
     label = ImageFont.truetype(font_path, 17)
     draw.text((48, 24), "Dusk ground kit", font=title, fill=ink)
-    draw.text((1656, 39), "6x   32 texels per metre", font=label, fill=secondary, anchor="ra")
+    draw.text((1656, 39), "3x   64 texels per metre", font=label, fill=secondary, anchor="ra")
     for i, name in enumerate(TEXTURES):
         x = 48 + i * 408
         sheet.alpha_composite(enlarge(assets[name]), (x, 86))
-        draw.text((x, 482), f"{name}   64x64", font=label, fill=ink)
+        draw.text((x, 482), f"{name}   128x128", font=label, fill=ink)
 
     x = 48
     for name in SPRITES:

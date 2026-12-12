@@ -1,8 +1,8 @@
 extends RefCounted
 
 func test_display():
-	T.eq(ProjectSettings.get_setting("display/window/size/viewport_width"), 320)
-	T.eq(ProjectSettings.get_setting("display/window/size/viewport_height"), 180)
+	T.eq(ProjectSettings.get_setting("display/window/size/viewport_width"), 640)
+	T.eq(ProjectSettings.get_setting("display/window/size/viewport_height"), 360)
 	T.eq(ProjectSettings.get_setting("display/window/stretch/mode"), "canvas_items")
 	T.eq(ProjectSettings.get_setting("display/window/stretch/scale_mode"), "integer")
 	T.eq(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter"), 0)

@@ -64,7 +64,7 @@ for map in harbour cottage bedroom churchyard chapel inn inn_room marsh cannery 
 	[ -s "game/maps/$map.tscn" ] || die "Missing $map map (run tools/dev.sh first)"
 done
 stamp="game/.godot/harbour_build.sha256"
-if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$(shasum -a 256 game/world/harbour_layout.gd game/tools/build_harbour.gd game/tools/harbour_architecture.gd game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd game/tools/build_cannery.gd)" ]; then
+if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$(shasum -a 256 game/world/harbour_layout.gd game/tools/build_harbour.gd game/world/world_scale.gd game/tools/harbour_architecture.gd game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd game/tools/build_cannery.gd)" ]; then
 	die "harbour.tscn is out of date (run tools/dev.sh first)"
 fi
 
@@ -193,7 +193,11 @@ Controls
   Arrows or WASD   move        Shift  run
   Z / Space / Enter  talk, confirm
   X / Backspace    back        C      case file
-  Esc              menu (save, sound, window size, graphics)
+  Esc              menu (save, sound, display, graphics)
+
+In Options, select Resolution with the arrows and use left or right to
+change it. Native fills the available 16:9 area. Render scale changes
+the 3D world only. The panel shows both render and output sizes.
 
 Choose New Game to see the opening. Continue keeps your saved progress.
 Look for the bus ticket in Ada's kitchen. Face the front door by the

@@ -91,6 +91,13 @@ func frame_story(aim: Vector3, pitch: float, lens: float) -> void:
 	_swing(aim, pitch, 16.0, lens)
 
 
+## The same framing with no travel, for a cut behind a dark screen.
+func cut_story(aim: Vector3, pitch: float, lens: float) -> void:
+	frame_story(aim, pitch, lens)
+	_swing_tween.custom_step(SWING_TIME)
+	reset_physics_interpolation()
+
+
 func release(at := Vector3.INF) -> void:
 	if _battle_tween:
 		_battle_tween.kill()

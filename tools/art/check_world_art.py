@@ -3,8 +3,9 @@
 python -I tools/art/check_world_art.py --root game/art/world \
     --palette art/palette/master_palette.txt [--require all|none|textures,facades,props,chars]
 
-Every PNG must have its contract size and use only master-palette colours
-(alpha 0 ignored; *_glow layers may also use black). Files in a contract
+World PNGs must have their contract size and binary alpha. Check visible
+colours against the palette except for height and normal data. Glow layers
+may also use black. Files in a contract
 folder that the contract doesn't name are reported, and so are contract files
 missing from the required folders. Prints one line per problem, exits 1 on any.
 """
@@ -19,94 +20,96 @@ except ImportError:
     sys.stderr.write("check_world_art.py: Pillow not found (run tools/setup.sh)\n")
     sys.exit(1)
 
-TEX = (64, 64)
+FOOT_INSET = 8
+TEX = (128, 128)
 CONTRACT = {
     "textures": {n: TEX for n in ["cobbles", "cobbles_wet", "quay_wall", "steps", "planks",
                                   "grass", "rock", "slate_roof", "plaster_wall", "stone_wall",
                                   "grass_v2", "step_tread", "step_riser", "terrace_wall"]},
     "facades": {
-        "moorings": (160, 52),
-        "inn_front": (320, 192), "inn_front_glow": (320, 192),
-        "inn_side": (128, 192), "inn_side_glow": (128, 192),
-        "cottage_front": (224, 144), "cottage_front_glow": (224, 144),
-        "cottage_side": (112, 144),
+        "moorings": (320, 104),
+        "inn_front": (640, 384), "inn_front_glow": (640, 384),
+        "inn_side": (256, 384), "inn_side_glow": (256, 384),
+        "cottage_front": (448, 288), "cottage_front_glow": (448, 288),
+        "cottage_side": (224, 288),
     },
     "props": {
-        "chapel_door": (80, 112), "chapel_window": (48, 100), "chapel_window_glow": (48, 100),
-        "chapel_rose": (96, 96), "chapel_rose_glow": (96, 96), "chapel_bell": (48, 48),
-        "chapel_bus": (256, 96), "chapel_stop": (32, 88), "chapel_yew": (88, 168),
-        "chapel_stone_a": (32, 40), "chapel_stone_b": (32, 40), "chapel_wreath": (40, 38),
-        "chapel_marker": (36, 44), "chapel_candles": (24, 18),
-        "marsh_reed_a": (48, 65), "marsh_reed_b": (48, 50), "marsh_sedge": (40, 25),
-        "marsh_lilies": (48, 40), "marsh_skiff": (120, 48), "marsh_marker": (24, 76),
-        "cannery_window": (96, 64), "cannery_window_glow": (96, 64),
-        "cannery_gate": (112, 96), "cannery_pulley": (44, 58), "cannery_tins": (48, 36),
-        "cannery_boiler": (84, 100), "cannery_desk": (104, 54), "cannery_ledger": (32, 20),
-        "cannery_cabinet": (56, 78),
-        "marsh_willow": (154, 170),
-        "inn_hearth": (112, 88), "inn_bottles": (112, 60), "inn_bed": (112, 52),
-        "inn_ship": (72, 44), "inn_taps": (40, 32), "inn_keys": (40, 32),
-        "inn_tankards": (32, 16), "inn_bowl": (24, 14),
-        **{f"inn_regular_{who}_{i}": (64, 64) for who in "ab" for i in range(3)},
-        "cottage_rug": (112, 72), "cottage_mat": (56, 32), "cottage_boots": (24, 16),
-        "cottage_clock": (28, 42), "cottage_basket": (40, 24),
-        "cottage_dresser": (80, 72), "cottage_coat": (32, 52),
-        "cottage_chair": (48, 44), "cottage_lamp": (16, 24),
-        "cottage_kettle": (32, 16), "cottage_books": (32, 16),
-        "cottage_photo": (24, 20), "cottage_note": (16, 12),
-        "cottage_window": (56, 56), "cottage_bed": (80, 48),
-        "gorse": (96, 48), "ivy": (120, 40),
-        "barrel": (32, 32), "barrels": (64, 40), "crates": (64, 48), "net": (48, 40),
-        "inn_sign": (48, 80), "lamp_post": (24, 112), "bollard": (16, 24), "boat": (112, 48),
-        "fence": (64, 32), "rock_small": (32, 24), "bush": (48, 32),
+        "chapel_door": (160, 224), "chapel_window": (96, 200), "chapel_window_glow": (96, 200),
+        "chapel_rose": (192, 192), "chapel_rose_glow": (192, 192), "chapel_bell": (96, 96),
+        "chapel_bus": (512, 192), "chapel_stop": (64, 176), "chapel_yew": (176, 336),
+        "chapel_stone_a": (64, 80), "chapel_stone_b": (64, 80), "chapel_wreath": (80, 76),
+        "chapel_marker": (72, 88), "chapel_candles": (48, 36),
+        "marsh_reed_a": (96, 130), "marsh_reed_b": (96, 100), "marsh_sedge": (80, 50),
+        "marsh_lilies": (96, 80), "marsh_skiff": (240, 96), "marsh_marker": (48, 152),
+        "cannery_window": (192, 128), "cannery_window_glow": (192, 128),
+        "cannery_gate": (224, 192), "cannery_pulley": (88, 116), "cannery_tins": (96, 72),
+        "cannery_boiler": (168, 200), "cannery_desk": (208, 108), "cannery_ledger": (64, 40),
+        "cannery_cabinet": (112, 156),
+        "marsh_willow": (308, 340),
+        "inn_hearth": (224, 176), "inn_bottles": (224, 120), "inn_bed": (224, 104),
+        "inn_ship": (144, 88), "inn_taps": (80, 64), "inn_keys": (80, 64),
+        "inn_tankards": (64, 32), "inn_bowl": (48, 28),
+        **{f"inn_regular_{who}_{i}": (128, 128) for who in "ab" for i in range(3)},
+        "cottage_rug": (224, 144), "cottage_mat": (112, 64), "cottage_boots": (48, 32),
+        "cottage_clock": (56, 84), "cottage_basket": (80, 48),
+        "cottage_dresser": (160, 144), "cottage_coat": (64, 104),
+        "cottage_chair": (96, 88), "cottage_lamp": (32, 48),
+        "cottage_kettle": (64, 32), "cottage_books": (64, 32),
+        "cottage_photo": (48, 40), "cottage_note": (32, 24),
+        "cottage_window": (112, 112), "cottage_bed": (160, 96),
+        "gorse": (192, 96), "ivy": (240, 80),
+        "barrel": (64, 64), "barrels": (128, 80), "crates": (128, 96), "net": (96, 80),
+        "inn_sign": (96, 160), "lamp_post": (48, 224), "bollard": (32, 48), "boat": (224, 96),
+        "fence": (128, 64), "rock_small": (64, 48), "bush": (96, 64),
         # Ground kit: small things are sprites, not geometry.
-        "tuft_a": (16, 11), "tuft_b": (17, 10), "tuft_c": (13, 14),
-        "flowers_a": (15, 12), "flowers_b": (18, 10), "weeds_wall": (64, 14), "pebbles": (16, 8),
+        "tuft_a": (32, 22), "tuft_b": (34, 20), "tuft_c": (26, 28),
+        "flowers_a": (30, 24), "flowers_b": (36, 20), "weeds_wall": (128, 28), "pebbles": (32, 16),
         # Look pass 3: set dressing, foreground occluders, puddles.
-        "string_lanterns": (192, 48), "washing_line": (160, 64), "lobster_pots": (64, 40),
-        "moored_boat": (128, 64), "fg_post_rope": (32, 128), "fg_net_hanging": (64, 96),
-        "puddle_a": (64, 24), "puddle_b": (48, 20),
-        "chimney_smoke_0": (32, 64), "chimney_smoke_1": (32, 64), "chimney_smoke_2": (32, 64), "chimney_smoke_3": (32, 64),
-        "tern_0": (16, 16), "tern_1": (16, 16),
+        "string_lanterns": (384, 96), "washing_line": (320, 128), "lobster_pots": (128, 80),
+        "moored_boat": (256, 128), "fg_post_rope": (64, 256), "fg_net_hanging": (128, 192),
+        "puddle_a": (128, 48), "puddle_b": (96, 40),
+        "chimney_smoke_0": (64, 128), "chimney_smoke_1": (64, 128), "chimney_smoke_2": (64, 128), "chimney_smoke_3": (64, 128),
+        "tern_0": (32, 32), "tern_1": (32, 32),
     },
     # Look pass 3: the sky flat behind the hill and the skyline on it.
     "backdrops": {
-        "sky_a": (1600, 480), "sky_b": (1600, 480), "clouds": (1024, 160), "moon": (48, 48),
-        "lighthouse": (96, 288), "lighthouse_glow": (96, 288), "chapel": (192, 192), "chapel_glow": (192, 192),
-        "tree_a": (96, 128), "tree_b": (80, 112), "hill_roofs": (256, 96),
+        "sky_a": (3200, 960), "sky_b": (3200, 960), "clouds": (2048, 320), "moon": (96, 96),
+        "lighthouse": (192, 576), "lighthouse_glow": (192, 576), "chapel": (384, 384), "chapel_glow": (384, 384),
+        "tree_a": (192, 256), "tree_b": (160, 224), "hill_roofs": (512, 192),
     },
     # Look pass 3: particles and contact shadows.
     "fx": {
-        "moth_0": (6, 6), "moth_1": (6, 6), "ember_a": (2, 2), "ember_b": (3, 3), "dust": (2, 2),
-        "mist_wisp": (64, 24), "rain_streak": (1, 8), "splash_0": (8, 6), "splash_1": (8, 6), "splash_2": (8, 6),
-        "ripple_0": (16, 8), "ripple_1": (16, 8), "ripple_2": (16, 8), "ripple_3": (16, 8),
-        "leaf_0": (6, 6), "leaf_1": (6, 6),
-        "shadow_person": (24, 8), "shadow_creature": (20, 6), "shadow_small": (12, 4),
+        "moth_0": (12, 12), "moth_1": (12, 12), "ember_a": (4, 4), "ember_b": (6, 6), "dust": (4, 4),
+        "mist_wisp": (128, 48), "rain_streak": (2, 16), "splash_0": (16, 12), "splash_1": (16, 12), "splash_2": (16, 12),
+        "ripple_0": (32, 16), "ripple_1": (32, 16), "ripple_2": (32, 16), "ripple_3": (32, 16),
+        "leaf_0": (12, 12), "leaf_1": (12, 12),
+        "shadow_person": (48, 16), "shadow_creature": (40, 12), "shadow_small": (24, 8),
     },
     # Look pass 3: hand-painted greyscale height maps, one per block texture,
     # turned into normal maps by tools/art/height_to_normal.py. Greyscale, not palette.
     "heights": {n: TEX for n in ["cobbles", "cobbles_wet", "quay_wall", "planks", "plaster_wall", "stone_wall",
                                  "slate_roof_v2", "terrace_wall", "step_tread", "step_riser", "grass_v2"]},
 }
-CONTRACT["textures"].update(slate_roof_v2=TEX, decking=TEX, repairs=(64, 48))
-CONTRACT["battle/placeholder/tinclaw"] = {pose: (48, 48) for pose in ["idle", "attack", "hurt"]}
+CONTRACT["normals"] = CONTRACT["heights"].copy()
+CONTRACT["textures"].update(slate_roof_v2=TEX, decking=TEX, repairs=(128, 96))
+CONTRACT["battle/placeholder/tinclaw"] = {pose: (96, 96) for pose in ["idle", "attack", "hurt"]}
 BATTLE_POSES = "idle breathe windup attack cast guard hurt faint".split()
 for species in ("wick", "tinclaw", "gull", "haarmoth", "drownbell"):
-    CONTRACT[f"battle/{species}"] = {n: (64, 64) for n in BATTLE_POSES}
+    CONTRACT[f"battle/{species}"] = {n: (128, 128) for n in BATTLE_POSES}
 CONTRACT["battle/effects"] = {
-    "fire": (34, 20), "brine": (36, 24), "wind": (36, 22), "hit": (26, 24),
-    "cut": (32, 26), "shards": (30, 28), "cry": (24, 28), "ward": (40, 24), "feather": (16, 12),
+    "fire": (68, 40), "brine": (72, 48), "wind": (72, 44), "hit": (52, 48),
+    "cut": (64, 52), "shards": (60, 56), "cry": (48, 56), "ward": (80, 48), "feather": (32, 24),
 }
-CHAR_CANVAS = {"rook": (64, 64), "wick": (48, 48), "tobias": (64, 64), "lad": (64, 64), "gull": (32, 32)}
+CHAR_CANVAS = {"rook": (128, 128), "wick": (96, 96), "tobias": (128, 128), "lad": (128, 128), "gull": (64, 64)}
 
 
 # Kit stays at the cottage door. Only the three turns and key handover are used.
-CONTRACT["chars/kit"] = {n: (64, 64) for n in
+CONTRACT["chars/kit"] = {n: (128, 128) for n in
                          ("idle_down_0", "idle_up_0", "idle_right_0", "pose_hesitate", "pose_key")}
 for who, gestures in [("harrow", ["notes", "open"]), ("grace", ["fold", "look"]),
                       ("bryony", ["polish", "key"]), ("lettie", ["brooch", "lower"]),
                       ("pike", ["report", "lower"]), ("ferris", ["stop", "downcast"])]:
-    CONTRACT["chars/" + who] = {n: (64, 64) for n in
+    CONTRACT["chars/" + who] = {n: (128, 128) for n in
                                ["idle_down_0", "idle_up_0", "idle_right_0"] + ["pose_" + g for g in gestures]}
 POSES = {
     "rook": "ready bend lower crouch kneel lift tap offer reach pet sit beckon lock key insert turn handle bow",
@@ -130,8 +133,17 @@ for who, size in CHAR_CANVAS.items():
     CONTRACT[f"chars/{who}"] = {n: size for n in names}
 
 
-CONTRACT["chars/wick"].update({f"pose_{n}": (80, 48) for n in
+CONTRACT["chars/wick"].update({f"pose_{n}": (160, 96) for n in
                                ("sleep", "sleep_breathe", "peek", "sprawl")})
+
+# Nine years earlier. These actors have their own costumes and gestures.
+CONTRACT["chars/young_rook"] = dict.fromkeys(
+    char_names() + ["pose_" + n for n in "ticket reach lift hold tap offer".split()], (128, 128))
+CONTRACT["chars/ada"] = dict.fromkeys(
+    "idle_down_0 idle_right_0 pose_bend pose_tie pose_camera pose_wave".split(), (128, 128))
+CONTRACT["chars/puppy_wick"] = dict.fromkeys(
+    "idle_down_0 idle_right_0 pose_sleep pose_peek pose_held pose_paw".split(), (64, 64))
+CONTRACT["props"].update(day_window=(112, 112), wicker_basket=(80, 48), wicker_front=(80, 48))
 
 
 def load_palette(path):
@@ -148,18 +160,15 @@ def check_file(path, rel, want, palette):
     im = Image.open(path).convert("RGBA")
     if im.size != want:
         problems.append(f"{rel}: size {im.size[0]}x{im.size[1]}, want {want[0]}x{want[1]}")
-    if rel.startswith(("battle/effects/", "props/cottage_", "props/marsh_", "props/cannery_")):
-        alpha = im.getchannel("A")
-        if any(alpha.histogram()[1:255]) or not alpha.getbbox():
-            kind = "effects" if rel.startswith("battle/") else "props"
-            problems.append(f"{rel}: {kind} must be visible with binary alpha")
-    if (rel.startswith("chars/") and "/pose_" in rel) or rel.startswith(("chars/kit/", "chars/ferris/", "chars/pike/", "battle/drownbell/", "battle/haarmoth/", "battle/wick/", "battle/tinclaw/", "battle/gull/")):
-        alpha = im.getchannel("A")
-        if any(alpha.histogram()[1:255]):
-            problems.append(f"{rel}: acting poses require binary alpha")
+    alpha = im.getchannel("A")
+    if any(alpha.histogram()[1:255]) or not alpha.getbbox():
+        problems.append(f"{rel}: art must be visible with binary alpha")
+    if rel.startswith(("normals/", "heights/")) and alpha.getextrema()[0] != 255:
+        problems.append(f"{rel}: surface maps must be opaque")
+    if rel.startswith(("chars/", "battle/")) and not rel.startswith(("battle/effects/", "battle/placeholder/")):
         bounds = alpha.getbbox()
-        airborne = rel.startswith("chars/gull/pose_wings_")
-        if not bounds or bounds[3] > want[1] - 4 or (not airborne and bounds[3] != want[1] - 4):
+        airborne = rel.startswith(("chars/gull/pose_wings_", "chars/gull/walk_"))
+        if not bounds or bounds[3] > want[1] - FOOT_INSET or (not airborne and bounds[3] != want[1] - FOOT_INSET):
             problems.append(f"{rel}: empty or off the character's ground line")
     pixels = im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()
     if rel.startswith("heights/"):
@@ -167,6 +176,8 @@ def check_file(path, rel, want, palette):
         if bad:
             problems.append(f"{rel}: height maps must be greyscale ({len(bad)} coloured values)")
         return problems
+    if rel.startswith("normals/"):
+        return problems  # Generated data, checked for dimensions and opacity.
     allowed = palette | ({(0, 0, 0)} if rel.endswith("_glow.png") else set())
     bad = {p[:3] for p in pixels if p[3] > 0 and p[:3] not in allowed}
     if bad:

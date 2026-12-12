@@ -171,7 +171,7 @@ func _front() -> void:
 	_prop("Bell", "chapel_bell", Vector3(-6.24, 8.57, -6.45))
 	_roof("BelfryRoof", Vector3(-6.24, 11.35, -8.2), Vector3(4.25, 2.01, 4.8), slate)
 	_prop("TowerGlass", "chapel_window", Vector3(-6.24, 1.39, -6.16))
-	_prop("Ivy", "ivy", Vector3(-6.61, 4.05, -6.0), 1.0)
+	_prop("Ivy", "ivy", Vector3(-6.61, 4.05, -6.0), 2.0)
 	_spot("chapel_door", 0, -5.48, 2.45)
 
 
@@ -195,14 +195,14 @@ func _yard(root: Node3D) -> void:
 		_box("Coping%d" % side, Vector3(side*11.4,0.724,7.48), Vector3(18.1,0.11,0.64), cap)
 		_box("Border%d" % side, Vector3(side*1.53,0,-2.35), Vector3(0.17,0.13,6.4), cap)
 		_box("Kerb%d" % side, Vector3(side*1.53,0,5.58), Vector3(0.17,0.13,3.16), cap)
-		_prop("Shrub%d" % side, "bush", Vector3(side*4.7,0,-4.72), 0.7)
+		_prop("Shrub%d" % side, "bush", Vector3(side*4.7,0,-4.72), 1.4)
 		_votive("Welcome%d" % side, Vector3(side*1.5,0.09,-4.84))
 		for i in 8:
-			var tree := _prop("Yew%d_%d" % [side,i], "chapel_yew", Vector3(side*(6.3+i*2.35),0,-8.2-absf(sin(i*2))*3), 1.1)
+			var tree := _prop("Yew%d_%d" % [side,i], "chapel_yew", Vector3(side*(6.3+i*2.35),0,-8.2-absf(sin(i*2))*3), 2.2)
 			tree.flip_h = i%3 == 2
 			tree.position.y -= 0.36 * (i%4)
 		for i in 4:
-			var edge := _prop("EdgeTree%d_%d" % [side,i], "chapel_yew", Vector3(side*(15.3+i%2),0,-5.8+i*2.18), 1.1)
+			var edge := _prop("EdgeTree%d_%d" % [side,i], "chapel_yew", Vector3(side*(15.3+i%2),0,-5.8+i*2.18), 2.2)
 			edge.flip_h = i%2 == 0
 			edge.position.y -= 0.42 * (i%3)
 	for i in 11:
@@ -210,12 +210,12 @@ func _yard(root: Node3D) -> void:
 		var z: float = [-5.1,-4.45,-3.3,-1.45,-0.7,-5.2,-4.73,-5.45,-2.34,-0.86,-1.0][i]
 		_prop("Stone%d" % i, "chapel_stone_a" if i%2 else "chapel_stone_b", Vector3(x,0,z))
 		_fence("Footing%d" % i,x,z,0.78,0.36)
-		_prop("Flowers%d" % i, "flowers_a" if i%3 else "flowers_b", Vector3(x+0.39,0,z+0.2), 0.72)
-	_prop("YewWest", "chapel_yew", Vector3(-9,0,-5.9), 1.0)
-	_prop("YewEast", "chapel_yew", Vector3(8.68,0,-5.95), 1.0)
+		_prop("Flowers%d" % i, "flowers_a" if i%3 else "flowers_b", Vector3(x+0.39,0,z+0.2), 1.44)
+	_prop("YewWest", "chapel_yew", Vector3(-9,0,-5.9), 2.0)
+	_prop("YewEast", "chapel_yew", Vector3(8.68,0,-5.95), 2.0)
 	_prop("Ada", "chapel_marker", Vector3(7,0,-1.8))
 	_prop("Wreath", "chapel_wreath", Vector3(7.6,0,-1.63))
-	_prop("Gorse", "gorse", Vector3(10.8,0,-5.9), 1.0)
+	_prop("Gorse", "gorse", Vector3(10.8,0,-5.9), 2.0)
 	_fence("Marker", 7.09,-1.8,1.31,0.48)
 	_spot("ada_grave",7,-1.8,1.66,0.76)
 	_votive("ForAda",Vector3(5.53,0,-1.65),1.61)
@@ -228,7 +228,7 @@ func _yard(root: Node3D) -> void:
 		var x := rng.randf_range(1.72,15.2) * (1 if i%2 else -1)
 		var z := rng.randf_range(4.2,8.6) if i%3 == 0 else rng.randf_range(-6.2,-1.23 if x>0 else 0.66)
 		var key: String = ["tuft_a","tuft_b","tuft_c","flowers_b","tuft_b","flowers_a"][i%6]
-		_prop("Grass%d" % i,key,Vector3(x,0,z),0.9)
+		_prop("Grass%d" % i,key,Vector3(x,0,z),1.8)
 	for i in 2:
 		var fx: Dictionary = HarbourLayout.FX[i].duplicate()
 		fx.pos = Vector3(-2,0.22,-4.7) if i == 0 else Vector3(-3,6.5,-3)

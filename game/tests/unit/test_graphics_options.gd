@@ -23,7 +23,8 @@ func test_graphics_persistence_and_fallback():
 		T.eq(cfg.save(OPTS), OK)
 		var back := Options.load_from(OPTS)
 		T.eq(back.graphics, "high")
-		T.eq(back.window, "x6")
+		T.eq(back.window, "windowed")
+		T.eq(back.resolution, "1080p")
 	DirAccess.remove_absolute(OPTS)
 
 
@@ -87,19 +88,16 @@ func test_pause_graphics_keyboard_layout_and_reload():
 	await _press("move_up")
 	await _press("move_up")
 	await _press("confirm")
-	T.ok(menu._detail.text.begins_with("> Text speed"))
+	T.ok(menu._rows[0].has_node("Cursor"))
 	await _press("move_up")
-	T.ok(menu._detail.text.contains("> Graphics"))
+	T.ok(menu._rows[-1].has_node("Cursor"))
 	await _press("move_right")
 	T.eq(Game.options.graphics, "balanced")
 	T.ok(not h.get_node("Environment").environment.volumetric_fog_enabled)
-	var label := menu._detail
-	var panel := label.get_parent() as Panel
-	T.ok(label.text.contains("Balanced") and label.text.contains("X to go back"))
-	T.eq(label.get_visible_line_count(), label.get_line_count())
-	T.ok(label.get_rect().end.x <= panel.size.x - 6)
-	T.ok(label.get_rect().end.y <= panel.size.y - 6)
-	T.ok(panel.get_rect().end.y <= 180)
+	var panel := menu._settings
+	T.ok(menu._values[-1].text.contains("Balanced") and menu._keys.text.contains("X   Back"))
+	T.ok(Rect2(Vector2.ZERO, Options.GRID).encloses(panel.get_rect()))
+	T.ok(menu._readout.get_visible_line_count() == 4)
 	await _press("confirm")
 	T.eq(Game.options.graphics, "low")
 	T.ok(not h.get_node("Lights/LampWestLight").shadow_enabled)
@@ -108,9 +106,14 @@ func test_pause_graphics_keyboard_layout_and_reload():
 	T.ok(h.get_node("Lights/LampWestLight").shadow_enabled)
 	await _press("move_left")
 	T.eq(Game.options.graphics, "low")
-	for row in ["Text speed", "Master", "Music", "Ambience", "Effects", "Window", "Graphics"]:
+	for i in PauseMenu.SETTINGS.size():
 		await _press("move_down")
-		T.ok(label.text.contains("> " + row), row)
+		var row := menu._rows[i]
+		T.ok(row.has_node("Cursor"), row.text)
+		T.ok(Rect2(Vector2.ZERO, panel.size).encloses(row.get_rect()), row.text)
+		T.ok(Rect2(Vector2.ZERO, row.size).encloses(menu._values[i].get_rect()), row.text)
+		if i:
+			T.ok(not row.get_rect().intersects(menu._rows[i - 1].get_rect()), row.text)
 	await _press("cancel")
 	T.ok(menu.is_open() and menu._menu.active and not panel.visible)
 	T.eq(menu._menu.selected(), "Options")
@@ -125,6 +128,83 @@ func test_pause_graphics_keyboard_layout_and_reload():
 	T.ok(not h.get_node("Lights/LampEastLight").shadow_enabled)
 	T.ok(not h.get_node("Environment").environment.volumetric_fog_enabled)
 	h.free()
+	DirAccess.remove_absolute(OPTS)
+	Game.options = old
+	Game.busy = busy
+
+
+func test_legacy_resolution_and_malformed_display_options():
+	var cfg := ConfigFile.new()
+	for pair in [["x4", "720p"], ["x6", "1080p"], ["fullscreen", "Native"]]:
+		cfg.set_value("display", "window", pair[0])
+		T.eq(cfg.save(OPTS), OK)
+		var o := Options.load_from(OPTS)
+		T.eq(o.resolution, pair[1])
+		T.eq(o.window, "fullscreen" if pair[0] == "fullscreen" else "windowed")
+	cfg.set_value("display", "window", 4)
+	cfg.set_value("display", "resolution", "8K")
+	cfg.set_value("display", "render_percent", 0)
+	cfg.set_value("display", "fps_limit", -1)
+	cfg.set_value("display", "vsync", "false")
+	T.eq(cfg.save(OPTS), OK)
+	var back := Options.load_from(OPTS)
+	T.eq(back.window, "windowed")
+	T.eq(back.resolution, "1080p")
+	T.eq(back.render_percent, 100)
+	T.eq(back.fps_limit, 0)
+	T.ok(back.vsync)
+	DirAccess.remove_absolute(OPTS)
+
+
+func test_window_fit_supersampling_and_integer_grid():
+	var o := Options.new()
+	for pair in [["720p", 2], ["1080p", 3], ["1440p", 4], ["4K", 6]]:
+		o.resolution = pair[0]
+		var size := o.window_size(Vector2i(3840, 2160))
+		T.eq(size, Vector2i(640, 360) * int(pair[1]))
+		T.eq(o.world_scale(size.x), 1.0)
+	var laptop := Vector2i(3024, 1664)
+	T.eq(o.window_size(laptop), Vector2i(2560, 1440))
+	T.eq(o.world_scale(2560), 1.5)
+	T.eq(o.world_scale(1280), 2.0)
+	o.render_percent = 75
+	T.eq(o.world_scale(2560), 1.125)
+	o.resolution = "Native"
+	T.eq(o.window_size(laptop), Vector2i(2944, 1656))
+	T.eq(o.world_scale(2944), 0.75)
+	T.eq(Options.fit_size(Vector2i(3024, 1964), true), Vector2i(3024, 1701))
+	T.eq(Options.fit_size(Vector2i(3024, 1964), false), Vector2i(2560, 1440))
+
+
+func test_keyboard_display_settings_survive_restart():
+	var old := Game.options
+	var busy := Game.busy
+	Game.options = MenuOptions.new()
+	Game.busy = false
+	var menu := PauseMenu.new()
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.root.add_child(menu)
+	T.ok(menu.open())
+	menu._on_chosen("Options")
+	for i in 5:
+		await _press("move_down")
+	await _press("move_right")
+	await _press("move_down")
+	for res in ["1440p", "4K", "Native", "720p", "1080p", "1440p"]:
+		await _press("move_right")
+		T.eq(Options.load_from(OPTS).resolution, res)
+		T.ok(menu._values[6].text.contains(res))
+	for i in 3:
+		await _press("move_down")
+		await _press("move_left")
+	var back := Options.load_from(OPTS)
+	T.eq(back.window, "fullscreen")
+	T.eq(back.render_percent, 75)
+	T.eq(back.fps_limit, 120)
+	T.ok(not back.vsync)
+	menu.close()
+	menu.free()
+	tree.root.scaling_3d_scale = 1.0
 	DirAccess.remove_absolute(OPTS)
 	Game.options = old
 	Game.busy = busy

@@ -5,15 +5,23 @@ extends CanvasLayer
 signal open_case_file
 
 const LEVELS := ["volume", "music", "ambience", "effects"]
-const GRAPHICS_ROW := 6  # After text speed, four levels and window.
-const OPTION_COUNT := GRAPHICS_ROW + 1
+const SETTINGS := ["text_speed", "volume", "music", "ambience", "effects",
+	"window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]
+const TITLES := ["Text speed", "Master", "Music", "Ambience", "Effects",
+	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Graphics"]
 
 var _open := false
 var _root: Control
 var _menu: MenuList
 var _detail: Label
+var _settings: Panel
+var _rows: Array[Label] = []
+var _values: Array[Label] = []
+var _readout: Label
+var _keys: Label
+var _controls: String
 var _roster := preload("res://ui/party_roster.gd").new()
-var _sub := ""  # "", "party", "options"
+var _sub := ""  # "", "party", "saved", "options"
 var _opt_index := 0
 var _opened_frame := -1
 
@@ -24,25 +32,24 @@ func _ready() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
 	var panel := Panel.new()
-	panel.position = Vector2(220, 8)
-	panel.size = Vector2(92, 74)
+	panel.position = Vector2(440, 16)
+	panel.size = Vector2(184, 148)
 	panel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(panel)
 	_menu = MenuList.new()
-	_menu.position = Vector2(7, 6)
+	_menu.position = Vector2(15, 12)
 	_menu.add_theme_constant_override("separation", 0)
 	panel.add_child(_menu)
 	_menu.chosen.connect(_on_chosen)
 	var dpanel := Panel.new()
 	dpanel.name = "Detail"
-	dpanel.position = Vector2(8, 8)
-	dpanel.size = Vector2(206, 126)
+	dpanel.position = Vector2(16, 16)
+	dpanel.size = Vector2(412, 252)
 	dpanel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(dpanel)
 	_detail = Label.new()
-	_detail.position = Vector2(8, 6)
+	_detail.position = Vector2(16, 12)
 	_detail.size = dpanel.size - 2 * _detail.position
-	_detail.tab_stops = PackedFloat32Array([95])
 	_detail.modulate = Color(0.93, 0.9, 0.84)
 	dpanel.add_child(_detail)
 	_roster.position = _detail.position
@@ -50,19 +57,22 @@ func _ready() -> void:
 	dpanel.add_child(_roster)
 	var controls := Panel.new()
 	controls.name = "Controls"
-	controls.position = Vector2(8, 145)
-	controls.size = Vector2(304, 27)
+	controls.position = Vector2(16, 302)
+	controls.size = Vector2(608, 42)
 	controls.add_theme_stylebox_override("panel", UiArt.frame("nameplate"))
 	_root.add_child(controls)
-	var keys := Label.new()
-	keys.text = "WASD   Move      Shift   Run      Z   Interact      C   Case file      X   Back"
+	_keys = Label.new()
+	_keys.text = "WASD   Move      Shift   Run      Z   Interact      C   Case file      X   Back"
 	if Game.state.has_flag("prologue_pending"):
-		keys.text = "WASD   Move      Shift   Run      Z   Interact      X   Back"
-	keys.position = Vector2(6, 7)
-	keys.size = Vector2(292, 13)
-	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	keys.modulate = Color("#F3E5CC")
-	controls.add_child(keys)
+		_keys.text = "WASD   Move      Shift   Run      Z   Interact      X   Back"
+	_keys.position = Vector2(12, 9)
+	_keys.size = Vector2(584, 28)
+	_keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_keys.modulate = Color("#F3E5CC")
+	controls.add_child(_keys)
+	_controls = _keys.text
+	_build_settings()
+	get_window().size_changed.connect(_update_readout, CONNECT_DEFERRED)
 	_root.visible = false
 
 
@@ -83,6 +93,9 @@ func open() -> bool:
 		_menu.set_items(["Party", "Case File", "Save", "Options", "Back"])
 	_menu.active = true
 	_root.get_node("Detail").visible = false
+	_settings.hide()
+	_readout.get_parent().hide()
+	_keys.text = _controls
 	_root.visible = true
 	return true
 
@@ -119,7 +132,10 @@ func _on_chosen(item: String) -> void:
 			_opt_index = 0
 			_sub = "options"
 			_menu.active = false
-			_root.get_node("Detail").visible = true
+			_root.get_node("Detail").hide()
+			_settings.show()
+			_readout.get_parent().show()
+			_keys.text = "W / S   Select        A / D   Change        X   Back"
 			_draw_options()
 		"Back":
 			close()
@@ -132,39 +148,89 @@ func _show_detail(kind: String, text: String) -> void:
 	_root.get_node("Detail").visible = true
 
 
+func _build_settings() -> void:
+	_settings = Panel.new()
+	_settings.position = Vector2(16, 16)
+	_settings.size = Vector2(412, 278)
+	_settings.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
+	_root.add_child(_settings)
+	for i in SETTINGS.size():
+		var row := Label.new()
+		row.text = TITLES[i]
+		row.position = Vector2(16, 8 + i * 23 + (8 if i >= 5 else 0))
+		row.size = Vector2(380, 23)
+		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_settings.add_child(row)
+		_rows.append(row)
+		var value := Label.new()
+		value.position = Vector2(177, 0)
+		value.size = Vector2(200, 23)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(value)
+		_values.append(value)
+	var rule := ColorRect.new()
+	rule.position = Vector2(18, 127)
+	rule.size = Vector2(376, 1)
+	rule.color = Color("#57596D")
+	_settings.add_child(rule)
+	var info := Panel.new()
+	info.position = Vector2(440, 176)
+	info.size = Vector2(184, 118)
+	info.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
+	_root.add_child(info)
+	_readout = Label.new()
+	_readout.position = Vector2(8, 15)
+	_readout.size = Vector2(168, 88)
+	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_readout.modulate = Color("#DBB795")
+	info.add_child(_readout)
+
+
+func _update_readout() -> void:
+	if _sub != "options":
+		return
+	var win := get_window()
+	var output := Options.output_size(win)
+	var world := Vector2i((Vector2(output) * win.scaling_3d_scale).round())
+	_readout.text = "3D render\n%d x %d\nOutput\n%d x %d" % [world.x, world.y, output.x, output.y]
+
+
 func _draw_options() -> void:
 	var o := Game.options
-	var rows := [
-		"Text speed\t< %s >" % o.text_speed.capitalize(),
-		"Master\t< %d%% >" % roundi(o.volume * 100),
-		"Music\t< %d%% >" % roundi(o.music * 100),
-		"Ambience\t< %d%% >" % roundi(o.ambience * 100),
-		"Effects\t< %d%% >" % roundi(o.effects * 100),
-		"Window\t< %s >" % {"x4": "1280 x 720", "x6": "1920 x 1080", "fullscreen": "Fullscreen"}[o.window],
-		"Graphics\t< %s >" % o.graphics.capitalize(),
-	]
-	for i in rows.size():
-		rows[i] = ("> " if i == _opt_index else "  ") + rows[i]
-	_detail.text = "\n".join(rows) + "\n\nX to go back"
+	for i in SETTINGS.size():
+		var key: String = SETTINGS[i]
+		var value = o.get(key)
+		var caption: String
+		match key:
+			"volume", "music", "ambience", "effects": caption = "%d%%" % roundi(value * 100)
+			"render_percent": caption = "%d%%" % value
+			"fps_limit": caption = "%d fps" % value if value else "Unlimited"
+			"vsync": caption = "On" if value else "Off"
+			"resolution": caption = value
+			_: caption = value.capitalize()
+		var current := i == _opt_index
+		UiArt.set_cursor(_rows[i], current)
+		_rows[i].modulate = Color("#F8C786") if current else Color("#F3E5CC")
+		_values[i].text = "<  %s  >" % caption if current else caption
+	_update_readout()
 
 
 func _change_option(d: int) -> void:
 	var o := Game.options
-	match _opt_index:
-		0:
-			var keys := Options.SPEEDS.keys()
-			o.text_speed = keys[posmod(keys.find(o.text_speed) + d, keys.size())]
-		5:
-			o.window = Options.WINDOWS[posmod(Options.WINDOWS.find(o.window) + d, Options.WINDOWS.size())]
-		GRAPHICS_ROW:
-			var presets := Options.GRAPHICS
-			o.graphics = presets[posmod(presets.find(o.graphics) + d, presets.size())]
-			o.apply_graphics(get_parent())
-		_:
-			var key: String = LEVELS[_opt_index - 1]
-			o.set(key, clampf(snappedf(float(o.get(key)) + d * 0.1, 0.1), 0.0, 1.0))
-	if _opt_index != GRAPHICS_ROW:
-		o.apply(get_tree() if _opt_index == 5 else null)
+	var key: String = SETTINGS[_opt_index]
+	if key in LEVELS:
+		o.set(key, clampf(snappedf(float(o.get(key)) + d * 0.1, 0.1), 0.0, 1.0))
+		o.apply(null)
+	else:
+		var choices := Options.choices(key)
+		o.set(key, choices[posmod(choices.find(o.get(key)) + d, choices.size())])
+		match key:
+			"window", "resolution": o.apply_display(get_window())
+			"render_percent": o.sync_render_size(get_window())
+			"fps_limit", "vsync": o.apply_pacing()
+			"graphics": o.apply_graphics(get_parent())
 	o.save()
 	_draw_options()
 
@@ -174,16 +240,19 @@ func _process(_d: float) -> void:
 		return
 	if _sub == "options":
 		if Input.is_action_just_pressed("move_up"):
-			_opt_index = posmod(_opt_index - 1, OPTION_COUNT)
+			_opt_index = posmod(_opt_index - 1, SETTINGS.size())
 			_draw_options()
 		elif Input.is_action_just_pressed("move_down"):
-			_opt_index = posmod(_opt_index + 1, OPTION_COUNT)
+			_opt_index = posmod(_opt_index + 1, SETTINGS.size())
 			_draw_options()
 		elif Input.is_action_just_pressed("move_left"):
 			_change_option(-1)
 		elif Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("confirm"):
 			_change_option(1)
 		elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
+			_settings.hide()
+			_readout.get_parent().hide()
+			_keys.text = _controls
 			_sub = ""
 			_menu.active = true
 			_root.get_node("Detail").visible = false

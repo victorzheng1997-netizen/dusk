@@ -104,13 +104,13 @@ func _attach_story_script(r: Node3D) -> void:
 func _extend(r: Node3D, indoors := false) -> void:
 	var rook := Walker.new()
 	rook.frames_dir = "res://art/world/chars/rook"
-	rook.foot_inset_px = 4
+	rook.foot_inset_px = 8
 	rook.position = HarbourLayout.SPAWN
 	_add(r, rook, "Rook")
 	_capsule(rook, 0.3, 1.6)
 	var wick := Follower.new()
 	wick.frames_dir = "res://art/world/chars/wick"
-	wick.foot_inset_px = 4
+	wick.foot_inset_px = 8
 	wick.candle_flame = true
 	wick.position = HarbourLayout.SPAWN + Vector3(-1, 0, 0)
 	_add(r, wick, "Wick")
@@ -240,8 +240,8 @@ func _build_npcs(parent: Node, people: Array = HarbourLayout.NPCS) -> void:
 		n.hidden_if_flag = d.get("hidden_if", "")
 		n.start_facing = d.get("facing", "down")
 		n.placeholder_scale = d.get("scale", 1.0)
-		# Sol's frames keep 4 empty rows under the feet, like Rook's.
-		n.foot_inset_px = d.get("inset", 4)
+		# Sol's frames keep 8 empty rows under the feet, like Rook's.
+		n.foot_inset_px = d.get("inset", 8)
 		n.position = d.pos
 		_add(parent, n, d.name)
 		_capsule(n, 0.3, 1.6)
@@ -261,7 +261,7 @@ func _build_npcs(parent: Node, people: Array = HarbourLayout.NPCS) -> void:
 		if d.has("lantern"):
 			var l: Dictionary = d.lantern
 			var fl := FlickerLight.new()
-			fl.position = l.pos
+			fl.position = Npc.lantern_position(n.start_facing, "")
 			fl.light_color = l.color
 			fl.base_energy = l.energy
 			fl.light_energy = l.energy
@@ -830,9 +830,10 @@ func _build_ground(ground: Node) -> void:
 					if pick <= 0:
 						kind = k
 						break
-				p = p.snapped(Vector2.ONE * WorldScale.px(1))
+				# Two texels, so the scatter keeps its original rows and spacing.
+				p = p.snapped(Vector2.ONE * WorldScale.px(2))
 				var tex := _tex("props/" + kind.tex)
-				var half_width := WorldScale.px(tex.get_width() * 0.5 + ceilf(kind.get("sway", 0.0)))
+				var half_width := WorldScale.px(tex.get_width() * 0.5 + 2.0 * ceilf(kind.get("sway", 0.0) * 0.5))
 				# Snapping a clump can put two overlapping cards in one plane.
 				var row := Vector2(a.y, p.y)
 				var spans: Array = rows.get_or_add(row, [])

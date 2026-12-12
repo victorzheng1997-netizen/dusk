@@ -172,7 +172,7 @@ func _hover(seconds: float) -> void:
 	_motion = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_loops()
 	_motion.tween_method(func(t: float):
 		_beat(seconds + t * BEAT_SECONDS)
-		_bird.global_position = AWAY + Vector3.UP * WorldScale.px(roundi(sin(TAU * t) * 2.0))
+		_bird.global_position = AWAY + Vector3.UP * WorldScale.px(roundi(sin(TAU * t) * 4.0))
 	, 0.0, 1.0, BEAT_SECONDS)
 
 

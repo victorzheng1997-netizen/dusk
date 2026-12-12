@@ -110,7 +110,7 @@ func _pair(comfort := false, frame_pair := true) -> void:
 	# Put Wick just in front of the coat, so the muzzle and paws reliably
 	# cover the knee. Use the other side next to a wall or the pier edge.
 	# For the loss scene Wick turns away to put the flame by Rook's hand.
-	var gap := WorldScale.px(36 if comfort else 29)
+	var gap := WorldScale.px(72 if comfort else 58)
 	var goal := _wick.global_position
 	for sign_x in [side, -side]:
 		var candidate := at + Vector3(sign_x * gap, 0.06, 0.05)

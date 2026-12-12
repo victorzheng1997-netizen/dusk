@@ -37,14 +37,21 @@ listed here, people and models alike.
   spoken lines, her collar and ribbon across portraits and sprites, and
   the bedroom photograph scene. Vic proposed the collar and ribbon
   and chose the single loop with a long tail.
+  World art conversion to 64 texels per metre, animation anchors,
+  [replacement art and lighting maps](art/reference/native64/README.md),
+  palette checks and validation. Tobias's revised sprite and lantern
+  poses, light alignment and removal of the blue actor highlight.
   The [eight-chapter storyboard](docs/story/storyboard.md), playable
   departure prologue, Chapter 1 dialogue and investigation revisions,
   peaceful encounters, story choices, notebook updates and regression tests.
+  [Morning bus cast and animation art](art/reference/prologue/production/README.md),
+  cottage windows, wicker basket, bedroom photo and scene checks.
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
   T3 Code: original lead developer. Design docs and plans, initial game code and tests
   (Godot/GDScript), the art tools and checkers, cleanup of art to the pixel
   grid and palette, lighting and look passes, and editing of dialogue.
   Party switching, wild encounters, battle menu and engine tests.
+  World scaling, shaders, map builders and density regression tests.
   Cannery and office travel, save compatibility and regression tests.
   Party capacity and retry logic for Gull, version 2 saves, Continue,
   the harbour playthrough bot and reachability tests. Battle event timing,
@@ -53,6 +60,7 @@ listed here, people and models alike.
   and save compatibility across the cottage and harbour.
   Independent narrative reviews of the prologue and Chapter 1, including
   clue fairness, character voices and the consequences of player choices.
+  Morning bus staging, dialogue cues, transitions and prologue tests.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and
   battle sprites, the harbour texture and prop kit, UI frames, battle
@@ -104,11 +112,10 @@ All twenty-four sources are [CC0 1.0](https://creativecommons.org/publicdomain/z
 
 ## Fonts
 
-- Godot's built-in fallback font for dialogue text and choices.
-
 - **Jersey 10**, copyright 2023 The Soft Type Project Authors
   (github.com/scfried/soft-type-jersey), SIL Open Font License 1.1
   (`game/ui/fonts/OFL-Jersey10.txt`).
+- Godot's built-in font for dialogue and choices.
 - **Pixelify Sans**, copyright 2021 The Pixelify Sans Project Authors
   (github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1
   (`game/ui/fonts/OFL-PixelifySans.txt`).

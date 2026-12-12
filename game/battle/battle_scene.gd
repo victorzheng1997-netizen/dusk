@@ -30,7 +30,7 @@ const TAB_NAMES := {"party": "Switch", "friend": "Befriend", "leave": "Leave", "
 const CREAM := Color("#F3E5CC")
 const GOLD := Color("#F8C786")
 const MUTED := Color("#DBB795")
-const BAR_WIDTH := 96.0
+const BAR_WIDTH := 192.0
 
 ## Keep autoplay off for interactive shots. Set battle_seed before start to
 ## repeat a fight, then select_move and choose_move when move_pending is true.
@@ -386,19 +386,19 @@ func _show_tabs() -> void:
 		_tabs = _turn_tabs()
 	elif not engine.must_switch:
 		_tabs.append("moves")
-	var x := 8.0
+	var x := 16.0
 	for id in _tabs:
 		var title: String = TAB_NAMES[id]
 		var frame := Panel.new()
 		frame.add_theme_stylebox_override("panel", UiArt.frame("nameplate"))
 		_tab_bar.add_child(frame)
-		var label := _label(frame, Rect2(5, 2, 0, 12), 10, CREAM)
-		var width := ceilf(label.get_theme_font("font").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x) + 8.0
+		var label := _label(frame, Rect2(10, 4, 0, 24), 20, CREAM)
+		var width := ceilf(label.get_theme_font("font").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x) + 16.0
 		label.text = title
-		label.size = Vector2(width, 12)
-		frame.position = Vector2(x, 112)
-		frame.size = Vector2(width + 10.0, 16)
-		x += frame.size.x + 2.0
+		label.size = Vector2(width, 24)
+		frame.position = Vector2(x, 224)
+		frame.size = Vector2(width + 20.0, 32)
+		x += frame.size.x + 4.0
 		_tab_labels.append(label)
 	_tab_bar.visible = true
 
@@ -501,7 +501,7 @@ func _show_xp(animate := false) -> void:
 	var end := (level + 1) * (level + 1) * (level + 1)
 	var progress := 1.0 if level >= 100 else clampf(float(engine.player.xp - start) / (end - start), 0.0, 1.0)
 	var fill: ColorRect = _player_plate.xp
-	var width := roundf((BAR_WIDTH - 17) * progress)
+	var width := roundf((BAR_WIDTH - 34) * progress)
 	if animate and text_time > 0.0 and width != fill.size.x:
 		var tween := create_tween()
 		tween.tween_property(fill, "size:x", width, 0.32)
@@ -516,7 +516,7 @@ func _set_plate(side: String, animate := false) -> void:
 	var hp: int = _shown[side].hp
 	var maximum: int = _shown[side].maximum
 	plate.name.text = c.display_name()
-	plate.name.add_theme_font_size_override("font_size", 10 if plate.has("hp") and c.display_name().length() > 8 else 12)
+	plate.name.add_theme_font_size_override("font_size", 20 if plate.has("hp") and c.display_name().length() > 8 else 24)
 	plate.level.text = "Lv %d" % _shown[side].level
 	if plate.has("hp"):
 		plate.hp.text = "%d/%d" % [hp, maximum]
@@ -537,14 +537,14 @@ func _build() -> void:
 	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_root)
 	# Mirror the stage positions and leave the middle clear for the attack.
-	_player_plate = _plate(Vector2(8, 8), true)
-	_enemy_plate = _plate(Vector2(200, 8), false)
+	_player_plate = _plate(Vector2(16, 16), true)
+	_enemy_plate = _plate(Vector2(400, 16), false)
 	var panel := Panel.new()
-	panel.position = Vector2(8, 128)
-	panel.size = Vector2(304, 44)
+	panel.position = Vector2(16, 256)
+	panel.size = Vector2(608, 88)
 	panel.add_theme_stylebox_override("panel", UiArt.frame("battle_panel"))
 	_root.add_child(panel)
-	_text = _label(panel, Rect2(12, 6, 280, 32), 12, CREAM)
+	_text = _label(panel, Rect2(24, 12, 560, 64), 24, CREAM)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -552,20 +552,20 @@ func _build() -> void:
 	_moves_panel.visible = false
 	panel.add_child(_moves_panel)
 	_selection = ColorRect.new()
-	_selection.size = Vector2(142, 15)
+	_selection.size = Vector2(284, 30)
 	_selection.color = Color("#273949")
 	_moves_panel.add_child(_selection)
 	for i in Creature.MAX_MOVES:
 		var cell := Control.new()
-		cell.position = Vector2(8 + (i % 2) * 146, 6 + (i / 2) * 17)
+		cell.position = Vector2(16 + (i % 2) * 292, 12 + (i / 2) * 34)
 		_moves_panel.add_child(cell)
 		var icon := TextureRect.new()
-		icon.size = Vector2(10, 10)
-		icon.position = Vector2(4, 3)
+		icon.size = Vector2(20, 20)
+		icon.position = Vector2(8, 6)
 		cell.add_child(icon)
 		_move_icons.append(icon)
-		_move_labels.append(_label(cell, Rect2(18, 1, 86, 13), 12, CREAM))
-		var type_label := _label(cell, Rect2(104, 1, 32, 13), 10, MUTED)
+		_move_labels.append(_label(cell, Rect2(36, 2, 172, 26), 24, CREAM))
+		var type_label := _label(cell, Rect2(208, 2, 64, 26), 20, MUTED)
 		type_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_move_types.append(type_label)
 	_tab_bar = Control.new()
@@ -588,41 +588,41 @@ func _plate(pos: Vector2, show_hp: bool) -> Dictionary:
 	var frame := Panel.new()
 	frame.add_theme_stylebox_override("panel", UiArt.frame("nameplate"))
 	frame.position = pos
-	frame.size = Vector2(112, 37 if show_hp else 26)
+	frame.size = Vector2(224, 74 if show_hp else 52)
 	_root.add_child(frame)
-	var creature_name := _label(frame, Rect2(8, 3, 44, 13), 12, CREAM)
-	var level := _label(frame, Rect2(52, 4, 22, 12), 10, MUTED)
+	var creature_name := _label(frame, Rect2(16, 6, 88, 26), 24, CREAM)
+	var level := _label(frame, Rect2(104, 8, 44, 24), 20, MUTED)
 	var badge := Panel.new()
 	badge.add_theme_stylebox_override("panel", UiArt.frame("nameplate"))
-	badge.position = Vector2(0 if show_hp else 74, frame.size.y)
-	badge.size = Vector2(38, 16)
+	badge.position = Vector2(0 if show_hp else 148, frame.size.y)
+	badge.size = Vector2(76, 32)
 	badge.hide()
 	frame.add_child(badge)
-	var status := _label(badge, Rect2(2, 2, 34, 12), 10, GOLD)
+	var status := _label(badge, Rect2(4, 4, 68, 24), 20, GOLD)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var plate := {"name": creature_name, "level": level, "badge": badge, "status": status}
 	if show_hp:
-		var hp := _label(frame, Rect2(74, 4, 30, 12), 10, CREAM)
+		var hp := _label(frame, Rect2(148, 8, 60, 24), 20, CREAM)
 		hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		plate.hp = hp
-		_label(frame, Rect2(8, 21, 16, 11), 10, CREAM).text = "XP"
+		_label(frame, Rect2(16, 42, 32, 22), 20, CREAM).text = "XP"
 		var xp_track := ColorRect.new()
-		xp_track.position = Vector2(25, 25)
-		xp_track.size = Vector2(BAR_WIDTH - 17, 4)
+		xp_track.position = Vector2(50, 50)
+		xp_track.size = Vector2(BAR_WIDTH - 34, 8)
 		xp_track.color = Color("#314655")
 		frame.add_child(xp_track)
 		var fill := ColorRect.new()
 		fill.color = CREAM
-		fill.size = Vector2(0, 4)
+		fill.size = Vector2(0, 8)
 		xp_track.add_child(fill)
 		plate.xp = fill
 	else:
-		level.position.x = 82
+		level.position.x = 164
 		level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var track := ColorRect.new()
 	track.color = Color("#464863")
-	track.position = Vector2(8, 17)
-	track.size = Vector2(BAR_WIDTH, 3)
+	track.position = Vector2(16, 34)
+	track.size = Vector2(BAR_WIDTH, 6)
 	frame.add_child(track)
 	var bar := ColorRect.new()
 	bar.size = track.size

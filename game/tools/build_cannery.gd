@@ -80,7 +80,7 @@ func _yard() -> void:
 		_box("Awning",Vector3(x,3.53,-2.68),Vector3(3.84,0.2,1.35),steel)
 	_box("Gantry",Vector3(-6,3.96,-2.35),Vector3(6.3,0.24,0.31),iron)
 	var pulley := _picture("Pulley","cannery_pulley",-6.3,2.04,-2.28)
-	var swing: ShaderMaterial = b._sway_mat(pulley.texture,false,2.0).duplicate()
+	var swing: ShaderMaterial = b._sway_mat(pulley.texture,false,4.0).duplicate()
 	swing.set_shader_parameter("hang",true)
 	pulley.material_override = swing
 	_picture("Bell","chapel_bell",-3.58,2.46,-2.36)
@@ -186,7 +186,7 @@ func _office() -> void:
 	_cloth("mat",0,2.91)
 	_picture("Desk","cannery_desk",0,0,-0.66)
 	_solid("DeskBody",Vector3(0,0.65,-1.12),Vector3(3.2,1.3,0.94))
-	_picture("Ledger","cannery_ledger",0,33.0/32.0,-0.625)
+	_picture("Ledger","cannery_ledger",0,WorldScale.px(66),-0.625)
 	_lamp("DeskLight",1.17,1.23,-0.56,3.75)
 	_picture("Seat","cottage_chair",-2.17,0,-0.31).flip_h = true
 	_solid("ChairBody",Vector3(-2.16,0.56,-0.58),Vector3(1,1.12,0.63))

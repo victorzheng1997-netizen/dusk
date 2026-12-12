@@ -25,7 +25,7 @@ func test_every_block_material_is_at_density():
 		var m = mi.get_active_material(0)
 		if m is StandardMaterial3D and m.uv1_triplanar:
 			n += 1
-			T.eq(m.uv1_scale.x * m.albedo_texture.get_width(), 32.0, mi.name)
+			T.eq(m.uv1_scale.x * m.albedo_texture.get_width(), 64.0, mi.name)
 	T.ok(n >= 6, "triplanar blocks %d" % n)
 	h.free()
 
@@ -60,7 +60,7 @@ func test_sprites_use_world_scale():
 		# Stand-ins from the 2D build are scaled up until Sol's sprites land.
 		if s.texture and s.texture.resource_path.contains("/placeholder/"):
 			continue
-		T.eq(s.pixel_size, 1.0 / 32.0, s.name)
+		T.eq(s.pixel_size, 1.0 / 64.0, s.name)
 	h.free()
 
 
@@ -83,7 +83,7 @@ func test_water_and_wet_stone():
 	var m := water.get_active_material(0) as ShaderMaterial
 	T.ok(m != null and m.shader.resource_path.ends_with("water.gdshader"), "water shader")
 	if m:
-		T.eq(m.get_shader_parameter("texel_density"), 32.0)
+		T.eq(m.get_shader_parameter("texel_density"), 64.0)
 		T.ok(m.get_shader_parameter("normal_a") is Texture2D and m.get_shader_parameter("normal_b") is Texture2D)
 	# Glossy wet stone threw window lights into floating blobs mid-road.
 	for part in ["QuaySlab", "QuayWet"]:
@@ -286,6 +286,26 @@ func test_tobias_lantern_has_source():
 	T.ok(l is OmniLight3D, "lantern light")
 	if l is OmniLight3D:
 		T.ok(l.light_cull_mask & 1, "lights the world, not only characters")
+	h.free()
+
+
+func test_lantern_light_falls_inside_the_painted_glass():
+	var h := _scene()
+	var keeper := h.get_node("Npcs/Tobias") as Npc
+	var light := keeper.get_node("Lantern") as OmniLight3D
+	var sprite := keeper.get_node("Sprite") as Sprite3D
+	T.eq(light.position, Npc.lantern_position(keeper.start_facing, ""))
+	for direction in ["left", "right", "down", "up"]:
+		keeper.facing = direction
+		for frame in ["", "dip", "regret"]:
+			keeper.set_pose(frame)
+			var image := sprite.texture.get_image()
+			var x := floori(image.get_width() * 0.5 + light.position.x / sprite.pixel_size)
+			if sprite.flip_h:
+				x = image.get_width() - 1 - x
+			var y := image.get_height() - keeper.foot_inset_px - roundi(light.position.y / sprite.pixel_size)
+			var colour := image.get_pixel(x, y)
+			T.ok(colour.is_equal_approx(Color("#F8C786")), "%s %s glass at %d,%d" % [direction, frame, x, y])
 	h.free()
 
 

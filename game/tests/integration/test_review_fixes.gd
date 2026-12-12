@@ -126,7 +126,7 @@ func test_deduction_card_waits_for_player():
 # Important: window can't shrink below one whole scale.
 func test_window_min_size():
 	Game.options.apply(Engine.get_main_loop())
-	T.eq(_root().min_size, Vector2i(320, 180))
+	T.eq(_root().min_size, Vector2i(640, 360))
 
 
 # A dialogue that ends at once must not leave its caller waiting.

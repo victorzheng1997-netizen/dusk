@@ -8,23 +8,23 @@ extends Walker
 
 const TRAIL_STEP := 0.05
 const TRAIL_MAX := 200
-## Hot texel on Wick's tail, measured from the upper left of the art.
+## Bright texel nearest the centre of each flame, measured on the final art.
 ## Each row is idle, then walk frames 0 through 3. Left mirrors right.
 const FLAME_TEXELS := {
-	"right": [Vector2(5, 31), Vector2(5, 31), Vector2(5, 31), Vector2(5, 31), Vector2(4, 31)],
-	"down": [Vector2(32, 37), Vector2(31, 37), Vector2(31, 37), Vector2(31, 37), Vector2(31, 37)],
-	"up": [Vector2(32, 36), Vector2(31, 37), Vector2(32, 36), Vector2(31, 36), Vector2(31, 36)],
+	"right": [Vector2(11, 62), Vector2(11, 61), Vector2(10, 63), Vector2(10, 63), Vector2(10, 63)],
+	"down": [Vector2(65, 74), Vector2(63, 74), Vector2(63, 72), Vector2(63, 74), Vector2(63, 74)],
+	"up": [Vector2(65, 74), Vector2(63, 74), Vector2(65, 72), Vector2(64, 73), Vector2(63, 72)],
 }
 
 ## Right-facing story frames. The same flip as the sprite applies below.
 const POSE_FLAMES := {
-	"sleep": Vector2(10, 34), "sleep_breathe": Vector2(10, 34),
-	"peek": Vector2(10, 34), "sprawl": Vector2(10, 34),
-	"sit": Vector2(7, 36), "sit_breathe": Vector2(7, 36), "sit_blink": Vector2(7, 36),
-	"lower": Vector2(5, 33), "chin": Vector2(4, 31), "paw_lift": Vector2(4, 31),
-	"paw_one": Vector2(5, 31), "paws": Vector2(6, 33), "sniff": Vector2(4, 22),
-	"happy": Vector2(8, 14), "uneasy": Vector2(5, 41), "growl": Vector2(2, 21),
-	"alert": Vector2(10, 15), "listen": Vector2(3, 23), "search": Vector2(8, 16),
+	"sleep": Vector2(19, 67), "sleep_breathe": Vector2(19, 67),
+	"peek": Vector2(19, 66), "sprawl": Vector2(20, 65),
+	"sit": Vector2(14, 71), "sit_breathe": Vector2(14, 71), "sit_blink": Vector2(14, 71),
+	"lower": Vector2(10, 66), "chin": Vector2(9, 62), "paw_lift": Vector2(9, 61),
+	"paw_one": Vector2(11, 64), "paws": Vector2(13, 65), "sniff": Vector2(8, 44),
+	"happy": Vector2(16, 27), "uneasy": Vector2(10, 83), "growl": Vector2(6, 43),
+	"alert": Vector2(21, 29), "listen": Vector2(6, 46), "search": Vector2(16, 33),
 }
 
 @export var target_path: NodePath

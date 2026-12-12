@@ -88,8 +88,8 @@ func test_plate_moves_only_when_hit_shown():
 	b._refresh_plates()
 	foe.hp = 0  # The engine has already resolved a later hit.
 	await b._play({"t": "damage", "side": "enemy", "hp": 10, "mult": 1.0})
-	T.ok(is_equal_approx(b._enemy_plate.bar.size.x, 96.0 * 10 / foe.max_hp()))
-	T.eq(b._player_plate.bar.size.x, 96.0)
+	T.ok(is_equal_approx(b._enemy_plate.bar.size.x, 192.0 * 10 / foe.max_hp()))
+	T.eq(b._player_plate.bar.size.x, 192.0)
 	b.free()
 
 
@@ -101,7 +101,7 @@ func test_stage_plays_both_sides_and_faint():
 	T.eq(await b.start("lad_quay", stage), "won")
 	T.ok(stage.actions.has(["player", "attack"]))
 	T.ok(stage.actions.has(["foe", "hurt"]))
-	T.eq(stage.first_foe_hurt_width, 96.0)
+	T.eq(stage.first_foe_hurt_width, 192.0)
 	T.eq(b._enemy_plate.bar.size.x, 0.0)
 	T.eq(stage.actions.back(), ["foe", "faint"])
 	b.free()
@@ -183,9 +183,9 @@ func test_xp_bar_fills_then_carries_progress_into_next_level():
 	T.eq(b._player_plate.xp.size.x, 0.0)
 	wick.gain_xp(582)
 	await b._play_turn([{"t": "xp", "amount": 582}])
-	T.eq(b._player_plate.xp.size.x, 79.0)
+	T.eq(b._player_plate.xp.size.x, 158.0)
 	await b._play_turn([{"t": "level", "level": 13}])
-	T.eq(b._player_plate.xp.size.x, 16.0)
+	T.eq(b._player_plate.xp.size.x, 33.0)
 	b.free()
 
 
@@ -439,7 +439,7 @@ func test_switch_stages_the_newcomer_before_the_enemy_hits():
 	T.eq(b._stage.calls.slice(0, 2), [["switch", "gull"], ["condition", "player", top, top, ""]])
 	T.eq(b._stage.plates[0][1], "%d/%d" % [top, top])
 	T.eq(b._player_plate.name.text, gull.display_name())
-	T.eq(b._player_plate.xp.size.x, 40.0)
+	T.eq(b._player_plate.xp.size.x, 79.0)
 	T.eq(b._player_plate.hp.text, "%d/%d" % [gull.hp, top])
 	b.free()
 

@@ -9,7 +9,7 @@ render_mode cull_disabled, depth_draw_opaque;
 uniform sampler2D tex : source_color, filter_nearest;
 uniform bool billboard_y = true;
 // Lean of the top edge at the strongest gust, in texels.
-uniform float amp_px = 1.5;
+uniform float amp_px = 3.0;
 uniform float speed = 1.0;
 // Lit windows: a glow layer, its strength, and how fast a lighthouse beam
 // turns (0 = steady). The beam flares as it sweeps past the viewer.
@@ -21,7 +21,7 @@ uniform float self_glow = 0.0;
 uniform float self_glow_min = 0.75;
 // A lantern must not be lit again by its own point light.
 uniform bool glass = false;
-// Actors have a stable pixel origin and a faint moonlit upper edge.
+// Snap actors to a stable pixel origin. Keep the painted silhouette unlit by emission.
 uniform bool actor = false;
 uniform bool candle = false;
 uniform float candle_energy = 1.0;
@@ -31,7 +31,7 @@ uniform float dissolve = 0.0;
 uniform bool hang = false;
 // Floating: bob up and down this many texels (a moored boat).
 uniform float bob_px = 0.0;
-const float TEXEL = 1.0 / 32.0;
+const float TEXEL = 1.0 / 64.0;
 
 void vertex() {
 	if (billboard_y) {
@@ -76,16 +76,13 @@ void fragment() {
 		EMISSION = c.rgb * vec3(1.0, 0.76, 0.46) * self_glow;
 	}
 	if (actor) {
-		vec2 px = 1.0 / vec2(textureSize(tex, 0));
 		if (dissolve > 0.0) {
+			vec2 px = 1.0 / vec2(textureSize(tex, 0));
 			vec2 cell = floor(UV / px);
 			float rank = fract(dot(cell, vec2(0.375, 0.6875)));
 			ALPHA *= step(dissolve, rank);
 		}
 		EMISSION += hit_flash * vec3(1.0, 0.68, 0.38);
-		float top = 1.0 - texture(tex, UV - vec2(0.0, px.y)).a;
-		float rim = top * (1.0 - smoothstep(0.32, 0.75, UV.y));
-		EMISSION += rim * vec3(0.045, 0.07, 0.11);
 	}
 	if (candle) {
 		// Wick's hot golds, excluding the cream on the muzzle and chest.

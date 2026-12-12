@@ -6,7 +6,7 @@ render_mode unshaded, fog_disabled, cull_disabled, shadows_disabled, depth_draw_
 
 uniform sampler2D tex : source_color, filter_nearest, repeat_enable;
 // Card metres per texel.
-uniform float texel_m = 0.092;
+uniform float texel_m = 0.046;
 // Above 1 the glow picks it up (the moon).
 uniform float energy = 1.0;
 // Texture widths per second, for drifting clouds.
