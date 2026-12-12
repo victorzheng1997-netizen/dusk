@@ -19,7 +19,7 @@ void fragment() {
 	c = mix(c, c * tint * 1.6, split_tone * (1.0 - abs(lum - 0.3)));
 	c = (c - 0.18) * contrast + 0.18;
 	vec2 d = (SCREEN_UV - 0.5) * vec2(1.0, 0.75);
-	float v = smoothstep(vignette_soft, 0.05, length(d) * 1.4);
+	float v = 1.0 - smoothstep(0.05, vignette_soft, length(d) * 1.4);
 	c *= mix(1.0 - vignette, 1.0, v);
 	COLOR = vec4(max(c, vec3(0.0)), 1.0);
 }

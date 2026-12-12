@@ -1,0 +1,188 @@
+extends RefCounted
+## Exercise the same routes as the movies, with no teleports or story cheats.
+
+const NAV := preload("res://tests/harbour_nav.gd")
+const SAVE := "user://inn_visit_test.json"
+var tree := Engine.get_main_loop() as SceneTree
+var old_state := Game.state
+var old_path := Game.save_path
+var old_busy := Game.busy
+
+
+func _start() -> void:
+	Game.new_game()
+	Game.save_path = SAVE
+	Game.busy = false
+	Game.state.set_flag("intro_done")
+
+
+func _clean() -> void:
+	if tree.current_scene:
+		tree.current_scene.free()
+	Game.busy = old_busy
+	Game.save_path = old_path
+	Game.state = old_state
+	if FileAccess.file_exists(SAVE):
+		DirAccess.remove_absolute(SAVE)
+
+
+func _route(id: String) -> void:
+	var data: Dictionary = ShotDirector.load_shot_file("tools/shots/" + id + ".json").shots[0]
+	for step in data.steps:
+		for op in ["set_flags", "clear_flags", "teleport", "add_clues", "dialogue"]:
+			T.ok(not step.has(op), "earn each step")
+		if step.has("talk"):
+			step.beat = 0.01
+	_start()
+	T.eq(Game.travel("harbour", Vector3.INF, Vector2.DOWN), OK)
+	Game.state.party[0].hp = 1
+	Game.state.party[0].status = "Burned"
+	await tree.scene_changed
+	var director := ShotDirector.new()
+	director.shot_data = data
+	director.quit_on_finish = false
+	tree.current_scene.add_child(director)
+	var report: Dictionary = await director.finished
+	T.eq(report.stuck, [])
+	T.eq(report.timed_out, [])
+	director.queue_free()
+	T.ok(not Game.busy)
+
+
+func test_interviews_to_evidence_to_rest_and_continue():
+	await _route("inn")
+	var saved := SaveSystem.load_state(SAVE)
+	T.eq(saved.case_file.deductions, ["d_alibi"])
+	T.eq(saved.case_file.clues, ["inn_drink", "city_alibi"])
+	for flag in ["met_bryony", "met_lettie", "lettie_truth", "lettie_trusted", "bryony_confided", "bed_claimed", "room_visited", "inn_visited"]:
+		T.ok(saved.has_flag(flag), flag)
+	T.eq(saved.party[0].hp, saved.party[0].max_hp())
+	T.eq(saved.party[0].status, "")
+	T.ok(not saved.has_flag("inn_rest_pending"))
+	var h := tree.current_scene as Harbour
+	T.eq(Game.state.map, "inn_room")
+	var at := h.rook.position
+	var facing := h.rook.facing_vec
+	T.eq(Game.save_now(), OK)
+	h.free()
+	Game.new_game()
+	T.ok(Game.continue_game())
+	T.eq(tree.change_scene_to_file(Game.map_path(Game.state.map)), OK)
+	await tree.scene_changed
+	h = tree.current_scene
+	T.ok(at.distance_to(h.rook.position) < 0.05)
+	T.ok(facing.is_equal_approx(h.rook.facing_vec))
+	T.ok(not Game.busy)
+	T.ok(h.wick.is_physics_processing() and not h.dialogue.is_open())
+	_clean()
+
+
+func test_every_room_interaction_reachable_and_can_return():
+	_start()
+	for id in ["inn", "inn_room"]:
+		var h: Harbour = load(Game.map_path(id)).instantiate()
+		h.run_dialogue = false
+		tree.root.add_child(h)
+		await tree.physics_frame
+		await tree.physics_frame
+		var nav := NAV.new(h, h.rook.position)
+		T.eq(nav.pockets(), [])
+		T.ok(nav.ground.size() > 480)
+		for spot in h.triggers():
+			T.ok(not nav.spots_for(spot).is_empty(), spot.dlg_label)
+			T.ok(MapPassage.available(spot.dlg_label) or Game.story.has(spot.dlg_label))
+		for cell in nav.ground:
+			T.ok(h._footing(h.rook, nav.point(cell)).is_finite(), str(cell))
+		h.free()
+	_clean()
+
+
+func _finish(h: Harbour, choices: Array) -> void:
+	for tick in 480:
+		if not Game.busy:
+			break
+		if h.dialogue.choice_pending():
+			T.ok(not choices.is_empty(), "unexpected prompt")
+			h.dialogue.choose(choices.pop_front() if not choices.is_empty() else 0)
+		elif h.dialogue.is_open():
+			h.dialogue.advance()
+		await tree.process_frame
+	T.ok(not Game.busy and not h.dialogue.is_open())
+	T.eq(choices, [])
+
+
+func test_lettie_first_and_optional_insurance():
+	for tone in [1, 2]:
+		_start()
+		T.eq(Game.travel("inn", Vector3.INF, Vector2.UP), OK)
+		await tree.scene_changed
+		var h := tree.current_scene as Harbour
+		T.ok(not MapPassage.available("inn_up"))
+		h.dialogue_requested.emit("lettie")
+		await _finish(h, [tone])
+		T.ok(not MapPassage.available("inn_up"))
+		T.eq(Game.state.case_file.clues, ["city_alibi"])
+		h.dialogue_requested.emit("bryony")
+		await _finish(h, [tone])
+		T.ok(MapPassage.available("inn_up"))
+		T.eq(Game.state.case_file.clues, ["city_alibi", "inn_drink"])
+		h.dialogue_requested.emit("lettie")
+		await _finish(h, [])
+		T.ok(not Game.state.has_flag("lettie_truth"))
+		h.dialogue_requested.emit("bryony")
+		await _finish(h, [0, 0])
+		T.ok(Game.state.has_flag("coyle_insurance"))
+		T.eq(Game.make_deduction("city_alibi", "inn_drink"), "d_alibi")
+		h.dialogue_requested.emit("lettie")
+		await _finish(h, [tone])
+		var saved := SaveSystem.load_state(SAVE)
+		T.ok(saved.has_flag("lettie_truth") and not saved.has_flag("lettie_trusted"))
+		T.eq(saved.case_file.clues.size(), 2)
+		_clean()
+
+
+func test_decline_then_repeat_rest_with_gull_and_go_back_downstairs():
+	_start()
+	Game.state.set_flag("met_bryony")
+	Game.state.party.append(Creature.create("gull", 10))
+	for member in Game.state.party:
+		member.hp = 1
+		member.status = "Asleep"
+		member.status_turns = 2
+	T.eq(Game.travel("inn_room", Vector3.INF, Vector2.UP), OK)
+	await tree.scene_changed
+	var h := tree.current_scene as Harbour
+	T.ok(Game.busy and not h.wick.is_physics_processing())
+	T.eq(h.wick.pose, "sleep")
+	T.ok(not SaveSystem.load_state(SAVE).has_flag("bed_claimed"))
+	await _finish(h, [1])
+	T.ok(h.wick.is_physics_processing() and h.wick.get_node("Shadow").visible)
+	T.ok(Game.state.has_flag("bed_claimed"))
+	for member in SaveSystem.load_state(SAVE).party:
+		T.eq(member.hp, 1)
+		T.eq(member.status, "Asleep")
+	# Revisit by the front of the bed, using the real Rest interaction.
+	h.rook.position = Vector3(-2.85, 0, -0.42)
+	h.rook.face_toward(Vector3(-2.85, 0, -1.46))
+	T.ok(h.interact())
+	T.ok(h.dialogue.choice_pending())
+	await _finish(h, [0])
+	var saved := SaveSystem.load_state(SAVE)
+	T.eq(saved.party.size(), 2)
+	for member in saved.party:
+		T.eq(member.hp, member.max_hp())
+		T.eq(member.status, "")
+		T.eq(member.status_turns, 0)
+	h.rook.position = Vector3(3.3, 0, 2.1)
+	h.rook.face_toward(Vector3(3.3, 0, 3))
+	T.ok(h.interact())
+	for tick in 100:
+		if not Game.busy:
+			break
+		await tree.process_frame
+	T.ok(not Game.busy)
+	h = tree.current_scene
+	T.eq(h.map_id, "inn")
+	T.ok(h.rook.position.distance_to(Vector3(6.4, 0, 1.38)) < 0.08)
+	T.eq(SaveSystem.load_state(SAVE).map, "inn")
+	_clean()

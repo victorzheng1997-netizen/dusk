@@ -1,0 +1,7 @@
+# Lettie A
+
+Built-in imagegen from lettie_neutral.png and the Grace sprite sheet.
+
+Create a transparent wide 3:1 single row sheet of FIVE complete full-body pixel art RPG sprites for Lettie. First reference is the exact character to depict, an elderly proud woman, grey hair tucked in bun, little black veiled mourning hat with net, high ecru lace collar, oval jet brooch on her throat, long fitted Victorian black mourning coat over skirt and black boots. Second reference is the EXACT pixel sprite style, proportions, placement and five poses to match. Replace that younger woman in all five positions with the older woman Lettie. First front view arms down, second back, third right-facing profile idle, fourth right-facing profile touching brooch, fifth right-facing profile touching brooch and bowing head in grief. All full length, no cropping, separate figures feet same baseline, empty space between. Warm chestnut gray highlights, rich dark purples and charcoal shadow, pixel clusters and hard dark outlines for readable 54px sprites. No shadows on ground. No text.
+
+Make one alternative expression for this exact painted RPG dialogue portrait of Lettie. Same precise composition, dark navy background, outfit, dark hat, veil, collar and jet brooch, silvery hair, age and likeness. Now she is shaken by an admission, her eyes cast down and chin lowered, her proud composure slipping. Restrained grief, no theatrical tears. Square.

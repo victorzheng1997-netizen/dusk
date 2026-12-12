@@ -89,20 +89,27 @@ func to_dict() -> Dictionary:
 
 
 static func from_dict(d: Dictionary) -> Creature:
-	var c := create(str(d.get("species_id", "")), int(d.get("level", 1)))
+	var c := create(str(d.get("species_id", "")), _int(d, "level", 1))
 	if c == null:
 		return null
-	c.xp = maxi(int(d.get("xp", c.xp)), c.xp)
-	c.hp = clampi(int(d.get("hp", c.max_hp())), 0, c.max_hp())
+	c.xp = maxi(_int(d, "xp", c.xp), c.xp)
+	c.hp = clampi(_int(d, "hp", c.max_hp()), 0, c.max_hp())
 	var saved: Array[String] = []
-	for m in d.get("moves", []):
+	var known = d.get("moves")
+	for m in (known if known is Array else []):
 		if m is String and not GameData.move(m).is_empty() and saved.size() < MAX_MOVES:
 			saved.append(m)
 	if not saved.is_empty():
 		c.moves = saved
 	c.status = str(d.get("status", ""))
-	c.status_turns = int(d.get("status_turns", 0))
+	c.status_turns = _int(d, "status_turns", 0)
 	return c
+
+
+## A number from a save; anything else gives the fallback.
+static func _int(d: Dictionary, key: String, fallback: int) -> int:
+	var v = d.get(key)
+	return int(v) if v is float or v is int else fallback
 
 
 func _base(key: String) -> int:

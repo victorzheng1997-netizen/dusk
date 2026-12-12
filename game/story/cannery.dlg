@@ -1,0 +1,222 @@
+=== works_path
+> There's a chain across the path. The man at the gate has the key.
+@end
+
+=== pike
+@set met_pike
+@if pike_won -> pike_after
+@if pike_tried -> pike_retry
+@pose pike report
+pike(neutral): I did send a copy to the city. I put it in the post myself.
+rook(neutral): I'm here for the original.
+@ifnot ded_sabotage -> pike_proof
+@goto pike_offer
+
+=== pike_proof
+pike(neutral): A rotten board gave way. It happens.
+rook(wary): I ought to compare what Gull found with the boards at the end of the pier.
+@end
+
+=== pike_offer
+* Show Pike the saw marks. -> pike_saw
+* Ask who repaired the pier. -> pike_crew
+* Leave him for now. -> works_end
+
+=== pike_saw
+rook(wary): Funny thing about rot. It doesn't leave teeth marks in a straight line.
+@goto pike_press
+
+=== pike_crew
+rook(neutral): Who paid for the new wood?
+pike(neutral): It came out of the yard here. I saw the cart going down.
+rook(wary): And you let them take away the evidence?
+@goto pike_press
+
+=== pike_press
+@pose pike lower
+pike(afraid): Keep it down. That office window's open.
+rook(neutral): Then let's go to the station.
+pike(afraid): There's only me there.
+@pose pike reset
+> Pike whistles through his teeth. A Mourngull drops from the roof.
+@set pike_tried
+@battle pike
+
+=== pike_retry
+pike(afraid): I told you to go.
+* Ask for the report. -> pike_again
+* Walk away. -> works_end
+
+=== pike_again
+@battle pike
+
+=== pike_loss
+pike(afraid): Please. I can still say nobody came this way.
+> Rook checks the party over by the rail. Everyone recovers.
+@end
+
+=== pike_after
+@pose pike report
+@sound paper
+> Pike tries to fold the report one handed. A blue carbon copy slips out.
+@pose pike lower
+rook(wary): Accidental death. Signed at four ten in the morning.
+pike(afraid): Give it back.
+rook(neutral): At four ten I was on the phone with you. You said the boats were still looking.
+pike(afraid): They were. We brought Ada in at six ten.
+@clue early_report
+rook(wary): Who told you what to write?
+pike(afraid): I used to leave a space for the time. Then one day I forgot.
+@sound chain
+> Pike lets the latch fall open.
+pike(afraid): Mind the big one by the office. Coyle rings a bell to start a bout. Even the shift bell sets it off.
+pike(afraid): The tea by the loading bay is fresh. Help yourself.
+@end
+
+=== ring
+@if ring_won -> ring_rest
+@ifnot pike_won -> office_door
+@set saw_drownbell
+@if ring_tried -> ring_retry
+> A grey seal lies across the office steps. The rim of a broken bell has grown into its back.
+@pose wick listen
+drownbell(neutral): One dark eye follows Wick. The scar under it puckers when the seal blinks.
+rook(neutral): Easy. We just need to get by.
+* Edge past the steps. -> ring_start
+* Give it some space. -> works_end
+
+=== ring_retry
+> Drownbell has one eye on the pulley.
+* Try the steps again. -> ring_start
+* Come back later. -> works_end
+
+=== ring_start
+@sound bell
+> A gust pulls the rope taut. The bell sounds once.
+@pose wick alert
+@set ring_tried
+@battle ring
+
+=== ring_loss
+> Wick backs up the yard with the others. Drownbell stops at the line worn into the stone.
+rook(wary): It sounds the same as the bell in the marsh.
+> The party rests under the loading crane. Everyone recovers.
+@end
+
+=== ring_after
+@pose ring tired
+> Drownbell lies still. Its eye is open. It's waiting for the bell.
+rook(wary): Wick. Stay.
+* Take the weight off the rope. -> ring_quiet
+* Let Wick go first. -> ring_wick
+
+=== ring_wick
+@pose wick settle
+wick(neutral): Sit down, Rook. You're very tall from here.
+> Wick puts her chin on the stone. After a while, so does Drownbell.
+@set wick_helped_seal
+@goto ring_quiet
+
+=== ring_quiet
+@sound chain
+> Rook winds the rope twice round the cleat. The pulley stops turning.
+rook(neutral): There. That's the last one.
+> The great head settles. For the first time, both eyes close.
+@set bell_tied
+@end
+
+=== ring_rest
+> Drownbell is asleep in the lee of the boiler. The rope is still tight round the cleat.
+@end
+
+=== office_door
+> The seal has the steps blocked. There's a light on behind the glass.
+@end
+
+=== works_tins
+> One tin still has a label. A silver fish leaps clean over a picture of the town.
+rook(wry): Ada used to send these to the city. Six tins and a note asking if I was eating properly.
+@end
+
+=== works_pulley
+@if bell_tied -> pulley_quiet
+> The rope runs through the wall and down through a hole in the floor. There's a smell of wet fur below.
+@end
+
+=== pulley_quiet
+> Two turns round the cleat. The wind catches the loose end. Nothing happens.
+@end
+
+=== office_files
+> In a drawer marked DAMAGES, a stack of bills from a veterinary surgeon. Every one is for the same address.
+rook(wary): There's a room under this one.
+@end
+
+=== office_glass
+> From here the whole path across the marsh is visible. Every lamp, right back to the quay.
+@end
+
+=== ledger
+@if chapter1_complete -> office_done
+@if ded_payoff -> last_page
+@if read_ledger -> ledger_again
+@sound page
+> Most of the book is given over to fish. Then, in the middle of a page, the heading changes.
+rook(wary): Ring nights. Door money. Stakes. A column for what it costs to put the losers back together.
+@sound paper
+> Under the last entry for the night Ada died, a slip of paper has been pasted in.
+rook(neutral): Paid to Sergeant Pike. Signed S.H.
+@clue ledger
+@set read_ledger
+rook(wary): I want another look at the time on that report.
+@end
+
+=== ledger_again
+> A payment to Pike, signed S.H. Rook lays the carbon copy beside it.
+@end
+
+=== deduce_d_payoff
+rook(wary): Pike wrote the verdict before the boats came in. I need to check the signature in the cannery office.
+@end
+
+=== last_page
+rook(wary): Somebody paid Pike for an accident. He had the paperwork ready before they found her.
+@pose wick search
+> Wick noses the paper at the spine of the book.
+@sound warning
+@pose wick growl
+@if service_done -> remembered
+rook(neutral): I know that smell. Sweet pipe tobacco. He used to leave it in the good saucer at Ada's.
+@goto doorway
+
+=== remembered
+rook(neutral): Same as in the chapel. I thought it was the flowers you didn't like.
+> Sweet pipe tobacco. The smell of the mayor's coat when he held out his hand.
+@goto doorway
+
+=== doorway
+@sound creak
+> Behind them, the latch lifts.
+@card To be continued
+@set chapter1_complete
+@end
+
+=== office_done
+> The ledger lies open at the last payment.
+* Revisit the end of Chapter 1. -> last_page
+* Leave it open. -> works_end
+
+=== works_end
+@end
+
+=== yard_rest
+> Someone's left a pot of tea under the awning. The lid is still warm.
+* Sit with the party for a minute. -> tea_break
+* Keep going. -> works_end
+
+=== tea_break
+@pose wick chin
+> Wick settles against Rook's knee. The last biscuit gets broken in two.
+@set yard_rest_pending
+> Everyone recovers.
+@end

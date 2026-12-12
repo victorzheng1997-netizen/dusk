@@ -310,3 +310,109 @@ func test_dialogue_step_direct_label():
 	T.ok(not h.dialogue.is_open(), "dialogue closed cleanly")
 	T.ok(rep.stills.has("keeper_line"), "still captured")
 	await _done(h)
+
+
+func test_director_can_choose_moves_and_resume_dialogue():
+	var h := _spawn()
+	var rep := await _run_shot(h, {
+		"name": "lad", "beat": 0.0,
+		"steps": [
+			{"teleport": [15.9, 1.7]}, {"face": "lad"}, {"talk": true},
+			{"battle": [1], "beat": 0.05, "text_time": 0.01,
+				"stills": {"menu": "pick", "player_attack": "lunge", "foe_hurt": "hit"}},
+			{"talk": true}, {"walk_to": [18.5, 1.7]},
+		],
+	})
+	T.eq(rep.timed_out, [])
+	T.eq(rep.stuck, [])
+	T.ok(rep.stills.pick < rep.stills.lunge and rep.stills.lunge < rep.stills.hit)
+	T.ok(Game.state.case_file.has_clue("working_late") and h.rook.position.x > 18.0)
+	T.ok(not Game.busy and not h.dialogue.is_open())
+	await _done(h)
+
+
+## Run the same route as the delivered film. With the intro started, the
+## route must earn each clue, cross the barricade and use the live case UI.
+func test_harbour_ending_walkthrough():
+	var shot := ShotDirector.load_shot_file("tools/shots/harbour_ending.json")
+	T.ok(shot.ok, "harbour ending shot exists")
+	if not shot.ok:
+		return
+	var h := _spawn()
+	Game.state.set_flag("intro_done", false)
+	var route: Dictionary = shot.shots[0]
+	for step in route.steps:
+		for cheat in ["set_flags", "add_clues", "teleport", "clear_flags"]:
+			T.ok(not step.has(cheat), "earn the ending without " + cheat)
+		if step.has("dialogue"):
+			T.eq(step.dialogue, "intro")
+	var rep := await _run_shot(h, route)
+	T.eq(rep.stuck, [])
+	T.eq(rep.timed_out, [])
+	for flag in ["intro_done", "lad_gone", "gull_befriended", "quay_steps_searched", "ded_sabotage", "slice_complete"]:
+		T.ok(Game.state.has_flag(flag), flag)
+	T.eq(Game.state.case_file.clues, ["new_boards", "keepers_lamp", "changed_lock", "working_late", "sawn_planks"])
+	T.eq(Game.state.case_file.deductions, ["d_sabotage"])
+	T.eq(Game.state.party.size(), 2)
+	T.ok(h.get_node("World/Landing/PlankEnds").visible)
+	T.ok(not h.get_node("Triggers/QuaySteps").is_active(Game.state))
+	T.ok(Game.busy and h.dialogue.ending.visible and not h.case_ui.is_open())
+	T.eq(h.dialogue.visible_text(), "Ada's cottage")
+	T.eq(h.wick.facing, "up")
+	T.ok(not h.interact(), "card holds the input lock")
+	# Confirm returns control, saves the complete result, and frees the camera.
+	await _run_shot(h, {"steps": [{"press": "confirm"}, {"wait": 0.95}]})
+	T.ok(not h.dialogue.ending.visible and not h.dialogue.is_open() and not Game.busy)
+	T.ok(not h.get_node("CameraRig")._framing)
+	T.ok(h.wick.input_override == null and h.wick.is_physics_processing())
+	var saved := SaveSystem.load_state(SAVE)
+	T.ok(saved != null and saved.has_flag("slice_complete"))
+	if saved:
+		T.eq(saved.case_file.deductions, ["d_sabotage"])
+		T.eq(saved.party.size(), 2)
+		if saved.party.size() == 2:
+			T.eq(saved.party[1].species_id, "gull")
+	T.eq(Game.make_deduction("new_boards", "sawn_planks"), "", "no second ending")
+	await _done(h)
+
+
+func test_gull_refusals_and_retry():
+	var h := _spawn()
+	var rep := await _run_shot(h, {"beat": 0.0, "steps": [
+		{"set_flags": ["lad_gone"]}, {"teleport": [19.4, 1.6]}, {"face": "gull"},
+		{"talk": true}, {"choose": 0, "beat": 0}, {"talk": true},
+		{"talk": true}, {"choose": 1, "beat": 0}, {"talk": true},
+		{"choose": 0, "beat": 0}, {"talk": true}, {"wait": 0.9},
+	]})
+	T.eq(rep.timed_out, [])
+	T.ok(not Game.state.has_flag("gull_befriended"))
+	T.eq(Game.state.party.size(), 1)
+	T.ok(h.find_npc("gull").get_node("Sprite").is_visible_in_tree())
+	T.ok(not h.get_node("GullScene/Guide").visible)
+	T.ok(not h.get_node("World/Landing/PlankEnds").visible)
+	T.ok(not h.get_node("CameraRig")._framing)
+	T.ok(h.interact() and h.dialogue.speaker_name() == "Gull")
+	await _done(h)
+
+
+func test_battle_moves_rehearsal_leaves_party_and_story_alone():
+	var shot := ShotDirector.load_shot_file("tools/shots/battle_moves.json")
+	T.ok(shot.ok)
+	if not shot.ok:
+		return
+	var h := _spawn()
+	var wick: Creature = Game.state.party[0]
+	var hp := wick.hp
+	var rep := await _run_shot(h, shot.shots[0])
+	T.eq(rep.timed_out, [])
+	T.eq(rep.stuck, [])
+	T.eq(rep.stills.size(), 10)
+	for step in shot.shots[0].steps:
+		for move in step.get("moves", []):
+			T.ok(rep.stills.has(move), move)
+	T.eq(Game.state.party.size(), 1)
+	T.eq(Game.state.party[0], wick)
+	T.eq(wick.hp, hp)
+	T.ok(not Game.busy and not Game.state.has_flag("lad_gone"))
+	T.eq(h.stage.get_child_count(), 0)
+	await _done(h)

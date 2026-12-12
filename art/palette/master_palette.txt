@@ -57,3 +57,8 @@
 #F3E5CC
 #A08057
 #D8AD59
+
+# Wick, faded burgundy satin
+#592D41
+#91465A
+#BC7279

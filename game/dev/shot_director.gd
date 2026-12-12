@@ -276,8 +276,13 @@ func _finish_all(report: Dictionary) -> void:
 	finished.emit(report)
 	if should_quit and is_instance_valid(self) and is_inside_tree():
 		print("SHOT_REPORT %s" % out_path)
-		# Let the last frame flush cleanly to the movie writer before quitting.
-		await get_tree().process_frame
+		# The report already ends at the last shot frame. Give Godot's mixer
+		# time to release the looping stream before the movie driver shuts down.
+		var sound := _harbour.get_node_or_null("HarbourSound") if is_instance_valid(_harbour) else null
+		if sound:
+			sound.queue_free()
+		for i in 6:
+			await get_tree().process_frame
 		get_tree().quit(0)
 
 
@@ -294,6 +299,20 @@ func _write_report(path: String, report: Dictionary) -> void:
 
 
 func _run_step(step: Dictionary, _idx: int, shot_name: String, default_beat: float, default_timeout: float, stills: Dictionary) -> Dictionary:
+	if step.has("door"):
+		# Cross a real door with confirm. Keep this director and the movie
+		# clock alive while the outgoing room is freed.
+		if get_parent() != get_tree().root:
+			reparent(get_tree().root)
+			_active = self
+		await _step_press({"press":"confirm"})
+		for i in 300:
+			await get_tree().process_frame
+			var next := get_tree().current_scene as Harbour
+			if next and next.map_id == str(step.door) and not get_tree().root.has_node("MapPassage"):
+				_harbour = next
+				return {"action": "door"}
+		return {"action": "door", "timed_out": true, "detail": str(step.door)}
 	if step.has("walk_to"):
 		return await _step_walk_to(step, default_timeout)
 	if step.has("face"):
@@ -302,6 +321,10 @@ func _run_step(step: Dictionary, _idx: int, shot_name: String, default_beat: flo
 		return await _step_press(step)
 	if step.has("talk"):
 		return await _step_talk(step, shot_name, default_beat, stills)
+	if step.has("rehearse"):
+		return await _step_rehearse(step, shot_name, stills)
+	if step.has("battle"):
+		return await _step_battle(step, shot_name, stills)
 	if step.has("choose"):
 		return await _step_choose(step)
 	if step.has("wait"):
@@ -438,7 +461,7 @@ func _step_talk(step: Dictionary, shot_name: String, default_beat: float, stills
 
 	var line_num := 1
 	var guard := 0
-	while dlg.is_open() and guard < 200:
+	while dlg.is_open() and not dlg.waiting_for_battle() and guard < 200:
 		guard += 1
 		if dlg.choice_pending():
 			break
@@ -466,6 +489,100 @@ func _step_talk(step: Dictionary, shot_name: String, default_beat: float, stills
 		line_num += 1
 
 	return {"action": "talk"}
+
+
+## Run a move reel without changing the party, resolving turns or awarding XP.
+func _step_rehearse(step: Dictionary, shot_name: String, stills: Dictionary) -> Dictionary:
+	var lead := str(step.rehearse)
+	var moves: Array = step.get("moves", [])
+	if Game.busy or lead not in ["wick", "gull"] or moves.is_empty():
+		return {"action": "rehearse", "timed_out": true, "detail": "invalid rehearsal"}
+	var player := Creature.create(lead, 12)
+	var enemy := Creature.create("tinclaw", 8)
+	for id in moves:
+		if id not in player.moves and id not in enemy.moves:
+			return {"action": "rehearse", "timed_out": true, "detail": "unknown move " + str(id)}
+	Game.busy = true
+	var stage := _harbour.stage
+	await stage.enter("lad_quay", lead, "tinclaw")
+	await _wait_seconds(0.55)
+	for id in moves:
+		var side := "player" if id in player.moves else "enemy"
+		var hit: bool = GameData.move(id).power > 0
+		var mark := ("player_attack" if side == "player" else "foe_attack") if id in BattleStage.STRIKES else str(id) + "_cast"
+		var capture := func(pose: String):
+			if pose == mark:
+				_capture_still(id, shot_name, stills)
+		stage.pose_reached.connect(capture)
+		stage.prepare_move(side, id, false)
+		await stage.act(side, "attack", id, hit)
+		stage.pose_reached.disconnect(capture)
+		if hit:
+			await stage.act("enemy" if side == "player" else "player", "hurt")
+		await _wait_seconds(0.56)
+	await stage.exit()
+	Game.busy = false
+	return {"action": "rehearse"}
+
+
+## Pick moves from the live menu until the dialogue resumes. Repeat the
+## final choice so captures don't depend on a guessed turn count.
+func _step_battle(step: Dictionary, shot_name: String, stills: Dictionary) -> Dictionary:
+	var battle := _harbour.battle
+	var dlg := _harbour.dialogue
+	var moves: Array = step.battle
+	if not dlg.waiting_for_battle() or moves.is_empty():
+		return {"action": "battle", "timed_out": true, "detail": "no encounter or moves"}
+	var labels: Dictionary = step.get("stills", {}).duplicate()
+	var capture := func(pose: String):
+		if labels.has(pose):
+			var label := str(labels[pose])
+			labels.erase(pose)
+			_capture_still(label, shot_name, stills)
+	_harbour.stage.pose_reached.connect(capture)
+	var old_seed := battle.battle_seed
+	var old_time := battle.text_time
+	battle.battle_seed = int(step.get("seed", 7))
+	battle.text_time = float(step.get("text_time", old_time))
+	var turn := 0
+	var remaining := roundi(float(step.get("timeout", 90.0)) * FIXED_FPS)
+	var detail := ""
+	while dlg.waiting_for_battle() and remaining > 0:
+		if battle.move_pending() or battle.switch_pending():
+			var command = moves[mini(turn, moves.size() - 1)]
+			var page := "moves"
+			var index := 0
+			if command is Dictionary:
+				page = str(command.keys()[0])
+				index = int(command[page])
+			else:
+				index = int(command)
+			if page != "leave":
+				if not battle.open_page(page) or not battle.select_option(index):
+					detail = "invalid %s option %d on turn %d" % [page, index, turn]
+					break
+				capture.call("menu" if page == "moves" else page)
+			await _wait_seconds(float(step.get("beat", 0.45)))
+			var accepted := false
+			match page:
+				"moves": accepted = battle.choose_move(index)
+				"party": accepted = battle.choose_switch(index)
+				"friend": accepted = battle.choose_friend(index)
+				"leave": accepted = battle.choose_leave()
+			if not accepted:
+				detail = "rejected %s option %d on turn %d" % [page, index, turn]
+				break
+			turn += 1
+		await get_tree().process_frame
+		remaining -= 1
+	_harbour.stage.pose_reached.disconnect(capture)
+	battle.battle_seed = old_seed
+	battle.text_time = old_time
+	if remaining <= 0:
+		detail = "battle timed out"
+	elif detail == "" and not labels.is_empty():
+		detail = "missing poses " + str(labels.keys())
+	return {"action": "battle", "timed_out": detail != "", "detail": detail}
 
 
 func _step_choose(step: Dictionary) -> Dictionary:

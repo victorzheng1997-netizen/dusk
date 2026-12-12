@@ -1,0 +1,13 @@
+{
+	"name": "two_taps",
+	"beat": 1.2,
+	"steps": [
+		{"dialogue": "intro"}, {"talk": true},
+		{"face": "wick"}, {"wait": 0.45},
+		{"talk": true}, {"choose": 2, "beat": 1.0},
+		{"talk": true, "stills": {"chin": 2, "bus": 4, "paws": 5}},
+		{"wait": 0.7}, {"talk": true, "stills": {"pocket": 3}},
+		{"wait": 0.7}, {"talk": true, "stills": {"quiet": 3}},
+		{"wait": 1.0}
+	]
+}

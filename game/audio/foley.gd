@@ -1,0 +1,63 @@
+class_name HarbourFoley
+extends Node
+## Short, dry one-shots. Levels and the spacing of Rook's two taps are baked in.
+
+const VOICES := 6
+const CLIPS := {
+	"creak": [preload("res://audio/foley/creak.wav")],
+	"page": [preload("res://audio/foley/page.wav")],
+	"step_marsh": [preload("res://audio/foley/marsh_a.wav"), preload("res://audio/foley/marsh_b.wav")],
+	"glass": [preload("res://audio/foley/glass.wav")],
+	"bedding": [preload("res://audio/foley/bedding.wav")],
+	"bus": [preload("res://audio/foley/bus.wav")],
+	"bell": [preload("res://audio/foley/bell.wav")],
+	"timber": [preload("res://audio/foley/timber.wav")],
+	"warning": [preload("res://audio/foley/warning.wav")],
+	"step_stone": [
+		preload("res://audio/foley/step_stone_1.wav"),
+		preload("res://audio/foley/step_stone_2.wav"),
+		preload("res://audio/foley/step_stone_3.wav"),
+		preload("res://audio/foley/step_stone_4.wav"),
+	],
+	"step_wood": [
+		preload("res://audio/foley/step_wood_1.wav"),
+		preload("res://audio/foley/step_wood_2.wav"),
+		preload("res://audio/foley/step_wood_3.wav"),
+		preload("res://audio/foley/step_wood_4.wav"),
+	],
+	"paw": [
+		preload("res://audio/foley/paw_1.wav"),
+		preload("res://audio/foley/paw_2.wav"),
+		preload("res://audio/foley/paw_3.wav"),
+	],
+	"two_taps": [preload("res://audio/foley/two_taps.wav")],
+	"chain": [preload("res://audio/foley/chain.wav")],
+	"paper": [preload("res://audio/foley/paper.wav")],
+	"confirm": [preload("res://audio/foley/confirm.wav")],
+}
+
+var _players: Array[AudioStreamPlayer] = []
+var _next := {}
+
+
+func _ready() -> void:
+	for i in VOICES:
+		var player := AudioStreamPlayer.new()
+		player.bus = &"Effects"
+		player.volume_db = 8.0
+		add_child(player)
+		_players.append(player)
+
+
+func play_cue(cue: String) -> void:
+	if not CLIPS.has(cue):
+		return
+	# Skip overflow so a burst of inputs cannot cut off a playing story cue.
+	for player in _players:
+		if not player.playing:
+			var clips: Array = CLIPS[cue]
+			var index: int = _next.get(cue, 0)
+			player.stream = clips[index]
+			_next[cue] = (index + 1) % clips.size()
+			player.play()
+			return

@@ -1,0 +1,10 @@
+{
+	"name": "battle_quay", "beat": 0.75,
+	"steps": [
+		{"teleport": [13, 1.65]}, {"walk_to": "lad", "stop_distance": 1.15}, {"face": "lad"},
+		{"wait": 0.35}, {"talk": true},
+		{"battle": [2, 0, 1], "beat": 0.64, "text_time": 0.84, "seed": 7,
+		 "stills": {"menu": "moves", "low_growl_cast": "growl", "shell_up_cast": "brace", "ember_flick_cast": "fire", "foe_attack": "counter", "foe_hurt": "contact", "foe_faint": "faint"}},
+		{"talk": true}, {"wait": 1.25}
+	]
+}

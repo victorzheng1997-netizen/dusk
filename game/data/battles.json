@@ -1,4 +1,40 @@
 {
+  "pike": {
+    "enemy": {
+      "species": "gull",
+      "level": 12
+    },
+    "opponent": "pike",
+    "on_win": "pike_after",
+    "on_lose": "pike_loss"
+  },
+  "ring": {
+    "enemy": {
+      "species": "drownbell",
+      "level": 15
+    },
+    "opponent": "ring",
+    "on_win": "ring_after",
+    "on_lose": "ring_loss"
+  },
+  "marsh_gate": {
+    "enemy": {"species": "haarmoth", "level": 13},
+    "opponent": "ferris",
+    "on_win": "gate_win",
+    "on_lose": "gate_loss"
+  },
+  "wild_tinclaw": {
+    "enemy": {"species": "tinclaw", "level": 10},
+    "wild": true, "friend_action": "offer",
+    "on_win": "wild_win", "on_lose": "wild_loss",
+    "on_friend": "tinclaw_join", "on_leave": "wild_leave"
+  },
+  "wild_haarmoth": {
+    "enemy": {"species": "haarmoth", "level": 10},
+    "wild": true, "friend_action": "wait",
+    "on_win": "wild_win", "on_lose": "wild_loss",
+    "on_friend": "haarmoth_join", "on_leave": "wild_leave"
+  },
   "lad_quay": {
     "enemy": {"species": "tinclaw", "level": 8},
     "tutorial": true,

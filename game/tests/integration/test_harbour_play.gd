@@ -226,3 +226,128 @@ func test_door_behind_does_not_answer():
 	T.ok(h.interact(), "facing the door")
 	T.eq(_asked, ["wick_idle", "ada_door"])
 	_done(h)
+
+
+func test_two_taps_on_both_sides_then_back_to_walking():
+	for side in [-1, 1]:
+		var h := _spawn(true)
+		await _ticks(3)
+		var at := h.rook.global_position
+		h.wick.global_position = at + Vector3.RIGHT * side
+		h.rook.face_toward(h.wick.global_position)
+		var facing := h.rook.facing_vec
+		T.ok(h.interact())
+		h.dialogue.advance()
+		h.dialogue.advance()
+		T.ok(h.dialogue.choice_pending())
+		h.dialogue.choose(2)
+		var taps := 0
+		var last := ""
+		for tick in 65:
+			await _ticks(1)
+			if h.rook.pose == "tap" and last != "tap":
+				taps += 1
+			last = h.rook.pose
+		T.eq(taps, 2)
+		T.eq(h.rook.pose, "kneel")
+		T.eq(h.rook._sprite.flip_h, side < 0)
+		T.eq(h.wick._sprite.flip_h, side > 0)
+		T.ok(absf(h.wick.global_position.x - at.x - side * WorldScale.px(29)) < 0.01)
+		h.dialogue.advance()
+		await _ticks(20)
+		T.eq(h.wick.pose, "chin")
+		for i in 6:
+			if h.dialogue._text.text.begins_with("I still fit."):
+				break
+			h.dialogue.advance()
+		await _ticks(45)
+		T.eq(h.wick.pose, "paws")
+		for i in 5:
+			h.dialogue.advance()
+		T.ok(not Game.busy)
+		T.eq(h.wick.input_override, null)
+		T.eq(Game.state.facing, facing)
+		h.rook.input_override = Vector2.DOWN
+		await _ticks(30)
+		T.eq(h.rook.pose, "")
+		T.eq(h.rook.facing, "down")
+		T.eq(h.wick.pose, "")
+		_done(h)
+
+
+func test_fast_dialogue_does_not_leave_a_gesture_in_the_next_scene():
+	var h := _spawn(true)
+	await _ticks(3)
+	h.dialogue_requested.emit("wick_two_taps")
+	await _ticks(8)
+	for i in 16:
+		h.dialogue.advance()
+	h.dialogue_requested.emit("ada_door")
+	h.dialogue.advance()
+	h.dialogue.advance()
+	await _ticks(145)
+	T.eq(h.rook.pose, "bow")
+	T.eq(h.wick.pose, "")
+	for i in 5:
+		h.dialogue.advance()
+	T.eq(h.rook.pose, "")
+	T.ok(not Game.busy)
+	_done(h)
+
+
+func test_pier_profile_never_changes_the_direction_saved_during_a_rise():
+	var h := _spawn(true)
+	var r := _put(h, Vector3(4.15, 0, 12.8), Vector3(4.15, 0, 14))
+	h.dialogue_requested.emit("pier_end")
+	h.dialogue.advance()
+	h.dialogue.advance()
+	await _ticks(42)
+	T.eq(r.pose, "offer")
+	T.ok(r._sprite.flip_h, "inspect to the left")
+	for i in 5:
+		h.dialogue.advance()
+	await _ticks(2)
+	T.ok(not Game.busy and r.pose != "", "play resumes while standing up")
+	T.ok(r._sprite.flip_h, "keep the same profile through the rise")
+	T.eq(r.facing, "down")
+	T.eq(SaveSystem.load_state(SAVE).facing, Vector2.DOWN)
+	await _ticks(26)
+	T.eq(r.pose, "")
+	T.ok(not r._sprite.flip_h)
+	_done(h)
+
+
+func test_tobias_lowers_the_light_with_his_lantern():
+	var h := _spawn(true)
+	_put(h, Vector3(6.1, 0, 1), Vector3(7.2, 0, 1))
+	var keeper := h.find_npc("keeper")
+	var light := keeper.get_node("Lantern") as OmniLight3D
+	var idle := light.position
+	h.dialogue_requested.emit("keeper_again")
+	await _ticks(8)
+	T.eq(keeper.pose, "dip")
+	T.ok(is_equal_approx(light.position.y, idle.y - WorldScale.px(3)))
+	await _ticks(17)
+	T.eq(keeper.pose, "regret")
+	T.ok(is_equal_approx(light.position.y, idle.y - WorldScale.px(8)))
+	h.dialogue.advance()
+	h.dialogue.advance()
+	T.eq(keeper.pose, "")
+	T.eq(light.position, idle)
+	_done(h)
+
+
+func test_prompt_follows_confirm_target_and_hides_during_dialogue():
+	var h := _spawn(true)
+	_put(h, Vector3(6.2, 0, 1.0), Vector3(7.2, 0, 1.0))
+	h._interaction_hint(0.3)
+	T.eq(h._hint.text, "Z    Talk")
+	T.ok(h._hint.visible)
+	_put(h, Vector3(4, -0.05, 12.7), Vector3(4, 0, 14))
+	h._interaction_hint(0.3)
+	T.eq(h._hint.text, "Z    Examine")
+	T.eq(_asked, [])
+	T.ok(h.interact())
+	T.eq(_asked, ["pier_end"])
+	T.ok(not h._hint.visible)
+	_done(h)

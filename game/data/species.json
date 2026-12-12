@@ -64,6 +64,22 @@
       ]
     ]
   },
+  "drownbell": {
+    "id": "drownbell",
+    "name": "Drownbell",
+    "types": ["Tide", "Gloom"],
+    "base": {"hp": 89, "atk": 68, "def": 63, "foc": 52, "res": 60, "spd": 34},
+    "xp_yield": 110,
+    "learnset": [[1, "lunge"], [1, "brine_spray"], [6, "low_growl"], [11, "hold_fast"]]
+  },
+  "haarmoth": {
+    "id": "haarmoth",
+    "name": "Haarmoth",
+    "types": ["Gale", "Gloom"],
+    "base": {"hp": 59, "atk": 35, "def": 52, "foc": 56, "res": 74, "spd": 64},
+    "xp_yield": 68,
+    "learnset": [[1, "gust"], [1, "hold_fast"], [7, "low_growl"]]
+  },
   "gull": {
     "id": "gull",
     "name": "Mourngull",

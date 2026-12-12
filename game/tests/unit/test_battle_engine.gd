@@ -114,7 +114,15 @@ func test_win_grants_xp():
 		ev = b.take_turn({"kind": "move", "index": LUNGE})
 	T.eq(b.result, "won")
 	T.eq(_of(ev, "faint")[0].side, "enemy")
-	T.eq(_of(ev, "xp")[0].amount, 60 * 9 / 7)
+	T.eq(_of(ev, "xp")[0].amount, 231)
+	T.eq(b.player.xp, 1728 + 231)
+
+
+func test_wild_xp_keeps_base_yield():
+	var b := _fight(1)
+	b.wild = true
+	b.enemy.hp = 0
+	b._check_end([])
 	T.eq(b.player.xp, 1728 + 77)
 
 
@@ -185,3 +193,107 @@ func test_tutorial_balance():
 			lunge_wins += 1
 	T.ok(ai_wins >= 190, "AI wins %d/200" % ai_wins)
 	T.ok(lunge_wins >= 180, "Lunge-only wins %d/200" % lunge_wins)
+
+
+## Wick and a Mourngull against a Tinclaw that only braces.
+func _party_fight(seed := 1) -> BattleEngine:
+	var team := [Creature.create("wick", 12), Creature.create("gull", 10)]
+	var b := BattleEngine.new(team[0], Creature.create("tinclaw", 8), seed, team)
+	b.enemy.moves = ["shell_up"] as Array[String]
+	return b
+
+
+func _wild_fight(action := "offer") -> BattleEngine:
+	var b := _fight(1, 12, "tinclaw", 8)
+	b.enemy.moves = ["shell_up"] as Array[String]
+	b.wild = true
+	b.friend_action = action
+	return b
+
+
+func test_switch_costs_the_turn_and_keeps_party_order():
+	var b := _party_fight()
+	var wick: Creature = b.party[0]
+	wick.stages.atk = 2
+	var ev := b.take_turn({"kind": "switch", "index": 1})
+	T.eq(ev[0].t, "switch")
+	T.eq(ev[0].species, "gull")
+	T.eq(ev[0].hp, b.party[1].max_hp())
+	T.eq(_of(ev, "move").map(func(e): return e.side), ["enemy"])
+	T.eq(b.turn, 1)
+	T.eq(b.player, b.party[1])
+	T.eq(b.party[0], wick, "Wick keeps slot one")
+	T.eq(wick.stages.atk, 0)
+
+
+func test_switch_refuses_active_fainted_and_unknown_slots():
+	var b := _party_fight()
+	for index in [0, -1, 2]:
+		T.eq(b.take_turn({"kind": "switch", "index": index}), [])
+	b.party[1].hp = 0
+	T.eq(b.take_turn({"kind": "switch", "index": 1}), [])
+	T.eq(b.turn, 0)
+
+
+func test_faint_needs_a_free_replacement():
+	var b := _party_fight()
+	b.player.hp = 1
+	b.player.stages.spd = -6
+	b.enemy.moves = ["pinch"] as Array[String]
+	var ev := b.take_turn({"kind": "move", "index": LUNGE})
+	T.eq(_of(ev, "faint").size(), 1)
+	T.eq(b.result, "")
+	T.ok(b.must_switch)
+	T.eq(b.take_turn({"kind": "move", "index": LUNGE}), [])
+	T.eq(b.take_turn({"kind": "switch", "index": 0}), [])
+	ev = b.take_turn({"kind": "switch", "index": 1})
+	T.eq(ev.map(func(e): return e.t), ["switch"], "the enemy gets no free hit")
+	T.eq(b.turn, 1)
+	T.ok(not b.must_switch)
+	b.player.hp = 1
+	b.player.stages.spd = -6
+	b.take_turn({"kind": "move", "index": 0})
+	T.eq(b.result, "lost", "nobody left")
+
+
+func test_befriend_needs_the_right_action_and_half_health():
+	for action in ["offer", "wait"]:
+		var b := _wild_fight(action)
+		var wrong := "wait" if action == "offer" else "offer"
+		b.enemy.hp = b.enemy.max_hp() / 2 + 1
+		var ev := b.take_turn({"kind": "friend", "choice": action})
+		T.eq(_of(ev, "friend")[0].reason, "wary")
+		T.eq(_of(ev, "move").size(), 1, "the enemy still acts")
+		b.enemy.hp = b.enemy.max_hp() / 2
+		ev = b.take_turn({"kind": "friend", "choice": wrong})
+		T.eq(_of(ev, "friend")[0].reason, "wrong")
+		T.eq(b.turn, 2)
+		T.eq(b.result, "")
+		ev = b.take_turn({"kind": "friend", "choice": action})
+		T.eq(ev, [{"t": "friend", "choice": action, "reason": ""}])
+		T.eq(b.result, "befriended")
+		T.eq(b.party.size(), 1, "Game adds the newcomer")
+
+
+func test_befriend_refuses_owned_species_and_full_party():
+	var b := _wild_fight()
+	b.enemy.hp = 1
+	b.party = [b.player, Creature.create("tinclaw", 8)]
+	var ev := b.take_turn({"kind": "friend", "choice": "offer"})
+	T.eq(_of(ev, "friend")[0].reason, "owned")
+	b.party = [b.player]
+	while b.party.size() < DlgRunner.PARTY_MAX:
+		b.party.append(Creature.create("gull", 8))
+	ev = b.take_turn({"kind": "friend", "choice": "offer"})
+	T.eq(_of(ev, "friend")[0].reason, "full")
+	T.eq(b.result, "")
+
+
+func test_only_wild_fights_can_be_left():
+	var b := _wild_fight()
+	T.eq(b.take_turn({"kind": "leave"}), [{"t": "leave"}])
+	T.eq(b.result, "left")
+	b = _fight()
+	for kind in ["leave", "friend"]:
+		T.eq(b.take_turn({"kind": kind, "choice": "offer"}), [])
+	T.eq(b.turn, 0)

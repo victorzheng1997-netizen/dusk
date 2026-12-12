@@ -1,0 +1,163 @@
+# Kit at the east corner of the cottage. Either order works at the door.
+=== kit
+@if ded_meeting -> kit_midnight
+@if ada_key -> kit_again
+@pose kit hesitate
+kit(neutral): Wick? Look at the grey on your nose.
+rook(wry): Careful. She's sensitive about that.
+kit(worried): I kept thinking what I'd say when I saw you. All the way down from the chapel.
+kit(worried): And now I've gone and said that.
+* I'm glad you came, Kit. -> kit_gentle
+* What's that in your hand? -> kit_direct
+
+=== kit_gentle
+rook(neutral): I spent the whole bus ride practising what to say to people.
+kit(neutral): Did it help?
+rook(wry): No.
+@set kit_confided
+@goto kit_key
+
+=== kit_direct
+> Kit opens a fist. The teeth of a key have left little white marks.
+kit(worried): I was going to give it back. Honest.
+@goto kit_key
+
+=== kit_key
+@pose kit key
+kit(neutral): For the new lock. Pike left it with me so I could feed the little ones.
+rook(wary): Who's looking after them?
+kit(neutral): Me. Took the last two home in my coat. Mum's still pretending she hasn't noticed.
+@if tried_lock -> kit_handover
+> A strip of police tape hangs loose above a bright brass lock. Rook tries the old key. It stops halfway in.
+@clue changed_lock
+@goto kit_handover
+
+=== kit_handover
+@set ada_key
+> Rook takes the cottage key.
+@pose kit reset
+kit(worried): I left the lamps on. I know what it looks like, coming home to a dark house.
+rook(neutral): Thank you, Kit.
+
+=== kit_again
+@if kit_confided -> kit_again_warm
+kit(neutral): Give the handle a lift when you turn it.
+rook(wry): Some things don't change.
+
+=== kit_again_warm
+kit(neutral): The littlest one's asleep in Mum's good slipper.
+rook(wry): You should probably start practising what to say.
+
+=== kit_midnight
+@if asked_kit -> kit_quiet
+rook(wary): Kit. Who was Ada meeting on the pier?
+@pose kit hesitate
+kit(worried): I didn't go.
+rook(neutral): I didn't ask if you went.
+> Kit looks past Rook, towards the cannery.
+@set asked_kit
+
+=== kit_quiet
+kit(worried): Please. I can't talk about it here.
+
+=== ada_homecoming
+rook(neutral): I know, sweetheart.
+@pose rook sit
+> Rook sits down on the bottom step.
+@pose wick sit
+rook(neutral): I keep expecting her to be here, too.
+@set homecoming
+
+=== ada_cups
+> Cups in pairs, handles turned out. A row of little feeding bottles, upside down to dry.
+rook(neutral): She'd make tea at three in the morning and call it breakfast. Saved going back to bed.
+
+=== ada_coat
+@pose wick sniff
+> An old school coat, still on its peg. Wick noses the left pocket, then the right.
+@if gull_befriended -> ada_coat_gull
+rook(wry): I used to think you were doing that on your own.
+
+=== ada_coat_gull
+rook(wry): I saw you two once. Gull pulled it down and you stood on the sleeve.
+> There's a biscuit in each pocket. Both gone soft.
+
+=== ada_tea
+> The teapot lid has a little chip missing.
+rook(neutral): I could get that lid off without waking a single pup.
+rook(wry): Putting it back was the tricky bit.
+
+=== ada_chair
+> A bone knitting needle has slipped down the side of the cushion.
+rook(neutral): She used to ring me just to ask where she'd put the other one.
+> Rook leaves it where it is.
+
+=== ada_note
+@if read_ada_note -> ada_note_again
+> All three drawers have been pulled out. The bottom one's gone back in upside down.
+@pose rook inspect
+@sound paper
+> A slip of paper is caught behind the runner. Ada's writing, in pencil.
+@set read_ada_note
+@goto ada_note_again
+
+=== ada_note_again
+> "Midnight. End of the pier. I'll bring what I found."
+@clue ada_note
+@if ded_meeting -> note_known
+@if met_keeper -> note_lamp
+rook(wary): You could see the end of the pier from the lighthouse. I should find Tobias.
+
+=== note_lamp
+rook(wary): What time did Tobias say he saw that lamp?
+
+=== note_known
+rook(neutral): What did you find, Ada?
+
+=== deduce_d_meeting
+rook(wary): Midnight. Right when Tobias saw the light.
+rook(neutral): She'd arranged to meet someone. That's as far as I can take it.
+@ifnot asked_kit -> meeting_kit
+@end
+
+=== meeting_kit
+rook(wary): Kit might know who.
+
+=== rook_bed
+> Same quilt. Same patch over the burn by the pillow.
+rook(wry): I took the blame for that one.
+@pose wick happy
+wick(happy): Ada knew. I had quilt stuck to my tail.
+
+=== rook_photo
+> A photograph propped against the schoolbooks. Rook at eighteen, both hands under a very round puppy.
+@if photo_seen -> photo_back
+@sound bus_memory
+rook(neutral): That was the morning we left.
+@sound paper
+> On the back, in Ada's hand...
+@set photo_seen
+@goto photo_back
+
+=== photo_back
+> "Eight weeks old. One of them was very brave about the bus."
+rook(wry): Fair.
+@if ribbon_seen -> ribbon_kept
+> A burgundy ribbon hangs from the puppy's collar. In the photograph it still has a satin edge.
+rook(neutral): Ada tied that on while I was looking for the bus tickets.
+wick(neutral): You moved it to every new collar.
+> Rook rubs a loose thread between finger and thumb.
+rook(neutral): We should probably replace that ribbon.
+wick(neutral): No.
+rook(neutral): It's practically falling apart.
+wick(sad): I know who tied it.
+@set ribbon_seen
+@end
+
+=== ribbon_kept
+> Rook tucks a loose thread back under the knot.
+
+=== rook_chair
+> The chair from downstairs. One leg is a little shorter than the others.
+rook(neutral): She'd sit here till I fell asleep. I could tell when she got up.
+> Rook rocks it once. A soft knock against the boards.

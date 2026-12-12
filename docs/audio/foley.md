@@ -1,0 +1,23 @@
+# Harbour Foley
+
+The 15 one-shots under `game/audio/foley/` use three [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) packs. All edits were made offline with FFmpeg and Python. The WAV files are the finished assets. No source archives or runtime processing tools are needed.
+
+## Recordings
+
+- **Fantozzi**, [Fantozzi's Footsteps (Grass/Sand & Stone)](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone), sliced and submitted by qubodup. [Archive](https://opengameart.org/sites/default/files/Fantozzi-footsteps.7z) on OpenGameArt. The four FLACs used are `Fantozzi-StoneL2`, `Fantozzi-StoneR2`, `Fantozzi-StoneL1` and `Fantozzi-StoneR1`, in playback order.
+- **rubberduck**, [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2). [Archive](https://opengameart.org/sites/default/files/sfx_100_v2.zip) on OpenGameArt. Files below omit the `sfx100v2_` prefix and `.ogg` extension.
+- **Kenney Vleugels (Kenney.nl)**, [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects). [Archive](https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip) on OpenGameArt. Files below are from `OGG/`, with the `.ogg` extension omitted.
+
+## Edits
+
+| Cue | Material and treatment |
+| --- | --- |
+| `step_stone` | Kenney's `footstep05`, `footstep06`, `footstep09` and `footstep04` give the shoe its weight. Each is paired with the corresponding Fantozzi stone scuff, rolled off above 3.9 kHz. |
+| `step_wood` | The same shoes, with much less stone texture. rubberduck's `footstep_wood_01` through `footstep_wood_04` supply the board resonance. |
+| `paw` | Three short sections of Kenney's `cloth3` over a sped-up, softened `hit_02` from rubberduck. |
+| `two_taps` | Two separate folds of Kenney's `cloth2` over rubberduck's low-pass filtered `hit_02`. The second tap falls slightly softer and lower. Both are in one clip, about 211 ms apart. |
+| `chain` | rubberduck's `metal_hit_01` pitched down for the main knock, `metal_06` for the first clink, then two progressively quieter pieces of Kenney's `metalClick`. |
+| `paper` | Kenney's `bookFlip3` slowed down and layered with `bookOpen` for the page settling. |
+| `confirm` | A short, filtered `bookOpen` and the second click of `metalClick`, both by Kenney. |
+
+Each mix was trimmed, filtered, faded at the edges, balanced by the loudest 50 ms and soft limited before conversion to mono 44.1 kHz 16-bit PCM. Sample peaks range from -29.52 to -15.81 dBFS. Playback rotates takes independently per cue. One call to `play_cue("two_taps")` plays the complete gesture.

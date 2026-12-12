@@ -1,0 +1,41 @@
+class_name BattleFoley
+extends Node
+## Start a move at windup. Contact, misses and faints have independent tails.
+
+const VOICES := 4
+const CLIPS := {
+	"ember_flick": preload("res://audio/battle/ember_flick.wav"),
+	"lunge": preload("res://audio/battle/lunge.wav"),
+	"low_growl": preload("res://audio/battle/low_growl.wav"),
+	"hold_fast": preload("res://audio/battle/hold_fast.wav"),
+	"pinch": preload("res://audio/battle/pinch.wav"),
+	"brine_spray": preload("res://audio/battle/brine_spray.wav"),
+	"shell_up": preload("res://audio/battle/shell_up.wav"),
+	"peck": preload("res://audio/battle/peck.wav"),
+	"gust": preload("res://audio/battle/gust.wav"),
+	"mourning_cry": preload("res://audio/battle/mourning_cry.wav"),
+	"impact": preload("res://audio/battle/impact.wav"),
+	"miss": preload("res://audio/battle/miss.wav"),
+	"faint": preload("res://audio/battle/faint.wav"),
+}
+
+var _players: Array[AudioStreamPlayer] = []
+
+
+func _ready() -> void:
+	for i in VOICES:
+		var player := AudioStreamPlayer.new()
+		player.bus = &"Effects"
+		player.volume_db = 8.0
+		add_child(player)
+		_players.append(player)
+
+
+func play_cue(id: String) -> void:
+	if not CLIPS.has(id):
+		return
+	for player in _players:
+		if not player.playing:
+			player.stream = CLIPS[id]
+			player.play()
+			return

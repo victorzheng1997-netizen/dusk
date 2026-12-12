@@ -1,0 +1,13 @@
+{
+	"name": "harbour_audio",
+	"beat": 1.04,
+	"steps": [
+		{"wait": 2.3}, {"face": "wick"}, {"talk": true}, {"choose": 2, "beat": 0.7},
+		{"talk": true, "stills": {"memory": 4}}, {"wait": 0.8},
+		{"talk": true}, {"wait": 0.6}, {"talk": true, "stills": {"chain": 1}},
+		{"wait": 0.8}, {"walk_to": [4, 1.1]}, {"walk_to": [4, 12.8]},
+		{"face": "pier_end"}, {"wait": 1.2}, {"talk": true}, {"wait": 1.4},
+		{"open": "case_file"}, {"wait": 1.8}, {"close": "case_file"},
+		{"wait": 1.5}
+	]
+}

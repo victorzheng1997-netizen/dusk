@@ -1,7 +1,23 @@
 {
+  "pike": {
+    "name": "Sergeant Pike",
+    "portrait_dir": "res://art/portraits/pike"
+  },
+  "drownbell": {
+    "name": "Drownbell",
+    "portrait_dir": "res://art/portraits/drownbell"
+  },
+  "haarmoth": {"name": "Haarmoth", "portrait_dir": "res://art/portraits/haarmoth"},
+  "tinclaw": {"name": "Tinclaw", "portrait_dir": "res://art/portraits/tinclaw"},
+  "ferris": {"name": "Ferris", "portrait_dir": "res://art/portraits/ferris"},
+  "bryony": {"name": "Bryony Hale", "portrait_dir": "res://art/portraits/bryony"},
+  "lettie": {"name": "Lettie Morrow", "portrait_dir": "res://art/portraits/lettie"},
   "rook": {"name": "Rook", "portrait_dir": "res://art/portraits/rook"},
   "wick": {"name": "Wick", "portrait_dir": "res://art/portraits/wick"},
   "gull": {"name": "Gull", "portrait_dir": "res://art/portraits/gull"},
+  "kit": {"name": "Kit", "portrait_dir": "res://art/portraits/kit"},
+  "harrow": {"name": "Mayor Harrow", "portrait_dir": "res://art/portraits/harrow"},
+  "grace": {"name": "Grace Ashby", "portrait_dir": "res://art/portraits/grace"},
   "keeper": {"name": "Tobias", "portrait_dir": "res://art/portraits/tobias"},
   "lad": {"name": "Coyle's lad", "portrait_dir": "res://art/portraits/lad"}
 }

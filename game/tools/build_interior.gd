@@ -1,0 +1,158 @@
+extends RefCounted
+## Shared inn and cottage cutaway sets. The same builder, actors, materials and physics
+## scale as the quay. Front walls end at the sill to leave the view open.
+
+var b
+var room: Node3D
+var lights: Node3D
+var spots := []
+var timber: Material
+var oak: Material
+var wall: Material
+var ink: Material
+var brass: Material
+
+
+func _prepare(builder, root: Node3D, upstairs: bool, width: float, depth: float, spawn: Vector3) -> void:
+	b = builder
+	room = b._add(root, Node3D.new(), "World")
+	lights = b._add(root, Node3D.new(), "Lights")
+	timber = b._block_mat("planks", 0.95, Color("#966C55"))
+	oak = b._block_mat("planks", 0.88, Color("#FAC388"))
+	wall = b._block_mat("plaster_wall", 0.99, Color("#E4C6A3"))
+	ink = b._block_mat("planks", 0.97, Color("#443748"))
+	brass = b._block_mat("plaster_wall", 0.78, Color("#F7B567"))
+	var env: Environment = root.get_node("Environment").environment
+	env.volumetric_fog_enabled = false
+	env.fog_enabled = false
+	env.background_color = Color("#100F1A")
+	env.ambient_light_color = Color("#8990AE")
+	env.ambient_light_energy = 0.89
+	var rig := root.get_node("CameraRig") as CameraRig
+	rig.pitch_deg = 33
+	rig.distance = 20
+	rig.fov = 20.0 if upstairs else 23.5
+	rig.look_ahead_z = -1.25
+	rig.limits_x = Vector2(-0.25, 0.25) if upstairs else Vector2(-0.75, 0.75)
+	rig.limits_z = Vector2(-1.55, -0.96)
+	root.get_node("Rook").position = spawn
+	root.get_node("Wick").position = spawn + Vector3.LEFT
+	root.get_node("Rook/Fill").light_energy = 1.55
+	b._add(root, Marker3D.new(), "Spawn").position = spawn
+	_shell(width, depth, spawn.x)
+
+
+func _box(id: String, centre: Vector3, size: Vector3, mat: Material, solid := false) -> void:
+	b._box(room, id, centre - size * 0.5, centre + size * 0.5, mat, solid)
+
+
+func _solid(id: String, at: Vector3, size: Vector3) -> void:
+	var block := Node3D.new()
+	block.position = at
+	b._add(room, block, id)
+	b._collider(block, size)
+
+
+func _spot(id: String, x: float, z: float, width: float, depth := 0.5) -> void:
+	spots.append({"name": id.to_pascal_case(), "id": id, "label": id,
+		"kind": "examine", "pos": Vector3(x, 0, z), "size": Vector3(width, 1.8, depth)})
+
+
+func _prop(id: String, key: String, x: float, y: float, z: float) -> void:
+	var tex: Texture2D = b._tex("props/cottage_" + key)
+	var sprite := WorldScale.sprite(tex)
+	sprite.position = Vector3(x, y, z)
+	sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	if key in ["lamp", "window"]:
+		sprite.shaded = false
+		sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sprite.modulate = Color(1.45, 1.22, 1.02) if key == "lamp" else Color(0.9, 1.03, 1.25)
+	b._add(room, sprite, id)
+	if key in ["note", "photo", "kettle", "books", "boots", "basket"]:
+		sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _cloth(key: String, x: float, z: float) -> void:
+	var tex: Texture2D = b._tex("props/cottage_" + key)
+	var runner: MeshInstance3D = b._flat_quad(tex)
+	runner.position = Vector3(x, 0.011, z)
+	runner.material_override = WorldScale.facade_material(tex)
+	b._add(room, runner, key.capitalize())
+
+
+func _lamp(id: String, x: float, y: float, z: float, energy := 3.0) -> void:
+	_prop(id, "lamp", x, y, z)
+	var light := FlickerLight.new()
+	light.light_color = Color("#FFB368")
+	light.position = Vector3(x, y + 0.42, z + 0.19)
+	light.light_energy = energy
+	light.base_energy = energy
+	light.flicker = 0.065
+	light.omni_range = 5.2
+	light.omni_attenuation = 0.85
+	light.light_specular = 0.0
+	light.shadow_enabled = id in ["DeskLight", "BedLight"]
+	light.shadow_bias = 0.05
+	b._add(lights, light, id)
+
+
+func _window(id: String, x: float, back: float) -> void:
+	_prop(id, "window", x, 0.99, back + 0.11)
+	_box(id + "Sill", Vector3(x, 0.94, back + 0.16), Vector3(1.94, 0.1, 0.33), oak)
+	var light := OmniLight3D.new()
+	light.light_color = Color("#82B3FD")
+	light.light_energy = 3.15
+	light.omni_range = 4.6
+	light.position = Vector3(x, 1.91, back + 0.62)
+	light.light_specular = 0.0
+	b._add(lights, light, id)
+
+
+func _shell(w: float, d: float, door: float) -> void:
+	room.get_parent().set_meta("walkable", AABB(Vector3(-w, -0.05, -d), Vector3(2*w, 0.25, 2*d)))
+	_box("Floor", Vector3(0, -0.15, 0), Vector3(2*w, 0.30, 2*d), b._block_mat("planks", 0.93, Color("#DBAD86")), true)
+	_box("Plaster", Vector3(0, 1.7, -d-0.12), Vector3(2*w, 3.4, 0.24), wall, true)
+	_box("Panels", Vector3(0, 0.45, -d+0.03), Vector3(2*w, 0.90, 0.07), timber)
+	_box("Rail", Vector3(0, 0.89, -d+0.08), Vector3(2*w, 0.11, 0.12), oak)
+	_box("Skirt", Vector3(0, 0.11, -d+0.08), Vector3(2*w, 0.22, 0.12), timber)
+	_box("Header", Vector3(0, 3.32, -d), Vector3(2*w+0.6, 0.27, 0.57), timber)
+	_box("Cap", Vector3(0, 3.54, -d), Vector3(2*w+0.66, 0.18, 0.6), ink)
+	for i in range(-2, 3):
+		_box("Upright%d" % i, Vector3(i * w * 0.5, 1.6, -d+0.065), Vector3(0.17, 3.2, 0.19), timber)
+	_solid("Front", Vector3(0, 1, d+0.1), Vector3(2*w, 2, 0.2))
+	for s in [-1, 1]:
+		_box("Return%d" % s, Vector3(s*(w+0.13), 1.65, 0), Vector3(0.26, 3.3, 2*d+0.44), wall, true)
+		_box("Beam%d" % s, Vector3(s*(w+0.1), 3.38, 0), Vector3(0.43, 0.3, 2*d+0.5), timber)
+		_box("Post%d" % s, Vector3(s*w, 1.8, d), Vector3(0.37, 3.6, 0.44), ink)
+		var span: float = w-1-s*door
+		_box("Cut%d" % s, Vector3(door+s*(1+span*0.5), 0.11, d), Vector3(span, 0.22, 0.22), timber)
+
+
+func _table(id: String, x: float, z: float, width: float, depth: float, drawer := false) -> void:
+	_box(id, Vector3(x, 0.77, z), Vector3(width, 0.12, depth), oak)
+	_box(id+"Apron", Vector3(x, 0.62, z), Vector3(width-0.16, 0.18, depth-0.14), timber)
+	for side in [-1, 1]:
+		for end in [-1, 1]:
+			_box(id+"Leg%d%d" % [side,end], Vector3(x+side*(width*0.5-0.15), 0.31, z+end*(depth*0.5-0.14)), Vector3(0.13, 0.62, 0.13), timber)
+	if drawer:
+		_box(id+"Drawer", Vector3(x, 0.58, z+depth*0.5+0.07), Vector3(width-0.65, 0.24, 0.32), oak)
+		_box(id+"Pull", Vector3(x, 0.58, z+depth*0.5+0.25), Vector3(0.21, 0.07, 0.06), brass)
+	_solid(id+"Body", Vector3(x, 0.41, z), Vector3(width, 0.82, depth))
+
+
+func _stairs(x: float, label: String) -> void:
+	# Steep enclosed flight up to the landing. Interact at the bottom tread.
+	_box("Stairwell", Vector3(x+0.01, 1.59, -3.39), Vector3(2.52, 3.18, 0.14), ink)
+	for i in 11:
+		_box("Riser%d" % i, Vector3(x, 0.115*(i+1), 0.25-0.32*i), Vector3(2, 0.23*(i+1), 0.32), timber)
+		_box("Tread%d" % i, Vector3(x, 0.23*(i+1), 0.28-0.32*i), Vector3(2.07, 0.065, 0.34), oak)
+	_solid("Flight", Vector3(x+0.36, 1.4, -1.57), Vector3(2.87, 2.8, 4.02))
+	for s in [-1, 1]:
+		for i in range(0, 11, 2):
+			_box("Spindle%d%d" % [s,i], Vector3(x+s*1.02, 0.68+0.23*i, 0.25-0.32*i), Vector3(0.13, 0.91, 0.13), timber)
+		var rail: MeshInstance3D = b._box(room, "Bannister%d" % s, Vector3(x-0.08+s*1.02, 2.2, -3.44), Vector3(x+0.08+s*1.02, 2.36, 0.74), oak, false)
+		rail.rotation.x = atan2(0.23, 0.32)
+	_box("Newel", Vector3(x+1.07, 0.6, 0.25), Vector3(0.26, 1.2, 0.26), timber)
+	_box("NewelCap", Vector3(x+1.07, 1.22, 0.25), Vector3(0.48, 0.10, 0.48), oak)
+	_lamp("StairLight", x+1.07, 1.27, 0.25, 2.0)
+	_spot(label, x, 0.35, 2.12)

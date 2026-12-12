@@ -11,7 +11,7 @@ func test_quick_run_reports_every_station():
 	b.frames_per_station = 4
 	b.warmup_frames = 2
 	tree.root.add_child(b)
-	for i in 200:
+	for i in 400:
 		await tree.process_frame
 		if b.done:
 			break
@@ -24,13 +24,17 @@ func test_quick_run_reports_every_station():
 
 
 func test_stations_stand_on_walkable_ground():
-	var h: Node3D = load("res://maps/harbour.tscn").instantiate()
-	h.run_dialogue = false
-	(Engine.get_main_loop() as SceneTree).root.add_child(h)
-	await (Engine.get_main_loop() as SceneTree).physics_frame
-	var space := h.get_world_3d().direct_space_state
-	for name in BenchRunner.STATIONS:
-		var p: Vector3 = BenchRunner.STATIONS[name]
-		var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP, p + Vector3.DOWN * 0.5)
-		T.ok(not space.intersect_ray(q).is_empty(), "%s has ground" % name)
-	h.free()
+	for id in ["harbour", "marsh", "cannery", "office"]:
+		var h: Harbour = load(Game.map_path(id)).instantiate()
+		h.run_dialogue = false
+		(Engine.get_main_loop() as SceneTree).root.add_child(h)
+		await (Engine.get_main_loop() as SceneTree).physics_frame
+		var space := h.get_world_3d().direct_space_state
+		for name in BenchRunner.STATIONS:
+			var view: Array = BenchRunner.STATIONS[name]
+			if view[0] != id:
+				continue
+			var p: Vector3 = view[1]
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP, p + Vector3.DOWN * 0.5)
+			T.ok(not space.intersect_ray(q).is_empty(), "%s has ground" % name)
+		h.free()

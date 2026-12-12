@@ -1,0 +1,19 @@
+{
+	"name": "portraits",
+	"beat": 0.72,
+	"steps": [
+		{"dialogue": "intro"}, {"talk": true, "stills": {"sad": 2}},
+		{"face": "wick"}, {"dialogue": "wick_idle"}, {"talk": true},
+		{"choose": 0, "beat": 0.62}, {"talk": true, "stills": {"happy": 1}},
+		{"dialogue": "wick_idle"}, {"talk": true, "stills": {"alert": 1}},
+		{"dialogue": "wick_idle"}, {"talk": true, "stills": {"uneasy": 1}},
+		{"set_flags": ["lad_gone"]}, {"teleport": [18.4, 1.6]},
+		{"walk_to": "gull", "stop_distance": 1.18}, {"face": "gull"}, {"wait": 0.45},
+		{"talk": true, "stills": {"wary": 1}}, {"choose": 1, "beat": 0.62},
+		{"talk": true}, {"choose": 1, "beat": 0.62},
+		{"talk": true, "stills": {"neutral": 1, "trusting": 2}}, {"wait": 0.9},
+		{"walk_to": "quay_steps"}, {"talk": true}, {"wait": 1.15},
+		{"dialogue": "deduce_d_sabotage"}, {"talk": true, "lines": 3, "stills": {"growl": 3}},
+		{"wait": 1.0}
+	]
+}

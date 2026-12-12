@@ -1,0 +1,10 @@
+{
+	"name": "demo_settings",
+	"steps": [
+		{"teleport": [6.1,1.0]}, {"face": "keeper"}, {"wait": 1.1}, {"still": "interact"},
+		{"open": "pause"}, {"wait": 0.55}, {"still": "controls"},
+		{"press": "move_up", "repeat": 2}, {"press": "confirm"}, {"press": "move_up"},
+		{"wait": 1.0}, {"still": "graphics"}, {"wait": 0.65},
+		{"press": "cancel"}, {"close": "pause"}, {"wait": 0.45}
+	]
+}

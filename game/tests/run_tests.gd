@@ -3,6 +3,7 @@ extends SceneTree
 ## tools/test.sh [--only=substring]  (fast: --fixed-fps 60 + uncapped frames)
 
 const DIRS := ["res://tests/unit", "res://tests/integration"]
+const SAVE := "user://test_run_save.json"
 
 
 func _init() -> void:
@@ -16,6 +17,9 @@ func _run() -> void:
 	OS.low_processor_usage_mode = false
 	var catcher = load("res://tests/error_catcher.gd").new()
 	OS.add_logger(catcher)
+	# A test that forgets its own save path must not reach the player's save.
+	root.get_node("Game").save_path = SAVE
+	root.get_node("Game").options = Options.new()
 	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
@@ -54,6 +58,13 @@ func _run() -> void:
 					passed += 1
 				else:
 					failed += 1
+	# Fixed-fps tests can finish before the audio thread processes the last
+	# stop requests. Let it drain while the main thread releases playbacks.
+	for i in 10:
+		OS.delay_msec(10)
+		await process_frame
+	if FileAccess.file_exists(SAVE):
+		DirAccess.remove_absolute(SAVE)
 	for f in T.failures:
 		print("FAIL ", f)
 	print("PASS %d / FAIL %d" % [passed, failed])

@@ -1,0 +1,130 @@
+class_name BattleFighter
+extends Sprite3D
+## Battle-only double. The feet and shadow stay on the quay during a leap.
+
+const ART := "res://art/world/battle/"
+const POSES := ["idle", "breathe", "windup", "attack", "cast", "guard", "hurt", "faint"]
+const FLAME_TEXELS := {
+	"idle": Vector2(11, 45), "breathe": Vector2(11, 45), "windup": Vector2(13, 35),
+	"attack": Vector2(5, 41), "cast": Vector2(14, 33), "guard": Vector2(9, 37),
+	"hurt": Vector2(14, 49), "faint": Vector2(6, 54),
+}
+
+var species: String
+var pose := ""
+var home: Vector3
+var forward: Vector3
+var condition := ""
+var health := 1.0
+var flame: FlickerLight
+var sparks: GPUParticles3D
+var ink: ShaderMaterial
+var _frames := {}
+var _breath := 0.0
+var _lift := 0
+
+
+func setup(side: String, id: String, at: Vector3, source: Follower) -> void:
+	name = side
+	species = id
+	home = at
+	position = home
+	flip_h = side == "enemy"
+	forward = Vector3.LEFT if flip_h else Vector3.RIGHT
+	pixel_size = WorldScale.px(1.0)
+	layers = 1 | Walker.CHAR_LAYER
+	for key in POSES:
+		var path := ART + id + "/" + str(key) + ".png"
+		if ResourceLoader.exists(path):
+			_frames[key] = load(path)
+	if not _frames.has("idle"):
+		_frames.idle = preload("res://art/world/chars/wick/idle_right_0.png")
+	ink = Walker.actor_material(_frames.idle, id == "wick")
+	material_override = ink
+	add_child(source.get_node("Shadow").duplicate())
+	if id == "wick":
+		flame = source.get_node("Flame").duplicate() as FlickerLight
+		sparks = source.get_node("Embers").duplicate() as GPUParticles3D
+		add_child(flame)
+		add_child(sparks)
+		# The origin follows Wick's tail. Already released sparks stay behind.
+		sparks.local_coords = false
+	set_pose("idle")
+	_breath = 0.38 if flip_h else 0.0
+
+
+func set_pose(frame: String) -> void:
+	pose = frame
+	texture = _frames.get(frame, _frames.idle)
+	ink.set_shader_parameter("tex", texture)
+	if frame == "idle":
+		_breath = 0.0
+	_place()
+	_update_flame()
+
+
+func lift(metres: float) -> void:
+	_lift = roundi(metres * WorldScale.TEXELS_PER_METRE)
+	_place()
+
+
+func _place() -> void:
+	var hover := 0
+	if species == "haarmoth" and pose != "faint":
+		hover = 14 if pose == "breathe" else 11
+	offset.y = texture.get_height() * 0.5 - 4 + _lift + hover
+	if flame:
+		var anchor: Vector2 = FLAME_TEXELS[pose]
+		var x := anchor.x + 0.5 - texture.get_width() * 0.5
+		var y := texture.get_height() - 4 + _lift - anchor.y - 0.5
+		flame.position = Vector3(WorldScale.px(-x if flip_h else x), WorldScale.px(y), 0.05)
+		sparks.position = flame.position
+
+
+func set_condition(hp: int, maximum: int, status: String) -> void:
+	health = clampf(float(hp) / maxi(maximum, 1), 0.0, 1.0)
+	condition = status
+	if hp <= 0 and pose != "faint":
+		# Stay down through the HP roll and any intervening damage text.
+		set_pose("hurt")
+	else:
+		_update_flame()
+
+
+func _update_flame() -> void:
+	if not flame:
+		return
+	var heat := lerpf(0.32, 1.0, health)
+	if condition == "Soaked" or condition == "Asleep":
+		heat *= 0.52
+	elif condition == "Shaken":
+		heat *= 0.76
+	if pose == "cast" or pose == "attack":
+		heat *= 1.5
+	elif pose == "hurt":
+		heat *= 0.6
+	elif pose == "faint":
+		heat = 0.12
+	flame.flicker = 0.21 if condition == "Shaken" or health < 0.3 else 0.075
+	flame.base_energy = heat * 0.78
+	flame.light_energy = flame.base_energy
+	sparks.amount_ratio = clampf(heat, 0.0, 1.0)
+	sparks.emitting = health > 0.0 and pose != "faint"
+	ink.set_shader_parameter("candle_energy", heat)
+
+
+func _physics_process(delta: float) -> void:
+	if not visible or pose not in ["idle", "breathe"] or health <= 0.0:
+		return
+	_breath += delta
+	var period := 1.34 if species == "tinclaw" else 1.08
+	if species == "haarmoth":
+		period = 0.56
+	if condition == "Asleep":
+		period *= 1.8
+	elif health < 0.3 or condition == "Shaken":
+		period *= 0.72
+	if pose == "idle" and _breath >= period * 0.64:
+		set_pose("breathe")
+	elif _breath >= period:
+		set_pose("idle")

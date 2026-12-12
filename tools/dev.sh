@@ -47,16 +47,16 @@ builder="game/tools/build_harbour.gd"
 scene="game/maps/harbour.tscn"
 stamp="game/.godot/harbour_build.sha256"
 
-cur_hash="$(shasum -a 256 "$layout" "$builder")"
+cur_hash="$(shasum -a 256 "$layout" "$builder" game/tools/harbour_architecture.gd game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd game/tools/build_cannery.gd)"
 need_build=0
-if [ "$force_harbour" -eq 1 ] || [ ! -f "$scene" ]; then
+if [ "$force_harbour" -eq 1 ] || [ ! -f game/maps/cannery.tscn ] || [ ! -f game/maps/office.tscn ] || [ ! -f game/maps/marsh.tscn ] || [ ! -f "$scene" ] || [ ! -f game/maps/cottage.tscn ] || [ ! -f game/maps/bedroom.tscn ] || [ ! -f game/maps/churchyard.tscn ] || [ ! -f game/maps/chapel.tscn ] || [ ! -f game/maps/inn.tscn ] || [ ! -f game/maps/inn_room.tscn ]; then
 	need_build=1
 elif [ -f "$stamp" ]; then
 	prev_hash="$(cat "$stamp")"
 	if [ "$cur_hash" != "$prev_hash" ] || [ "$layout" -nt "$scene" ] || [ "$builder" -nt "$scene" ]; then
 		need_build=1
 	fi
-elif [ "$layout" -nt "$scene" ] || [ "$builder" -nt "$scene" ]; then
+else
 	need_build=1
 fi
 

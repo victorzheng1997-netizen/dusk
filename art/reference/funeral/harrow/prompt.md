@@ -1,0 +1,19 @@
+# Mayor Silas Harrow A
+
+Vic picked the upper left portrait on the [funeral cast sheet](../cast/choices.png). PhotoCraft cropped the 625 by 625 square starting at (0, 0) and cleared the label in the upper left 200 by 115 rectangle with #1B1E2F. That crop is the neutral painting and the first input for both Codex built-in image generation prompts below.
+
+## [Solemn expression](harrow_solemn.png)
+
+PhotoCraft reduced both paintings to 160 by 160 with Lanczos. The solemn portrait uses a feathered selection of the expression over the neutral painting to keep the hair, coat, carnation and framing still. Both use the master palette without dithering. PhotoCraft pencil cleanup restored the neutral gaze.
+
+```text
+Identity-preserve. Edit this single original dialogue portrait of Mayor Silas Harrow for Dusk. Keep this exact square crop, pose, size, lighting, background, edges, palette, textured matte paint marks and likeness. Preserve the entire painting outside the eyes, brows, cheeks and lips pixel-for-pixel, especially the swept wavy silver hair with one curl loose, broad clean shaven elderly face, soft double chin, midnight blue wool lapels, cream shirt, dark tie and pinned cream carnation. Change ONLY his expression from warm and smiling to solemn as he looks down at his eulogy: both eyes cast down with upper eyelids lowered, inner brows rising slightly in grief, smile gone, lips gently pressed together with corners just turned down. Quiet sadness and dignity. Keep the same three-quarter head angle facing screen right, no tilt. No tears, no hands, no text or borders. Plain midnight indigo backdrop.
+```
+
+## [Stationary poses](harrow_poses.png)
+
+The second input is [Kit's pose sheet](../../kit/kit_poses.png). Read across for down, up, right, notes and open. Mirror the three right profiles for left. PhotoCraft cropped each pose from row 45 through 684, reduced with Lanczos to triple size and sampled with nearest neighbour to game size. All five use the master palette with a hard alpha threshold of 128. PhotoCraft pencil work clarified the gaze, smile, flower, paper fold and open hand. The right profiles share rows 44 through 59 so the feet stay planted.
+
+```text
+Identity-preserve. One wide single-row full-body 5-frame transparent pixel sprite sheet of Mayor Silas Harrow, for an original story RPG. Image 1 is the exact identity and costume. Image 2 is a strict example for scale, pixel treatment, proportions, spacing, and direction order ONLY. Depict ONLY the mayor in all five frames. He is about 60, stout and broad with full ruddy cheeks, kindly dark pixel eyes, a large nose, clean shaven, a distinctive high swept-back wave of silver grey hair with a loose curl over the brow. Midnight navy blue knee length wool overcoat with large lapels, small cream carnation at his lapel, cream shirt, plain dark tie, slate trousers, dark leather dress boots. Chunky like image 2, 3.6 heads tall, broad sturdy adult proportions, approx 55 pixel height magnified many times, crisp square pixel steps, dark ink outlines, restrained mid-value slate blue shading with light from top left, tinted cream highlights. Exactly FIVE separate sprites in ONE horizontal strip with clear generous space between each. Show all hair and boots, feet aligned, no ground or cast shadows. Left to right: (1) facing directly forward, relaxed arms at sides. (2) facing straight away, back view. (3) exact side profile facing RIGHT standing arms at sides. (4) same RIGHT profile, head bent, eyes lowered reading a small folded cream sheet of eulogy notes held out in front of his chest in both hands, paper clearly visible beyond torso. (5) same RIGHT profile chin lifted, one empty hand extended out to the RIGHT well clear of coat, palm up in warm welcome. No walking. Feet and legs planted identically for all right-facing views. No labels, grid, text, scenery, shadows, other people, keys, or extras. Genuine transparent background.
+```

@@ -1,0 +1,15 @@
+# Kit A production references
+
+Vic approved the left design in [Kit A/B](kit_ab.png). Both new references used Codex built-in image generation. PhotoCraft handled crops, reduction and pencil cleanup. The game PNGs use the master palette without dithering.
+
+## [Dialogue](kit_neutral.png)
+
+The worried portrait comes from the approved painting. The neutral reference uses the same painting cropped to the first 632 columns, extended to an 887 pixel square on the right, with the A label removed. Only the expression changes in the two final 160 pixel portraits.
+
+Identity-preserve. Edit this exact square Dusk RPG dialogue portrait of Kit to create the neutral expression. Keep every aspect of the painting, exact crop with head left of center, angle, windswept red hair, freckles, teal oilskin, collar, lighting, brushwork and plain solid midnight indigo #1B1E2F background unchanged. Only relax the expression: eyebrows resting naturally and level, eyes meeting someone at screen right calmly, lips closed and relaxed. Serious, attentive, quietly composed, no smile. No other changes. No text or additional objects.
+
+## [Overworld](kit_poses.png)
+
+The first input was the Kit A figure cropped at (595, 191), 255 by 625. The second was [the lad](../../../game/art/world/chars/lad/idle_right_0.png). Read across for down, up, right, hesitate and key. The three right views share the same lower body from row 42, with boot soles on row 59. The key hangs from the fingers in both gestures.
+
+Identity-preserve. Make one horizontal landscape 5-frame transparent pixel art sprite sheet for an original story RPG. The first input is Kit's approved pixel model. The second is the game's lad for approximate pixel scale and right-facing profile only. Show ONLY Kit, exactly five complete full-body sprites equally spaced in a SINGLE horizontal row, clear air all around, boots aligned. No text, grid, props except keys, shadows, scenery or ground. Preserve the first model's exact 3.7 heads tall lean proportions, tousled windswept short copper-red hair blown left, pale face, simple dark pixel eyes, high oatmeal collar, sea teal oilskin thigh-length smock, folded hood down, one wood toggle, brown cuffed trousers and brown work boots. Chunky 53-pixel tall low resolution 16-bit pixel art magnified with crisp square steps, dark ink contours, broad 2 to 6 pixel clusters, upper-left light. Frame 1 stands facing directly forward, arms relaxed hands by sides. Frame 2 straight back view standing, folded hood on back. Frame 3 exact side profile facing RIGHT standing still hands by sides. Frame 4 same RIGHT profile, head lowered, shoulders hunched, eyes cast down at both hands tightly clutching a little brass door key near chest. Frame 5 same RIGHT profile looking up tentatively, arm stretched out horizontally to the RIGHT offering the little bright gold key dangling by the round bow from fingertips, well clear of the coat. All three right profiles have exactly the same legs and planted boots, different arms. No walking. Genuine transparent background.

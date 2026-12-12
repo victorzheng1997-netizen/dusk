@@ -145,8 +145,8 @@ func test_state_roundtrip():
 	s.set_flag("met")
 	s.set_flag("off", false)
 	s.map = "pier"
-	s.cell = Vector2i(4, 7)
-	s.facing = Vector2i(-1, 0)
+	s.position = Vector3(4, 0, 7)
+	s.facing = Vector2.LEFT
 	s.party.append(Creature.create("wick", 12))
 	s.case_file.add_clue("new_boards")
 	var d = JSON.parse_string(JSON.stringify(s.to_dict()))
@@ -155,8 +155,8 @@ func test_state_roundtrip():
 	T.ok(back.has_flag("met"))
 	T.ok(not back.has_flag("off"))
 	T.eq(back.map, "pier")
-	T.eq(back.cell, Vector2i(4, 7))
-	T.eq(back.facing, Vector2i(-1, 0))
+	T.eq(back.position, Vector3(4, 0, 7))
+	T.eq(back.facing, Vector2.LEFT)
 	T.eq(back.party.size(), 1)
 	T.eq(back.party[0].level, 12)
 	T.ok(back.case_file.has_clue("new_boards"))

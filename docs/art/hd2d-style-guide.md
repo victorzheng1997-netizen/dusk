@@ -41,6 +41,34 @@ How Dusk's 2.5D world is drawn and built, from what Square Enix has said about O
 - Key designs (characters, creatures) need Vic's pick before they are turned into game frames.
 - Check art with: python3 tools/art/check_world_art.py --root game/art/world --palette art/palette/master_palette.txt --require all
 
+## Character animation throughout the game
+
+Vic wants expressive overworld animation wherever it adds to the scene.
+Plan the visible action when writing each encounter, including quiet
+interactions, investigation, exploration and the moments after battle.
+For each scene, ask what the player would expect to see if the text box
+were hidden.
+
+- Give the person listening a response. A witness can look down at their
+  hands before answering. Wick can prick up at a knock before Rook turns.
+- Show contact. Rook tries the old key, lifts the handle and tries again.
+  Wick noses one coat pocket and then the other. Match sound to the frame
+  where a hand, paw or object makes contact.
+- Give important gestures a beginning, a readable hold and a way back to
+  walking. Reuse the crouch for a clue, a greeting and an injury. Let the
+  hands and the other character's reaction distinguish those moments.
+- Let the place keep moving. An innkeeper folds a towel between customers.
+  A dockhand takes up slack when the boat shifts. Give background actions
+  long, irregular rests so they don't compete with the main conversation.
+- Use stillness deliberately. At Ada's cottage, Wick searching the rooms
+  makes the moment she stops in the doorway matter. Hold it for the player.
+- Check at gameplay scale and in close shots. Anchor weight on planted
+  feet, keep Wick's flame attached to her tail, and watch for shimmer.
+  Test normal and rapid dialogue advance, repeat visits and changes of
+  facing. Respect the player's reading speed and return control promptly.
+
+For a working example, see [the two taps on the quay](../superpowers/plans/2026-12-11-dusk-hd2d-slice.md#overworld-story-animations).
+
 ## Look pass 3 rules (2026-12-11)
 
 - Crisp, not hazy: no full-frame bloom (glow on lights only), faint distance

@@ -5,7 +5,7 @@ const GameScript := preload("res://autoload/game.gd")
 
 
 func _cleanup() -> void:
-	for p in [PATH, PATH + ".tmp"]:
+	for p in [PATH, PATH + ".tmp", PATH + ".unreadable"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 
@@ -28,8 +28,8 @@ func test_save_load_roundtrip():
 	w.status = "Burned"
 	s.party.append(w)
 	s.map = "harbour"
-	s.cell = Vector2i(9, 4)
-	s.facing = Vector2i(1, 0)
+	s.position = Vector3(9, 0, 1)
+	s.facing = Vector2.RIGHT
 	T.eq(SaveSystem.save(s, PATH), OK)
 	var back := SaveSystem.load_state(PATH)
 	T.ok(back != null)
@@ -41,8 +41,8 @@ func test_save_load_roundtrip():
 	T.eq(back.party[0].moves, w.moves)
 	T.eq(back.party[0].status, "Burned")
 	T.eq(back.map, "harbour")
-	T.eq(back.cell, Vector2i(9, 4))
-	T.eq(back.facing, Vector2i(1, 0))
+	T.eq(back.position, Vector3(9, 0, 1))
+	T.eq(back.facing, Vector2.RIGHT)
 	_cleanup()
 
 
@@ -73,7 +73,7 @@ func test_wrong_version_returns_null():
 
 
 func test_garbage_fields_do_not_crash():
-	_write(JSON.stringify({"version": 1, "flags": "x", "party": [{"species_id": 3}, "y"], "case_file": 7, "cell": "z", "facing": [1]}))
+	_write(JSON.stringify({"version": 1, "flags": "x", "party": [{"species_id": 3}, "y"], "case_file": 7, "position": "z", "facing": [1]}))
 	T.eq(SaveSystem.load_state(PATH), null, "garbage is rejected, not half-loaded")
 	_cleanup()
 
@@ -84,8 +84,7 @@ func test_new_game_defaults():
 	T.eq(g.state.party.size(), 1)
 	T.eq(g.state.party[0].species_id, "wick")
 	T.eq(g.state.party[0].level, 12)
-	T.eq(g.state.cell, Vector2i(-1, -1))
-	T.eq(g.state.facing, Vector2i(0, -1))
+	T.ok(not g.state.has_position(), "the map picks the spawn")
 	T.eq(g.state.map, "harbour")
 	T.eq(g.state.case_file.clues.size(), 0)
 	g.free()

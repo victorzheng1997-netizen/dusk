@@ -7,6 +7,7 @@ const ART := "res://art/world/"
 
 var _root: Node3D
 var _materials := {}
+var _stub: GDScript
 
 
 func _init() -> void:
@@ -19,6 +20,10 @@ func _init() -> void:
 	_build_posts(world)
 	_build_roofs(world)
 	_build_facades(world)
+	preload("res://tools/harbour_architecture.gd").build(self, world)
+	_build_waterfront(world)
+	_build_landing(world)
+	preload("res://tools/build_marsh.gd").new().approach(self, world)
 	_build_water(world)
 	_build_walls(world)
 	var props := _add(_root, Node3D.new(), "Props")
@@ -36,15 +41,47 @@ func _init() -> void:
 	var spawn := _add(_root, Marker3D.new(), "Spawn")
 	spawn.position = HarbourLayout.SPAWN
 	_extend(_root)
+	var ok := _save_map(OUT)
+	_root = Node3D.new()
+	_root.name = "Marsh"
+	_root.set_meta("map_id", "marsh")
+	_extend(_root, true)
+	_build_environment()
+	_add(_root, BattleStage.new(), "BattleStage")
+	_build_sky(_add(_root.get_node("CameraRig/Camera"), Node3D.new(), "Sky"))
+	preload("res://tools/build_marsh.gd").new().build(self, _root)
+	ok = _save_map("res://maps/marsh.tscn") and ok
+	var interiors := {
+		"cannery": preload("res://tools/build_cannery.gd"),
+		"office": preload("res://tools/build_cannery.gd"),
+		"cottage": preload("res://tools/build_cottage.gd"),
+		"bedroom": preload("res://tools/build_cottage.gd"),
+		"churchyard": preload("res://tools/build_chapel.gd"),
+		"chapel": preload("res://tools/build_chapel.gd"),
+		"inn": preload("res://tools/build_inn.gd"),
+		"inn_room": preload("res://tools/build_inn.gd"),
+	}
+	for id in interiors:
+		_root = Node3D.new()
+		_root.name = id.to_pascal_case()
+		_root.set_meta("map_id", id)
+		_extend(_root, true)
+		_build_environment()
+		interiors[id].new().build(self, _root, id in ["bedroom", "chapel", "inn_room", "office"])
+		ok = _save_map("res://maps/" + id + ".tscn") and ok
+	quit(0 if ok else 1)
+
+
+func _save_map(path: String) -> bool:
 	_attach_story_script(_root)
 	var packed := PackedScene.new()
 	var err := packed.pack(_root)
 	if err == OK:
 		DirAccess.make_dir_recursive_absolute("res://maps")
-		err = ResourceSaver.save(packed, OUT)
-	print("harbour.tscn: ", "OK" if err == OK else error_string(err))
+		err = ResourceSaver.save(packed, path)
+	print(path, ": ", "OK" if err == OK else error_string(err))
 	_root.free()
-	quit(0 if err == OK else 1)
+	return err == OK
 
 
 ## The root runs res://world/harbour.gd in the game. That script uses the
@@ -55,15 +92,16 @@ const STORY_SCRIPT := "res://world/harbour.gd"
 
 
 func _attach_story_script(r: Node3D) -> void:
-	var stub := GDScript.new()
-	stub.source_code = "extends Node3D\n"
-	stub.reload()
-	stub.resource_path = STORY_SCRIPT
-	r.set_script(stub)
+	if not _stub:
+		_stub = GDScript.new()
+		_stub.source_code = "extends Node3D\n"
+		_stub.reload()
+		_stub.resource_path = STORY_SCRIPT
+	r.set_script(_stub)
 
 
 ## The cast and the camera.
-func _extend(r: Node3D) -> void:
+func _extend(r: Node3D, indoors := false) -> void:
 	var rook := Walker.new()
 	rook.frames_dir = "res://art/world/chars/rook"
 	rook.foot_inset_px = 4
@@ -73,13 +111,16 @@ func _extend(r: Node3D) -> void:
 	var wick := Follower.new()
 	wick.frames_dir = "res://art/world/chars/wick"
 	wick.foot_inset_px = 4
+	wick.candle_flame = true
 	wick.position = HarbourLayout.SPAWN + Vector3(-1, 0, 0)
 	_add(r, wick, "Wick")
 	wick.target_path = wick.get_path_to(rook)
 	_capsule(wick, 0.25, 0.8)
 	_shadow(rook, "person")
 	_shadow(wick, "creature")
-	_add(wick, _particles(HarbourLayout.EMBERS), "Embers")
+	var embers := _particles(HarbourLayout.EMBERS)
+	embers.local_coords = true
+	_add(wick, embers, "Embers")
 	# Characters sit on layer 2 and only collide with the world (layer 1),
 	# so Wick never shoves Rook.
 	for c in [rook, wick]:
@@ -87,10 +128,12 @@ func _extend(r: Node3D) -> void:
 		c.collision_mask = 1
 	var flame := FlickerLight.new()
 	flame.light_color = Color("#EEA964")
-	flame.base_energy = 0.6
-	flame.light_energy = 0.6
+	flame.base_energy = 1.0
+	flame.light_energy = 1.0
 	flame.omni_range = 2.5
-	flame.flicker = 0.25
+	flame.flicker = 0.09
+	flame.light_specular = 0.0
+	flame.light_volumetric_fog_energy = 0.0
 	flame.shadow_enabled = false
 	flame.position = Vector3(0, 0.6, 0)
 	_add(wick, flame, "Flame")
@@ -99,7 +142,7 @@ func _extend(r: Node3D) -> void:
 	# the character layer, keeps faces readable without a pool on the ground.
 	var fill := OmniLight3D.new()
 	fill.light_color = HarbourLayout.MOON.color.lerp(Color("#EEA964"), 0.35)
-	fill.light_energy = 1.4
+	fill.light_energy = 2.25
 	fill.omni_range = 4.0
 	fill.omni_attenuation = 0.6
 	fill.shadow_enabled = false
@@ -108,13 +151,19 @@ func _extend(r: Node3D) -> void:
 	fill.light_volumetric_fog_energy = 0.0
 	fill.position = Vector3(0, 1.6, 2.4)
 	_add(rook, fill, "Fill")
-	_build_npcs(_add(r, Node3D.new(), "Npcs"))
-	_build_triggers(_add(r, Node3D.new(), "Triggers"))
+	var people := _add(r, Node3D.new(), "Npcs")
+	var spots := _add(r, Node3D.new(), "Triggers")
+	if not indoors:
+		_build_npcs(people)
+		_build_triggers(spots, HarbourLayout.TRIGGERS)
 	var rig := CameraRig.new()
 	_add(r, rig, "CameraRig")
 	rig.target_path = rig.get_path_to(rook)
 	var cam := Camera3D.new()
 	_add(rig, cam, "Camera")
+	if indoors:
+		return
+	_add(r, BattleStage.new(), "BattleStage")
 	_build_sky(_add(cam, Node3D.new(), "Sky"))
 	var weather := Weather.new()
 	_add(rig, weather, "Weather")
@@ -183,8 +232,8 @@ func _build_skyline(line: Node3D) -> void:
 		_add(line, s, d.name)
 
 
-func _build_npcs(parent: Node) -> void:
-	for d in HarbourLayout.NPCS:
+func _build_npcs(parent: Node, people: Array = HarbourLayout.NPCS) -> void:
+	for d in people:
 		var n := Npc.new()
 		n.frames_dir = "res://art/world/chars/" + d.frames
 		n.dlg_label = d.label
@@ -223,8 +272,8 @@ func _build_npcs(parent: Node) -> void:
 			_add(n, fl, "Lantern")
 
 
-func _build_triggers(parent: Node) -> void:
-	for d in HarbourLayout.TRIGGERS:
+func _build_triggers(parent: Node, spots: Array) -> void:
+	for d in spots:
 		var t := Trigger.new()
 		t.trigger_id = d.id
 		t.dlg_label = d.label
@@ -326,6 +375,7 @@ func _build_blocks(world: Node) -> void:
 
 
 const SLAB := 1.0
+const TERRACE_LIP := 0.08
 
 
 ## A box tilted about x whose top face runs from (z_from, y_from) up to (z_to, y_to).
@@ -353,7 +403,7 @@ func _build_terraces(world: Node) -> void:
 	for t in HarbourLayout.TERRACES:
 		var top: float = t.y_to
 		_box(world, "TerraceWall" + t.name, Vector3(x.x, -0.2, t.z_back), Vector3(x.y, top - 0.1, t.z_front), _block_mat(wall_tex, 0.9))
-		var lip: float = t.z_front + 0.08
+		var lip: float = t.z_front + TERRACE_LIP
 		if not t.get("path", true):
 			_box(world, "TerraceGrass" + t.name, Vector3(x.x, top - 0.1, t.z_back), Vector3(x.y, top, lip), _block_mat(grass_tex, 0.9))
 			continue
@@ -389,6 +439,9 @@ func _build_steps(world: Node) -> void:
 			var z1: float = lerpf(f.z_from, f.z_to, float(k + 1) / n)
 			var top: float = lerpf(f.y_from, f.y_to, float(k + 1) / n)
 			_box(world, "Steps%d" % i, Vector3(f.x.x, f.y_from - 0.2, z1), Vector3(f.x.y, top - 0.06, z0), riser, false)
+			# The last tread meets the cap at the same height. Avoid z-fighting.
+			if k == n - 1:
+				z1 += TERRACE_LIP
 			_box(world, "Tread%d" % i, Vector3(f.x.x, top - 0.06, z1), Vector3(f.x.y, top, z0 + 0.05), tread, false)
 			i += 1
 		# Characters have no step-up, so each flight walks as one smooth ramp.
@@ -432,10 +485,102 @@ func _build_facades(world: Node) -> void:
 		var quad := QuadMesh.new()
 		quad.size = size
 		mi.mesh = quad
-		mi.material_override = WorldScale.facade_material(tex, glow)
+		var mat := WorldScale.facade_material(tex, glow)
+		if f.tex.begins_with("inn"):
+			mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			mat.emission = Color("#FFA352")
+			mat.emission_energy_multiplier = 2.55
+		mi.material_override = mat
 		mi.position = Vector3(f.centre.x, size.y / 2.0, f.centre.y)
 		mi.rotation = Vector3(0, Vector3.BACK.signed_angle_to(f.facing, Vector3.UP), 0)
 		_add(world, mi, f.name)
+
+
+## Dress the existing solids. The physics floor, wall and pier remain intact.
+func _build_waterfront(world: Node3D) -> void:
+	var wall := _tex("facades/moorings")
+	var face := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	var size := WorldScale.facade_size(wall)
+	quad.size = Vector2(80, size.y)
+	face.mesh = quad
+	var stone := WorldScale.facade_material(wall)
+	stone.uv1_scale.x = quad.size.x / size.x
+	stone.uv1_offset.x = 0.5 - (HarbourLayout.PIER_X.x + HarbourLayout.PIER_X.y) * 0.5 / size.x
+	face.material_override = stone
+	face.position = Vector3(0, -size.y / 2.0, HarbourLayout.QUAY_EDGE_Z + 0.015)
+	_add(world, face, "Moorings")
+
+	# The final metre of fresh boards is visible before the player examines it.
+	var repairs := _tex("textures/repairs")
+	var start := HarbourLayout.PIER_END_Z - WorldScale.px(repairs.get_height())
+	var centre := (HarbourLayout.PIER_X.x + HarbourLayout.PIER_X.y) * 0.5
+	for fresh in [false, true]:
+		var tex := repairs if fresh else _tex("textures/decking")
+		var deck := _flat_quad(tex)
+		var span := Vector2(start, HarbourLayout.PIER_END_Z) if fresh else Vector2(HarbourLayout.QUAY_EDGE_Z, start)
+		var length := span.y - span.x
+		(deck.mesh as QuadMesh).size.y = length
+		var mat := WorldScale.facade_material(tex)
+		mat.uv1_scale.y = length / WorldScale.px(tex.get_height())
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		mat.albedo_color = Color("#DBD4D0") if fresh else Color("#B9C0CB")
+		deck.material_override = mat
+		deck.position = Vector3(centre, -0.042, (span.x + span.y) * 0.5)
+		_add(world, deck, "Repairs" if fresh else "OldDeck")
+
+	var sources := PackedVector4Array()
+	for light in HarbourLayout.LIGHTS:
+		if light.source == "InnFront" or light.get("reflect", false):
+			sources.append(Vector4(light.pos.x, light.pos.z, light.energy, 1.6 if light.source == "InnFront" else 1.25))
+	for part in ["QuaySlab", "QuayWet"]:
+		_wet_stone(world.get_node(part), sources.duplicate())
+
+
+func _wet_stone(block: MeshInstance3D, sources: PackedVector4Array) -> void:
+	var count := mini(8, sources.size())
+	sources.resize(8)
+	var base := block.material_override as StandardMaterial3D
+	var sheen := ShaderMaterial.new()
+	sheen.shader = load("res://world/shaders/wet_stone.gdshader")
+	sheen.set_shader_parameter("stone", base.albedo_texture)
+	sheen.set_shader_parameter("normals", base.normal_texture)
+	sheen.set_shader_parameter("normal_depth", base.normal_scale)
+	sheen.set_shader_parameter("roughness", base.roughness)
+	sheen.set_shader_parameter("relief", _tex("heights/" + base.albedo_texture.resource_path.get_file().get_basename()))
+	sheen.set_shader_parameter("variation", _tex("heights/stone_wall"))
+	sheen.set_shader_parameter("density", WorldScale.TEXELS_PER_METRE)
+	sheen.set_shader_parameter("source_count", count)
+	sheen.set_shader_parameter("sources", sources)
+	block.material_override = sheen
+## A flight into the tide beyond the walkable edge. Only Gull goes down.
+func _build_landing(world: Node) -> void:
+	var landing := _add(world, Node3D.new(), "Landing") as Node3D
+	landing.position = HarbourLayout.LANDING
+	var tread := _block_mat("step_tread", 0.85)
+	var stone := _block_mat("step_riser", 0.9, Color("#A8A4AE"))
+	for i in 8:
+		var z := HarbourLayout.QUAY_EDGE_Z - landing.position.z + i * 0.33
+		var top := -0.07 - i * 0.21
+		_box(landing, "Riser%d" % i, Vector3(-1, -2.1, z), Vector3(1, top - 0.08, z + 0.33), stone, false)
+		_box(landing, "Tread%d" % i, Vector3(-1.04, top - 0.08, z), Vector3(1.04, top, z + 0.37), tread, false)
+	for i in 2:
+		var x := -1.12 if i == 0 else 1.12
+		_box(landing, "Post%d" % i, Vector3(x - 0.1, -2.1, 1.14), Vector3(x + 0.1, 0.32, 1.34), _block_mat("planks", 0.86), false)
+		_box(landing, "Cap%d" % i, Vector3(x - 0.12, 0.32, 1.12), Vector3(x + 0.12, 0.4, 1.36), stone, false)
+
+	# The clue has a physical location even after the conversation ends.
+	var ends := _add(landing, Node3D.new(), "PlankEnds") as Node3D
+	ends.visible = false
+	var wood := _block_mat("planks", 0.82, Color("#AC9090"))
+	var cut := _block_mat("repairs", 0.9)
+	for i in 2:
+		var plank := _add(ends, Node3D.new(), "Plank%d" % i) as Node3D
+		plank.position = Vector3(0.22 * i, 0.009, -0.29 + 0.35 * i)
+		plank.rotation.y = 0.16 if i == 0 else -0.12
+		_box(plank, "Wood", Vector3(-0.54, 0, -0.135), Vector3(0.47, 0.115, 0.135), wood, false)
+		_box(plank, "Cut", Vector3(0.47, 0, -0.135), Vector3(0.51, 0.115, 0.135), cut, false)
+		_box(plank, "Splinter", Vector3(0.51, 0, -0.135), Vector3(0.62, 0.09, -0.055), wood, false)
 
 
 func _build_water(world: Node) -> void:
@@ -454,7 +599,8 @@ func _build_water(world: Node) -> void:
 	for l in HarbourLayout.LIGHTS:
 		if l.get("reflect", false):
 			pos.append(Vector4(l.pos.x, l.pos.y, l.pos.z, l.energy))
-			col.append(Vector4(l.color.r, l.color.g, l.color.b, 1.0))
+			var lamp: Color = l.color.srgb_to_linear()
+			col.append(Vector4(lamp.r, lamp.g, lamp.b, 1.0))
 	m.set_shader_parameter("reflect_count", pos.size())
 	pos.resize(8)
 	col.resize(8)
@@ -516,9 +662,10 @@ func _build_props(props: Node) -> void:
 ## Sol's set dressing (see HarbourLayout.DRESSING).
 func _build_dressing(parent: Node) -> void:
 	for d in HarbourLayout.DRESSING:
-		var s := WorldScale.sprite(_tex("props/" + d.tex))
+		var s := WorldScale.sprite(_tex(d.get("dir", "props") + "/" + d.tex))
 		s.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		s.position = d.pos
+		s.flip_h = d.get("flip", false)
 		var m := _sway_mat(s.texture, false, d.get("sway", 0.0)).duplicate() as ShaderMaterial
 		m.set_shader_parameter("hang", d.get("hang", false))
 		m.set_shader_parameter("bob_px", d.get("bob", 0.0))
@@ -539,8 +686,8 @@ func _build_puddles(parent: Node) -> void:
 		m.albedo_texture = tex
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		m.roughness = 0.08
-		m.metallic_specular = 1.0
+		m.roughness = 0.16
+		m.metallic_specular = 0.58
 		mi.material_override = m
 		mi.position = d.pos
 		_add(parent, mi, "Puddle%d" % i)
@@ -574,6 +721,16 @@ func _shadow(who: Node3D, kind: String) -> void:
 
 ## Ambient particles: HarbourLayout.FX plus moths and dust at every lamp.
 func _build_fx(fx: Node) -> void:
+	# Only the occupied inn has a fire.
+	var cap := _root.get_node("World/InnRoofTrim/Chimney/Cap") as MeshInstance3D
+	var smoke := _particles(HarbourLayout.INN_SMOKE)
+	# Nodes are packed before entering a SceneTree, so global_position is unavailable.
+	var part: Node3D = cap
+	while part != _root:
+		smoke.position = part.transform * smoke.position
+		part = part.get_parent() as Node3D
+	smoke.position.y += 0.85
+	_add(fx, smoke, "InnSmoke")
 	for d in HarbourLayout.FX:
 		_add(fx, _particles(d), d.name)
 	for p in HarbourLayout.PROPS:
@@ -649,6 +806,7 @@ func _build_ground(ground: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = HarbourLayout.SCATTER_SEED
 	var kinds: Array = HarbourLayout.SCATTER_KINDS
+	var rows := {}
 	var total := 0
 	for k in kinds:
 		total += k.weight
@@ -672,13 +830,21 @@ func _build_ground(ground: Node) -> void:
 					if pick <= 0:
 						kind = k
 						break
-				var s := WorldScale.sprite(_tex("props/" + kind.tex))
+				p = p.snapped(Vector2.ONE * WorldScale.px(1))
+				var tex := _tex("props/" + kind.tex)
+				var half_width := WorldScale.px(tex.get_width() * 0.5 + ceilf(kind.get("sway", 0.0)))
+				# Snapping a clump can put two overlapping cards in one plane.
+				var row := Vector2(a.y, p.y)
+				var spans: Array = rows.get_or_add(row, [])
+				if spans.any(func(span: Vector2): return absf(span.x - p.x) < span.y + half_width):
+					continue
+				spans.append(Vector2(p.x, half_width))
+				var s := WorldScale.sprite(tex)
 				s.flip_h = flip
 				if kind.has("sway"):
 					s.material_override = _sway_mat(s.texture, true, kind.sway)
 				s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				# Snap to the texel grid so nothing sits between pixels.
-				s.position = Vector3(snappedf(p.x, 1.0 / 32.0), a.y, snappedf(p.y, 1.0 / 32.0))
+				s.position = Vector3(p.x, a.y, p.y)
 				_add(ground, s, "%s%d" % [kind.tex, i])
 				i += 1
 
@@ -726,7 +892,11 @@ func _add_glass(prop: Sprite3D, region: Rect2) -> void:
 	g.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	g.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	g.modulate = Color(2.2, 1.9, 1.5)
+	var glass := _sway_mat(prop.texture, true, 0.0).duplicate() as ShaderMaterial
+	glass.set_shader_parameter("self_glow_min", 0.75)
+	glass.set_shader_parameter("self_glow", 1.85)
+	glass.set_shader_parameter("glass", true)
+	g.material_override = glass
 	var h: float = prop.texture.get_height()
 	var w: float = prop.texture.get_width()
 	var centre := region.get_center()
@@ -743,9 +913,9 @@ func _build_lights(lights: Node) -> void:
 		fl.light_energy = l.energy
 		fl.omni_range = l.radius
 		fl.shadow_enabled = l.shadow
-		fl.flicker = l.flicker
-		# Lamps light the fog hard enough to read as shafts of light.
-		fl.light_volumetric_fog_energy = 4.0
+		fl.flicker = l.flicker * 0.55
+		# Let the waterfront lanterns cut through the mist. Window light stays local.
+		fl.light_volumetric_fog_energy = 2.2 if l.get("reflect", false) else 0.65
 		_add(lights, fl, l.name)
 
 
@@ -757,7 +927,8 @@ func _build_moon(lights: Node) -> void:
 	d.light_energy = m.energy
 	d.shadow_enabled = true
 	d.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	d.directional_shadow_max_distance = 60.0
+	d.directional_shadow_max_distance = 52.0
+	d.directional_shadow_blend_splits = true
 	d.light_volumetric_fog_energy = 0.4
 	_add(lights, d, "Moon")
 
@@ -768,17 +939,18 @@ func _build_environment() -> void:
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color("#1B1E2F")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("#5F7880")
-	e.ambient_light_energy = 1.0
+	e.ambient_light_color = Color("#8298B4")
+	e.ambient_light_energy = 0.87
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
 	# Octopath's glow: halos round every flame and window. No bloom: bloom
 	# blurs the whole frame, not just the lights, and made it look soft.
 	e.glow_enabled = true
 	e.glow_intensity = 1.2
 	e.glow_bloom = 0.0
-	e.glow_hdr_threshold = 0.8
-	for lv in [1, 2, 3, 4, 5]:
-		e.set_glow_level(lv - 1, 1.0 if lv >= 2 else 0.0)
+	e.glow_hdr_threshold = 0.89
+	var halos := [0.0, 1.0, 1.0, 0.8, 0.45, 0.0, 0.0]
+	for lv in halos.size():
+		e.set_glow_level(lv, halos[lv])
 	e.volumetric_fog_enabled = true
 	# Thin, so lamps still throw shafts without hazing the whole frame.
 	e.volumetric_fog_density = 0.008
@@ -812,8 +984,8 @@ func _build_grade() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://world/shaders/grade.gdshader")
 	m.set_shader_parameter("split_tone", 0.22)
-	m.set_shader_parameter("contrast", 1.08)
-	m.set_shader_parameter("vignette", 0.35)
+	m.set_shader_parameter("contrast", 1.035)
+	m.set_shader_parameter("vignette", 0.24)
 	m.set_shader_parameter("vignette_soft", 0.6)
 	m.set_shader_parameter("shadow_tint", Color(0.23, 0.30, 0.45))
 	m.set_shader_parameter("light_tint", Color(1.0, 0.80, 0.55))

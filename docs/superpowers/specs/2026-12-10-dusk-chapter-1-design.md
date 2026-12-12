@@ -113,19 +113,20 @@ A throwaway spike in spike/godot-demo proved movement, follower, lighting, fog, 
 
 ## 6. Story: Chapter 1
 
-**Decided by Vic (2026-12-10)**
-- **Wick is the detective's own partner,** a loyal companion of several years. It is not the victim's creature.
+**Story decisions through 2026-12-11**
+- [Rook and Wick](../../story/rook-and-wick.md) is the character canon, including their years in the city and the reason for Rook's leave. Save the details of that case for later chapters.
+- Rook raised Wick from eight weeks old. She is their permanent partner. Gull was Ada's companion.
 - **The man at the top is the town's corrupt mayor.** Greyhallow is full of his people, and of people with secrets they want kept.
 - Testimony is grounded (§7.4). Fights with shady townsfolk are how clues get pried loose (§7.5).
 
-Everything else in this section is **Claude's proposal**, written at Vic's request ("can you fill in the rest?").
+The remaining mystery outline is Claude's proposal. The cast and scenes below use the established history of Rook and Wick.
 
 ### 6.1 The cast
 
 | Name (placeholder) | Who they are | Secret |
 | --- | --- | --- |
-| **Rook** (player names them) | A city detective on forced leave after a case went wrong. Raised by Ada. Left Greyhallow at 18. | What went wrong in the city (later chapters) |
-| **Wick** | Rook's partner for years. Ada bred Wick and gave it to Rook as a pup on the day Rook left. Loyal, wary of strangers, and it grieves Ada too, which is why it looks so sad. | None. Wick is the one honest witness Rook trusts. |
+| **Rook** (player names them) | 27, they/them. Raised by Ada. Left Greyhallow at 18. A perceptive city detective on forced leave, dry with friends and unguarded with Wick. | Why they were put on leave and kept putting off the visit home. |
+| **Wick** | 9, she/her. Ada gave her to Rook the day they left. A seasoned tracker, watchful with strangers, affectionate and stubborn at home. She misses Ada too. | Wick was in the city with Rook when Ada died. Her reactions tell Rook what she senses now. |
 | **Ada Morrow** (the victim) | Creature breeder on the headland. Raised Rook. Found drowned off her own pier. | Years ago she bred fighters for the mayor's ring, before she knew what it really was |
 | **Mayor Silas Harrow** | Charming, generous, gives the funeral eulogy. Owns half the town through favours and debts. | Owns the fighting ring through proxies. Covered up the missing child. Ordered Ada's death. |
 | **Sergeant Pike** | The town's only police officer. Ruled it an accident. | On the mayor's payroll. Scared, not evil. |
@@ -158,15 +159,15 @@ Everything else in this section is **Claude's proposal**, written at Vic's reque
    - the changed lock on Ada's door
 4. **First fight.** One of Coyle's lads blocks the quay: "Mayor's town, detective. Go home." He's the battle tutorial. Wick is already a seasoned fighter, so this teaches the controls, not the creature. Win, and he lets slip that the lads were "working late" the night Ada died.
 5. **The marsh (first route).** Wild creatures, and the first optional befriendings. Here Rook finds **Gull**, Ada's missing creature. Befriending it is a story event, not a battle: patience, Wick, and Ada's old whistle from the cottage. Gull then leads Rook into the reeds and drags out the **sawn plank ends**, cut clean, not broken. Another lad guards the marsh gate: a second fight.
-6. **Ada's cottage.** Getting in needs the new key, which Kit has "for safekeeping". Kit hands it over nervously. Inside: Ada's note, "Midnight. End of the pier. I'll bring what I found." The place has been searched.
-7. **The inn.** Talking, alibis and contradictions. Lettie claims she was in the city that night, but Bryony says she drank at the inn that night (red herring). Dialogue choices (gentle, blunt, guarded) change how people open up.
+6. **Ada's cottage.** Getting in needs the new key, which Kit has "for safekeeping". Kit hands it over nervously. Wick searches the rooms for Ada. Rook sits with her before looking for evidence. The place has been searched. Ada's note reads "Midnight. End of the pier. I'll bring what I found."
+7. **The inn.** Talking, alibis and contradictions. Lettie claims she was in the city that night, but Bryony says she drank at the inn that night (red herring). Dialogue choices (gentle, blunt, guarded) change how people open up. Upstairs, Wick has claimed the bed in an optional scene.
 8. **Deductions** (in the case file):
    - **D1:** new boards + sawn plank ends = *the pier was sabotaged. It was not an accident.*
    - **D2:** Ada's note + the keeper's lamp = *Ada went to meet someone at midnight. She was lured.*
    - D1 opens a confrontation with Sergeant Pike. He picks a fight rather than answer (the third fight). He drops his copy of the report, which was filed two hours before the body was recovered (a new clue).
 9. **The cannery (boss).** Coyle's prize ring creature guards the way down. Winning gets Rook into the office. Inside is a ledger: "ring nights", and payments signed "S.H." to the sergeant.
    - **D3:** the report's timing + the ledger = *Pike is paid to call it an accident.*
-10. **Twist and end (painted still).** Wick sniffs the ledger and growls exactly as it did at the funeral: sweet pipe tobacco, the mayor's. The office door creaks. The mayor is standing there, smiling. "Detective. I think it's time we talked." *To be continued.*
+10. **Twist and end (painted still).** Wick sniffs the ledger and growls exactly as she did at the funeral. Rook recognises the smell of the mayor's sweet pipe tobacco. The office door creaks. The mayor is standing there, smiling. "Detective. I think it's time we talked." *To be continued.*
 
 **Chapter 1 clues (about 10):**
 - the keeper's lamp
@@ -212,8 +213,8 @@ Everything else in this section is **Claude's proposal**, written at Vic's reque
 - A wild creature can be **befriended** once it's weakened in battle, by an action that fits the creature: offering food, sitting with it, or showing Wick. Success depends on its condition and the action chosen.
 - Some creatures can only be befriended outside battle, as story events. Gull is one.
 - **Witness creatures (decided: grounded).** Creatures never talk and show no visions. Testimony is behaviour the detective reads: leading Rook somewhere, digging something up, cowering at a voice, refusing a place, reacting to a smell. Rook's narration says what it means, and the clue goes into the case file. Wick does this throughout, and so do befriended witnesses.
-- **Party:** up to 4 creatures. Fewer than the usual 6, so each one matters.
-- **Chapter 1 roster:** about 8 species. Wick (an experienced partner from the start; its grown form comes later), Gull the Mourngull, and 6 coastal and marsh creatures drawn from the earlier ideas (Haarmoth, Lurkel, Tinclaw, Drownbell), redrawn through the pipeline. The fighters used by Coyle's ring should look scarred and overbred.
+- **Party (decided).** Wick holds one of the four places permanently. She can switch out of a fight. Up to three other creatures can join her.
+- **Chapter 1 roster:** about 8 species. Wick (fully grown and experienced from the start), Gull the Mourngull, and 6 coastal and marsh creatures drawn from the earlier ideas (Haarmoth, Lurkel, Tinclaw, Drownbell), redrawn through the pipeline. The fighters used by Coyle's ring should look scarred and overbred.
 - **Creature journal:** an entry for each creature seen or befriended, with painted art.
 
 **7.5 Battles** (proposal)
@@ -242,7 +243,7 @@ Everything else in this section is **Claude's proposal**, written at Vic's reque
 - Options: text speed, volume, window scale.
 
 **7.7 Audio**
-- **Open.** Placeholder ambience (sea, wind, gulls) and silence are acceptable for Chapter 1. Original music is a later decision.
+- Vic chose a trial with human-composed CC0 piano in a few quiet moments. See [harbour audio](../../audio/harbour.md). Keep exploration mostly unscored. The final score is open.
 
 ## 8. Content: Chapter 1 scope
 
@@ -290,7 +291,10 @@ The Mac build uses free ad-hoc signing, as Meridian's friend package did.
 ## 11. Open questions for Vic
 
 1. **Names.** All the names in §6.1 are placeholders, including the town (Greyhallow), the default detective name (Rook) and the mayor. Vic can rename anyone at any time. Changing names won't change the plan.
-2. **Befriending instead of capturing, and a party of 4** (§7.4). Proposed and not yet confirmed.
+
+Resolved on 2026-12-11
+- Befriending and a party of four, including Wick.
+- Rook and Wick's history, personalities and ages are canon.
 
 Resolved on 2026-12-10:
 - **Culprit:** the corrupt mayor.

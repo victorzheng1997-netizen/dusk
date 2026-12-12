@@ -1,0 +1,180 @@
+=== marsh_path
+@if gull_befriended -> marsh_wait
+> A strip of planks runs east into the reeds. Something on the upturned boat gives a little cry.
+rook(neutral): Hang on. I know that voice.
+@end
+
+=== marsh_wait
+> The boards run out into the salt marsh. Gull keeps looking back at the steps.
+@end
+
+=== marsh_arrival
+> Tufts of wool cling to the posts. A long way off, a bell knocks once in the wind.
+rook(neutral): We'd tie wool round the posts as we went. White for ground we'd covered. Red for the pools.
+@pose wick search
+> Wick noses a strand of dirty white wool.
+@pose wick listen
+rook(neutral): We ran out of white.
+@set marsh_arrived
+@end
+
+=== old_skiff
+> Two names cut into the thwart. ADA, in neat capitals. Underneath it, a much smaller ROOK.
+rook(wry): She made me sand that down three times. Still there.
+@end
+
+=== night_bell
+> The bell rope has been cut. A child's mitten is tied round the clapper.
+rook(wary): Hard to wake the night shift with that.
+@end
+
+=== wild_tinclaw
+@set saw_tinclaw
+> A Tinclaw scrapes at the empty bait pot. It stops to watch the pocket where Rook keeps Wick's biscuits.
+@if wild_lesson -> tinclaw_choice
+@goto tinclaw_hint
+
+=== tinclaw_hint
+> At half health or less, a wild creature may accept a friend. Press Up from the top row of moves to reach Befriend.
+@set wild_lesson
+@goto tinclaw_choice
+
+=== tinclaw_choice
+* Approach Tinclaw. -> tinclaw_fight
+* Give it space. -> marsh_pass
+
+=== tinclaw_fight
+@battle wild_tinclaw
+
+=== wild_haarmoth
+@set saw_haarmoth
+> A Haarmoth drifts closer each time Rook stops moving. One step and it folds itself away into the reeds.
+@if wild_lesson -> moth_choice
+> At half health or less, a wild creature may accept a friend. Press Up from the top row of moves to reach Befriend.
+@set wild_lesson
+@goto moth_choice
+
+=== moth_choice
+* Approach Haarmoth. -> moth_fight
+* Give it space. -> marsh_pass
+
+=== moth_fight
+@battle wild_haarmoth
+
+=== marsh_pass
+@end
+
+=== tinclaw_join
+tinclaw(neutral): Wick gets half. Tinclaw takes the other half, turns it over twice and puts it in the empty pot.
+rook(wry): Saving it for later?
+> Tinclaw joins the party.
+@end
+
+=== haarmoth_join
+haarmoth(neutral): Rook sits quite still. A pair of feet, light as eyelashes, settles on the brim of the hat.
+> Haarmoth joins the party.
+@end
+
+=== wild_win
+> Something stirs in the shelter of the reeds. Try again on the next visit.
+@end
+
+=== wild_leave
+> Rook backs away. The reeds settle.
+@end
+
+=== wild_loss
+> Back on the bank, Rook checks everyone over. The party is ready to go again.
+@end
+
+=== ferris
+@if marsh_gate_won -> gate_win
+@if gate_tried -> gate_retry
+@pose ferris stop
+ferris(neutral): Path's shut. Orders from the works.
+rook(wary): That path belongs to the town.
+ferris(neutral): Well, I'll stand here till the town comes and tells me different.
+@set gate_tried
+> Switching costs a turn. If a partner faints, send the next one in for free.
+@goto gate_offer
+
+=== gate_retry
+ferris(neutral): You again.
+@goto gate_offer
+
+=== gate_offer
+* Ask Wick and the others to help. -> gate_fight
+* Come back later. -> marsh_pass
+
+=== gate_fight
+@pose ferris reset
+@battle marsh_gate
+
+=== gate_loss
+ferris(neutral): Easy, now. There's a dry patch under the willow.
+> Rook takes a breather with the party. Everyone recovers.
+@end
+
+=== gate_win
+@sound paper
+> Ferris reaches for his whistle. A sheaf of pink cards spills out of his coat.
+rook(wary): Time cards. All the same minute. You must have a very quick queue.
+@pose ferris downcast
+ferris(weary): It's quicker if I do the lot myself.
+rook(neutral): Even the night Ada died?
+ferris(weary): Especially then. I hadn't seen half of them since supper.
+# Early quay saves can have lad_gone without his statement in the book.
+@ifnot lad_gone -> cards_found
+@clue working_late
+@goto cards_found
+
+=== cards_found
+@clue punch_cards
+ferris(weary): My brother's name is on one of those. He's seventeen. I thought I was saving him a day's pay.
+@sound chain
+@pose ferris open
+> Ferris lifts the chain and steps aside.
+@set gate_open
+@end
+
+=== deduce_d_shift
+rook(wary): The lad on the quay knew what answer to give before I asked the question.
+rook(neutral): They had somebody clocking out for them. Who checked those cards for the police?
+@set shift_read
+@end
+
+=== tide_staff
+@if marsh_star -> staff_again
+> White paint flakes off the old tide gauge. Below the lowest mark, a little star has been cut into the wood.
+@if spoke_grace -> staff_grace
+rook(neutral): I drew one just like it on the search map. Where Nell's mum stood.
+@goto staff_wait
+
+=== staff_grace
+rook(neutral): Grace kept the map. Somebody put the star here too.
+@goto staff_wait
+
+=== staff_wait
+@pose wick chin
+> Wick settles against Rook's leg. Across the water the lights come on in the cannery, one window at a time.
+* Stay with Wick a little longer. -> staff_stay
+* Head back. -> staff_done
+
+=== staff_stay
+@pose rook kneel
+rook(neutral): You'd have liked Nell. She always had something in her pockets.
+@pose wick other_pocket
+> Rook turns out an empty pocket.
+wick(happy): You've got two.
+@pose wick happy
+rook(wry): Fair enough.
+@set stayed_at_star
+@goto staff_done
+
+=== staff_done
+@set marsh_star
+@end
+
+=== staff_again
+> A feather catches on the old tide gauge. The water is rising.
+@end

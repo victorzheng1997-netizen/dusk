@@ -4,7 +4,7 @@
 # temporary file on exit, even on failure.
 #
 # Usage:
-#   tools/shoot.sh [--resolution=WxH] <shot.json> [shot2.json ...] <out_dir>
+#   tools/shoot.sh [--resolution=WxH] [--funeral] <shot.json> [shot2.json ...] <out_dir>
 #
 # Examples:
 #   tools/shoot.sh tools/shots/example_tobias.json build/tobias
@@ -14,9 +14,11 @@ set -e
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 . "$repo/tools/_env.sh"
 
+start=""
 res="1920x1080"
 while [ "$#" -gt 0 ]; do
 	case "$1" in
+		--funeral) start=--dev-funeral; shift ;;
 		--resolution=*) res="${1#--resolution=}"; shift ;;
 		-h|--help)
 			sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
@@ -81,7 +83,7 @@ stills="$tmp/stills"
 cd "$repo"
 godot --path game --resolution "$res" --disable-vsync \
 	--write-movie "$movie" --fixed-fps 60 -- \
-	"--dev-shot=$shot_abs" \
+	$start "--dev-shot=$shot_abs" \
 	"--dev-shot-report=$report" \
 	"--dev-shot-stills=$stills" \
 	>"$tmp/godot.log" 2>&1 &

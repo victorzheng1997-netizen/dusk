@@ -5,5 +5,33 @@
     "title": "The pier was sabotaged",
     "text": "Someone sawed through the planks at the pier's end, then swapped in new boards to hide it. Ada didn't fall. The pier was made to fail.",
     "sets_flag": "ded_sabotage"
+  },
+  {
+    "id": "d_meeting",
+    "clues": ["ada_note", "keepers_lamp"],
+    "title": "A midnight meeting",
+    "text": "Ada planned to meet someone on the pier. Tobias saw a lamp out there at the time she wrote down. Who else knew?",
+    "sets_flag": "ded_meeting"
+  },
+  {
+    "id": "d_alibi",
+    "clues": ["city_alibi", "inn_drink"],
+    "title": "Lettie was here",
+    "text": "Lettie was in Greyhallow the night Ada died. A lie about the train tells me where to ask next. It doesn't put her on the pier.",
+    "sets_flag": "ded_alibi"
+  },
+  {
+    "id": "d_shift",
+    "clues": ["working_late", "punch_cards"],
+    "title": "An empty shift",
+    "text": "The time cards put Coyle's crew at the cannery. Ferris punched them all. The crew could have been on the pier.",
+    "sets_flag": "ded_shift"
+  },
+  {
+    "id": "d_payoff",
+    "clues": ["early_report", "ledger"],
+    "title": "A verdict for sale",
+    "text": "Pike took money to call Ada's death an accident. He signed the report two hours before the boats brought her in.",
+    "sets_flag": "ded_payoff"
   }
 ]

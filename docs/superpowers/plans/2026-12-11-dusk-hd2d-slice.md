@@ -82,6 +82,28 @@ the mature form; the title's Wick. Vic signs off each character set (A/B).
 Only chunk 1 is broken into steps below. Each later chunk gets the same
 treatment, from what chunk 1 actually built, before it starts.
 
+### Overworld story animations
+
+The first harbour pass is playable. Compare Rook and Wick in the same place
+on two occasions in `tools/shots/two_taps.json`.
+
+1. Rook turns towards Wick, crouches, settles with one knee raised and taps
+   twice. Match the hand contacts to the existing `two_taps` clip, 211 ms
+   apart. Wick rests her chin on the knee. When the player advances the
+   memory, she adds one paw, then the other.
+2. After the chain knocks, Rook makes the same invitation. This time Wick
+   rests only her chin. Hold the pose until the player advances.
+
+Rook also crouches to inspect the pier boards and check on Wick after
+a loss. Approaching Gull has a distinct seated silhouette. The boat
+and plank retrieval use Gull's eight story poses. Review those scenes
+with `tools/shots/acting.json` and `tools/shots/gull_retry.json`.
+
+For future scenes, follow the same rules. Keep feet anchored and avoid a visible slide when characters
+turn. Check both facing directions, fast text, skipped lines and the return
+to walking. The player should never have to wait for a repeated gesture.
+Use the approved sprites and the world art workflow.
+
 ---
 
 ## Chunk 1: Talk and examine on the quay

@@ -19,6 +19,14 @@ uniform float pulse_speed = 0.0;
 // Bright pixels of the sprite itself glow (lantern glass on a string).
 uniform float self_glow = 0.0;
 uniform float self_glow_min = 0.75;
+// A lantern must not be lit again by its own point light.
+uniform bool glass = false;
+// Actors have a stable pixel origin and a faint moonlit upper edge.
+uniform bool actor = false;
+uniform bool candle = false;
+uniform float candle_energy = 1.0;
+uniform float hit_flash = 0.0;
+uniform float dissolve = 0.0;
 // Hung from the top (washing): the bottom edge swings, not the top.
 uniform bool hang = false;
 // Floating: bob up and down this many texels (a moored boat).
@@ -33,6 +41,14 @@ void vertex() {
 				vec4(normalize(cross(MAIN_CAM_INV_VIEW_MATRIX[0].xyz, vec3(0.0, 1.0, 0.0))), 0.0),
 				MODEL_MATRIX[3]);
 		MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	}
+	// Round the projected feet once for the whole sprite. Subpixel motion
+	// otherwise changes which nearest texels win across the silhouette.
+	// Leave the world transform and light-space shadow passes alone.
+	if (actor && length(INV_VIEW_MATRIX[3].xyz - MAIN_CAM_INV_VIEW_MATRIX[3].xyz) < 0.001) {
+		vec4 origin = PROJECTION_MATRIX * MODELVIEW_MATRIX[3];
+		vec2 pixel = origin.xy / origin.w * (0.5 * VIEWPORT_SIZE);
+		PROJECTION_MATRIX[2].xy -= (round(pixel) - pixel) * 2.0 / VIEWPORT_SIZE;
 	}
 	vec2 w = MODEL_MATRIX[3].xz;
 	// A slow gust rolling in from the sea plus a quicker flutter.
@@ -55,4 +71,25 @@ void fragment() {
 	}
 	EMISSION = texture(glow, UV).rgb * glow_energy * pulse;
 	EMISSION += c.rgb * self_glow * step(self_glow_min, max(c.r, max(c.g, c.b)));
+	if (glass) {
+		ALBEDO = vec3(0.0);
+		EMISSION = c.rgb * vec3(1.0, 0.76, 0.46) * self_glow;
+	}
+	if (actor) {
+		vec2 px = 1.0 / vec2(textureSize(tex, 0));
+		if (dissolve > 0.0) {
+			vec2 cell = floor(UV / px);
+			float rank = fract(dot(cell, vec2(0.375, 0.6875)));
+			ALPHA *= step(dissolve, rank);
+		}
+		EMISSION += hit_flash * vec3(1.0, 0.68, 0.38);
+		float top = 1.0 - texture(tex, UV - vec2(0.0, px.y)).a;
+		float rim = top * (1.0 - smoothstep(0.32, 0.75, UV.y));
+		EMISSION += rim * vec3(0.045, 0.07, 0.11);
+	}
+	if (candle) {
+		// Wick's hot golds, excluding the cream on the muzzle and chest.
+		float hot = step(0.8, c.r) * step(c.b, 0.26);
+		EMISSION += vec3(4.0, 1.3, 0.16) * hot * candle_energy;
+	}
 }

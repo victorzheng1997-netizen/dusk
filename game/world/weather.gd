@@ -22,8 +22,14 @@ func set_rain(on: bool) -> void:
 	if world == null:
 		return
 	for mi in world.find_children("*", "MeshInstance3D", true, false):
-		var m := (mi as MeshInstance3D).material_override as StandardMaterial3D
-		if m == null or not m.uv1_triplanar:
+		var m := (mi as MeshInstance3D).material_override
+		if m is ShaderMaterial and m.shader == preload("res://world/shaders/wet_stone.gdshader"):
+			m.set_shader_parameter("strength", 1.65 if on else 1.0)
+			if not _dry.has(m):
+				_dry[m] = m.get_shader_parameter("roughness")
+			m.set_shader_parameter("roughness", _dry[m] * WET_ROUGHNESS if on else _dry[m])
+			continue
+		if not (m is StandardMaterial3D and m.uv1_triplanar):
 			continue
 		if on and not _dry.has(m):
 			_dry[m] = m.roughness

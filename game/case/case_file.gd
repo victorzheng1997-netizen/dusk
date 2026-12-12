@@ -39,11 +39,13 @@ func to_dict() -> Dictionary:
 
 static func from_dict(d: Dictionary) -> CaseFile:
 	var cf := CaseFile.new()
-	for c in d.get("clues", []):
+	var held = d.get("clues")
+	for c in (held if held is Array else []):
 		if c is String:
 			cf.add_clue(c)
 	var known := GameData.deductions().map(func(x): return x.id)
-	for id in d.get("deductions", []):
+	var made = d.get("deductions")
+	for id in (made if made is Array else []):
 		if id is String and known.has(id) and not cf.deductions.has(id):
 			cf.deductions.append(id)
 	return cf

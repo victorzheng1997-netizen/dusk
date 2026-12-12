@@ -1,0 +1,16 @@
+{
+	"name": "gull_retry",
+	"beat": 0.72,
+	"steps": [
+		{"set_flags": ["lad_gone"]}, {"teleport": [18.4, 1.6]},
+		{"walk_to": "gull", "stop_distance": 1.18}, {"face": "gull"}, {"wait": 0.45},
+		{"talk": true}, {"choose": 0, "beat": 1.15},
+		{"wait": 0.55}, {"still": "away"}, {"talk": true, "stills": {"returns": 2}},
+		{"wait": 1.0}, {"talk": true}, {"choose": 1, "beat": 0.65},
+		{"talk": true, "stills": {"sit": 1}}, {"choose": 1, "beat": 0.65},
+		{"talk": true, "stills": {"trust": 2}},
+		{"wait": 1.0}, {"still": "joined"}, {"wait": 0.5},
+		{"walk_to": "quay_steps"},
+		{"talk": true, "stills": {"search": 1, "retrieved": 2}}, {"wait": 1.0}
+	]
+}

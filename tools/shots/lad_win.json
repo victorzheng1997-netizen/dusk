@@ -1,0 +1,17 @@
+{
+	"name": "lad_win",
+	"beat": 0.8,
+	"steps": [
+		{"teleport": [13.0, 1.65]},
+		{"walk_to": "lad", "stop_distance": 1.16},
+		{"face": "lad"},
+		{"wait": 0.35},
+		{"talk": true, "stills": {"challenge": 1}},
+		{"battle": [1], "beat": 0.65, "text_time": 0.9, "stills": {"ready": "face_off", "menu": "moves", "player_attack": "lunge", "foe_hurt": "hit"}},
+		{"talk": true, "stills": {"admission": 2}},
+		{"wait": 1.1},
+		{"walk_to": [19.2, 1.7]},
+		{"wait": 0.6},
+		{"still": "through_gate"}
+	]
+}

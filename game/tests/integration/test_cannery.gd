@@ -1,0 +1,225 @@
+extends RefCounted
+
+const SAVE := "user://test_works.json"
+const NAV := preload("res://tests/harbour_nav.gd")
+var tree := Engine.get_main_loop() as SceneTree
+var previous := Game.state
+var busy := Game.busy
+var path := Game.save_path
+
+
+func _start() -> void:
+	Game.new_game()
+	Game.save_path = SAVE
+	Game.busy = false
+	Game.state.party.append(Creature.create("gull",10))
+	for f in ["lad_gone","service_done","gull_befriended","quay_steps_searched","gate_open","marsh_arrived"]:
+		Game.state.set_flag(f)
+	for id in ["sawn_planks","new_boards"]:
+		Game.state.case_file.add_clue(id)
+
+
+func _done() -> void:
+	if tree.current_scene:
+		tree.current_scene.free()
+	Game.save_path = path
+	Game.state = previous
+	Game.busy = busy
+	if FileAccess.file_exists(SAVE):
+		DirAccess.remove_absolute(SAVE)
+
+
+func test_ending_from_tide_gauge_with_no_wild_recruits():
+	_start()
+	T.eq(Game.make_deduction("sawn_planks","new_boards"), "d_sabotage")
+	var data: Dictionary = ShotDirector.load_shot_file("tools/shots/cannery.json").shots[0]
+	while not data.steps[0].has("walk_to"):
+		data.steps.pop_front()
+	for step in data.steps:
+		for key in ["teleport","set_flags","clear_flags","dialogue","add_clues"]:
+			T.ok(not step.has(key), "play through from tide gauge")
+		step.beat = 0.02
+		if step.has("battle"):
+			step.text_time = 0.02
+			step.timeout = 28
+		if step.has("talk"):
+			step.timeout = 1.5
+	T.eq(Game.travel("marsh",Vector3(24.45,0,2),Vector2.RIGHT),OK)
+	await tree.scene_changed
+	var d := ShotDirector.new()
+	d.shot_data = data
+	d.quit_on_finish = false
+	tree.current_scene.add_child(d)
+	var report: Dictionary = await d.finished
+	T.eq(report.stuck, [])
+	T.eq(report.timed_out, [])
+	d.queue_free()
+	T.ok(not Game.busy)
+	var s := SaveSystem.load_state(SAVE)
+	T.eq(s.map,"office")
+	for f in ["pike_won","ring_won","wick_helped_seal","bell_tied","read_ledger","ded_payoff","chapter1_complete"]:
+		T.ok(s.has_flag(f),f)
+	T.eq(s.case_file.deductions,["d_sabotage","d_payoff"])
+	T.eq(s.party.size(),2)
+	_done()
+
+
+func _enter(id: String, at: Vector3, toward: Vector2) -> Harbour:
+	T.eq(Game.travel(id, at, toward), OK)
+	await tree.scene_changed
+	await tree.physics_frame
+	return tree.current_scene as Harbour
+
+
+func _finish(h: Harbour, choice := 0) -> bool:
+	var reveal := false
+	for i in 2600:
+		if not h.dialogue.is_open():
+			break
+		if h.dialogue.ending.visible:
+			reveal = true
+			var e := h.dialogue.ending
+			T.ok(e._reveal.visible and e._reveal.texture != null)
+			T.ok(e._quote.get_rect().end.x <= 320)
+			T.ok(e._continuation.get_rect().end.y <= 180)
+		if h.dialogue.choice_pending():
+			h.dialogue.choose(choice)
+		else:
+			h.dialogue.advance()
+		await tree.process_frame
+	T.ok(not Game.busy and not h.dialogue.is_open())
+	return reveal
+
+
+func test_pike_requires_the_boards_and_stays_after_loss():
+	_start()
+	var h := await _enter("cannery",Vector3(-1.66,0,1),Vector2.RIGHT)
+	T.ok(h.interact())
+	await _finish(h)
+	T.ok(Game.state.has_flag("met_pike") and not Game.state.has_flag("pike_tried"))
+	T.eq(Game.make_deduction("new_boards","sawn_planks"),"d_sabotage")
+	T.ok(h.interact())
+	await _finish(h,2)
+	T.ok(not Game.state.has_flag("pike_tried"))
+	for c in Game.state.party:
+		c.hp = 1
+	h.battle.autoplay = true
+	h.battle.autoplay_move = 2
+	h.battle.text_time = 0
+	h.battle.battle_seed = 4
+	T.ok(h.interact())
+	await _finish(h,1)
+	T.ok(Game.state.has_flag("pike_tried"))
+	T.ok(h.find_npc("pike").visible and h.get_node("World/Latch").visible)
+	T.ok(not Game.state.case_file.has_clue("early_report"))
+	for c in Game.state.party:
+		T.eq(c.hp,c.max_hp())
+	T.ok(h.interact())
+	await _finish(h,1)
+	T.ok(not Game.state.has_flag("pike_won"))
+	_done()
+
+
+func test_ring_retry_and_quiet_route():
+	_start()
+	Game.state.set_flag("pike_won")
+	Game.state.case_file.add_clue("early_report")
+	var h := await _enter("cannery", Vector3(4.95,0,-0.52), Vector2.RIGHT)
+	for c in Game.state.party:
+		c.hp = 1
+	h.battle.autoplay = true
+	h.battle.autoplay_move = 2
+	h.battle.text_time = 0
+	h.battle.battle_seed = 7
+	T.ok(h.interact())
+	await _finish(h)
+	T.ok(Game.state.has_flag("ring_tried") and not Game.state.has_flag("ring_won"))
+	T.ok(h.find_npc("ring").visible and not MapPassage.available("office_door"))
+	for c in Game.state.party:
+		T.eq(c.hp,c.max_hp())
+	h.battle.autoplay_move = 1
+	T.ok(h.interact())
+	await _finish(h)
+	T.ok(Game.state.has_flag("ring_won") and MapPassage.available("office_door"))
+	T.ok(Game.state.has_flag("bell_tied") and not Game.state.has_flag("wick_helped_seal"))
+	T.ok(h.get_node("World/Sleeper").visible and not h.find_npc("ring").visible)
+	_done()
+
+
+func test_payoff_away_from_the_book_then_replay():
+	_start()
+	for f in ["pike_won","ring_won","read_ledger"]:
+		Game.state.set_flag(f)
+	Game.state.set_flag("service_done",false)
+	for id in ["early_report","ledger"]:
+		Game.state.case_file.add_clue(id)
+	var h := await _enter("cannery",Vector3(6,0,-1.97),Vector2.UP)
+	T.ok(h.case_ui.open())
+	T.eq(h.case_ui.submit_pair("early_report","ledger"),"d_payoff")
+	h.case_ui.dismiss_card()
+	T.ok(not await _finish(h))
+	var s := SaveSystem.load_state(SAVE)
+	T.ok(s.has_flag("ded_payoff") and not s.has_flag("chapter1_complete"))
+	h = await _enter("office",Vector3(0,0,0.35),Vector2.UP)
+	T.ok(h.interact())
+	T.ok(await _finish(h))
+	T.ok(Game.continue_game() and Game.state.has_flag("chapter1_complete"))
+	h = await _enter("office",Game.state.position,Game.state.facing)
+	T.ok(not Game.busy and not h.dialogue.is_open())
+	T.ok(h.interact())
+	T.ok(not await _finish(h,1))
+	T.ok(h.interact())
+	T.ok(await _finish(h))
+	T.eq(Game.state.case_file.deductions, ["d_payoff"])
+	_done()
+
+
+func test_loading_apron_and_office_reachability():
+	_start()
+	for phase in 4:
+		var id := "office" if phase == 3 else "cannery"
+		Game.state.set_flag("pike_won",phase >= 1)
+		Game.state.set_flag("ring_won",phase >= 2)
+		var h := await _enter(id,Vector3.INF,Vector2.RIGHT)
+		await tree.physics_frame
+		var nav := NAV.new(h,h.rook.position)
+		T.ok(nav.ground.size() > 500,id)
+		T.eq(nav.pockets(),[])
+		for actor in h.npcs():
+			if actor.visible:
+				T.eq(not nav.spots_for(actor).is_empty(), phase > 0 or actor.dlg_label == "pike",actor.dlg_label)
+		for t in h.triggers():
+			if t.is_active(Game.state):
+				T.eq(not nav.spots_for(t).is_empty(),phase != 0 or t.dlg_label != "office_door",t.dlg_label)
+		if phase == 0:
+			var narrow := NAV.new(h,h.rook.position,NAV.SLIM)
+			T.ok(narrow.spots_for(h.find_npc("ring")).is_empty(), "no slipping round the rail")
+		for cell in nav.ground:
+			T.ok(h._footing(h.rook,nav.point(cell)).is_finite(),id)
+	_done()
+
+
+func test_battle_sightlines_clear_of_yard_props():
+	_start()
+	var h := await _enter("cannery", Vector3(-8.4,0,1), Vector2.RIGHT)
+	var rig := h.get_node("CameraRig") as CameraRig
+	var camera := rig.get_node("Camera") as Camera3D
+	for id in ["pike", "ring"]:
+		var arena: Dictionary = HarbourLayout.ARENAS[id]
+		await rig.frame_battle(arena.centre)
+		# The low lens sees foreground posts that the exploration camera clears.
+		# Trace through the body of each combatant, including the smaller Gull.
+		for prop in h.get_node("World").get_children():
+			if not prop is Sprite3D or not prop.visible or prop.position.z <= arena.centre.z:
+				continue
+			# WorldScale sprites are bottom anchored. Use a thin plane
+			# to avoid testing empty space in the default bounding box.
+			var size: Vector2 = prop.texture.get_size() * prop.pixel_size
+			var box: AABB = prop.global_transform * AABB(Vector3(-size.x/2,0,-0.01), Vector3(size.x,size.y,0.02))
+			for side in [-1, 1]:
+				var feet: Vector3 = arena.centre + Vector3.RIGHT * (side * arena.spread)
+				for x in [-0.4, 0.0, 0.4]:
+					for y in [0.2, 0.55, 1.0]:
+						T.ok(box.intersects_segment(camera.global_position, feet + Vector3(x,y,0)) == null,
+							"%s side %d obscured by %s" % [id, side, prop.name])
+	_done()

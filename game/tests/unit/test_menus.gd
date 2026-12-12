@@ -36,11 +36,17 @@ func test_options_persist():
 	var o := Options.new()
 	o.text_speed = "fast"
 	o.volume = 0.4
+	o.music = 0.0
+	o.ambience = 0.6
+	o.effects = 0.9
 	o.window = "x6"
 	T.eq(o.save(OPTS), OK)
 	var back := Options.load_from(OPTS)
 	T.eq(back.text_speed, "fast")
 	T.eq(back.volume, 0.4)
+	T.eq(back.music, 0.0)
+	T.eq(back.ambience, 0.6)
+	T.eq(back.effects, 0.9)
 	T.eq(back.window, "x6")
 	T.eq(back.text_cps(), Options.SPEEDS.fast)
 	_rm(OPTS)
@@ -54,6 +60,26 @@ func test_bad_options_fall_back_to_defaults():
 	T.eq(o.window, "x4")
 	T.eq(o.text_speed, "normal")
 	T.eq(Options.load_from("user://nope.cfg").window, "x4")
+	_rm(OPTS)
+
+
+func test_legacy_volume_and_independent_mutes():
+	var f := FileAccess.open(OPTS, FileAccess.WRITE)
+	f.store_string("[audio]\nvolume=0.3\n")
+	f.close()
+	var o := Options.load_from(OPTS)
+	T.eq(o.volume, 0.3)
+	T.eq(o.music, 1.0)
+	T.eq(o.effects, 1.0)
+	T.eq(o.ambience, 1.0)
+	o.music = 0.0
+	o.apply(null)
+	for bus in ["Music", "Effects", "Ambience", "Master"]:
+		var index := AudioServer.get_bus_index(bus)
+		T.ok(index >= 0, bus)
+		if index >= 0:
+			T.eq(AudioServer.is_bus_mute(index), bus == "Music", bus)
+	Game.options.apply(null)
 	_rm(OPTS)
 
 
@@ -74,6 +100,31 @@ func test_party_lines():
 	Game.new_game()
 	var p: Node = _add(load("res://ui/pause_menu.tscn").instantiate())
 	T.eq(p.party_lines(), ["Wick  Lv 12  HP 35/35"])
+	p.free()
+
+
+func test_full_party_health_status_and_back():
+	Game.new_game()
+	Game.busy = false
+	for id in ["gull", "tinclaw", "haarmoth"]:
+		Game.state.party.append(Creature.create(id, 100))
+	Game.state.party[1].hp = 0
+	Game.state.party[2].status = "Burned"
+	var p: PauseMenu = _add(load("res://ui/pause_menu.tscn").instantiate())
+	T.ok(p.open())
+	p._on_chosen("Party")
+	await p.get_tree().process_frame
+	T.eq(p._roster.get_child_count(), 4)
+	for row in p._roster.get_children():
+		T.ok(Rect2(Vector2.ZERO, p._roster.size).encloses(row.get_rect()))
+		T.ok(row.get_child(0).texture != null)
+		for item in row.get_children():
+			T.ok(Rect2(Vector2.ZERO, row.size).encloses(item.get_rect()))
+	T.eq(p._roster.get_child(1).get_child(-1).text, "Fainted")
+	T.eq(p._roster.get_child(2).get_child(-1).text, "Burned")
+	p._on_chosen("Options")
+	T.ok(not p._roster.visible and p._detail.visible)
+	p.close()
 	p.free()
 
 

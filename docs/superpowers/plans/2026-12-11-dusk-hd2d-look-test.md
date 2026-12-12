@@ -31,8 +31,8 @@ plan after Vic's go.
   `TEXTURE_FILTER_NEAREST`. Textures import lossless: no VRAM compression,
   even when Godot detects 3D use.
 - **60 fps** in normal play. Benchmark floor: average and 1% low ≥ 60 at
-  native resolution on the dev Mac (M5 Max). Friend floor: base M1 MacBook Air
-  at 1080p, verified in milestone 3.
+  native resolution on the dev Mac (M5 Max). The baseline is an M1 Pro MacBook Pro
+  at 1080p. Verify it in milestone 3.
 - Physics ticks 60 per second, physics interpolation on, vsync on.
 - Camera: fixed pitch 30 to 35°, FOV 25 to 30°, no rotation.
 - Movement: free 8-direction, normalised diagonals. Sprites face 4 ways (left mirrors right).

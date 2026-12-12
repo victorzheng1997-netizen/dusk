@@ -81,3 +81,46 @@ func test_flame_light_exists():
 	T.ok(flame is FlickerLight)
 	T.ok(flame != null and not flame.shadow_enabled)
 	_h.free()
+
+
+func test_embers_follow_the_tail_when_wick_turns():
+	_load()
+	var wick := _h.get_node("Wick") as Follower
+	var sparks := wick.get_node("Embers") as GPUParticles3D
+	T.ok(sparks.local_coords, "no detached spark trail")
+	for dir in ["right", "left", "up", "down"]:
+		wick.facing = dir
+		for frame in range(-1, 4):
+			if frame == -1:
+				wick._animate(0.0, 0.0)
+			else:
+				wick._animate(0.05 if frame == 0 else 0.1, wick.walk_speed)
+			var sprite := wick.get_node("Sprite") as Sprite3D
+			var image := sprite.texture.get_image()
+			var x := sparks.position.x * WorldScale.TEXELS_PER_METRE
+			var y := sparks.position.y * WorldScale.TEXELS_PER_METRE
+			var tx := floori(image.get_width() * 0.5 + (-x if sprite.flip_h else x))
+			var ty := floori(image.get_height() - wick.foot_inset_px - y)
+			var pixel := image.get_pixel(tx, ty)
+			T.ok(pixel.a == 1.0 and pixel.r > 0.85 and pixel.b < 0.6, "%s %d embers start on gold" % [dir, frame])
+	_h.free()
+
+
+func test_story_pose_embers_follow_mirrored_flame():
+	_load()
+	var wick := _h.get_node("Wick") as Follower
+	var sparks := wick.get_node("Embers") as GPUParticles3D
+	for dir in ["right", "left"]:
+		wick.facing = dir
+		for frame in Follower.POSE_FLAMES:
+			wick.set_pose(frame)
+			var sprite := wick._sprite
+			T.eq(sprite.texture.resource_path.get_file(), "pose_%s.png" % frame)
+			var image := sprite.texture.get_image()
+			var x := sparks.position.x * WorldScale.TEXELS_PER_METRE
+			var y := sparks.position.y * WorldScale.TEXELS_PER_METRE
+			var tx := floori(image.get_width() * 0.5 + (-x if dir == "left" else x))
+			var ty := floori(image.get_height() - wick.foot_inset_px - y)
+			var pixel := image.get_pixel(tx, ty)
+			T.ok(pixel.a == 1.0 and pixel.r > 0.85 and pixel.b < 0.6, "%s %s flame" % [dir, frame])
+	_h.free()

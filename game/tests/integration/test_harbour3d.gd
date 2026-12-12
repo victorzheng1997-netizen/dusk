@@ -86,10 +86,20 @@ func test_water_and_wet_stone():
 		T.eq(m.get_shader_parameter("texel_density"), 32.0)
 		T.ok(m.get_shader_parameter("normal_a") is Texture2D and m.get_shader_parameter("normal_b") is Texture2D)
 	# Glossy wet stone threw window lights into floating blobs mid-road.
-	var wet: MeshInstance3D = h.get_node("World/QuayWet")
-	T.ok(wet.get_active_material(0).roughness >= 0.7, "wet stone matte enough to pool light")
-	var dry: MeshInstance3D = h.get_node("World/QuaySlab")
-	T.ok(is_equal_approx(dry.get_active_material(0).roughness, 0.85), "dry roughness")
+	for part in ["QuaySlab", "QuayWet"]:
+		var mat := h.get_node("World/" + part).get_active_material(0) as ShaderMaterial
+		T.eq(mat.get_shader_parameter("density"), WorldScale.TEXELS_PER_METRE)
+		T.eq(mat.get_shader_parameter("normal_depth"), HarbourLayout.NORMAL_SCALE)
+		var name := "cobbles.png" if part == "QuaySlab" else "cobbles_wet.png"
+		for param in ["stone", "normals", "relief"]:
+			var tex := mat.get_shader_parameter(param) as Texture2D
+			T.eq(tex.resource_path.get_file(), name)
+			T.eq(tex.get_size(), mat.get_shader_parameter("stone").get_size())
+		var rough: float = mat.get_shader_parameter("roughness")
+		if part == "QuayWet":
+			T.ok(rough >= 0.7, "wet stone matte enough to pool light")
+		else:
+			T.ok(is_equal_approx(rough, 0.85), "dry roughness")
 	h.free()
 
 
@@ -162,6 +172,32 @@ func test_grass_is_dressed_with_sprites():
 			T.ok(absf(p.x) > 1.6 or p.z < -21.0, "%s off the path" % s.name)
 			T.ok(not (p.x > -14.3 and p.x < -3.7 and p.z > -8.3 and p.z < -3.7), "%s not in the inn" % s.name)
 			T.ok(not (p.x > 4.7 and p.x < 12.3 and p.z > -8.3 and p.z < -4.2), "%s not in the cottage" % s.name)
+	h.free()
+
+
+func test_ground_cards_do_not_share_overlapping_planes():
+	var h := _scene()
+	var rows := {}
+	for s: Sprite3D in h.get_node("Props/Ground").get_children():
+		var row := Vector2(s.position.y, s.position.z)
+		var others: Array = rows.get_or_add(row, [])
+		for other: Sprite3D in others:
+			var widths := s.texture.get_width() + other.texture.get_width()
+			T.ok(absf(s.position.x - other.position.x) >= WorldScale.px(widths * 0.5), "%s overlaps %s" % [s.name, other.name])
+		others.append(s)
+	h.free()
+
+
+func test_final_treads_meet_the_terrace_without_overlap():
+	var h := _scene()
+	var steps := 0
+	for i in HarbourLayout.STEPS.size():
+		steps += HarbourLayout.STEPS[i].count
+		var tread := h.get_node("World/Tread%d" % (steps - 1)) as MeshInstance3D
+		var path := h.get_node("World/TerracePath%d" % (i + 1)) as MeshInstance3D
+		var back := tread.position.z + tread.get_aabb().position.z
+		var lip := path.position.z + path.get_aabb().end.z
+		T.ok(is_equal_approx(back, lip), "stair flight %d" % i)
 	h.free()
 
 
@@ -457,14 +493,21 @@ func test_rain_weather():
 	if w:
 		T.ok(not w.raining, "dry by default")
 		T.ok(not (w.get_node("Rain") as GPUParticles3D).emitting, "no rain")
-		var cobbles: StandardMaterial3D = h.get_node("World/QuaySlab").get_active_material(0)
-		var dry := cobbles.roughness
+		var cobbles: ShaderMaterial = h.get_node("World/QuaySlab").get_active_material(0)
+		var path: StandardMaterial3D = h.get_node("World/PathFoot").get_active_material(0)
+		var dry: float = cobbles.get_shader_parameter("roughness")
+		var path_dry := path.roughness
+		w.set_rain(true)  # Reapplying the same weather must not compound wetness.
 		w.set_rain(true)
 		for n in ["Rain", "Splashes", "Ripples"]:
 			T.ok((w.get_node(n) as GPUParticles3D).emitting, "%s on" % n)
-		T.ok(cobbles.roughness < dry, "stone wet")
+		T.eq(cobbles.get_shader_parameter("roughness"), dry * Weather.WET_ROUGHNESS)
+		T.eq(path.roughness, path_dry * Weather.WET_ROUGHNESS)
+		T.ok(cobbles.get_shader_parameter("strength") > 1.0, "rain strengthens reflections")
 		w.set_rain(false)
-		T.eq(cobbles.roughness, dry)
+		T.eq(cobbles.get_shader_parameter("roughness"), dry)
+		T.eq(path.roughness, path_dry)
+		T.eq(cobbles.get_shader_parameter("strength"), 1.0)
 	h.free()
 
 
@@ -475,4 +518,47 @@ func test_dev_weather_flag_starts_rain():
 	_tree().root.add_child(h)
 	T.ok(h.get_node("CameraRig/Weather").raining, "raining")
 	h.get_node("CameraRig/Weather").set_rain(false)
+	h.free()
+
+
+func test_pier_repairs_mark_the_examine_spot():
+	var h := _scene()
+	var deck := h.get_node("World/OldDeck") as MeshInstance3D
+	var patch := h.get_node("World/Repairs") as MeshInstance3D
+	var size := (patch.mesh as QuadMesh).size
+	var mat := patch.material_override as StandardMaterial3D
+	T.eq(size, WorldScale.facade_size(mat.albedo_texture))
+	T.eq(patch.position.z + size.y / 2.0, HarbourLayout.PIER_END_Z)
+	T.ok(is_equal_approx(deck.position.z + (deck.mesh as QuadMesh).size.y / 2.0, patch.position.z - size.y / 2.0))
+	var clue: Vector3 = h.get_node("Triggers/PierEnd").position
+	T.ok(absf(clue.z - patch.position.z) < size.y / 2.0 and absf(clue.x - patch.position.x) < size.x / 2.0)
+	h.free()
+
+
+func test_waterfront_art_has_no_collision():
+	var h := _scene()
+	for part in ["InnFrontTrim", "CottageFrontTrim", "InnRoofTrim", "CottageRoofTrim", "Moorings", "OldDeck", "Repairs"]:
+		var n := h.get_node("World/" + part)
+		T.ok(n.find_children("*", "CollisionObject3D", true, false).is_empty(), part)
+	var wall := h.get_node("World/Moorings") as MeshInstance3D
+	var m := wall.material_override as StandardMaterial3D
+	T.eq((wall.mesh as QuadMesh).size.x, WorldScale.px(m.albedo_texture.get_width()) * m.uv1_scale.x)
+	T.ok(wall.position.y - (wall.mesh as QuadMesh).size.y / 2.0 <= HarbourLayout.WATER_Y)
+	h.free()
+
+
+func test_actor_lighting_tracks_each_frame():
+	var h := _scene()
+	for who in ["Rook", "Wick", "Npcs/Tobias"]:
+		var actor := h.get_node(who) as Walker
+		var sprite := actor.get_node("Sprite") as Sprite3D
+		var mat := sprite.material_override as ShaderMaterial
+		T.eq(mat.get_shader_parameter("actor"), true)
+		T.eq(mat.get_shader_parameter("candle"), who == "Wick")
+		T.eq(mat.get_shader_parameter("amp_px"), 0.0)
+		for dir in ["left", "up", "right", "down"]:
+			actor.facing = dir
+			actor._animate(0.1, actor.walk_speed)
+			T.eq(mat.get_shader_parameter("tex"), sprite.texture)
+			T.eq(sprite.flip_h, dir == "left")
 	h.free()

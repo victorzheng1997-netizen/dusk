@@ -1,0 +1,28 @@
+{
+	"name": "waterfront",
+	"steps": [
+		{"teleport": [0, 1]},
+		{"wait": 1.1},
+		{"still": "quay"},
+		{"walk_to": [-7, 1]},
+		{"face": "up"},
+		{"wait": 0.8},
+		{"still": "inn"},
+		{"teleport": [4, 2]},
+		{"walk_to": [4, 10.1]},
+		{"wait": 0.6},
+		{"still": "pier"},
+		{"walk_to": [4, 13.15]},
+		{"wait": 0.7},
+		{"still": "repairs"},
+		{"teleport": [10, 1]},
+		{"weather": "rain"},
+		{"wait": 1.1},
+		{"still": "cottage"},
+		{"teleport": [0, 1]},
+		{"wait": 0.9},
+		{"still": "rain"},
+		{"walk_to": [-4, 1]},
+		{"wait": 0.5}
+	]
+}

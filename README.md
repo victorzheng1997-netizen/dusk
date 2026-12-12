@@ -2,6 +2,51 @@
 
 # Dusk
 
+Dusk is the working title of a story-driven creature RPG set in Greyhallow.
+The Chapter 1 preview runs in Godot 4.7.2. New Game opens on the pier,
+then follows Rook and Wick to Ada's funeral. From the bus stop walk
+right, then up the path to the chapel. Face the doors and press Z.
+After the service, leave by the centre aisle. Ada's grave is east of
+the chapel. The two lamps mark the way down to the quay.
+
+Continue keeps your progress. From an earlier save you can visit the
+quiet churchyard at the top of the harbour steps. Kit waits to the
+right of Ada's cottage. Face a doorway, stairs or a front mat and press
+Z to change rooms.
+
+West of the pier, the Drowned Lantern is open. Talk to Bryony at the
+bar for the key to Room Three. Both Bryony and Lettie remember the
+night Ada died. Press C and use left and right to switch between
+Evidence, People, Places and Deductions. On Evidence, mark two clues
+with Z, then press Z again to connect them. X undoes the last mark.
+You can review a deduction without replaying the conversation.
+
+After Gull recovers the boards, follow the planks east from the quay.
+Face the path and press Z to enter the salt marsh. You can walk around
+the wild creatures. If you approach one, watch how it reacts to Rook.
+
+Beyond the marsh gate, head east to the cannery. Pike wants to see
+what you found on the pier. The tea under the awning restores your
+party between fights. Check the ledger in the office to finish Chapter 1.
+You can keep exploring afterwards or revisit the ending at the desk.
+
+In battle, press Up from the top row of moves for Switch, Befriend or
+Leave. Switching costs a turn unless a companion has fainted. Befriend
+works at half health or less with the right approach. Leave ends a wild
+encounter immediately. Check the party with Esc and rest at the inn
+to bring everyone back to full health.
+
+Use the arrows or WASD to move and hold Shift to run. Face a person or
+object and press Z to interact. C opens the case file, X goes back and
+Esc opens the pause menu. Choose Options there to change graphics,
+sound, text speed and window size. The game saves as the story advances.
+
+For local development, run `tools/dev.sh`. With matching macOS export
+templates installed, `tools/export_mac.sh` creates an ad-hoc signed
+`build/Dusk/Dusk.app` and a shareable `build/Dusk-slice.zip`. Run
+`tools/bench.sh --app` to measure the exported game. See the
+[handoff](docs/HANDOFF.md) for controls, captures and testing details.
+
 Created in [T3 Code](https://t3.codes).
 
 Credits for people, AI models, fonts and tools are in [CREDITS.md](CREDITS.md).

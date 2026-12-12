@@ -1,17 +1,109 @@
 #!/bin/sh
-# GPU/CPU frame-cost benchmark on real hardware (not headless). Takes seconds.
-#   tools/bench.sh            quick: 1920x1080, six viewpoints
-#   tools/bench.sh full       1280x720, 1920x1080 and native fullscreen
+# GPU/CPU frame-cost benchmark on real hardware (not headless). Under a minute
+# in quick mode.
+#   tools/bench.sh               quick: 1920x1080, ten viewpoints
+#   tools/bench.sh full          1280x720, 1920x1080, 2560x1440 and native size
+#   tools/bench.sh --app         the exported build/Dusk/Dusk.app, not the project
+#   tools/bench.sh --app=<path>  another copy of the app
+#   tools/bench.sh --graphics=low|balanced|high
 #   tools/bench.sh [mode] --save   make this run the baseline for this Mac
-# Compares against tools/bench_baseline.json and exits 1 if any view got
-# more than 10% (and 0.2 ms) slower. The same benchmark runs in an exported
-# build: Dusk.app/Contents/MacOS/Dusk --disable-vsync --rendering-driver vulkan -- --bench
+# Runs with a throwaway home folder, so it never reads or writes the player's
+# saves, options or reports. Compares with tools/bench_baseline.json.
+# Exit codes: 0 pass, 1 over the 60 fps budget or a view got more than 10%
+# (and 0.2 ms) slower, 2 the run failed or its numbers can't be used.
 # Vulkan because Godot's Metal driver has no GPU timers, and macOS paces a
 # background window to the display, so wall-clock timing alone wobbles.
-set -e
-cd "$(dirname "$0")/.."
-mode="${1:-quick}"
-base="$PWD/tools/bench_baseline.json"
-extra=""
-[ "$2" = "--save" ] && extra="--bench-save=$base"
-godot --path game --resolution 960x540 --disable-vsync --rendering-driver vulkan -- --bench="$mode" --bench-baseline="$base" $extra 2>&1 | grep BENCH
+# A stuck run is stopped after BENCH_MAX_SECONDS (300 quick, 900 full).
+set -eu
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+base="$repo/tools/bench_baseline.json"
+mode=quick
+app=""
+save=""
+graphics=high
+for arg in "$@"; do
+	case "$arg" in
+		quick|full) mode="$arg" ;;
+		--save) save=1 ;;
+		--app) app="$repo/build/Dusk/Dusk.app" ;;
+		--app=*) app="${arg#--app=}" ;;
+		--graphics=high|--graphics=balanced|--graphics=low) graphics="${arg#--graphics=}" ;;
+		-h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+		*) echo "bench.sh: unknown option: $arg" >&2; exit 2 ;;
+	esac
+done
+
+if [ -n "$app" ]; then
+	bin="$app/Contents/MacOS/Dusk"
+	[ -x "$bin" ] || { echo "bench.sh: no app at $app (run tools/export_mac.sh)" >&2; exit 2; }
+	bin="$(cd "$(dirname "$bin")" && pwd)/Dusk"
+else
+	bin="$(command -v godot)" || { echo "bench.sh: godot not found" >&2; exit 2; }
+fi
+
+pid=""
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/dusk-bench.XXXXXX")"
+tmp="$(cd "$tmp" && pwd -P)"
+cleanup() {
+	[ -z "$pid" ] || kill -9 "$pid" 2>/dev/null || true
+	rm -rf "$tmp"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+mkdir -p "$tmp/home/Library/Application Support/Godot/app_userdata/Dusk/shader_cache" "$tmp/home/Library/Caches"
+log="$tmp/run.log"
+
+set -- --always-on-top --audio-driver Dummy --resolution 960x540 --disable-vsync --rendering-driver vulkan -- \
+	"--bench=$mode" "--bench-graphics=$graphics" "--bench-baseline=$base"
+[ -z "$save" ] || set -- "$@" "--bench-save=$base"
+[ -n "$app" ] || set -- --path "$repo/game" "$@"
+cd "$tmp"
+HOME="$tmp/home" "$bin" "$@" >"$log" 2>&1 &
+pid=$!
+
+if [ "$mode" = full ]; then max=900; else max=300; fi
+max="${BENCH_MAX_SECONDS:-$max}"
+waited=0
+stuck=""
+while kill -0 "$pid" 2>/dev/null; do
+	if [ "$waited" -ge "$max" ]; then
+		stuck=1
+		kill -9 "$pid" 2>/dev/null || true
+		break
+	fi
+	sleep 1
+	waited=$((waited + 1))
+done
+rc=0
+wait "$pid" 2>/dev/null || rc=$?
+pid=""
+
+grep '^BENCH ' "$log" | grep -v '^BENCH report:' || true
+
+invalid() {
+	echo "bench.sh: $1" >&2
+	grep -A 2 'ERROR' "$log" | head -20 >&2 || true
+	echo "--- last lines of the log:" >&2
+	tail -15 "$log" >&2
+	exit 2
+}
+[ -z "$stuck" ] || invalid "stopped after ${max}s without finishing"
+result="$(grep '^BENCH result: ' "$log" | tail -1 || true)"
+[ -n "$result" ] || invalid "ended with no result (exit $rc)"
+if grep -q 'SCRIPT ERROR\|Parse Error' "$log"; then
+	invalid "script errors during the run"
+fi
+case "$rc:$result" in
+	"0:BENCH result: PASS"|"1:BENCH result: SLOW"*) ;;
+	"2:BENCH result: INVALID"*) exit 2 ;;
+	*) invalid "exit $rc does not match the result (crash on quit?)" ;;
+esac
+[ -n "$(find "$tmp/home" -name 'bench-*.txt')" ] || invalid "the report landed outside the throwaway home"
+errors="$(grep -c 'ERROR:' "$log" || true)"
+if [ "$errors" -gt 0 ]; then
+	echo "bench.sh: $errors engine error(s) logged:" >&2
+	grep 'ERROR:' "$log" | sort | uniq -c | head -10 >&2
+fi
+exit "$rc"

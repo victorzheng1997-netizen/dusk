@@ -6,7 +6,10 @@ const REQUIRED := {
 	"keeper": ["clue keepers_lamp", "set met_keeper"],
 	"pier_end": ["pose wick uneasy", "clue new_boards"],
 	"ada_door": ["clue changed_lock"],
-	"inn_door": [],
+	"bryony": ["set met_bryony", "clue inn_drink"],
+	"lettie": ["set met_lettie", "clue city_alibi", "set lettie_truth"],
+	"deduce_d_alibi": [],
+	"bed_claimed": ["pose wick peek", "set bed_claimed"],
 	"lad": ["battle lad_quay"],
 	"lad_after_win": ["clue working_late", "set lad_gone"],
 	"lad_after_lose": [],
@@ -86,18 +89,20 @@ func test_no_dashes():
 
 
 func test_line_fits_box():
-	var font: Font = ThemeDB.get_project_theme().default_font
-	var size: int = ThemeDB.get_project_theme().default_font_size
-	var spacing := ThemeDB.get_project_theme().get_constant("line_spacing", "Label")
+	var body := Label.new()
+	DialogueBox.style_body(body)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for label in _merged():
 		for c in _merged()[label]:
 			if c.op != "line" and c.op != "narr":
 				continue
 			var w := LINE_W if c.op == "line" else NARR_W
 			var h := NARR_H if c.op == "narr" else LINE_H
-			var lines := font.get_multiline_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, w, size).y / font.get_height(size)
-			var px := roundi(lines) * (font.get_height(size) + spacing)
+			body.size = Vector2(w, h)
+			body.text = c.text
+			var px := body.get_minimum_size().y
 			T.ok(px <= h, "%s: %d px tall: %s" % [label, px, c.text])
+	body.free()
 
 
 func test_required_labels_exist():

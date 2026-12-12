@@ -11,7 +11,8 @@ func _cf(clues := []) -> CaseFile:
 func test_clue_data_loads():
 	T.eq(GameData.clue("keepers_lamp").title, "A lamp at midnight")
 	T.eq(GameData.clue("nope"), {})
-	T.eq(GameData.deductions().size(), 1)
+	T.eq(GameData.deductions().size(), 5)
+	T.eq(GameData.clue("ada_note").title, "Ada's note")
 
 
 func test_add_clue_once():
@@ -69,3 +70,12 @@ func test_from_dict_drops_unknown_ids():
 	var back := CaseFile.from_dict({"clues": ["new_boards", "ghost", 5], "deductions": ["d_none"]})
 	T.eq(back.clues, ["new_boards"])
 	T.eq(back.deductions, [])
+
+
+func test_midnight_meeting_in_either_order_survives_a_reload():
+	for pair in [["ada_note", "keepers_lamp"], ["keepers_lamp", "ada_note"]]:
+		var cf := _cf(pair)
+		T.eq(cf.try_deduce(pair[0], pair[1]), "d_meeting")
+		var saved := CaseFile.from_dict(JSON.parse_string(JSON.stringify(cf.to_dict())))
+		T.eq(saved.deductions, ["d_meeting"])
+		T.eq(saved.try_deduce(pair[1], pair[0]), "")

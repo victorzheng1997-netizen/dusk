@@ -5,9 +5,29 @@ extends Control
 const HARBOUR := "res://maps/harbour.tscn"  # rebuilt in 2.5D on branch hd2d
 const MAIN_ITEMS := ["New Game", "Continue", "Quit"]
 
+const TitleHarbour := preload("res://ui/title_harbour.gd")
+var _pier: TitleHarbour
+var _departing := false
 var _menu: MenuList
 var _prompt: Label
 var _confirming := false
+
+
+class TitleMenu extends MenuList:
+	func _redraw() -> void:
+		super._redraw()
+		for row in get_children():
+			row.add_theme_font_size_override("font_size", 13)
+			row.add_theme_color_override("font_shadow_color", Color("#121424"))
+			row.add_theme_constant_override("shadow_offset_y", 1)
+			row.add_theme_constant_override("shadow_offset_x", 1)
+			row.custom_minimum_size.x = 86
+			row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			var cursor := row.get_node_or_null("Cursor") as TextureRect
+			if cursor:
+				var font: Font = row.get_theme_font("font")
+				var width := font.get_string_size(row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+				cursor.position = Vector2(floorf(36 - width / 2), 5)
 
 
 func _ready() -> void:
@@ -19,52 +39,66 @@ func _ready() -> void:
 	if OS.is_debug_build() and Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--dev-")):
 		Game.save_path = "user://dev_save.json"  # never touch the player's save
 		Game.new_game()
-		get_tree().change_scene_to_file.call_deferred(HARBOUR)
+		if "--dev-funeral" in OS.get_cmdline_user_args():
+			Game.state.set_flag("funeral_pending")
+			get_tree().change_scene_to_file.call_deferred(Game.map_path("churchyard"))
+		else:
+			get_tree().change_scene_to_file.call_deferred(HARBOUR)
 		return
-	var bg := TextureRect.new()
-	bg.texture = load("res://art/title/title.png")
-	bg.size = Vector2(320, 180)
-	add_child(bg)
-	# The painting leaves open sky at x 95 to 225, y 18 to 61 for the logo.
-	var title := Label.new()
-	title.text = "DUSK"
-	title.add_theme_font_size_override("font_size", 40)
-	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
-	title.add_theme_constant_override("shadow_offset_y", 2)
-	title.position = Vector2(95, 14)
-	title.size = Vector2(130, 36)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.modulate = Color(0.95, 0.88, 0.76)
-	add_child(title)
-	var sub := Label.new()
-	sub.text = "Greyhallow, the night after"
-	sub.position = Vector2(95, 48)
-	sub.size = Vector2(130, 12)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.modulate = Color(0.72, 0.7, 0.74)
-	add_child(sub)
-	var panel := Panel.new()
-	panel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
-	panel.position = Vector2(206, 104)
-	panel.size = Vector2(82, 48)
-	add_child(panel)
-	_prompt = Label.new()
-	_prompt.position = Vector2(100, 90)
-	_prompt.size = Vector2(212, 12)
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_prompt.modulate = Color(0.95, 0.75, 0.45)
-	add_child(_prompt)
-	_menu = MenuList.new()
-	_menu.position = Vector2(8, 6)
-	_menu.add_theme_constant_override("separation", 0)
-	panel.add_child(_menu)
+	# capture.sh places this rehearsal's save beside the temporary movie.
+	if OS.is_debug_build() and "--title-tour" in OS.get_cmdline_user_args() and OS.has_environment("DUSK_TITLE_DIR"):
+		Game.save_path = OS.get_environment("DUSK_TITLE_DIR").path_join("title_tour.json")
+		get_tree().create_timer(8.0).timeout.connect(choose.bind("New Game"))
+	_pier = TitleHarbour.new()
+	_pier.name = "TitleHarbour"
+	add_child(_pier)
+	# The working title stays separate from the illustration and the save path.
+	var title := _label(ProjectSettings.get_setting("application/config/name").to_upper(), 15, 48, Color("#F3E5CC"))
+	var lettering := FontVariation.new()
+	lettering.base_font = title.get_theme_font("font")
+	lettering.spacing_glyph = 3
+	title.add_theme_font_override("font", lettering)
+	title.position.x += 1
+	for x in [181, 282]:
+		var rule := ColorRect.new()
+		rule.color = Color("#DBB795")
+		rule.position = Vector2(x, 67)
+		rule.size = Vector2(17, 1)
+		add_child(rule)
+	_label("Greyhallow Harbour", 61, 11, Color("#F8C786"))
+	_prompt = _label("", 77, 10, Color("#F8C786"))
+	_label("W / S   Move       Z   Select", 156, 9, Color("#B9BDCC"))
+	_menu = TitleMenu.new()
+	_menu.position = Vector2(193, 89)
+	_menu.add_theme_constant_override("separation", 2)
+	add_child(_menu)
 	_menu.chosen.connect(choose)
 	_show_main()
+
+
+func _label(text: String, y: float, points: int, tint: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.position = Vector2(168, y)
+	label.size = Vector2(144, points)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", points)
+	label.add_theme_color_override("font_color", tint)
+	label.add_theme_color_override("font_shadow_color", Color("#151826"))
+	label.add_theme_constant_override("shadow_offset_y", 2 if points > 20 else 1)
+	add_child(label)
+	return label
+
+
+func _process(_delta: float) -> void:
+	if _confirming and not _departing and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause")):
+		_show_main()
 
 
 func _show_main() -> void:
 	_confirming = false
 	_prompt.text = ""
+	_menu.position.y = 89
 	var has_save := Game.has_save()
 	_menu.set_items(MAIN_ITEMS, [] if has_save else ["Continue"], "Continue" if has_save else "New Game")
 
@@ -83,28 +117,82 @@ func confirming() -> bool:
 
 ## Menu seam (keyboard and tests).
 func choose(item: String) -> void:
+	if _departing:
+		return
 	match item:
 		"New Game":
 			if Game.has_save():
 				_confirming = true
-				_prompt.text = "Start over? Your save will be replaced."
+				_prompt.text = "Replace your saved game?"
+				_menu.position.y = 96
 				_menu.set_items(["No", "Yes"], [], "No")
 			else:
 				_start_new()
 		"Yes":
-			_start_new()
+			if _confirming:
+				_start_new()
 		"No":
 			_show_main()
 		"Continue":
 			if Game.continue_game():
-				get_tree().change_scene_to_file(HARBOUR)
+				_depart(Game.map_path(Game.state.map))
+			else:
+				_show_main()  # the save went away while the title was up
 		"Quit":
-			get_tree().quit()
+			_departing = true
+			_menu.active = false
+			var tree := get_tree()
+			_pier.fade_out(0.16)
+			await tree.create_timer(0.16).timeout
+			_pier.stop_audio()
+			# Allow the mixer to release both Ogg decoders before teardown.
+			await tree.create_timer(0.10).timeout
+			tree.quit()
 
 
 func _start_new() -> void:
 	Game.new_game()
-	get_tree().change_scene_to_file(HARBOUR)
+	Game.state.set_flag("funeral_pending")
+	Game.state.map = "churchyard"
+	_depart(Game.map_path(Game.state.map), true)
+
+
+func _depart(map: String, opening := false) -> void:
+	_departing = true
+	_menu.active = false
+	var tree := get_tree()
+	if DisplayServer.get_name() == "headless":
+		tree.change_scene_to_file(map)
+		return
+	# Carry the curtain across the scene switch so no empty frame shows.
+	var curtain := CanvasLayer.new()
+	curtain.layer = 100
+	tree.root.add_child(curtain)
+	var cover := ColorRect.new()
+	cover.color = Color("#121424")
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	curtain.add_child(cover)
+	cover.modulate.a = 0.0
+	_pier.fade_out(0.48)
+	var fade := curtain.create_tween().set_trans(Tween.TRANS_SINE)
+	fade.tween_property(cover, "modulate:a", 1.0, 0.48)
+	if opening:
+		fade.tween_callback(_begin_prologue)
+		fade.tween_property(cover, "modulate:a", 0.0, 0.6)
+		fade.tween_interval(4.6)
+		fade.tween_property(cover, "modulate:a", 1.0, 0.5)
+	fade.tween_callback(tree.change_scene_to_file.bind(map))
+	fade.tween_interval(0.08)
+	fade.tween_property(cover, "modulate:a", 0.0, 0.48)
+	fade.tween_callback(curtain.queue_free)
+
+
+func _begin_prologue() -> void:
+	# Only the pier is retained. All menu controls remain inactive.
+	for child in get_children():
+		if child is CanvasItem:
+			child.hide()
+	_pier.last_light()
 
 
 func _start_bench() -> void:

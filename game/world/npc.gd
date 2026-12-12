@@ -21,6 +21,43 @@ func _ready() -> void:
 	_animate(0.0, 0.0)
 	# NPCs never walk; their bodies only block.
 	set_physics_process(false)
+	set_process(_uses_battle_art())
+
+
+func _uses_battle_art() -> bool:
+	return dlg_label == "ring" or dlg_label.begins_with("wild_")
+
+
+## Wild encounters share the battle silhouettes, with the same foot line.
+## Always show a profile, even when approached from directly below.
+func _frame(kind: String, dir: String, n: int) -> Texture2D:
+	if _uses_battle_art():
+		var idle := _animal_frame("idle")
+		if idle:
+			return idle
+	return super._frame(kind, dir, n)
+
+
+func _animal_frame(key: String) -> Texture2D:
+	if not _frames.has(key):
+		var species := "drownbell" if dlg_label == "ring" else dlg_label.trim_prefix("wild_")
+		var path := "res://art/world/battle/%s/%s.png" % [species, key]
+		_frames[key] = load(path) if ResourceLoader.exists(path) else null
+	return _frames[key]
+
+
+func _process(_delta: float) -> void:
+	if not _uses_battle_art() or not visible:
+		return
+	var time := Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
+	var flying := dlg_label == "wild_haarmoth"
+	var cycle := 0.56 if flying else 1.85
+	var key := "breathe" if fmod(time, cycle) < cycle * 0.44 else "idle"
+	var frame := _animal_frame("faint" if pose == "tired" else key)
+	if frame:
+		_show_frame(frame)
+	if flying:
+		_sprite.position.y = WorldScale.px(8 + roundf(sin(time * 3.2) * 2.0))
 
 
 func is_present(state: GameStateData) -> bool:
@@ -32,3 +69,13 @@ func set_present(on: bool) -> void:
 	visible = on
 	for c in find_children("*", "CollisionShape3D", true, false):
 		c.disabled = not on
+
+
+## Tobias lowers his lantern with his arm. Its glow follows the glass.
+func set_pose(frame: String) -> void:
+	super.set_pose(frame)
+	var lantern := get_node_or_null("Lantern") as OmniLight3D
+	if lantern:
+		var drop := 8 if frame == "regret" else (3 if frame == "dip" else 0)
+		lantern.position.x = absf(lantern.position.x) * (1 if facing == "right" else -1)
+		lantern.position.y = 0.6 - WorldScale.px(drop)

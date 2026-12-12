@@ -4,8 +4,24 @@ extends Node
 signal busy_changed(b: bool)
 signal clue_added(id: String)
 signal deduction_made(id: String)
+## Just before a save is written: the map records where Rook stands.
+signal saving
 
 const STORY_DIR := "res://story"
+const START_MAP := "harbour"
+## Map ids as saves store them, and the scene each one opens.
+const MAPS := {
+	"marsh": "res://maps/marsh.tscn",
+	"cannery": "res://maps/cannery.tscn",
+	"office": "res://maps/office.tscn",
+	"inn": "res://maps/inn.tscn",
+	"inn_room": "res://maps/inn_room.tscn",
+	"churchyard": "res://maps/churchyard.tscn",
+	"chapel": "res://maps/chapel.tscn",
+	"harbour": "res://maps/harbour.tscn",
+	"cottage": "res://maps/cottage.tscn",
+	"bedroom": "res://maps/bedroom.tscn",
+}
 
 var state := GameStateData.new()
 var story := {}
@@ -21,6 +37,18 @@ var busy := false:
 
 func _init() -> void:
 	load_story()
+
+
+func _ready() -> void:
+	if OS.is_debug_build() and not Engine.get_write_movie_path().is_empty():
+		get_tree().process_frame.connect(_capture_frame)
+
+
+func _capture_frame() -> void:
+	# macOS can occlude the window while Movie Maker is still writing
+	# frames. Render to the viewport even when there is no drawable.
+	if not DisplayServer.window_can_draw():
+		RenderingServer.force_draw(false, get_process_delta_time())
 
 
 func load_story() -> void:
@@ -42,8 +70,6 @@ func load_story() -> void:
 func new_game() -> void:
 	state = GameStateData.new()
 	state.party.append(Creature.create("wick", 12))
-	state.cell = Vector2i(-1, -1)
-	state.facing = Vector2i(0, -1)
 
 
 func has_save() -> bool:
@@ -54,11 +80,42 @@ func continue_game() -> bool:
 	var s := SaveSystem.load_state(save_path)
 	if s == null:
 		return false
+	if not MAPS.has(s.map):
+		# A place on a map this build doesn't have means nothing in the
+		# harbour: keep the story and start at the spawn.
+		push_warning("saved map '%s' is unknown, using the harbour" % s.map)
+		s.map = START_MAP
+		s.position = Vector3.INF
+		s.facing = Vector2.DOWN
 	state = s
 	return true
 
 
+## The scene for a map id. An unknown id gives the harbour.
+func map_path(id: String) -> String:
+	return MAPS.get(id, MAPS[START_MAP])
+
+
+## Opens another map with Rook at `at` (their feet, in metres), facing
+## `facing` (x, z). Vector3.INF means that map's own spawn. The caller owns
+## the fade and Game.busy, and the new map saves from its _ready. On an error
+## nothing has changed and the current map stays open.
+func travel(id: String, at: Vector3, facing: Vector2) -> Error:
+	if not MAPS.has(id):
+		push_warning("can't travel to unknown map '%s'" % id)
+		return ERR_DOES_NOT_EXIST
+	var err := get_tree().change_scene_to_file(map_path(id))
+	if err != OK:
+		return err
+	# The new map enters the tree at the end of the frame, so it reads these.
+	state.map = id
+	state.position = at if at.is_finite() else Vector3.INF
+	state.facing = facing.normalized() if facing.is_finite() and not facing.is_zero_approx() else Vector2.DOWN
+	return OK
+
+
 func save_now() -> Error:
+	saving.emit()
 	return SaveSystem.save(state, save_path)
 
 
@@ -89,6 +146,20 @@ func make_deduction(a: String, b: String) -> String:
 ## Rook back in front of the opponent to try again.
 func handle_battle_end(battle_id: String, result: String) -> String:
 	var b := GameData.battle(battle_id)
+	# Temporary battle modifiers must never travel between encounters.
+	for member in state.party:
+		for stat in Creature.STAT_KEYS:
+			member.stages[stat] = 0
+	if b.get("wild", false):
+		if result == "left":
+			return b.on_leave
+		if result == "befriended":
+			var species: String = b.enemy.species
+			if state.party.size() >= DlgRunner.PARTY_MAX or state.party.any(func(c): return c.species_id == species):
+				return b.on_leave
+			state.party.append(Creature.create(species, int(b.enemy.level)))
+			state.set_flag(species + "_befriended")
+			return b.on_friend
 	if result == "won":
 		# No autosave here: the follow-up dialogue still has to run. The
 		# overworld saves when that dialogue ends.

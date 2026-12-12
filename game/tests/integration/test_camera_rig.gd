@@ -43,6 +43,15 @@ func test_follows_and_clamps():
 	_h.free()
 
 
+func test_camera_settles_after_a_stop():
+	var rig := _rig()
+	var goal := rig.global_position
+	rig.position.x += 0.0005
+	rig._physics_process(1.0 / 60.0)
+	T.eq(rig.global_position, goal)
+	_h.free()
+
+
 func test_dof_enabled():
 	var rig := _rig()
 	var attrs = rig.get_node("Camera").attributes

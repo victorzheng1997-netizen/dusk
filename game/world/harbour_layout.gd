@@ -8,7 +8,17 @@ const QUAY_TOP_Y := 0.0
 const QUAY_EDGE_Z := 2.6
 const PIER_X := Vector2(3.0, 5.0)
 const PIER_END_Z := 14.0
+const GULL_PERCH := Vector3(20.5, 0, 1.6)
+const LANDING := Vector3(22.5, 0, 2.0)
 const SPAWN := Vector3(0, 0, 1)
+const ARENAS := {
+	"pike": {"centre": Vector3(-4.4,0,1.13), "spread": 1.68, "rook_back": 1.5},
+	"ring": {"centre": Vector3(4.72,0,1.25), "spread": 1.84, "rook_back": 1.56},
+	"wild_tinclaw": {"centre": Vector3(-13.5, 0, 2.35), "spread": 1.65, "rook_back": 1.5},
+	"wild_haarmoth": {"centre": Vector3(0, 0, -3.35), "spread": 1.65, "rook_back": 1.5},
+	"marsh_gate": {"centre": Vector3(13.5, 0, 2.0), "spread": 1.65, "rook_back": 1.5},
+	"lad_quay": {"centre": Vector3(14.0, 0, 1.4), "spread": 1.6, "rook_back": 1.6},
+}
 
 ## {name, min, max, tex, rough, solid}. tex is relative to res://art/world/textures.
 const BLOCKS := [
@@ -65,6 +75,9 @@ const FACADES := [
 	{"name": "CottageSide", "tex": "cottage_side", "glow": "", "size_px": Vector2(112, 144), "centre": Vector2(4.99, -6.25), "facing": Vector3.LEFT},
 ]
 
+# Keep the post clear of Rook when facing Tobias from the west.
+const EAST_LAMP_X := 5.625
+
 ## Upright sprites, feet at pos: {name, tex, pos}. tex under res://art/world/props.
 const PROPS := [
 	{"name": "Crates", "tex": "crates", "pos": Vector3(-15.0, 0, -3.3)},
@@ -73,12 +86,16 @@ const PROPS := [
 	{"name": "BarrelDoor", "tex": "barrel", "pos": Vector3(-6.4, 0, -3.5)},
 	{"name": "InnSign", "tex": "inn_sign", "pos": Vector3(-3.0, 0, -3.2)},
 	{"name": "LampWest", "tex": "lamp_post", "pos": Vector3(-2.2, 0, 2.0)},
-	{"name": "LampEast", "tex": "lamp_post", "pos": Vector3(6.2, 0, 2.0)},
+	{"name": "LampEast", "tex": "lamp_post", "pos": Vector3(EAST_LAMP_X, 0, 2.0)},
 	{"name": "BollardA", "tex": "bollard", "pos": Vector3(-12.0, 0, 2.3)},
 	{"name": "BollardB", "tex": "bollard", "pos": Vector3(-6.0, 0, 2.3)},
 	{"name": "BollardC", "tex": "bollard", "pos": Vector3(9.5, 0, 2.3)},
-	{"name": "BollardD", "tex": "bollard", "pos": Vector3(14.0, 0, 2.3)},
+	{"name": "BollardD", "tex": "bollard", "pos": Vector3(17.75, 0, 2.3)},
 	{"name": "Boat", "tex": "boat", "pos": Vector3(13.8, 0, -2.6)},
+	{"name": "GullBoat", "tex": "boat", "pos": GULL_PERCH + Vector3(0.46, 0, -0.14)},
+	{"name": "LandingLamp", "tex": "lamp_post", "pos": LANDING + Vector3(1.55, 0, 0.14)},
+	{"name": "LandingPots", "tex": "lobster_pots", "pos": Vector3(23.4, 0, -2.6)},
+	{"name": "LandingNet", "tex": "net", "pos": Vector3(24.4, 0, -2.7)},
 	{"name": "Fence", "tex": "fence", "pos": Vector3(13.4, 0, -4.7)},
 	{"name": "BushPath", "tex": "bush", "pos": Vector3(2.4, 0, -5.2)},
 	{"name": "BushHill", "tex": "bush", "pos": Vector3(-3.4, 2.0, -11.0)},
@@ -86,7 +103,7 @@ const PROPS := [
 	{"name": "RockWall", "tex": "rock_small", "pos": Vector3(-3.6, 0, -8.6)},
 	{"name": "RockHill", "tex": "rock_small", "pos": Vector3(3.0, 2.0, -12.5)},
 	{"name": "LampPath", "tex": "lamp_post", "pos": Vector3(2.1, 2.0, -9.6)},
-	{"name": "LampGate", "tex": "lamp_post", "pos": Vector3(18.6, 0, 2.0)},
+	{"name": "LampGate", "tex": "lamp_post", "pos": Vector3(18.6, 0, 0.3)},
 	# The east barricade, front to back.
 	{"name": "BarricadeBarrels", "tex": "barrels", "pos": Vector3(17.0, 0, 0.3)},
 	{"name": "BarricadeCrates", "tex": "crates", "pos": Vector3(17.0, 0, -1.2)},
@@ -106,22 +123,25 @@ const PROPS := [
 ## block_size, scale}. frames is under res://art/world/chars. scale is for
 ## the 2D stand-ins only (placeholder/), 1.0 once Sol's sprites land.
 const NPCS := [
+	{"name": "Kit", "label": "kit", "frames": "kit", "pos": Vector3(10.8, 0, -3.1), "facing": "left"},
 	{"name": "Tobias", "label": "keeper", "frames": "tobias", "pos": Vector3(7.2, 0, 1.0), "facing": "left",
 		# His lantern hangs on screen-left when he faces left or down.
 		"lantern": {"pos": Vector3(-0.35, 0.6, 0.1), "color": Color("#EEA964"), "energy": 1.2, "radius": 4.0}},
 	{"name": "Lad", "label": "lad", "frames": "lad", "pos": Vector3(17.0, 0, 1.7), "facing": "left", "hidden_if": "lad_gone",
 		"block_size": Vector3(1.2, 2.0, 1.8)},
-	{"name": "Gull", "label": "gull", "frames": "gull", "pos": Vector3(20.5, 0, 1.6), "facing": "left", "hidden_if": "gull_befriended",
+	{"name": "Gull", "label": "gull", "frames": "gull", "pos": GULL_PERCH, "facing": "left", "hidden_if": "gull_befriended",
 		"shadow": "small"},
 ]
 
 ## Story hotspots, boxes standing on the ground at pos: {name, id, label, kind,
 ## pos, size, requires, hidden_if, required}.
 const TRIGGERS := [
+	{"name": "MarshPath", "id": "marsh_path", "label": "marsh_path", "kind": "examine", "pos": Vector3(24, 0, -0.5), "size": Vector3(0.55, 2, 2.3)},
+	{"name": "HillRoad", "id": "hill_road", "label": "hill_road", "kind": "examine", "pos": Vector3(0, 4, -19.91), "size": Vector3(3, 1.5, 0.92)},
 	{"name": "PierEnd", "id": "pier_end", "label": "pier_end", "kind": "examine", "pos": Vector3(4.0, 0, 13.5), "size": Vector3(2, 1.5, 1), "required": true},
 	{"name": "AdaDoor", "id": "ada_door", "label": "ada_door", "kind": "examine", "pos": Vector3(8.5, 0, -4.4), "size": Vector3(1.4, 2, 0.6), "required": true},
 	{"name": "InnDoor", "id": "inn_door", "label": "inn_door", "kind": "examine", "pos": Vector3(-9.0, 0, -3.9), "size": Vector3(1.4, 2, 0.6)},
-	{"name": "QuaySteps", "id": "quay_steps", "label": "quay_steps", "kind": "step", "pos": Vector3(22.5, 0, 2.0), "size": Vector3(2, 1, 1.2), "requires": "gull_befriended", "required": true},
+	{"name": "QuaySteps", "id": "quay_steps", "label": "quay_steps", "kind": "step", "pos": LANDING, "size": Vector3(2, 1, 1.2), "requires": "gull_befriended", "hidden_if": "quay_steps_searched", "required": true},
 ]
 
 ## {name, pos, color, energy, radius, shadow, flicker, source, reflect}.
@@ -130,17 +150,18 @@ const TRIGGERS := [
 ## reflection (only lamps on the edge are close enough to be seen in it).
 const LAMP_HEAD := 2.85
 const LIGHTS := [
-	{"name": "InnWindowsWest", "pos": Vector3(-12, 2.6, -3.6), "color": Color("#F8C786"), "energy": 1.4, "radius": 5.0, "shadow": false, "flicker": 0.04, "source": "InnFront"},
-	{"name": "InnDoorLantern", "pos": Vector3(-9, 2.8, -3.6), "color": Color("#EEA964"), "energy": 1.6, "radius": 5.0, "shadow": false, "flicker": 0.1, "source": "InnFront"},
-	{"name": "InnWindowsEast", "pos": Vector3(-6, 2.6, -3.6), "color": Color("#F8C786"), "energy": 1.4, "radius": 5.0, "shadow": false, "flicker": 0.04, "source": "InnFront"},
+	{"name": "InnWindowsWest", "pos": Vector3(-12, 2.6, -3.6), "color": Color("#F8C786"), "energy": 2.2, "radius": 5.0, "shadow": false, "flicker": 0.04, "source": "InnFront"},
+	{"name": "InnDoorLantern", "pos": Vector3(-9, 2.8, -3.6), "color": Color("#EEA964"), "energy": 2.6, "radius": 5.0, "shadow": false, "flicker": 0.1, "source": "InnFront"},
+	{"name": "InnWindowsEast", "pos": Vector3(-6, 2.6, -3.6), "color": Color("#F8C786"), "energy": 2.2, "radius": 5.0, "shadow": false, "flicker": 0.04, "source": "InnFront"},
 	{"name": "InnSideWindow", "pos": Vector3(-3.5, 2.6, -6), "color": Color("#F8C786"), "energy": 1.0, "radius": 4.0, "shadow": false, "flicker": 0.04, "source": "InnSide"},
 	{"name": "CottageCrack", "pos": Vector3(8.5, 1.6, -4.2), "color": Color("#EEA964"), "energy": 0.25, "radius": 2.0, "shadow": false, "flicker": 0.15, "source": "CottageFront"},
 	{"name": "PathLantern", "pos": Vector3(2.1, 2.0 + LAMP_HEAD, -9.5), "color": Color("#EEA964"), "energy": 2.2, "radius": 7.0, "shadow": false, "flicker": 0.06, "source": "LampPath"},
-	{"name": "LampWestLight", "pos": Vector3(-2.2, LAMP_HEAD, 2.1), "color": Color("#EEA964"), "energy": 3.0, "radius": 10.0, "shadow": true, "flicker": 0.06, "source": "LampWest", "reflect": true},
-	{"name": "LampEastLight", "pos": Vector3(6.2, LAMP_HEAD, 2.1), "color": Color("#EEA964"), "energy": 3.0, "radius": 10.0, "shadow": true, "flicker": 0.06, "source": "LampEast", "reflect": true},
+	{"name": "LampWestLight", "pos": Vector3(-2.2, LAMP_HEAD, 2.1), "color": Color("#EEA964"), "energy": 4.6, "radius": 10.0, "shadow": true, "flicker": 0.06, "source": "LampWest", "reflect": true},
+	{"name": "LampEastLight", "pos": Vector3(EAST_LAMP_X, LAMP_HEAD, 2.1), "color": Color("#EEA964"), "energy": 4.6, "radius": 10.0, "shadow": true, "flicker": 0.06, "source": "LampEast", "reflect": true},
 	# Lights the lad's gate and Gull (and the fight there). No shadow: the
 	# budget is spent on the two main lamps.
-	{"name": "LampGateLight", "pos": Vector3(18.6, LAMP_HEAD, 2.1), "color": Color("#EEA964"), "energy": 2.6, "radius": 9.0, "shadow": false, "flicker": 0.06, "source": "LampGate", "reflect": true},
+	{"name": "LandingLight", "pos": LANDING + Vector3(1.55, LAMP_HEAD, 0.24), "color": Color("#EEA964"), "energy": 3.3, "radius": 7.0, "shadow": false, "flicker": 0.05, "source": "LandingLamp", "reflect": true},
+	{"name": "LampGateLight", "pos": Vector3(18.6, LAMP_HEAD, 0.4), "color": Color("#EEA964"), "energy": 2.6, "radius": 9.0, "shadow": false, "flicker": 0.06, "source": "LampGate", "reflect": true},
 ]
 
 ## Moonlight: dim, cool, from the upper left and a little in front, so the
@@ -239,8 +260,24 @@ const SKYLINE := [
 ## camera, where the tilt-shift blurs them.
 const WATER_Y := -1.6
 const DRESSING := [
+	{"name": "TreeByInn", "dir": "backdrops", "tex": "tree_b", "pos": Vector3(-3.45, 0, -8.6), "sway": 2.0},
+	{"name": "TreeByCottage", "dir": "backdrops", "tex": "tree_a", "pos": Vector3(3.45, 0, -8.65), "sway": 2.0},
+	{"name": "TreeByBoat", "dir": "backdrops", "tex": "tree_b", "pos": Vector3(13.6, 0, -8.6), "sway": 2.0, "flip": true},
+	{"name": "TreeWestHill", "dir": "backdrops", "tex": "tree_a", "pos": Vector3(-6.6, 2, -14.6), "sway": 2.0},
+	{"name": "IvyInn", "tex": "ivy", "pos": Vector3(-12.45, 4.78, -3.53), "sway": 1.0, "hang": true},
+	{"name": "IvyCottage", "tex": "ivy", "pos": Vector3(10.45, 3.28, -4.03), "sway": 1.0, "hang": true, "flip": true},
+	{"name": "IvyPath", "tex": "ivy", "pos": Vector3(3.55, 0.76, -8.86), "sway": 1.0, "hang": true},
+	{"name": "IvyTerrace", "tex": "ivy", "pos": Vector3(-3.6, 2.76, -14.86), "sway": 1.0, "hang": true, "flip": true},
+	{"name": "IvyBoat", "tex": "ivy", "pos": Vector3(14.25, 0.76, -8.86), "sway": 1.0, "hang": true, "flip": true},
+	{"name": "GorseFoot", "tex": "gorse", "pos": Vector3(3.2, 0, -4.7), "sway": 1.0},
+	{"name": "GorseWest", "tex": "gorse", "pos": Vector3(-3.35, 0, -7.9), "sway": 1.0, "flip": true},
+	{"name": "GorseCottage", "tex": "gorse", "pos": Vector3(12.5, 0, -5.2), "sway": 1.0},
+	{"name": "GorseEast", "tex": "gorse", "pos": Vector3(20.0, 0, -4.1), "sway": 1.0, "flip": true},
+	{"name": "GorseInn", "tex": "gorse", "pos": Vector3(-15.4, 0, -4.5), "sway": 1.0, "flip": true},
+	{"name": "GorseTerrace", "tex": "gorse", "pos": Vector3(-4.1, 2, -10.0), "sway": 1.0},
+	{"name": "GorseHigh", "tex": "gorse", "pos": Vector3(4.6, 4, -15.6), "sway": 1.0},
 	{"name": "MooredBoat", "tex": "moored_boat", "pos": Vector3(-2.0, WATER_Y - 12.0 / 32.0, 6.0), "bob": 1.0},
-	{"name": "StringLanterns", "tex": "string_lanterns", "pos": Vector3(-9.0, 4.4, -3.85), "glow": 4.0},
+	{"name": "StringLanterns", "tex": "string_lanterns", "pos": Vector3(-9.0, 4.4, -3.85), "glow": 10.0},
 	{"name": "WashingLine", "tex": "washing_line", "pos": Vector3(14.5, 2.0, -9.6), "sway": 2.0, "hang": true},
 	{"name": "LobsterPotsInn", "tex": "lobster_pots", "pos": Vector3(-4.9, 0, -3.4)},
 	{"name": "LobsterPotsCottage", "tex": "lobster_pots", "pos": Vector3(11.4, 0, -3.9)},
@@ -257,6 +294,11 @@ const PUDDLES := [
 ## box (half extents), amount, life, dir, spread, speed (min, max), gravity,
 ## fps, energy, billboard (1 face camera, 2 turn about Y), turb, fade,
 ## by_age}. Moths and dust are added at every lamp head by the builder.
+const INN_SMOKE := {
+	"frames": ["chimney_smoke_0", "chimney_smoke_1", "chimney_smoke_2", "chimney_smoke_3"],
+	"box": Vector3(0.05, 0, 0.05), "amount": 3, "life": 3.5, "dir": Vector3(0.45, 1, 0),
+	"spread": 3.0, "speed": Vector2(0.46, 0.55), "energy": 0.38, "billboard": 2, "fade": true, "by_age": true,
+}
 const FX := [
 	{"name": "Mist", "frames": ["mist_wisp"], "pos": Vector3(0, WATER_Y + 0.25, 7.5), "box": Vector3(26, 0.1, 4.5),
 		"amount": 10, "life": 40.0, "dir": Vector3.RIGHT, "spread": 4.0, "speed": Vector2(0.15, 0.3),
@@ -269,14 +311,14 @@ const FX := [
 		"fps": 4.0, "energy": 0.8},
 ]
 const LAMP_FX := {
-	"moths": {"frames": ["moth_0", "moth_1"], "box": Vector3(0.4, 0.3, 0.4), "amount": 3, "life": 3.0,
-		"spread": 180.0, "speed": Vector2(0.2, 0.5), "fps": 14.0, "energy": 1.3, "turb": 1.0, "fade": true},
-	"dust": {"frames": ["dust"], "box": Vector3(1.2, 1.2, 1.0), "amount": 8, "life": 6.0, "dir": Vector3.UP,
-		"spread": 180.0, "speed": Vector2(0.02, 0.08), "gravity": Vector3(0, 0.01, 0), "energy": 2.0, "fade": true},
+	"moths": {"frames": ["moth_0", "moth_1"], "box": Vector3(0.29, 0.25, 0.25), "amount": 3, "life": 2.0,
+		"spread": 180.0, "speed": Vector2(0.12, 0.26), "fps": 10.0, "energy": 1.1, "turb": 0.55, "fade": true},
+	"dust": {"frames": ["dust"], "box": Vector3(0.65, 0.8, 0.65), "amount": 5, "life": 5.0, "dir": Vector3.UP,
+		"spread": 180.0, "speed": Vector2(0.02, 0.06), "gravity": Vector3(0, 0.01, 0), "energy": 0.9, "fade": true},
 }
-const EMBERS := {"frames": ["ember_a", "ember_b"], "pos": Vector3(0, 0.6, 0), "box": Vector3(0.08, 0.05, 0.08),
-	"amount": 5, "life": 1.0, "dir": Vector3.UP, "spread": 20.0, "speed": Vector2(0.3, 0.7),
-	"gravity": Vector3(0, 0.3, 0), "fps": 10.0, "energy": 4.0, "fade": true}
+const EMBERS := {"frames": ["ember_a", "ember_b"], "box": Vector3(0.025, 0.02, 0.01),
+	"amount": 2, "life": 0.65, "dir": Vector3.UP, "spread": 12.0, "speed": Vector2(0.18, 0.32),
+	"gravity": Vector3(0, 0.15, 0), "fps": 5.0, "energy": 1.1, "fade": true}
 ## Rain, round the camera rig (positions relative to it): --dev-weather=rain.
 const RAIN := [
 	{"name": "Rain", "frames": ["rain_streak"], "pos": Vector3(0, 9, 0), "box": Vector3(20, 1, 12),

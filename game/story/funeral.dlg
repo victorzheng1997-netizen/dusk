@@ -1,0 +1,130 @@
+# Greyhallow, the evening of Ada Morrow's funeral.
+=== arrival
+> Greyhallow. The last bus of the day disappears down the hill.
+@pose wick listen
+rook(neutral): You know where we are, don't you?
+> Wick has her nose to the wind, one paw raised. The lane to the chapel is on the right.
+rook(neutral): Chapel first, love. We'll go home after.
+@set bus_arrived
+
+=== quay_road
+@if service_done -> wait_grave
+rook(neutral): They're waiting for us in the chapel. Up the path, Wick.
+
+=== wait_grave
+rook(neutral): Just a minute. I want to find Ada's grave first. East of the chapel, by the candles.
+
+=== eulogy
+@pose harrow notes
+> Mayor Harrow unfolds a sheet of paper. The bottom inch is covered in crossings out.
+harrow(solemn): I was fifteen the winter my father lost his boat.
+harrow(solemn): One afternoon Ada Morrow came to our door. Would I shift a load of seaweed for her? Sixpence and my tea.
+@pose harrow open
+harrow(neutral): From the garden gate to the bottom of the garden. Every Tuesday. All winter.
+harrow(neutral): Now, I thought I knew what she grew in that garden.
+harrow(neutral): But I couldn't for the life of me work out what ate that much seaweed.
+> Someone in the back pew laughs.
+@pose harrow notes
+harrow(solemn): At my brother's wedding I found out what he used to do on Wednesdays.
+harrow(neutral): Sixpence and his tea. All the way back up to the gate.
+> Harrow folds the paper along its old crease.
+harrow(solemn): Neither of us ever had to say we were hungry.
+harrow(solemn): I wish I'd known while I could still thank her.
+@pose harrow open
+> The mayor offers Rook a hand. There's a smell of sweet tobacco on the cuff of his coat.
+@pose wick guard
+wick(uneasy): Rook. Keep your hand in your pocket.
+@sound warning
+@pose wick growl
+> A low growl. It goes on until Harrow draws his hand back.
+@pose harrow notes
+rook(wary): Wick?
+harrow(solemn): It's all right. She's missing someone too.
+@pose wick listen
+> The last hymn ends. A draught lifts the corner of a page.
+rook(neutral): Out the back, Wick. She's just east of the chapel. Look for the candles.
+@set service_done
+
+=== kit_service
+> Kit has folded the order of service into a tiny boat. One corner is damp.
+
+=== mayor_yard
+@if spoke_harrow -> mayor_again
+@pose harrow open
+harrow(neutral): Did you ever find the sixpences?
+rook(neutral): In a blue dish on the windowsill. She let me count them when I couldn't sleep.
+@pose harrow notes
+harrow(solemn): That would be the one. A chip out of the rim.
+rook(neutral): I did that.
+@set spoke_harrow
+
+=== mayor_again
+harrow(solemn): Take all the time you need, Rook.
+
+=== grace_yard
+@if spoke_grace -> grace_again
+@pose grace fold
+grace(neutral): I've still got that map, Rook.
+rook(neutral): Grace. I didn't know you'd kept it.
+grace(neutral): Ten years. That wet list of names, and on the back, every bit of marsh they'd searched for Nell.
+@pose grace look
+grace(soft): You drew a little star where I was standing.
+rook(neutral): So you could get your bearings.
+grace(soft): I know. Everyone else kept telling me to go home.
+@set spoke_grace
+
+=== grace_again
+@pose grace fold
+grace(soft): Ada always brought a second pair of gloves. At first I thought she was forgetful.
+
+=== keeper_yard
+@pose tobias dip
+keeper(grim): Leave a bit of room by the candles, would you? I've got some thrift for Ada.
+rook(neutral): Off the headland?
+keeper(neutral): From my window box. She stole the first lot off the headland for me.
+@set spoke_keeper
+
+=== ada_grave
+@if farewell -> grave_again
+@ifnot funeral_pending -> grave_again
+@ifnot service_done -> too_soon
+> ADA MORROW. A curl of pale wood still clings to the last letter.
+@pose rook kneel
+@pose wick sit
+rook(neutral): On the phone, that last time. You asked if she still sleeps on the bed.
+rook(wry): She lets me have the bit by the wall.
+* Tell Ada what Wick did -> tell_ada
+* Sit with Wick a little longer -> sit_quiet
+
+=== tell_ada
+@sound bus_memory
+rook(neutral): You said, "Put me on, then." And you whistled her in for supper.
+rook(neutral): Ada, she went straight to the front door.
+@pose wick listen
+rook(wry): I had to sit down on the mat, I was laughing so hard.
+rook(neutral): I was saving that one to tell you when I got here.
+@set told_ada
+@goto leave_grave
+
+=== sit_quiet
+@sound bus_memory
+> Rook whistles three descending notes. Ada's call for supper.
+@pose wick listen
+> Wick looks up the lane, just as she looked at the front door of the flat when Ada whistled down the phone.
+@pose wick sit
+wick(sad): I know it's you. Do it again.
+@set sat_with_wick
+@goto leave_grave
+
+=== leave_grave
+> The wind bends the candle flames. Wick's burns straight and still.
+rook(neutral): Let's walk down to the quay. Through those two lamps.
+@set farewell
+
+=== too_soon
+rook(neutral): We'll come back when it's quiet. The service is starting.
+
+=== grave_again
+@pose wick sit
+> A few grains of salt on the wood. Wick sits beside the candles.
+rook(neutral): Hello, Ada.

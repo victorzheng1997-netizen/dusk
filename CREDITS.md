@@ -10,11 +10,44 @@ listed here, people and models alike.
 
 ## AI models
 
+- **GPT-6.3 Astra** (OpenAI, `gpt-6.3-astra`), via Codex in T3 Code:
+  lead developer from the harbour art pass. Quay and pier art, lighting,
+  water, vegetation, tests and 3D detailing of the inn and cottage.
+  Side-on battle staging, camera, UI, encounter flow and captures.
+  Gull's harbour scenes, the landing, case file and animated ending card.
+  Wick and Gull dialogue portraits and expression captures.
+  Rook and Wick's shared history and optional quay conversations.
+  Sound editing, effects, music placement and the harbour mix.
+  Harbour acting frames, choreography and animation tests for Rook,
+  Wick, Gull, Tobias and the lad. Battle poses, move effects, lighting,
+  choreography, status badges, capture tools and sound editing.
+  Live title scene, seated Wick, high tide reflections, menus, graphics
+  presets and gameplay checks on the exported pack.
+  Kit's portraits and gestures, Ada's cottage interiors, story, movement,
+  lighting, camera, transitions, evidence and cross-map playthroughs.
+  Opening sequence, chapel, churchyard, funeral story, Harrow and Grace,
+  arrival and funeral sound editing, and testing the expanded opening.
+  The Drowned Lantern, Bryony and Lettie, Wick's bedtime scene, notebook,
+  inn sound design, playthrough tests and export checks.
+  Marsh route, Ferris, Haarmoth, Tinclaw portrait, animation, battle staging,
+  story, audio mix and integration tests.
+  Cannery and office, Pike, Drownbell, sound editing, story, doorway
+  painting, battle staging, chapter ending and playthrough tests.
+  Trainer XP balance, the battle XP bar, dialogue typography, Wick's
+  spoken lines, her collar and ribbon across portraits and sprites, and
+  the bedroom photograph scene. Vic proposed the collar and ribbon
+  and chose the single loop with a long tail.
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
-  T3 Code: lead developer. Design docs and plans, all game code and tests
+  T3 Code: original lead developer. Design docs and plans, initial game code and tests
   (Godot/GDScript), the art tools and checkers, cleanup of art to the pixel
   grid and palette, lighting and look passes, and editing of dialogue.
-  Credited as co-author on its commits.
+  Party switching, wild encounters, battle menu and engine tests.
+  Cannery and office travel, save compatibility and regression tests.
+  Party capacity and retry logic for Gull, version 2 saves, Continue,
+  the harbour playthrough bot and reachability tests. Battle event timing,
+  on-screen health and level tracking, and seeded replay tests.
+  Mac packaging, asset verification, benchmark reporting, map routing
+  and save compatibility across the cottage and harbour.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and
   battle sprites, the harbour texture and prop kit, UI frames, battle
@@ -27,10 +60,45 @@ listed here, people and models alike.
   lists), `tools/setup.sh` and `tools/dev.sh`. Credited as co-author on its
   commits.
 - **Codex built-in image generation** (OpenAI; the exact model was not
-  reported): the high-resolution reference paintings Sol worked from. They
+  reported): the high-resolution reference paintings Sol and Astra worked from. They
   are kept under `art/reference/` and the `work/` folders.
 
+## Audio
+
+- Wolfgang_, [Regret](https://opengameart.org/content/regret-short-emotional-piano), 2020. The source WAV credits Ted Kerr. Two piano excerpts accompany the title, Wick's bus memory, the farewell and the skyline.
+- RandomMind, [Sea and river wave sounds](https://opengameart.org/content/sea-and-river-wave-sounds), 2019. The recording of the Vistula forms the water loop.
+- Fantozzi and qubodup, [Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone). Rubberduck, [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2). Kenney Vleugels, [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects).
+- bonebrah, [Dog Growl](https://opengameart.org/content/dog-growl), 2023. Rango Mango, [Solo Seagull Sound Effects](https://opengameart.org/content/solo-seagull-sound-effects), 2019. Their clips voice Low Growl and Mourning Cry.
+- Aeonemi, [Creepy church bell.mp3](https://freesound.org/people/Aeonemi/sounds/180329/).
+  pnwheeler, [Diesel bus pulling away](https://freesound.org/people/pnwheeler/sounds/831721/).
+  CheatinSloth, [Wooden Object Snapping](https://freesound.org/people/CheatinSloth/sounds/738787/).
+  Wick's warning uses bonebrah's Dog Growl, also credited above.
+  See [arrival and funeral Foley](docs/audio/funeral.md).
+- richwise, [Very Busy Bar](https://freesound.org/people/richwise/sounds/497421/).
+  Davor, [Fire crackling in fireplace](https://freesound.org/people/Davor/sounds/382616/).
+  ValentinPetiteau, [Glass on wood table](https://freesound.org/people/ValentinPetiteau/sounds/610391/).
+  Ashe Kirk (OwlStorm), [Blanket Movement 5](https://freesound.org/people/OwlStorm/sounds/320143/).
+  See [inn ambience and Foley](docs/audio/inn.md).
+
+- Marsh ambience by [Garuda1982](https://freesound.org/people/Garuda1982/sounds/613960/),
+  [jackmichaelking](https://freesound.org/people/jackmichaelking/sounds/518637/) and
+  [bruno.auzet](https://freesound.org/people/bruno.auzet/sounds/852683/).
+  Wet grass footsteps by [serøutōnin//deprivəd](https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/854489/)
+  and [stomachache](https://freesound.org/people/stomachache/sounds/48248/).
+  See [marsh audio](docs/audio/marsh.md).
+- Cannery ambience by [XiiiSamples](https://freesound.org/people/XiiiSamples/sounds/382269/),
+  [SecureSubset](https://freesound.org/people/SecureSubset/sounds/797655/) and
+  [alan3809](https://freesound.org/people/alan3809/sounds/103071/),
+  with RandomMind's water recording credited above.
+  Office Foley by [Sandwichbill](https://freesound.org/people/Sandwichbill/sounds/842232/)
+  and [OwlStorm](https://freesound.org/people/OwlStorm/sounds/151221/).
+  See [cannery audio](docs/audio/cannery.md).
+
+All twenty-four sources are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). See the [music and water notes](docs/audio/harbour.md), [harbour Foley](docs/audio/foley.md) and [battle Foley](docs/audio/battle.md) for edits.
+
 ## Fonts
+
+- Godot's built-in fallback font for dialogue text and choices.
 
 - **Jersey 10**, copyright 2023 The Soft Type Project Authors
   (github.com/scfried/soft-type-jersey), SIL Open Font License 1.1
@@ -42,6 +110,7 @@ listed here, people and models alike.
 ## Tools
 
 - **Godot Engine 4.7.2** (MIT License), the game engine.
+- **PhotoCraft** for cropping, editing, compositing and pixel cleanup.
 - **Pillow** and **imageio-ffmpeg** (Python) for the art tools and clip capture.
 - **T3 Code**, where the project was built and the models were run.
 - The throwaway demo in `spike/godot-demo/` uses town tiles by Luis Zuno
@@ -49,6 +118,6 @@ listed here, people and models alike.
 
 ## How credit is recorded
 
-Every commit names the models that did its work with `Co-Authored-By` lines.
+Model contributions are recorded in Git with `Co-Authored-By` lines.
 Commits made before the GitHub repository was set up on 2026-12-11 were updated so Sol is
 credited on all commits that contain its art or writing.

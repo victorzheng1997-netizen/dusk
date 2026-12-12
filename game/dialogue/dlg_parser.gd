@@ -6,9 +6,13 @@ extends RefCounted
 ##   === label                      starts a node
 ##   speaker(mood): text            spoken line, mood defaults to "neutral"
 ##   > text                         narration
+##   @sound cue                  play a cue without a text advance
+##   @card text                     full-screen ending narration
 ##   * option text -> label         choice option; consecutive * lines form one menu
 ##   @set f  @clear f  @clue id  @goto label  @if f -> label  @ifnot f -> label
 ##   @battle id  @befriend species level  @pose actor pose  @icon actor icon  @end
+##
+## @if and @ifnot also take party_full, which DlgRunner reads from the party.
 
 const ID := "[a-z_][a-z0-9_]*"
 
@@ -89,9 +93,14 @@ static func _command(body: String, line_no: int, errors: Array[String], jumps: A
 	var op := parts[0] if parts.size() > 0 else ""
 	var args := parts.slice(1)
 	match op:
+		"card":
+			if args.is_empty():
+				errors.append("line %d: @card needs text" % line_no)
+				return {}
+			return {"op": "card", "text": body.trim_prefix("card").strip_edges()}
 		"end":
 			return {"op": "end"}
-		"set", "clear", "clue", "goto", "battle":
+		"set", "clear", "clue", "goto", "battle", "sound":
 			if args.size() != 1 or not _is_id(args[0]):
 				errors.append("line %d: @%s needs one id" % [line_no, op])
 				return {}

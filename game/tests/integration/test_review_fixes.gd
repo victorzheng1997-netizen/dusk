@@ -57,7 +57,7 @@ func test_dialogue_end_autosaves():
 	var ow: Node = load("res://maps/harbour.tscn").instantiate()
 	_root().add_child(ow)
 	_rm(SAVE)  # the map-enter autosave
-	ow.dialogue_requested.emit("inn_door")
+	ow.dialogue_requested.emit("pier_end")
 	for i in 8:
 		ow.dialogue.advance()
 	T.ok(not Game.busy)

@@ -1,0 +1,28 @@
+{
+	"name": "harbour_ending",
+	"beat": 0.82,
+	"steps": [
+		{"dialogue": "intro"}, {"talk": true},
+		{"walk_to": [4, 1.1]}, {"walk_to": [4, 12.8], "run": true}, {"face": "pier_end"},
+		{"talk": true, "stills": {"repair": 1}},
+		{"walk_to": [4, 1.2], "run": true}, {"walk_to": "keeper", "stop_distance": 1.13},
+		{"face": "keeper"}, {"talk": true, "stills": {"tobias": 3}},
+		{"walk_to": [6.1, -2.1]}, {"walk_to": [8.5, -3.45]}, {"face": "ada_door"},
+		{"talk": true, "stills": {"lock": 2}},
+		{"walk_to": [10.6, 1.7]}, {"walk_to": "lad", "stop_distance": 1.14}, {"face": "lad"},
+		{"talk": true}, {"battle": [1], "beat": 0.6, "text_time": 0.88, "stills": {"menu": "duel"}},
+		{"talk": true}, {"wait": 0.85},
+		{"walk_to": "gull", "stop_distance": 1.18}, {"face": "gull"}, {"wait": 0.33},
+		{"talk": true, "stills": {"perch": 1}}, {"still": "patience"},
+		{"choose": 1, "beat": 0.86}, {"talk": true}, {"still": "choice"},
+		{"choose": 1, "beat": 0.86}, {"talk": true, "stills": {"approach": 1, "trust": 2, "guide": 3}},
+		{"wait": 0.9}, {"walk_to": "quay_steps"},
+		{"talk": true, "stills": {"search": 1, "evidence": 2, "saw_marks": 3}},
+		{"wait": 1.15}, {"open": "case_file"}, {"wait": 1.0},
+		{"press": "confirm"}, {"wait": 0.6}, {"press": "move_up"}, {"wait": 0.7},
+		{"press": "confirm"}, {"wait": 0.2}, {"still": "pair"}, {"wait": 1.6},
+		{"press": "confirm"}, {"wait": 0.32}, {"still": "deduction"}, {"wait": 4.6},
+		{"press": "confirm"}, {"talk": true, "lines": 3, "stills": {"growl": 3}},
+		{"wait": 1.15}, {"press": "confirm"}, {"wait": 1.85}, {"still": "ending"}, {"wait": 2.45}
+	]
+}

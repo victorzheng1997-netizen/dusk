@@ -1,26 +1,36 @@
 class_name BenchRunner
 extends Node
-## In-game benchmark. Run any build with:  Dusk --bench  (or --bench=full)
-## Developers: tools/bench.sh. It puts Rook at fixed viewpoints and times
-## every frame with vsync off, straight from the clock (Godot's delta is
-## smoothed). Each view reports its median and 95th-percentile frame time,
-## so a one-off macOS compositor stall can't drag the result the way an fps
-## average does, and the slow view is named. A run takes seconds. GPU time
-## is shown too where the driver has timers (Metal has none). Writes a report
-## to user://bench/ and prints lines starting BENCH.
+## In-game benchmark. Run any build with:  Dusk -- --bench  (or --bench=full)
+## Developers: tools/bench.sh, which also runs the exported app in isolation.
+## It puts Rook at fixed viewpoints, visits each once to compile pipelines,
+## then makes two timed passes with vsync off:
+##   game: the view drawn once a frame, as the game runs. Timed from the
+##     clock, so macOS pacing the window shows up here too.
+##   load: the view drawn many times a frame and timed per copy, which keeps
+##     the screen's refresh out. CPU and GPU render times come from this one.
+## Writes a report to user://bench/ and prints lines starting BENCH, ending in
+## "BENCH result: PASS", "SLOW" or "INVALID".
 ##
-## Extra args: --bench-baseline=<file.json> compares against a saved run and
-## exits 1 on a regression; --bench-save=<file.json> saves this run.
+## Extra args: --bench-baseline=<file.json> compares GPU times with a saved
+## run; --bench-save=<file.json> merges this run into that file;
+## --bench-graphics=high|balanced|low picks the preset (default high, never
+## the player's own option).
+##
+## Exit codes: 0 pass, 1 over the 60 fps budget or slower than the baseline,
+## 2 the run is not usable (bad arguments, missing timings, failed write).
 
-const HARBOUR := "res://maps/harbour.tscn"
-## Rook's feet at each viewpoint; the camera follows him there.
+## Group by map to keep scene changes out of the timed samples.
 const STATIONS := {
-	"quay": Vector3(0, 0, 1),
-	"pier_end": Vector3(4, -0.05, 13.2),
-	"inn": Vector3(-9, 0, -2.6),
-	"boat": Vector3(14, 0, 0.5),
-	"stairs": Vector3(0, 2, -10.6),
-	"hilltop": Vector3(0, 4, -18.5),
+	"quay": ["harbour", Vector3(0, 0, 1)],
+	"pier_end": ["harbour", Vector3(4, -0.05, 13.2)],
+	"inn": ["harbour", Vector3(-9, 0, -2.6)],
+	"boat": ["harbour", Vector3(14, 0, 0.5)],
+	"stairs": ["harbour", Vector3(0, 2, -10.6)],
+	"hilltop": ["harbour", Vector3(0, 4, -18.5)],
+	"willow": ["marsh", Vector3(-0.9, 0, -4)],
+	"gate": ["marsh", Vector3(13.6, 0, 2)],
+	"works": ["cannery", Vector3(-3,0,1)],
+	"office": ["office", Vector3(0,0,1)],
 }
 ## Render sizes per mode. Vector2i.ZERO means this screen's native size.
 const MODES := {
@@ -29,8 +39,9 @@ const MODES := {
 }
 
 var mode := "quick"
+var graphics := "high"
 var quit_when_done := true
-var warmup_frames := 30  # first frames compile pipelines
+var warmup_frames := 60  # per view, untimed: first frames compile pipelines
 var settle_frames := 8  # after moving the camera
 var resize_settle_frames := 20  # after a size change
 var frames_per_station := 180
@@ -52,16 +63,20 @@ const MAX_COPIES := 32
 var copies := 1
 var _extra: Array[SubViewport] = []
 var _cam: Camera3D
-var _calibrating := false
 var _sv: SubViewport
-var _map: Node3D
+var _scenes := {}
+var _map: Harbour
 var _rook: Walker
 var _wick: Walker
 var _rig: CameraRig
 var _vp: RID
 var _res_i := 0
 var _station_i := -1
-var _phase := "warmup"
+var _pass := "warmup"  # warmup, game, load
+var _phase := "settle"  # settle, measure
+var _resized := false
+var _game := {}  # station -> game pass timings at this size
+var _baseline := {}  # this adapter's saved GPU times
 var _count := 0
 var _wait := 0
 var _gpu: Array = []
@@ -78,8 +93,23 @@ func _ready() -> void:
 			baseline_path = a.trim_prefix("--bench-baseline=")
 		elif a.begins_with("--bench-save="):
 			save_path = a.trim_prefix("--bench-save=")
-	if not MODES.has(mode):
-		mode = "quick"
+		elif a.begins_with("--bench-graphics="):
+			graphics = a.trim_prefix("--bench-graphics=")
+	for station in STATIONS.values():
+		var id: String = station[0]
+		if not _scenes.has(id):
+			_scenes[id] = load(Game.map_path(id))
+			if _scenes[id] == null:
+				_abort("cannot load " + id)
+				return
+	var why := _check_args()
+	if why != "":
+		_abort(why)
+		return
+	if DisplayServer.get_name() != "headless":
+		# Same small window whatever the player's window option says.
+		get_window().mode = Window.MODE_WINDOWED
+		get_window().size = Vector2i(960, 540)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	# The scene renders off-screen at the size under test. The window only
 	# shows a small preview, so the compositor and the screen's size stay
@@ -89,9 +119,7 @@ func _ready() -> void:
 	add_child(_sv)
 	_vp = _sv.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_vp, true)
-	_map = load(HARBOUR).instantiate()
-	_map.run_dialogue = false  # no intro, no autosave over the player's save
-	_sv.add_child(_map)
+	Game.options.graphics = graphics  # in memory only, never saved
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var preview := TextureRect.new()
@@ -100,13 +128,27 @@ func _ready() -> void:
 	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(preview)
-	_rook = _map.get_node("Rook")
-	_rook.player_controlled = false
-	_wick = _map.get_node("Wick")
-	_rig = _map.get_node("CameraRig")
-	_cam = _rig.get_node("Camera")
 	_apply_resolution(MODES[mode][0])
-	_wait = warmup_frames
+	_begin_pass("warmup")
+
+
+## Loads this Mac's baseline. Returns what is wrong, or "".
+func _check_args() -> String:
+	if not MODES.has(mode):
+		return "unknown mode '%s'" % mode
+	if not Options.GRAPHICS.has(graphics):
+		return "unknown graphics preset '%s'" % graphics
+	if save_path != "" and graphics != "high":
+		return "baselines are for the high preset only"
+	if save_path != "" and FileAccess.file_exists(save_path) and _load_json(save_path) == null:
+		return "won't overwrite unreadable baseline " + save_path
+	# A first save has no baseline to compare with yet.
+	if baseline_path != "" and (save_path == "" or FileAccess.file_exists(baseline_path)):
+		var all = _load_json(baseline_path)
+		if all == null:
+			return "can't read baseline " + baseline_path
+		_baseline = all.get(RenderingServer.get_video_adapter_name(), {})
+	return ""
 
 
 func _process(_delta: float) -> void:
@@ -116,6 +158,7 @@ func _process(_delta: float) -> void:
 	_sync_cameras()
 	if _phase == "measure":
 		_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(_vp))
+		_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(_vp))
 		_frame.append((now - _last_us) / 1000.0 / copies)
 	_last_us = now
 	_count += 1
@@ -123,39 +166,69 @@ func _process(_delta: float) -> void:
 		return
 	_count = 0
 	if _phase == "measure":
-		if _calibrating:
-			# First view at a new size: pick copies from its median, then
-			# measure it again with them.
-			_calibrating = false
-			var per_view: float = BenchStats.summarize(_frame).p50
-			_set_copies(clampi(ceili(TARGET_FRAME_MS / maxf(per_view, 0.01)), 1, MAX_COPIES))
-			_phase = "settle"
-			_wait = settle_frames
-			return
 		_record()
 		_next_station()
-	elif _phase == "settle":
+	elif _pass == "warmup":
+		_next_station()
+	else:
 		_phase = "measure"
 		_wait = frames_per_station
 		_gpu.clear()
 		_cpu.clear()
 		_frame.clear()
-	else:
-		_next_station()
+
+
+func _begin_pass(p: String) -> void:
+	_pass = p
+	_station_i = -1
+	_next_station()
+
+
+func _next_pass() -> void:
+	match _pass:
+		"warmup":
+			_begin_pass("game")
+		"game":
+			# Copies from the costliest view, so no frame runs far past target.
+			var per_view := 0.0
+			for g in _game.values():
+				per_view = maxf(per_view, g.cost)
+			_set_copies(clampi(ceili(TARGET_FRAME_MS / maxf(per_view, 0.01)), 1, MAX_COPIES))
+			_begin_pass("load")
+		"load":
+			_res_i += 1
+			if _res_i >= MODES[mode].size():
+				_finish()
+				return
+			_game.clear()
+			_apply_resolution(MODES[mode][_res_i])
+			_resized = true
+			_begin_pass("game")
+
+
+func _load_view(id: String) -> void:
+	if _map:
+		_map.free()
+	_map = _scenes[id].instantiate()
+	_map.run_dialogue = false
+	_sv.add_child(_map)
+	_rook = _map.get_node("Rook")
+	_rook.player_controlled = false
+	_wick = _map.get_node("Wick")
+	_rig = _map.get_node("CameraRig")
+	_cam = _rig.get_node("Camera")
+	_resized = true  # allow scene setup to settle before taking samples
 
 
 func _next_station() -> void:
 	_station_i += 1
-	var resized := false
 	if _station_i >= STATIONS.size():
-		_station_i = 0
-		_res_i += 1
-		if _res_i >= MODES[mode].size():
-			_finish()
-			return
-		_apply_resolution(MODES[mode][_res_i])
-		resized = true
-	var p: Vector3 = STATIONS.values()[_station_i]
+		_next_pass()
+		return
+	var view: Array = STATIONS.values()[_station_i]
+	if not _map or _map.map_id != view[0]:
+		_load_view(view[0])
+	var p: Vector3 = view[1]
 	for w in [_rook, _wick]:
 		w.velocity = Vector3.ZERO
 		w.global_position = p + (Vector3(-1, 0, 0) if w == _wick else Vector3.ZERO)
@@ -164,7 +237,12 @@ func _next_station() -> void:
 	_rig.global_position = _rig._goal()
 	_rig.reset_physics_interpolation()
 	_phase = "settle"
-	_wait = resize_settle_frames if resized else settle_frames
+	_wait = settle_frames
+	if _pass == "warmup":
+		_wait = warmup_frames
+	elif _resized:
+		_wait = resize_settle_frames
+	_resized = false
 
 
 func _apply_resolution(r: Vector2i) -> void:
@@ -174,7 +252,6 @@ func _apply_resolution(r: Vector2i) -> void:
 	for v in _extra:
 		v.size = r
 	_set_copies(1)
-	_calibrating = true
 
 
 func _set_copies(n: int) -> void:
@@ -203,14 +280,27 @@ func _sync_cameras() -> void:
 
 
 func _record() -> void:
-	var size := _sv.size
+	var station: String = STATIONS.keys()[_station_i]
+	var frame := BenchStats.summarize(_frame)
+	var gpu := BenchStats.summarize(_gpu)
+	if _pass == "game":
+		# The clock can be held back to the screen's refresh; the GPU timer,
+		# where there is one, is not. The smaller is nearer the true cost.
+		_game[station] = {
+			"frame": frame,
+			"missed": _frame.filter(func(ms): return ms > BenchStats.BUDGET_MS).size(),
+			"cost": minf(frame.p50, gpu.p50) if gpu.p50 > 0.0 else frame.p50,
+		}
+		return
 	rows.append({
-		"res": "%dx%d" % [size.x, size.y],
-		"station": STATIONS.keys()[_station_i],
-		"gpu": BenchStats.summarize(_gpu),
-		"frame": BenchStats.summarize(_frame),
-		"missed": _frame.filter(func(ms): return ms > BenchStats.BUDGET_MS).size(),
+		"res": "%dx%d" % [_sv.size.x, _sv.size.y],
+		"station": station,
+		"game": _game[station].frame,
+		"missed": _game[station].missed,
 		"frames": _frame.size(),
+		"frame": frame,
+		"cpu": BenchStats.summarize(_cpu),
+		"gpu": gpu,
 		"copies": copies,
 	})
 
@@ -218,62 +308,128 @@ func _record() -> void:
 func _finish() -> void:
 	done = true
 	var adapter := RenderingServer.get_video_adapter_name()
-	var base := _load_json(baseline_path)
-	var base_rows: Dictionary = base.get(adapter, {})
-	var regressions := 0
-	var lines: Array[String] = []
-	lines.append("BENCH %s, %s, Godot %s, mode %s" % [adapter, OS.get_name(), Engine.get_version_info().string, mode])
 	var has_gpu := rows.any(func(r): return r.gpu.max > 0.0)
-	lines.append("BENCH frame budget %.1f ms (60 fps). Frame times in ms, vsync off; p95 must stay under budget." % BenchStats.BUDGET_MS)
-	lines.append("BENCH Each view is drawn several times a frame (x copies) and timed per copy, so the screen's refresh stays out of it.")
-	lines.append("BENCH %-10s %-9s %7s %6s %6s %5s %7s %3s%s%s" % ["render", "view", "ms p50", "p95", "max", ">16.7", "fps@50", "x", " | gpu95" if has_gpu else "", " | vs baseline" if not base_rows.is_empty() else ""])
+	var compare := has_gpu and graphics == "high" and not _baseline.is_empty()
+	var slow: Array[String] = []
+	var problems: Array[String] = []
+	var notes: Array[String] = []
+	var lines: Array[String] = []
+	lines.append("BENCH %s, %s, Godot %s %s, %s, mode %s, graphics %s" % [
+		adapter, OS.get_name(), Engine.get_version_info().string,
+		"debug" if OS.is_debug_build() else "release",
+		RenderingServer.get_current_rendering_driver_name(), mode, graphics])
+	lines.append("BENCH All times in ms, vsync off; the 60 fps budget is %.1f." % BenchStats.BUDGET_MS)
+	lines.append("BENCH game: whole frames, view drawn once (macOS may pace these). load: per copy, drawn x times a frame.")
+	lines.append("BENCH %-10s %-9s | %8s %6s %6s %5s | %8s %6s %6s %3s | gpu vs baseline" % ["render", "view", "game p50", "p95", "max", ">16.7", "load p95", "cpu95", "gpu95", "x"])
 	var worst := {}
 	var save := {}
+	var unmatched := 0
 	for r in rows:
 		var key := "%s/%s" % [r.res, r.station]
-		var fr: Dictionary = r.frame
-		# GPU timers, where the driver has them, are the number to trust;
-		# the frame clock can still be paced by macOS.
-		var cost: float = r.gpu.p95 if has_gpu else fr.p95
-		var vs := ""
-		if base_rows.has(key):
-			var b: float = base_rows[key]
-			vs = " %+.0f%%" % ((cost - b) / b * 100.0) if b > 0.0 else ""
-			if BenchStats.regressed(cost, b):
-				vs += " SLOWER"
-				regressions += 1
-		var gpu := " | %5.2f" % r.gpu.p95 if has_gpu else ""
-		lines.append("BENCH %-10s %-9s %7.2f %6.2f %6.1f %5d %7d %3d%s%s" % [r.res, r.station, fr.p50, fr.p95, fr.max, r.missed, roundi(1000.0 / fr.p50) if fr.p50 > 0.0 else 0, r.copies, gpu, " |" + vs if vs != "" else ""])
-		if cost > worst.get(r.res, -1.0):
-			worst[r.res] = cost
-		save[key] = cost
+		var gpu: float = r.gpu.p95
+		if r.frame.p50 <= 0.0 or (has_gpu and r.gpu.p50 <= 0.0):
+			problems.append("no usable timings for " + key)
+		var vs := "-"
+		if compare:
+			var b := float(_baseline.get(key, 0.0))
+			if b > 0.0:
+				vs = "%+.0f%%" % ((gpu - b) / b * 100.0)
+				if BenchStats.regressed(gpu, b):
+					vs += " SLOWER"
+					# A run being saved is the new baseline, so only show it.
+					if save_path == "":
+						slow.append(key + " slower than baseline")
+			else:
+				unmatched += 1
+		lines.append("BENCH %-10s %-9s | %8.2f %6.2f %6.1f %5d | %8.2f %6.2f %6s %3d | %s" % [
+			r.res, r.station, r.game.p50, r.game.p95, r.game.max, r.missed,
+			r.frame.p95, r.cpu.p95, "%.2f" % gpu if has_gpu else "-", r.copies, vs])
+		# CPU and GPU overlap, so the slower of the two sets the frame rate.
+		var cost := maxf(gpu, r.cpu.p95) if has_gpu else float(r.frame.p95)
+		worst[r.res] = maxf(cost, worst.get(r.res, 0.0))
+		save[key] = gpu
 	for res in worst:
 		var h := BenchStats.headroom(worst[res])
-		lines.append("BENCH %s: slowest view p95 %.2f ms, %.1fx headroom for 60 fps -> %s" % [res, worst[res], h, "OK" if h >= 1.0 else "TOO SLOW"])
-	if regressions > 0:
-		lines.append("BENCH %d view(s) slower than baseline" % regressions)
-	var text := "\n".join(lines)
-	print(text)
-	DirAccess.make_dir_recursive_absolute("user://bench")
+		lines.append("BENCH %s: slowest view %.2f ms p95, %.1fx headroom for 60 fps -> %s" % [res, worst[res], h, "OK" if h >= 1.0 else "TOO SLOW"])
+		if h < 1.0:
+			slow.append(res + " over the 60 fps budget")
+	if not has_gpu:
+		notes.append("no GPU timers on this driver, so headroom uses the frame clock (run with --rendering-driver vulkan)")
+		if baseline_path != "" or save_path != "":
+			problems.append("baselines need GPU timers")
+	elif graphics != "high":
+		notes.append("baseline not checked: it is for the high preset")
+	elif baseline_path != "" and _baseline.is_empty():
+		notes.append("no baseline for %s, so slowdowns were not checked" % adapter)
+	if unmatched > 0:
+		notes.append("%d view(s) have no baseline, so slowdowns there were not checked" % unmatched)
+	if DisplayServer.get_name() != "headless" and DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED:
+		notes.append("vsync could not be turned off; game times follow the screen")
+	if save_path != "" and problems.is_empty():
+		var err := _save_baseline(adapter, save)
+		if err == OK:
+			notes.append("baseline saved: " + save_path)
+		else:
+			problems.append("baseline not saved: " + error_string(err))
+	for n in notes:
+		lines.append("BENCH note: " + n)
 	report_path = "user://bench/bench-%s.txt" % Time.get_datetime_string_from_system().replace(":", "-")
+	DirAccess.make_dir_recursive_absolute("user://bench")
 	var f := FileAccess.open(report_path, FileAccess.WRITE)
+	if f == null:
+		problems.append("report not written: " + error_string(FileAccess.get_open_error()))
+	var code := 0
+	var result := "BENCH result: PASS"
+	if not problems.is_empty():
+		code = 2
+		result = "BENCH result: INVALID: " + "; ".join(problems + slow)
+	elif not slow.is_empty():
+		code = 1
+		result = "BENCH result: SLOW: " + "; ".join(slow)
+	lines.append(result)
 	if f:
-		f.store_string(text + "\n")
+		f.store_string("\n".join(lines) + "\n")
 		f.close()
-	print("BENCH report: ", ProjectSettings.globalize_path(report_path))
-	if save_path != "":
-		base[adapter] = save
-		var out := FileAccess.open(save_path, FileAccess.WRITE)
-		if out:
-			out.store_string(JSON.stringify(base, "\t") + "\n")
-			out.close()
-			print("BENCH baseline saved: ", save_path)
+		print("BENCH report: ", ProjectSettings.globalize_path(report_path))
+	print("\n".join(lines))
 	if quit_when_done:
-		get_tree().quit(1 if regressions > 0 else 0)
+		get_tree().quit(code)
 
 
-func _load_json(path: String) -> Dictionary:
-	if path == "" or not FileAccess.file_exists(path):
-		return {}
+func _abort(why: String) -> void:
+	done = true
+	print("BENCH result: INVALID: " + why)
+	if quit_when_done:
+		get_tree().quit(2)
+
+
+## Merges into the file, keeping other Macs and other modes. Written beside it
+## and renamed, so a failed write can't lose the old baseline.
+func _save_baseline(adapter: String, timings: Dictionary) -> Error:
+	var all := {}
+	if FileAccess.file_exists(save_path):
+		var old = _load_json(save_path)
+		if old == null:
+			return ERR_PARSE_ERROR
+		all = old
+	var mine: Dictionary = all.get(adapter, {})
+	mine.merge(timings, true)
+	all[adapter] = mine
+	var tmp := save_path + ".tmp"
+	var out := FileAccess.open(tmp, FileAccess.WRITE)
+	if out == null:
+		return FileAccess.get_open_error()
+	var stored := out.store_string(JSON.stringify(all, "\t") + "\n")
+	out.close()
+	var err := DirAccess.rename_absolute(tmp, save_path) if stored else ERR_FILE_CANT_WRITE
+	if err != OK:
+		DirAccess.remove_absolute(tmp)
+	return err
+
+
+## The file's dictionary, or null if it is missing or isn't one.
+func _load_json(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return d if d is Dictionary else {}
+	return d if d is Dictionary else null

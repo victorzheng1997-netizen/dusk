@@ -8,6 +8,24 @@ extends Walker
 
 const TRAIL_STEP := 0.05
 const TRAIL_MAX := 200
+## Hot texel on Wick's tail, measured from the upper left of the art.
+## Each row is idle, then walk frames 0 through 3. Left mirrors right.
+const FLAME_TEXELS := {
+	"right": [Vector2(5, 31), Vector2(5, 31), Vector2(5, 31), Vector2(5, 31), Vector2(4, 31)],
+	"down": [Vector2(32, 37), Vector2(31, 37), Vector2(31, 37), Vector2(31, 37), Vector2(31, 37)],
+	"up": [Vector2(32, 36), Vector2(31, 37), Vector2(32, 36), Vector2(31, 36), Vector2(31, 36)],
+}
+
+## Right-facing story frames. The same flip as the sprite applies below.
+const POSE_FLAMES := {
+	"sleep": Vector2(10, 34), "sleep_breathe": Vector2(10, 34),
+	"peek": Vector2(10, 34), "sprawl": Vector2(10, 34),
+	"sit": Vector2(7, 36), "sit_breathe": Vector2(7, 36), "sit_blink": Vector2(7, 36),
+	"lower": Vector2(5, 33), "chin": Vector2(4, 31), "paw_lift": Vector2(4, 31),
+	"paw_one": Vector2(5, 31), "paws": Vector2(6, 33), "sniff": Vector2(4, 22),
+	"happy": Vector2(8, 14), "uneasy": Vector2(5, 41), "growl": Vector2(2, 21),
+	"alert": Vector2(10, 15), "listen": Vector2(3, 23), "search": Vector2(8, 16),
+}
 
 @export var target_path: NodePath
 @export var follow_distance := 1.1
@@ -24,14 +42,33 @@ var _target: Walker
 var _side := -1.0
 var _lateral := 0.0
 var _still_time := 0.0
+## A temporary mark on the floor during a conversation in tight quarters.
+var story_mark := Vector3.INF
+@onready var _embers := get_node_or_null("Embers") as GPUParticles3D
 
 
 func _ready() -> void:
 	player_controlled = false
 	super._ready()
+	_place_embers()
 	_target = get_node_or_null(target_path) as Walker
 	if _target:
 		_target.moved.connect(_on_target_moved)
+
+
+func _animate(delta: float, speed: float) -> void:
+	super._animate(delta, speed)
+	_place_embers()
+
+
+func _place_embers() -> void:
+	if not _embers or not _sprite:
+		return
+	var dir := "right" if facing == "left" else facing
+	var texel: Vector2 = POSE_FLAMES.get(pose, FLAME_TEXELS[dir][_walk_frame + 1])
+	var x := texel.x + 0.5 - _sprite.texture.get_width() * 0.5
+	var y := _sprite.texture.get_height() - foot_inset_px - texel.y - 0.5
+	_embers.position = Vector3(WorldScale.px(-x if _sprite.flip_h else x), WorldScale.px(y), 0.02)
 
 
 func _on_target_moved(pos: Vector3) -> void:
@@ -44,6 +81,8 @@ func _on_target_moved(pos: Vector3) -> void:
 ## Where to head: beside the leader once they have stood still a moment,
 ## otherwise the trail point shifted sideways by the current lateral offset.
 func goal() -> Vector3:
+	if story_mark.is_finite():
+		return story_mark
 	if _target == null:
 		return global_position
 	if _still_time >= idle_delay:

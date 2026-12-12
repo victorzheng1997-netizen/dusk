@@ -1,0 +1,17 @@
+{
+	"name":"adas_note","beat":0.5,
+	"steps":[
+		{"walk_to":[6.1,1],"run":true},{"face":"keeper"},{"talk":true},
+		{"walk_to":[8.5,-3.5]},{"walk_to":[9.72,-3.1]},{"face":"kit"},
+		{"talk":true},{"choose":1},{"talk":true},{"wait":0.85},
+		{"walk_to":[8.5,-3.45]},{"face":"ada_door"},{"door":"cottage"},
+		{"talk":true,"timeout":16},{"wait":1.0},
+		{"walk_to":[-1.67,-1.48],"run":true},{"face":"ada_note"},
+		{"talk":true,"stills":{"note":3}},{"wait":0.55},
+		{"open":"case_file"},{"wait":0.48},{"press":"confirm"},{"press":"move_up"},
+		{"press":"confirm"},{"wait":0.7},{"still":"pair"},{"press":"confirm"},
+		{"wait":1.4},{"still":"meeting"},{"press":"confirm"},{"talk":true},
+		{"walk_to":[0,2.85]},{"face":"go_out"},{"wait":0.5},{"door":"harbour"},
+		{"walk_to":[9.72,-3.1]},{"face":"kit"},{"talk":true,"stills":{"kit_reply":2}},{"wait":1}
+	]
+}

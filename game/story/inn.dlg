@@ -1,0 +1,209 @@
+# The Drowned Lantern. Either witness can speak first.
+=== bryony
+@if met_bryony -> bryony_again
+@pose bryony polish
+bryony(neutral): Last time I saw that dog, she could sleep in one of my mixing bowls.
+rook(wry): She still thinks she can.
+@sound glass
+@pose bryony key
+bryony(neutral): Three's yours. Stairs on the right. Ada paid for a week.
+rook(wary): When?
+bryony(neutral): Every Christmas. Just in case.
+@set met_bryony
+@pose bryony reset
+* Did she come in here much? -> bryony_warm
+* I need to know who was here. -> bryony_cold
+* What's good tonight? -> bryony_supper
+
+=== bryony_warm
+@set bryony_confided
+bryony(neutral): Only to fetch her cousin. Lettie gets two drinks in and starts buying rounds.
+bryony(wary): I ought to have sent for Ada that night. It's a hard habit to break, reaching for the phone.
+@goto bryony_drink
+
+=== bryony_cold
+bryony(wary): And I need a new roof. Neither of us is getting a list.
+rook(neutral): One name, then. Lettie Morrow.
+@goto bryony_drink
+
+=== bryony_supper
+bryony(neutral): Stew. Order two and I'll tell you who's been sending it back.
+rook(wry): Two, please.
+bryony(neutral): Lettie Morrow. Third bowl this week. Won't eat a thing.
+@goto bryony_drink
+
+=== bryony_drink
+rook(wary): Was Lettie here the night Ada died?
+bryony(wary): Port and hot water, just before midnight. I made it myself.
+@clue inn_drink
+@if met_lettie -> inn_compare
+bryony(neutral): There by the stairs. Mind the bowl. Still hot.
+@end
+
+=== bryony_again
+@if coyle_insurance -> bryony_quiet
+bryony(neutral): Need something?
+* Who broke the window by the stairs? -> bryony_pane
+* Just saying goodnight. -> bryony_quiet
+
+=== bryony_pane
+@if bryony_confided -> bryony_insurance
+bryony(wary): Nobody saw a thing. Not a soul. Funny, in a room this size.
+* I can keep a name to myself. -> bryony_insurance
+* Leave it there. -> bryony_quiet
+
+=== bryony_insurance
+@pose bryony polish
+bryony(wary): I missed a payment. Coyle calls it insurance.
+rook(wary): Does it cover the glass?
+@sound glass
+@pose bryony reset
+bryony(wary): He sent me the bill.
+@set coyle_insurance
+@end
+
+=== bryony_quiet
+bryony(neutral): Three, top of the stairs. Extra blanket in the drawer.
+@end
+
+=== lettie
+@if lettie_truth -> lettie_after
+@if ded_alibi -> lettie_question
+@if met_lettie -> lettie_repeat
+@pose lettie brooch
+lettie(neutral): If it's about the will, my solicitor has the papers.
+rook(neutral): I was going to ask if I could sit down.
+lettie(neutral): Oh.
+@pose lettie reset
+* I remember that brooch. -> lettie_lace
+* Why contest Ada's will? -> lettie_will
+* Long trip down? -> lettie_train
+
+=== lettie_lace
+@set lettie_kind
+lettie(shaken): Ada had the other one. We used to swap them at school and see if our mothers noticed.
+rook(neutral): Did they?
+lettie(neutral): Every time. Mine's glass.
+@goto lettie_train
+
+=== lettie_will
+lettie(neutral): Half the town has a key to that house. I have to knock.
+lettie(neutral): I'm family too, Rook.
+@goto lettie_train
+
+=== lettie_train
+rook(wary): When did you get in, Lettie?
+lettie(neutral): The morning after Ada died. First train down. I'd been in the city all night.
+@set met_lettie
+@clue city_alibi
+@if met_bryony -> inn_compare
+lettie(neutral): Ask Bryony if there's a room. She keeps one back.
+@end
+
+=== inn_compare
+rook(wary): Two stories about the same night. I should put them side by side in the case file.
+@end
+
+=== lettie_repeat
+lettie(neutral): First train. I remember the sun on the water.
+@end
+
+=== lettie_question
+@pose lettie brooch
+* What were you afraid to tell me? -> lettie_mercy
+* Bryony served you that night. -> lettie_denial
+* Port and hot water? -> lettie_offer
+
+=== lettie_mercy
+@set lettie_trusted
+lettie(shaken): I'd practised it on the train. The asking. I got as far as the gate and came here instead.
+@goto lettie_debt
+
+=== lettie_denial
+lettie(neutral): I hope Bryony got a good price.
+rook(wary): It was nearly midnight. Why lie about a drink?
+lettie(shaken): Because the next question is what I was doing here.
+@goto lettie_debt
+
+=== lettie_offer
+lettie(neutral): Just a drop of hot water or it goes thin.
+> The hand at the brooch goes still.
+lettie(shaken): Oh, very good.
+@goto lettie_debt
+
+=== lettie_debt
+@pose lettie lower
+lettie(shaken): I came to beg Ada for money. I owe Silas Harrow more than the house is worth.
+rook(wary): The mayor lent you money?
+lettie(shaken): He calls it helping out. He likes to remind me who helped.
+@if lettie_kind -> lettie_glass
+@goto lettie_end
+
+=== lettie_glass
+lettie(shaken): I took the brooch to a man in the city. That's how I found out about the glass.
+@goto lettie_end
+
+=== lettie_end
+@set lettie_truth
+rook(neutral): I won't put you on that pier on the strength of a drink.
+@if lettie_trusted -> lettie_stay
+@end
+
+=== lettie_stay
+lettie(shaken): You can sit down, if you still want to.
+> Rook pulls out a chair. For a while they listen to the fire.
+@end
+
+=== lettie_after
+lettie(shaken): Ada would have lent it to me. That was the worst of it.
+@end
+
+=== deduce_d_alibi
+rook(wary): A train the next morning can't explain a drink the night before.
+rook(neutral): I'll ask Lettie at the Lantern. Quietly.
+@end
+
+=== inn_regulars
+> "A fish that size? In this harbour?"
+> "Ask my wife."
+> "I did. She says it was a boot."
+@end
+
+=== inn_fire
+> A little ship with a sail cut from a tea towel. Someone's painted THE OTHER WOMAN along the hull.
+rook(wry): Still afloat.
+@end
+
+=== inn_up
+> A brass three hangs from a hook behind the bar.
+rook(neutral): Better ask Bryony for the key.
+@end
+
+=== inn_books
+> Three detective novels. Someone has pencilled a name inside each front cover.
+rook(wary): That's rotten.
+@end
+
+=== bed_claimed
+> Wick has claimed most of the bed.
+rook(neutral): That's my side.
+@pose wick peek
+wick(neutral): You sleep by the wall.
+rook(neutral): Move.
+@sound bedding
+@pose wick sprawl
+wick(happy): I left you the wall.
+rook(wry): Right. Floor it is, then.
+@set bed_claimed
+@goto inn_bed
+
+=== inn_bed
+* Rest and heal the party. -> inn_rest
+* Stay up. -> inn_stay
+
+=== inn_rest
+@set inn_rest_pending
+@end
+
+=== inn_stay
+@end

@@ -4,10 +4,15 @@ extends CanvasLayer
 
 signal open_case_file
 
+const LEVELS := ["volume", "music", "ambience", "effects"]
+const GRAPHICS_ROW := 6  # After text speed, four levels and window.
+const OPTION_COUNT := GRAPHICS_ROW + 1
+
 var _open := false
 var _root: Control
 var _menu: MenuList
 var _detail: Label
+var _roster := preload("res://ui/party_roster.gd").new()
 var _sub := ""  # "", "party", "options"
 var _opt_index := 0
 var _opened_frame := -1
@@ -31,14 +36,31 @@ func _ready() -> void:
 	var dpanel := Panel.new()
 	dpanel.name = "Detail"
 	dpanel.position = Vector2(8, 8)
-	dpanel.size = Vector2(206, 74)
+	dpanel.size = Vector2(206, 126)
 	dpanel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(dpanel)
 	_detail = Label.new()
 	_detail.position = Vector2(8, 6)
-	_detail.size = Vector2(190, 62)
+	_detail.size = dpanel.size - 2 * _detail.position
+	_detail.tab_stops = PackedFloat32Array([95])
 	_detail.modulate = Color(0.93, 0.9, 0.84)
 	dpanel.add_child(_detail)
+	_roster.position = _detail.position
+	_roster.size = _detail.size
+	dpanel.add_child(_roster)
+	var controls := Panel.new()
+	controls.name = "Controls"
+	controls.position = Vector2(8, 145)
+	controls.size = Vector2(304, 27)
+	controls.add_theme_stylebox_override("panel", UiArt.frame("nameplate"))
+	_root.add_child(controls)
+	var keys := Label.new()
+	keys.text = "WASD   Move      Shift   Run      Z   Interact      C   Case file      X   Back"
+	keys.position = Vector2(6, 7)
+	keys.size = Vector2(292, 13)
+	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	keys.modulate = Color("#F3E5CC")
+	controls.add_child(keys)
 	_root.visible = false
 
 
@@ -76,9 +98,12 @@ func party_lines() -> Array[String]:
 
 
 func _on_chosen(item: String) -> void:
+	_roster.visible = item == "Party"
+	_detail.visible = not _roster.visible
 	match item:
 		"Party":
-			_show_detail("party", "\n".join(party_lines()))
+			_roster.refresh(Game.state.party, party_lines())
+			_show_detail("party", "")
 		"Case File":
 			close()
 			open_case_file.emit()
@@ -97,6 +122,7 @@ func _on_chosen(item: String) -> void:
 
 func _show_detail(kind: String, text: String) -> void:
 	_sub = kind
+	_menu.active = false
 	_detail.text = text
 	_root.get_node("Detail").visible = true
 
@@ -104,9 +130,13 @@ func _show_detail(kind: String, text: String) -> void:
 func _draw_options() -> void:
 	var o := Game.options
 	var rows := [
-		"Text speed   < %s >" % o.text_speed,
-		"Volume       < %d%% >" % roundi(o.volume * 100),
-		"Window       < %s >" % o.window,
+		"Text speed\t< %s >" % o.text_speed.capitalize(),
+		"Master\t< %d%% >" % roundi(o.volume * 100),
+		"Music\t< %d%% >" % roundi(o.music * 100),
+		"Ambience\t< %d%% >" % roundi(o.ambience * 100),
+		"Effects\t< %d%% >" % roundi(o.effects * 100),
+		"Window\t< %s >" % {"x4": "1280 x 720", "x6": "1920 x 1080", "fullscreen": "Fullscreen"}[o.window],
+		"Graphics\t< %s >" % o.graphics.capitalize(),
 	]
 	for i in rows.size():
 		rows[i] = ("> " if i == _opt_index else "  ") + rows[i]
@@ -119,11 +149,17 @@ func _change_option(d: int) -> void:
 		0:
 			var keys := Options.SPEEDS.keys()
 			o.text_speed = keys[posmod(keys.find(o.text_speed) + d, keys.size())]
-		1:
-			o.volume = clampf(snappedf(o.volume + d * 0.1, 0.1), 0.0, 1.0)
-		2:
+		5:
 			o.window = Options.WINDOWS[posmod(Options.WINDOWS.find(o.window) + d, Options.WINDOWS.size())]
-	o.apply(get_tree())
+		GRAPHICS_ROW:
+			var presets := Options.GRAPHICS
+			o.graphics = presets[posmod(presets.find(o.graphics) + d, presets.size())]
+			o.apply_graphics(get_parent())
+		_:
+			var key: String = LEVELS[_opt_index - 1]
+			o.set(key, clampf(snappedf(float(o.get(key)) + d * 0.1, 0.1), 0.0, 1.0))
+	if _opt_index != GRAPHICS_ROW:
+		o.apply(get_tree() if _opt_index == 5 else null)
 	o.save()
 	_draw_options()
 
@@ -133,10 +169,10 @@ func _process(_d: float) -> void:
 		return
 	if _sub == "options":
 		if Input.is_action_just_pressed("move_up"):
-			_opt_index = posmod(_opt_index - 1, 3)
+			_opt_index = posmod(_opt_index - 1, OPTION_COUNT)
 			_draw_options()
 		elif Input.is_action_just_pressed("move_down"):
-			_opt_index = posmod(_opt_index + 1, 3)
+			_opt_index = posmod(_opt_index + 1, OPTION_COUNT)
 			_draw_options()
 		elif Input.is_action_just_pressed("move_left"):
 			_change_option(-1)
@@ -147,8 +183,10 @@ func _process(_d: float) -> void:
 			_menu.active = true
 			_root.get_node("Detail").visible = false
 		return
-	if _sub != "" and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("confirm")):
+	if _sub != "" and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("pause")):
 		_sub = ""
+		_menu.active = true
+		_menu._built_frame = Engine.get_process_frames()
 		_root.get_node("Detail").visible = false
 		return
 	if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):

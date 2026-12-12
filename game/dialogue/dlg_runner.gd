@@ -5,6 +5,10 @@ extends RefCounted
 ## game or UI must show or act on.
 
 const MAX_SILENT_STEPS := 1000
+const PARTY_MAX := 4
+## Built-in condition for @if and @ifnot: true while the party has no room.
+## Read live from the party, never stored as a flag.
+const PARTY_FULL := "party_full"
 
 var _nodes: Dictionary
 var _state: GameStateData
@@ -49,6 +53,8 @@ func next() -> Dictionary:
 		match c.op:
 			"line":
 				return {"t": "line", "speaker": c.speaker, "mood": c.mood, "text": c.text}
+			"card":
+				return {"t": "narr", "text": c.text, "card": true}
 			"narr":
 				return {"t": "narr", "text": c.text}
 			"choice":
@@ -64,11 +70,13 @@ func next() -> Dictionary:
 			"goto":
 				_jump(c.arg)
 			"if":
-				if _state.has_flag(c.arg):
+				if _holds(c.arg):
 					_jump(c.label)
 			"ifnot":
-				if not _state.has_flag(c.arg):
+				if not _holds(c.arg):
 					_jump(c.label)
+			"sound":
+				return {"t": "sound", "id": c.arg}
 			"battle":
 				return {"t": "battle", "id": c.arg}
 			"befriend":
@@ -93,6 +101,12 @@ func choose(i: int) -> void:
 		return
 	_pending_choice = {}
 	_jump(opts[i].label)
+
+
+func _holds(condition: String) -> bool:
+	if condition == PARTY_FULL:
+		return _state.party.size() >= PARTY_MAX
+	return _state.has_flag(condition)
 
 
 func _jump(label: String) -> void:

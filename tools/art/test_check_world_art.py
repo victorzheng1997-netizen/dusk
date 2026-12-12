@@ -26,6 +26,9 @@ def main():
         solid(f"{root}/textures/rock.png", (48, 64), (0x2C, 0x2C, 0x3E))  # wrong size
         solid(f"{root}/facades/inn_front_glow.png", (320, 192), (0, 0, 0))  # black allowed in glow
         solid(f"{root}/placeholder/x.png", (7, 7), (1, 2, 3))             # skipped
+        solid(f"{root}/battle/wick/attack.png", (64, 64), (0x2C, 0x2C, 0x3E))
+        os.makedirs(f"{root}/battle/effects")
+        Image.new("RGBA", (34, 20), (0x2C, 0x2C, 0x3E, 128)).save(f"{root}/battle/effects/fire.png")
         code, out = run(root, "--require", "none")
         checks = [
             (code == 1, "exit 1"),
@@ -34,6 +37,8 @@ def main():
             ("cobbles" not in out, "good file not named"),
             ("inn_front_glow" not in out, "black glow allowed"),
             ("placeholder" not in out, "placeholder skipped"),
+            ("battle/wick/attack.png: empty or off" in out, "checks battle feet"),
+            ("battle/effects/fire.png: effects must" in out, "rejects translucent battle effects"),
         ]
         code2, out2 = run(root, "--require", "textures")
         checks.append(("missing textures/steps.png" in out2, "reports missing contract file"))

@@ -1,0 +1,22 @@
+{
+	"name": "lighting",
+	"steps": [
+		{"teleport": [0, 1]},
+		{"wait": 1.7},
+		{"still": "quay"},
+		{"walk_to": [-7, 1]},
+		{"wait": 0.65},
+		{"still": "inn"},
+		{"teleport": [4, 3]},
+		{"walk_to": [4, 10]},
+		{"wait": 1.7},
+		{"still": "pier"},
+		{"teleport": [10, 1]},
+		{"weather": "rain"},
+		{"wait": 1.25},
+		{"still": "rain"},
+		{"walk_to": [14.5, 1]},
+		{"wait": 0.45},
+		{"still": "gate"}
+	]
+}

@@ -1,4 +1,22 @@
 {
+  "early_report": {
+    "id": "early_report",
+    "title": "Pike's report",
+    "text": "Pike signed off on an accidental death at 4.10 am. The boats brought Ada in at 6.10. He knew they were still looking.",
+    "source": "Carbon copy"
+  },
+  "ledger": {
+    "id": "ledger",
+    "title": "Ring nights",
+    "text": "Coyle kept the takings from the fights in his fish ledger. A payment to Sergeant Pike is signed S.H.",
+    "source": "Cannery office"
+  },
+  "punch_cards": {
+    "id": "punch_cards",
+    "title": "A fistful of time cards",
+    "text": "Ferris punched out the entire night shift himself. He hadn't seen half the crew since supper.",
+    "source": "The marsh gate"
+  },
   "keepers_lamp": {
     "id": "keepers_lamp",
     "title": "A lamp at midnight",
@@ -22,6 +40,24 @@
     "title": "\"Working late\"",
     "text": "Coyle's lad said the whole cannery crew was working late. I hadn't asked about the night Ada died.",
     "source": "Coyle's lad"
+  },
+  "ada_note": {
+    "id": "ada_note",
+    "title": "Ada's note",
+    "text": "\"Midnight. End of the pier. I'll bring what I found.\" In Ada's hand. No name.",
+    "source": "Kitchen desk"
+  },
+  "city_alibi": {
+    "id": "city_alibi",
+    "title": "Lettie's first train",
+    "text": "Lettie says she was in the city all night when Ada died. She says she got here on the first train the next morning.",
+    "source": "Lettie Morrow"
+  },
+  "inn_drink": {
+    "id": "inn_drink",
+    "title": "Port with hot water",
+    "text": "Bryony served Lettie a port and hot water at the Drowned Lantern just before midnight, the night Ada died.",
+    "source": "Bryony Hale"
   },
   "sawn_planks": {
     "id": "sawn_planks",

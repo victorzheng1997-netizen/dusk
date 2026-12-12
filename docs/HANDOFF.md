@@ -1,18 +1,22 @@
-# Handoff: Dusk, 2026-12-11
+# Handoff: Dusk, 2026-12-12
 
 For the incoming head dev (Astra). Read `AGENTS.md` first: its rules bind
 every agent. Then this page, then the plan.
 
 ## What Dusk is
 
-Vic's original, story-first creature RPG for adults. A detective, Rook
-(gender-neutral, they/them), and their partner of several years, Wick (a
-fire and ghost hound), work a case in a harbour town run by a corrupt mayor.
+Dusk is a working title. Vic has yet to choose the final name. Keep the
+project name and save directory stable during development.
+
+Vic's original, story-first creature RPG for adults. Rook (27, they/them)
+and Wick (9, she/her) return to Greyhallow for Ada's funeral. Ada raised
+Rook. Rook raised Wick, a fire and ghost hound, from eight weeks old.
 Creatures never talk: testimony is behaviour Rook reads. Fighting shady
 townsfolk shakes clues loose. Godot 4.7.2, 2.5D in the Octopath style:
 block-built 3D with pixel textures, billboard sprite characters, side-on
-battles. Target: 60 fps at 1080p on a base M1 MacBook Air.
+battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
 
+- Read [Rook and Wick](story/rook-and-wick.md) before writing either character. It includes spoilers for later chapters.
 - Story and cast: `docs/superpowers/specs/2026-12-10-dusk-chapter-1-design.md`
 - 2.5D design: `docs/superpowers/specs/2026-12-11-dusk-hd2d-design.md`
 - Art rules: `docs/art/hd2d-style-guide.md`
@@ -21,7 +25,100 @@ battles. Target: 60 fps at 1080p on a base M1 MacBook Air.
 ## Where things stand
 
 Branch `hd2d` (pushed to origin, private repo `dusk`). `main` changes only
-with Vic's OK. 207 tests pass.
+with Vic's OK. The current Chapter 1 preview ends in the cannery office.
+
+- New Game starts with the lamp on the pier, then the bus, chapel and
+  churchyard. The first descent skips ahead to the wreath on the quay.
+  A later walk up the harbour steps reaches the quiet chapel. Old saves
+  can visit without replaying the funeral. Only New Game opts in with
+  `funeral_pending`. A reload before a scene finishes repeats that scene.
+- Harrow A wears a carnation and Grace A wears a teal scarf. The eulogy
+  and Wick's response are required. Conversations with Harrow, Tobias and
+  Grace are optional. Keep both paths at the marker and the link between
+  the tobacco and the office ledger. It is too early to award a clue.
+- `tools/shoot.sh --funeral tools/shots/funeral.json build/funeral` follows
+  the bus through to the quay. The shot also runs in test_funeral. Both
+  full playthroughs start at the title and take opposite farewell choices.
+- Kit A (teal coat) waits east of Ada's door. Ask Kit for the key before
+  or after trying the lock. Either path records the changed lock exactly
+  once. Saves from the harbour slice can walk straight to Kit.
+- The first visit starts Wick's search. Quitting during the search loads
+  the arrival save and repeats it. After the conversation the flag
+  `homecoming` prevents replays. Press Z facing the stairs to go up or
+  the mat to return. Downstairs the desk holds Ada's note. Pair it with
+  Tobias's lamp, then go back to Kit. Upstairs inspect the photo.
+- The Drowned Lantern is west of the pier. Bryony B gives Rook the
+  key to Room Three. Follow up about the window for Coyle's insurance.
+  Talk to Lettie A and Bryony in either order. Connect the statements
+  in Evidence and return to Lettie. Her debt is a lead about Harrow.
+  The alibi alone does not put her on the pier.
+- The case file builds People and Places from known facts when a tab
+  opens. Reviewing an earned deduction does not replay its dialogue.
+  No change to the save format. Old saves can walk into the inn.
+- Upstairs, the arrival save precedes Wick's bedtime scene. Only the
+  rest prompt repeats. Accepting heals the whole party and clears status.
+  `tools/shoot.sh tools/shots/inn.json build/inn` follows the investigation
+  and the first rest. The tests also cover staying up and coming back.
+- The salt marsh opens east of the quay after `quay_steps_searched`.
+  Existing saves with the boards can cross immediately. Ferris's follow-up
+  restores the lad's statement for old saves missing that clue. Haarmoth A has
+  seafoam wings and trailing ribbons. Ferris A wears a yellow watch cap.
+  See [marsh ambience and footsteps](audio/marsh.md).
+- Both wild fights are optional. Use Up from the top row of moves to
+  reach Switch, Befriend and Leave. At half health or less, offer food
+  to Tinclaw or sit still for Haarmoth. A wrong approach costs a turn.
+  Leaving keeps existing damage. A defeated wild creature returns on
+  reload or reentry. A friend joins once, at full health.
+- Wick keeps her party slot. Switching costs a turn, with free replacement
+  after a faint. The finisher gains XP. A loss restores the whole party.
+  Win at the gate, compare the time cards with the lad's statement, then
+  inspect the tide gauge. The path east leads to the cannery.
+- `tools/shoot.sh tools/shots/marsh.json build/marsh` starts just after
+  the quay battle. The same walk runs in test_marsh. The export check
+  recruits Tinclaw and resumes in the marsh in a fresh process.
+- Pike needs `ded_sabotage` from the two pier clues. Beating him earns
+  `early_report`. The teapot heals the party. Drownbell guards the office.
+  Win, then tie the rope or let Wick help. Either way the seal can rest.
+  See [cannery audio](audio/cannery.md).
+- Pair the report and ledger to earn `ded_payoff`. Away from the desk,
+  return to the ledger for the reveal. Dismissing the painting saves
+  `chapter1_complete`. Continue leaves Rook free to move. The ledger
+  offers a replay. Version 2 saves without the funeral have their own line.
+- `tools/shoot.sh tools/shots/cannery.json build/cannery` covers both
+  fights through the reveal. The same route runs from the tide gauge
+  in test_cannery with only Wick and Gull. The export check fights
+  both guards with a boosted Wick and resumes in the office.
+- `tools/dev.sh` builds all ten maps. The yard and ledger room use
+  `game/tools/build_cannery.gd`. The marsh uses
+  `game/world/marsh_layout.gd` and `game/tools/build_marsh.gd`.
+  For the other areas edit the harbour layout,
+  `game/tools/build_cottage.gd`, `game/tools/build_chapel.gd` or
+  `game/tools/build_inn.gd`. The cottage and inn share the room shell
+  and furniture helpers in `game/tools/build_interior.gd`.
+  Keep the generated scenes untouched. All rooms
+  share Harbour, with the saved id on the interior root. MapPassage
+  carries the fade and input lock across loads. Game.travel changes maps
+  and the arrival autosave writes the existing version 2 format.
+- `tools/shoot.sh tools/shots/homecoming.json tools/shots/adas_note.json build/homecoming`
+  follows both conversations. The same routes run in test_cottage.
+  The old outline placed Gull in the marsh. Keep the quay encounter.
+
+- Wick's optional quay conversations include the bus memory and the two
+  taps Rook first used when Wick was a pup. Face her, choose "Tap your
+  knee twice", then talk to her twice more. Capture the sequence with
+  `tools/shoot.sh tools/shots/two_taps.json build/two-taps`.
+- The [harbour audio pass](audio/harbour.md) adds recorded water, footsteps,
+  dialogue and case file sounds, and piano for the bus memory and skyline.
+  The pause menu has master, music, ambience and effects levels.
+- [Overworld acting](art/hd2d-style-guide.md#character-animation-throughout-the-game)
+  now uses 42 poses across Rook, Wick, Gull, Tobias and the lad. Story cues
+  in `game/story/harbour.dlg` drive `HarbourActing` and `GullScene`.
+  Rook can start walking during a rise. Keep the visual profile separate
+  from the direction used for interactions and saves. Wick's flame
+  anchors are in `Follower.POSE_FLAMES`. The reference sheets and prompts
+  live under `art/reference/acting/`.
+  Capture the three scenes with
+  `tools/shoot.sh tools/shots/acting.json tools/shots/gull_retry.json tools/shots/two_taps.json build/acting`.
 
 - **Milestone 2, chunk 1 (talk and examine): done and reviewed.** NPCs
   (Tobias, the lad, Gull), examine and step triggers, dialogue, case file,
@@ -29,21 +126,76 @@ with Vic's OK. 207 tests pass.
 - **Look pass 3: done.** Moon glade on the water, glow and grade, wind sway,
   normal maps from Sol's height maps, the night sky over the hill, set
   dressing, pixel particles, contact shadows, rain (`--dev-weather=rain`).
-- **Next: chunk 2, the lad fight, side-on.** Written out step by step in the
-  plan (Tasks 2.1 to 2.4). Sol still owes side-view battle sprites for Wick
-  and Tinclaw (idle, attack, hurt); a stand-in Tinclaw is specified.
-- Then chunk 3 (Gull and the ending), 4 (saves v2, bot, reachability),
-  5 (final art swap-in).
+- **Waterfront art pass:** revised stonework, decking and the pier clue,
+  architectural trim, chimney smoke, foliage, water, wet stone and character
+  rim lighting. Reproduce with `tools/shoot.sh tools/shots/waterfront.json build/waterfront`.
+- **Lighting and motion pass.** Characters align to screen pixels while
+  movement and camera follow stay continuous. Wick's embers track the flame
+  in each frame. The quay samples stone, normals and sheen together, and
+  water reflections fade across wave crests. Check idle, walking, the pier
+  and rain with `tools/shoot.sh tools/shots/lighting.json build/lighting`.
+- **Milestone 2, chunk 2.** Talk to the lad to fight Tinclaw on the quay.
+  A win opens the gate and records the clue after the follow-up. A loss
+  restores the party and leaves Rook close enough to retry. Start directly
+  with `godot --path game -- --dev-battle=lad_quay` or record the full
+  encounter with `tools/shoot.sh tools/shots/lad_win.json build/lad/win`
+  and `tools/shoot.sh tools/shots/lad_loss.json build/lad/loss`.
+  Wick, Tinclaw, Haarmoth, Drownbell and Gull each use eight 64x64 right-facing poses under
+  `game/art/world/battle/<species>/`. Keep four clear rows below the feet.
+  `BattleFighter.FLAME_TEXELS` follows Wick's tail. Her light also responds
+  to health, status and exertion. See the [battle sound notes](audio/battle.md).
+  `BattleScene` displays the state at each event because the engine resolves
+  the whole turn before playback. A burn has its own hurt cue with no shove.
+  Record the live encounter with
+  `tools/shoot.sh tools/shots/battle_quay.json build/battle/quay`.
+  The separate `tools/shots/battle_moves.json` rehearses all ten moves,
+  including Gull's, without changing campaign progress.
+- **Milestone 2, chunk 3.** Gull waits on the upturned boat past the gate.
+  Sit down and let Wick approach. Gull joins at level 10 and leads Rook
+  to the landing. A full party leaves Gull on the boat. The steps also
+  work if Rook was standing on them when Gull joined. The two plank ends
+  stay on the quay after the search. Press C to open the case file, mark
+  the new boards and the sawn planks with Z, then press Z to connect them.
+  Dismiss the deduction and follow the dialogue to the skyline card.
+  Z returns control to Rook and saves the result. The same route runs
+  in the test suite and in the full capture, including all five clues.
+  See `tools/shots/harbour_ending.json` and `tools/shots/gull_retry.json`.
+- **Milestone 2, chunk 4.** Continue restores 3D position and facing.
+  Version 1 saves keep their story progress and resume at spawn. The
+  first save over a version 1 file keeps a backup. The playthrough bot
+  and reachability tests run with the suite using isolated save files.
+- **Chunk 5.** The live title opens at high tide on the real pier. The
+  camera, fog, water and actors belong to an instance with dialogue and
+  saving disabled. The title water shader shares wave math with gameplay.
+  Its beacon and flame reflections compile only into the title.
+  Wick's three seated poses share the same flame anchor at (7, 36).
+  See [the reference and prompt](../art/reference/title/wick/prompt.md).
+- **Mac demo.** Run `tools/dev.sh` and then `tools/export_mac.sh` with the
+  Godot 4.7.2 release template installed. The script checks the pack,
+  including dialogue and JSON, plays the opening, saves and continues
+  in an isolated home, and verifies the ad-hoc signature again after
+  unzipping. Only a successful run replaces `build/Dusk/Dusk.app`,
+  `build/Dusk/START HERE.txt` and `build/Dusk-slice.zip`. No notarization.
+- **Options.** High is the default. Balanced removes volumetric fog.
+  Low also removes depth of field and shadows from the two quay lamps.
+  Resolution, moon shadows, contact shadows and reflections stay intact.
+  Window size and audio levels are independent. The pause menu shows
+  controls, and standing still near a target shows the current Z action.
 
 ## Vic's decisions (don't reopen without asking)
 
-- Befriending replaces capture. The party holds 4.
+- Befriending replaces capture. Wick permanently occupies one of four
+  party places. She can switch out in battle.
 - Wick is the mature form only: tall, lean hound, feathered tail, candle
   flame tip. Never the round baby form. Portraits must read calm and kind
   at neutral; only "sad" droops.
 - Approved designs: Rook B and Wick B overworld sprites, the 48-colour
   master palette, sky B (cloud banks). Tobias A, the lad B and Gull B were
   picked by Claude when Vic said to pick.
+- Vic approved Wick B and Gull A for dialogue. The six Wick expressions
+  and two Gull expressions use the designs in
+  `art/reference/portraits/wick_gull_ab.png`. Review all eight with
+  `tools/shoot.sh tools/shots/portraits.json build/portraits`.
 - Camera stays at a 32 degree pitch; the sky is a reveal from the hilltop.
 - Look: crisp, not hazy (no full-frame bloom, faint fog). Motion and
   particles move in whole texels with hard alpha.
@@ -65,23 +217,33 @@ with Vic's OK. 207 tests pass.
 ## Tools
 
 - `tools/dev.sh`: import, rebuild the harbour if its sources changed, run the
-  tests (about 9 s). `tools/test.sh --only=name` for a subset.
+  tests (about 30 s). `tools/test.sh --only=name` for a subset.
 - `game/maps/harbour.tscn` is generated from `game/world/harbour_layout.gd`
   by `game/tools/build_harbour.gd`. Never hand-edit it.
 - `tools/shoot.sh shots/x.json out/`: clip and stills from a shot list
   (teleport, walk_to, wait, still, weather, dialogue). Use teleport between
   areas: walk_to stalls on blocked routes. A watchdog stops runs at 240 s.
-- `tools/bench.sh`: frame cost per view against `tools/bench_baseline.json`.
+- `tools/bench.sh --app` tests the exported build on ten 1080p views,
+  including the marsh willow, gate, cannery and office.
+  Pass `--graphics=balanced` or `--graphics=low` for the cheaper presets.
+  Each pass uses a disposable home. Only High compares with the existing
+  GPU baseline. The single-view frame times include macOS display pacing.
+  Keep their p95 and missed-frame counts distinct from the per-view GPU
+  time under load. Use `full` for more resolutions.
+- `tools/capture.sh build/demo/opening.mp4 1210 --stills=91,662,890,1180 --title-tour`
+  captures New Game and the first line. The save lives in the temporary
+  movie folder. `tools/shots/demo_settings.json` covers the pause menu.
 - `python3 tools/art/check_world_art.py --root game/art/world --palette art/palette/master_palette.txt --require all`
 
 ## Open items
 
-- Is 60 fps on a base M1 Air real? Unmeasured (this Mac is an M5 Max:
-  slowest view 1.75 ms).
-- Deferred minors from the chunk 1 review, in
-  `.superpowers/sdd/2026-12-11-dusk-hd2d-slice/progress.md`: quay steps
-  don't fire if Gull is befriended while Rook stands in the box (chunk 3);
-  Rook slides 0.1 to 0.4 m when a dialogue opens (Vic's call).
-- Unused art: chimney smoke frames (our roofs have no chimneys yet).
-- Not done from look pass 3: a rim light on the characters.
+- Godot 4.7.2 reports three dummy shader allocations at headless shutdown.
+  This also reproduces when loading the harbour without any actors.
+  The Metal capture logs were clean.
+
+- Verify 60 fps at 1080p on an M1 Pro MacBook Pro. The M5 Max quick
+  benchmark measures view cost and cannot establish this target.
+- Rook slides 0.1 to 0.4 m when a dialogue opens (Vic's call).
+- The four current species fit exactly. Before adding another recruit,
+  give the player a way to make room without removing Wick.
 - The 2D `vertical-slice` branch waits on Vic's OK to merge into main.

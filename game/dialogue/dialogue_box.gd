@@ -7,6 +7,7 @@ signal closed(label: String)
 signal request_battle(id: String)
 signal request_befriend(species: String, level: int)
 signal request_pose(actor: String, pose: String)
+signal request_sound(cue: String)
 signal request_icon(actor: String, icon: String)
 
 const BOX_RECT := Rect2(4, 116, 312, 60)
@@ -34,17 +35,24 @@ var _text: Label
 var _choices: VBoxContainer
 var _choice_panel: Panel
 var _toast: Label
+var ending: EndingCard
 
 
 func _ready() -> void:
 	layer = 10
 	_build()
+	ending = EndingCard.new()
+	add_child(ending)
 	_root.visible = false
 	_toast.visible = false
 
 
 func is_open() -> bool:
 	return _open
+
+
+func waiting_for_battle() -> bool:
+	return _waiting_battle
 
 
 func begin(label: String) -> bool:
@@ -125,6 +133,9 @@ func toast_visible() -> bool:
 
 
 func _next() -> void:
+	if ending.visible:
+		ending.dismiss()
+		_root.show()
 	while true:
 		var e := _runner.next()
 		match e.t:
@@ -133,13 +144,18 @@ func _next() -> void:
 				return
 			"narr":
 				_show("", "", e.text)
+				if e.get("card", false):
+					_text.visible_characters = -1
+					_root.hide()
+					_toast.hide()
+					ending.present(e.text)
 				return
 			"choice":
 				_show_choices(e.options)
 				return
 			"clue":
 				Game.clue_added.emit(e.id)
-				_show_toast()
+				show_toast("C   Case file updated")
 			"battle":
 				_waiting_battle = true
 				_root.visible = false
@@ -149,6 +165,8 @@ func _next() -> void:
 				request_befriend.emit(e.species, e.level)
 			"pose":
 				request_pose.emit(e.actor, e.pose)
+			"sound":
+				request_sound.emit(e.id)
 			"icon":
 				request_icon.emit(e.actor, e.icon)
 			"end":
@@ -190,11 +208,14 @@ func _show_choices(options: Array) -> void:
 		c.free()
 	for o in options:
 		var l := Label.new()
+		style_body(l)
 		l.text = o.text
 		_choices.add_child(l)
-	var h := 10 + options.size() * 12
-	_choice_panel.size = Vector2(180, h)
-	_choice_panel.position = Vector2(BOX_RECT.end.x - 180, BOX_RECT.position.y - h - 2)
+	var content := _choices.get_combined_minimum_size()
+	var h := content.y + 10
+	var w := maxf(180, content.x + 22)
+	_choice_panel.size = Vector2(w, h)
+	_choice_panel.position = Vector2(BOX_RECT.end.x - w, BOX_RECT.position.y - h - 2)
 	_choice_panel.visible = true
 	_text.visible_characters = -1
 	_highlight()
@@ -209,12 +230,14 @@ func _highlight() -> void:
 		l.modulate = Color(1, 0.85, 0.55) if i == _choice_index else Color(0.8, 0.78, 0.74)
 
 
-func _show_toast() -> void:
+func show_toast(message: String) -> void:
+	_toast.text = message
 	_toast.visible = true
 	_toast_left = TOAST_TIME
 
 
 func _close() -> void:
+	ending.dismiss()
 	_open = false
 	_waiting_battle = false
 	_choice_options = []
@@ -253,6 +276,12 @@ func _process(delta: float) -> void:
 		advance()
 
 
+static func style_body(label: Label) -> void:
+	label.add_theme_font_override("font", ThemeDB.fallback_font)
+	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_constant_override("line_spacing", 0)
+
+
 func _build() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -275,6 +304,7 @@ func _build() -> void:
 	_name.modulate = Color(0.95, 0.75, 0.45)
 	_root.add_child(_name)
 	_text = Label.new()
+	style_body(_text)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.position = BOX_RECT.position + Vector2(70, 16)
 	_text.size = Vector2(232, 40)
@@ -289,8 +319,8 @@ func _build() -> void:
 	_choices.add_theme_constant_override("separation", 0)
 	_choice_panel.add_child(_choices)
 	_toast = Label.new()
-	_toast.text = "Case file updated"
-	_toast.position = Vector2(220, 6)
+	_toast.position = Vector2(146, 6)
+	_toast.size.x = 164
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_toast.modulate = Color(0.95, 0.8, 0.5)
 	add_child(_toast)
-

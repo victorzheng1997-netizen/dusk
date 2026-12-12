@@ -1,0 +1,16 @@
+{
+	"name":"funeral", "beat":1.15,
+	"steps":[
+		{"wait":0.64},{"still":"tower"},{"wait":1.18},{"still":"bus"},{"talk":true,"timeout":6,"stills":{"arrival":2}},
+		{"walk_to":[0,3.7]},{"face":"up"},{"wait":0.68},{"still":"yard"},
+		{"walk_to":[0,-4.41]},{"face":"chapel_door"},{"wait":0.5},{"still":"chapel"},{"door":"chapel"},
+		{"talk":true,"beat":1.52,"stills":{"service":2,"brothers":9,"wick":15}},
+		{"wait":0.98},{"still":"nave"},{"walk_to":[0,0.15]},{"walk_to":[0,5.04]},{"face":"chapel_out"},{"door":"churchyard"},
+		{"wait":0.62},{"walk_to":[-1.24,-2.76]},{"face":"mayor_yard"},{"talk":true,"stills":{"harrow":1}},
+		{"walk_to":[0,-2.71]},{"walk_to":[0,-0.38]},{"walk_to":[1.99,-1.68]},{"face":"grace_yard"},
+		{"talk":true,"stills":{"grace":3}},{"walk_to":[2.05,-0.35]},{"walk_to":[6.55,-0.36]},{"face":"ada_grave"},{"wait":0.53},{"still":"grave"},
+		{"talk":true,"stills":{"farewell":3}},{"choose":0,"beat":1.0},{"talk":true,"beat":1.7,"stills":{"call":4}},
+		{"wait":0.88},{"walk_to":[0,0.17]},{"walk_to":[0,6.14]},{"face":"quay_road"},{"wait":0.48},{"still":"lanes"},
+		{"door":"harbour"},{"talk":true,"stills":{"quay":2}},{"wait":1.25}
+	]
+}

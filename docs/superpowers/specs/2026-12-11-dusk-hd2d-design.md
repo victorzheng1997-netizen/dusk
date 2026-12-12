@@ -48,9 +48,8 @@ stand in it. The screen renders at the display's own resolution.
 
 ## 3. Constraints
 
-- **60 fps floor (decided): a base M1 MacBook Air at 1080p.** Friends with any
-  Apple Silicon Mac can play. Defaults are tuned for the M1; the dev Mac runs
-  at native resolution with everything up.
+- **60 fps floor (decided): an M1 Pro MacBook Pro at 1080p.** Tune defaults for
+  the M1 Pro. The development Mac runs at native resolution with all effects on.
 - Godot 4.7.2, Forward+ renderer (Metal on Mac), for real lights, shadows,
   volumetric fog, screen-space reflections and depth of field.
 - macOS on Apple Silicon. Dev machine: M5 Max, 3024×1964 Retina, 120 Hz.
@@ -111,7 +110,7 @@ stand in it. The screen renders at the display's own resolution.
   - the game logic runs at 60 ticks a second
   - physics interpolation is on, so 120 Hz displays stay smooth
   - vsync is on
-- **Wick** follows the player's trail and keeps a set distance. Its flame lights the ground around it.
+- **Wick** follows the player's trail and keeps a set distance. Her flame lights the ground around her.
 - **Talking and examining:** the player presses confirm facing an NPC or object within reach.
 - **Triggers:** walk-in triggers and doors stay as in the slice, now as 3D areas.
 - **Battles happen where you stand:** the camera swings to a battle framing in
@@ -214,7 +213,7 @@ was deleted there first. `vertical-slice` stays as the playable 2D build.
   - a scripted benchmark walks a fixed route through the harbour and a battle
     and logs frame times on real hardware (not headless)
   - pass: 60 fps on average and in the slowest 1% of frames, at native
-    resolution on the dev Mac and at 1080p on a base M1 MacBook Air
+    resolution on the dev Mac and at 1080p on an M1 Pro MacBook Pro
   - a 3D render-scale setting and quality presets (shadows, fog, reflections)
     are the levers if a machine falls short
 - **Pixels:** a check that every world texture and sprite is at 32 texels per
@@ -235,6 +234,6 @@ was deleted there first. `vertical-slice` stays as the playable 2D build.
 ## 12. Open questions for Vic
 
 None. Resolved on 2026-12-11:
-- 60 fps floor: a base M1 MacBook Air at 1080p.
+- 60 fps floor: an M1 Pro MacBook Pro at 1080p.
 - Battle staging: side-on, Octopath style.
 - Old 2D world and art: deleted; the systems stay.

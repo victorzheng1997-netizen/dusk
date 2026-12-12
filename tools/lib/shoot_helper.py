@@ -66,7 +66,9 @@ def encode_clip(ff, movie, out_mp4, start_frame, end_frame):
     run_ffmpeg(ff, [
         "-i", movie,
         "-vf", vf,
-        "-an",
+        # Match the 60 fps shot boundaries in the game mix, including batches.
+        "-af", f"atrim=start={s / 60}:end={e / 60},asetpts=PTS-STARTPTS",
+        "-c:a", "aac", "-b:a", "192k",
         "-c:v", "libx264",
         "-pix_fmt", "yuv420p",
         "-crf", "14",

@@ -1,0 +1,78 @@
+class_name MapPassage
+extends CanvasLayer
+## Own the input lock and the curtain across the scene change. A failed
+## load fades back into the same room. Only the destination saves arrival.
+
+const DOORS := {
+	"marsh_path": ["marsh", Vector3(-16.5, 0, 2), Vector2.RIGHT, "Marsh"],
+	"marsh_out": ["harbour", Vector3(22.7, 0, -0.5), Vector2.LEFT, "Quay"],
+	"works_path": ["cannery", Vector3(-8.4, 0, 1), Vector2.RIGHT, "Cannery"],
+	"works_out": ["marsh", Vector3(28.75, 0, 2), Vector2.LEFT, "Marsh"],
+	"office_door": ["office", Vector3(0, 0, 2.2), Vector2.UP, "Office"],
+	"office_out": ["cannery", Vector3(6, 0, -1.65), Vector2.DOWN, "Cannery"],
+	"inn_door": ["inn", Vector3(0, 0, 3.32), Vector2.UP, "Enter"],
+	"inn_out": ["harbour", Vector3(-9, 0, -2.82), Vector2.DOWN, "Outside"],
+	"inn_up": ["inn_room", Vector3(3.3, 0, 1.55), Vector2.UP, "Upstairs"],
+	"inn_down": ["inn", Vector3(6.4, 0, 1.38), Vector2.DOWN, "Downstairs"],
+	"hill_road": ["churchyard", Vector3(0, 0, 5.32), Vector2.UP, "Chapel"],
+	"chapel_door": ["chapel", Vector3(0, 0, 4.4), Vector2.UP, "Enter"],
+	"chapel_out": ["churchyard", Vector3(0, 0, -4.25), Vector2.DOWN, "Outside"],
+	"quay_road": ["harbour", Vector3(0, 4, -18.5), Vector2.DOWN, "Quay"],
+	"ada_door": ["cottage", Vector3(0, 0, 2.4), Vector2.UP, "Enter"],
+	"go_out": ["harbour", Vector3(8.5, 0, -3.38), Vector2.DOWN, "Outside"],
+	"go_up": ["bedroom", Vector3(3.3, 0, 1.55), Vector2.UP, "Upstairs"],
+	"go_down": ["cottage", Vector3(5, 0, 1.15), Vector2.DOWN, "Downstairs"],
+}
+
+
+static func available(label: String) -> bool:
+	if label == "marsh_path":
+		return Game.state.has_flag("quay_steps_searched")
+	if label == "works_path":
+		return Game.state.has_flag("gate_open")
+	if label == "office_door":
+		return Game.state.has_flag("ring_won") and Game.state.case_file.has_clue("early_report")
+	if label == "inn_up":
+		return Game.state.has_flag("met_bryony")
+	if label == "quay_road" and Game.state.has_flag("funeral_pending"):
+		return Game.state.has_flag("farewell")
+	return DOORS.has(label) and (label != "ada_door" or Game.state.has_flag("ada_key"))
+
+
+static func cross(origin: Node, label: String) -> void:
+	var curtain := MapPassage.new()
+	curtain.name = "MapPassage"
+	origin.get_tree().root.add_child(curtain)
+	curtain._change(origin, DOORS[label])
+
+
+func _change(origin: Node, door: Array) -> void:
+	Game.busy = true
+	layer = 100
+	var shade := ColorRect.new()
+	shade.color = Color("#100F1A")
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.modulate.a = 0.0
+	add_child(shade)
+	var sound := origin.get_node("HarbourSound") as HarbourSound
+	var fade := create_tween()
+	fade.tween_property(shade, "modulate:a", 1.0, 0.28)
+	fade.parallel().tween_property(sound.water, "volume_db", -56.0, 0.28)
+	await fade.finished
+	var at: Vector3 = door[1]
+	if door[0] == "chapel" and Game.state.has_flag("funeral_pending") and not Game.state.has_flag("service_done"):
+		at = Vector3(-0.65, 0, -0.48)
+	# The first descent cuts ahead to the water for the wreath scene.
+	# Future trips use the connecting path at the top of the steps.
+	if door[0] == "harbour" and Game.state.has_flag("funeral_pending"):
+		at = HarbourLayout.SPAWN
+	var err := Game.travel(door[0], at, door[2])
+	if err == OK:
+		await get_tree().scene_changed
+	else:
+		push_error("Opening %s: %s" % [door[0], error_string(err)])
+	await create_tween().tween_property(shade, "modulate:a", 0.0, 0.32).finished
+	Game.busy = false
+	if err == OK:
+		get_tree().current_scene.arrive()
+	queue_free()

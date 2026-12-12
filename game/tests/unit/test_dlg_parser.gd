@@ -77,3 +77,8 @@ func test_missing_args_error():
 func test_duplicate_node_error():
 	var r := DlgParser.parse("=== a\n=== a")
 	T.eq(r.errors.size(), 1)
+
+
+func test_ending_card_requires_copy():
+	T.eq(_cmds("=== a\n@card To be continued."), [{"op": "card", "text": "To be continued."}])
+	T.eq(DlgParser.parse("=== a\n@card").errors.size(), 1)

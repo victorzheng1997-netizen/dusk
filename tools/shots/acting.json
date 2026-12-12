@@ -1,0 +1,16 @@
+{
+	"name": "acting",
+	"beat": 0.8,
+	"steps": [
+		{"wait": 0.65}, {"face": "wick"}, {"talk": true}, {"choose": 0}, {"wait": 0.27}, {"still": "pet"},
+		{"talk": true, "stills": {"scratch": 1}}, {"wait": 0.8},
+		{"teleport": [8.5, -3.45]}, {"face": "ada_door"}, {"wait": 0.65},
+		{"dialogue": "ada_door"}, {"talk": true, "stills": {"key": 2}}, {"wait": 0.85},
+		{"teleport": [4, 12.8]}, {"face": "pier_end"}, {"wait": 0.65},
+		{"dialogue": "pier_end"}, {"talk": true, "stills": {"inspect": 2}}, {"wait": 0.85},
+		{"teleport": [6.1, 1]}, {"face": "keeper"}, {"set_flags": ["met_keeper"]}, {"wait": 0.55},
+		{"talk": true, "stills": {"regret": 1}}, {"wait": 0.85},
+		{"teleport": [16, 1.6]}, {"face": "lad"}, {"wait": 0.6},
+		{"dialogue": "lad_after_lose"}, {"talk": true, "stills": {"comfort": 4}}, {"wait": 0.92}
+	]
+}

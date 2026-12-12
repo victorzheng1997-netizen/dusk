@@ -17,6 +17,7 @@ const DIRS := {"down": Vector2(0, 1), "up": Vector2(0, -1), "right": Vector2(1, 
 @export var accel := 28.0
 @export var decel := 36.0
 @export var frames_dir := ""
+@export var candle_flame := false
 ## Transparent rows below the feet in the frame canvas.
 @export var foot_inset_px := 0
 ## Reads keyboard input when true; followers and NPCs turn it off.
@@ -31,10 +32,15 @@ var input_override = null
 var running := false
 ## A held story pose (Wick's "alert", "sniff"...), cleared when they move.
 var pose := ""
+## A staged profile can outlast the dialogue for a few frames while
+## standing up. Movement, interactions and Continue use the real facing.
+var pose_facing := ""
 
 var _sprite: Sprite3D
+var _lighting: ShaderMaterial
 var _frames := {}
 var _walk_time := 0.0
+var _walk_frame := -1  # Idle or a held pose.
 var _script_steps := []
 
 
@@ -44,11 +50,23 @@ func _ready() -> void:
 	_sprite.name = "Sprite"
 	_sprite.position.y = -WorldScale.px(foot_inset_px)
 	_sprite.layers = 1 | CHAR_LAYER
+	_lighting = actor_material(_sprite.texture, candle_flame)
+	_sprite.material_override = _lighting
 	add_child(_sprite)
 	if OS.is_debug_build() and player_controlled:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--dev-walk="):
 				_script_steps = parse_walk(a.substr(11))
+
+
+static func actor_material(tex: Texture2D, candle: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://world/shaders/sway.gdshader")
+	mat.set_shader_parameter("amp_px", 0.0)
+	mat.set_shader_parameter("actor", true)
+	mat.set_shader_parameter("candle", candle)
+	mat.set_shader_parameter("tex", tex)
+	return mat
 
 
 ## "R40,D20" -> [[Vector2(1,0), 40], [Vector2(0,1), 20]]. Letters U D L R,
@@ -107,8 +125,7 @@ func _game_busy() -> bool:
 	return g != null and g.busy
 
 
-## Holds a story pose until the next step. Without a pose_<name>.png frame
-## the idle frame stays (Wick's pose art lands with chunk 5).
+## Story frames share the walk's ground line. Only a step clears a held pose.
 func set_pose(p: String) -> void:
 	pose = p
 	_animate(0.0, 0.0)
@@ -139,6 +156,37 @@ func face_toward(p: Vector3) -> void:
 		_animate(0.0, 0.0)
 
 
+## Where our feet would rest if we were put at p: p itself on solid ground,
+## the ground below when p is in the air (up to FALL), or INF when something
+## solid is in the way or there is nothing to stand on.
+func footing(p: Vector3) -> Vector3:
+	const FALL := 3.0
+	const SLACK := 0.05  # resting on a floor or against a wall isn't overlap
+	var shape := get_node("Shape") as CollisionShape3D
+	var body := shape.shape.duplicate() as CapsuleShape3D
+	body.height -= SLACK * 2.0
+	body.radius -= SLACK
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = body
+	q.transform.origin = p + shape.position
+	q.collision_mask = collision_mask
+	q.exclude = [get_rid()]
+	var space := get_world_3d().direct_space_state
+	if not space.intersect_shape(q, 1).is_empty():
+		return Vector3.INF
+	q.motion = Vector3.DOWN * FALL
+	var fall := space.cast_motion(q)
+	if fall[0] >= 1.0:
+		return Vector3.INF
+	var at := p + Vector3.DOWN * maxf(fall[0] * FALL - SLACK, 0.0)
+	# The cast can stop a few centimetres into the floor; a ray is exact.
+	var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, p + Vector3.DOWN * FALL, collision_mask, [get_rid()])
+	var floor_hit := space.intersect_ray(ray)
+	if not floor_hit.is_empty():
+		at.y = maxf(at.y, floor_hit.position.y)
+	return at
+
+
 func _face(v: Vector2) -> void:
 	facing_vec = v.normalized()
 	if absf(v.x) > absf(v.y):
@@ -150,18 +198,30 @@ func _face(v: Vector2) -> void:
 func _animate(delta: float, speed: float) -> void:
 	if _sprite == null:
 		return
-	var dir := "right" if facing == "left" else facing
-	_sprite.flip_h = facing == "left"
+	var look := pose_facing if pose_facing != "" and speed <= 0.2 else facing
+	var dir := "right" if look == "left" else look
+	_sprite.flip_h = look == "left"
 	if speed > 0.2:
 		pose = ""
 		_walk_time += delta * (speed / walk_speed)
-		_sprite.texture = _frame("walk", dir, int(_walk_time * WALK_FPS) % 4)
+		_walk_frame = int(_walk_time * WALK_FPS) % 4
+		_show_frame(_frame("walk", dir, _walk_frame))
 	else:
 		_walk_time = 0.0
-		if pose != "" and _has_frame("pose_" + pose):
-			_sprite.texture = load("%s/pose_%s.png" % [frames_dir, pose])
+		_walk_frame = -1
+		if pose != "":
+			var key := "pose_" + pose
+			if not _frames.has(key):
+				_frames[key] = load("%s/%s.png" % [frames_dir, key]) if _has_frame(key) else null
+			_show_frame(_frames[key] if _frames[key] else _frame("idle", dir, 0))
 		else:
-			_sprite.texture = _frame("idle", dir, 0)
+			_show_frame(_frame("idle", dir, 0))
+
+
+func _show_frame(tex: Texture2D) -> void:
+	if _sprite.texture != tex:
+		_sprite.texture = tex
+		_lighting.set_shader_parameter("tex", tex)
 
 
 ## The named frame, else that direction's idle, else idle down, else a

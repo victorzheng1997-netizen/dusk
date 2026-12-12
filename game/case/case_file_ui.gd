@@ -1,17 +1,30 @@
 class_name CaseFileUI
 extends CanvasLayer
-## The case file: clue list, clue text, and deductions by pairing clues.
+## Rook's notebook. Only Evidence can change the case file.
 ## Opens only when the game is idle and holds Game.busy while open.
 
 signal deduction_dialogue(label: String)
+signal opened
 
-const INK := Color("#2b241f")
-const FADED := Color("#6d6152")
-const MARK := Color("#8a3b22")
+enum Page { EVIDENCE, PEOPLE, PLACES, DEDUCTIONS }
+
+const Pages := preload("res://case/case_pages.gd")
+const TABS := ["Evidence", "People", "Places", "Deductions"]
+const EMPTY := ["No clues yet.", "No one noted yet.", "No places yet.", "No deductions yet."]
+const ROWS := 6
+const INK := Color("#312933")
+const FADED := Color("#574550")
+const MARK := Color("#273949")
+const RULE := Color("#9a8968")
+const CREAM := Color("#f3e5cc")
+const GOLD := Color("#f8c786")
 const NO_LINK := "That doesn't connect."
 
 var _open := false
 var _opened_frame := -1
+var _page: int = Page.EVIDENCE
+var _entries: Array[Dictionary] = []
+var _positions := {}
 var _index := 0
 var _marked: Array[String] = []
 var _message := ""
@@ -19,7 +32,12 @@ var _message_left := 0.0
 var _pending_label := ""
 
 var _root: Control
+var _paper: Panel
+var _tabs: Array[Label] = []
+var _count: Label
 var _list: VBoxContainer
+var _portrait: TextureRect
+var _slots: Array[Label] = []
 var _title: Label
 var _body: Label
 var _source: Label
@@ -46,12 +64,13 @@ func open() -> bool:
 	_open = true
 	_opened_frame = Engine.get_process_frames()
 	Game.busy = true
-	_index = 0
+	_positions.clear()
+	_pending_label = ""
 	_marked.clear()
-	_message = ""
-	_card.visible = false
+	_show_card(false)
 	_root.visible = true
-	_refresh()
+	set_page(Page.EVIDENCE)
+	opened.emit()
 	return true
 
 
@@ -67,18 +86,51 @@ func clues() -> Array[String]:
 	return Game.state.case_file.clues
 
 
+func page() -> int:
+	return _page
+
+
+func entry_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for entry in _entries:
+		ids.append(entry.id)
+	return ids
+
+
+func set_page(i: int) -> void:
+	_page = posmod(i, TABS.size())
+	_set_message("")
+	match _page:
+		Page.EVIDENCE:
+			_entries.clear()
+			for id in clues():
+				_entries.append(GameData.clue(id))
+		Page.PEOPLE:
+			_entries = Pages.people(Game.state)
+		Page.PLACES:
+			_entries = Pages.places(Game.state)
+		Page.DEDUCTIONS:
+			_entries.clear()
+			for id in Game.state.case_file.deductions:
+				for d in GameData.deductions():
+					if d.id == id:
+						_entries.append(d)
+						break
+	select(_positions.get(_page, 0))
+
+
 func select(i: int) -> void:
-	if clues().is_empty():
-		return
-	_index = clampi(i, 0, clues().size() - 1)
+	_index = clampi(i, 0, maxi(0, _entries.size() - 1))
+	_positions[_page] = _index
 	_refresh()
 
 
 ## Marks or unmarks the selected clue. At most two are marked.
 func mark() -> void:
-	if clues().is_empty():
+	if _page != Page.EVIDENCE or _entries.is_empty():
 		return
-	var id: String = clues()[_index]
+	_set_message("")
+	var id: String = _entries[_index].id
 	if _marked.has(id):
 		_marked.erase(id)
 	elif _marked.size() < 2:
@@ -91,7 +143,7 @@ func marked() -> Array[String]:
 
 
 func confirm_marked() -> String:
-	if _marked.size() != 2:
+	if _page != Page.EVIDENCE or _marked.size() != 2:
 		return ""
 	var id := submit_pair(_marked[0], _marked[1])
 	_marked.clear()
@@ -108,21 +160,32 @@ func submit_pair(a: String, b: String) -> String:
 	for d in GameData.deductions():
 		if d.id == id:
 			_set_message(d.title)
-			_card_title.text = d.title
-			_card_text.text = d.text
-			_card.visible = true
-	var label := "deduce_" + id
-	_pending_label = label if Game.story.has(label) else ""
+			var label := "deduce_" + id
+			_read_card(d, label if Game.story.has(label) else "")
+			break
 	return id
+
+
+## Reviewing an earned card never replays its story or awards it again.
+func _read_card(d: Dictionary, follow_up := "") -> void:
+	_pending_label = follow_up
+	_card_title.text = d.title
+	_card_text.text = d.text
+	_show_card(true)
 
 
 func card_visible() -> bool:
 	return _card.visible
 
 
+func _show_card(showing: bool) -> void:
+	_paper.visible = not showing
+	_card.visible = showing
+
+
 ## The player has read the deduction card: hand over to its dialogue.
 func dismiss_card() -> void:
-	_card.visible = false
+	_show_card(false)
 	if _pending_label != "":
 		var label := _pending_label
 		_pending_label = ""
@@ -136,7 +199,8 @@ func message() -> String:
 func _set_message(m: String) -> void:
 	_message = m
 	_msg.text = m
-	_message_left = 2.5
+	_update_slots()
+	_message_left = 2.5 if m != "" else 0.0
 
 
 func _process(delta: float) -> void:
@@ -144,6 +208,7 @@ func _process(delta: float) -> void:
 		_message_left -= delta
 		if _message_left <= 0.0:
 			_msg.text = ""
+			_update_slots()
 	if not _open or Engine.get_process_frames() == _opened_frame:
 		return
 	if _card.visible:
@@ -158,58 +223,143 @@ func _process(delta: float) -> void:
 			_refresh()
 	elif Input.is_action_just_pressed("case_file") or Input.is_action_just_pressed("pause"):
 		close()
+	elif Input.is_action_just_pressed("move_left"):
+		set_page(_page - 1)
+	elif Input.is_action_just_pressed("move_right"):
+		set_page(_page + 1)
+	elif _entries.is_empty():
+		return
 	elif Input.is_action_just_pressed("move_up"):
-		select(_index - 1)
+		select(posmod(_index - 1, _entries.size()))
 	elif Input.is_action_just_pressed("move_down"):
-		select(_index + 1)
+		select(posmod(_index + 1, _entries.size()))
 	elif Input.is_action_just_pressed("confirm"):
-		if _marked.size() == 2:
-			confirm_marked()
-		else:
-			mark()
+		if _page == Page.DEDUCTIONS:
+			_read_card(_entries[_index])
+		elif _page == Page.EVIDENCE:
+			if _marked.size() == 2:
+				confirm_marked()
+			else:
+				mark()
 
 
 func _refresh() -> void:
+	for i in _tabs.size():
+		var active := i == _page
+		_tabs[i].add_theme_color_override("font_color", CREAM if active else FADED)
+		var style := _tabs[i].get_theme_stylebox("normal") as StyleBoxFlat
+		style.draw_center = active
+	var total := _entries.size()
+	_count.text = "%d / %d" % [_index + 1, total] if total > 0 else ""
 	for c in _list.get_children():
 		c.free()
-	var cs := clues()
-	for i in cs.size():
-		var info := GameData.clue(cs[i])
-		var l := Label.new()
-		var tag := "* " if _marked.has(cs[i]) else "  "
-		l.text = tag + info.get("title", cs[i])
-		UiArt.set_cursor(l, i == _index)
-		l.modulate = MARK if _marked.has(cs[i]) else (INK if i == _index else FADED)
-		l.clip_text = true
-		l.custom_minimum_size = Vector2(130, 0)
-		_list.add_child(l)
-	if cs.is_empty():
-		_title.text = "No clues yet."
-		_body.text = ""
-		_source.text = ""
-	else:
-		var info := GameData.clue(cs[_index])
-		_title.text = info.get("title", "")
-		_body.text = info.get("text", "")
-		_source.text = "Source: " + info.get("source", "")
-	match _marked.size():
-		0:
-			_hint.text = "Z mark a clue   X close"
-		1:
-			_hint.text = "Mark a second clue to connect"
-		2:
-			_hint.text = "Z connect these two   X unmark"
+	# All six original clues fit together. On longer pages keep context on
+	# both sides of the cursor, except at the beginning and end.
+	_list.add_theme_constant_override("separation", 0 if total >= ROWS else 4)
+	var first := clampi(_index - 2, 0, maxi(0, total - ROWS))
+	for i in range(first, mini(first + ROWS, total)):
+		_add_row(_entries[i], i == _index)
+	_details({} if total == 0 else _entries[_index])
+	_update_slots()
+	_update_hint()
 
 
-func _label(parent: Node, pos: Vector2, size: Vector2, color: Color, wrap := false) -> Label:
+func _details(entry: Dictionary) -> void:
+	var path: String = entry.get("portrait", "")
+	_portrait.texture = load(path) if path != "" and ResourceLoader.exists(path) else null
+	_portrait.visible = _portrait.texture != null
+	var person := _portrait.visible
+	_title.position = Vector2(205, 31) if person else Vector2(156, 25)
+	_title.text = entry.get("title", EMPTY[_page])
+	_title.size = Vector2(86 if person else 135, 16)
+	_source.position = Vector2(205, 47) if person else Vector2(156, 106)
+	_source.text = entry.get("relation", "")
+	if _page == Page.EVIDENCE and not entry.is_empty():
+		_source.text = "Source: " + entry.source
+	elif _page == Page.PLACES and entry.get("id", "") == Game.state.map:
+		_source.text = "You are here"
+	_source.size = Vector2(86 if person else 135, 15)
+	_body.position.y = 73 if person else 42
+	_body.text = entry.get("text", "")
+	if _page == Page.DEDUCTIONS and entry.is_empty():
+		_body.text = "Mark two clues on Evidence, then connect the pair."
+	var bottom := 121 if person or _source.text == "" else 105
+	_body.size = Vector2(135, bottom - _body.position.y)
+
+
+func _update_slots() -> void:
+	_msg.visible = _marked.is_empty() and _msg.text != ""
+	for i in _slots.size():
+		var slot := _slots[i]
+		slot.visible = not _msg.visible
+		var title := "Empty"
+		if i < _marked.size():
+			title = GameData.clue(_marked[i]).title
+		slot.text = "[%d]  %s" % [i + 1, title]
+		slot.add_theme_color_override("font_color", MARK if i < _marked.size() else FADED)
+
+
+func _update_hint() -> void:
+	var keys := ["Left/Right  Tabs"]
+	if _entries.size() > 1:
+		keys.append("Up/Down  Select")
+	if _page == Page.EVIDENCE and not _entries.is_empty():
+		if _marked.size() == 2:
+			keys.append("Z  Connect pair")
+		elif _marked.is_empty():
+			keys.append("Z  Mark clue")
+		else:
+			keys.append("Z  Unmark" if _marked.has(_entries[_index].id) else "Z  Mark second")
+	elif _page == Page.DEDUCTIONS and not _entries.is_empty():
+		keys.append("Z  Read card")
+	keys.append("X  Close" if _marked.is_empty() else "X  Undo    C  Close")
+	_hint.text = "    ".join(keys)
+
+
+func _add_row(entry: Dictionary, selected: bool) -> void:
+	var row := Label.new()
+	row.text = entry.title
+	row.custom_minimum_size = Vector2(136, 16)
+	row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_theme_color_override("font_color", CREAM if selected else INK)
+	# Keep both gutters fixed so marking a clue never shifts its title or cursor.
+	var style := StyleBoxFlat.new()
+	style.draw_center = selected
+	style.bg_color = MARK
+	style.content_margin_left = 11
+	style.content_margin_right = 15
+	style.content_margin_top = 0
+	style.content_margin_bottom = 0
+	row.add_theme_stylebox_override("normal", style)
+	UiArt.set_cursor(row, selected)
+	if selected:
+		var cursor: TextureRect = row.get_node("Cursor")
+		cursor.position = Vector2(3, 5)
+	_list.add_child(row)
+	var slot := _marked.find(entry.id) if _page == Page.EVIDENCE else -1
+	if slot >= 0:
+		var number := _label(row, Rect2(121, 0, 13, 16), GOLD if selected else MARK)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		number.text = "[%d]" % (slot + 1)
+
+
+func _label(parent: Node, rect: Rect2, color: Color, font_size := 10) -> Label:
 	var l := Label.new()
-	l.position = pos
-	l.size = size
-	l.modulate = color
-	if wrap:
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_font_size_override("font_size", font_size)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	parent.add_child(l)
+	l.position = rect.position
+	l.size = rect.size
 	return l
+
+
+func _rule(parent: Node, rect: Rect2) -> void:
+	var line := ColorRect.new()
+	line.position = rect.position
+	line.size = rect.size
+	line.color = RULE
+	parent.add_child(line)
 
 
 func _build() -> void:
@@ -217,43 +367,76 @@ func _build() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.55)
+	shade.color = Color(Color("#141725"), 0.65)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(shade)
-	var paper := Panel.new()
-	paper.position = Vector2(12, 10)
-	paper.size = Vector2(296, 160)
-	paper.add_theme_stylebox_override("panel", UiArt.frame("paper_frame"))
-	_root.add_child(paper)
-	var head := _label(paper, Vector2(9, 5), Vector2(200, 12), INK)
-	head.text = "CASE FILE  -  Ada Morrow"
-	var rule := ColorRect.new()
-	rule.color = Color("#8c7b62")
-	rule.position = Vector2(9, 18)
-	rule.size = Vector2(278, 1)
-	paper.add_child(rule)
+	_paper = Panel.new()
+	_paper.position = Vector2(10, 4)
+	_paper.size = Vector2(300, 172)
+	_paper.add_theme_stylebox_override("panel", UiArt.frame("paper_frame"))
+	_root.add_child(_paper)
+	for i in TABS.size():
+		var tab := _label(_paper, Rect2(9 + 61 * i, 6, 61, 16), FADED, 12)
+		tab.text = TABS[i]
+		tab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var style := StyleBoxFlat.new()
+		style.bg_color = MARK
+		tab.add_theme_stylebox_override("normal", style)
+		_tabs.append(tab)
+	_count = _label(_paper, Rect2(254, 6, 37, 16), FADED)
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rule(_paper, Rect2(9, 23, 282, 1))
 	_list = VBoxContainer.new()
-	_list.position = Vector2(8, 22)
-	_list.add_theme_constant_override("separation", 1)
-	paper.add_child(_list)
-	var split := ColorRect.new()
-	split.color = Color("#b3a284")
-	split.position = Vector2(142, 22)
-	split.size = Vector2(1, 116)
-	paper.add_child(split)
-	_title = _label(paper, Vector2(150, 22), Vector2(138, 12), INK)
-	_body = _label(paper, Vector2(150, 36), Vector2(138, 80), INK, true)
-	_source = _label(paper, Vector2(150, 124), Vector2(138, 12), FADED)
-	_hint = _label(paper, Vector2(9, 142), Vector2(200, 12), FADED)
-	_msg = _label(paper, Vector2(150, 142), Vector2(137, 12), MARK)
-	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_list.position = Vector2(8, 25)
+	_paper.add_child(_list)
+	_rule(_paper, Rect2(149, 26, 1, 95))
+	_portrait = TextureRect.new()
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.position = Vector2(156, 27)
+	_portrait.size = Vector2(44, 44)
+	_paper.add_child(_portrait)
+	_title = _label(_paper, Rect2(), MARK, 12)
+	_body = _label(_paper, Rect2(156, 42, 135, 63), INK, 11)
+	_body.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body.add_theme_constant_override("line_spacing", 0)
+	_source = _label(_paper, Rect2(), FADED)
+	_rule(_paper, Rect2(9, 123, 282, 1))
+	_slots.append(_label(_paper, Rect2(10, 125, 135, 16), MARK))
+	_slots.append(_label(_paper, Rect2(156, 125, 135, 16), MARK))
+	_msg = _label(_paper, Rect2(9, 125, 282, 16), MARK, 11)
+	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rule(_paper, Rect2(9, 142, 282, 1))
+	_hint = _label(_paper, Rect2(9, 145, 282, 18), MARK)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_build_card()
+
+
+func _build_card() -> void:
 	_card = Panel.new()
-	_card.position = Vector2(48, 40)
-	_card.size = Vector2(224, 96)
+	_card.position = Vector2(28, 26)
+	_card.size = Vector2(264, 128)
 	_card.add_theme_stylebox_override("panel", UiArt.frame("paper_frame"))
 	_card.visible = false
 	_root.add_child(_card)
-	var kicker := _label(_card, Vector2(10, 6), Vector2(200, 12), MARK)
+	_rule(_card, Rect2(16, 16, 88, 1))
+	_rule(_card, Rect2(160, 16, 88, 1))
+	var kicker := _label(_card, Rect2(104, 9, 56, 13), FADED)
 	kicker.text = "DEDUCTION"
-	_card_title = _label(_card, Vector2(10, 20), Vector2(204, 12), INK)
-	_card_text = _label(_card, Vector2(10, 34), Vector2(204, 58), INK, true)
+	kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card_title = _label(_card, Rect2(12, 22, 240, 24), MARK, 19)
+	_card_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card_text = _label(_card, Rect2(16, 47, 232, 49), INK, 12)
+	_card_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_card_text.add_theme_constant_override("line_spacing", -1)
+	var prompt := Panel.new()
+	prompt.position = Vector2(86, 98)
+	prompt.size = Vector2(92, 21)
+	prompt.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
+	_card.add_child(prompt)
+	var hint := _label(prompt, Rect2(6, 3, 80, 15), GOLD, 11)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.text = "Z or X   Continue"
