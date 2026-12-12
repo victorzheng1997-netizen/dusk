@@ -94,7 +94,7 @@ rook(wry): I walked right into that.
 wick(alert): Ada always put a biscuit in there.
 rook(neutral): I checked, sweetheart.
 @pose wick other_pocket
-wick(neutral): You checked one pocket.
+wick(neutral): You checked *one* pocket.
 
 === wick_idle_third
 @clear wick_idle_2
@@ -117,7 +117,7 @@ keeper(neutral): Heard your step and thought it was Ada. Still doing that.
 rook(neutral): Same boots. I took hers to the city.
 > Tobias looks down.
 rook(wary): Were you on watch the night Ada died?
-keeper(grim): A lamp moving out along the pier. Midnight, near enough.
+keeper(grim): {A lamp} moving out along the pier. Midnight, near enough.
 keeper(grim): Might've been two shapes. The light went out and that was that.
 rook(wary): Did you go down?
 @pose keeper regret
@@ -133,7 +133,7 @@ keeper(grim): Been leaving my boots by the door since.
 > At the end of the pier, pale boards stand out against the salt-grey wood.
 @pose rook inspect
 @pose wick search
-> The new nail heads still shine.
+> The {new nail heads} still shine.
 @pose wick uneasy
 wick(uneasy): Fresh sap. It's still on my paw.
 @clue new_boards
@@ -141,7 +141,7 @@ wick(uneasy): Fresh sap. It's still on my paw.
 === ada_door
 > Police tape runs across Ada's cottage door. The lock is bright brass.
 @pose rook unlock
-> Rook lifts the handle out of habit. The old key stops halfway in.
+> Rook lifts the handle out of habit. The {old key stops halfway in}.
 rook(wry): That used to get me in after curfew.
 @clue changed_lock
 @set tried_lock
@@ -246,7 +246,7 @@ gull(trusting): Gull shuffles closer to Wick's flame.
 > Gull scrambles down the quay steps and tugs at something underneath.
 @pose gull retrieve
 > It drags two dark plank ends onto the stone. The cut faces catch the light.
-rook(wary): Saw marks. Almost all the way through.
+rook(wary): {Saw marks}. Almost all the way through.
 @clue sawn_planks
 @if clue_new_boards -> quay_next
 rook(neutral): Before we leave the quay, I want to see the end of that pier.

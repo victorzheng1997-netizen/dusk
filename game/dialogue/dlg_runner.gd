@@ -107,6 +107,28 @@ func next() -> Dictionary:
 	return _finish()
 
 
+## The choices that follow the line just shown, or none. Looks past silent
+## commands without running them.
+func choices_ahead() -> Array:
+	var cmds := _cmds
+	var pc := _pc
+	for i in MAX_SILENT_STEPS:
+		if pc >= cmds.size():
+			return []
+		var c: Dictionary = cmds[pc]
+		pc += 1
+		match c.op:
+			"choice":
+				return c.options
+			"line", "narr", "card", "battle", "reward", "end":
+				return []
+			"goto", "if", "ifnot":
+				if c.op == "goto" or _holds(c.arg) == (c.op == "if"):
+					cmds = _nodes.get(c.arg if c.op == "goto" else c.label, [])
+					pc = 0
+	return []
+
+
 ## Picks an option of the pending choice. Ignored when nothing is pending
 ## or the index is out of range.
 func choose(i: int) -> void:

@@ -135,11 +135,11 @@ func test_words_never_hop_rows_while_typing():
 	var b := _box()
 	Game.story = DlgParser.parse("=== long\nrook: Four ten in the morning. I was sitting on the kitchen floor with the phone plugged in, waiting.\n").nodes
 	b.begin("long")
-	var label: Label = b._text
+	var label: RichTextLabel = b._text
 	label.visible_characters = -1
 	var rows := label.get_line_count()
 	T.ok(rows > 1, "the sample line wraps")
-	for n in range(1, label.text.length()):
+	for n in range(1, b._plain.length()):
 		label.visible_characters = n
 		if label.get_line_count() != rows:
 			T.ok(false, "rows changed at character %d" % n)
@@ -178,11 +178,83 @@ func test_control_returns_before_the_box_fades():
 	_done(b)
 
 
-func test_menu_keeps_clear_of_people():
-	var size := Vector2(240, 90)
-	T.ok(DialogueLayout.menu(size, []).x > 320, "right by default")
-	var on_right := [Rect2(450, 120, 60, 110)]
-	T.ok(DialogueLayout.menu(size, on_right).x < 320, "left when people stand on the right")
+func test_choices_sit_under_their_line_without_moving_it():
+	var b := _box()
+	Game.story = DlgParser.parse("""=== ask
+rook: Four ten in the morning. I was sitting on the kitchen floor with the phone plugged in, waiting.
+@goto menu
+=== menu
+* One -> bye
+* Two -> bye
+* Three -> bye
+=== bye
+> Gone.
+""").nodes
+	b.begin("ask")
+	b.advance()
+	var before: float = b._text.position.y
+	b.advance()
+	T.ok(b.choice_pending())
+	T.eq(b._text.position.y, before, "the line was already in place")
+	T.ok(b._choices.position.y >= b._words_end(), "choices start under the words")
+	T.ok(b._choices.position.y + b._choices.size.y <= DialogueLayout.FLOOR, "and stay on screen")
+	T.eq(b._choices.position.x, b._text.position.x)
+	_done(b)
+
+
+func test_the_speaker_stands_closer_and_clear_of_the_words():
+	for left in [true, false]:
+		var near := DialogueLayout.portrait(left, true)
+		var far := DialogueLayout.portrait(left, false)
+		T.ok(near.size.x > far.size.x)
+		T.ok(near.end.y >= 360 and far.end.y >= 360, "no gap under a portrait")
+		var words: Rect2 = DialogueLayout.speech(left).text
+		T.ok(words.position.x >= 0 and words.end.x <= 640)
+		if left:
+			T.ok(words.position.x >= near.end.x - near.size.x * 0.05)
+		else:
+			T.ok(words.end.x <= near.position.x + near.size.x * 0.05)
+
+
+func test_markup_styles_words_without_changing_them():
+	var b := _box()
+	Game.story = DlgParser.parse("=== m\nrook: You *knew* about the {lamp}?\n").nodes
+	b.begin("m")
+	b.advance()
+	T.eq(b.visible_text(), "You knew about the lamp?")
+	T.ok(b._text.text.contains("[i]knew[/i]") and b._text.text.contains("]lamp[/color]"), b._text.text)
+	_done(b)
+
+
+func test_no_word_is_left_alone_on_the_last_row():
+	var b := _box()
+	var area: Rect2 = DialogueLayout.narration().text
+	b._write("Greyhallow, nine years ago. The morning Rook left home.", area, true)
+	T.eq(b._text.get_line_count(), 2)
+	T.ok(b._text.get_line_width(1) >= area.size.x * DialogueBox.STRAY, "%d wide" % b._text.get_line_width(1))
+	_done(b)
+
+
+func test_people_have_voices_and_narration_does_not():
+	var b := _box()
+	b.begin("two")
+	b._type(10.0)
+	T.ok(b._voiced > 0, "Wick is heard")
+	T.eq(b._voice.bus, &"Effects", "the Effects level controls voices")
+	var heard: int = b._voiced
+	b._close()
+	b.begin("bye")
+	b._type(10.0)
+	T.eq(b._voiced, heard, "narration is silent")
+	_done(b)
+
+
+func test_everyone_with_a_face_has_a_large_portrait():
+	for id: String in ["ada", "young_rook", "rook", "wick", "gull", "kit", "keeper", "lad", "harrow", "grace", "bryony", "lettie", "pike", "ferris", "drownbell", "haarmoth", "tinclaw"]:
+		var found := false
+		for file in ResourceLoader.list_directory("res://art/busts"):
+			found = found or file.begins_with(id + "_")
+		T.ok(found, id)
 
 
 func test_words_wait_for_the_box_and_the_portraits():

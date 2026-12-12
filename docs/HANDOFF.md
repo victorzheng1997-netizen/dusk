@@ -239,7 +239,7 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
 - **Options.** High is the default. Balanced removes volumetric fog.
   Low also removes depth of field and shadows from the two quay lamps.
   Resolution, moon shadows, contact shadows and reflections stay intact.
-  The UI uses a 640 x 360 grid. Dialogue and choices use Godot's built-in font at 17 px.
+  The UI uses a 640 x 360 grid. Dialogue and choices use Literata at 15 px.
   New installs start windowed at 1080p. Legacy x4 and x6 preferences map
   to 720p and 1080p, and fullscreen defaults to Native. Fixed resolutions
   use integer UI scaling. Native allows a fractional fit. The readout in
@@ -262,11 +262,15 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   and two Gull expressions use the designs in
   `art/reference/portraits/wick_gull_ab.png`. Review all eight with
   `tools/shoot.sh tools/shots/portraits.json build/portraits`.
-- Vic chose the open dialogue look on 2026-12-12: no box, the foot of the
-  screen darkens, words centred, Rook on the left and the other speaker on
-  the right with the listener dimmed. Narration has no portrait. Positions
-  are in `game/dialogue/dialogue_layout.gd`. Paint portraits facing right
-  because the box mirrors whoever is on the right. Review with
+- Vic chose the open dialogue look with big painted portraits on 2026-12-12:
+  no box, the foot of the screen darkens, cut-out busts rise from the bottom
+  corners, words start at the left beside the speaker, choices sit under the
+  line they answer. Rook is on the left, everyone else on the right, and the
+  listener is smaller and dimmed. Narration is italic with no portrait.
+  Positions are in `game/dialogue/dialogue_layout.gd`. The busts live in
+  `game/art/busts` ([how to make one](../art/reference/portraits/busts.md)).
+  The 160 px portraits stay in the case file and party list. In story text,
+  `*word*` leans on a word and `{word}` turns a clue gold. Review with
   `tools/shoot.sh tools/shots/dialogue.json build/dialogue`. See the
   [design](superpowers/specs/2026-12-12-dusk-dialogue-flow-design.md).
 - Vic chose Ada A and young Rook B for the prologue portraits, painted by

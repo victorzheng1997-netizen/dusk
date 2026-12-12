@@ -1,38 +1,38 @@
 class_name DialogueLayout
 extends RefCounted
 ## Where each part of a conversation sits on the 640 x 360 UI grid.
-## There is no box. The foot of the screen darkens behind the words.
+## There is no box. The foot of the screen darkens, and the people talking
+## rise out of the bottom corners with the words beside them.
 
-const SHADE := Rect2(0, 224, 640, 136)
-## Names and words stay below this line. Keep people's feet above it.
+const SHADE := Rect2(0, 180, 640, 180)
+## Names and words stay below this line, unless choices push them up.
+## Keep people's feet above it.
 const TOP := 262.0
-## Menus end here, clear of the portraits and the name.
-const MENU_BOTTOM := 242.0
-const PORTRAIT := Vector2(104, 104)
+## Nothing is written below this line.
+const FLOOR := 352.0
+const COLUMN := 318.0
+const SPEAKING := 204.0
+const LISTENING := 156.0
+const RULE := 190.0
 
 
-## portraits: whether this line shows any, which narrows the words.
-static func speech(portraits: bool) -> Dictionary:
-	var words := Rect2(126, 284, 388, 72) if portraits else Rect2(70, 284, 500, 72)
-	return {"text": words, "name": Rect2(words.position.x, TOP, words.size.x, 22),
-		"marker": Vector2(words.end.x + 8, 341)}
+## left: whether the speaker stands on the left. The words start beside them.
+static func speech(left: bool, portraits := true) -> Dictionary:
+	var x := (182.0 if left else 128.0) if portraits else 150.0
+	return {"name": Rect2(x, TOP - 4, COLUMN, 18), "text": Rect2(x, TOP + 23, COLUMN, 66)}
 
 
 static func narration() -> Dictionary:
-	return {"text": Rect2(70, 296, 500, 50), "name": Rect2(), "marker": Vector2(578, 341)}
+	return {"name": Rect2(), "text": Rect2(150, 288, 366, 64)}
 
 
-static func portrait(left: bool) -> Rect2:
-	return Rect2(Vector2(8 if left else 528, 248), PORTRAIT)
+## A portrait bleeds off its corner. The speaker stands closer.
+static func portrait(left: bool, speaking: bool) -> Rect2:
+	var size := SPEAKING if speaking else LISTENING
+	var outside := 14.0 if speaking else 22.0
+	return Rect2(-outside if left else 640.0 - size + outside, 361.0 - size, size, size)
 
 
-## Put the menu on whichever side hides less of the people in the scene.
-static func menu(size: Vector2, people: Array) -> Vector2:
-	var right := Rect2(Vector2(632 - size.x, MENU_BOTTOM - size.y), size)
-	var left := Rect2(Vector2(8, right.position.y), size)
-	var hidden := func(area: Rect2) -> float:
-		var sum := 0.0
-		for who: Rect2 in people:
-			sum += area.intersection(who).get_area()
-		return sum
-	return left.position if hidden.call(left) < hidden.call(right) else right.position
+## How far the words move up so the choices fit under them.
+static func lift(words_end: float, choices: float) -> float:
+	return maxf(0.0, ceilf(words_end + choices - FLOOR))

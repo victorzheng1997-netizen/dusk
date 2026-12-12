@@ -62,6 +62,8 @@ listed here, people and models alike.
   Independent narrative reviews of the prologue and Chapter 1, including
   clue fairness, character voices and the consequences of player choices.
   Morning bus staging, dialogue cues, transitions and prologue tests.
+  Open dialogue look, portrait cut-outs from Sol and Astra's paintings,
+  text layout and the voice sound.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and
   battle sprites, the harbour texture and prop kit, UI frames, battle
@@ -73,7 +75,8 @@ listed here, people and models alike.
   shot director, `tools/shoot.sh` (clips, stills and contact sheets from shot
   lists), `tools/setup.sh` and `tools/dev.sh`. Independent narrative reviews
   of the prologue and Chapter 1, including dialogue, scene continuity and
-  what players can learn on different routes.
+  what players can learn on different routes. Research into how similar
+  games present dialogue.
 - **Codex built-in image generation** (OpenAI; the exact model was not
   reported): the high-resolution reference paintings Sol and Astra worked from. They
   are kept under `art/reference/` and the `work/` folders.
@@ -116,7 +119,9 @@ All twenty-four sources are [CC0 1.0](https://creativecommons.org/publicdomain/z
 - **Jersey 10**, copyright 2023 The Soft Type Project Authors
   (github.com/scfried/soft-type-jersey), SIL Open Font License 1.1
   (`game/ui/fonts/OFL-Jersey10.txt`).
-- Godot's built-in font for dialogue and choices.
+- **Literata**, copyright 2017 The Literata Project Authors
+  (github.com/googlefonts/literata), SIL Open Font License 1.1
+  (`game/ui/fonts/OFL-Literata.txt`). Dialogue and choices.
 - **Pixelify Sans**, copyright 2021 The Pixelify Sans Project Authors
   (github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1
   (`game/ui/fonts/OFL-PixelifySans.txt`).

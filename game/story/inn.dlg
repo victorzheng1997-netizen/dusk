@@ -34,7 +34,7 @@ bryony(neutral): Lettie Morrow. Third bowl this week. Won't eat a thing.
 
 === bryony_drink
 rook(wary): Who did you serve last the night Ada died?
-bryony(wary): Lettie Morrow. Port and hot water, just before midnight. I made it myself.
+bryony(wary): Lettie Morrow. {Port and hot water, just before midnight.} I made it myself.
 @clue inn_drink
 @if met_lettie -> inn_compare
 bryony(neutral): There by the stairs. Mind the bowl. Still hot.
@@ -107,7 +107,7 @@ lettie(neutral): I'm family too, Rook.
 
 === lettie_train
 rook(wary): When did you get in, Lettie?
-lettie(neutral): The morning after Ada died. First train down. I'd been in the city all night.
+lettie(neutral): The morning after Ada died. First train down. {I'd been in the city all night.}
 @set met_lettie
 @clue city_alibi
 @if met_bryony -> inn_compare

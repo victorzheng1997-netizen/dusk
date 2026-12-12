@@ -57,6 +57,12 @@ How Dusk's 2.5D world is drawn and built, from what Square Enix has said about O
 - Key designs (characters, creatures) need Vic's pick before they are turned into game frames.
 - Check art with: python3 tools/art/check_world_art.py --root game/art/world --palette art/palette/master_palette.txt --require all
 
+**Dialogue busts are painted**
+- Vic approved smooth, full-colour paintings for the large dialogue portraits
+  in `game/art/busts`. They do not follow the pixel grid, hard alpha or the
+  master palette. Everything in the world still does.
+- See [how to make a bust](../../art/reference/portraits/busts.md).
+
 ## Character animation throughout the game
 
 Vic wants expressive overworld animation wherever it adds to the scene.

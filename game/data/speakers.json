@@ -1,8 +1,8 @@
 {
-  "ada": {"name": "Ada", "portrait_dir": "res://art/portraits/ada"},
-  "young_rook": {"name": "Rook", "portrait_dir": "res://art/portraits/young_rook"},
+  "ada": {"name": "Ada", "voice": 0.92, "portrait_dir": "res://art/portraits/ada"},
+  "young_rook": {"name": "Rook", "voice": 1.1, "portrait_dir": "res://art/portraits/young_rook"},
   "pike": {
-    "name": "Sergeant Pike",
+    "name": "Sergeant Pike", "voice": 0.7,
     "portrait_dir": "res://art/portraits/pike"
   },
   "drownbell": {
@@ -11,15 +11,15 @@
   },
   "haarmoth": {"name": "Haarmoth", "portrait_dir": "res://art/portraits/haarmoth"},
   "tinclaw": {"name": "Tinclaw", "portrait_dir": "res://art/portraits/tinclaw"},
-  "ferris": {"name": "Ferris", "portrait_dir": "res://art/portraits/ferris"},
-  "bryony": {"name": "Bryony Hale", "portrait_dir": "res://art/portraits/bryony"},
-  "lettie": {"name": "Lettie Morrow", "portrait_dir": "res://art/portraits/lettie"},
-  "rook": {"name": "Rook", "portrait_dir": "res://art/portraits/rook"},
-  "wick": {"name": "Wick", "portrait_dir": "res://art/portraits/wick"},
+  "ferris": {"name": "Ferris", "voice": 0.86, "portrait_dir": "res://art/portraits/ferris"},
+  "bryony": {"name": "Bryony Hale", "voice": 0.8, "portrait_dir": "res://art/portraits/bryony"},
+  "lettie": {"name": "Lettie Morrow", "voice": 1.04, "portrait_dir": "res://art/portraits/lettie"},
+  "rook": {"name": "Rook", "voice": 1.0, "portrait_dir": "res://art/portraits/rook"},
+  "wick": {"name": "Wick", "voice": 1.38, "portrait_dir": "res://art/portraits/wick"},
   "gull": {"name": "Gull", "portrait_dir": "res://art/portraits/gull"},
-  "kit": {"name": "Kit", "portrait_dir": "res://art/portraits/kit"},
-  "harrow": {"name": "Mayor Harrow", "portrait_dir": "res://art/portraits/harrow"},
-  "grace": {"name": "Grace Ashby", "portrait_dir": "res://art/portraits/grace"},
-  "keeper": {"name": "Tobias", "portrait_dir": "res://art/portraits/tobias"},
-  "lad": {"name": "Coyle's lad", "portrait_dir": "res://art/portraits/lad"}
+  "kit": {"name": "Kit", "voice": 1.28, "portrait_dir": "res://art/portraits/kit"},
+  "harrow": {"name": "Mayor Harrow", "voice": 0.72, "portrait_dir": "res://art/portraits/harrow"},
+  "grace": {"name": "Grace Ashby", "voice": 0.98, "portrait_dir": "res://art/portraits/grace"},
+  "keeper": {"name": "Tobias", "voice": 0.64, "portrait_dir": "res://art/portraits/tobias"},
+  "lad": {"name": "Coyle's lad", "voice": 0.9, "portrait_dir": "res://art/portraits/lad"}
 }

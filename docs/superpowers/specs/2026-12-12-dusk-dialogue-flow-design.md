@@ -8,6 +8,11 @@ the open look, and the framed one was removed.
 the screen for lines that mostly fill one row, its menu covered Rook and
 Wick, and words hopped between rows as they typed.
 
+**Revised later the same day.** After looking at similar games Vic kept the
+open look and chose big painted portraits ("go with the open look and big
+portraits, painted is fine"). See [the second pass](#second-pass) for what
+replaced the framed portraits, centred text and side menu described below.
+
 ## What was agreed
 
 - The box takes no more than a quarter of the screen, with slightly smaller
@@ -39,3 +44,24 @@ Wick, and words hopped between rows as they typed.
 - Uses the existing painted frames and cursor. No new art.
 - Words wait for the portraits to change sides.
 - Rook's portrait appears as soon as someone else with a portrait speaks.
+
+## Second pass
+
+Star Ocean 2 R, Hades, Citizen Sleeper, Octopath Traveler 2, Disco Elysium,
+Ace Attorney and others were compared with Dusk. The common points were
+large unframed portraits, a typeface with character, text that starts at
+the left, and delivery that changes with the line.
+
+- Cut-out busts bleed off the bottom corners. The speaker is 204 units tall,
+  the listener 156 and dimmed. They step forward and back as turns change.
+- Literata at 15 px, left aligned in a 318 unit column beside the speaker.
+  Names are small gold capitals over a fine rule. Rows are 20 units.
+- Choices sit under the line they answer. `DlgRunner.choices_ahead()` lets
+  the box leave room first, so the line never moves once it is read.
+- A last row with one stray word pulls the column in until it looks even.
+- `*word*` and `{word}` mark stress and clue words. Use both sparingly.
+- A soft sound follows spoken words, pitched per speaker by `voice` in
+  `game/data/speakers.json`. Narration and animals are silent. The Effects
+  level controls it. `tools/audio/voice_blip.py` makes the sound.
+- Busts may be smooth and painted, with soft edges and their own colours.
+  This is the one exception to the pixel grid and master palette.

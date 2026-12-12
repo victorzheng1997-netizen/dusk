@@ -6,6 +6,7 @@ extends RefCounted
 ##   === label                      starts a node
 ##   speaker(mood): text            spoken line, mood defaults to "neutral"
 ##   > text                         narration
+##   In any text, *word* leans on a word and {word} marks one worth remembering.
 ##   @sound cue                  play a cue without a text advance
 ##   @card text                     full-screen ending narration
 ##   * option text -> label         choice option; consecutive * lines form one menu

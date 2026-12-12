@@ -109,7 +109,7 @@ pike(afraid): Please. I can still say nobody came this way.
 rook(wary): A17. Accidental death. Signed at four ten in the morning.
 pike(afraid): Give it back.
 rook(neutral): That scratching on the phone. You were signing this?
-pike(afraid): Yes. I was still at the desk when they brought Ada in. Six ten.
+pike(afraid): Yes. I was still at the desk when they brought Ada in. {Six ten.}
 @clue early_report
 rook(wary): Who told you what to write?
 pike(afraid): They like the forms ready. I usually leave the time blank.
@@ -284,7 +284,7 @@ rook(neutral): September. I'll ask Bryony when the window went.
 === ledger_payment
 @sound paper
 > Under the last entry for the night Ada died, a receipt has been pasted in. The ink has run at one corner.
-rook(neutral): Paid to Sergeant Pike. Signed S.H.
+rook(neutral): Paid to Sergeant Pike. {Signed S.H.}
 @clue ledger
 @set read_ledger
 @if lettie_truth -> ledger_loan

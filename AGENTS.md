@@ -16,6 +16,8 @@ Sol (art), others as Vic brings them in. These rules apply to every agent.
   hand-clean in PhotoCraft. Never plot sprites from code. Scripts may only
   downscale, palette-map, assemble sheets and check.
 - Colours come only from `art/palette/master_palette.txt`. Hard pixels, alpha 0 or 255.
+  The large dialogue busts in `game/art/busts` are the one exception: smooth
+  paintings with soft edges (`art/reference/portraits/busts.md`).
 - Check world art with `python3 tools/art/check_world_art.py --root game/art/world --palette art/palette/master_palette.txt --require all`.
 - Vic signs off key designs (characters, creatures): offer A and B side by side.
 

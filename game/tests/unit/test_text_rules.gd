@@ -17,8 +17,6 @@ const REQUIRED := {
 	"quay_steps": ["clue sawn_planks"],
 	"deduce_d_sabotage": ["set slice_complete"],
 }
-## Text area of the dialogue box (DialogueBox: width with a portrait, and
-## the height under the name line).
 
 
 func _story_files() -> Array:
@@ -85,20 +83,19 @@ func test_no_dashes():
 
 
 func test_line_fits_box():
-	var body := Label.new()
-	DialogueBox.style_body(body)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for label in _merged():
-		for c in _merged()[label]:
+	var box := DialogueBox.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(box)
+	var nodes := _merged()
+	for label in nodes:
+		for c in nodes[label]:
 			if c.op != "line" and c.op != "narr":
 				continue
-			body.text = c.text
 			var layout := DialogueLayout.narration() if c.op == "narr" else DialogueLayout.speech(true)
 			var area: Rect2 = layout.text
-			body.size = area.size
-			var px := body.get_minimum_size().y
-			T.ok(px <= area.size.y, "%s: %d of %d px tall: %s" % [label, px, area.size.y, c.text])
-	body.free()
+			box._write(c.text, area, c.op == "narr")
+			var rows := box._text.get_line_count()
+			T.ok(area.position.y + rows * DialogueBox.ROW <= DialogueLayout.FLOOR, "%s: %d rows: %s" % [label, rows, c.text])
+	box.free()
 
 
 func test_required_labels_exist():
@@ -128,16 +125,16 @@ func _about_someone_else(t: String) -> bool:
 	return t.contains("Ada") or t.contains("Tobias") or t.contains("Coyle") or t.contains("mayor") or t.contains("Mayor")
 
 
-func test_every_choice_fits_above_the_dialogue():
+func test_every_choice_fits_beside_the_speaker():
 	var box := DialogueBox.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(box)
 	for label in Game.story:
 		for command in Game.story[label]:
 			if command.op == "choice":
 				box._show_choices(command.options)
-				var rect := box._choice_panel.get_rect()
-				T.ok(rect.position.x >= 8 and rect.position.y >= 0, label)
-				T.ok(rect.end.y < DialogueLayout.TOP, label)
+				var width := box._choices.get_combined_minimum_size().x
+				T.ok(width <= DialogueLayout.COLUMN, "%s: %d wide" % [label, width])
+				T.ok(box._choices.position.y + box._choices.size.y <= DialogueLayout.FLOOR, label)
 			elif command.op == "reward":
 				var battle := GameData.battle(command.arg)
 				T.ok(battle.has("enemy") and not battle.get("wild", false), label)
