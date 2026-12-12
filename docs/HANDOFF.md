@@ -82,8 +82,9 @@ battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
 
 ## Where things stand
 
-Branch `hd2d` (pushed to origin, private repo `dusk`). `main` changes only
-with Vic's OK. The current Chapter 1 preview ends in the cannery office.
+Work on branch `hd2d` (pushed to origin, private repo `dusk`). `main` is the
+latest working version, brought up to date with `hd2d` on 2026-12-12. Merge
+into it only with Vic's OK, such as after Vic plays the finished prologue. The current Chapter 1 preview ends in the cannery office.
 
 - New Game starts with the lamp on the pier, then a playable memory of leaving home
   nine years ago. Find the tickets in the cottage and say goodbye at the bus.
@@ -310,4 +311,3 @@ with Vic's OK. The current Chapter 1 preview ends in the cannery office.
 - Rook slides 0.1 to 0.4 m when a dialogue opens (Vic's call).
 - The four current species fit exactly. Before adding another recruit,
   give the player a way to make room without removing Wick.
-- The 2D `vertical-slice` branch waits on Vic's OK to merge into main.

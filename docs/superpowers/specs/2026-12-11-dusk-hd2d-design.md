@@ -203,7 +203,8 @@ kit and each character's new sprite set.
    friend test.
 
 The work is on branch `hd2d`, cut from `vertical-slice`. The old 2D world
-was deleted there first. `vertical-slice` stays as the playable 2D build.
+was deleted there first. The last playable 2D build is commit
+`522b638`; its branch was deleted on 2026-12-12.
 
 ## 10. Quality bar and checking
 
