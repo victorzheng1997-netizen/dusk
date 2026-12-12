@@ -39,7 +39,12 @@ func _ready() -> void:
 	if OS.is_debug_build() and Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--dev-")):
 		Game.save_path = "user://dev_save.json"  # never touch the player's save
 		Game.new_game()
-		if "--dev-funeral" in OS.get_cmdline_user_args():
+		if "--dev-prologue" in OS.get_cmdline_user_args():
+			Game.state.set_flag("prologue_pending")
+			Game.state.set_flag("funeral_pending")
+			Game.state.map = "cottage"
+			get_tree().change_scene_to_file.call_deferred(Game.map_path("cottage"))
+		elif "--dev-funeral" in OS.get_cmdline_user_args():
 			Game.state.set_flag("funeral_pending")
 			get_tree().change_scene_to_file.call_deferred(Game.map_path("churchyard"))
 		else:
@@ -153,7 +158,8 @@ func choose(item: String) -> void:
 func _start_new() -> void:
 	Game.new_game()
 	Game.state.set_flag("funeral_pending")
-	Game.state.map = "churchyard"
+	Game.state.set_flag("prologue_pending")
+	Game.state.map = "cottage"
 	_depart(Game.map_path(Game.state.map), true)
 
 

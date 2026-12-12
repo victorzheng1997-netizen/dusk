@@ -30,7 +30,9 @@ func _clean() -> void:
 func test_crossing_and_continuing():
 	_start()
 	var data: Dictionary = ShotDirector.load_shot_file("tools/shots/marsh.json").shots[0]
-	# Start at the quay checkpoint just after the first lad. From there
+	Game.state.set_flag("homecoming")
+	Game.state.case_file.add_clue("ada_note")
+	# Start after the first lad and the cottage. From there
 	# Gull, both friendships, the gate and the deduction must be earned.
 	data.steps = data.steps.slice(3)
 	for step in data.steps:
@@ -189,4 +191,22 @@ func test_wild_defeat_is_temporary_and_distinct_from_friendship():
 	await tree.scene_changed
 	h = tree.current_scene as Harbour
 	T.ok(h.find_npc("wild_haarmoth").visible, "can still make friends")
+	_clean()
+
+
+func test_cottage_and_quay_required_in_either_order():
+	_start()
+	Game.state.set_flag("quay_steps_searched")
+	T.ok(not MapPassage.available("marsh_path"))
+	Game.state.set_flag("homecoming")
+	T.ok(not MapPassage.available("marsh_path"))
+	Game.state.case_file.add_clue("ada_note")
+	T.ok(MapPassage.available("marsh_path"))
+	Game.state.set_flag("quay_steps_searched", false)
+	T.ok(not MapPassage.available("marsh_path"))
+	Game.state.set_flag("quay_steps_searched")
+	Game.state.set_flag("homecoming", false)
+	Game.state.case_file = CaseFile.new()
+	Game.state.set_flag("marsh_arrived")
+	T.ok(MapPassage.available("marsh_path"), "legacy return crossing")
 	_clean()

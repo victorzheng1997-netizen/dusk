@@ -165,7 +165,7 @@ func test_decline_then_repeat_rest_with_gull_and_go_back_downstairs():
 	h.rook.position = Vector3(-2.85, 0, -0.42)
 	h.rook.face_toward(Vector3(-2.85, 0, -1.46))
 	T.ok(h.interact())
-	T.ok(h.dialogue.choice_pending())
+	T.ok(h.dialogue.is_open() and not h.dialogue.choice_pending(), "fresh description before repeat choice")
 	await _finish(h, [0])
 	var saved := SaveSystem.load_state(SAVE)
 	T.eq(saved.party.size(), 2)

@@ -23,7 +23,7 @@ bryony(wary): I ought to have sent for Ada that night. It's a hard habit to brea
 
 === bryony_cold
 bryony(wary): And I need a new roof. Neither of us is getting a list.
-rook(neutral): One name, then. Lettie Morrow.
+rook(neutral): One name, then.
 @goto bryony_drink
 
 === bryony_supper
@@ -33,15 +33,16 @@ bryony(neutral): Lettie Morrow. Third bowl this week. Won't eat a thing.
 @goto bryony_drink
 
 === bryony_drink
-rook(wary): Was Lettie here the night Ada died?
-bryony(wary): Port and hot water, just before midnight. I made it myself.
+rook(wary): Who did you serve last the night Ada died?
+bryony(wary): Lettie Morrow. Port and hot water, just before midnight. I made it myself.
 @clue inn_drink
 @if met_lettie -> inn_compare
 bryony(neutral): There by the stairs. Mind the bowl. Still hot.
 @end
 
 === bryony_again
-@if coyle_insurance -> bryony_quiet
+@if coyle_insurance -> bryony_records
+> A folded bill for a pane of glass lies beside the till. 'Stair window' in blue pencil.
 bryony(neutral): Need something?
 * Who broke the window by the stairs? -> bryony_pane
 * Just saying goodnight. -> bryony_quiet
@@ -62,6 +63,16 @@ bryony(wary): He sent me the bill.
 @set coyle_insurance
 @end
 
+=== bryony_records
+@ifnot read_ledger -> bryony_quiet
+@if window_confirmed -> bryony_quiet
+rook(neutral): When did you have to replace that pane?
+bryony(wary): September the third. I took the cost out of his next payment.
+rook(neutral): Did he notice?
+bryony(neutral): Why do you think I've still got the bill?
+@set window_confirmed
+@end
+
 === bryony_quiet
 bryony(neutral): Three, top of the stairs. Extra blanket in the drawer.
 @end
@@ -75,6 +86,9 @@ lettie(neutral): If it's about the will, my solicitor has the papers.
 rook(neutral): I was going to ask if I could sit down.
 lettie(neutral): Oh.
 @pose lettie reset
+lettie(neutral): If anyone asks why I missed the service, I had a headache.
+> Lettie turns the clasp of the brooch against her thumb.
+lettie(neutral): I'd be obliged if you left it at that.
 * I remember that brooch. -> lettie_lace
 * Why contest Ada's will? -> lettie_will
 * Long trip down? -> lettie_train
@@ -101,7 +115,7 @@ lettie(neutral): Ask Bryony if there's a room. She keeps one back.
 @end
 
 === inn_compare
-rook(wary): Two stories about the same night. I should put them side by side in the case file.
+> Wick's ears come up at the scrape of a chair.
 @end
 
 === lettie_repeat
@@ -110,13 +124,14 @@ lettie(neutral): First train. I remember the sun on the water.
 
 === lettie_question
 @pose lettie brooch
+lettie(neutral): I take it you want that chair after all.
 * What were you afraid to tell me? -> lettie_mercy
 * Bryony served you that night. -> lettie_denial
 * Port and hot water? -> lettie_offer
 
 === lettie_mercy
 @set lettie_trusted
-lettie(shaken): I'd practised it on the train. The asking. I got as far as the gate and came here instead.
+lettie(shaken): What I went to ask Ada for.
 @goto lettie_debt
 
 === lettie_denial
@@ -134,6 +149,12 @@ lettie(shaken): Oh, very good.
 === lettie_debt
 @pose lettie lower
 lettie(shaken): I came to beg Ada for money. I owe Silas Harrow more than the house is worth.
+rook(neutral): Did you get to the cottage?
+lettie(shaken): Only to the gate. I stood there so long the dog next door gave up barking.
+rook(neutral): Could you see Ada?
+lettie(shaken): A lamp went past the window. I told myself she was going up to bed.
+rook(neutral): And then?
+lettie(shaken): I came here. Bryony put the kettle on without asking.
 rook(wary): The mayor lent you money?
 lettie(shaken): He calls it helping out. He likes to remind me who helped.
 @if lettie_kind -> lettie_glass
@@ -159,8 +180,7 @@ lettie(shaken): Ada would have lent it to me. That was the worst of it.
 @end
 
 === deduce_d_alibi
-rook(wary): A train the next morning can't explain a drink the night before.
-rook(neutral): I'll ask Lettie at the Lantern. Quietly.
+rook(neutral): I'll give Lettie a chance to tell me herself.
 @end
 
 === inn_regulars
@@ -175,8 +195,8 @@ rook(wry): Still afloat.
 @end
 
 === inn_up
-> A brass three hangs from a hook behind the bar.
-rook(neutral): Better ask Bryony for the key.
+> A row of brass keys hangs behind the bar.
+rook(neutral): Better ask Bryony about a room.
 @end
 
 === inn_books
@@ -198,6 +218,7 @@ rook(wry): Right. Floor it is, then.
 @goto inn_bed
 
 === inn_bed
+> A narrow strip of quilt is still free by the wall.
 * Rest and heal the party. -> inn_rest
 * Stay up. -> inn_stay
 

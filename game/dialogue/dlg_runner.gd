@@ -77,6 +77,22 @@ func next() -> Dictionary:
 					_jump(c.label)
 			"sound":
 				return {"t": "sound", "id": c.arg}
+			"reward":
+				# A peaceful solution earns the same progress as the fight it replaces.
+				var flag := "reward_" + str(c.arg)
+				if _state.has_flag(flag):
+					continue
+				var foe: Dictionary = GameData.battle(c.arg).enemy
+				var amount := BattleEngine.xp_reward(foe.species, int(foe.level), false)
+				for member: Creature in _state.party:
+					if member.fainted():
+						continue
+					_state.set_flag(flag)
+					var levels := member.gain_xp(amount)
+					var line := "%s gains %d experience." % [member.display_name(), amount]
+					if not levels.is_empty():
+						line += " Level %d reached." % member.level
+					return {"t": "narr", "text": line}
 			"battle":
 				return {"t": "battle", "id": c.arg}
 			"befriend":
@@ -104,6 +120,8 @@ func choose(i: int) -> void:
 
 
 func _holds(condition: String) -> bool:
+	if condition.begins_with("clue_"):
+		return _state.case_file.has_clue(condition.trim_prefix("clue_"))
 	if condition == PARTY_FULL:
 		return _state.party.size() >= PARTY_MAX
 	return _state.has_flag(condition)

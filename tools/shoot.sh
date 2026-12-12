@@ -4,7 +4,7 @@
 # temporary file on exit, even on failure.
 #
 # Usage:
-#   tools/shoot.sh [--resolution=WxH] [--funeral] <shot.json> [shot2.json ...] <out_dir>
+#   tools/shoot.sh [--resolution=WxH] [--funeral|--prologue] <shot.json> [shot2.json ...] <out_dir>
 #
 # Examples:
 #   tools/shoot.sh tools/shots/example_tobias.json build/tobias
@@ -18,6 +18,7 @@ start=""
 res="1920x1080"
 while [ "$#" -gt 0 ]; do
 	case "$1" in
+		--prologue) start=--dev-prologue; shift ;;
 		--funeral) start=--dev-funeral; shift ;;
 		--resolution=*) res="${1#--resolution=}"; shift ;;
 		-h|--help)

@@ -4,6 +4,7 @@ extends CanvasLayer
 ## load fades back into the same room. Only the destination saves arrival.
 
 const DOORS := {
+	"morning_bus": ["churchyard", Vector3.INF, Vector2.DOWN, "Catch bus"],
 	"marsh_path": ["marsh", Vector3(-16.5, 0, 2), Vector2.RIGHT, "Marsh"],
 	"marsh_out": ["harbour", Vector3(22.7, 0, -0.5), Vector2.LEFT, "Quay"],
 	"works_path": ["cannery", Vector3(-8.4, 0, 1), Vector2.RIGHT, "Cannery"],
@@ -26,8 +27,13 @@ const DOORS := {
 
 
 static func available(label: String) -> bool:
+	if label == "morning_bus":
+		return Game.state.has_flag("prologue_pending") and Game.state.has_flag("packed_ticket")
 	if label == "marsh_path":
-		return Game.state.has_flag("quay_steps_searched")
+		# Existing saves beyond the marsh keep their route back.
+		return Game.state.has_flag("quay_steps_searched") and (
+			Game.state.has_flag("marsh_arrived") or Game.state.has_flag("gate_open")
+			or (Game.state.has_flag("homecoming") and Game.state.case_file.has_clue("ada_note")))
 	if label == "works_path":
 		return Game.state.has_flag("gate_open")
 	if label == "office_door":
@@ -66,8 +72,13 @@ func _change(origin: Node, door: Array) -> void:
 	# Future trips use the connecting path at the top of the steps.
 	if door[0] == "harbour" and Game.state.has_flag("funeral_pending"):
 		at = HarbourLayout.SPAWN
+	# The return bus opens a fresh copy of the same stop nine years later.
+	var returning: bool = Game.state.has_flag("prologue_pending") and Game.state.map == "churchyard" and door[0] == "churchyard"
 	var err := Game.travel(door[0], at, door[2])
 	if err == OK:
+		if returning:
+			Game.state.set_flag("prologue_pending", false)
+			Game.state.set_flag("prologue_done")
 		await get_tree().scene_changed
 	else:
 		push_error("Opening %s: %s" % [door[0], error_string(err)])

@@ -76,8 +76,15 @@ func _start(quiet := false) -> void:
 	Game.save_path = SAVE
 	_clean()
 	await _launch("New Game")
+	T.eq(h.map_id, "cottage")
+	var memory: Array = ShotDirector.load_shot_file("tools/shots/prologue.json").shots[0].steps
+	for step in memory:
+		step.beat = 0.01
+	await _steps(memory)
+	h = _tree().current_scene
+	h.dialogue_requested.connect(func(label): asked.append(label))
 	T.eq(h.map_id, "churchyard")
-	T.ok(Game.busy and h.get_node("World/Bus").visible)
+	T.ok(Game.state.has_flag("prologue_done") and Game.busy)
 	await _steps([{"talk": true, "timeout": 6}])
 	T.ok(Game.state.has_flag("bus_arrived"))
 	if not quiet:

@@ -22,7 +22,6 @@
 		{"press": "confirm"}, {"wait": 0.6}, {"press": "move_up"}, {"wait": 0.7},
 		{"press": "confirm"}, {"wait": 0.2}, {"still": "pair"}, {"wait": 1.6},
 		{"press": "confirm"}, {"wait": 0.32}, {"still": "deduction"}, {"wait": 4.6},
-		{"press": "confirm"}, {"talk": true, "lines": 3, "stills": {"growl": 3}},
-		{"wait": 1.15}, {"press": "confirm"}, {"wait": 1.85}, {"still": "ending"}, {"wait": 2.45}
+		{"press": "confirm"}, {"talk": true}, {"wait": 1.15}, {"still": "quay"}
 	]
 }

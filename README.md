@@ -4,8 +4,12 @@
 
 Dusk is the working title of a story-driven creature RPG set in Greyhallow.
 The Chapter 1 preview runs in Godot 4.7.2. New Game opens on the pier,
-then follows Rook and Wick to Ada's funeral. From the bus stop walk
-right, then up the path to the chapel. Face the doors and press Z.
+then steps back nine years to the morning Rook left home. Walk around
+Ada's kitchen and press Z to look for the bus ticket. Once it's packed,
+face the front door by the boots and press Z to catch the bus.
+
+Nine years later, Rook and Wick return for Ada's funeral. From the bus
+stop walk right, then up the path to the chapel. Face the doors and press Z.
 After the service, leave by the centre aisle. Ada's grave is east of
 the chapel. The two lamps mark the way down to the quay.
 
@@ -21,7 +25,8 @@ Evidence, People, Places and Deductions. On Evidence, mark two clues
 with Z, then press Z again to connect them. X undoes the last mark.
 You can review a deduction without replaying the conversation.
 
-After Gull recovers the boards, follow the planks east from the quay.
+Visit Kit and search Ada's downstairs desk. Once Gull recovers the
+boards and you have Ada's note, follow the planks east from the quay.
 Face the path and press Z to enter the salt marsh. You can walk around
 the wild creatures. If you approach one, watch how it reacts to Rook.
 

@@ -97,7 +97,7 @@ The harbour ending shot starts the intro explicitly because dev launches
 skip it. From then on it walks the map and earns all five clues. The pair
 uses the first and last clues, so the case file cursor wraps upward from
 the pier boards to the plank ends. The test runs this same shot, dismisses
-the final card and checks the autosave. The separate retry shot opens the
+the deduction and checks the autosave. The separate retry shot opens the
 east gate at the start to isolate Gull's encounter and the plank retrieval.
 
 For an acting review, run
@@ -126,6 +126,12 @@ When finished, `ShotDirector` writes a JSON report and quits the game:
   "stuck": []
 }
 ```
+
+## Departure memory
+
+Use `tools/shoot.sh --prologue tools/shots/prologue.json build/prologue`
+to follow the morning search, farewell choice and return bus. Use
+`--funeral` to start at the present-day stop.
 
 ## Cottage visits
 

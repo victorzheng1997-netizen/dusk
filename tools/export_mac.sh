@@ -196,7 +196,10 @@ Controls
   Esc              menu (save, sound, window size, graphics)
 
 Choose New Game to see the opening. Continue keeps your saved progress.
-At the bus stop walk right, then up the path to the chapel. Press Z
+Look for the bus ticket in Ada's kitchen. Face the front door by the
+boots and press Z to catch the bus. The case file opens in the present.
+
+On your return, walk right, then up the path to the chapel. Press Z
 at the doors. Leave by the centre aisle and find Ada's grave to the
 right of the chapel. The path between the two lamps leads to the quay.
 
@@ -207,7 +210,8 @@ The Drowned Lantern is west of the pier. Ask Bryony about a room.
 Press C for the notebook and use left or right to change tabs. On
 Evidence, use Z to mark two clues, then Z again to connect them.
 
-After Gull finds the boards, take the path east to the salt marsh.
+Find Ada's note in the downstairs desk and follow Gull to the boards.
+Take the path east to the salt marsh.
 Press Up from the top row of moves to reach the battle tabs.
 Try Befriend at half health or less. Rest at the inn to heal.
 

@@ -230,15 +230,18 @@ func _end_of_turn(ev: Array) -> void:
 				_cure(c, side, ev)
 
 
+static func xp_reward(species: String, level: int, is_wild: bool) -> int:
+	var base := floori(int(GameData.species(species).get("xp_yield", 0)) * level / 7.0)
+	return base if is_wild else base * TRAINER_XP_MULTIPLIER
+
+
 func _check_end(ev: Array) -> void:
 	if result != "" or must_switch:
 		return
 	if enemy.fainted():
 		ev.append({"t": "faint", "side": "enemy"})
 		result = "won"
-		var amount := floori(int(enemy.data().get("xp_yield", 0)) * enemy.level / 7.0)
-		if not wild:
-			amount *= TRAINER_XP_MULTIPLIER
+		var amount := xp_reward(enemy.species_id, enemy.level, wild)
 		ev.append({"t": "xp", "amount": amount})
 		for lvl in player.gain_xp(amount):
 			ev.append({"t": "level", "level": lvl})

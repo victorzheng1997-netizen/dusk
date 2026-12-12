@@ -223,3 +223,79 @@ func test_battle_sightlines_clear_of_yard_props():
 						T.ok(box.intersects_segment(camera.global_position, feet + Vector3(x,y,0)) == null,
 							"%s side %d obscured by %s" % [id, side, prop.name])
 	_done()
+
+
+func test_investigation_opens_both_gates_without_combat():
+	_start()
+	Game.state.set_flag("gate_open", false)
+	Game.state.case_file.add_clue("ada_note")
+	Game.state.case_file.add_clue("keepers_lamp")
+	T.eq(Game.make_deduction("ada_note", "keepers_lamp"), "d_meeting")
+	var h := await _enter("marsh", Vector3(16.95,0,2), Vector2.RIGHT)
+	var wick: Creature = Game.state.party[0]
+	var before := wick.xp
+	T.ok(h.interact())
+	await _finish(h, 2)
+	T.ok(Game.state.has_flag("gate_open") and Game.state.has_flag("ferris_confided"))
+	T.ok(Game.state.case_file.has_clue("punch_cards"))
+	T.ok(not Game.state.has_flag("marsh_gate_won"))
+	T.eq(wick.xp, before + 378)
+	Game.state.set_flag("pike_won")
+	Game.state.case_file.add_clue("early_report")
+	Game.state.set_flag("saw_mitten")
+	Game.state.set_flag("saw_pulley")
+	h = await _enter("cannery", Vector3(4.95,0,-0.52), Vector2.RIGHT)
+	T.ok(h.interact())
+	await _finish(h, 2)
+	T.ok(Game.state.has_flag("ring_spared") and MapPassage.available("office_door"))
+	T.ok(Game.state.has_flag("bell_tied") and not Game.state.has_flag("ring_tried"))
+	T.eq(wick.xp, before + 378 + 705)
+	var saved := SaveSystem.load_state(SAVE)
+	T.eq(saved.party[0].xp, wick.xp)
+	var runner := DlgRunner.new(Game.story, saved)
+	T.ok(runner.start("ring_reward"))
+	T.eq(runner.next().t, "end")
+	T.eq(saved.party[0].xp, wick.xp)
+	_done()
+
+
+func test_optional_evidence_reaches_pike_and_the_ledger():
+	_start()
+	var s := Game.state
+	for clue in ["changed_lock", "ada_note", "working_late", "punch_cards"]:
+		s.case_file.add_clue(clue)
+	T.eq(Game.make_deduction("sawn_planks", "new_boards"), "d_sabotage")
+	T.eq(Game.make_deduction("ada_note", "changed_lock"), "d_search")
+	T.eq(Game.make_deduction("working_late", "punch_cards"), "d_shift")
+	s.set_flag("ferris_confided")
+	var r := DlgRunner.new(Game.story, s)
+	T.ok(r.start("pike"))
+	var battle := ""
+	for i in 80:
+		var event := r.next()
+		if event.t == "choice":
+			r.choose(1)
+		elif event.t == "battle":
+			battle = event.id
+			break
+		elif event.t == "end":
+			break
+	T.eq(battle, "pike")
+	for flag in ["pike_cart", "pike_lock_checked", "pike_shift_checked", "pike_page"]:
+		T.ok(s.has_flag(flag), flag)
+	for mask in 4:
+		var branch := GameStateData.from_dict(s.to_dict())
+		branch.set_flag("coyle_insurance", bool(mask & 1))
+		branch.set_flag("lettie_truth", bool(mask & 2))
+		r = DlgRunner.new(Game.story, branch)
+		T.ok(r.start("ledger"))
+		var saw_reference := false
+		for i in 60:
+			var event := r.next()
+			if event.t == "end":
+				break
+			if "A17" in event.get("text", ""):
+				saw_reference = true
+		T.ok(branch.case_file.has_clue("ledger") and branch.has_flag("found_watch_page"))
+		T.ok(saw_reference and not r.is_active())
+	_done()

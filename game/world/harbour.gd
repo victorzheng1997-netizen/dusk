@@ -119,6 +119,10 @@ func _ready() -> void:
 		var life := preload("res://world/inn_life.gd").new()
 		life.name = "InnLife"
 		add_child(life)
+	if Game.state.has_flag("prologue_pending") and map_id in ["cottage", "churchyard"]:
+		var memory := preload("res://world/prologue.gd").new()
+		memory.name = "Prologue"
+		add_child(memory)
 	Game.autosave()
 	if crossing:
 		return # MapPassage calls arrive once the curtain has lifted.
@@ -131,14 +135,16 @@ func _ready() -> void:
 		_on_battle.call_deferred(_dev_battle)
 	elif not _dev_start and map_id == "harbour" and not Game.state.has_flag("funeral_pending") and not Game.state.has_flag("intro_done") and Game.story.has("intro"):
 		_run_dialogue("intro")
-	elif not _dev_start or map_id == "churchyard":
+	elif not _dev_start or map_id == "churchyard" or has_node("Prologue"):
 		arrive()
 	if _dev_shot != "":
 		ShotDirector.attach(self, _dev_shot)
 
 
 func arrive() -> void:
-	if map_id == "marsh" and not Game.state.has_flag("marsh_arrived"):
+	if has_node("Prologue"):
+		$Prologue.arrive()
+	elif map_id == "marsh" and not Game.state.has_flag("marsh_arrived"):
 		_run_dialogue("marsh_arrival")
 	elif map_id == "churchyard" and $World/Bus.visible:
 		Game.busy = true
@@ -286,7 +292,7 @@ func _interaction_target() -> Dictionary:
 	var best_label := ""
 	var best_d := INF
 	var best_actor: Walker = null
-	var cands: Array = [[wick, "wick_idle"]]
+	var cands: Array = [[wick, "wick_idle"]] if wick.visible else []
 	for n in npcs():
 		if n.visible and n.dlg_label != "":
 			cands.append([n, n.dlg_label])
@@ -375,8 +381,22 @@ func dialogue_icon(actor: String, icon: String) -> void:
 func _run_dialogue(label: String) -> void:
 	if dialogue.is_open():
 		return
+	if label == "wick_idle" and map_id != "harbour":
+		match map_id:
+			"cottage", "bedroom":
+				label = "wick_home"
+			"inn", "inn_room":
+				label = "wick_lantern"
+			"marsh":
+				label = "wick_reeds"
+			"cannery", "office":
+				label = "wick_works"
+			_:
+				label = "wick_away"
+	elif label == "keeper_yard" and map_id == "chapel":
+		label = "keeper_pew"
 	acting.begin(label)
-	var by_steps := label == "deduce_d_sabotage" and rook.global_position.distance_to(HarbourLayout.LANDING) < 2.5
+	var by_steps := map_id == "harbour" and label == "deduce_d_sabotage" and rook.global_position.distance_to(HarbourLayout.LANDING) < 2.5
 	if by_steps:
 		$CameraRig.frame_story(rook.global_position + Vector3(-0.35, -0.08, 0.3), 25.0, 21.0)
 	await dialogue.run(label)
@@ -396,6 +416,10 @@ func _run_dialogue(label: String) -> void:
 	var lad := find_npc("lad")
 	if lad and lad.visible and Game.state.has_flag("lad_gone"):
 		_walk_off(lad)
+	for id in ["ferris", "pike"]:
+		var guard := find_npc(id)
+		if guard and guard.visible and not guard.is_present(Game.state):
+			_walk_off(guard, true)
 	refresh()
 	Game.autosave()
 	# Approaching from the east can put Rook inside the area before
@@ -408,7 +432,7 @@ func _run_dialogue(label: String) -> void:
 
 ## Open the gate immediately. A separate walker takes the path around
 ## the barrels so the lad's blocking body never travels down the quay.
-func _walk_off(lad: Npc) -> void:
+func _walk_off(lad: Npc, step_aside := false) -> void:
 	var walker := Walker.new()
 	walker.player_controlled = false
 	walker.frames_dir = lad.frames_dir
@@ -423,9 +447,13 @@ func _walk_off(lad: Npc) -> void:
 	walker.input_override = Vector2.RIGHT
 	walker.face_toward(lad.global_position + Vector3.RIGHT)
 	var walk := walker.create_tween()
-	walk.tween_interval(0.65)
-	walk.tween_callback(func(): walker.input_override = Vector2.UP)
-	walk.tween_interval(1.25)
+	if step_aside:
+		walker.input_override = Vector2.UP
+		walk.tween_interval(0.18)
+	else:
+		walk.tween_interval(0.65)
+		walk.tween_callback(func(): walker.input_override = Vector2.UP)
+		walk.tween_interval(1.25)
 	walk.tween_property(walker.get_node("Sprite"), "transparency", 1.0, 0.45)
 	walk.parallel().tween_property(walker.get_node("Shadow"), "transparency", 1.0, 0.45)
 	walk.tween_callback(walker.queue_free)
@@ -516,7 +544,7 @@ func _process(_delta: float) -> void:
 	_interaction_hint(_delta)
 	if Input.is_action_just_pressed("confirm"):
 		interact()
-	elif Input.is_action_just_pressed("case_file"):
+	elif Input.is_action_just_pressed("case_file") and not has_node("Prologue"):
 		case_ui.open()
 	elif Input.is_action_just_pressed("pause"):
 		pause_menu.open()

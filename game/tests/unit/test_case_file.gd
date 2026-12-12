@@ -11,7 +11,7 @@ func _cf(clues := []) -> CaseFile:
 func test_clue_data_loads():
 	T.eq(GameData.clue("keepers_lamp").title, "A lamp at midnight")
 	T.eq(GameData.clue("nope"), {})
-	T.eq(GameData.deductions().size(), 5)
+	T.eq(GameData.deductions().size(), 6)
 	T.eq(GameData.clue("ada_note").title, "Ada's note")
 
 

@@ -105,6 +105,12 @@ func start(battle_id: String, stage: Node = null) -> String:
 	_refresh_plates()
 	var opponent: String = GameData.speaker(_battle.get("opponent", "")).get("name", "")
 	await _say(("%s sends out %s." % [opponent, foe.display_name()]) if opponent != "" else "%s blocks the way." % foe.display_name())
+	if party.size() > 1 and not Game.state.has_flag("switch_hint_seen"):
+		await _say("Switching takes a turn. After a faint, send a partner for free.")
+		Game.state.set_flag("switch_hint_seen")
+	if engine.wild and not Game.state.has_flag("wild_lesson"):
+		await _say("At half HP or less, try Befriend. Press Up from the top row of moves.")
+		Game.state.set_flag("wild_lesson")
 	while engine.result == "":
 		if _battle.get("tutorial", false) and not engine.must_switch and engine.turn < TUTORIAL_HINTS.size():
 			await _say(TUTORIAL_HINTS[engine.turn])

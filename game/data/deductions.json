@@ -3,7 +3,7 @@
     "id": "d_sabotage",
     "clues": ["new_boards", "sawn_planks"],
     "title": "The pier was sabotaged",
-    "text": "Someone sawed through the planks at the pier's end, then swapped in new boards to hide it. Ada didn't fall. The pier was made to fail.",
+    "text": "Someone sawed through the planks at the pier's end, then swapped in new boards to hide it. The pier was made to fail.",
     "sets_flag": "ded_sabotage"
   },
   {
@@ -31,7 +31,14 @@
     "id": "d_payoff",
     "clues": ["early_report", "ledger"],
     "title": "A verdict for sale",
-    "text": "Pike took money to call Ada's death an accident. He signed the report two hours before the boats brought her in.",
+    "text": "Pike signed an accident report two hours before the boats brought Ada in. The ring paid him that night. Who gave the order?",
     "sets_flag": "ded_payoff"
+  },
+  {
+    "id": "d_search",
+    "clues": ["changed_lock", "ada_note"],
+    "title": "A search at the cottage",
+    "text": "Someone emptied the desk in a hurry. The new lock went on before I got here. Who had the key while the tape was up?",
+    "sets_flag": "ded_search"
   }
 ]

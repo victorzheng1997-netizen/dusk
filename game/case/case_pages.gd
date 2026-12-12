@@ -29,10 +29,14 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			harrow = "He remembers the chip in Ada's blue dish. I put it there."
 		if s.has_flag("lettie_truth"):
 			harrow = "Lettie says she owes him money. How much?"
+		if s.has_flag("service_done"):
+			harrow += " Wick growled at his cuff."
+		if s.has_flag("chapter1_complete"):
+			harrow = "He came to the office. His tobacco was in the binding. Did he sign S.H.?"
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))
 	if s.has_flag("spoke_grace"):
 		notes.append(_person("grace", "From Nell's search",
-				"She kept the map I drew of the marsh ten years ago. Even the little star."))
+				"She kept my map. Last week Ada asked what Nell wore in her hair."))
 	if s.has_flag("spoke_keeper") or s.has_flag("met_keeper") or file.has_clue("keepers_lamp"):
 		var keeper := "Brought thrift for Ada. She stole the first lot for his window box."
 		if s.has_flag("met_keeper") or file.has_clue("keepers_lamp"):
@@ -42,26 +46,30 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		var kit := "Took the last two little ones home in a coat. Left the lamps on for me."
 		if s.has_flag("asked_kit"):
 			kit = "I asked who Ada was meeting. Kit said, \"I didn't go.\" Then looked at the cannery."
+		if s.has_flag("kit_tomorrow"):
+			kit = "Kit wants to come by tomorrow. Leave the kitchen door unlocked."
 		notes.append(_person("kit", "Helped at Ada's", kit))
 	if file.has_clue("working_late"):
 		notes.append(_person("lad", "Cannery crew",
-				"Said they all worked late. I hadn't even said which night.", "rattled"))
+				"I asked about the quay. He gave me an alibi for the whole shift.", "rattled"))
 	if "gull" in party or s.has_flag("gull_befriended") or file.has_clue("sawn_planks"):
 		var gull := "Wouldn't come to me. Hopped down off the boat for Wick."
 		if file.has_clue("sawn_planks"):
 			gull = "Pulled two plank ends out from under the steps. Both had saw marks."
-		notes.append(_person("gull", "Wick's friend", gull, "trusting"))
+		notes.append(_person("gull", "Ada's Mourngull", gull, "trusting"))
 	if s.has_flag("met_bryony") or file.has_clue("inn_drink"):
 		var bryony := "Gave me the key to Room Three. Stairs on the right."
 		if file.has_clue("inn_drink"):
 			bryony = "Says Lettie drank at the Lantern the night Ada died."
 		if s.has_flag("coyle_insurance"):
 			bryony = "Pays Coyle for insurance. A missed payment cost her a window."
+		if s.has_flag("window_confirmed"):
+			bryony = "September third. The glass bill matches the gap in Coyle's books."
 		notes.append(_person("bryony", "Innkeeper", bryony))
 	if s.has_flag("met_lettie") or file.has_clue("city_alibi") or s.has_flag("lettie_truth"):
 		var lettie := "I can find her at the Drowned Lantern."
 		if s.has_flag("lettie_truth"):
-			lettie = "Came to borrow from Ada. She owes Harrow money. That doesn't make her a killer."
+			lettie = "She owes Harrow money. Saw a lamp from Ada's gate before the drink."
 		elif s.has_flag("ded_alibi"):
 			lettie = "Her story doesn't hold. Ask her at the Lantern why she came back."
 		elif file.has_clue("city_alibi"):
@@ -70,29 +78,43 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 	if "tinclaw" in party:
 		notes.append(_person("tinclaw", "Stone", "Keeps a biscuit in the tin. I can hear it rattle when we walk."))
 	elif s.has_flag("saw_tinclaw"):
-		notes.append(_person("tinclaw", "Stone", "By the old skiff. Interested in Wick's biscuits. Offer food at half health."))
+		notes.append(_person("tinclaw", "Stone", "By the old skiff. Interested in Wick's biscuits."))
 	if "haarmoth" in party:
 		notes.append(_person("haarmoth", "Gale / Gloom", "Feels like rain on the brim of my hat. I keep checking the sky."))
 	elif s.has_flag("saw_haarmoth"):
-		notes.append(_person("haarmoth", "Gale / Gloom", "Flies off when I move. Sit still at half health and let it come to me."))
+		notes.append(_person("haarmoth", "Gale / Gloom", "Flies off when I move."))
 	if file.has_clue("punch_cards"):
-		var note := "Clocked the night crew out himself. What did the lad on the quay say?"
+		var note := "Punched every card at six. Last saw half the crew at supper."
 		if s.has_flag("ded_shift"):
 			note = "The night shift had a false alibi. Ferris was trying to protect his brother."
+		if s.has_flag("ferris_confided"):
+			note = "Light at midnight, gone at 12.15. Coyle took the page. Ferris kept the stub."
+		if s.has_flag("pike_page"):
+			note = "Pike gave the midnight page back to Coyle. Ferris still has the stub."
+		if s.has_flag("found_watch_page"):
+			note = "His midnight watch page was in the ledger. Compare the tear with his stub."
 		notes.append(_person("ferris", "Marsh gate", note))
 	if s.has_flag("met_pike") or file.has_clue("early_report"):
-		var pike := "He says the wood was rotten. I need both sets of boards."
+		var pike := "He says the wood was rotten. What can I prove?"
 		if s.has_flag("ded_sabotage"):
 			pike = "Show him the saw marks. Ask for the original report."
 		if file.has_clue("early_report"):
-			pike = "Signed at 4.10. We were still on the phone. They were still looking."
+			pike = "Signed at 4.10, during our call."
 		if s.has_flag("ded_payoff"):
-			pike = "He took the money. He was afraid of whoever was in the office."
+			pike = "Paid off. Afraid of someone in the office."
+		if s.has_flag("pike_cart"):
+			pike += " Saw the cart leave."
+		if s.has_flag("pike_lock_checked"):
+			pike += " Council witness at Ada's."
 		notes.append(_person("pike", "Town police", pike, "afraid" if file.has_clue("early_report") else "neutral"))
 	if s.has_flag("saw_drownbell"):
 		var seal := "The bell starts a fight. The poor thing has no way to refuse."
 		if s.has_flag("bell_tied"):
 			seal = "Tied the rope off. The old seal can sleep now."
+		if s.has_flag("wick_helped_seal"):
+			seal = "Wick lay down beside the seal. For once nobody was ringing the bell."
+		if s.has_flag("ring_spared"):
+			seal = "My scarf muffled the stop. We got past without a fight."
 		notes.append(_person("drownbell", "Tide / Gloom", seal))
 	return notes
 
@@ -120,25 +142,32 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("ded_sabotage"):
 			quay = "Somebody replaced the boards. Who could get them off the pier before morning?"
 		elif file.has_clue("sawn_planks"):
-			quay = "Gull found old wood under the steps. How does it compare with the pier?"
+			quay = "Gull found the old wood. I need to account for those saw marks."
 		elif s.has_flag("gull_befriended"):
 			quay = "Gull keeps looking back at the steps. Follow it down."
 		elif file.has_clue("new_boards"):
 			quay = "Fresh boards at the end of the pier. Where did the old ones go?"
-		if s.has_flag("quay_steps_searched") and not s.has_flag("marsh_arrived"):
-			quay += " The path east leads to the marsh."
+		if file.has_clue("sawn_planks") and not file.has_clue("new_boards"):
+			quay = "Where did those sawn planks come from? Check the end of the pier."
+		elif s.has_flag("quay_steps_searched") and not s.has_flag("marsh_arrived"):
+			if not file.has_clue("ada_note"):
+				quay = "Before the marsh, back to Ada's. I promised we'd go home."
+			else:
+				quay += " East to the marsh."
 		notes.append(_place("harbour", "Greyhallow quay", quay))
 	var home := s.map in ["cottage", "bedroom"] or s.has_flag("homecoming") or file.has_clue("ada_note")
 	if home or s.has_flag("ada_key") or file.has_clue("changed_lock"):
 		var cottage := "My key won't turn. Kit was waiting by the corner of the cottage."
-		if s.has_flag("asked_kit"):
+		if s.has_flag("kit_tomorrow"):
+			cottage = "Kit asked to come by tomorrow. We can talk in the kitchen."
+		elif s.has_flag("asked_kit"):
 			cottage = "Kit won't talk here. Why look towards the cannery?"
 		elif s.has_flag("ded_meeting"):
 			cottage = "Ask Kit who Ada was meeting on the pier."
 		elif file.has_clue("ada_note"):
-			cottage = "Midnight, at the end of the pier. What could Tobias see from the lighthouse?"
+			cottage = "Ada had somewhere to be at midnight. Who else was awake?"
 		elif home or s.has_flag("ada_key"):
-			cottage = "I've got the key. Look around downstairs for something in Ada's hand."
+			cottage = "I've got the key. See if Ada left anything behind downstairs."
 		notes.append(_place("cottage", "Ada's cottage", cottage))
 	if home or s.has_flag("photo_seen"):
 		var bedroom := "My old room, up the stairs at Ada's. I wonder what she kept."
@@ -160,25 +189,33 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 				"Upstairs at the Lantern. A rest here will heal the whole party."))
 	if s.map == "marsh" or s.has_flag("marsh_arrived") or s.has_flag("quay_steps_searched"):
 		var marsh := "Follow the road east past Gull's steps. The path winds through the reeds."
-		if s.has_flag("marsh_star"):
+		if not s.has_flag("marsh_arrived") and not s.has_flag("gate_open") and not file.has_clue("ada_note"):
+			marsh = "Ada's desk first. Then the east road past the steps."
+		elif s.has_flag("marsh_star"):
 			marsh = "The search for Nell reached the tide gauge. There's a star in the wood."
 		elif s.has_flag("gate_open"):
 			marsh = "Past the gate there's an old tide gauge. I remember standing there."
 		elif s.has_flag("marsh_arrived"):
 			marsh = "Follow the lamps across the boards to the cannery gate."
+		if s.has_flag("saw_mitten"):
+			marsh = "A child's mitten muffled the bell. No name. I can't say it was Nell's."
 		notes.append(_place("marsh", "Salt marsh", marsh))
 	if s.has_flag("gate_open") or s.map in ["cannery","office"]:
-		var yard := "Take the boards east of the tide gauge. Pike is guarding the yard."
+		var yard := "Take the boards east of the tide gauge to reach the cannery."
+		if s.has_flag("met_pike"):
+			yard = "Pike is guarding the yard."
 		if file.has_clue("early_report"):
 			yard = "Past Pike, the office is on the right. Rest by the tea under the awning."
 		notes.append(_place("cannery", "Coyle's cannery", yard))
 	if s.map == "office" or s.has_flag("ring_won"):
 		var office := "A light over the desk. The door out is by the mat."
 		if file.has_clue("ledger"):
-			office = "Compare the payment to Pike with the report he signed."
+			office = "Coyle kept a second set of accounts. What did that payment buy?"
 		if s.has_flag("ded_payoff"):
-			office = "Go back to the open ledger. Who signed that slip?"
+			office = "Back to the ledger. Look closely at the slip itself."
 		if s.has_flag("chapter1_complete"):
-			office = "The mayor came to find us. The ledger is still on the desk."
+			office = "Harrow came to find us. The ledger is still on the desk."
+		if s.has_flag("found_watch_page"):
+			office = "Ferris's missing page was behind the receipt. The torn edge has a notch."
 		notes.append(_place("office", "Weigh office", office))
 	return notes

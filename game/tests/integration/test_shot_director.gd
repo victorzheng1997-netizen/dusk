@@ -356,12 +356,7 @@ func test_harbour_ending_walkthrough():
 	T.eq(Game.state.party.size(), 2)
 	T.ok(h.get_node("World/Landing/PlankEnds").visible)
 	T.ok(not h.get_node("Triggers/QuaySteps").is_active(Game.state))
-	T.ok(Game.busy and h.dialogue.ending.visible and not h.case_ui.is_open())
-	T.eq(h.dialogue.visible_text(), "Ada's cottage")
-	T.eq(h.wick.facing, "up")
-	T.ok(not h.interact(), "card holds the input lock")
-	# Confirm returns control, saves the complete result, and frees the camera.
-	await _run_shot(h, {"steps": [{"press": "confirm"}, {"wait": 0.95}]})
+	T.ok(not h.case_ui.is_open(), "solving the boards returns control without a chapter card")
 	T.ok(not h.dialogue.ending.visible and not h.dialogue.is_open() and not Game.busy)
 	T.ok(not h.get_node("CameraRig")._framing)
 	T.ok(h.wick.input_override == null and h.wick.is_physics_processing())
@@ -391,7 +386,7 @@ func test_gull_refusals_and_retry():
 	T.ok(not h.get_node("GullScene/Guide").visible)
 	T.ok(not h.get_node("World/Landing/PlankEnds").visible)
 	T.ok(not h.get_node("CameraRig")._framing)
-	T.ok(h.interact() and h.dialogue.speaker_name() == "Gull")
+	T.ok(h.interact() and h.dialogue.speaker_name() == "" and h.dialogue.portrait_path().contains("gull"))
 	await _done(h)
 
 

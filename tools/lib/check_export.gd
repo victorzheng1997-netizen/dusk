@@ -65,7 +65,7 @@ func _run() -> void:
 		_failed("expected an isolated home")
 		return
 	var game := root.get_node("Game")
-	if not game.story.has_all(["arrival", "eulogy", "ada_grave", "intro", "kit", "ada_homecoming", "ada_note", "rook_photo",
+	if not game.story.has_all(["before_we_left", "morning_goodbye", "arrival", "eulogy", "ada_grave", "intro", "kit", "ada_homecoming", "ada_note", "rook_photo",
 			"bryony", "lettie", "deduce_d_alibi", "bed_claimed", "marsh_arrival", "wild_tinclaw", "wild_haarmoth",
 			"ferris", "gate_win", "deduce_d_shift", "tide_staff", "pike", "ring", "ledger",
 			"last_page", "deduce_d_payoff", "doorway"]) or not game.story_errors.is_empty():
@@ -84,8 +84,23 @@ func _run() -> void:
 		_failed("title did not open the harbour")
 		return
 	if item == "New Game":
-		await _ticks(170)
 		await _finish_lines()
+		if h.map_id != "cottage" or not game.state.has_flag("morning_began"):
+			_failed("morning in the kitchen")
+			return
+		await _use(Vector3(-4.24,0,2.35), Vector3.FORWARD)
+		await _finish_lines()
+		if not game.state.has_flag("packed_ticket"):
+			_failed("bus ticket")
+			return
+		await _use(Vector3(0,0,2.79), Vector3.BACK)
+		await _finish_lines()
+		await _ticks(300)
+		h = current_scene
+		await _finish_lines()
+		if not game.state.has_flag("prologue_done") or not game.state.has_flag("miss_kettle"):
+			_failed("morning departure")
+			return
 		if h.map_id != "churchyard" or not game.state.has_flag("bus_arrived"):
 			_failed("bus arrival")
 			return
@@ -185,6 +200,8 @@ func _run() -> void:
 		# gate runs in test_marsh. Exercise the exported battle resources.
 		game.state.set_flag("lad_gone")
 		game.state.set_flag("quay_steps_searched")
+		game.state.set_flag("homecoming")
+		game.state.case_file.add_clue("ada_note")
 		if game.travel("harbour", Vector3(23,0,-0.5), Vector2.RIGHT) != OK:
 			_failed("quay checkpoint")
 			return

@@ -185,3 +185,87 @@ func test_completed_quay_save_keeps_party_and_opens_kit():
 	T.eq(saved.party[1].species_id, "gull")
 	T.ok(not Game.busy)
 	_clean()
+
+
+func _read_scene(s: GameStateData, label: String) -> String:
+	var runner := DlgRunner.new(Game.story, s)
+	T.ok(runner.start(label))
+	var lines := ""
+	for i in 60:
+		var event := runner.next()
+		if event.t == "end":
+			return lines
+		lines += event.get("text", "") + "\n"
+	T.ok(false, "unexpected choice or cycle at " + label)
+	return lines
+
+
+func test_second_discovery_points_to_the_works_in_both_orders():
+	for home_first in [true, false]:
+		var s := GameStateData.new()
+		s.set_flag("gull_befriended")
+		s.set_flag("spoke_grace")
+		var note := ""
+		var steps := ""
+		if home_first:
+			note = _read_scene(s, "ada_note")
+			steps = _read_scene(s, "quay_steps")
+		else:
+			steps = _read_scene(s, "quay_steps")
+			note = _read_scene(s, "ada_note")
+		T.ok("Nell" in note and "marsh" in (steps if home_first else note))
+		T.ok(s.case_file.has_clue("ada_note") and s.case_file.has_clue("sawn_planks"))
+
+
+func test_trust_and_insurance_pay_off_after_a_reload():
+	var s := GameStateData.new()
+	s.set_flag("kit_confided")
+	s.set_flag("ded_meeting")
+	s.set_flag("met_bryony")
+	s.set_flag("coyle_insurance")
+	_read_scene(s, "kit")
+	T.ok(s.has_flag("kit_tomorrow"))
+	_read_scene(s, "bryony")
+	T.ok(not s.has_flag("window_confirmed"))
+	s.set_flag("read_ledger")
+	s = GameStateData.from_dict(s.to_dict())
+	T.ok("September" in _read_scene(s, "bryony"))
+	T.ok(s.has_flag("window_confirmed") and s.has_flag("kit_tomorrow"))
+	T.ok("September" not in _read_scene(s, "bryony"))
+
+
+func test_skipped_pier_stays_in_the_notebook_until_examined():
+	var s := GameStateData.new()
+	s.set_flag("gull_befriended")
+	s.case_file.add_clue("ada_note")
+	T.ok("end of that pier" in _read_scene(s, "quay_steps"))
+	var pages := preload("res://case/case_pages.gd")
+	var quay := func(): return pages.places(s).filter(func(p): return p.id == "harbour")[0].text
+	T.ok("end of the pier" in quay.call() and "marsh" not in quay.call())
+	T.ok("where those planks came from" in _read_scene(s, "pike"))
+	_read_scene(s, "pier_end")
+	T.ok("East to the marsh" in quay.call())
+
+
+func test_ferris_trust_and_insurance_leads_survive_late_deductions():
+	var s := GameStateData.new()
+	s.set_flag("ferris_confided")
+	T.ok("watch book" in _read_scene(s, "pike_cards"))
+	T.ok(s.has_flag("pike_page") and not s.has_flag("pike_shift_checked"))
+	s = GameStateData.from_dict(s.to_dict())
+	var ledger := _read_scene(s, "ledger")
+	T.ok("September" in ledger and "NIGHT WATCH" in ledger)
+	T.ok(s.has_flag("found_watch_page"))
+	s.set_flag("met_bryony")
+	_read_scene(s, "bryony_insurance")
+	T.ok("September" in _read_scene(s, "bryony"))
+	T.ok(s.has_flag("window_confirmed"))
+
+
+func test_finale_keeps_all_three_optional_leads():
+	var s := GameStateData.new()
+	for flag in ["asked_kit", "stayed_at_star", "service_done", "read_ada_note", "pike_lock_checked"]:
+		s.set_flag(flag)
+	var finale := _read_scene(s, "last_page")
+	T.ok("Kit" in finale and "tide gauge" in finale and "council" in finale)
+	T.ok(s.has_flag("chapter1_complete"))

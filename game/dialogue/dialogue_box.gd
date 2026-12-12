@@ -177,6 +177,8 @@ func _next() -> void:
 func _show(speaker: String, mood: String, text: String) -> void:
 	var info := GameData.speaker(speaker) if speaker != "" else {}
 	_name.text = info.get("name", speaker.capitalize()) if speaker != "" else ""
+	if speaker != "wick" and not GameData.species(speaker).is_empty():
+		_name.text = ""  # Behaviour under a portrait, with no spoken attribution.
 	_portrait_path = _find_portrait(info.get("portrait_dir", ""), speaker, mood)
 	_portrait.texture = load(_portrait_path) if _portrait_path != "" else null
 	_portrait.visible = _portrait_path != ""

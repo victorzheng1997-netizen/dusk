@@ -15,7 +15,7 @@ const REQUIRED := {
 	"lad_after_lose": [],
 	"gull": ["befriend gull 10", "set gull_befriended"],
 	"quay_steps": ["clue sawn_planks"],
-	"deduce_d_sabotage": ["pose wick growl", "set slice_complete"],
+	"deduce_d_sabotage": ["set slice_complete"],
 }
 ## Text area of the dialogue box (DialogueBox: width with a portrait, and
 ## the height under the name line).
@@ -130,3 +130,19 @@ func test_rook_gender_neutral():
 ## don't also address Rook. Ada is she; that is fine.
 func _about_someone_else(t: String) -> bool:
 	return t.contains("Ada") or t.contains("Tobias") or t.contains("Coyle") or t.contains("mayor") or t.contains("Mayor")
+
+
+func test_every_choice_fits_above_the_dialogue():
+	var box := DialogueBox.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(box)
+	for label in Game.story:
+		for command in Game.story[label]:
+			if command.op == "choice":
+				box._show_choices(command.options)
+				var rect := box._choice_panel.get_rect()
+				T.ok(rect.position.x >= 4 and rect.position.y >= 0, label)
+				T.ok(rect.end.y < DialogueBox.BOX_RECT.position.y, label)
+			elif command.op == "reward":
+				var battle := GameData.battle(command.arg)
+				T.ok(battle.has("enemy") and not battle.get("wild", false), label)
+	box.free()

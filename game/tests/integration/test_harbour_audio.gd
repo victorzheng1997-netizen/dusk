@@ -41,7 +41,7 @@ func test_local_mix_and_ending():
 	T.eq(sound.piano.bus, &"Music")
 	for voice in sound.foley.get_children():
 		T.eq(voice.bus, &"Effects")
-	scene.dialogue_requested.emit("deduce_d_sabotage")
+	scene.dialogue_requested.emit("doorway")
 	for i in 16:
 		if scene.dialogue.ending.visible:
 			break
@@ -49,7 +49,7 @@ func test_local_mix_and_ending():
 	T.ok(scene.dialogue.ending.visible)
 	T.ok(sound.piano.playing)
 	T.eq(sound.piano.stream, HarbourSound.SKYLINE)
-	T.ok(not sound.piano.stream.loop)
+	T.ok(sound.piano.stream != null and not sound.piano.stream.loop)
 	scene.dialogue.advance()
 	scene.free()
 	DirAccess.remove_absolute(Game.save_path)

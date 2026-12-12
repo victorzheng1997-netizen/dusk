@@ -56,6 +56,8 @@ func _ready() -> void:
 	_root.add_child(controls)
 	var keys := Label.new()
 	keys.text = "WASD   Move      Shift   Run      Z   Interact      C   Case file      X   Back"
+	if Game.state.has_flag("prologue_pending"):
+		keys.text = "WASD   Move      Shift   Run      Z   Interact      X   Back"
 	keys.position = Vector2(6, 7)
 	keys.size = Vector2(292, 13)
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -75,7 +77,10 @@ func open() -> bool:
 	_opened_frame = Engine.get_process_frames()
 	Game.busy = true
 	_sub = ""
-	_menu.set_items(["Party", "Case File", "Save", "Options", "Back"])
+	if Game.state.has_flag("prologue_pending"):
+		_menu.set_items(["Save", "Options", "Back"])
+	else:
+		_menu.set_items(["Party", "Case File", "Save", "Options", "Back"])
 	_menu.active = true
 	_root.get_node("Detail").visible = false
 	_root.visible = true

@@ -2,10 +2,8 @@
 	"name": "skyline_audio",
 	"beat": 0.9,
 	"steps": [
-		{"set_flags": ["gull_befriended", "quay_steps_searched", "lad_gone"]},
-		{"teleport": [22.5, 2.0]}, {"face": "up"}, {"wait": 1.2},
-		{"dialogue": "deduce_d_sabotage"}, {"talk": true, "lines": 3},
-		{"wait": 1.0}, {"press": "confirm"}, {"wait": 3.0}, {"still": "skyline"},
+		{"dialogue": "doorway"}, {"talk": true, "lines": 1},
+		{"press": "confirm"}, {"wait": 3.0}, {"still": "office_reveal"},
 		{"wait": 14.4}, {"press": "confirm"}, {"wait": 0.8}
 	]
 }

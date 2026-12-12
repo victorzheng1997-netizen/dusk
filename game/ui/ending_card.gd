@@ -91,7 +91,7 @@ func _build_reveal() -> void:
 	_reveal.size = size
 	add_child(_reveal)
 	_quote = _label(127, 15, Color("#F3E5CC"))
-	_quote.text = "“Detective. I think it's time we talked.”"
+	_quote.text = "“Mind the spine, Rook. It comes away.”"
 	_continuation = _label(151, 11, Color("#F8C786"))
 	_return_hint = _label(166, 9, Color("#DBB795"))
 	_return_hint.text = "Z   Return to the office"

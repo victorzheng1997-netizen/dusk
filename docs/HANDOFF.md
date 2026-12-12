@@ -11,7 +11,7 @@ project name and save directory stable during development.
 Vic's original, story-first creature RPG for adults. Rook (27, they/them)
 and Wick (9, she/her) return to Greyhallow for Ada's funeral. Ada raised
 Rook. Rook raised Wick, a fire and ghost hound, from eight weeks old.
-Creatures never talk: testimony is behaviour Rook reads. Fighting shady
+Wick speaks to Rook. Other creatures communicate through behaviour. Fighting shady
 townsfolk shakes clues loose. Godot 4.7.2, 2.5D in the Octopath style:
 block-built 3D with pixel textures, billboard sprite characters, side-on
 battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
@@ -27,7 +27,9 @@ battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
 Branch `hd2d` (pushed to origin, private repo `dusk`). `main` changes only
 with Vic's OK. The current Chapter 1 preview ends in the cannery office.
 
-- New Game starts with the lamp on the pier, then the bus, chapel and
+- New Game starts with the lamp on the pier, then a playable memory of leaving home
+  nine years ago. Find the tickets in the cottage and say goodbye at the bus.
+  The return trip begins the present-day chapel and
   churchyard. The first descent skips ahead to the wreath on the quay.
   A later walk up the harbour steps reaches the quiet chapel. Old saves
   can visit without replaying the funeral. Only New Game opts in with
@@ -59,8 +61,9 @@ with Vic's OK. The current Chapter 1 preview ends in the cannery office.
   rest prompt repeats. Accepting heals the whole party and clears status.
   `tools/shoot.sh tools/shots/inn.json build/inn` follows the investigation
   and the first rest. The tests also cover staying up and coming back.
-- The salt marsh opens east of the quay after `quay_steps_searched`.
-  Existing saves with the boards can cross immediately. Ferris's follow-up
+- The salt marsh opens east of the quay after the homecoming, Ada's desk
+  note and Gull's search of the steps. Saves that already reached the marsh
+  keep access. Ferris's follow-up
   restores the lad's statement for old saves missing that clue. Haarmoth A has
   seafoam wings and trailing ribbons. Ferris A wears a yellow watch cap.
   See [marsh ambience and footsteps](audio/marsh.md).
@@ -71,14 +74,16 @@ with Vic's OK. The current Chapter 1 preview ends in the cannery office.
   reload or reentry. A friend joins once, at full health.
 - Wick keeps her party slot. Switching costs a turn, with free replacement
   after a faint. The finisher gains XP. A loss restores the whole party.
-  Win at the gate, compare the time cards with the lad's statement, then
+  Deduce the midnight meeting to question Ferris instead of battling.
+  Compare the time cards with the lad's statement, then
   inspect the tide gauge. The path east leads to the cannery.
 - `tools/shoot.sh tools/shots/marsh.json build/marsh` starts just after
   the quay battle. The same walk runs in test_marsh. The export check
   recruits Tinclaw and resumes in the marsh in a fresh process.
 - Pike needs `ded_sabotage` from the two pier clues. Beating him earns
   `early_report`. The teapot heals the party. Drownbell guards the office.
-  Win, then tie the rope or let Wick help. Either way the seal can rest.
+  Examine the muffled marsh bell and the pulley to calm Drownbell without
+  a fight. Peaceful resolutions grant the lead partner the same XP once.
   See [cannery audio](audio/cannery.md).
 - Pair the report and ledger to earn `ded_payoff`. Away from the desk,
   return to the ledger for the reveal. Dismissing the painting saves
@@ -108,7 +113,7 @@ with Vic's OK. The current Chapter 1 preview ends in the cannery office.
   knee twice", then talk to her twice more. Capture the sequence with
   `tools/shoot.sh tools/shots/two_taps.json build/two-taps`.
 - The [harbour audio pass](audio/harbour.md) adds recorded water, footsteps,
-  dialogue and case file sounds, and piano for the bus memory and skyline.
+  dialogue and case file sounds, and piano for the bus memory and office reveal.
   The pause menu has master, music, ambience and effects levels.
 - [Overworld acting](art/hd2d-style-guide.md#character-animation-throughout-the-game)
   now uses 42 poses across Rook, Wick, Gull, Tobias and the lad. Story cues
@@ -156,8 +161,8 @@ with Vic's OK. The current Chapter 1 preview ends in the cannery office.
   work if Rook was standing on them when Gull joined. The two plank ends
   stay on the quay after the search. Press C to open the case file, mark
   the new boards and the sawn planks with Z, then press Z to connect them.
-  Dismiss the deduction and follow the dialogue to the skyline card.
-  Z returns control to Rook and saves the result. The same route runs
+  Dismiss the deduction and finish the exchange with Wick. The game
+  saves and returns control to Rook. The same route runs
   in the test suite and in the full capture, including all five clues.
   See `tools/shots/harbour_ending.json` and `tools/shots/gull_retry.json`.
 - **Milestone 2, chunk 4.** Continue restores 3D position and facing.

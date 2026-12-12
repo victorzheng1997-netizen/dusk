@@ -1,0 +1,10 @@
+{
+	"name":"prologue", "beat":0.48,
+	"steps":[
+		{"talk":true,"stills":{"kitchen":1}},{"choose":2},{"talk":true},
+		{"walk_to":[-2.6,2.35]},{"walk_to":[-4.24,2.35]},{"face":"ada_tea"},{"talk":true,"stills":{"ticket":1}},
+		{"walk_to":[0,2.79]},{"face":"down"},{"door":"churchyard"},
+		{"talk":true,"stills":{"basket":2}},{"choose":2},{"talk":true,"stills":{"promise":2}},
+		{"choose":0},{"talk":true},{"wait":6.0},{"still":"present"}
+	]
+}

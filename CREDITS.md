@@ -37,6 +37,9 @@ listed here, people and models alike.
   spoken lines, her collar and ribbon across portraits and sprites, and
   the bedroom photograph scene. Vic proposed the collar and ribbon
   and chose the single loop with a long tail.
+  The [eight-chapter storyboard](docs/story/storyboard.md), playable
+  departure prologue, Chapter 1 dialogue and investigation revisions,
+  peaceful encounters, story choices, notebook updates and regression tests.
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
   T3 Code: original lead developer. Design docs and plans, initial game code and tests
   (Godot/GDScript), the art tools and checkers, cleanup of art to the pixel
@@ -48,6 +51,8 @@ listed here, people and models alike.
   on-screen health and level tracking, and seeded replay tests.
   Mac packaging, asset verification, benchmark reporting, map routing
   and save compatibility across the cottage and harbour.
+  Independent narrative reviews of the prologue and Chapter 1, including
+  clue fairness, character voices and the consequences of player choices.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and
   battle sprites, the harbour texture and prop kit, UI frames, battle
@@ -57,8 +62,9 @@ listed here, people and models alike.
   contain its work.
 - **Gemini 4 Neon** (Google, via Antigravity): dev tools. The event-driven
   shot director, `tools/shoot.sh` (clips, stills and contact sheets from shot
-  lists), `tools/setup.sh` and `tools/dev.sh`. Credited as co-author on its
-  commits.
+  lists), `tools/setup.sh` and `tools/dev.sh`. Independent narrative reviews
+  of the prologue and Chapter 1, including dialogue, scene continuity and
+  what players can learn on different routes.
 - **Codex built-in image generation** (OpenAI; the exact model was not
   reported): the high-resolution reference paintings Sol and Astra worked from. They
   are kept under `art/reference/` and the `work/` folders.

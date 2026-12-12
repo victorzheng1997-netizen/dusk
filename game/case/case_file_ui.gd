@@ -28,6 +28,7 @@ var _positions := {}
 var _index := 0
 var _marked: Array[String] = []
 var _message := ""
+var _misses := 0
 var _message_left := 0.0
 var _pending_label := ""
 
@@ -64,6 +65,7 @@ func open() -> bool:
 	_open = true
 	_opened_frame = Engine.get_process_frames()
 	Game.busy = true
+	_misses = 0
 	_positions.clear()
 	_pending_label = ""
 	_marked.clear()
@@ -155,8 +157,10 @@ func confirm_marked() -> String:
 func submit_pair(a: String, b: String) -> String:
 	var id := Game.make_deduction(a, b)
 	if id == "":
-		_set_message(NO_LINK)
+		_misses += 1
+		_set_message(_pair_prompt(a, b) if _misses >= 2 else NO_LINK)
 		return ""
+	_misses = 0
 	for d in GameData.deductions():
 		if d.id == id:
 			_set_message(d.title)
@@ -164,6 +168,25 @@ func submit_pair(a: String, b: String) -> String:
 			_read_card(d, label if Game.story.has(label) else "")
 			break
 	return id
+
+
+## After repeated misses, ask a question about the evidence the player chose.
+## Never name the other half of a pair or reveal a clue they haven't found.
+func _pair_prompt(a: String, b: String) -> String:
+	var questions := {
+		"d_sabotage": "What changed between the night and the morning?",
+		"d_meeting": "Who was awake at midnight?",
+		"d_alibi": "Can both accounts of that night be true?",
+		"d_shift": "Who can actually place the crew at work?",
+		"d_payoff": "Which details identify a particular payment?",
+		"d_search": "Who had access to the house?",
+	}
+	for d in GameData.deductions():
+		if d.id in Game.state.case_file.deductions:
+			continue
+		if (a in d.clues or b in d.clues) and d.clues.all(Game.state.case_file.has_clue):
+			return questions.get(d.id, NO_LINK)
+	return NO_LINK
 
 
 ## Reviewing an earned card never replays its story or awards it again.

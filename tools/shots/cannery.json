@@ -16,7 +16,7 @@
 		{"battle":[1,1,{"party":1},1],"seed":7,"beat":0.54,"text_time":0.4,"stills":{"menu":"ring","foe_windup":"brine","sent_gull":"gull","player_attack":"lunge","brine_spray_cast":"spray","foe_faint":"rest"}},
 		{"talk":true},{"choose":1},{"talk":true,"stills":{"quiet":1}},{"wait":0.7},
 		{"walk_to":[6,-2.04]},{"face":"office_door"},{"wait":0.5},{"still":"steps"},{"door":"office"},
-		{"wait":1.0},{"still":"office"},{"walk_to":[0,0.29]},{"face":"ledger"},{"talk":true,"stills":{"book":2,"payment":4}},
+		{"wait":1.0},{"still":"office"},{"walk_to":[0,0.29]},{"face":"ledger"},{"talk":true,"stills":{"book":2,"payment":6}},
 		{"wait":0.42},{"open":"case_file"},{"press":"move_up"},{"press":"confirm"},{"press":"move_up"},{"press":"confirm"},
 		{"wait":0.66},{"still":"pair"},{"press":"confirm"},{"wait":1.4},{"still":"verdict"},{"wait":1.2},{"press":"confirm"},
 		{"talk":true,"lines":5,"stills":{"warning":3,"door":5}},{"wait":1.28},{"press":"confirm"},{"wait":2.1},{"still":"harrow"},{"wait":2.7},{"still":"finale"},{"wait":1.35},{"press":"confirm"},{"wait":0.6}

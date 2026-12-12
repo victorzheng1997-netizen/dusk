@@ -175,13 +175,14 @@ func test_title_continue_from_an_unknown_map_opens_the_harbour_spawn():
 	_done()
 
 
-func test_new_game_over_an_indoor_save_starts_at_the_funeral():
+func test_new_game_over_an_indoor_save_starts_in_the_prologue():
 	_begin()
 	_finish_slice()
 	Game.state.map = "bedroom"
 	T.eq(Game.save_now(), OK)
-	T.eq(await _choose(["New Game", "Yes"], Game.map_path("churchyard")), Game.map_path("churchyard"))
-	T.eq(Game.state.map, "churchyard")
+	T.eq(await _choose(["New Game", "Yes"], Game.map_path("cottage")), Game.map_path("cottage"))
+	T.eq(Game.state.map, "cottage")
+	T.ok(Game.state.has_flag("prologue_pending") and _tree().current_scene.dialogue.is_open())
 	T.ok(not Game.state.has_flag("slice_complete"))
 	_done()
 

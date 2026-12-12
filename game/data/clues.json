@@ -2,13 +2,13 @@
   "early_report": {
     "id": "early_report",
     "title": "Pike's report",
-    "text": "Pike signed off on an accidental death at 4.10 am. The boats brought Ada in at 6.10. He knew they were still looking.",
+    "text": "A17. Pike signed the accident report at 4.10 am. The boats brought Ada in at 6.10. He knew they were still looking.",
     "source": "Carbon copy"
   },
   "ledger": {
     "id": "ledger",
     "title": "Ring nights",
-    "text": "Coyle kept the takings from the fights in his fish ledger. A payment to Sergeant Pike is signed S.H.",
+    "text": "Coyle kept the takings from the fights in his fish ledger. A receipt for Sergeant Pike bears the number A17 and the initials S.H.",
     "source": "Cannery office"
   },
   "punch_cards": {
@@ -32,19 +32,19 @@
   "changed_lock": {
     "id": "changed_lock",
     "title": "Ada's lock was changed",
-    "text": "Police tape across Ada's cottage door. Bright brass on the lock. My old key stops halfway in.",
+    "text": "Police tape across Ada's cottage door. A new brass lock. Ada never gave me a key for that one.",
     "source": "Ada's door"
   },
   "working_late": {
     "id": "working_late",
     "title": "\"Working late\"",
-    "text": "Coyle's lad said the whole cannery crew was working late. I hadn't asked about the night Ada died.",
+    "text": "I asked about the quay. Coyle's lad says the whole shift was at the works when Ada went in.",
     "source": "Coyle's lad"
   },
   "ada_note": {
     "id": "ada_note",
     "title": "Ada's note",
-    "text": "\"Midnight. End of the pier. I'll bring what I found.\" In Ada's hand. No name.",
+    "text": "\"Midnight. End of the pier. I'll bring what I found.\" Behind the drawer someone put back upside down.",
     "source": "Kitchen desk"
   },
   "city_alibi": {
