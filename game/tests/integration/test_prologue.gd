@@ -342,7 +342,7 @@ func test_everyone_stays_in_frame_and_clear_of_the_words():
 			var feet := screen.call(who.global_position) as Vector2
 			var head := screen.call(who.global_position + Vector3.UP * tall) as Vector2
 			T.ok(feet.x > 30.0 and feet.x < 610.0, "%s %s x=%d" % [cue, who.name, feet.x])
-			T.ok(head.y > 4.0 and feet.y < DialogueBox.BOX_RECT.position.y, "%s %s %d to %d" % [cue, who.name, head.y, feet.y])
+			T.ok(head.y > 4.0 and feet.y < DialogueLayout.TOP, "%s %s %d to %d" % [cue, who.name, head.y, feet.y])
 			if cue in ["ask", "departure"]:
 				T.ok(feet.x < 258.0, "%s %s stands clear of the answers, x=%d" % [cue, who.name, feet.x])
 	_finish()

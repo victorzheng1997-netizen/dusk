@@ -129,3 +129,72 @@ func test_clue_toast():
 	T.eq(got, ["keepers_lamp"])
 	T.ok(b.toast_visible())
 	_done(b)
+
+
+func test_words_never_hop_rows_while_typing():
+	var b := _box()
+	Game.story = DlgParser.parse("=== long\nrook: Four ten in the morning. I was sitting on the kitchen floor with the phone plugged in, waiting.\n").nodes
+	b.begin("long")
+	var label: Label = b._text
+	label.visible_characters = -1
+	var rows := label.get_line_count()
+	T.ok(rows > 1, "the sample line wraps")
+	for n in range(1, label.text.length()):
+		label.visible_characters = n
+		if label.get_line_count() != rows:
+			T.ok(false, "rows changed at character %d" % n)
+			break
+	_done(b)
+
+
+func test_breaths_only_where_the_line_carries_on():
+	var line := "Well, yes. \"No.\" Ah..."
+	T.eq(DialogueBox.pause_after(line, 4), DialogueBox.COMMA_PAUSE)
+	T.eq(DialogueBox.pause_after(line, 9), DialogueBox.STOP_PAUSE)
+	T.eq(DialogueBox.pause_after(line, 14), 0.0, "the closing quote takes the pause")
+	T.eq(DialogueBox.pause_after(line, 15), DialogueBox.STOP_PAUSE)
+	T.eq(DialogueBox.pause_after(line, 19), 0.0)
+	T.eq(DialogueBox.pause_after(line, line.length() - 1), 0.0, "no wait after the last word")
+
+
+func test_confirm_skips_the_gesture_beat():
+	var b := _box()
+	Game.story = DlgParser.parse("=== nod\n@pose wick alert\nwick: Listen.\n").nodes
+	b.begin("nod")
+	T.eq(b.visible_text(), "")
+	b.advance()
+	T.eq(b.visible_text(), "Listen.")
+	_done(b)
+
+
+func test_control_returns_before_the_box_fades():
+	var b := _box()
+	b.begin("bye")
+	b.advance()
+	b.advance()
+	T.ok(not b.is_open() and not Game.busy)
+	T.ok(b.begin("two"), "a new conversation can start during the fade")
+	T.eq(b.speaker_name(), "Wick")
+	_done(b)
+
+
+func test_menu_keeps_clear_of_people():
+	var size := Vector2(240, 90)
+	T.ok(DialogueLayout.menu(size, []).x > 320, "right by default")
+	var on_right := [Rect2(450, 120, 60, 110)]
+	T.ok(DialogueLayout.menu(size, on_right).x < 320, "left when people stand on the right")
+
+
+func test_words_wait_for_the_box_and_the_portraits():
+	var b := _box()
+	b.begin("two")
+	b._type(DialogueBox.EASE_IN * 0.9)
+	T.eq(b.visible_text(), "", "the box settles first")
+	b._type(DialogueBox.EASE_IN * 0.2)
+	T.ok(b.visible_text() != "", "then the words start")
+	b._root.modulate.a = 1.0
+	b._text.visible_characters = -1
+	b.advance()  # Wick to Rook, so the portraits change sides
+	b._type(DialogueBox.SWAP * 0.9)
+	T.eq(b.visible_text(), "", "the portraits change first")
+	_done(b)

@@ -1,0 +1,10 @@
+{
+	"name": "dialogue", "beat": 0.9,
+	"steps": [
+		{"dialogue": "intro"}, {"talk": true, "stills": {"narration": 1, "rook": 3, "wick": 5, "long": 7}},
+		{"walk_to": "keeper"}, {"face": "keeper"}, {"wait": 0.4},
+		{"talk": true, "stills": {"tobias": 5}}, {"wait": 0.6},
+		{"face": "wick"}, {"dialogue": "wick_idle"}, {"talk": true}, {"wait": 0.9}, {"still": "choices"},
+		{"choose": 0, "beat": 0.5}, {"talk": true, "stills": {"happy": 1}}, {"wait": 0.8}
+	]
+}

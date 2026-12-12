@@ -89,6 +89,7 @@ func _ready() -> void:
 			_stationary = 0.0
 	)
 	dialogue_requested.connect(_run_dialogue)
+	dialogue.people = _people_on_screen
 	dialogue.request_pose.connect(dialogue_pose)
 	dialogue.request_icon.connect(dialogue_icon)
 	if stage:
@@ -370,6 +371,22 @@ func dialogue_pose(actor: String, pose: String) -> void:
 		acting.cue(a, pose)
 	elif a:
 		a.set_pose(pose)
+
+
+## Screen rectangles of everyone in view, so a menu can keep clear of them.
+func _people_on_screen() -> Array:
+	var cam := get_viewport().get_camera_3d()
+	var found := []
+	if cam == null:
+		return found
+	for who: Node3D in find_children("*", "Walker", true, false):
+		if not who.is_visible_in_tree() or cam.is_position_behind(who.global_position):
+			continue
+		var feet := cam.unproject_position(who.global_position)
+		var head := cam.unproject_position(who.global_position + Vector3.UP * (0.9 if who == wick else 1.7))
+		var wide := absf(feet.y - head.y) * (1.2 if who == wick else 0.5)
+		found.append(Rect2(feet.x - wide * 0.5, head.y, wide, feet.y - head.y).abs())
+	return found
 
 
 func dialogue_icon(actor: String, icon: String) -> void:

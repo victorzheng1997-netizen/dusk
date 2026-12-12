@@ -19,10 +19,6 @@ const REQUIRED := {
 }
 ## Text area of the dialogue box (DialogueBox: width with a portrait, and
 ## the height under the name line).
-const LINE_W := 464.0
-const NARR_W := 584.0
-const LINE_H := 80.0
-const NARR_H := 100.0
 
 
 func _story_files() -> Array:
@@ -96,12 +92,12 @@ func test_line_fits_box():
 		for c in _merged()[label]:
 			if c.op != "line" and c.op != "narr":
 				continue
-			var w := LINE_W if c.op == "line" else NARR_W
-			var h := NARR_H if c.op == "narr" else LINE_H
-			body.size = Vector2(w, h)
 			body.text = c.text
+			var layout := DialogueLayout.narration() if c.op == "narr" else DialogueLayout.speech(true)
+			var area: Rect2 = layout.text
+			body.size = area.size
 			var px := body.get_minimum_size().y
-			T.ok(px <= h, "%s: %d px tall: %s" % [label, px, c.text])
+			T.ok(px <= area.size.y, "%s: %d of %d px tall: %s" % [label, px, area.size.y, c.text])
 	body.free()
 
 
@@ -141,7 +137,7 @@ func test_every_choice_fits_above_the_dialogue():
 				box._show_choices(command.options)
 				var rect := box._choice_panel.get_rect()
 				T.ok(rect.position.x >= 8 and rect.position.y >= 0, label)
-				T.ok(rect.end.y < DialogueBox.BOX_RECT.position.y, label)
+				T.ok(rect.end.y < DialogueLayout.TOP, label)
 			elif command.op == "reward":
 				var battle := GameData.battle(command.arg)
 				T.ok(battle.has("enemy") and not battle.get("wild", false), label)
