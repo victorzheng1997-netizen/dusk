@@ -7,7 +7,7 @@ signal pose_reached(pose: String)
 
 const WINDUP := 0.16
 const FLIGHT := 0.34
-const STRIKES := ["lunge", "pinch", "peck"]
+const STRIKES := ["lunge", "pinch", "peck", "kiln_heave", "bramble_rush", "slate_charge"]
 const BRACES := ["hold_fast", "shell_up"]
 const MIDDLING := 0.45
 const FILL := 4.4
@@ -264,8 +264,8 @@ func _attack(s: BattleFighter, tag: String, move: String, hit: bool, missed: boo
 	else:
 		t.tween_callback(_scuff.bind(s, -s.forward, 5, 0.6))
 		t.tween_property(s, "position", s.home + s.forward * reach, travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		if move != "pinch":
-			var height := 0.42 if move == "peck" else 0.15
+		if move not in ["pinch", "kiln_heave"]:
+			var height := 0.42 if move == "peck" else (0.12 if move == "slate_charge" else 0.15)
 			t.parallel().tween_method(func(u: float): s.lift(height * 4.0 * u * (1.0 - u)), 0.0, 1.0, travel)
 	if strike:
 		t.tween_callback(_scuff.bind(s, s.forward, 4))

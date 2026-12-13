@@ -120,9 +120,13 @@ func _physics_process(delta: float) -> void:
 	if not visible or pose not in ["idle", "breathe"] or health <= 0.0:
 		return
 	_breath += delta
-	var period := 1.34 if species == "tinclaw" else 1.08
-	if species == "haarmoth":
-		period = 0.56
+	var period := 1.08
+	match species:
+		"tinclaw": period = 1.34
+		"haarmoth": period = 0.56
+		"kilnback": period = 1.48
+		"fenlure": period = 0.96
+		"cairnram": period = 1.18
 	if condition == "Asleep":
 		period *= 1.8
 	elif health < 0.3 or condition == "Shaken":

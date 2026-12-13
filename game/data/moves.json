@@ -14,5 +14,14 @@
   "peck": {"id": "peck", "name": "Peck", "type": "Wild", "category": "physical", "power": 35, "accuracy": 100},
   "gust": {"id": "gust", "name": "Gust", "type": "Gale", "category": "focus", "power": 40, "accuracy": 100},
   "mourning_cry": {"id": "mourning_cry", "name": "Mourning Cry", "type": "Gloom", "category": "status", "power": 0, "accuracy": 75,
-    "effect": {"kind": "status", "target": "foe", "status": "Asleep", "chance": 100}}
+    "effect": {"kind": "status", "target": "foe", "status": "Asleep", "chance": 100}},
+  "banked_coal": {"id": "banked_coal", "name": "Banked Coal", "type": "Ember", "category": "focus", "power": 55, "accuracy": 100,
+    "effect": {"kind": "status", "target": "foe", "status": "Burned", "chance": 20}},
+  "kiln_heave": {"id": "kiln_heave", "name": "Kiln Heave", "type": "Stone", "category": "physical", "power": 65, "accuracy": 95},
+  "marsh_snare": {"id": "marsh_snare", "name": "Marsh Snare", "type": "Wild", "category": "focus", "power": 45, "accuracy": 100,
+    "effect": {"kind": "stat", "target": "foe", "stat": "spd", "stages": -1}},
+  "undertow": {"id": "undertow", "name": "Undertow", "type": "Tide", "category": "focus", "power": 65, "accuracy": 95,
+    "effect": {"kind": "status", "target": "foe", "status": "Soaked", "chance": 20}},
+  "bramble_rush": {"id": "bramble_rush", "name": "Bramble Rush", "type": "Wild", "category": "physical", "power": 60, "accuracy": 95},
+  "slate_charge": {"id": "slate_charge", "name": "Slate Charge", "type": "Stone", "category": "physical", "power": 70, "accuracy": 90}
 }

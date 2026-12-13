@@ -109,5 +109,29 @@
         "mourning_cry"
       ]
     ]
+  },
+  "kilnback": {
+    "id": "kilnback",
+    "name": "Kilnback",
+    "types": ["Ember", "Stone"],
+    "base": {"hp": 84, "atk": 66, "def": 86, "foc": 72, "res": 62, "spd": 28},
+    "xp_yield": 92,
+    "learnset": [[1, "ember_flick"], [1, "shell_up"], [8, "banked_coal"], [13, "kiln_heave"]]
+  },
+  "fenlure": {
+    "id": "fenlure",
+    "name": "Fenlure",
+    "types": ["Wild", "Tide"],
+    "base": {"hp": 66, "atk": 52, "def": 54, "foc": 78, "res": 70, "spd": 74},
+    "xp_yield": 94,
+    "learnset": [[1, "brine_spray"], [1, "marsh_snare"], [9, "low_growl"], [14, "undertow"]]
+  },
+  "cairnram": {
+    "id": "cairnram",
+    "name": "Cairnram",
+    "types": ["Wild", "Stone"],
+    "base": {"hp": 76, "atk": 82, "def": 78, "foc": 38, "res": 54, "spd": 52},
+    "xp_yield": 96,
+    "learnset": [[1, "lunge"], [1, "hold_fast"], [9, "bramble_rush"], [14, "slate_charge"]]
   }
 }

@@ -94,7 +94,7 @@ CONTRACT["normals"] = CONTRACT["heights"].copy()
 CONTRACT["textures"].update(slate_roof_v2=TEX, decking=TEX, repairs=(128, 96))
 CONTRACT["battle/placeholder/tinclaw"] = {pose: (96, 96) for pose in ["idle", "attack", "hurt"]}
 BATTLE_POSES = "idle breathe windup attack cast guard hurt faint".split()
-for species in ("wick", "tinclaw", "gull", "haarmoth", "drownbell"):
+for species in ("wick", "tinclaw", "gull", "haarmoth", "drownbell", "kilnback", "fenlure", "cairnram"):
     CONTRACT[f"battle/{species}"] = {n: (128, 128) for n in BATTLE_POSES}
 CONTRACT["battle/effects"] = {
     "fire": (68, 40), "brine": (72, 48), "wind": (72, 44), "hit": (52, 48),
@@ -132,6 +132,9 @@ for who, size in CHAR_CANVAS.items():
 
 
 CONTRACT["chars/pip"] = dict.fromkeys(("idle_right_0", "pose_show", "pose_hide"), (96, 96))
+CONTRACT["chars/kilnback"] = dict.fromkeys(("idle_right_0", "pose_brace", "pose_rest"), (128, 128))
+CONTRACT["chars/fenlure"] = dict.fromkeys(("idle_right_0", "pose_lure", "pose_coil"), (128, 128))
+CONTRACT["chars/cairnram"] = dict.fromkeys(("idle_right_0", "pose_watch", "pose_graze"), (128, 128))
 CONTRACT["chars/wick"].update({f"pose_{n}": (160, 96) for n in
                                ("sleep", "sleep_breathe", "peek", "sprawl")})
 
