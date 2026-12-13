@@ -10,6 +10,7 @@ const DialogueBoxScene := preload("res://dialogue/dialogue_box.tscn")
 const BattleSceneRes := preload("res://battle/battle_scene.tscn")
 const CaseFileScene := preload("res://case/case_file_ui.tscn")
 const PauseScene := preload("res://ui/pause_menu.tscn")
+const Pip := preload("res://world/pip.gd")
 ## How far Rook can reach (feet to feet, or feet to a trigger box), metres.
 const REACH := 1.3
 ## Half-angle off Rook's facing that still counts as "in front".
@@ -25,6 +26,7 @@ const WALKABLE := AABB(Vector3(-24, -0.5, -20), Vector3(48, 4.9, 34))
 var dev_args := PackedStringArray()
 
 var gull_scene: GullScene
+var pip: Pip
 var _congregation := false
 var cues: ExamineCues
 var acting: HarbourActing
@@ -65,6 +67,10 @@ func _ready() -> void:
 	if not crossing:
 		_apply_dev_args()
 	refresh()
+	if map_id == "harbour":
+		pip = Pip.new()
+		pip.name = "Pip"
+		$Npcs/Kit.add_child(pip)
 	if not run_dialogue:
 		return
 	if map_id == "harbour":
@@ -345,6 +351,9 @@ func dialogue_pose(actor: String, pose: String) -> void:
 		return
 	if actor == "gull" and gull_scene:
 		gull_scene.cue(pose)
+		return
+	if actor == "pip" and pip:
+		pip.cue(pose)
 		return
 	var a := actor_named(actor)
 	if a and acting:

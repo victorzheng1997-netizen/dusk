@@ -416,6 +416,7 @@ func _stop_beat(t: Tween, next: String) -> void:
 			_two_shot()
 			_nest("paw", NEST, true)
 		"tip":
+			room.dialogue.show_listener(DialogueBox.PUPPY, "eager")
 			# The near rim goes over first. Rook gets a shin there in time.
 			_nest("paw", NEST, true)
 			var rest := basket.position.x
@@ -506,7 +507,7 @@ func _depart(t: Tween) -> void:
 
 
 func _board() -> void:
-	room.dialogue.show_listener(DialogueBox.PUPPY)
+	room.dialogue.show_listener(DialogueBox.PUPPY, "curious")
 	if not ride:
 		_build_ride()
 	rook.position = RIDE

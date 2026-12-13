@@ -24,6 +24,8 @@ That answers the practical question and leaves the player to imagine Ada negotia
 
 ## Give each speaker a life
 
+Use the [four leads’ character bible](character-bible.md) for relationships, private history, acting choices and chapter spoilers. Check what the player has seen before borrowing a detail.
+
 Start with what the person is doing, what they want from the listener and what they would rather keep private. Let their voice change with company. The examples below describe habits, never compulsory speech patterns.
 
 | Speaker | What comes naturally | What to watch for |
@@ -32,7 +34,8 @@ Start with what the person is doing, what they want from the listener and what t
 | Young Rook | Wants to manage alone. Announces “Right here” before checking the ticket. | Give the player time to spot the butter receipt. |
 | Adult Rook | Notices specifics. Can jump to a conclusion, get corrected and change approach. Softer with Wick. | A grieving relative can ask a bad question. Avoid giving Rook every clever comeback. |
 | Wick | Follows scent, sound, warmth and familiar routines. Wants sausages and still thinks she fits on a lap. | Let her disagree or want something for herself. Keep her observations within her senses and experience. |
-| Kit | Rehearses a difficult conversation and forgets it on seeing Wick. Worries about getting in trouble. | Affection and awkwardness can coexist. Avoid making every reply a stammer. |
+| Kit | Third lead, 22. Rook treats her like a little sister. She was 13 when they left for the city. She forgets a rehearsed condolence on seeing Wick, but knows exactly what to do with two orphaned puppies. | Give her room to tease Rook, disagree and make decisions about the animals. Save the nervous explanations for moments when she feels cornered. |
+| Pip | Kit's Brindlefin. He collects small things and checks who's watching before deciding whether to give them back. | Show his intent through his paws and where he looks. He gets a silent portrait. Let Kit do the bargaining. |
 | Grace | Remembers who stayed to help. Has heard every version of “wait until we're sure.” | Give her agency. She can tell Rook exactly what she wants. |
 | Harrow | Knows how to hold a room. In private, remembers a chip in a dish. | Let a good story be genuinely funny without telegraphing suspicion. |
 | Tobias | Proud of what he can see from the lighthouse. Careful about what he can swear to. | Let him correct his own memory when it starts to sound like evidence. |

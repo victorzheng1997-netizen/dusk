@@ -137,7 +137,9 @@ func _lines(choices: Array) -> Array:
 			h.dialogue.choose(choices.pop_front())
 			continue
 		if memory.beat == "departure" and not h.dialogue.in_beat():
-			T.ok(h.dialogue._cast[false].ends_with("puppy_wick_neutral.png"), "Ada stays at the bus stop")
+			T.ok(h.dialogue._cast[false].ends_with("puppy_wick_curious.png"), "Ada stays at the bus stop")
+		if memory.beat == "tip" and not h.dialogue.in_beat():
+			T.ok(h.dialogue._cast[false].ends_with("puppy_wick_eager.png"))
 		var line := [memory.beat, h.dialogue.in_beat()]
 		if out.is_empty() or out[-1] != line:
 			out.append(line)
@@ -273,6 +275,7 @@ func test_the_puppy_has_her_own_portrait_when_rook_talks_to_her():
 		if line.begins_with("Hi, sweetheart"):
 			T.ok(seen[line].ends_with("puppy_wick_happy.png"), seen[line])
 	T.ok("Want up" in box._plain, "reached the ride")
+	T.ok(box._cast[false].ends_with("puppy_wick_curious.png"))
 	# She is the one being spoken to, so she never sits in the dark.
 	if box._swap and box._swap.is_valid():
 		box._swap.custom_step(1.0)

@@ -64,7 +64,7 @@ ada: Try looking under the teapot.
 @sound paper
 @pose memory found
 > Two bus tickets under the teapot. One adult, one child.
-young_rook: Ada? Who's coming with me?
+young_rook(surprised): Ada? Who's coming with me?
 @set packed_ticket
 @pose memory pocket
 ada: I'll meet you at the bus stop. Bring both tickets.
@@ -82,7 +82,7 @@ ada: You're forgetting your ticket! Did you look under the teapot?
 @pose memory ears
 @beat 1650
 @pose memory boot
-young_rook(happy): You bought her a bus ticket?
+young_rook(surprised): You bought her a bus ticket?
 ada(warm): The driver made me.
 @pose memory smooth
 @beat 900
@@ -130,13 +130,13 @@ ada: You've got the rent money, right?
 young_rook: Yeah, in the biscuit tin.
 young_rook(nervous): What if I hate the job?
 ada(soft): Then you call me. I'll come get you.
-young_rook: Okay.
+young_rook(touched): Okay.
 @pose memory tickets
 @sound paper
 @beat 800
 @pose memory teach
 ada(soft): You'll have to teach her to sleep on her own.
-young_rook: I know.
+young_rook(touched): I know.
 @pose memory tried
 ada: I tried.
 @sound bus_memory

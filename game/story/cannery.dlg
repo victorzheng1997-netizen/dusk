@@ -16,17 +16,18 @@ rook(neutral): Can I see the original?
 
 === pike_return
 @pose pike report
-pike(neutral): Back again?
+pike(dismissive): Back again?
 rook(neutral): I still want to see that report.
 @goto pike_request
 
 === pike_request
-pike(neutral): You'll have to put in a request.
+@pose pike clutch
+pike(dismissive): You'll have to put in a request.
 @if ded_sabotage -> pike_offer
 @goto pike_proof
 
 === pike_proof
-pike(neutral): If you think I got it wrong, put it in writing.
+pike(dismissive): If you think I got it wrong, put it in writing.
 @if clue_sawn_planks -> pike_origin
 rook(neutral): Okay. I'll be back.
 @end
@@ -37,7 +38,7 @@ rook(neutral): Come on, Wick. We need to prove where those planks came from.
 @end
 
 === pike_compare
-rook(neutral): Hang on, Wick. I've got the cut boards and the new ones in my notes.
+rook(thinking): Hang on, Wick. I've got the cut boards and the new ones in my notes.
 rook(neutral): Let's compare them in the case file.
 @end
 
@@ -50,9 +51,9 @@ rook(neutral): Let's compare them in the case file.
 rook(neutral): We found two boards under the quay steps. Someone sawed almost all the way through them.
 rook(neutral): Did you put that in your report?
 @pose pike back
-pike(neutral): Can you prove those boards came from the pier?
+pike(irritated): Can you prove those boards came from the pier?
 rook(neutral): Take a look at the end of the pier. Brand new boards.
-pike(neutral): So somebody fixed it.
+pike(dismissive): So somebody fixed it.
 rook(wary): Before the sun came up.
 @set pike_saw_marks
 @goto pike_questions
@@ -72,12 +73,12 @@ pike(neutral): I saw a cart leave this yard. That's all I saw.
 rook(neutral): Who went through Ada's desk?
 pike(neutral): I locked the place up. That's all.
 rook(wary): Somebody put a drawer back upside down.
-pike(neutral): I had a witness.
+pike(defensive): I had a witness.
 @pose pike back
 rook(neutral): Who was with you?
 pike(neutral): Someone from the town council.
 rook(neutral): I'll call the council in the morning.
-pike(neutral): Go ahead. They'll send you straight back to me.
+pike(dismissive): Go ahead. They'll send you straight back to me.
 @set pike_lock_checked
 @goto pike_cards
 
@@ -95,9 +96,9 @@ pike(neutral): Go ahead. They'll send you straight back to me.
 rook(neutral): Did you talk to the night crew?
 pike(neutral): I checked their time cards. They were all here.
 rook(wary): One person clocked them all out.
-pike(neutral): Let me guess. Ferris told you that.
+pike(irritated): Let me guess. Ferris told you that.
 rook(neutral): Give me one name, Pike. Anybody you interviewed.
-pike(neutral): Nobody.
+pike(resigned): Nobody.
 @set pike_shift_checked
 @goto pike_check_book
 
@@ -106,7 +107,7 @@ rook(wary): Did you see the page Coyle tore out of the watch book?
 @pose pike back
 pike(afraid): Only for a minute. I gave it straight back.
 rook(wary): So it's back in the book?
-pike(afraid): No, I gave it back to Coyle.
+pike(defensive): No, I gave it back to Coyle.
 @set pike_page
 @goto pike_press
 
@@ -117,18 +118,18 @@ pike(afraid): No, I gave it back to Coyle.
 pike(afraid): Can we do this somewhere else? Coyle can hear us from his office.
 rook(neutral): Let's go back to the station, then.
 @pose pike face
-pike(neutral): You're on leave, Detective. You can't take me in.
+pike(irritated): You're on leave, Detective. You can't take me in.
 rook(neutral): I can still give a statement. Who's working the desk tonight?
 @pose pike lower
 pike(afraid): I am.
-pike(afraid): I'm supposed to be.
+pike(resigned): I'm supposed to be.
 rook(neutral): Okay. I'll go ask Coyle what's keeping you.
 @pose pike reset
 > A chair scrapes across the floor in the office.
 pike(afraid): Rook, please. If Coyle sees me let you through...
-rook(wary): I'm going through that gate, Pike.
+rook(angry): I'm going through that gate, Pike.
 > Rook reaches for the gate. A Mourngull drops between them.
-pike(afraid): Hold the gate!
+pike(defensive): Hold the gate!
 @set pike_tried
 @battle pike
 
@@ -143,7 +144,7 @@ pike(afraid): I can't let you in there.
 @battle pike
 
 === pike_loss
-pike(afraid): Go. I can still say nobody came through here.
+pike(resigned): Go. I can still say nobody came through here.
 > Rook checks the party over by the rail. Everyone recovers.
 @end
 
@@ -153,39 +154,50 @@ pike(afraid): Go. I can still say nobody came through here.
 > A copy of the police report slips out of Pike's folder.
 @pose pike lower
 > A17. Ada Morrow. Accidental death. Signed by Pike at {4:10 a.m.}
-rook(wary): That's when you called me.
-pike(afraid): Give it back.
+rook(shocked): That's when you called me.
+pike(defensive): Give it back.
 rook(neutral): You said the boats were still out looking for her.
-pike(afraid): They were.
-rook(wary): I could hear your pen.
+pike(resigned): They were.
+rook(angry): I could hear your pen.
 rook(neutral): What time did they bring Ada in?
-pike(afraid): {6:10 that morning.}
+pike(resigned): {6:10 that morning.}
 @clue early_report
-rook(wary): Who told you to sign it?
-pike(afraid): They like the paperwork ready.
-pike(afraid): I usually leave the time blank.
+* Who told you to sign it? -> pike_orders
+* What can I check on my own? -> pike_alone
+
+=== pike_alone
+pike(afraid): You'd leave me out of it?
+rook(neutral): I can't promise that. But I can start somewhere else.
+@goto pike_evidence
+
+=== pike_orders
+pike(afraid): They like the paperwork ready. I usually leave the time blank.
 rook(wary): Usually?
-> Pike reaches for the report again. This time he stops.
+@pose pike hesitate
+@beat 700
 pike(afraid): If I tell you it was Coyle, what happens?
 rook(neutral): I'll ask him.
 pike(afraid): And he'll say he never spoke to me. Whose name's on that form?
 rook(neutral): Yours.
-pike(afraid): Right.
+pike(resigned): Right.
 rook(neutral): So what can I check without asking him?
+@goto pike_evidence
+
+=== pike_evidence
 @if pike_cart -> pike_cart_time
 @if pike_saw_marks -> pike_offcuts
 @goto pike_release
 
 === pike_cart_time
-pike(afraid): The cart left Coyle's yard at 5:05. The boats were still out.
-pike(afraid): He paid somebody to take it down there. Check the book in his office.
+pike(neutral): The cart left Coyle's yard at 5:05. The boats were still out.
+pike(neutral): He paid somebody to take it down there. Check the book in his office.
 @goto pike_release
 
 === pike_offcuts
 pike(afraid): I saw the cuts before they replaced the boards.
-rook(wary): You asked me if I could prove those boards came from the pier.
-pike(afraid): I know what I asked.
-pike(afraid): Look in his office. Even if he paid cash for the work, it'll be in the book.
+rook(angry): You asked me if I could prove those boards came from the pier.
+pike(irritated): I know what I asked.
+pike(neutral): Check the book in Coyle's office. He even writes down the cash payments.
 @goto pike_release
 
 === pike_release
@@ -194,20 +206,33 @@ pike(afraid): You asked for something you could check.
 @sound chain
 @pose pike open
 @beat 650
-pike(afraid): Wait. See that seal by the office steps?
-pike(afraid): Coyle makes it fight for money. They ring a bell to start.
-pike(afraid): Now even the shift bell sets it off.
-rook(wary): How long have you been going to these fights?
-pike(afraid): I used to be able to pick that seal up with one hand.
-pike(afraid): If anyone asks, I tried to stop you.
+pike(afraid): Wait. That seal by the steps. Coyle makes it fight for money.
+pike(afraid): They ring a bell to start the fights. Now even the shift bell sets it off.
+* How long have you gone to these fights? -> pike_pup
+* Can I get past without hurting it? -> pike_bell
+
+=== pike_bell
+pike(neutral): Try the pulley by the loading bay. Just don't let that bell ring.
+@goto pike_exit
+
+=== pike_pup
+pike(resigned): I used to be able to pick that seal up with one hand.
+@goto pike_exit
+
+=== pike_exit
+pike(resigned): If anyone asks, I tried to stop you.
 @pose pike leave
+@pose rook watch
+@pose wick notice
 @beat 950
 @pose wick chin
 @beat 650
-@pose rook kneel
-rook(neutral): What's wrong, love? Let me see your paws.
+@pose rook hold
+rook(concerned): What's wrong, love? Let me see your paws.
 @pose wick paws
-wick(neutral): Yours first.
+wick(comforting): Yours first.
+@pose rook open
+@pose wick paw
 > Rook opens a fist. Four fingernail marks in the palm.
 @end
 
@@ -219,7 +244,7 @@ wick(neutral): Yours first.
 > At first it looks like a broken bell on the office steps. Then the grey seal breathes and the whole rim rises with it.
 @pose wick listen
 drownbell(neutral): The scar under Drownbell's eye puckers as it blinks. It's watching Wick.
-rook(neutral): Easy. We just need to get by.
+rook(concerned): Easy. We just need to get by.
 @goto ring_options
 
 === ring_options
@@ -247,7 +272,7 @@ rook(neutral): Easy. We just need to get by.
 * Muffle the bell with your scarf. -> ring_muffle
 
 === ring_muffle
-rook(neutral): That mitten on the marsh bell. I could do the same with my scarf.
+rook(thinking): That mitten on the marsh bell. I could do the same with my scarf.
 > Rook wedges the folded scarf between the two pieces of metal.
 @pose ring tired
 > The wind catches the rope. There's a soft thump. The bell stays quiet.
@@ -276,7 +301,7 @@ rook(wary): Wick. Stay.
 
 === ring_wick
 @pose wick settle
-wick(neutral): Sit down, Rook. You're very tall from here.
+wick(comforting): Sit down, Rook. You're very tall from here.
 > Wick rests her chin on the stone. Drownbell watches a while, then does the same.
 @set wick_helped_seal
 @goto ring_quiet
@@ -284,7 +309,7 @@ wick(neutral): Sit down, Rook. You're very tall from here.
 === ring_quiet
 @sound chain
 > Rook ties the rope down. The pulley stops turning.
-rook(neutral): There. It won't ring again.
+rook(relieved): There. It won't ring again.
 > For the first time since they got here, both eyes close.
 @set bell_tied
 @if ring_spared -> ring_reward
@@ -319,7 +344,7 @@ rook(wry): Ada used to send these to the city. Six tins and a note asking if I w
 > Every gust knocks brass against iron. The bell's starting to swing.
 @set saw_pulley
 @if saw_mitten -> works_end
-rook(neutral): The wind was just as strong out on the marsh. How come that bell barely made a sound?
+rook(thinking): The wind was just as strong out on the marsh. How come that bell barely made a sound?
 @end
 
 === pulley_quiet
@@ -349,8 +374,8 @@ wick(uneasy): The seal's breath smells like that.
 > The chair's pulled out. The seat is still warm.
 wick(alert): Someone was just here.
 > Cod, herring, mackerel. Halfway down the page the heading changes.
-rook(wary): Fight nights. Tickets, bets...
-rook(wary): He's got a whole column for vet bills.
+rook(shocked): Fight nights. Tickets, bets...
+rook(shocked): He's got a whole column for vet bills.
 > Under INSURANCE, a row of ticks beside the Drowned Lantern. There's a gap.
 @ifnot coyle_insurance -> ledger_gap
 rook(neutral): September. I'll ask Bryony when that window broke.
@@ -383,7 +408,7 @@ rook(neutral): I need something I know he signed.
 === ledger_watch
 > Behind the payment slip, a torn sheet headed NIGHT WATCH. The signature at the bottom is Ferris's.
 rook(neutral): Light at midnight. Gone by 12:15. Look at the tear along this edge.
-wick(alert): Keeping that?
+wick(curious): Keeping that?
 rook(neutral): Yeah. Ferris has the other piece.
 @set found_watch_page
 @if ded_shift -> ledger_shift
@@ -413,7 +438,7 @@ rook(wary): That payment slip's still in the office ledger. I want it next to Pi
 
 === ledger_kit
 > From the office window Rook can see the path back to the quay.
-rook(wary): When I asked Kit about midnight, they looked straight up here.
+rook(wary): When I asked Kit about midnight, she looked straight up here.
 @goto ledger_view
 
 === ledger_view
@@ -485,14 +510,14 @@ wick(alert): Rook. Other side of the door.
 @goto tea_done
 
 === tea_crab
-wick(happy): Did Nell keep the crab?
+wick(curious): Did Nell keep the crab?
 rook(neutral): Only till the tide came in. We took it back to the same pool.
 > They finish the biscuit in silence.
 @goto tea_grave
 
 === tea_story
 rook(neutral): I could've told her then, couldn't I? About you running to the front door.
-wick(neutral): Ada heard you laughing.
+wick(comforting): Ada heard you laughing.
 @goto tea_done
 
 === tea_wait

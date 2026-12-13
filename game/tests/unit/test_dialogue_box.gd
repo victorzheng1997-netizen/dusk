@@ -254,6 +254,17 @@ func test_people_have_voices_and_narration_does_not():
 	_done(b)
 
 
+func test_pip_shows_the_button_without_speaking():
+	var b := _box()
+	for mood in ["neutral", "sly"]:
+		b._show("pip", mood, "A button.")
+		b._type(10.0)
+		T.eq(b.speaker_name(), "")
+		T.eq(b._voiced, 0)
+		T.eq(b.portrait_path(), "res://art/busts/pip_%s.png" % mood)
+	_done(b)
+
+
 func test_everyone_with_a_face_has_a_large_portrait():
 	for id: String in ["ada", "young_rook", "puppy_wick", "rook", "wick", "gull", "kit", "keeper", "lad", "harrow", "grace", "bryony", "lettie", "pike", "ferris", "drownbell", "haarmoth", "tinclaw"]:
 		var found := false

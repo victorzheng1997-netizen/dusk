@@ -106,9 +106,19 @@ func test_interrupted_service_restarts_and_locks_the_road_until_farewell():
 	T.ok(h.dialogue.is_open() and not MapPassage.available("quay_road"))
 	var sound: Array[String] = []
 	h.dialogue.request_sound.connect(func(cue): sound.append(cue))
+	var mayor := h.actor_named("harrow")
+	var beats := 0
 	for i in 55:
-		if h.dialogue.is_open():
+		if h.dialogue.in_beat():
+			beats += 1
+			T.eq(mayor.pose, "open")
 			h.dialogue.advance()
+			if beats == 2:
+				T.eq(mayor.pose, "")
+				T.eq(h.wick.pose, "growl")
+		elif h.dialogue.is_open():
+			h.dialogue.advance()
+	T.eq(beats, 2)
 	T.eq(sound.count("warning"),1)
 	T.ok(Game.state.has_flag("service_done") and not Game.busy)
 	T.ok(not MapPassage.available("quay_road"))

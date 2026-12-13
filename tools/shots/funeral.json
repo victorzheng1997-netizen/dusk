@@ -4,7 +4,7 @@
 		{"wait":0.64},{"still":"tower"},{"wait":1.18},{"still":"bus"},{"talk":true,"timeout":6,"stills":{"arrival":2}},
 		{"walk_to":[0,3.7]},{"face":"up"},{"wait":0.68},{"still":"yard"},
 		{"walk_to":[0,-4.41]},{"face":"chapel_door"},{"wait":0.5},{"still":"chapel"},{"door":"chapel"},
-		{"talk":true,"beat":1.52,"stills":{"service":2,"brothers":8,"wick":16}},
+		{"talk":true,"beat":1.52,"stills":{"service":2,"brothers":8,"wick":15}},
 		{"wait":0.98},{"still":"nave"},{"walk_to":[0,0.15]},{"walk_to":[0,5.04]},{"face":"chapel_out"},{"door":"churchyard"},
 		{"wait":0.62},{"walk_to":[-1.24,-2.76]},{"face":"mayor_yard"},{"talk":true,"stills":{"harrow":1}},
 		{"walk_to":[0,-2.71]},{"walk_to":[0,-0.38]},{"walk_to":[1.99,-1.68]},{"face":"grace_yard"},

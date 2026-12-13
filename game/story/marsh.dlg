@@ -30,7 +30,7 @@ rook(neutral): I didn't think there'd be any left.
 > Under the dirt the wool's still white.
 rook(neutral): We tied those when we were looking for Nell. White meant we'd searched there. Red meant deep water.
 wick(neutral): Two knots.
-rook(neutral): Ada used to come along behind me and tie every knot again.
+rook(warm): Ada used to come along behind me and tie every knot again.
 @pose wick listen
 rook(neutral): We ran out of white.
 @set marsh_arrived
@@ -44,11 +44,11 @@ rook(wry): She made me sand that down three times. Still there.
 === night_bell
 > Someone cut the bell rope and wrapped a child's mitten around the metal tongue.
 @pose wick listen
-wick(neutral): Nell's?
+wick(curious): Nell's?
 rook(neutral): Could be. She was nine.
 > Rook turns the cuff inside out. No name.
 @if spoke_grace -> mitten_grace
-rook(neutral): I can't take this to Grace. What if it's some other kid's?
+rook(concerned): I can't take this to Grace. What if it's some other kid's?
 @goto mitten_wool
 
 === mitten_grace
@@ -136,7 +136,7 @@ rook(neutral): Wick, there's another place we could try. The lighthouse overlook
 @goto gate_decide
 
 === gate_lamp
-rook(neutral): A lamp at midnight. Wick, wasn't that the time on Ada's note?
+rook(thinking): A lamp at midnight. Wick, wasn't that the time on Ada's note?
 @goto gate_decide
 
 === gate_decide
@@ -182,22 +182,32 @@ ferris(neutral): Easy, now. There's a dry patch under the willow.
 @pose ferris reset
 ferris(weary): Wait. My little brother's on that crew. What are you going to ask?
 rook(neutral): Where he was when Ada fell.
-ferris(weary): Good luck. He won't tell me either.
+ferris(weary): He won't tell me either. Here, look at these.
 @goto gate_cards
 
 === gate_cards
+ferris(weary): These are the time cards from the night Ada died.
 @sound paper
-> Ferris sorts through a stack of time cards. He holds one back.
-ferris(weary): These are from the night Ada died.
-rook(neutral): There's one more.
-@pose ferris downcast
-ferris(weary): My brother's. He works with the kid Coyle put on the steps.
-ferris(weary): Just let me explain first, okay?
-rook(neutral): Go ahead.
-> Ferris slides the last card across the chain with the others.
-rook(wary): Six sharp.
+@pose ferris cards
+@beat 750
+> Every card in Rook's hand is stamped 6:00 a.m.
+* Which one's your brother's? -> gate_brother
+* Check the signatures. -> gate_signatures
+
+=== gate_brother
+ferris(weary): This one here. He works with the kid Coyle put on the steps.
 ferris(weary): He's seventeen. Saving up for a motorbike. I didn't want him losing a whole night's pay.
-rook(neutral): Hang on. These all say six. How many people did you clock out?
+rook(neutral): So you clocked him out?
+@goto gate_admission
+
+=== gate_signatures
+> The same signature on every card.
+rook(wary): Ferris, these are all yours.
+ferris(weary): My brother works with the kid on the steps. If I left his card blank, he'd lose a night's pay.
+rook(neutral): And the others?
+@goto gate_admission
+
+=== gate_admission
 @pose ferris reset
 ferris(weary): {I clocked them all out myself.}
 rook(wary): When did you last see them together?
@@ -211,11 +221,10 @@ ferris(weary): We ate together at nine thirty. I didn't see half those guys agai
 @clue punch_cards
 rook(neutral): Why keep the cards?
 ferris(weary): Coyle told me to burn them. Told me to say my brother was running the clock.
-rook(neutral): Can you prove it was you?
-ferris(weary): Turn one over. That's my signature.
+ferris(weary): If they go after him, I want my name on record.
 @sound chain
 @pose ferris open
-> The last link comes down with a clatter.
+@beat 700
 @if ferris_confided -> gate_trust
 @goto gate_done
 
@@ -224,7 +233,6 @@ ferris(weary): Tell Pike I punched the cards. Just leave my brother out of it.
 @goto gate_done
 
 === gate_done
-> Ferris heads back towards the willow without looking round.
 @set gate_open
 @if ferris_confided -> gate_reward
 @end
@@ -255,7 +263,7 @@ rook(neutral): I drew one just like it on the search map. Where Grace stood when
 @goto staff_wait
 
 === staff_grace
-rook(neutral): That's the star I drew for Grace. Who else saw that map?
+rook(thinking): That's the star I drew for Grace. Who else saw that map?
 @goto staff_wait
 
 === staff_wait
@@ -267,11 +275,11 @@ rook(neutral): That's the star I drew for Grace. Who else saw that map?
 === staff_stay
 @pose rook kneel
 rook(neutral): You'd have loved Nell. Always had something in her pockets.
-rook(neutral): Acorns, marbles. She had a crab in there once.
-wick(neutral): Alive?
+rook(warm): Acorns, marbles. She had a crab in there once.
+wick(curious): Alive?
 rook(neutral): Yeah. It got me on the nose.
 > Wick nudges the hand holding the notebook. Rook closes it.
-wick(neutral): Tell me about the crab.
+wick(curious): Tell me about the crab.
 @set stayed_at_star
 @goto staff_done
 

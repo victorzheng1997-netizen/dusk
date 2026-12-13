@@ -61,7 +61,8 @@ How Dusk's 2.5D world is drawn and built, from what Square Enix has said about O
 - Vic approved smooth, full-colour paintings for the large dialogue portraits
   in `game/art/busts`. They do not follow the pixel grid, hard alpha or the
   master palette. Everything in the world still does.
-- See [how to make a bust](../../art/reference/portraits/busts.md).
+- Match the balanced brushwork of Ada and both ages of Rook (option C).
+  See the [approved portrait direction and workflow](../../art/reference/portraits/busts.md).
 
 ## Character animation throughout the game
 
@@ -90,6 +91,14 @@ were hidden.
   facing. Respect the player's reading speed and return control promptly.
 
 For a working example, see [the two taps on the quay](../superpowers/plans/2026-12-11-dusk-hd2d-slice.md#overworld-story-animations).
+
+Pip's [world pose sheet](../../art/reference/pip/poses.png) uses a larger
+face and broader fin than his [painted design](../../art/reference/pip/brindlefin-c.png).
+Read the poses from left to right as idle, show and hide. Each source
+crop is 724 px square at x = 0, 720 or 1440. Reduce to 64 px square,
+palette map and center on 96 px with the soles at row 87. Keep the
+idle tail and feet registered in PhotoCraft across all three frames.
+Check him next to Kit and Wick with `tools/shots/kit_and_pip.json`.
 
 ## Look pass 3 rules (2026-12-11)
 

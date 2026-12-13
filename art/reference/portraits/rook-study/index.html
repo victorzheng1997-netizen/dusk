@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dusk | Portrait study</title>
+<style>
+*{box-sizing:border-box}body{margin:4vw auto;padding:0 3vw;max-width:1460px;background:#11121d;color:#f8eede;font:16px system-ui}
+h1,h2{font:normal 2.3rem Georgia,serif;margin:12px 0}h2{font-size:1.45rem}
+small{letter-spacing:.18em;color:#edbf7d}p{color:#bcb9bd;margin:8px 0 20px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.pair{display:flex;align-items:end;justify-content:center;background:#1e202c;border-bottom:1px solid #766147;min-height:120px}
+a{display:block;width:50%;color:#dbbe94}img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.compact a{max-width:204px}.compact .listen{max-width:156px;opacity:.6}
+label,select{font:inherit;color:inherit}select{background:#282937;padding:9px;border:1px solid #656172;border-radius:4px}nav{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:25px}
+@media(max-width:820px){section{grid-template-columns:1fr}}
+</style>
+<small>DUSK &nbsp; / &nbsp; ART DIRECTION</small>
+<h1>Rook and Pike</h1>
+<p>Compare the same expression in both styles. Select a portrait to inspect the source painting.</p>
+<nav>
+<select id="mood" aria-label="Rook expression">
+<option value="rook_neutral">Adult Rook · Neutral</option>
+<option value="rook_wary">Adult Rook · Wary</option>
+<option value="rook_wry">Adult Rook · Wry</option>
+<option value="young_rook_neutral">Young Rook · Neutral</option>
+<option value="young_rook_happy">Young Rook · Happy</option>
+<option value="young_rook_nervous">Young Rook · Nervous</option>
+</select>
+<select id="size" aria-label="Viewing size">
+<option value="full">Equal size</option>
+<option value="rook">Rook speaking</option>
+<option value="pike">Pike speaking</option>
+</select>
+</nav>
+<section>
+<article><h2>A &nbsp; More detail</h2><p>Detailed Rook and original Pike</p><div class="pair"></div></article>
+<article><h2>B &nbsp; Softer brushwork</h2><p>Original Rook and new Pike</p><div class="pair"></div></article>
+</section>
+<h2>C &nbsp; Balanced · Current game</h2>
+<div class="pair" style="max-width:680px"></div>
+<p>Speaking and listening previews approximate the 204 and 156 unit dialogue sizes. Young Rook appears with Pike here only for comparison.</p>
+<script>
+const mood=document.querySelector('#mood'),size=document.querySelector('#size')
+const live='../../../../game/art/busts/'
+function show(){
+ const rook=mood.value+'.png',pike='pike_neutral.png'
+ const pairs=[['detailed/'+rook,'detailed/'+pike],['soft/'+rook,'soft/'+pike],[live+rook,live+pike]]
+ document.querySelectorAll('.pair').forEach((row,index)=>{
+  row.classList.toggle('compact',size.value!=='full')
+  row.replaceChildren(...pairs[index].map((file,i)=>{
+   const link=document.createElement('a'),img=new Image()
+   link.href=file
+   link.classList.toggle('listen',size.value===(i?'rook':'pike'))
+   img.alt=i?'Pike':mood.selectedOptions[0].text
+   img.onerror=()=>{img.alt='Painting unavailable'}
+   img.src=file
+   link.append(img)
+   return link
+  }))
+ })
+}
+mood.onchange=size.onchange=show
+show()
+</script>
+</html>

@@ -4,7 +4,7 @@
 @pose wick listen
 rook(neutral): Wick? Where are you going?
 wick(neutral): Home. I know the way.
-rook(neutral): I know you do, love. We have to go up to the chapel first.
+rook(warm): I know you do, love. We have to go up to the chapel first.
 @set bus_arrived
 
 === quay_road
@@ -19,35 +19,37 @@ rook(neutral): Not yet. I want to see Ada first. She's east of the chapel, by th
 > Mayor Silas Harrow unfolds a sheet of paper. The last few lines are crossed out.
 harrow(solemn): Ada Morrow raised Rook in that little cottage above the quay. Half of us here grew up in her kitchen.
 harrow(solemn): I was fifteen the winter my father lost his boat.
-harrow(solemn): Ada offered me a few coins and a hot dinner if I'd help out in the garden.
+harrow(fond): Ada offered me a few coins and a hot dinner if I'd help out in the garden.
 @pose harrow open
 harrow(neutral): Every Tuesday I'd haul a pile of seaweed from the gate to the vegetable patch.
 harrow(neutral): By the next Tuesday there'd be another pile waiting for me.
-harrow(neutral): Years later I told my brother about that job.
+harrow(fond): Years later I told my brother about that job.
 @pose harrow notes
-harrow(neutral): He said, "Oh, I worked Wednesdays."
-harrow(neutral): "She paid me to haul it back."
+harrow(fond): He said, "Oh, I worked Wednesdays."
+harrow(amused): "She paid me to haul it back."
 > Someone in the back row laughs.
-> Harrow folds the paper along its old crease.
+@pose harrow reset
 harrow(solemn): We both got dinner. Neither of us had to ask.
-harrow(solemn): I kept meaning to tell her I knew.
-harrow(solemn): To thank her, I mean. I never did.
+@pose harrow straighten
+harrow(regretful): I kept meaning to tell her I knew.
+harrow(regretful): To thank her, I mean. I never did.
 @pose harrow open
-> The mayor holds out a hand to Rook. The cuff of his coat smells of sweet tobacco.
+harrow(sympathetic): Rook. I'm so sorry.
 @pose wick guard
-wick(uneasy): That smell. On his sleeve.
+@beat 620
+wick(uneasy): Sweet smoke. On his sleeve.
 @sound warning
 @pose wick growl
-> Harrow draws his hand back.
-harrow(solemn): What's she growling at?
-rook(neutral): Something on your sleeve.
-@pose harrow notes
-rook(neutral): Could you give her a little room?
-harrow(solemn): It's all right. She's missing someone too.
+@pose harrow withdraw
+@beat 650
+harrow(startled): What's she growling at?
+rook(concerned): Could you give her a little room?
+harrow(sympathetic): It's all right. She's missing someone too.
 @pose wick listen
-> The last hymn ends. Grace Ashby gathers up a stack of missing person flyers.
+@pose grace flyers
+> As the last hymn ends, Grace Ashby gathers up the missing person flyers.
 > NELL ASHBY. Missing since age nine. Grace has updated the phone number under her daughter's photo.
-rook(neutral): Nell would be nineteen now. I helped Grace put up the first ones.
+rook(thinking): Nell would be nineteen now. I helped Grace put up the first ones.
 rook(neutral): Come on, Wick. Ada's outside, just east of the chapel. Look for the candles.
 @set service_done
 
@@ -57,15 +59,15 @@ rook(neutral): Come on, Wick. Ada's outside, just east of the chapel. Look for t
 === mayor_yard
 @if spoke_harrow -> mayor_again
 @pose harrow open
-harrow(neutral): Do you remember that dish Ada kept her spare change in?
-rook(neutral): The blue one on the windowsill? She let me count the coins when I couldn't sleep.
+harrow(fond): Do you remember that dish Ada kept her spare change in?
+rook(warm): The blue one on the windowsill? She let me count the coins when I couldn't sleep.
 @pose harrow notes
 harrow(solemn): Always wondered how it got that chip.
 rook(neutral): I did that.
 @set spoke_harrow
 
 === mayor_again
-harrow(solemn): Take all the time you need, Rook.
+harrow(sympathetic): Take all the time you need, Rook.
 
 === grace_yard
 @if spoke_grace -> grace_again
@@ -82,10 +84,10 @@ grace(neutral): Did Ada ever ask you about Nell's hair?
 rook(wary): No. Why?
 grace(neutral): Last week she asked if Nell had anything in her hair the night she went missing.
 grace(soft): I remember the fight we had about brushing it. Can't remember if I put a clip in.
-rook(neutral): Do you think Ada found something?
+rook(concerned): Do you think Ada found something?
 grace(neutral): I asked her three times.
 grace(soft): "Let me be sure first, Grace."
-rook(neutral): I'm sorry. She didn't tell me.
+rook(concerned): I'm sorry. She didn't tell me.
 grace(soft): If you find out, I don't need you to be sure. Just call me.
 @set spoke_grace
 
@@ -127,11 +129,13 @@ rook(wry): I said she lets me have the bit by the wall.
 
 === tell_ada
 @sound bus_memory
-rook(neutral): You made me hold the phone up to her ear. Remember? You did the dinner whistle.
-rook(neutral): Ada, she went straight to the front door.
+rook(warm): You made me hold the phone up to her ear. Remember? You did the dinner whistle.
+rook(grieving): Ada, she went straight to the front door.
 @pose wick listen
 rook(wry): I had to sit down on the mat, I was laughing so hard.
-rook(neutral): I thought, I'll tell Ada when I get home. You were still on the phone.
+@pose rook falter
+@pose wick comfort
+rook(grieving): I thought, I'll tell Ada when I get home. You were still on the phone.
 @set told_ada
 @goto leave_grave
 
@@ -141,12 +145,17 @@ rook(neutral): I thought, I'll tell Ada when I get home. You were still on the p
 @pose wick listen
 > Wick looks up the lane. One ear stays turned toward the cottage.
 @pose wick sit
+@pose rook falter
 wick(sad): I know it's you. Do it again.
 @set sat_with_wick
 @goto leave_grave
 
 === leave_grave
+@pose wick comfort
+@pose rook hold
 > The candles flicker in the wind. The flame on Wick's tail barely moves.
+@pose rook rise
+@pose wick look_up
 rook(neutral): I want to see where she fell. Come on, Wick. Down past those two lamps.
 @set farewell
 
@@ -155,5 +164,7 @@ rook(neutral): Not yet. They're waiting for us in the chapel.
 
 === grave_again
 @pose wick sit
+@pose rook kneel
 > There's already salt in the letters.
-rook(neutral): Hello, Ada.
+@pose wick comfort
+rook(grieving): Hello, Ada.

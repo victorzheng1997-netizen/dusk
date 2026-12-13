@@ -17,6 +17,7 @@ listed here, people and models alike.
   Gull's harbour scenes, the landing, case file and animated ending card.
   Wick and Gull dialogue portraits and expression captures.
   Portraits and moods for Ada and Rook at eighteen.
+  Option C dialogue paintings for both ages of Rook and the supporting cast.
   Rook and Wick's shared history and optional quay conversations.
   Sound editing, effects, music placement and the harbour mix.
   Harbour acting frames, choreography and animation tests for Rook,
@@ -49,6 +50,10 @@ listed here, people and models alike.
   cottage windows, wicker basket, bedroom photo and scene checks.
   Chapter 1 writing and directing pass, including witness branches,
   companion scenes, the cannery script and dialogue regression tests.
+  Prop acting and timing for Kit's key, Harrow's notes and Pike's report.
+  Pip's design and final sprite poses, Kit and Pip's portraits,
+  cottage reunion and dialogue tests.
+  Lead writer of the [four leads’ character bible](docs/story/character-bible.md).
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
   T3 Code: original lead developer. Design docs and plans, initial game code and tests
   (Godot/GDScript), the art tools and checkers, cleanup of art to the pixel
@@ -67,6 +72,9 @@ listed here, people and models alike.
   Open dialogue look, portrait cut-outs from Sol and Astra's paintings,
   text layout and the voice sound. Chapter 1 writing and directing
   pass for the morning bus, funeral and return to the cottage.
+  Rook and Wick's physical reactions at the grave, quay and cannery.
+  Pip's movement around Kit, button gestures and staging tests.
+  Character bible review of emotional arcs and continuity.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and
   battle sprites, the harbour texture and prop kit, UI frames, battle
@@ -82,6 +90,9 @@ listed here, people and models alike.
   games present dialogue. Chapter 1 staging for Pike and the quiet
   moment with Wick after the confrontation. Ada's back view and
   walk for the cottage stairs, and Wick's portraits as a puppy.
+  PhotoCraft adaptations of the key, report and eulogy poses for Kit,
+  Pike and Harrow. First studies of Pip's seated, button and hiding poses.
+  Character bible review of voices, everyday interactions and acting.
 - **Nano Banana** (Google, via Antigravity; the exact version was not
   reported): the reference paintings for Ada's back view
   and Wick's puppy portraits.

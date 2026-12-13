@@ -225,8 +225,12 @@ func test_ferris_keeps_the_gate_choices_when_the_lamp_is_unpaired():
 				break
 			var event := run.next()
 			if event.t == "choice":
-				options = event.options.size()
-				run.choose(1 if visit == 0 else 2)
+				if options == 0:
+					options = event.options.size()
+					run.choose(1 if visit == 0 else 2)
+				else:
+					T.eq(event.options.size(), 2)
+					run.choose(1)
 			T.ok(event.t != "battle")
 		T.ok(not run.is_active())
 		T.eq(options, 2 + visit)
@@ -235,3 +239,48 @@ func test_ferris_keeps_the_gate_choices_when_the_lamp_is_unpaired():
 		T.eq(s.case_file.has_clue("punch_cards"), visit == 1)
 		s = GameStateData.from_dict(s.to_dict())
 		s.set_flag("ded_meeting")
+
+
+func test_time_cards_and_chain_land_on_skip_and_clear_after_either_reply():
+	for reply in 2:
+		_start()
+		Game.state.set_flag("marsh_arrived")
+		Game.state.set_flag("marsh_gate_won")
+		T.eq(Game.travel("marsh", Vector3(16.95, 0, 2), Vector2.RIGHT), OK)
+		await tree.scene_changed
+		var h := tree.current_scene as Harbour
+		var ferris := h.find_npc("ferris")
+		var chain := h.get_node("World/Chain") as Node3D
+		var prompts := 0
+		var beats := 0
+		T.ok(h.interact())
+		for i in 80:
+			if not h.dialogue.is_open():
+				break
+			if h.dialogue.in_beat():
+				beats += 1
+				if reply == 1:
+					for frame in 55:
+						await tree.process_frame
+				else:
+					h.dialogue.advance()
+				if beats == 1:
+					T.eq(h.rook.pose, "reach")
+					T.eq(ferris.pose, "downcast")
+					T.ok(h.acting.get_node_or_null("TimeCards") != null)
+					T.ok(chain.visible)
+				else:
+					T.ok(not chain.visible)
+			elif h.dialogue.choice_pending():
+				prompts += 1
+				h.dialogue.choose(reply)
+			else:
+				h.dialogue.advance()
+		await tree.process_frame
+		T.eq(prompts, 1)
+		T.eq(beats, 2)
+		T.ok(h.acting.get_node_or_null("TimeCards") == null)
+		T.eq(h.rook.pose, "")
+		T.ok(not Game.busy and not ferris.visible)
+		T.ok(Game.state.has_flag("gate_open") and Game.state.case_file.has_clue("punch_cards"))
+		_clean()

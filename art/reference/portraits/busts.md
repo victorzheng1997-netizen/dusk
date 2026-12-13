@@ -1,12 +1,66 @@
 # Large dialogue portraits
 
-The busts in `game/art/busts` are the original full-size paintings by Sol and
-Astra with the background removed in PhotoCraft. Nothing was repainted.
+## Approved direction C
+
+Use [Rook's balanced paintings](rook-study/balanced/) and Ada as the
+benchmarks for human portraits. Keep the broad shapes and soft edges of
+the original Rook. Add small highlights on the eyelids, hair and collar
+and subtle shifts of warmth across the cheek. At eighteen Rook wears a
+rust jacket and cream jumper. Nine years later the hat shades the eyes.
+
+The [portrait study](rook-study/index.html) keeps A (detailed) and B
+(original) for comparison. Pike's softer study is an alternate only.
+
+Build the face with broad strokes of warm light and cool shadow. Put the
+sharpest accents around the eyes, brows and mouth. Keep the shapes that
+identify each person, like Pike's moustache and the sag under his eyes.
+Let a few strokes suggest the wear on his cap and coat. Leave enough quiet
+space around the face for a small change in expression to read.
+
+Compare each mood beside Rook at 204 units speaking and 156 listening.
+Switch moods in place to catch shifts in head size, gaze or costume.
+Check the silhouette on both light and dark scenes after masking in PhotoCraft.
+
+## Option C sources
+
+For Kit at 22 and Pip, use the [cottage sheets](../pip/portraits/).
+Split into 887 px squares in PhotoCraft. For Kit, crop each half to
+895 px square at y = -8, with x = 0 on the left and x = -39 on the right
+to keep the toggle still. For Pip, flip each half horizontally and crop
+973 px square at (-43, -86). Resize to 640 square with Lanczos. Pip's
+button is visible in neutral and tucked away in sly. His lines describe
+what he does and have no voice or nameplate.
+
+The original [cast sheets](cast-c/) include Kit's earlier design. Each
+sheet is named after its left portrait. In PhotoCraft, crop the left
+and right squares separately and resize each to 640 x 640 with Lanczos.
+Keep the alpha and the painted orientation. Haarmoth is a single square.
+Check Wick's ribbon and the lettering on her tag at both dialogue sizes.
+
+| Left | Right |
+| --- | --- |
+| bryony_neutral | bryony_wary |
+| drownbell_neutral | tinclaw_neutral |
+| ferris_neutral | ferris_weary |
+| grace_neutral | grace_soft |
+| gull_wary | gull_trusting |
+| harrow_neutral | harrow_solemn |
+| keeper_neutral | keeper_grim |
+| kit_neutral | kit_worried |
+| lad_sneer | lad_rattled |
+| lettie_neutral | lettie_shaken |
+| pike_neutral | pike_afraid |
+| puppy_wick_neutral | puppy_wick_happy |
+| wick_alert | wick_growl |
+| wick_neutral | wick_happy |
+| wick_sad | wick_uneasy |
+
+## Rook, Ada and earlier painting references
 
 | Who | Source |
 | --- | --- |
-| Rook | `art/rook/portraits/` |
-| Rook at eighteen, Ada | B and A on the sheets in `art/reference/prologue/portraits/` |
+| Rook at both ages | `art/reference/portraits/rook-study/balanced/` |
+| Ada | A on the sheets in `art/reference/prologue/portraits/` |
 | Wick | `art/portraits/wick/` |
 | Wick at eight weeks | `art/reference/prologue/portraits/puppy-wick-portrait-source.png`, painted by Neon |
 | Gull, the lad, Tobias | `art/gull/`, `art/lad/`, `art/tobias/` |
@@ -27,3 +81,27 @@ Astra with the background removed in PhotoCraft. Nothing was repainted.
 3. Flip it to face left, unless it is Rook. Turn any lettering back the right
    way, such as the name on Wick's tag.
 4. Resize to 640 x 640 and save as `game/art/busts/<speaker>_<mood>.png`.
+
+## Expression pass
+
+The [expression sheets](expressions/) use the Option C neutral portraits as
+references. Read the mood names left to right after the speaker ID.
+For example, `kit_delighted_sheepish.png` gives Kit's greeting and the
+moment the rehearsed condolence slips away. A single mood is a square.
+Use equal square halves on paired sheets and keep the bottom edge fixed.
+
+For adult Rook, split the 887 px squares first, then use these PhotoCraft
+crop rectangles before resizing to 640 square. The extra transparent
+space above the hat keeps the brim level with the original portrait.
+
+| Pair | x | y | Width | Height |
+| --- | ---: | ---: | ---: | ---: |
+| shocked, angry | -4 | -75 | 979 | 962 |
+| warm, grieving | 10 | -57 | 965 | 944 |
+| thinking, concerned | 10 | -37 | 947 | 924 |
+
+Use `speaker(mood)` on the line that changes the feeling. Check the
+listener too, since that expression can remain visible during a reply.
+Puppy Wick reacts silently through `show_listener` in the prologue.
+A portrait change needs no extra pause. Reserve body movement for an
+action the other character could notice, such as withdrawing a hand.

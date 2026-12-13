@@ -93,9 +93,12 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
 - `tools/shoot.sh --funeral tools/shots/funeral.json build/funeral` follows
   the bus through to the quay. The shot also runs in test_funeral. Both
   full playthroughs start at the title and take opposite farewell choices.
-- Kit A (teal coat) waits east of Ada's door. Ask Kit for the key before
+- Kit, 22, waits east of Ada's door with her Brindlefin, Pip. Ask Kit for the key before
   or after trying the lock. Either path records the changed lock exactly
-  once. Saves from the harbour slice can walk straight to Kit.
+  once. Saves from the harbour slice can walk straight to Kit. Pip shows
+  the button after the handover and hides it when Kit checks her sleeve.
+  He stays with Kit. There is no separate prompt or recruitment battle.
+  Replay the reunion with `tools/shoot.sh tools/shots/kit_and_pip.json build/kit-and-pip`.
 - The first visit starts Wick's search. Quitting during the search loads
   the arrival save and repeats it. After the conversation the flag
   `homecoming` prevents replays. Press Z facing the stairs to go up or
@@ -168,8 +171,12 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   dialogue and case file sounds, and piano for the bus memory and office reveal.
   The pause menu has master, music, ambience and effects levels.
 - [Overworld acting](art/hd2d-style-guide.md#character-animation-throughout-the-game)
-  now uses 42 poses across Rook, Wick, Gull, Tobias and the lad. Story cues
-  in `game/story/harbour.dlg` drive `HarbourActing` and `GullScene`.
+  uses story cues in `game/story/*.dlg` to drive `HarbourActing` and `GullScene`.
+  Check Kit's key before the choice, Harrow's notes after the laugh and
+  Pike pulling the report back as Rook reaches for it. At the grave,
+  on the quay and after Pike leaves, watch who moves first and how the
+  other responds. Run `tools/test.sh --only=acting` to check timing,
+  interrupted gestures and control returning to the player.
   Rook can start walking during a rise. Keep the visual profile separate
   from the direction used for interactions and saves. Wick's flame
   anchors are in `Follower.POSE_FLAMES`. The reference sheets and prompts

@@ -84,6 +84,7 @@ func _finish(h: Harbour, choice := 0) -> bool:
 			T.ok(e._continuation.get_rect().end.y <= 360)
 		if h.dialogue.choice_pending():
 			h.dialogue.choose(choice)
+			choice = 0
 		else:
 			h.dialogue.advance()
 		await tree.process_frame
@@ -332,24 +333,40 @@ func test_pike_interview_routes_keep_their_own_evidence():
 			T.eq(s.has_flag("pike_shift_checked"), bool(mask & 2))
 			T.eq(s.has_flag("pike_page"), bool(mask & 4))
 			T.ok(not s.case_file.has_clue("early_report"))
-			var after := DlgRunner.new(Game.story, GameStateData.from_dict(s.to_dict()))
-			T.ok(after.start("pike_after"))
-			var transcript := ""
-			var cues := []
-			for i in 80:
-				var event := after.next()
-				if event.t == "end":
-					break
-				if event.t == "pose" and event.actor == "pike":
-					cues.append(event.pose)
-				if event.t == "clue" and event.id == "early_report":
-					T.ok("4:10" in transcript and "6:10" in transcript)
-					cues.append("report_found")
-				transcript += event.get("text", "") + "\n"
-			T.ok(not after.is_active())
-			T.eq("5:05" in transcript, lead == 1)
-			T.ok("office" in transcript)
-			T.eq(cues.slice(-3), ["report_found", "open", "leave"])
+			for replies in 4:
+				var after := DlgRunner.new(Game.story, GameStateData.from_dict(s.to_dict()))
+				T.ok(after.start("pike_after"))
+				var transcript := ""
+				var prompts := 0
+				var cues := []
+				for i in 80:
+					var event := after.next()
+					if event.t == "end":
+						break
+					if event.t == "choice":
+						T.eq(event.options.size(), 2)
+						if prompts == 0:
+							T.ok("report_found" in cues)
+						else:
+							T.ok("shift bell" in transcript)
+						after.choose((replies >> prompts) & 1)
+						prompts += 1
+					if event.t == "pose" and event.actor == "pike":
+						cues.append(event.pose)
+					if event.t == "clue" and event.id == "early_report":
+						T.ok("4:10" in transcript and "6:10" in transcript)
+						cues.append("report_found")
+					transcript += event.get("text", "") + "\n"
+				T.ok(not after.is_active())
+				T.eq("5:05" in transcript, lead == 1)
+				T.ok("office" in transcript)
+				T.eq(prompts, 2)
+				T.eq("Whose name" in transcript, not bool(replies & 1))
+				T.eq("one hand" in transcript, not bool(replies & 2))
+				T.eq("pulley" in transcript, bool(replies & 2))
+				T.eq("leave me out" in transcript, bool(replies & 1))
+				T.eq(cues.slice(-2), ["open", "leave"])
+				T.ok("Yours first." in transcript)
 
 
 func test_pike_retry_accepts_new_evidence_once():

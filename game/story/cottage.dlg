@@ -3,43 +3,58 @@
 @if ded_meeting -> kit_midnight
 @if ada_key -> kit_again
 @pose kit hesitate
-kit(neutral): Wick? Look at the grey on your nose.
+kit(delighted): Wick? Look at the grey on your nose.
 rook(wry): Careful. She's sensitive about that.
-kit(worried): Oh, God. Mum and I went over this all the way here.
-kit(worried): I was supposed to say I'm sorry about Ada. I am. I just saw Wick and...
+@pose kit fidget
+kit(sheepish): Oh, God. Mum and I went over this all the way here.
 @pose kit key
-> Kit closes a fist around a brass key.
+kit(worried): I was supposed to say I'm sorry about Ada. I am. I just saw Wick and...
 * I'm glad you came, Kit. -> kit_gentle
-* Is that for Ada's door? -> kit_direct
+* Is that the key to Ada's door? -> kit_direct
 
 === kit_gentle
 rook(neutral): Can I tell you something? I hid at the back of the bus so nobody could tell me how sorry they were.
+@pose kit reset
 kit(neutral): You can hide at our place. Mum's working tonight.
-kit(neutral): Oh, here. You'll need this.
+@pose kit key
+kit(sheepish): Oh, here. You'll need this.
 @set kit_confided
 @goto kit_key
 
 === kit_direct
 > The teeth of the key have left little white marks across Kit's palm.
-kit(worried): I was going to give it back. Honest.
+kit(worried): I was going to give it back. Honest. Here.
 @goto kit_key
 
 === kit_key
 kit(neutral): Pike changed the lock. He gave me this key so I could feed Ada's puppies.
-rook(wary): Who's got them now?
+@pose kit handover
+@beat 550
+@set ada_key
+rook(concerned): Who's got them now?
 kit(neutral): Me. I got the last two home in my coat.
-kit(neutral): Mum asked why I was walking funny. Then one of them sneezed.
+kit(delighted): Mum asked why I was walking funny. Then one of them sneezed.
+@pose pip show
+@pose kit watch_pip
+kit(neutral): Hang on. Pip, what've you got there?
+pip(neutral): A bit of blue thread still hangs from the brass button.
+rook(wry): Kit, check your sleeve.
+kit(sheepish): Oh, come on. I just sewed that back on.
+@pose pip hide
+pip(sly): Pip tucks the button under his chin and looks away.
+wick(hopeful): He'll trade for a biscuit.
+rook(wry): One biscuit? How many did you charge me for my keys, Kit?
+@pose pip rest
+kit(delighted): Two, Pip. Hold out for two.
+@pose kit reset
 @if tried_lock -> kit_handover
 kit(neutral): Watch your head. Pike put police tape right across the door.
 @clue changed_lock
 @goto kit_handover
 
 === kit_handover
-@set ada_key
-> Rook takes the cottage key. It's still warm.
-@pose kit reset
-kit(worried): I left the lamps on. I did turn them off, but then I got outside and saw how it looked.
-rook(neutral): Thank you, Kit.
+kit(sad): I left the lamps on. I did turn them off, but then I got outside and saw how it looked.
+rook(warm): Thank you, Kit.
 @if met_bryony -> kit_end
 kit(neutral): Oh, Bryony at the Lantern asked me to send you over. Something about a room.
 
@@ -49,21 +64,21 @@ kit(neutral): Oh, Bryony at the Lantern asked me to send you over. Something abo
 === kit_again
 @if kit_confided -> kit_again_warm
 kit(neutral): Give the handle a lift when you turn it.
-kit(neutral): Sorry. You know that. You showed me.
+kit(sheepish): Sorry. You know that. You showed me.
 
 === kit_again_warm
-kit(neutral): The littlest one's asleep in Mum's good slipper.
-kit(neutral): I thought about moving him. Mum took the other slipper off.
+kit(sheepish): The littlest one's asleep in Mum's good slipper.
+kit(delighted): I thought about moving him. Mum took the other slipper off.
 
 === kit_midnight
 @if asked_kit -> kit_quiet
 rook(wary): Kit, do you know who Ada was meeting on the pier?
 @pose kit hesitate
-kit(worried): I didn't go.
+kit(guarded): I didn't go.
 rook(neutral): I didn't ask if you went.
-kit(worried): You sound like Pike.
+kit(guarded): You sound like Pike.
 @pose kit reset
-rook(neutral): Sorry, Kit. Take your time.
+rook(concerned): Sorry, Kit. Take your time.
 @pose kit watch_works
 > Across the marsh, the cannery windows are lit.
 @pose kit reset
@@ -75,11 +90,11 @@ rook(neutral): I'll leave the kitchen door unlocked. Give the handle a lift.
 @end
 
 === kit_silence
-kit(worried): I need to get back to the puppies.
+kit(guarded): I need to get back to the puppies.
 @end
 
 === kit_quiet
-kit(worried): Please, Rook. Not out here.
+kit(sad): Please, Rook. Not out here.
 
 === ada_homecoming
 wick(neutral): Can we wait here a minute?
@@ -108,7 +123,7 @@ wick(neutral): Wind in the chimney.
 
 === ada_cups
 > Cups in pairs, handles turned out. A row of little feeding bottles, upside down to dry.
-rook(neutral): She'd make tea at three in the morning and call it breakfast. Saved going back to bed.
+rook(warm): She'd make tea at three in the morning and call it breakfast. Saved going back to bed.
 
 === ada_coat
 @pose wick sniff
@@ -134,7 +149,7 @@ rook(wry): I caught you two at it once. Gull pulled it down and you stood on the
 
 === kettle_sound
 @set kettle_memory
-rook(neutral): She'd call me at five on Sundays just so I could hear that rattle.
+rook(warm): She'd call me at five on Sundays just so I could hear that rattle.
 > Under the lid, a little twist of paper.
 
 === kettle_pups
@@ -142,13 +157,13 @@ rook(neutral): She'd call me at five on Sundays just so I could hear that rattle
 rook(neutral): I told her I'd miss all those paws on the stairs.
 wick(neutral): You used to carry me upstairs.
 rook(neutral): Four flights in the city. Funny how you could always get down.
-wick(neutral): I wanted to go down.
+wick(skeptical): I wanted to go down.
 
 === kettle_ada
 @set kettle_memory
-rook(neutral): I called Ada that night. She'd remembered her joke.
-wick(neutral): What was it?
-rook(neutral): No idea. We were both crying too hard.
+rook(warm): I called Ada that night. She'd remembered her joke.
+wick(curious): What was it?
+rook(grieving): No idea. We were both crying too hard.
 
 === ada_tea_again
 rook(neutral): I could lift that lid without waking a single pup.
@@ -156,14 +171,14 @@ rook(wry): Putting it back was the tricky bit.
 
 === ada_chair
 > A bone knitting needle has slipped down the side of the cushion.
-rook(neutral): She'd call me in the city and ask where she'd left the other one.
-wick(neutral): Did you know?
+rook(warm): She'd call me in the city and ask where she'd left the other one.
+wick(curious): Did you know?
 rook(wry): Usually.
 > Rook leaves it where it is.
 
 === ada_boots
 > Rook's old boots. There are little teeth marks in the left one.
-rook(neutral): I went off to the city in Ada's. She wore these for nine years and never asked for hers back.
+rook(grieving): I went off to the city in Ada's. She wore these for nine years and never asked for hers back.
 @pose wick happy
 wick(happy): I used to sleep on that one.
 rook(wry): I know. I had to feed the puppies in one boot.
@@ -182,7 +197,7 @@ rook(wry): I know. I had to feed the puppies in one boot.
 @sound clock_wind
 @set clock_wound
 > It starts ticking again.
-rook(neutral): That's better. It was too quiet in here.
+rook(relieved): That's better. It was too quiet in here.
 @end
 
 === clock_leave
@@ -219,7 +234,7 @@ wick(uneasy): I can still smell the smoke in there.
 @clue ada_note
 @if ded_meeting -> note_known
 > Two more tries at the same message, both crossed out.
-rook(neutral): This is a draft. Who did she give the other copy to?
+rook(thinking): This is a draft. Who did she give the other copy to?
 @ifnot spoke_grace -> note_lead
 rook(wary): She asked Grace about Nell's hair last week. Is that what this was about?
 @goto note_lead
@@ -227,7 +242,7 @@ rook(wary): She asked Grace about Nell's hair last week. Is that what this was a
 === note_lead
 @ifnot quay_steps_searched -> note_wait
 @if marsh_arrived -> note_wait
-rook(neutral): That kid said everyone was at the cannery. There should be time cards.
+rook(thinking): That kid said everyone was at the cannery. There should be time cards.
 rook(neutral): Let's take the path east across the marsh.
 @end
 
@@ -235,7 +250,7 @@ rook(neutral): Let's take the path east across the marsh.
 @end
 
 === note_known
-rook(neutral): What did you find, Ada?
+rook(thinking): What did you find, Ada?
 
 === deduce_d_search
 @if met_pike -> search_late
@@ -243,7 +258,7 @@ rook(wary): Pike gave Kit a key. Who else did he let in?
 @end
 
 === search_late
-rook(neutral): Pike locked up the cottage. Who was there with him?
+rook(thinking): Pike locked up the cottage. Who was there with him?
 @end
 
 === deduce_d_meeting
@@ -263,7 +278,7 @@ wick(happy): Ada knew. I had quilt stuck to my tail.
 > A photograph, propped against the schoolbooks. Rook at eighteen, both hands under a very round puppy.
 @if photo_seen -> photo_back
 @sound bus_memory
-rook(neutral): The morning we left. You wouldn't look at the camera.
+rook(warm): The morning we left. You wouldn't look at the camera.
 @sound paper
 > Ada has written on the back.
 @set photo_seen
@@ -280,7 +295,7 @@ wick(neutral): You moved it to every new collar.
 rook(neutral): We should probably get you a new ribbon.
 @pose wick listen
 wick(neutral): No.
-rook(neutral): It's falling to bits, love.
+rook(concerned): It's falling to bits, love.
 wick(sad): I know who tied it.
 @set ribbon_seen
 @end
@@ -290,5 +305,5 @@ wick(sad): I know who tied it.
 
 === rook_chair
 > The chair from downstairs. One leg is a little shorter than the others.
-rook(neutral): She'd sit here till I fell asleep. I could tell when she got up.
+rook(grieving): She'd sit here till I fell asleep. I could tell when she got up.
 > Rook rocks it once. A soft knock against the boards.

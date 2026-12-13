@@ -103,12 +103,10 @@ CONTRACT["battle/effects"] = {
 CHAR_CANVAS = {"rook": (128, 128), "wick": (96, 96), "tobias": (128, 128), "lad": (128, 128), "gull": (64, 64)}
 
 
-# Kit stays at the cottage door. Only the three turns and key handover are used.
-CONTRACT["chars/kit"] = {n: (128, 128) for n in
-                         ("idle_down_0", "idle_up_0", "idle_right_0", "pose_hesitate", "pose_key")}
-for who, gestures in [("harrow", ["notes", "open"]), ("grace", ["fold", "look"]),
+for who, gestures in [("kit", ["hesitate", "fidget", "key"]),
+                      ("harrow", ["notes", "adjust", "open"]), ("grace", ["fold", "look"]),
                       ("bryony", ["polish", "key"]), ("lettie", ["brooch", "lower"]),
-                      ("pike", ["report", "lower"]), ("ferris", ["stop", "downcast"])]:
+                      ("pike", ["report", "clutch", "lower"]), ("ferris", ["stop", "downcast"])]:
     CONTRACT["chars/" + who] = {n: (128, 128) for n in
                                ["idle_down_0", "idle_up_0", "idle_right_0"] + ["pose_" + g for g in gestures]}
 POSES = {
@@ -133,6 +131,7 @@ for who, size in CHAR_CANVAS.items():
     CONTRACT[f"chars/{who}"] = {n: size for n in names}
 
 
+CONTRACT["chars/pip"] = dict.fromkeys(("idle_right_0", "pose_show", "pose_hide"), (96, 96))
 CONTRACT["chars/wick"].update({f"pose_{n}": (160, 96) for n in
                                ("sleep", "sleep_breathe", "peek", "sprawl")})
 

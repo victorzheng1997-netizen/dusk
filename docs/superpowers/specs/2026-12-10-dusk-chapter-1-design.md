@@ -134,7 +134,7 @@ The remaining mystery outline is Claude's proposal. The cast and scenes below us
 | **Lettie Morrow** | Ada's cousin, contesting the will | Deep in debt to the mayor. A red herring: she was in town that night to beg Ada for money. |
 | **Old Tobias, the keeper** | Lighthouse keeper. Drinks. Saw the lamp go out. | Saw more than he says (later chapters) |
 | **Grace Ashby** | Mother of Nell, the child who went missing ten years ago. Never stopped looking. | None. She's owed the truth. |
-| **Kit** | 17. Idolized Ada and wants to help, maybe too much. | Works nights for Coyle. Ada trusted Kit with the meeting time, and Kit told Coyle without knowing what would happen. |
+| **Kit** | 22. Idolized Ada and wants to help, maybe too much. | Works nights for Coyle. Ada trusted Kit with the meeting time, and Kit told Coyle without knowing what would happen. |
 | **Bryony Hale** | Innkeeper of the Drowned Lantern. Hears everything, sells nothing for free. | Pays Coyle "insurance" |
 | **Coyle's lads** | Dockhands and ring muscle. The mayor's street-level people. | They are the shady fights around town |
 | **Gull** | Ada's own creature, a Mourngull. It vanished the night she died. Found hiding in the marsh, traumatised. | It saw the planks being sawn and swapped. It is the witness. |

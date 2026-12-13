@@ -9,7 +9,7 @@
 		{"wait":0.85},{"still":"works"},{"walk_to":[-3.9,1]},{"wait":0.48},{"still":"bell"},
 		{"walk_to":[-1.65,1]},{"face":"pike"},{"talk":true,"stills":{"pike":1}},{"choose":0},{"talk":true},
 		{"battle":[0,0,0,0,0,{"party":1},1],"seed":4,"beat":0.46,"text_time":0.33,"stills":{"menu":"patrol","sent_gull":"reserve"}},
-		{"talk":true,"stills":{"carbon":2,"boats":9}},{"wait":0.45},
+		{"talk":true,"stills":{"carbon":2,"boats":9}},{"choose":0},{"talk":true},{"choose":0},{"talk":true},{"wait":0.45},
 		{"walk_to":[-4.62,-1.2]},{"face":"yard_rest"},{"talk":true},{"choose":0},{"talk":true,"stills":{"tea":1}},{"wait":0.6},
 		{"walk_to":[-1.4,1]},{"walk_to":[2.4,1]},{"walk_to":[4.9,-0.52]},{"face":"ring"},{"wait":0.65},{"still":"guard"},
 		{"talk":true,"stills":{"seal":2}},{"choose":0},{"talk":true},

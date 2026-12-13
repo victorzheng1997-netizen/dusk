@@ -17,6 +17,7 @@
   "rook": {"name": "Rook", "voice": 1.0, "portrait_dir": "res://art/portraits/rook"},
   "wick": {"name": "Wick", "voice": 1.38, "portrait_dir": "res://art/portraits/wick"},
   "gull": {"name": "Gull", "portrait_dir": "res://art/portraits/gull"},
+  "pip": {"name": "Pip", "silent": true},
   "kit": {"name": "Kit", "voice": 1.28, "portrait_dir": "res://art/portraits/kit"},
   "harrow": {"name": "Mayor Harrow", "voice": 0.72, "portrait_dir": "res://art/portraits/harrow"},
   "grace": {"name": "Grace Ashby", "voice": 0.98, "portrait_dir": "res://art/portraits/grace"},

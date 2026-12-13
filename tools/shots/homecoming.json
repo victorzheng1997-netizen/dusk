@@ -4,7 +4,7 @@
 		{"walk_to":[5.6,-2.1],"run":true},{"walk_to":[8.5,-3.5]},{"face":"ada_door"},
 		{"talk":true},{"walk_to":[9.72,-3.1]},{"face":"kit"},{"wait":0.36},
 		{"talk":true,"stills":{"kit":3}},{"choose":0,"beat":0.8},
-		{"talk":true,"stills":{"key":4}},{"wait":0.86},
+		{"talk":true,"stills":{"key":4,"button":9,"pip":12,"trade":15}},{"wait":0.86},
 		{"walk_to":[8.5,-3.45]},{"face":"ada_door"},{"wait":0.45},{"door":"cottage"},
 		{"wait":0.71},{"still":"kitchen"},{"wait":1.72},{"still":"search"},
 		{"wait":2.6},{"still":"stairs"},

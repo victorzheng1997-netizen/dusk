@@ -33,6 +33,8 @@ var _pike_move: Tween
 var _latch_tween: Tween
 var _latch_home_y := NAN
 var _latch_dropped := false
+var _cards: Sprite3D
+var _chain_drop: Tween
 
 
 func begin(label: String) -> void:
@@ -120,7 +122,7 @@ func _face(actor: Walker, direction: String) -> void:
 	actor.set_pose("")
 
 
-func _pair(comfort := false, frame_pair := true, lens := 14.0, pitch := 19.0) -> void:
+func _pair(comfort := false, frame_pair := true, lens := 14.0, pitch := 19.0, gap_px := 58) -> void:
 	if _paired:
 		return
 	_paired = true
@@ -132,7 +134,7 @@ func _pair(comfort := false, frame_pair := true, lens := 14.0, pitch := 19.0) ->
 	# Put Wick just in front of the coat, so the muzzle and paws reliably
 	# cover the knee. Use the other side next to a wall or the pier edge.
 	# For the loss scene Wick turns away to put the flame by Rook's hand.
-	var gap := WorldScale.px(72 if comfort else 58)
+	var gap := WorldScale.px(72 if comfort else gap_px)
 	var goal := _wick.global_position
 	for sign_x in [side, -side]:
 		var candidate := at + Vector3(sign_x * gap, 0.06, 0.05)
@@ -202,21 +204,88 @@ func cue(actor: Walker, action: String) -> void:
 		# From both the cottage and the marsh gate the cannery lies east.
 		_interrupt(actor)
 		_face(actor, "right")
+	elif actor.name == "Kit" and action == "watch_pip":
+		# He can be on either side of Kit, depending on Rook's approach.
+		var pip: Node3D = get_parent().pip
+		if pip:
+			_interrupt(actor)
+			_face(actor, "right" if pip.global_position.x > actor.global_position.x else "left")
+	elif actor.name == "Kit" and action == "fidget":
+		# One nervous turn of the key before Kit holds it out.
+		_frames(_track(actor), actor, ["fidget", "hesitate", "fidget"], 0.23)
+	elif actor.name == "Kit" and action == "handover":
+		var side := "right" if actor.position.x > _rook.position.x else "left"
+		_face(_rook, side)
+		_hold(_rook, "reach")
+		var take := _track(actor)
+		take.tween_interval(0.25)
+		take.tween_callback(actor.set_pose.bind(""))
+		take.tween_interval(0.18)
+		take.tween_callback(_rook.set_pose.bind(""))
+	elif actor.name == "Grace" and action == "flyers":
+		_face(actor, "left")
+		_hold(actor, "fold")
+		_close_up(_rook.position.lerp(actor.position, 0.6) + Vector3.UP * 0.15, 28, 19)
+	elif actor.name == "Harrow" and action == "straighten":
+		_frames(_track(actor), actor, ["notes", "adjust", "notes"], 0.32)
+	elif actor.name == "Harrow" and action == "withdraw":
+		# He pulls back just as Wick's growl lands.
+		var recoil := _track(actor)
+		recoil.tween_interval(0.24)
+		recoil.tween_callback(actor.set_pose.bind(""))
+		_close_up(actor.position.lerp(_rook.position, 0.55) + Vector3.UP * 0.2, 24, 16.5)
 	elif actor.name == "Pike":
 		_pike_cue(actor as Npc, action)
 	else:
 		_face(actor, "left" if actor.global_position.x > _rook.global_position.x else "right")
-		if action == "open" and actor.name == "Ferris":
+		if action == "cards" and actor.name == "Ferris":
+			_pass_cards(actor)
+		elif action == "open" and actor.name == "Ferris":
+			_put_away_cards()
+			_frame_witness(actor)
+			_face(actor, "right")
 			_hold(actor, "stop")
 			var chain := get_node("../World/Chain") as Node3D
-			var t := chain.create_tween()
-			t.tween_property(chain, "position:y", 0.22, 0.22).set_trans(Tween.TRANS_SINE)
-			t.tween_property(chain, "position:y", -1.5, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			_chain_drop = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+			_chain_drop.tween_property(chain, "position:y", 0.22, 0.22).set_trans(Tween.TRANS_SINE)
+			_chain_drop.tween_property(chain, "position:y", -1.5, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			_chain_drop.tween_callback(chain.hide)
+			_chain_drop.tween_callback(_face.bind(actor, "left"))
 		elif action == "regret":
 			_close_up(actor.global_position.lerp(_rook.global_position, 0.5) + Vector3.UP * 0.22, 23.0, 18.0)
 			_frames(_track(actor), actor, ["dip", "regret"], 0.31)
 		else:
 			_hold(actor, "" if action == "reset" else action)
+
+
+## Use the existing paper prop. Both hands and the stack stay above the choices.
+func _pass_cards(ferris: Walker) -> void:
+	_put_away_cards()
+	var side := 1.0 if ferris.position.x >= _rook.position.x else -1.0
+	_face(_rook, "right" if side > 0.0 else "left")
+	_hold(ferris, "stop")
+	_hold(_rook, "reach")
+	var aim := _rook.position.lerp(ferris.position, 0.5)
+	_close_up(aim + Vector3.UP * 0.2, 24, 14.5)
+	_cards = WorldScale.sprite(preload("res://art/world/props/cottage_note.png"))
+	_cards.name = "TimeCards"
+	_cards.layers = 1 | Walker.CHAR_LAYER
+	add_child(_cards)
+	_cards.global_position = ferris.global_position + Vector3(-side * 0.39, 0.94, 0.16)
+	_cards.reset_physics_interpolation()
+	var hand := _rook.global_position + Vector3(side * 0.43, 0.81, 0.16)
+	var pass_stack := _track(ferris)
+	pass_stack.tween_interval(0.1)
+	pass_stack.tween_property(_cards, "global_position", hand, 0.36).set_trans(Tween.TRANS_SINE)
+	pass_stack.tween_callback(ferris.set_pose.bind("downcast"))
+
+
+func _put_away_cards() -> void:
+	if _cards:
+		_cards.hide()
+		_cards.queue_free()
+		_cards = null
+		_rook.set_pose("")
 
 
 func _begin_pike(pike: Npc) -> void:
@@ -239,6 +308,16 @@ func _pike_cue(pike: Npc, action: String) -> void:
 		_begin_pike(pike)
 	var toward_rook := "left" if pike.global_position.x > _rook.global_position.x else "right"
 	match action:
+		"clutch":
+			# Rook expects to be handed the report. Pike closes up instead.
+			_face(_rook, "right" if toward_rook == "left" else "left")
+			_frames(_track(_rook), _rook, ["reach", ""], 0.42)
+			var refuse := _track(pike)
+			refuse.tween_interval(0.15)
+			refuse.tween_callback(pike.set_pose.bind("clutch"))
+		"hesitate":
+			_close_up(_rook.position.lerp(pike.position, 0.58) + Vector3.UP * 0.22, 22, 14.5)
+			_frames(_track(pike), pike, ["report", "clutch", "lower"], 0.26)
 		"back":
 			_land_pike()
 			_interrupt(pike)
@@ -261,6 +340,7 @@ func _pike_cue(pike: Npc, action: String) -> void:
 			_face(pike, toward_rook)
 			_frame_witness(pike)
 		"open":
+			_frame_witness(pike)
 			_land_pike()
 			_interrupt(pike)
 			_face(pike, "right" if toward_rook == "left" else "left")
@@ -363,6 +443,17 @@ func _finish_latch(hide_latch := false) -> void:
 	_latch_home_y = NAN
 
 
+## The rest of the way down to one knee, from wherever Rook is now. A skipped
+## or repeated gesture never pops back up to standing first.
+func _kneel_from_here() -> Array:
+	_low = true
+	if _rook.pose in ["kneel", "lift", "tap", "offer"]:
+		return ["kneel"]
+	if _rook.pose in ["reach", "pet"]:
+		return ["lower", "crouch", "kneel"]
+	return DOWN.slice(DOWN.find(_rook.pose) + 1)
+
+
 func _rook_cue(action: String) -> void:
 	if action == "beckon":
 		_hold(_rook, "beckon")
@@ -378,25 +469,54 @@ func _rook_cue(action: String) -> void:
 		_face(_rook, "left" if _rook.global_position.x > centre else "right")
 	elif action == "unlock":
 		_face(_rook, "up")
+	elif action == "watch":
+		# Pike heads away from the camera. Rook looks after him.
+		_rook.velocity = Vector3.ZERO
+		_face(_rook, "up")
 	var t := _track(_rook)
 	match action:
 		"unlock":
 			_frames(t, _rook, ["lock", "key", "insert", "handle", "insert"], 0.18)
 			_frames(t, _rook, ["turn", "insert", "turn"], 0.28)
 			_frames(t, _rook, ["key", "bow"], 0.25)
-		"sit", "inspect", "comfort", "kneel":
-			_low = true
-			_frames(t, _rook, DOWN)
+		"sit", "inspect", "comfort", "kneel", "hold":
+			# "hold" gives Wick a hand without staging the pair again.
+			_frames(t, _rook, _kneel_from_here())
 			if action == "sit":
 				_frames(t, _rook, ["sit"])
 			elif action != "kneel":
 				_frames(t, _rook, ["offer"])
+		"stroke":
+			_frames(t, _rook, ["reach", "pet"], 0.2)
+			_frames(t, _rook, ["reach", "pet"], 0.3)
+			_frames(t, _rook, ["reach", "ready"], 0.16)
+		"falter":
+			# A hand starts to move, gives up, then slides off the knee.
+			_frames(t, _rook, _kneel_from_here())
+			_frames(t, _rook, ["lift"], 0.22)
+			_frames(t, _rook, ["kneel"], 0.32)
+			_frames(t, _rook, ["crouch"])
+		"watch":
+			t.tween_interval(0.5)
+			_frames(t, _rook, ["bow"])
+		"open":
+			# The fist stays shut on the knee for a moment.
+			_frames(t, _rook, _kneel_from_here())
+			_frames(t, _rook, ["tap"], 0.24)
+			_frames(t, _rook, ["lift"], 0.2)
+			_frames(t, _rook, ["offer"])
 		"rise":
-			_frames(t, _rook, UP)
-			_low = false
+			_frames(t, _rook, UP.slice(0, 2))
+			# Too late to need help standing up if the scene ends from here.
+			t.tween_callback(func(): _low = false)
+			_frames(t, _rook, UP.slice(2))
 
 
 func _wick_cue(action: String) -> void:
+	if action == "lean":
+		# The standing coat is four pixels narrower than the bent knee.
+		_pair(false, true, 19.0, 19.5, 54)
+		action = "chin"
 	if action == "settle":
 		_wick.velocity = Vector3.ZERO
 		_wick.input_override = Vector2.ZERO
@@ -418,9 +538,17 @@ func _wick_cue(action: String) -> void:
 		_wick.velocity = Vector3.ZERO
 		_wick.input_override = Vector2.ZERO
 		_face(_wick, "left" if _wick.global_position.x > _rook.global_position.x else "right")
-	if action == "chin" and not _paired:
-		_pair(false, true, 19.0, 19.5)
-	if action not in ["happy", "chin", "paws", "sniff", "other_pocket", "uneasy", "growl"]:
+	if action in ["chin", "comfort"]:
+		if not _paired:
+			_interrupt(_rook)
+			_pair(false, true, 19.0, 19.5)
+		if _wick.pose == "chin":
+			_interrupt(_wick)  # Already there. Don't lift her head and start again.
+			return
+	if action in ["notice", "look_up", "paw"]:
+		_wick.velocity = Vector3.ZERO
+		_wick.input_override = Vector2.ZERO
+	if action not in ["happy", "chin", "comfort", "notice", "look_up", "paw", "paws", "sniff", "other_pocket", "uneasy", "growl"]:
 		_hold(_wick, action)
 		return
 	var t := _track(_wick)
@@ -432,13 +560,29 @@ func _wick_cue(action: String) -> void:
 			_frames(t, _wick, ["lower", "listen", "happy"], 0.11)
 		"chin":
 			_frames(t, _wick, ["lower", "chin"], 0.21)
+		"comfort":
+			# She sees it in Rook first, then comes in under the hand.
+			t.tween_interval(0.5)
+			_frames(t, _wick, ["lower", "chin"], 0.24)
+		"notice":
+			# Head up after whoever left. Then one paw toward Rook.
+			_frames(t, _wick, ["alert"], 0.56)
+			_frames(t, _wick, ["listen"])
+		"look_up":
+			t.tween_interval(0.14)
+			_frames(t, _wick, ["lower", "alert"], 0.16)
+		"paw":
+			# One paw stays on Rook's wrist.
+			t.tween_interval(0.2)
+			_frames(t, _wick, ["paw_one"])
 		"paws":
 			_frames(t, _wick, ["paw_lift", "paw_one"], 0.19)
 			t.tween_interval(0.24)
 			_frames(t, _wick, ["paws"])
-			_frames(_track(_rook), _rook, ["lift"])
+			_frames(_track(_rook), _rook, _kneel_from_here() + ["lift"])
 		"sniff", "other_pocket":
-			_rook.set_pose("ready")
+			if not _low:
+				_hold(_rook, "ready")
 			_frames(t, _wick, ["listen" if action == "sniff" else "lower", "sniff", "listen", "sniff"], 0.21)
 		"uneasy":
 			_wick.velocity = Vector3.ZERO
@@ -452,6 +596,8 @@ func _wick_cue(action: String) -> void:
 
 ## Confirm can end the silent interval before the movement finishes.
 func land_beat() -> void:
+	if _chain_drop and _chain_drop.is_valid():
+		_chain_drop.custom_step(60.0)
 	if _pike_move:
 		_land_pike()
 		_pike.reset_physics_interpolation()
@@ -465,9 +611,19 @@ func land_beat() -> void:
 		if t.is_valid():
 			t.custom_step(60.0)
 			actor.reset_physics_interpolation()
+	if _cards:
+		_cards.reset_physics_interpolation()
+	if get_parent().pip:
+		get_parent().pip.land_beat()
 
 
 func finish() -> void:
+	if _chain_drop and _chain_drop.is_valid():
+		_chain_drop.custom_step(60.0)
+	_chain_drop = null
+	_put_away_cards()
+	if get_parent().pip:
+		get_parent().pip.reset()
 	_wick.story_mark = Vector3.INF
 	for t in _tracks.values():
 		t.kill()

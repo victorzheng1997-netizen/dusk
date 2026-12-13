@@ -249,7 +249,7 @@ func _next() -> void:
 func _show(speaker: String, mood: String, text: String) -> void:
 	var info := GameData.speaker(speaker) if speaker != "" else {}
 	_name.text = info.get("name", speaker.capitalize()) if speaker != "" else ""
-	if speaker != "wick" and not GameData.species(speaker).is_empty():
+	if info.get("silent", false) or (speaker != "wick" and not GameData.species(speaker).is_empty()):
 		_name.text = ""  # Behaviour under a portrait, with no spoken attribution.
 	_portrait_path = _find_portrait(speaker, mood)
 	_voice_pitch = info.get("voice", 1.0) if _name.text != "" else 0.0

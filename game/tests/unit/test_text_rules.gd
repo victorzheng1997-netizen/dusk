@@ -147,3 +147,13 @@ func test_every_choice_fits_beside_the_speaker():
 				var battle := GameData.battle(command.arg)
 				T.ok(battle.has("enemy") and not battle.get("wild", false), label)
 	box.free()
+
+
+func test_scripted_expressions_have_matching_portraits():
+	var nodes := _merged()
+	for label in nodes:
+		for c in nodes[label]:
+			if c.op != "line" or c.mood == "neutral":
+				continue
+			var path := DialogueBox.BUSTS % [c.speaker, c.mood]
+			T.ok(ResourceLoader.exists(path), "%s needs %s" % [label, path])

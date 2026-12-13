@@ -43,7 +43,7 @@ rook(neutral): What time did you serve her?
 bryony(neutral): Stew. I'll put some aside for Wick. No carrots, right?
 rook(wry): You remembered.
 bryony(neutral): I wish I knew what to make for Ada's cousin. Lettie Morrow. Three bowls sent back this week.
-rook(wary): Has she been like that since Ada died?
+rook(concerned): Has she been like that since Ada died?
 bryony(neutral): Started the night Ada died, actually. She was the last one I served.
 @goto bryony_drink
 
@@ -111,7 +111,7 @@ lettie(neutral): I couldn't face all those people.
 === lettie_lace
 @set lettie_kind
 lettie(shaken): Ada had one twice this size. We'd swap them at school and see how long it took our mothers to notice.
-rook(neutral): I bet Ada could keep a straight face.
+rook(warm): I bet Ada could keep a straight face.
 lettie(neutral): Ada? She'd start laughing before we even got home.
 rook(neutral): Did you get to see her that last night?
 @goto lettie_date
@@ -159,7 +159,7 @@ lettie(neutral): What? You're looking at me the way Ada used to.
 === lettie_mercy
 @set lettie_trusted
 lettie(shaken): Are you going to tell everyone?
-rook(neutral): Do you want to go somewhere quieter?
+rook(concerned): Do you want to go somewhere quieter?
 lettie(shaken): No. If we get up together they'll all start asking.
 @goto lettie_debt
 
@@ -192,16 +192,18 @@ rook(neutral): Lettie, you could've called me.
 lettie(shaken): Have you got enough to buy Ada's house?
 rook(neutral): What?
 lettie(shaken): That's about what I owe Silas Harrow. A bit more now.
-rook(wary): The mayor lent you that much?
+rook(shocked): The mayor lent you that much?
 lettie(shaken): A little at a time. He called it helping out.
 @if lettie_kind -> lettie_glass
 @goto lettie_end
 
 === lettie_glass
+@pose lettie brooch
 lettie(shaken): I tried to sell the brooch, you know. That's how I found out it was glass.
 @goto lettie_end
 
 === lettie_end
+@pose lettie reset
 @set lettie_truth
 rook(neutral): Did you see anyone else near Ada's place that night?
 lettie(shaken): No. God, I wish I'd knocked.
@@ -210,7 +212,7 @@ lettie(shaken): No. God, I wish I'd knocked.
 
 === lettie_stay
 lettie(shaken): You can sit with me a bit, if you like.
-> The chair wobbles. Lettie puts a foot on the short leg and leaves it there.
+rook(warm): Yeah. I'd like that.
 @end
 
 === lettie_after
@@ -218,7 +220,7 @@ lettie(shaken): Ada would have lent it to me. That was the worst of it.
 @end
 
 === deduce_d_alibi
-rook(neutral): Lettie was here that night. Why lie about a drink?
+rook(thinking): Lettie was here that night. Why lie about a drink?
 @end
 
 === inn_regulars

@@ -172,11 +172,14 @@ func test_completed_quay_save_keeps_party_and_opens_kit():
 	await tree.scene_changed
 	var h := tree.current_scene as Harbour
 	h.dialogue_requested.emit("kit")
-	for i in 46:
+	for i in 100:
+		if not h.dialogue.is_open():
+			break
 		if h.dialogue.choice_pending():
 			h.dialogue.choose(0)
-		elif h.dialogue.is_open():
+		else:
 			h.dialogue.advance()
+	T.ok(not h.dialogue.is_open(), "Kit finishes before the autosave is read")
 	var saved := SaveSystem.load_state(SAVE)
 	T.ok(saved.has_flag("ada_key") and saved.has_flag("slice_complete"))
 	T.eq(saved.case_file.deductions, ["d_sabotage"])
@@ -296,19 +299,33 @@ func test_kit_shows_the_key_before_either_reply_in_both_visit_orders():
 			var runner := DlgRunner.new(Game.story, state)
 			T.ok(runner.start("kit"))
 			var shown := false
+			var handed_over := false
+			var pip_cues := []
+			var pip_moods := []
 			var replies := 0
-			for step in 40:
+			for step in 60:
 				if not runner.is_active():
 					break
 				var event := runner.next()
 				if event.t == "pose" and event.actor == "kit" and event.pose == "key":
 					shown = true
+				elif event.t == "pose" and event.actor == "kit" and event.pose == "handover":
+					T.ok(shown and not state.has_flag("ada_key"))
+					handed_over = true
+				elif event.t == "pose" and event.actor == "pip":
+					T.ok(handed_over and state.has_flag("ada_key"))
+					pip_cues.append(event.pose)
+				elif event.t == "line" and event.speaker == "pip":
+					pip_moods.append(event.mood)
 				elif event.t == "choice":
 					T.ok(shown)
 					replies += 1
 					runner.choose(reply)
 			T.ok(not runner.is_active())
 			T.eq(replies, 1)
+			T.ok(handed_over)
+			T.eq(pip_cues, ["show", "hide", "rest"])
+			T.eq(pip_moods, ["neutral", "sly"])
 			T.eq(state.has_flag("kit_confided"), reply == 0)
 			T.ok(state.has_flag("ada_key"))
 			T.eq(state.case_file.clues, ["changed_lock"])
