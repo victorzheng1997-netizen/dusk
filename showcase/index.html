@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Dusk got its look</title>
+<style>
+@font-face { font-family: Literata; src: url(../game/ui/fonts/Literata.ttf); font-weight: 200 900; }
+@font-face { font-family: Jersey; src: url(../game/ui/fonts/Jersey10-Regular.ttf); }
+:root { --night: #10121f; --slate: #1b1f33; --cream: #f1e8d4; --mist: #a3a8bd; --lamp: #e8b062; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--night); color: var(--cream); font: 18px/1.55 Literata, Georgia, serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 56px 20px 96px; }
+h1 { font: 400 clamp(48px, 9vw, 96px)/.95 Jersey, Georgia, serif; margin: 0 0 12px; }
+h2 { font-size: 30px; font-weight: 600; margin: 88px 0 6px; }
+p { margin: 0 0 22px; max-width: 62ch; color: var(--mist); }
+video, img { display: block; width: 100%; height: auto; background: var(--slate); }
+figure { margin: 0; }
+figcaption { padding: 9px 0 0; font-size: 16px; line-height: 1.4; }
+time { display: block; color: var(--lamp); font-size: 14px; }
+.grid { display: grid; gap: 30px 20px; }
+.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.five { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-bottom: 30px; }
+.pixel img { image-rendering: pixelated; }
+.compare { position: relative; overflow: hidden; --cut: 50%; }
+.compare .then { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+.compare::after { content: ""; position: absolute; inset: 0 auto 0 var(--cut); width: 2px; background: var(--lamp); pointer-events: none; }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.compare:focus-within { outline: 2px solid var(--lamp); outline-offset: 3px; }
+.ends { display: flex; justify-content: space-between; padding-top: 9px; font-size: 16px; }
+</style>
+</head>
+<body>
+<main>
+<h1>How Dusk got its look</h1>
+<p>10 to 13 December 2026. Apart from one painting, every scene here is the game itself, either saved at the time or filmed again from that day's version.</p>
+<video src="harbour-evolution.mp4" poster="harbour/11-today.jpg" controls playsinline></video>
+
+<h2>The first 3D harbour against today</h2>
+<p>Drag across the picture. Rook is standing in the same spot in both.</p>
+<div class="compare">
+<img src="harbour/11-today.jpg" alt="The harbour on 13 December, with lit windows, moonlit water and a rowing boat">
+<img class="then" src="harbour/06-first-3d-harbour.jpg" alt="The harbour on 11 December, darker and emptier">
+<input type="range" min="0" max="100" value="50" aria-label="Slide between the first 3D harbour and today">
+</div>
+<div class="ends"><span>11 December, 2:13 am</span><span>13 December</span></div>
+
+<h2>The harbour</h2>
+<div class="grid two">
+<figure><img src="harbour/01-first-test.jpg" alt=""><figcaption><time>10 December, late evening</time>The first test, with borrowed town tiles and an early Wick.</figcaption></figure>
+<figure><img src="harbour/02-painted-target.jpg" alt=""><figcaption><time>10 December, 11 pm</time>A painting of where we wanted to end up. This one was never in the game.</figcaption></figure>
+<figure><img src="harbour/03-placeholder-blocks.jpg" alt=""><figcaption><time>11 December, 12:38 am</time>The real game starts as coloured blocks.</figcaption></figure>
+<figure><img src="harbour/04-flat-2d.jpg" alt=""><figcaption><time>11 December, 1:13 am</time>The finished flat version. It lasted fifteen minutes before the 3D rebuild.</figcaption></figure>
+<figure><img src="harbour/05-first-3d-render.jpg" alt=""><figcaption><time>11 December, 1:44 am</time>One of the first 3D renders. The lights did not work yet.</figcaption></figure>
+<figure><img src="harbour/06-first-3d-harbour.jpg" alt=""><figcaption><time>11 December, 2:13 am</time>The first 3D harbour you could walk around.</figcaption></figure>
+<figure><img src="harbour/07-relit-hillside.jpg" alt=""><figcaption><time>11 December, 2:52 am</time>New lighting, and a stepped hillside behind the houses.</figcaption></figure>
+<figure><img src="harbour/08-redrawn-rook-and-wick.jpg" alt=""><figcaption><time>11 December, 11:20 am</time>Rook and Wick redrawn. Wick walks alongside now.</figcaption></figure>
+<figure><img src="harbour/09-moon-sky-and-props.jpg" alt=""><figcaption><time>11 December, 1:38 pm</time>Moonlight on the water, a boat, clutter on the quay, and Tobias.</figcaption></figure>
+<figure><img src="harbour/10-twice-the-detail.jpg" alt=""><figcaption><time>12 December, 12:33 pm</time>Every texture and sprite redone at twice the detail.</figcaption></figure>
+<figure><img src="harbour/11-today.jpg" alt=""><figcaption><time>13 December, 1:29 pm</time>Lamps cast visible pools of light.</figcaption></figure>
+</div>
+
+<h2>Talking to Wick</h2>
+<div class="grid two">
+<figure><img src="talking/01-first-test.jpg" alt=""><figcaption><time>10 December</time>The first test.</figcaption></figure>
+<figure><img src="talking/02-pixel-box.jpg" alt=""><figcaption><time>11 December, 1:13 am</time>A framed box and a small portrait.</figcaption></figure>
+<figure><img src="talking/03-wide-box.jpg" alt=""><figcaption><time>12 December, midday</time>The grown-up Wick, in a plainer font.</figcaption></figure>
+<figure><img src="talking/04-today.jpg" alt=""><figcaption><time>13 December</time>No box. Big painted portraits, and the camera moves in.</figcaption></figure>
+</div>
+
+<h2>Wick</h2>
+<div class="grid five">
+<figure><img src="characters/wick-portrait-1-first-sketch.jpg" alt=""><figcaption>First sketch</figcaption></figure>
+<figure><img src="characters/wick-portrait-2-too-sad.jpg" alt=""><figcaption>First portrait. Too sad.</figcaption></figure>
+<figure><img src="characters/wick-portrait-3-calmer.jpg" alt=""><figcaption>Calmer, kinder eyes</figcaption></figure>
+<figure><img src="characters/wick-portrait-4-grown-up.jpg" alt=""><figcaption>Grown up, with Ada's ribbon</figcaption></figure>
+<figure><img src="characters/wick-portrait-5-today.jpg" alt=""><figcaption>Today</figcaption></figure>
+</div>
+
+<h2>Walking sprites</h2>
+<p>Enlarged to a similar height, so you can see how much detail each version had.</p>
+<div class="grid four pixel">
+<figure><img src="characters/rook-sprite-1-flat-2d.png" alt=""><figcaption>Rook in the flat version</figcaption></figure>
+<figure><img src="characters/rook-sprite-2-first-3d.png" alt=""><figcaption>First 3D version</figcaption></figure>
+<figure><img src="characters/rook-sprite-3-redrawn.png" alt=""><figcaption>Redrawn</figcaption></figure>
+<figure><img src="characters/rook-sprite-4-today.png" alt=""><figcaption>Today</figcaption></figure>
+</div>
+<div class="grid four pixel">
+<figure><img src="characters/wick-sprite-1-flat-2d.png" alt=""><figcaption>Wick in the flat version</figcaption></figure>
+<figure><img src="characters/wick-sprite-2-first-3d.png" alt=""><figcaption>First 3D version</figcaption></figure>
+<figure><img src="characters/wick-sprite-3-redrawn.png" alt=""><figcaption>Redrawn</figcaption></figure>
+<figure><img src="characters/wick-sprite-4-today.png" alt=""><figcaption>Today</figcaption></figure>
+</div>
+
+<h2>Fighting Tinclaw</h2>
+<div class="grid three">
+<figure><img src="fights/01-first-fight.jpg" alt=""><figcaption><time>11 December, 12:42 am</time>The first fight screen.</figcaption></figure>
+<figure><img src="fights/02-painted-backdrop.jpg" alt=""><figcaption><time>11 December, 1:13 am</time>A painted backdrop and framed menus.</figcaption></figure>
+<figure><img src="fights/03-today.jpg" alt=""><figcaption><time>13 December</time>Side-on, on the quay itself.</figcaption></figure>
+</div>
+
+<h2>Ada's kitchen</h2>
+<div class="grid two">
+<figure><img src="kitchen/01-first-kitchen.jpg" alt=""><figcaption><time>12 December, 1:19 am</time>The first kitchen.</figcaption></figure>
+<figure><img src="kitchen/02-today.jpg" alt=""><figcaption><time>13 December</time>Finer art, a younger Rook, and Ada on the stairs.</figcaption></figure>
+</div>
+
+<h2>The title screen</h2>
+<div class="grid three">
+<figure><img src="title/01-first-title.jpg" alt=""><figcaption><time>11 December, 12:43 am</time></figcaption></figure>
+<figure><img src="title/02-on-the-pier.jpg" alt=""><figcaption><time>11 December, 1:13 am</time></figcaption></figure>
+<figure><img src="title/03-today.jpg" alt=""><figcaption><time>13 December</time></figcaption></figure>
+</div>
+
+<h2>Where it is now</h2>
+<p>Scenes from the prologue and Chapter 1 as they stand on 13 December.</p>
+<div class="grid three">
+<figure><img src="now/goodbye.jpg" alt=""><figcaption>The goodbye at the bus stop</figcaption></figure>
+<figure><img src="now/first-night.jpg" alt=""><figcaption>First night in Laundry Row</figcaption></figure>
+<figure><img src="now/baker.jpg" alt=""><figcaption>Breakfast from the baker</figcaption></figure>
+<figure><img src="now/by-the-sea.jpg" alt=""><figcaption>Waiting by the poster</figcaption></figure>
+<figure><img src="now/last-bus.jpg" alt=""><figcaption>The last bus</figcaption></figure>
+<figure><img src="now/chapel.jpg" alt=""><figcaption>Arriving at the chapel</figcaption></figure>
+<figure><img src="now/funeral.jpg" alt=""><figcaption>The funeral</figcaption></figure>
+<figure><img src="now/marsh.jpg" alt=""><figcaption>The marsh</figcaption></figure>
+<figure><img src="now/cannery.jpg" alt=""><figcaption>The cannery</figcaption></figure>
+</div>
+</main>
+<script>
+const box = document.querySelector(".compare");
+box.querySelector("input").addEventListener("input", e => box.style.setProperty("--cut", e.target.value + "%"));
+</script>
+</body>
+</html>
