@@ -14,8 +14,9 @@ func test_sys_bench_runs_all_suites():
 	b.save_iters = 4
 	b.case_iters = 4
 	var res := await b.run(tree)
-	T.eq(res.maps.size(), Game.MAPS.size(), "all maps benchmarked")
-	T.eq(res.physics.size(), SysBench.PHYSICS_MAPS.size(), "all outdoor physics maps")
+	var expected_maps := Game.MAPS.size() + (LongOpening.MAPS.size() if LongOpening.installed else 0)
+	T.eq(res.maps.size(), expected_maps, "all maps benchmarked")
+	T.eq(res.physics.size(), SysBench.physics_maps().size(), "all outdoor physics maps")
 	T.eq(res.battle.size(), 6, "all six encounters")
 	T.ok(res.story.dlg_files > 0 and res.story.dlg_lines > 0, "story files parsed")
 	T.ok(res.save_case.save_bytes > 0 and res.save_case.people_entries > 0, "save and case pages")

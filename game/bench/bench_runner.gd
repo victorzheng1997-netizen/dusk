@@ -39,7 +39,7 @@ const STATIONS := {
 	"office": ["office", Vector3(0, 0, 1)],
 }
 
-## Remaining six maps so the world suite covers all ten maps in Dusk.
+## Remaining six Greyhallow maps so the world suite covers all ten maps in Game.MAPS.
 const EXTRA_WORLD_STATIONS := {
 	"cottage": ["cottage", Vector3(0, 0, 2.4)],
 	"bedroom": ["bedroom", Vector3(3.3, 0, 1.55)],
@@ -47,6 +47,14 @@ const EXTRA_WORLD_STATIONS := {
 	"chapel": ["chapel", Vector3(0, 0, 4.4)],
 	"tavern": ["inn", Vector3(0, 0, 3.32)],
 	"inn_room": ["inn_room", Vector3(3.3, 0, 1.55)],
+}
+
+## Expanded prologue scenes (LongOpening.MAPS), added to the world suite when installed.
+const PROLOGUE_STATIONS := {
+	"laundry_row": ["laundry_row", Vector3(2.7, 0, 1.2)],
+	"city_walk": ["city_walk", Vector3(0, 0, 0.6)],
+	"city_flat": ["city_flat", Vector3(1, 0, 0.4)],
+	"last_bus": ["last_bus", Vector3(-7, 0, 3.7)],
 }
 
 ## Special rendering scenarios: rain particles and wet stone, active movement,
@@ -137,6 +145,10 @@ static func build_station_list(suite_name: String, filter := "") -> Array[Dictio
 		for name in EXTRA_WORLD_STATIONS:
 			var v: Array = EXTRA_WORLD_STATIONS[name]
 			specs.append({"name": name, "kind": "map", "map": v[0], "pos": v[1], "rain": false})
+		if LongOpening.installed:
+			for name in PROLOGUE_STATIONS:
+				var v: Array = PROLOGUE_STATIONS[name]
+				specs.append({"name": name, "kind": "map", "map": v[0], "pos": v[1], "rain": false})
 	if suite_name in ["stress", "all"]:
 		for s in STRESS_SPECS:
 			specs.append(s.duplicate())
@@ -512,6 +524,8 @@ func _record() -> void:
 func _finish() -> void:
 	done = true
 	_clear_view()
+	_set_copies(1)
+	_scenes.clear()
 	var adapter := RenderingServer.get_video_adapter_name()
 	var has_gpu := rows.any(func(r): return r.gpu.max > 0.0)
 	var compare := has_gpu and graphics == "high" and not _baseline.is_empty()
@@ -646,6 +660,8 @@ func _write_json_report(adapter: String, has_gpu: bool, peak_vram: float, worst:
 func _abort(why: String) -> void:
 	done = true
 	_clear_view()
+	_set_copies(1)
+	_scenes.clear()
 	print("BENCH result: INVALID: " + why)
 	if quit_when_done:
 		get_tree().quit(2)

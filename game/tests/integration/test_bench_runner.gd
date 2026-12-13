@@ -57,12 +57,13 @@ func test_stress_suite_runs_rain_walk_battle_and_title():
 
 
 func test_station_list_suites_and_filter():
+	var prologue_count := BenchRunner.PROLOGUE_STATIONS.size() if LongOpening.installed else 0
 	T.eq(BenchRunner.build_station_list("quick").size(), BenchRunner.STATIONS.size())
 	T.eq(BenchRunner.build_station_list("world").size(),
-		BenchRunner.STATIONS.size() + BenchRunner.EXTRA_WORLD_STATIONS.size())
+		BenchRunner.STATIONS.size() + BenchRunner.EXTRA_WORLD_STATIONS.size() + prologue_count)
 	T.eq(BenchRunner.build_station_list("stress").size(), BenchRunner.STRESS_SPECS.size())
 	T.eq(BenchRunner.build_station_list("all").size(),
-		BenchRunner.STATIONS.size() + BenchRunner.EXTRA_WORLD_STATIONS.size() + BenchRunner.STRESS_SPECS.size())
+		BenchRunner.STATIONS.size() + BenchRunner.EXTRA_WORLD_STATIONS.size() + prologue_count + BenchRunner.STRESS_SPECS.size())
 	var filtered := BenchRunner.build_station_list("all", "title,quay_rain")
 	T.eq(filtered.size(), 2)
 
@@ -76,6 +77,9 @@ func test_stations_stand_on_walkable_ground():
 		by_map[id].append(spec)
 	for id in Game.MAPS:
 		T.ok(by_map.has(id), "world suite covers map " + id)
+	if LongOpening.installed:
+		for id in LongOpening.MAPS:
+			T.ok(by_map.has(id), "world suite covers prologue map " + id)
 	for id in by_map:
 		var h: Harbour = load(Game.map_path(id)).instantiate()
 		h.run_dialogue = false

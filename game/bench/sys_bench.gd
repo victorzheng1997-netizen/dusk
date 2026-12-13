@@ -16,6 +16,21 @@ const SUITES := ["maps", "physics", "battle", "story", "save_case"]
 const PHYSICS_MAPS := ["harbour", "marsh", "cannery"]
 const DATA_FILES := ["battles.json", "clues.json", "deductions.json", "moves.json", "speakers.json", "species.json"]
 
+
+## Load LongOpening dynamically so --script runners compile before autoloads exist.
+static func _long_opening():
+	return load("res://world/long_opening.gd")
+
+
+static func physics_maps() -> Array[String]:
+	var ids: Array[String] = []
+	for id in PHYSICS_MAPS:
+		ids.append(id)
+	var lo = _long_opening()
+	if lo and lo.installed and not ids.has(lo.CITY):
+		ids.append(lo.CITY)
+	return ids
+
 ## Iteration counts (can be lowered in unit/integration tests for speed).
 var map_iters := 3
 var physics_ticks := 240
@@ -83,6 +98,11 @@ func run(tree: SceneTree, selected: Array[String] = []) -> Dictionary:
 func _bench_maps(tree: SceneTree) -> Array:
 	var game := tree.root.get_node("Game")
 	var ids: Array = game.MAPS.keys()
+	var lo = _long_opening()
+	if lo and lo.installed:
+		for id in lo.MAPS:
+			if not ids.has(id):
+				ids.append(id)
 	ids.sort()
 	var rows: Array = []
 	for id in ids:
@@ -150,7 +170,7 @@ func _count_nodes(root: Node) -> Dictionary:
 func _bench_physics(tree: SceneTree) -> Array:
 	var game := tree.root.get_node("Game")
 	var rows: Array = []
-	for id in PHYSICS_MAPS:
+	for id in physics_maps():
 		var packed := load(game.map_path(id)) as PackedScene
 		var inst: Node = packed.instantiate()
 		inst.set("run_dialogue", false)
@@ -253,14 +273,20 @@ func _bench_story() -> Dictionary:
 	var total_nodes := 0
 	var total_cmds := 0
 	var dir := DirAccess.open(STORY_DIR)
-	var files: Array[String] = []
+	var paths: Array[String] = []
 	if dir:
+		var files: Array[String] = []
 		for f in dir.get_files():
 			if f.ends_with(".dlg"):
 				files.append(f)
 		files.sort()
-	for f in files:
-		var text := FileAccess.get_file_as_string(STORY_DIR + "/" + f)
+		for f in files:
+			paths.append(STORY_DIR + "/" + f)
+	var lo = _long_opening()
+	if lo and FileAccess.file_exists(lo.WORDS):
+		paths.append(lo.WORDS)
+	for path in paths:
+		var text := FileAccess.get_file_as_string(path)
 		dlg_texts.append(text)
 		total_lines += text.count("\n") + 1
 	var dlg_samples: Array = []
@@ -292,7 +318,7 @@ func _bench_story() -> Dictionary:
 	var dlg_sum := BenchStats.summarize(dlg_samples)
 	var json_sum := BenchStats.summarize(json_samples)
 	return {
-		"dlg_files": files.size(),
+		"dlg_files": paths.size(),
 		"dlg_lines": total_lines,
 		"dlg_nodes": total_nodes,
 		"dlg_cmds": total_cmds,
@@ -414,7 +440,7 @@ static func format_report(data: Dictionary, baseline: Dictionary = {}) -> Packed
 	lines.append("SYSBENCH %s (%d cores), %s, Godot %s %s" % [
 		data.cpu, data.cores, data.os, data.godot, data.build])
 	if not data.maps.is_empty():
-		lines.append("SYSBENCH --- Map Load & Instantiate (all 10 maps) ---")
+		lines.append("SYSBENCH --- Map Load & Instantiate (all %d maps) ---" % data.maps.size())
 		lines.append("SYSBENCH %-12s | %8s %8s %8s | %6s %6s %6s | %8s" % [
 			"map", "load ms", "inst ms", "total ms", "nodes", "meshes", "lights", "mem KB"])
 		for r in data.maps:
