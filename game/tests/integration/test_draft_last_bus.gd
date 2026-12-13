@@ -15,7 +15,7 @@ var old_story := Game.story
 ## The rehearsal's words over a copy of the real story.
 func _words() -> void:
 	Game.story = old_story.duplicate()
-	var extra := DlgParser.parse(FileAccess.get_file_as_string("res://tools/draft/draft.dlg"))
+	var extra := DlgParser.parse(FileAccess.get_file_as_string("res://prologue/opening.dlg"))
 	Game.story.merge(extra.nodes, true)
 
 

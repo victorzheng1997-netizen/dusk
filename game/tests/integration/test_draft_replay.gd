@@ -2,7 +2,7 @@ extends RefCounted
 ## The rehearsal's way straight to the funeral, for players who have been
 ## there before: who is offered it, the way back, and the save it leaves.
 
-const Replay := preload("res://tools/draft/replay.gd")
+const Replay := preload("res://prologue/replay.gd")
 const SAVE := "user://test_draft_replay.json"
 const DONE := "user://test_draft_replay_done.json"
 
@@ -368,4 +368,6 @@ func test_old_saves_are_read_and_never_written():
 func test_automated_runs_neither_ask_nor_tell_the_players_saves():
 	var draft = load("res://tools/draft/draft.gd").new()
 	T.eq([draft.known, draft.finished, draft.offer, draft.skip], [[], "", false, false])
+	# This instance never enters the tree. Parent its UI and audio before freeing it.
+	draft._set_up()
 	draft.free()

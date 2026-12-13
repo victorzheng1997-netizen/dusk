@@ -1,4 +1,4 @@
-extends "res://tools/draft/night_in_game.gd"
+extends "res://prologue/night_in_game.gd"
 ## The rehearsal's Part 1 inside the real game. Prologue owns the save and
 ## the way on to the ticket hunt. This only performs the scene.
 

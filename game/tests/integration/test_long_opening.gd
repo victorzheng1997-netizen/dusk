@@ -310,7 +310,7 @@ func test_the_longer_opening_stays_out_of_the_benchmark_and_the_players_slot():
 	T.eq(Game.map_path("laundry_row"), LongOpening.ROOM)
 	# One source: the builder's room with nothing changed but its id.
 	var scene := FileAccess.get_file_as_string(LongOpening.ROOM)
-	T.ok('path="res://tools/draft/laundry.tscn"' in scene)
+	T.ok('path="res://prologue/laundry.tscn"' in scene)
 	T.eq([scene.count("[node "), scene.count("[sub_resource"), scene.count("[ext_resource")], [1, 0, 1])
 	T.ok(Harbour.PLACES.has("laundry_row"))
 	T.ok(not LongOpening.asked_for() and not LongOpening.chosen)

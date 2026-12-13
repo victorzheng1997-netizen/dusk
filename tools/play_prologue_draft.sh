@@ -6,9 +6,5 @@
 #   tools/play_prologue_draft.sh [--part=4] [--continue] [--replay] [--auto] [--stills=dir]
 set -eu
 cd "$(dirname "$0")/.."
-for room in laundry city flat; do
-	if [ ! -f "game/tools/draft/$room.tscn" ] || [ "game/tools/draft/build_$room.gd" -nt "game/tools/draft/$room.tscn" ]; then
-		godot --headless --path game --script res://tools/draft/build_maps.gd -- "$room" >/dev/null
-	fi
-done
+tools/prologue_maps.sh
 exec godot --path game ${GODOT_ARGS:-} res://tools/draft/start.tscn -- "$@"

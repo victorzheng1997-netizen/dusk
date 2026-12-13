@@ -1,13 +1,10 @@
 extends CanvasLayer
-## THROWAWAY. Lets someone who has seen the prologue go straight to the
+## Lets someone who has seen the prologue go straight to the
 ## funeral. X opens it during the first scene, and nothing asks them to.
 
 signal picked(goodbye: int)
 
 const MEMORIES := ["miss_kettle", "miss_pups", "miss_ada"]
-## The last finished rehearsal. Playing Part 1 again saves over the rehearsal
-## slot, so this is what remembers that it was ever finished.
-const FINISHED := "user://prologue_draft_finished.json"
 const STAY := "Keep playing"
 
 var draft: Node
@@ -49,7 +46,7 @@ static func remember(path: String, goodbye: int) -> void:
 	if goodbye >= 0:
 		state.set_flag(MEMORIES[goodbye])
 	if SaveSystem.save(state, path) != OK:
-		push_warning("couldn't remember the finished rehearsal")
+		push_warning("couldn't remember the finished prologue")
 
 
 ## The answers as Rook gives them at the bus stop.

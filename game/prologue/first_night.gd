@@ -1,5 +1,5 @@
 extends Node3D
-## THROWAWAY. The first night at Laundry Row: the lean, the basket, the
+## The first night at Laundry Row: the lean, the basket, the
 ## blanket, the telephone on a long cord and the fall that names her.
 ##
 ## Every movement goes on the draft's own gesture tween, in the order it
@@ -25,7 +25,7 @@ const STANDING := Vector2(13, 79)
 const WALKING := Vector2(10, 80)
 const SEATED := Vector2(15, 54)
 const REACHING := Vector2(14, 53)
-const Handset := preload("res://tools/draft/corded_handset.gd")
+const Handset := preload("res://prologue/corded_handset.gd")
 
 ## Her flame and the end of her tail, from the painted profile.
 const TAIL := Rect2(13, 32, 6, 13)

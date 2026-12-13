@@ -74,6 +74,9 @@ func _run() -> void:
 	var item := OS.get_cmdline_user_args()[0]
 	change_scene_to_file("res://ui/title_screen.tscn")
 	await _ticks(10)
+	if item in ["Opening", "Resume"]:
+		await _opening(game, item)
+		return
 	if current_scene.selected_item() != ("Continue" if item in ["Bedroom", "Inn", "Marsh", "Cannery", "Office"] else item):
 		_failed("expected " + item)
 		return
@@ -291,4 +294,61 @@ func _run() -> void:
 	for i in 10:
 		OS.delay_msec(10)
 		await process_frame
+	quit(0)
+
+
+## Start from the actual title in two fresh processes. The ordinary slot
+## already holds the Chapter 1 ending from the preceding checks.
+func _opening(game: Node, item: String) -> void:
+	var normal := FileAccess.get_sha256("user://save.json")
+	var resume := item == "Resume"
+	if normal.is_empty() or game.save_path != "user://long_opening.json" \
+			or current_scene.selected_item() != ("Continue" if resume else "New Game"):
+		_failed("opening slot or title selection")
+		return
+	await _press("confirm")
+	var route := ["cottage", "cottage", "churchyard", "laundry_row", "city_walk", "city_flat", "last_bus", "churchyard"]
+	var seen := []
+	var previous := 0
+	for frame in 23000:
+		await process_frame
+		var h := current_scene
+		if not h or not h.has_node("HarbourSound") or root.has_node("MapPassage"):
+			continue
+		if previous != h.get_instance_id():
+			previous = h.get_instance_id()
+			seen.append(h.map_id)
+			if seen != (["churchyard"] if resume else route.slice(0, seen.size())):
+				_failed("unexpected route %s" % [seen])
+				return
+			for actor in ["Feed", "Night", "Years"]:
+				if h.has_node(actor):
+					var part := h.get_node(actor)
+					part.auto = true
+					part.fast = true
+		if not resume and seen.size() in [1, 4, 5, 6, 7]:
+			continue
+		if h.dialogue.is_open():
+			if h.dialogue.choice_pending():
+				h.dialogue.choose(0)
+			else:
+				h.dialogue.advance()
+		elif not game.busy:
+			if h.map_id == "cottage":
+				if game.state.has_flag("packed_ticket"):
+					load("res://world/map_passage.gd").cross(h, "morning_bus")
+				else:
+					h.dialogue_requested.emit("morning_ada_tea")
+			elif game.state.has_flag("bus_arrived"):
+				break
+	var flags: Dictionary = game.state.flags
+	if seen != (["churchyard"] if resume else route) or game.busy \
+			or not flags.has_all(["long_opening", "fed_litter", "miss_kettle", "heard_pike", "prologue_done", "bus_arrived"]) \
+			or flags.has("prologue_pending") or flags.keys().any(func(key): return key.begins_with("d_")) \
+			or game.story.has("d5_start") or FileAccess.get_sha256("user://save.json") != normal:
+		_failed("opening handoff %s %s" % [seen, flags])
+		return
+	print("Pack check passed: ", item, ", ", seen)
+	current_scene.queue_free()
+	await _ticks(10)
 	quit(0)

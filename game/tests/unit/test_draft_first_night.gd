@@ -6,7 +6,7 @@ const ALWAYS := ["phone", "tail", "ears", "falls", "found"]
 
 
 func _play(label: String, flag := "") -> Array:
-	var parsed := DlgParser.parse(FileAccess.get_file_as_string("res://tools/draft/draft.dlg"))
+	var parsed := DlgParser.parse(FileAccess.get_file_as_string("res://prologue/opening.dlg"))
 	var state := GameStateData.new()
 	if flag != "":
 		state.set_flag(flag)
@@ -27,7 +27,7 @@ func _poses(events: Array) -> Array:
 
 
 func test_sitting_by_the_bed_needs_only_one_confirm():
-	var parsed := DlgParser.parse(FileAccess.get_file_as_string("res://tools/draft/draft.dlg"))
+	var parsed := DlgParser.parse(FileAccess.get_file_as_string("res://prologue/opening.dlg"))
 	var state := GameStateData.new()
 	var runner := DlgRunner.new(parsed.nodes, state)
 	for attempt in 2:

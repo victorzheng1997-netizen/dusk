@@ -63,6 +63,7 @@ trap 'exit 143' TERM
 for map in harbour cottage bedroom churchyard chapel inn inn_room marsh cannery office; do
 	[ -s "game/maps/$map.tscn" ] || die "Missing $map map (run tools/dev.sh first)"
 done
+tools/prologue_maps.sh --check || die "Run tools/dev.sh to refresh prologue maps"
 stamp="game/.godot/harbour_build.sha256"
 if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$(shasum -a 256 game/world/harbour_layout.gd game/tools/build_harbour.gd game/world/world_scale.gd game/tools/harbour_architecture.gd game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd game/tools/build_cannery.gd)" ]; then
 	die "harbour.tscn is out of date (run tools/dev.sh first)"
@@ -165,11 +166,16 @@ PY
 # executable can run an external test script. The release template cannot.
 home="$stage/check-home"
 mkdir -p "$home/Library/Application Support"
-for item in "New Game" Continue Bedroom Inn Marsh Cannery Office; do
+for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening Resume; do
+	set -- "$item"
+	frames=4200
+	case "$item" in
+		Opening|Resume) set -- "$item" --long-opening; frames=24000 ;;
+	esac
 	log="$stage/smoke.log"
 	if ! (cd "$stage" && HOME="$home" DUSK_CHECK_HOME="$home" godot --headless \
-			--fixed-fps 60 --quit-after 4200 --main-pack "$pck" \
-			--script "$repo/tools/lib/check_export.gd" -- "$item") >"$log" 2>&1 \
+			--fixed-fps 60 --quit-after "$frames" --main-pack "$pck" \
+			--script "$repo/tools/lib/check_export.gd" -- "$@") >"$log" 2>&1 \
 			|| ! grep -q "^Pack check passed: $item" "$log" || grep -q "SCRIPT ERROR:" "$log"; then
 		tail -30 "$log" >&2
 		die "pack failed at $item"
@@ -202,6 +208,12 @@ the 3D world only. The panel shows both render and output sizes.
 Choose New Game to see the opening. Continue keeps your saved progress.
 Look for the bus ticket in Ada's kitchen. Face the front door by the
 boots and press Z to catch the bus. The case file opens in the present.
+
+Optional longer opening
+  If Dusk.app is on your Desktop, quit Dusk and run this in Terminal:
+  open -n "$HOME/Desktop/Dusk.app" --args -- --long-opening
+  Use that command again to Continue. It keeps a separate save.
+  Double-click Dusk.app to return to your usual game.
 
 On your return, walk right, then up the path to the chapel. Press Z
 at the doors. Leave by the centre aisle and find Ada's grave to the

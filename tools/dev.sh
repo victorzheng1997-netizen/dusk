@@ -4,7 +4,7 @@
 # the headless test suite.
 # Prints one short summary line (plus failure lines if tests fail).
 #
-# Usage: tools/dev.sh [--only=substring] [--no-test] [--force-harbour]
+# Usage: tools/dev.sh [--only=substring] [--no-test] [--force-harbour] [--force-prologue]
 set -e
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,11 +13,13 @@ cd "$repo"
 only=""
 run_tests=1
 force_harbour=0
+force_prologue=0
 for arg in "$@"; do
 	case "$arg" in
 		--only=*) only="$arg" ;;
 		--no-test) run_tests=0 ;;
 		--force-harbour) force_harbour=1 ;;
+		--force-prologue) force_prologue=1 ;;
 		-h|--help)
 			sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
 			exit 0
@@ -74,6 +76,13 @@ fi
 mkdir -p "$(dirname "$stamp")"
 printf '%s\n' "$cur_hash" >"$stamp"
 
+# 2b. Rebuild prologue maps when any room or shared builder changed.
+if [ "$force_harbour" -eq 1 ] || [ "$force_prologue" -eq 1 ]; then
+	prologue_status="$(tools/prologue_maps.sh --force --status)"
+else
+	prologue_status="$(tools/prologue_maps.sh --status)"
+fi
+
 # 3. Run the headless test suite (unless --no-test).
 test_status="tests skipped"
 rc=0
@@ -99,5 +108,5 @@ if [ "$run_tests" -eq 1 ]; then
 fi
 
 elapsed="$(python3 -c 'import sys, time; print(f"{time.time() - float(sys.argv[1]):.1f}s")' "$t0")"
-echo "dev.sh: import ok | harbour $harbour_status | $test_status ($elapsed)"
+echo "dev.sh: import ok | harbour $harbour_status | prologue $prologue_status | $test_status ($elapsed)"
 exit "$rc"

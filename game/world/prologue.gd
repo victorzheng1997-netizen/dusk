@@ -67,8 +67,7 @@ var _sway: Tween
 func _ready() -> void:
 	if room.map_id == "cottage" and _feed_first():
 		# Before dawn the kitchen has its own light, cast and triggers.
-		# Loaded here because exported builds leave tools out.
-		feed = load("res://tools/draft/feed_in_game.gd").new()
+		feed = load("res://prologue/feed_in_game.gd").new()
 		feed.name = "Feed"
 		room.add_child(feed)
 		return

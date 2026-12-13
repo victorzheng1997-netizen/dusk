@@ -9,27 +9,25 @@ extends RefCounted
 const FLAG := "long_opening"
 const FED := "fed_litter"
 const LAUNDRY := "laundry_row"
-## The same room as the rehearsal, under its own id. Exports leave tools out,
-## so they have neither this nor the words.
-const ROOM := "res://tools/draft/laundry_row.tscn"
+const ROOM := "res://prologue/laundry_row.tscn"
 const SAVE := "user://long_opening.json"
-## Still the rehearsal's words, so there's only one copy while they change.
-const WORDS := "res://tools/draft/draft.dlg"
+## Shared with the rehearsal. Keep outside the base story directory.
+const WORDS := "res://prologue/opening.dlg"
 const CITY := "city_walk"
 const FLAT := "city_flat"
 const BUS := "last_bus"
 const MAPS := {
 	LAUNDRY: ROOM,
-	CITY: "res://tools/draft/city_walk.tscn",
-	FLAT: "res://tools/draft/city_flat.tscn",
-	BUS: "res://tools/draft/last_bus.tscn",
+	CITY: "res://prologue/city_walk.tscn",
+	FLAT: "res://prologue/city_flat.tscn",
+	BUS: "res://prologue/last_bus.tscn",
 }
 const CALLBACKS := ["ada_grave", "tell_ada", "phone_memory"]
 
 ## New Game starts the longer one. The title sets this from the launch flag.
 static var chosen := false
-## False in every release build, and anywhere the pieces are missing.
-static var installed := OS.is_debug_build() and FileAccess.file_exists(WORDS) and MAPS.values().all(func(path): return ResourceLoader.exists(path))
+## Older builds may lack the city maps and dialogue.
+static var installed := FileAccess.file_exists(WORDS) and MAPS.values().all(func(path): return ResourceLoader.exists(path))
 static var _short := {}
 static var _long := {}
 static var _chapter := {}

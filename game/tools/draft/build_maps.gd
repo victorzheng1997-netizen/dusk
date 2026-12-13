@@ -1,8 +1,9 @@
 extends SceneTree
-## THROWAWAY. Stand-in rooms for the longer prologue, made from plain boxes
-## and art the game already has. tools/play_prologue_draft.sh runs this.
+## Stand-in rooms for the expanded prologue, made from plain boxes and art the
+## game already has. tools/prologue_maps.sh runs this.
 
-const OUT := "res://tools/draft/%s.tscn"
+const OUT := "res://prologue/%s.tscn"
+const ROOMS := ["laundry", "city", "flat"]
 
 
 func _init() -> void:
@@ -15,12 +16,22 @@ func _init() -> void:
 	if parts.reload() != OK:
 		quit(1)
 		return
+	var requested := OS.get_cmdline_user_args()
+	for arg in requested:
+		if arg not in ROOMS:
+			push_error("build_maps.gd: unknown room '%s'" % arg)
+			quit(1)
+			return
+	var dir_err := DirAccess.make_dir_recursive_absolute("res://prologue")
+	if dir_err != OK and dir_err != ERR_ALREADY_EXISTS:
+		push_error("build_maps.gd: could not create res://prologue: %s" % error_string(dir_err))
+		quit(1)
+		return
 	var ok := true
 	var stub: GDScript
-	# The launcher passes a room name so rebuilding one set doesn't replace
-	# the generated node IDs in both unrelated scenes. No arguments builds all.
-	var requested := OS.get_cmdline_user_args()
-	for id in ["laundry", "city", "flat"]:
+	# Callers pass room names so rebuilding one set does not replace
+	# the generated node IDs in unrelated scenes. No arguments builds all.
+	for id in ROOMS:
 		if not requested.is_empty() and id not in requested:
 			continue
 		var b = parts.new()

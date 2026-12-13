@@ -1,5 +1,5 @@
 extends Node
-## THROWAWAY. Mr Dunmore gets Rook's coat, his own shoes and a lift up, then
+## Mr Dunmore gets Rook's coat, his own shoes and a lift up, then
 ## walks home with Jean. He stops on the way to wave at the first bus.
 ##
 ## Each beat is one of the draft's gestures, built in the order it plays, so

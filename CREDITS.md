@@ -58,6 +58,7 @@ listed here, people and models alike.
   telephone staging, moving cords, blanket animation, the double ring, whistle and pen cues,
   and ticket hunt route checks. City shopfronts, shelter, driver, key,
   suitcase art and staging, and portrait continuity in the rehearsal.
+  Mac release integration and packaged save checks for the seven-part opening.
   Lead writer of the [four leads’ character bible](docs/story/character-bible.md).
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
   T3 Code: original lead developer. Design docs and plans, initial game code and tests
@@ -84,6 +85,7 @@ listed here, people and models alike.
   night, the coat and walk home, the telephone and the final bus ride.
   Ticket hunt continuity, rehearsal replay menu, save compatibility
   and funeral handoff tests for all three goodbyes.
+  Shared scene director for the packaged opening and rehearsal.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and
   battle sprites, the harbour texture and prop kit, UI frames, battle
@@ -99,6 +101,7 @@ listed here, people and models alike.
   games present dialogue. Chapter 1 staging for Pike and the quiet
   moment with Wick after the confrontation. Ada's back view and
   walk for the cottage stairs, and Wick's portraits as a puppy.
+  Prologue map generation and checks for stale maps before export.
   PhotoCraft adaptations of the key, report and eulogy poses for Kit,
   Pike and Harrow. First studies of Pip's seated, button and hiding poses.
   Character bible review of voices, everyday interactions and acting.

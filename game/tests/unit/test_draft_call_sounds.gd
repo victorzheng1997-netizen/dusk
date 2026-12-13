@@ -1,6 +1,6 @@
 extends RefCounted
 
-const Sounds := preload("res://tools/draft/call_sounds.gd")
+const Sounds := preload("res://prologue/call_sounds.gd")
 
 
 func test_bell_stops_shaking_between_bursts_and_before_the_next_ring():
@@ -21,6 +21,6 @@ func test_bell_stops_shaking_between_bursts_and_before_the_next_ring():
 func test_dinner_whistle_repeats_and_pens_last_stroke_precedes_rooks_reply():
 	var whistle := Sounds.whistle()
 	T.ok(whistle.data == Sounds.whistle().data)
-	var script := FileAccess.get_file_as_string("res://tools/draft/draft.dlg")
+	var script := FileAccess.get_file_as_string("res://prologue/opening.dlg")
 	var beat := script.get_slice("@pose draft pen\n@beat ", 1).get_slice("\n", 0).to_int()
 	T.ok(Sounds.pen().get_length() * 1000 <= beat)

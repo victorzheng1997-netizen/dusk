@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="PackedScene" path="res://tools/draft/flat.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://prologue/flat.tscn" id="1"]
 
 [node name="CityFlat" instance=ExtResource("1")]
 metadata/map_id = "city_flat"

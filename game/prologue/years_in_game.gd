@@ -1,4 +1,4 @@
-extends "res://tools/draft/night_in_game.gd"
+extends "res://prologue/night_in_game.gd"
 ## Reuse the same stage directions as the rehearsal. The game has already
 ## loaded the right map and will open the next one when play returns.
 
@@ -16,8 +16,3 @@ func play() -> void:
 		6: await _telephone()
 		7: await _last_bus()
 	_forget_rehearsal()
-
-
-func _hand_over() -> void:
-	# MapPassage finishes the opening when the churchyard loads.
-	pass

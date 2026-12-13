@@ -1,4 +1,4 @@
-extends "res://tools/draft/draft.gd"
+extends "res://prologue/director.gd"
 ## The rehearsal's Part 4 inside the real game. LaundryRow owns the map, the
 ## save and where the story goes next. This only performs the scene.
 
@@ -34,8 +34,3 @@ func _dress() -> void:
 	room.rook.use_frames(YOUNG)
 	room.case_ui.process_mode = Node.PROCESS_MODE_DISABLED
 	room.rig.global_position = room.rig._goal()
-
-
-## The number keys only jump between parts in the rehearsal.
-func _can_jump() -> bool:
-	return false

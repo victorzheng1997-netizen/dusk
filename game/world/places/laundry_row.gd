@@ -18,8 +18,7 @@ func begin() -> void:
 	room.rook.position = _door
 	room.rook.face_toward(_door + Vector3.BACK)
 	room.rook.reset_physics_interpolation()
-	# Loaded here because exported builds leave tools out.
-	_night = load("res://tools/draft/night_in_game.gd").new()
+	_night = load("res://prologue/night_in_game.gd").new()
 	_night.name = "Night"
 	room.add_child(_night)
 

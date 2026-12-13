@@ -31,7 +31,7 @@ func _begin(expanded := false) -> void:
 	Game.busy = false
 	Game.story = old_story.duplicate()
 	if expanded:
-		var extra := DlgParser.parse(FileAccess.get_file_as_string("res://tools/draft/draft.dlg"))
+		var extra := DlgParser.parse(FileAccess.get_file_as_string("res://prologue/opening.dlg"))
 		Game.story.merge(extra.nodes, true)
 
 

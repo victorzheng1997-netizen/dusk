@@ -1,5 +1,5 @@
 extends Node3D
-## THROWAWAY. The phone on Rook's worktop, and who has hold of the receiver.
+## The phone on Rook's worktop, and who has hold of the receiver.
 ## It also stages what Wick does with the slippers.
 ##
 ## Every movement goes on the draft's own gesture tween, so a quick Confirm
@@ -32,7 +32,7 @@ const DROPS := [Vector3(1.95, 0, -1.02), Vector3(2.3, 0, -0.92)]
 ## sit under the sole.
 const SLIPPER := "res://art/world/props/city_slipper.png"
 const RED := Color(1.9, 0.85, 0.8)
-const Handset := preload("res://tools/draft/corded_handset.gd")
+const Handset := preload("res://prologue/corded_handset.gd")
 
 var draft: Node
 var receiver := Handset.new("flat_handset", BASE + Vector3(-0.17, 0.05, 0.05), true)

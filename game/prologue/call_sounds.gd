@@ -1,5 +1,5 @@
 extends RefCounted
-## Temporary foley for the rehearsal. All variation is local to the sound,
+## Temporary foley for the opening. All variation is local to the sound,
 ## so playing a cue never changes the game's random sequence.
 
 const RATE := 22050

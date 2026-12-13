@@ -2,7 +2,7 @@ extends RefCounted
 ## Wardrobe continuity on both answers at the bench. Test the exact images:
 ## the normal dialogue fallback would silently put the old coat back on.
 
-const SCRIPT := "res://tools/draft/draft.dlg"
+const SCRIPT := "res://prologue/opening.dlg"
 
 
 func test_wick_ages_between_the_city_and_the_call():

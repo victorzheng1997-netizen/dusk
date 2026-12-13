@@ -12,7 +12,7 @@ func tune(sound: HarbourSound) -> void:
 
 
 func begin() -> void:
-	_scene = load("res://tools/draft/years_in_game.gd").new()
+	_scene = load("res://prologue/years_in_game.gd").new()
 	_scene.name = "Years"
 	room.add_child(_scene)
 
