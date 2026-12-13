@@ -80,7 +80,10 @@ listed here, people and models alike.
   of the prologue and Chapter 1, including dialogue, scene continuity and
   what players can learn on different routes. Research into how similar
   games present dialogue. Chapter 1 staging for Pike and the quiet
-  moment with Wick after the confrontation.
+  moment with Wick after the confrontation. Ada's back view and
+  walk for the cottage stairs.
+- **Nano Banana** (Google, via Antigravity; the exact version was not
+  reported): the reference painting for Ada's back view.
 - **Codex built-in image generation** (OpenAI; the exact model was not
   reported): the high-resolution reference paintings Sol and Astra worked from. They
   are kept under `art/reference/` and the `work/` folders.

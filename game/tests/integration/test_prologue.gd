@@ -196,6 +196,64 @@ func test_ticket_acting_lets_go_before_rook_walks():
 	_finish()
 
 
+func test_ada_stands_on_the_stairs_in_view_from_every_place_rook_searches():
+	await _start()
+	var h := tree.current_scene as Harbour
+	var memory := h.get_node("Prologue")
+	var ada: Sprite3D = memory.ada
+	T.ok(ada != null and ada.is_visible_in_tree(), "Ada is in the house while she talks")
+	if ada == null:
+		_finish()
+		return
+	T.eq([ada.get_meta("frame"), ada.flip_h], ["idle_right_0", true], "she faces Rook")
+	var rig := h.get_node("CameraRig") as CameraRig
+	var cam := rig.get_node("Camera") as Camera3D
+	# Opening mark, dresser, desk, coat, chair, table, front door, stairs.
+	for at: Vector3 in [h.rook.position, Vector3(-5, 0, -2), Vector3(-1.95, 0, -1.6), Vector3(0.34, 0, -2.4), Vector3(2.13, 0, -1.4), Vector3(-4.24, 0, 2.35), Vector3(0, 0, 2.79), Vector3(5, 0, 1)]:
+		h.rook.position = at
+		rig.global_position = rig._goal()
+		var screen := func(p: Vector3) -> Vector2:
+			var local := cam.global_transform.affine_inverse() * p
+			var scale := 180.0 / (tan(deg_to_rad(cam.fov) * 0.5) * -local.z)
+			return Vector2(320 + local.x * scale, 180 - local.y * scale)
+		var feet := screen.call(ada.global_position) as Vector2
+		var head := screen.call(ada.global_position + Vector3.UP * 1.69) as Vector2
+		T.ok(head.y > 4.0 and feet.x < 620.0, "Rook at %s: head %s" % [at, head])
+		T.ok(feet.y < 164.0, "Rook at %s: boots %s clear her portrait" % [at, feet])
+	h.rook.position = Vector3(5, 0, 1)
+	h.rook.moved.emit(h.rook.position)
+	T.eq(ada.get_meta("frame"), "idle_down_0", "she looks down at Rook below her")
+	_finish()
+
+
+func test_ada_goes_upstairs_once_rook_has_the_tickets():
+	await _start()
+	var h := tree.current_scene as Harbour
+	var memory := h.get_node("Prologue")
+	T.ok(memory.ada != null, "Ada is in the house")
+	if memory.ada == null:
+		_finish()
+		return
+	_read(h.dialogue)
+	T.ok(memory.ada.visible)
+	var from: Vector3 = memory.ada.position
+	h.dialogue_requested.emit("morning_ada_tea")
+	T.ok(memory.ada.visible, "she stays for her last line")
+	_read(h.dialogue)
+	T.ok(memory.ada.visible, "she walks, she never blinks out")
+	memory._climb.custom_step(0.5)
+	T.ok(memory.ada.position.y > from.y and memory.ada.position.z < from.z)
+	T.ok(memory.ada.get_meta("frame").begins_with("walk_up"))
+	memory._climb.custom_step(60.0)
+	T.ok(not memory.ada.visible)
+	# Coming back to this save finds her already upstairs.
+	T.ok(Game.continue_game())
+	T.eq(Game.travel("cottage", Game.state.position, Game.state.facing), OK)
+	await tree.scene_changed
+	T.ok(tree.current_scene.get_node("Prologue").ada == null)
+	_finish()
+
+
 func test_reveal_and_shutter_run_without_text_or_input():
 	var h := await _at_stop()
 	var box := h.dialogue

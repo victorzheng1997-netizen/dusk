@@ -24,6 +24,13 @@ const PUP_FLAME := {
 	"sleep": Vector2(-17, 10),
 }
 
+## The kitchen flight, from the bottom tread (game/tools/build_interior.gd).
+const STAIR_FOOT := Vector3(5.0, 0.263, 0.31)
+const STAIR_STEP := Vector3(0, 0.23, -0.32)
+const STAIR_TOP := 10
+## High enough to clear her own portrait, low enough to stay in frame.
+const ADA_TREAD := 4
+
 # Marks on the cobbles. Hands meet the basket from either side.
 const BASKET_X := 0.72
 ## Puts the actors' hands over the puppy and behind the basket's near rim.
@@ -45,6 +52,7 @@ var ride: Node3D
 var beat := ""
 
 var _tween: Tween
+var _climb: Tween
 var _landing := false
 var _shade: ColorRect
 var _sway: Tween
@@ -79,7 +87,7 @@ func _ready() -> void:
 func _kitchen(air: Environment) -> void:
 	air.ambient_light_color = Color("#FFF1D8")
 	air.ambient_light_energy = 2.0
-	# Begin halfway across the kitchen, looking up to Ada on the landing.
+	# Begin halfway across the kitchen, looking up to Ada on the stairs.
 	# Keep Rook above the dialogue panel by the table and the front door.
 	if not Game.state.has_position():
 		rook.position = Vector3(0, 0, 0.25)
@@ -112,10 +120,49 @@ func _kitchen(air: Environment) -> void:
 		sun.spot_attenuation = 0.4
 		light.add_child(sun)
 		sun.look_at_from_position(light.global_position + Vector3(-0.5, 2.1, -0.4), Vector3(light.global_position.x + 0.75, 0, 0.1))
+	# Ada has come halfway down to talk. She's keeping Rook off the stairs
+	# until the puppy is ready, and goes back up for her.
+	if not Game.state.has_flag("packed_ticket"):
+		ada = _actor("Ada", ADA)
+		ada.position = _tread(ADA_TREAD)
+		ada.reset_physics_interpolation()
+		rook.moved.connect(_watch)
+		_watch(rook.position)
 	room.dialogue.closed.connect(func(_label):
 		rook.pose_facing = ""
 		rook.set_pose("")
+		if ada and not _climb and Game.state.has_flag("packed_ticket"):
+			_go_up()
 	)
+
+
+func _tread(i: int) -> Vector3:
+	return STAIR_FOOT + STAIR_STEP * i
+
+
+## Ada keeps her eyes on Rook around the kitchen.
+func _watch(at: Vector3) -> void:
+	var aside := at.x - ada.position.x
+	var frame := "idle_down_0" if absf(aside) < 1.2 else "idle_right_0"
+	if ada.get_meta("frame", "") != frame or ada.flip_h != (aside < -1.2):
+		_look(ada, frame, aside < -1.2)
+
+
+## One tread a stride, up past the top of the frame.
+func _go_up() -> void:
+	rook.moved.disconnect(_watch)
+	_climb = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_climb.tween_callback(_look.bind(ada, "idle_up_0"))
+	_climb.tween_interval(0.12)
+	for i in range(ADA_TREAD + 1, STAIR_TOP + 1):
+		# Each foot lands on its own tread.
+		var stride := 0 if i % 2 else 2
+		_climb.tween_callback(_look.bind(ada, "walk_up_%d" % stride))
+		_climb.tween_property(ada, "position", _tread(i), 0.16).set_trans(Tween.TRANS_SINE)
+		_climb.tween_callback(_noise.bind("step_wood"))
+		_climb.tween_callback(_look.bind(ada, "walk_up_%d" % (stride + 1)))
+		_climb.tween_interval(0.1)
+	_climb.tween_callback(ada.hide)
 
 
 func _bus_stop(air: Environment) -> void:
@@ -207,7 +254,7 @@ func _shadow(under: Node3D) -> void:
 
 ## Show a painted frame, named without its `pose_`. Frames face right.
 func _look(who: Sprite3D, frame: String, left := false) -> void:
-	var path := "%s/%s.png" % [who.get_meta("dir"), frame if frame.begins_with("idle") else "pose_" + frame]
+	var path := "%s/%s.png" % [who.get_meta("dir"), frame if frame.begins_with("idle") or frame.begins_with("walk") else "pose_" + frame]
 	var tex: Texture2D = load(path)
 	who.texture = tex
 	who.flip_h = left

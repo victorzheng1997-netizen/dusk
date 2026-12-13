@@ -140,7 +140,7 @@ CONTRACT["chars/wick"].update({f"pose_{n}": (160, 96) for n in
 CONTRACT["chars/young_rook"] = dict.fromkeys(
     char_names() + ["pose_" + n for n in "ticket reach lift hold tap offer".split()], (128, 128))
 CONTRACT["chars/ada"] = dict.fromkeys(
-    "idle_down_0 idle_right_0 pose_bend pose_tie pose_camera pose_wave".split(), (128, 128))
+    "idle_down_0 idle_up_0 idle_right_0 walk_up_0 walk_up_1 walk_up_2 walk_up_3 pose_bend pose_tie pose_camera pose_wave".split(), (128, 128))
 CONTRACT["chars/puppy_wick"] = dict.fromkeys(
     "idle_down_0 idle_right_0 pose_sleep pose_peek pose_held pose_paw".split(), (64, 64))
 CONTRACT["props"].update(day_window=(112, 112), wicker_basket=(80, 48), wicker_front=(80, 48))

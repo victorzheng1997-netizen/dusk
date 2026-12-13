@@ -21,7 +21,8 @@ Keep the puppy separate from Rook for the flame shader. Her collar has one
 small loop and one long tail of burgundy ribbon. She has no name tag yet.
 
 [Story cues](../game/story/prologue.dlg) drive the [memory](../game/world/prologue.gd).
-Ada calls from upstairs while Rook finds the tickets. The stop, the ride
+Ada stands halfway up the stairs while Rook finds the tickets, then goes
+back up for the puppy. The stop, the ride
 and the nine-year cut all play before the funeral. Only the memory uses
 the daylight windows and the wicker basket. Check all three goodbyes,
 their callbacks and Continue with [the prologue tests](../game/tests/integration/test_prologue.gd).
