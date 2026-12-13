@@ -78,6 +78,8 @@ var _choices: VBoxContainer
 var _voice: AudioStreamPlayer
 var _toast: Label
 var ending: EndingCard
+## What was said earlier, to scroll back through.
+var past := ConversationLog.new()
 
 
 func _ready() -> void:
@@ -85,6 +87,7 @@ func _ready() -> void:
 	_build()
 	ending = EndingCard.new()
 	add_child(ending)
+	add_child(past)
 	_root.visible = false
 	_toast.visible = false
 
@@ -110,6 +113,7 @@ func begin(label: String) -> bool:
 	Game.busy = true
 	_gestured = false
 	_cast.clear()
+	Game.state.remember("break")
 	_next()
 	return true
 
@@ -136,10 +140,27 @@ func advance() -> void:
 func choose(i: int) -> void:
 	if not choice_pending() or i < 0 or i >= _choice_options.size():
 		return
+	Game.state.remember("choice", _choice_options[i].text)
 	_runner.choose(i)
 	_choice_options = []
 	_choices.visible = false
 	_next()
+
+
+## Looks back over the talk so far, or over the last one while Rook walks.
+## Never during a gesture, a fight or an ending card.
+func open_log() -> bool:
+	if past.is_open() or ending.visible:
+		return false
+	if _open and (_waiting_battle or in_beat()):
+		return false
+	if not _open:
+		if Game.busy:
+			return false
+		Game.busy = true
+		past.closed.connect(func(): Game.busy = false, CONNECT_ONE_SHOT)
+	past.open(Game.state.log)
+	return true
 
 
 ## Called by the battle flow. An optional label replaces the rest of the
@@ -217,7 +238,7 @@ func _next() -> void:
 				return
 			"clue":
 				Game.clue_added.emit(e.id)
-				show_toast("C   Case file updated")
+				show_toast("{case_file}   Case file updated")
 			"heal":
 				show_toast("Party recovered")
 			"battle":
@@ -257,6 +278,7 @@ func _show(speaker: String, mood: String, text: String) -> void:
 	_name.text = info.get("name", speaker.capitalize()) if speaker != "" else ""
 	if info.get("silent", false) or (speaker != "wick" and not GameData.species(speaker).is_empty()):
 		_name.text = ""  # Behaviour under a portrait, with no spoken attribution.
+	Game.state.remember("line" if _name.text != "" else "narr", text, _name.text)
 	_portrait_path = _find_portrait(speaker, mood)
 	_voice_pitch = info.get("voice", 1.0) if _name.text != "" else 0.0
 	_voice_wait = 0.0
@@ -453,7 +475,7 @@ static func _choice_bar(on: bool) -> StyleBox:
 
 
 func show_toast(message: String) -> void:
-	_toast.text = message
+	Controls.prompt(_toast, message)
 	_toast.visible = true
 	_toast_left = TOAST_TIME
 
@@ -509,6 +531,8 @@ func _speak(letter: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if past.is_open():
+		return
 	if _toast_left > 0.0:
 		_toast_left -= delta
 		if _toast_left <= 0.0:
@@ -529,7 +553,9 @@ func _process(delta: float) -> void:
 		_marker.position = _marker_home + Vector2(0, Time.get_ticks_msec() / 400 % 2)
 	if Engine.get_process_frames() == _opened_frame:
 		return
-	if choice_pending():
+	if Input.is_action_just_pressed("log"):
+		open_log()
+	elif choice_pending():
 		if Input.is_action_just_pressed("move_up"):
 			_choice_index = posmod(_choice_index - 1, _choice_options.size())
 			_highlight()

@@ -60,7 +60,7 @@ static func answers() -> Array:
 func _ready() -> void:
 	layer = 30
 	DialogueBox.style_body(_hint)
-	_hint.text = "X   Skip to the funeral"
+	Controls.prompt(_hint, "{cancel}   Skip to the funeral")
 	_hint.add_theme_font_size_override("font_size", 12)
 	_hint.position = Vector2(400, 12)
 	_hint.size = Vector2(224, 20)
@@ -82,7 +82,7 @@ func can_open() -> bool:
 	var room: Harbour = draft.room
 	if not is_instance_valid(room) or get_tree().root.has_node("MapPassage"):
 		return false
-	if draft.is_moving() or room.dialogue.in_beat():
+	if draft.is_moving() or room.dialogue.in_beat() or room.dialogue.past.is_open():
 		return false
 	return room.dialogue.is_open() or not Game.busy
 
@@ -196,7 +196,7 @@ func _build() -> void:
 	controls.add_theme_stylebox_override("panel", UiArt.frame("nameplate"))
 	_root.add_child(controls)
 	var keys := Label.new()
-	keys.text = "W / S   Move       Z   Select       X   Back"
+	Controls.prompt(keys, "{up_down}   Move       {confirm}   Select       {cancel}   Back")
 	keys.position = Vector2(12, 9)
 	keys.size = Vector2(584, 28)
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -1,8 +1,9 @@
 class_name PauseMenu
 extends CanvasLayer
-## Esc menu: Party, Case File, Save, Options, Music credits, Back.
+## Esc menu: Party, Case File, Conversation log, Save, Options, Music credits, Back.
 
 signal open_case_file
+signal open_log
 
 const LEVELS := ["volume", "music", "ambience", "effects"]
 const SETTINGS := ["text_speed", "volume", "music", "ambience", "effects",
@@ -45,11 +46,11 @@ func _ready() -> void:
 	add_child(_root)
 	var panel := Panel.new()
 	panel.position = Vector2(440, 16)
-	panel.size = Vector2(184, 166)
+	panel.size = Vector2(184, 180)
 	panel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(panel)
 	_menu = MenuList.new()
-	_menu.position = Vector2(15, 12)
+	_menu.position = Vector2(15, 9)
 	_menu.add_theme_constant_override("separation", 0)
 	panel.add_child(_menu)
 	_menu.chosen.connect(_on_chosen)
@@ -74,15 +75,15 @@ func _ready() -> void:
 	controls.add_theme_stylebox_override("panel", UiArt.frame("nameplate"))
 	_root.add_child(controls)
 	_keys = Label.new()
-	_keys.text = "WASD   Move      Shift   Run      Z   Interact      C   Case file      X   Back"
+	_controls = "{move}   Move     {run}   Run     {confirm}   Interact     {case_file}   Case file     {log}   Log     {cancel}   Back"
 	if Game.state.has_flag("prologue_pending"):
-		_keys.text = "WASD   Move      Shift   Run      Z   Interact      X   Back"
+		_controls = "{move}   Move      {run}   Run      {confirm}   Interact      {log}   Log      {cancel}   Back"
+	Controls.prompt(_keys, _controls)
 	_keys.position = Vector2(12, 9)
 	_keys.size = Vector2(584, 28)
 	_keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_keys.modulate = Color("#F3E5CC")
 	controls.add_child(_keys)
-	_controls = _keys.text
 	_build_settings()
 	get_window().size_changed.connect(_update_readout, CONNECT_DEFERRED)
 	_root.visible = false
@@ -100,14 +101,14 @@ func open() -> bool:
 	Game.busy = true
 	_sub = ""
 	if Game.state.has_flag("prologue_pending"):
-		_menu.set_items(["Save", "Options", "Music credits", "Back"])
+		_menu.set_items(["Conversation log", "Save", "Options", "Music credits", "Back"])
 	else:
-		_menu.set_items(["Party", "Case File", "Save", "Options", "Music credits", "Back"])
+		_menu.set_items(["Party", "Case File", "Conversation log", "Save", "Options", "Music credits", "Back"])
 	_menu.active = true
 	_root.get_node("Detail").visible = false
 	_settings.hide()
 	_readout.get_parent().hide()
-	_keys.text = _controls
+	Controls.prompt(_keys, _controls)
 	_root.visible = true
 	return true
 
@@ -137,6 +138,9 @@ func _on_chosen(item: String) -> void:
 		"Case File":
 			close()
 			open_case_file.emit()
+		"Conversation log":
+			close()
+			open_log.emit()
 		"Save":
 			var err := Game.save_now()
 			_show_detail("saved", "Saved." if err == OK else "Couldn't save: %s" % error_string(err))
@@ -147,7 +151,7 @@ func _on_chosen(item: String) -> void:
 			_root.get_node("Detail").hide()
 			_settings.show()
 			_readout.get_parent().show()
-			_keys.text = "W / S   Select        A / D   Change        X   Back"
+			Controls.prompt(_keys, "{up_down}   Select        {left_right}   Change        {cancel}   Back")
 			_draw_options()
 		"Music credits":
 			_show_detail("credits", MUSIC_CREDITS)
@@ -193,12 +197,12 @@ func _build_settings() -> void:
 	rule.color = Color("#57596D")
 	_settings.add_child(rule)
 	var info := Panel.new()
-	info.position = Vector2(440, 188)
-	info.size = Vector2(184, 106)
+	info.position = Vector2(440, 200)
+	info.size = Vector2(184, 94)
 	info.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(info)
 	_readout = Label.new()
-	_readout.position = Vector2(8, 9)
+	_readout.position = Vector2(8, 3)
 	_readout.size = Vector2(168, 88)
 	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -270,7 +274,7 @@ func _process(_d: float) -> void:
 		elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
 			_settings.hide()
 			_readout.get_parent().hide()
-			_keys.text = _controls
+			Controls.prompt(_keys, _controls)
 			_sub = ""
 			_menu.active = true
 			_root.get_node("Detail").visible = false

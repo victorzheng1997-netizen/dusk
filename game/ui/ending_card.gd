@@ -49,7 +49,7 @@ func _ready() -> void:
 	add_child(shade)
 	_caption = _label(124, 23, Color("#F3E5CC"))
 	_hint = _label(158, 10, Color("#DBB795"))
-	_hint.text = "Z   Continue"
+	Controls.prompt(_hint, "{confirm}   Continue")
 	_dark = ColorRect.new()
 	_dark.size = size
 	_dark.color = Color("#141421")
@@ -94,7 +94,7 @@ func _build_reveal() -> void:
 	_quote.text = "“Mind the spine, Rook. It comes away.”"
 	_continuation = _label(151, 11, Color("#F8C786"))
 	_return_hint = _label(166, 9, Color("#DBB795"))
-	_return_hint.text = "Z   Return to the office"
+	Controls.prompt(_return_hint, "{confirm}   Return to the office")
 	for label in [_quote, _continuation, _return_hint]:
 		label.add_theme_constant_override("outline_size", 5)
 		label.add_theme_color_override("font_outline_color", Color("#141421"))

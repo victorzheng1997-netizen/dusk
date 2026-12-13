@@ -65,10 +65,16 @@ class Watch extends Node:
 			if map.has_node(id):
 				now["scene " + id] = "running"
 		_scenery(map, "World", 2)
+		# Godot numbers unnamed nodes across the whole game, so a new menu
+		# elsewhere renames them. Count them in order instead.
+		var numbers := RegEx.create_from_string("@\\d+")
+		var lights := {}
 		for light in map.find_children("*", "Light3D", true, false):
 			# Flames flicker at random.
 			if light.get_script() == null:
-				now["light " + str(map.get_path_to(light))] = "%s %.2f" % [light.is_visible_in_tree(), light.light_energy]
+				var path := numbers.sub(str(map.get_path_to(light)), "", true)
+				lights[path] = lights.get(path, 0) + 1
+				now["light %s %d" % [path, lights[path]]] = "%s %.2f" % [light.is_visible_in_tree(), light.light_energy]
 		var camera := get_viewport().get_camera_3d()
 		if camera:
 			now["camera"] = "%s tilt %.3f lens %.2f" % [_at(camera.global_position), camera.global_rotation.x, camera.fov]

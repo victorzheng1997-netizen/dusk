@@ -335,6 +335,10 @@ func _run_step(step: Dictionary, _idx: int, shot_name: String, default_beat: flo
 		return await _step_open(str(step.open), float(step.get("timeout", DEFAULT_WAIT_TIMEOUT)))
 	if step.has("close"):
 		return await _step_close(str(step.close))
+	if step.has("controls"):
+		# Recordings show the keys unless a list asks for "playstation" or "gamepad".
+		Controls.use({"playstation": Controls.PLAYSTATION, "gamepad": Controls.GAMEPAD}.get(str(step.controls), Controls.KEYS))
+		return {"action": "controls"}
 	if step.has("weather"):
 		var w := _harbour.get_node_or_null("CameraRig/Weather") as Weather
 		if w:

@@ -2,6 +2,26 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
+## Controller and conversation log | 13 December 2026
+
+Dusk plays on a controller. Prompts name the buttons of whatever was touched last, with PlayStation shapes for a DualSense.
+
+| Action | Keys | DualSense |
+| --- | --- | --- |
+| Move | WASD or arrows | Left stick or D-pad |
+| Run | Shift | R2 or Square |
+| Interact, next line, select | Z | Cross |
+| Back | X | Circle |
+| Case file | C | Triangle |
+| Conversation log | L | L1 |
+| Pause menu | Esc | Options |
+
+- Put every new prompt through `Controls.prompt(label, "{confirm}   Continue")` ([controls.gd](../game/autoload/controls.gd)). Never write a key's name in a label. A test looks for them.
+- The left stick walks at any angle. In menus one flick is one step.
+- The [log](../game/dialogue/conversation_log.gd) holds the last 200 lines, with the answers Rook gave. It opens during a line or a choice, while walking and from the pause menu. It stays shut during gestures, fights and ending cards. Saves keep it. Old saves start with an empty one.
+- `tools/shoot.sh tools/shots/controls_and_log.json build/controls` films both. Recordings show keys unless a list has `{"controls": "playstation"}`.
+- Still to check: a real DualSense. The tests use simulated input.
+
 ## Seven-part prologue | 13 December 2026
 
 Vic approved the switch. Choose New Game in Dusk to play all seven parts. Continue preserves the route in the save, including the original short opening. The ordinary slot is `user://save.json`. Finishing the prologue unlocks X during the next feed to choose a goodbye and skip to the funeral.

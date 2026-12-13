@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Version 2 stores where Rook stands in metres. Version 1 had a 2D grid cell.
 const SAVE_VERSION := 2
+const LOG_MAX := 200
+const LOG_KINDS := ["line", "narr", "choice", "break"]
 
 var flags := {}
 var party: Array = []  # of Creature
@@ -16,6 +18,9 @@ var facing := Vector2.DOWN
 ## What each examined thing would say next, as a hash of its words.
 ## It twinkles again once the story changes them.
 var looked := {}
+## The latest things said, oldest first: {kind, who, text}. A "break" starts
+## each conversation.
+var log: Array[Dictionary] = []
 
 
 func has_position() -> bool:
@@ -33,6 +38,14 @@ func has_flag(f: String) -> bool:
 	return flags.get(f, false) == true
 
 
+func remember(kind: String, text := "", who := "") -> void:
+	if kind == "break" and not log.is_empty() and log[-1].kind == "break":
+		return
+	log.append({"kind": kind, "who": who, "text": text})
+	if log.size() > LOG_MAX:
+		log = log.slice(-LOG_MAX)
+
+
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
@@ -43,6 +56,7 @@ func to_dict() -> Dictionary:
 		"position": [position.x, position.y, position.z] if has_position() else null,
 		"facing": [facing.x, facing.y],
 		"looked": looked.duplicate(),
+		"log": log.duplicate(true),
 	}
 
 
@@ -75,6 +89,10 @@ static func from_dict(d: Dictionary) -> GameStateData:
 		for label in seen:
 			if label is String and (seen[label] is float or seen[label] is int):
 				s.looked[label] = int(seen[label])
+	var said = d.get("log")
+	for e in (said if said is Array else []):
+		if e is Dictionary and e.get("kind") in LOG_KINDS and e.get("text", "") is String and e.get("who", "") is String:
+			s.remember(e.kind, e.get("text", ""), e.get("who", ""))
 	return s
 
 

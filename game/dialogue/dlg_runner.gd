@@ -138,7 +138,9 @@ func choices_ahead() -> Array:
 ## The words a scene would show now, up to its first choice or battle.
 ## Runs on a copy, so nothing in the game changes.
 static func preview(nodes: Dictionary, state: GameStateData, label: String) -> String:
-	var ahead := DlgRunner.new(nodes, GameStateData.from_dict(state.to_dict()))
+	var copy := state.to_dict()
+	copy.erase("log")
+	var ahead := DlgRunner.new(nodes, GameStateData.from_dict(copy))
 	var words := PackedStringArray()
 	if not ahead.start(label):
 		return ""

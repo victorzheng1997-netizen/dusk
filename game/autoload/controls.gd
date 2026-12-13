@@ -1,0 +1,152 @@
+extends Node
+## The "Controls" autoload: which device Rook is being played with, what its
+## buttons are called, and how its stick works the menus.
+##
+## The actions and their keys and buttons are in project.godot. The left stick
+## has its own four actions, so it can walk at any angle and speed. Menus listen
+## to move_*, and a flick of the stick presses one of those once.
+
+## The player picked up something else.
+signal changed
+
+enum {KEYS, PLAYSTATION, GAMEPAD}
+
+## What each action is called on KEYS, PLAYSTATION and GAMEPAD.
+const NAMES := {
+	"move": ["WASD", "L stick", "L stick"],
+	"up_down": ["W / S", "Up / Down", "Up / Down"],
+	"left_right": ["A / D", "Left / Right", "Left / Right"],
+	"confirm": ["Z", "✕", "A"],
+	"cancel": ["X", "○", "B"],
+	"case_file": ["C", "△", "Y"],
+	"log": ["L", "L1", "LB"],
+	"run": ["Shift", "R2", "RT"],
+	"pause": ["Esc", "Options", "Menu"],
+}
+const SONY := 0x054C
+const PROMPTS := &"control_prompts"
+const OWN_FONT := &"control_own_font"
+const STEPS := {
+	"move_up": Vector2.UP, "move_down": Vector2.DOWN,
+	"move_left": Vector2.LEFT, "move_right": Vector2.RIGHT,
+}
+## Tilt that counts as a press, and the lower one that lets it go.
+const FLICK := 0.6
+const LET_GO := 0.4
+
+var device := KEYS
+
+## The game's fonts have no ✕ or ○. Menlo's shapes are one size and sit level
+## with the words. Without it the system picks a font that has them.
+var _shapes := FontVariation.new()
+## The move_* action the stick is holding down, or "".
+var _step := ""
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = -100  # Menus read the stick in the same frame.
+	var menlo := SystemFont.new()
+	menlo.font_names = ["Menlo"]
+	menlo.font_weight = 700
+	_shapes.base_font = menlo
+	_shapes.variation_embolden = 0.6
+	# Tests and recordings show the keys, whatever is plugged in.
+	if DisplayServer.get_name() == "headless" or Engine.get_write_movie_path() != "":
+		return
+	Input.joy_connection_changed.connect(_on_connection)
+	for pad in Input.get_connected_joypads():
+		_on_connection(pad, true)
+
+
+func use(kind: int) -> void:
+	if kind == device:
+		return
+	device = kind
+	for label: Label in get_tree().get_nodes_in_group(PROMPTS):
+		_write(label)
+	changed.emit()
+
+
+## "{confirm}   Select" with the button's name in it.
+func fill(template: String) -> String:
+	var names := {}
+	for action in NAMES:
+		names[action] = NAMES[action][device]
+	return template.format(names)
+
+
+## Sets a label's text and keeps the button names in it right. Style the label
+## first: it may borrow the button shapes on top of its own font.
+func prompt(label: Label, template: String) -> void:
+	label.set_meta(PROMPTS, template)
+	label.add_to_group(PROMPTS)
+	_write(label)
+
+
+func _write(label: Label) -> void:
+	label.text = fill(label.get_meta(PROMPTS))
+	# Only while they're needed, because they make the line a little taller.
+	if device == PLAYSTATION and not label.has_meta(OWN_FONT):
+		var own := label.get_theme_font("font")
+		var both := FontVariation.new()
+		both.base_font = own
+		both.fallbacks = [_shapes]
+		label.set_meta(OWN_FONT, own)
+		label.add_theme_font_override("font", both)
+	elif device != PLAYSTATION and label.has_meta(OWN_FONT):
+		label.add_theme_font_override("font", label.get_meta(OWN_FONT))
+		label.remove_meta(OWN_FONT)
+
+
+static func is_playstation(pad_name: String, info: Dictionary) -> bool:
+	var n := pad_name.to_lower()
+	for word in ["dualsense", "dualshock", "playstation", "sony", "ps3", "ps4", "ps5"]:
+		if n.contains(word):
+			return true
+	return str(info.get("vendor_id", "")) == str(SONY)
+
+
+func _use_pad(pad: int) -> void:
+	use(PLAYSTATION if is_playstation(Input.get_joy_name(pad), Input.get_joy_info(pad)) else GAMEPAD)
+
+
+func _on_connection(pad: int, connected: bool) -> void:
+	if connected:
+		_use_pad(pad)
+	elif Input.get_connected_joypads().is_empty():
+		use(KEYS)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		use(KEYS)
+	elif event is InputEventJoypadButton:
+		_use_pad(event.device)
+	elif event is InputEventJoypadMotion:
+		if absf(event.axis_value) >= FLICK:
+			_use_pad(event.device)
+		_let_go()
+
+
+func _stick() -> Vector2:
+	return Input.get_vector("stick_left", "stick_right", "stick_up", "stick_down")
+
+
+func _let_go() -> void:
+	if _step != "" and _stick().dot(STEPS[_step]) < LET_GO:
+		Input.action_release(_step)
+		_step = ""
+
+
+func _process(_delta: float) -> void:
+	# Both axes of a flick have arrived by now, so its main direction is clear.
+	_let_go()
+	var at := _stick()
+	if _step != "" or at.length() < FLICK:
+		return
+	if absf(at.x) > absf(at.y):
+		_step = "move_right" if at.x > 0.0 else "move_left"
+	else:
+		_step = "move_down" if at.y > 0.0 else "move_up"
+	Input.action_press(_step)

@@ -42,6 +42,8 @@ var _frames := {}
 var _walk_time := 0.0
 var _walk_frame := -1  # Idle or a held pose.
 var _script_steps := []
+## Walking on a controller's stick, at any angle.
+var _on_stick := false
 
 
 func _ready() -> void:
@@ -94,7 +96,10 @@ func _physics_process(delta: float) -> void:
 	velocity.z = flat.y
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
 	if input.length() > 0.2:
-		_face(input)
+		if _on_stick:
+			_steer_face(input)
+		else:
+			_face(input)
 	var before := global_position
 	move_and_slide()
 	if global_position.distance_squared_to(before) > 0.000001:
@@ -104,6 +109,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _read_input() -> Vector2:
+	_on_stick = false
 	if input_override != null:
 		return (input_override as Vector2).limit_length(1.0)
 	if not _script_steps.is_empty():
@@ -115,6 +121,10 @@ func _read_input() -> Vector2:
 	if not player_controlled or _game_busy():
 		return Vector2.ZERO
 	running = Input.is_action_pressed("run")
+	var stick := Input.get_vector("stick_left", "stick_right", "stick_up", "stick_down")
+	_on_stick = not stick.is_zero_approx()
+	if _on_stick:
+		return stick
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down").limit_length(1.0)
 
 
@@ -192,6 +202,16 @@ func footing(p: Vector3) -> Vector3:
 	if not floor_hit.is_empty():
 		at.y = maxf(at.y, floor_hit.position.y)
 	return at
+
+
+## A thumb never holds an exact diagonal. Keep the facing until the stick is
+## clearly past it, so the sprite doesn't flicker between two sides.
+func _steer_face(v: Vector2) -> void:
+	var ahead := v.dot(DIRS[facing])
+	if ahead > v.length() * 0.6:
+		facing_vec = v.normalized()
+	else:
+		_face(v)
 
 
 func _face(v: Vector2) -> void:

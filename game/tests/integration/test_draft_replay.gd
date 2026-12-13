@@ -137,6 +137,20 @@ func test_x_opens_it_and_every_way_back_returns_to_the_same_line():
 	_finish(draft)
 
 
+func test_closing_the_log_does_not_offer_the_skip():
+	var draft := await _start(["prologue_done"])
+	var box: DialogueBox = draft.room.dialogue
+	await _press(draft, "log")
+	T.ok(box.past.is_open())
+	await _press(draft, "cancel")
+	T.ok(not box.past.is_open() and not draft.replay.is_open(), "one X closes the log and no more")
+	await _press(draft, "cancel")
+	T.ok(draft.replay.is_open())
+	await _press(draft, "log")
+	T.ok(not box.past.is_open(), "no log behind the skip menu")
+	_finish(draft)
+
+
 func test_it_also_waits_for_a_free_rook_and_stays_out_of_the_pause_menu():
 	var draft := await _start(["prologue_done"])
 	var r = draft.replay
@@ -288,6 +302,9 @@ func test_all_three_answers_leave_the_save_new_game_leaves():
 		T.eq(h.rook.frames_dir, "res://art/world/chars/rook")
 		T.ok(not is_instance_valid(draft), "the first scene is gone")
 		var save := _saved(Game.save_path)
+		T.eq(save.log, [], "nobody heard the scenes that were skipped")
+		T.ok(not normal.log.is_empty())
+		save.log = normal.log
 		T.eq(save, normal)
 		for flag: String in save.flags:
 			T.ok(not (flag == "draft" or flag == "prologue_pending" or flag.begins_with("d_")), flag)

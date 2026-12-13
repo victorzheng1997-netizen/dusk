@@ -203,6 +203,14 @@ Controls
   Z / Space / Enter  talk, confirm
   X / Backspace    back        C      case file
   Esc              menu (save, sound, display, graphics)
+  L                read back what people said
+
+A controller works too. On a PlayStation one:
+  Left stick       move        R2     run
+  Cross            talk, confirm
+  Circle           back        Triangle  case file
+  L1               read back what people said
+  Options          menu
 
 In Options, select Resolution with the arrows and use left or right to
 change it. Native fills the available 16:9 area. Render scale changes

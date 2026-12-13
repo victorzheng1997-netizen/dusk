@@ -73,7 +73,7 @@ func _ready() -> void:
 		add_child(rule)
 	_label("Greyhallow Harbour", 122, 22, Color("#F8C786"))
 	_prompt = _label("", 154, 20, Color("#F8C786"))
-	_label("W / S   Move       Z   Select", 312, 18, Color("#B9BDCC"))
+	Controls.prompt(_label("", 312, 18, Color("#B9BDCC")), "{up_down}   Move       {confirm}   Select")
 	_menu = TitleMenu.new()
 	_menu.position = Vector2(394, 178)
 	_menu.add_theme_constant_override("separation", 4)

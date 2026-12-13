@@ -329,15 +329,15 @@ func _update_hint() -> void:
 		keys.append("Up/Down  Select")
 	if _page == Page.EVIDENCE and not _entries.is_empty():
 		if _marked.size() == 2:
-			keys.append("Z  Connect pair")
+			keys.append("{confirm}  Connect pair")
 		elif _marked.is_empty():
-			keys.append("Z  Mark clue")
+			keys.append("{confirm}  Mark clue")
 		else:
-			keys.append("Z  Unmark" if _marked.has(_entries[_index].id) else "Z  Mark second")
+			keys.append("{confirm}  Unmark" if _marked.has(_entries[_index].id) else "{confirm}  Mark second")
 	elif _page == Page.DEDUCTIONS and not _entries.is_empty():
-		keys.append("Z  Read card")
-	keys.append("X  Close" if _marked.is_empty() else "X  Undo    C  Close")
-	_hint.text = "    ".join(keys)
+		keys.append("{confirm}  Read card")
+	keys.append("{cancel}  Close" if _marked.is_empty() else "{cancel}  Undo    {case_file}  Close")
+	Controls.prompt(_hint, "    ".join(keys))
 
 
 func _add_row(entry: Dictionary, selected: bool) -> void:
@@ -463,4 +463,4 @@ func _build_card() -> void:
 	_card.add_child(prompt)
 	var hint := _label(prompt, Rect2(12, 6, 160, 30), GOLD, 22)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.text = "Z or X   Continue"
+	Controls.prompt(hint, "{confirm}   Continue")

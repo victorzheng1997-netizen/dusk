@@ -120,6 +120,7 @@ func _add_screens() -> void:
 	pause_menu = PauseScene.instantiate()
 	add_child(pause_menu)
 	pause_menu.open_case_file.connect(func(): case_ui.open.call_deferred())
+	pause_menu.open_log.connect(func(): dialogue.open_log.call_deferred())
 	var sound := HarbourSound.new()
 	sound.name = "HarbourSound"
 	place.tune(sound)
@@ -353,5 +354,7 @@ func _process(_delta: float) -> void:
 		interact()
 	elif Input.is_action_just_pressed("case_file") and not has_node("Prologue"):
 		case_ui.open()
+	elif Input.is_action_just_pressed("log"):
+		dialogue.open_log()
 	elif Input.is_action_just_pressed("pause"):
 		pause_menu.open()

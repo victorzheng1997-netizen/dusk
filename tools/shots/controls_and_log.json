@@ -1,0 +1,19 @@
+{
+	"name": "controls_and_log", "beat": 0.5,
+	"steps": [
+		{"controls": "playstation"},
+		{"dialogue": "intro"}, {"talk": true}, {"wait": 0.3},
+		{"walk_to": "keeper"}, {"face": "keeper"}, {"wait": 0.8}, {"still": "prompt"},
+		{"talk": true}, {"wait": 0.5},
+		{"face": "wick"}, {"dialogue": "wick_idle"}, {"talk": true}, {"wait": 0.6},
+		{"press": "log"}, {"wait": 0.8}, {"still": "log"},
+		{"press": "move_left"}, {"wait": 0.6}, {"still": "log_up"},
+		{"press": "cancel"}, {"wait": 0.4}, {"still": "back_at_the_choice"},
+		{"choose": 0, "beat": 0.5}, {"talk": true}, {"wait": 0.5},
+		{"press": "pause"}, {"wait": 0.5}, {"still": "pause"},
+		{"press": "move_up", "repeat": 3}, {"press": "confirm"}, {"wait": 0.5}, {"still": "options"},
+		{"press": "cancel"}, {"press": "cancel"}, {"wait": 0.3},
+		{"press": "case_file"}, {"wait": 0.5}, {"still": "case_file"},
+		{"controls": "keys"}, {"wait": 0.4}, {"still": "case_file_keys"}, {"press": "cancel"}, {"wait": 0.3}
+	]
+}

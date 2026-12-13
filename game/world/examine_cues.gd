@@ -2,7 +2,7 @@ class_name ExamineCues
 extends CanvasLayer
 ## Shows what Rook can use. A small twinkle marks a thing with something new
 ## to say once Rook is a few steps away. Within reach, the prompt floats over
-## whatever Z would use. Both are drawn on the 640 x 360 UI grid.
+## whatever Confirm would use. Both are drawn on the 640 x 360 UI grid.
 
 ## Where the light catches each thing, in metres.
 const POINTS := {
@@ -44,6 +44,8 @@ const STAR := [0, 1, 3, 5, 3, 1, 0, 0, 0, 0, 0]
 const STAR_FPS := 8.0
 
 var plate := PanelContainer.new()
+## The button that uses it.
+var key := Label.new()
 var word := Label.new()
 var stars := Control.new()
 
@@ -68,13 +70,12 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	plate.add_child(row)
-	var key := Label.new()
-	key.text = "Z"
 	key.add_theme_stylebox_override("normal", _box(DialogueBox.GOLD, 4, 4, 0))
 	for l: Label in [key, word]:
 		l.add_theme_font_override("font", DialogueBox.FONT)
 		l.add_theme_font_size_override("font_size", 12)
 		row.add_child(l)
+	Controls.prompt(key, "{confirm}")
 	key.add_theme_color_override("font_color", Color("#171625"))
 	word.add_theme_color_override("font_color", DialogueBox.CREAM)
 	plate.hide()
