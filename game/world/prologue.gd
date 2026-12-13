@@ -372,6 +372,7 @@ func _stop_beat(t: Tween, next: String) -> void:
 			t.tween_property(ada, "position:x", thumb, 0.2)
 		"lift":
 			# Let Rook meet the puppy before Ada gets the camera out.
+			room.dialogue.show_listener(DialogueBox.PUPPY, "happy")
 			_look(ada, "idle_right_0", true)
 			rig.frame_story(_stage(0.74) + Vector3(0, 0.1, 0), 19, 14.5)
 			_rook("lift")
@@ -500,7 +501,7 @@ func _depart(t: Tween) -> void:
 
 
 func _board() -> void:
-	room.dialogue.dismiss_listener()
+	room.dialogue.show_listener(DialogueBox.PUPPY)
 	if not ride:
 		_build_ride()
 	rook.position = RIDE

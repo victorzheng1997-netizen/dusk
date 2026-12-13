@@ -137,7 +137,7 @@ func _lines(choices: Array) -> Array:
 			h.dialogue.choose(choices.pop_front())
 			continue
 		if memory.beat == "departure" and not h.dialogue.in_beat():
-			T.ok(not h.dialogue._cast.has(false), "Ada stays at the bus stop")
+			T.ok(h.dialogue._cast[false].ends_with("puppy_wick_neutral.png"), "Ada stays at the bus stop")
 		var line := [memory.beat, h.dialogue.in_beat()]
 		if out.is_empty() or out[-1] != line:
 			out.append(line)
@@ -251,6 +251,32 @@ func test_ada_goes_upstairs_once_rook_has_the_tickets():
 	T.eq(Game.travel("cottage", Game.state.position, Game.state.facing), OK)
 	await tree.scene_changed
 	T.ok(tree.current_scene.get_node("Prologue").ada == null)
+	_finish()
+
+
+func test_the_puppy_has_her_own_portrait_when_rook_talks_to_her():
+	var h := await _at_stop()
+	var box := h.dialogue
+	var seen := {}
+	for i in 80:
+		if not box.is_open() or "Want up" in box._plain and not box.in_beat():
+			break
+		if box.choice_pending():
+			box.choose(0)
+		else:
+			box.advance()
+		if not box.in_beat() and box._speaker != "":
+			seen[box._plain] = box._cast.get(false, "")
+	for line: String in seen:
+		var puppy: bool = "puppy_wick" in seen[line]
+		T.eq(puppy, line.begins_with("Hi, sweetheart") or line.begins_with("Want up"), line)
+		if line.begins_with("Hi, sweetheart"):
+			T.ok(seen[line].ends_with("puppy_wick_happy.png"), seen[line])
+	T.ok("Want up" in box._plain, "reached the ride")
+	# She is the one being spoken to, so she never sits in the dark.
+	if box._swap and box._swap.is_valid():
+		box._swap.custom_step(1.0)
+	T.eq(box._slots[false].modulate, Color.WHITE)
 	_finish()
 
 

@@ -255,7 +255,7 @@ func test_people_have_voices_and_narration_does_not():
 
 
 func test_everyone_with_a_face_has_a_large_portrait():
-	for id: String in ["ada", "young_rook", "rook", "wick", "gull", "kit", "keeper", "lad", "harrow", "grace", "bryony", "lettie", "pike", "ferris", "drownbell", "haarmoth", "tinclaw"]:
+	for id: String in ["ada", "young_rook", "puppy_wick", "rook", "wick", "gull", "kit", "keeper", "lad", "harrow", "grace", "bryony", "lettie", "pike", "ferris", "drownbell", "haarmoth", "tinclaw"]:
 		var found := false
 		for file in ResourceLoader.list_directory("res://art/busts"):
 			found = found or file.begins_with(id + "_")

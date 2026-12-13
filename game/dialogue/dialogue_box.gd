@@ -30,6 +30,8 @@ const DROP := 12.0
 const DIMMED := Color(0.42, 0.42, 0.5)
 const CHOICE_GAP := 7.0
 const ROOKS := ["rook", "young_rook"]
+## Too young to speak. She stays lit while Rook talks to her.
+const PUPPY := "puppy_wick"
 ## A last row shorter than this share of the column looks stranded.
 const STRAY := 0.4
 const CHOICE_DELAY := 0.25
@@ -154,6 +156,11 @@ func resume(label := "") -> void:
 ## Remove the person opposite Rook when they leave during a scene.
 func dismiss_listener() -> void:
 	_cast.erase(false)
+
+
+## Put someone who never speaks opposite Rook, until the next person talks.
+func show_listener(id: String, mood := "neutral") -> void:
+	_cast[false] = _find_portrait(id, mood)
 
 
 func in_beat() -> bool:
@@ -294,7 +301,8 @@ func _place(speaker: String, left: bool, text: String) -> void:
 				face.modulate.a = 0.0  # Someone else steps in.
 			face.set_meta("who", who)
 			face.texture = load(path)
-		var tint := Color.WHITE if talking else DIMMED
+		var lit := talking or path.get_file().begins_with(PUPPY)
+		var tint := Color.WHITE if lit else DIMMED
 		tint.a = 1.0 if shown else 0.0
 		var area := DialogueLayout.portrait(side, talking)
 		if not settled:

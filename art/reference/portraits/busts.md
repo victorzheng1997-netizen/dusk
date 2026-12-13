@@ -8,6 +8,7 @@ Astra with the background removed in PhotoCraft. Nothing was repainted.
 | Rook | `art/rook/portraits/` |
 | Rook at eighteen, Ada | B and A on the sheets in `art/reference/prologue/portraits/` |
 | Wick | `art/portraits/wick/` |
+| Wick at eight weeks | `art/reference/prologue/portraits/puppy-wick-portrait-source.png`, painted by Neon |
 | Gull, the lad, Tobias | `art/gull/`, `art/lad/`, `art/tobias/` |
 | Kit | `art/reference/kit/` |
 | Bryony, Lettie | `art/reference/inn/` |

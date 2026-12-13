@@ -81,9 +81,10 @@ listed here, people and models alike.
   what players can learn on different routes. Research into how similar
   games present dialogue. Chapter 1 staging for Pike and the quiet
   moment with Wick after the confrontation. Ada's back view and
-  walk for the cottage stairs.
+  walk for the cottage stairs, and Wick's portraits as a puppy.
 - **Nano Banana** (Google, via Antigravity; the exact version was not
-  reported): the reference painting for Ada's back view.
+  reported): the reference paintings for Ada's back view
+  and Wick's puppy portraits.
 - **Codex built-in image generation** (OpenAI; the exact model was not
   reported): the high-resolution reference paintings Sol and Astra worked from. They
   are kept under `art/reference/` and the `work/` folders.
