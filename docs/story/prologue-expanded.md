@@ -9,12 +9,12 @@ By the time Rook and Wick get off the bus for the funeral, the player should kno
 | 1 | The five o'clock feed | Puppy | Let go of the controls. Watch Ada take the boot upstairs. | 1:18 |
 | 2 | The ticket hunt | Upstairs | Try the door before finding the tickets. | 0:50 |
 | 3 | The bus stop | Puppy | Look for the ears before Ada explains the ticket. | 0:58 |
-| 4 | First night in the city | Puppy | Watch the tail when Rook says “wick”. | 1:48 |
+| 4 | First night in the city | Puppy | Watch the tail when Rook says “wick”. | 1:45 |
 | 5 | The man in his slippers | Three | Try walking away from the bench. | 2:10 |
-| 6 | The telephone | Nine | Listen for the dinner whistle and Pike’s pen. | 2:38 |
+| 6 | The telephone | Nine | Listen for the dinner whistle and Pike’s pen. | 2:34 |
 | 7 | The last bus | Nine | Compare the seat with the first ride. | 0:06 |
 
-The “You” route took 9:50 at simulated reading speed. The other two runs took 9:39 and 9:38. The launcher truncates each part to whole seconds and stops timing at the funeral handoff. A first human playthrough is still needed to judge length. See the [current handoff](../HANDOFF.md#expanded-prologue-rehearsal--13-december-2026) for checks and open work. The review near the end of this script records the original production brief.
+The “You” route took 9:44 at simulated reading speed. The other two runs took 9:32 and 9:31. The launcher truncates each part to whole seconds and stops timing at the funeral handoff. A first human playthrough is still needed to judge length. See the [current handoff](../HANDOFF.md#expanded-prologue-rehearsal--13-december-2026) for checks and open work. The review near the end of this script records the original production brief.
 
 Directions are in *italics*. Choices start with an arrow.
 
@@ -453,7 +453,7 @@ Keep the pen audible on Thursday and name the writing here for players with soun
 
 ## 7. The last bus
 
-*The flat goes dark. The same two on a bus seat at night with rain on the glass.*
+*The flat goes dark. The same two on the bus at night with rain on the glass. Wick rests her chin on the knee Rook tapped on the first ride.*
 
 > The last bus back to Greyhallow.
 

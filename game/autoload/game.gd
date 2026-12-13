@@ -85,7 +85,9 @@ func continue_game() -> bool:
 	var s := SaveSystem.load_state(save_path)
 	if s == null:
 		return false
-	if not MAPS.has(s.map):
+	if s.map == LongOpening.LAUNDRY and not LongOpening.installed:
+		LongOpening.finish(s)
+	if not has_map(s.map):
 		# A place on a map this build doesn't have means nothing in the
 		# harbour: keep the story and start at the spawn.
 		push_warning("saved map '%s' is unknown, using the harbour" % s.map)
@@ -96,8 +98,14 @@ func continue_game() -> bool:
 	return true
 
 
+func has_map(id: String) -> bool:
+	return MAPS.has(id) or (id == LongOpening.LAUNDRY and LongOpening.installed)
+
+
 ## The scene for a map id. An unknown id gives the harbour.
 func map_path(id: String) -> String:
+	if id == LongOpening.LAUNDRY and LongOpening.installed:
+		return LongOpening.ROOM
 	return MAPS.get(id, MAPS[START_MAP])
 
 
@@ -106,7 +114,7 @@ func map_path(id: String) -> String:
 ## the fade and Game.busy, and the new map saves from its _ready. On an error
 ## nothing has changed and the current map stays open.
 func travel(id: String, at: Vector3, facing: Vector2) -> Error:
-	if not MAPS.has(id):
+	if not has_map(id):
 		push_warning("can't travel to unknown map '%s'" % id)
 		return ERR_DOES_NOT_EXIST
 	var err := get_tree().change_scene_to_file(map_path(id))

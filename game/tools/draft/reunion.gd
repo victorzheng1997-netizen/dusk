@@ -114,7 +114,9 @@ func coat() -> void:
 		given = true
 		wear("coat"))
 	_noise(t, "bedding")
-	t.tween_interval(0.5)
+	# Let go at his collar, then clear his face before holding the pose.
+	t.tween_property(r, "position:x", 6.13, 0.18).set_trans(Tween.TRANS_SINE)
+	t.tween_interval(0.32)
 	# Backwards, still looking at him.
 	_go(t, [[r, Vector3(6.45, 0, 10.45), true]], 0.28)
 	_rook(t, "")
@@ -154,10 +156,18 @@ func up() -> void:
 	t.tween_callback(wear.bind("rise"))
 	_noise(t, "bedding")
 	t.tween_interval(0.5)
-	t.tween_callback(wear.bind("idle_right_0"))
+	# Their leaning frames have off-centre feet. Keep the shoes planted
+	# as they straighten, then let the first steps close the gap.
+	t.tween_callback(func():
+		wear("idle_right_0")
+		old.position.x -= WorldScale.px(10)
+		old.reset_physics_interpolation())
 	t.tween_interval(0.4)
-	t.tween_callback(draft._pose.bind(jean, "", ""))
-	t.tween_callback(func(): wear("idle_right_0", true))
+	t.tween_callback(func():
+		draft._pose(jean, "", "")
+		jean.position.x += WorldScale.px(17)
+		jean.reset_physics_interpolation()
+		wear("idle_right_0", true))
 	t.tween_interval(0.2)
 	_go(t, [[old, KERB, true], [jean, KERB + ARM, true]], 1.5)
 	t.tween_callback(func(): wear("idle_right_0", true))

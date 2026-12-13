@@ -79,6 +79,8 @@ func test_rapid_confirm_hands_every_goodbye_to_an_untouched_funeral():
 				read.append(before.dialogue._plain)
 			before.dialogue.advance()
 		T.ok("The last bus back to Greyhallow." in read)
+		T.eq(before.wick.pose, "chin")
+		T.ok(is_equal_approx(before.wick.position.x - before.rook.position.x, WorldScale.px(57)), "chin on the knee before the fade")
 		for i in 200:
 			if tree.current_scene and tree.current_scene.get_instance_id() != old_id:
 				break

@@ -26,6 +26,18 @@ func _poses(events: Array) -> Array:
 	return events.filter(func(e): return e.t == "pose").map(func(e): return e.pose)
 
 
+func test_sitting_by_the_bed_needs_only_one_confirm():
+	var parsed := DlgParser.parse(FileAccess.get_file_as_string("res://tools/draft/draft.dlg"))
+	var state := GameStateData.new()
+	var runner := DlgRunner.new(parsed.nodes, state)
+	for attempt in 2:
+		state.set_flag("d_sitting", false)
+		T.ok(runner.start("d4_bed"))
+		T.eq(runner.next().t, "end")
+		T.ok(state.has_flag("d_sitting"))
+		T.ok(state.has_flag("d_tried_sitting"))
+
+
 func test_all_three_goodbyes_reach_the_naming():
 	for route in [["miss_kettle", "rattling"], ["miss_pups", "thumping"], ["miss_ada", "joke"]]:
 		var events := _play("d4_call", route[0])

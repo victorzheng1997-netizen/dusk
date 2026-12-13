@@ -135,6 +135,12 @@ CONTRACT["chars/pip"] = dict.fromkeys(("idle_right_0", "pose_show", "pose_hide")
 CONTRACT["chars/wick"].update({f"pose_{n}": (160, 96) for n in
                                ("sleep", "sleep_breathe", "peek", "sprawl")})
 
+# Wick at three uses the same paw and flame positions as Wick at nine.
+CONTRACT["chars/wick_city"] = {
+    name: CONTRACT["chars/wick"][name] for name in char_names() +
+    ["pose_" + n for n in "chin happy paws sit sit_blink sit_breathe sniff sprawl".split()]
+}
+
 # Nine years earlier. These actors have their own costumes and gestures.
 CONTRACT["chars/young_rook"] = dict.fromkeys(
     char_names() + ["pose_" + n for n in "ticket reach lift hold tap offer phone phone_sit sleep".split()], (128, 128))

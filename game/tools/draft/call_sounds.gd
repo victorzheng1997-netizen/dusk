@@ -66,7 +66,7 @@ static func pen() -> AudioStreamWAV:
 			var next := 1.78 * cos(TAU * pitch * speed / RATE) * current - 0.81 * previous + grain
 			previous = current
 			current = next
-			samples[at + i] = (0.016 * next + 0.032 * grain) * pressure
+			samples[at + i] = (0.022 * next + 0.044 * grain) * pressure
 	return _clip(samples)
 
 
@@ -84,5 +84,5 @@ static func whistle() -> AudioStreamWAV:
 			phase += TAU * tone[0] * bend / RATE
 			var env := smoothstep(0, 0.12, w) * (1.0 - smoothstep(0.68, 1.0, w))
 			var breath := rng.randf_range(-0.038, 0.038)
-			samples.append((sin(phase) + breath) * env * 0.21)
+			samples.append((sin(phase) + breath) * env * 0.135)
 	return _clip(samples)

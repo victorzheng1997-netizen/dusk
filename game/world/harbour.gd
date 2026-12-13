@@ -23,6 +23,7 @@ const PLACES := {
 	"marsh": preload("res://world/places/marsh.gd"),
 	"cannery": preload("res://world/places/cannery.gd"),
 	"office": preload("res://world/places/cannery.gd"),
+	"laundry_row": preload("res://world/places/laundry_row.gd"),
 }
 ## How far Rook can reach (feet to feet, or feet to a trigger box), metres.
 const REACH := 1.3
@@ -61,6 +62,7 @@ var pause_menu: PauseMenu
 
 func _ready() -> void:
 	Game.options.apply_graphics(self)
+	LongOpening.tell()
 	place = PLACES[map_id].new(self)
 	encounters = Encounters.new(self)
 	congregation = Game.state.has_flag("funeral_pending") and not Game.state.has_flag("service_done")
@@ -262,6 +264,9 @@ func _interaction_target() -> Dictionary:
 func action_for(target: Dictionary) -> String:
 	if MapPassage.available(target.label):
 		return MapPassage.DOORS[target.label][3]
+	var spot: Trigger = target.get("spot")
+	if spot and not spot.action_text.is_empty():
+		return spot.action_text
 	if target.label in ["yard_rest", "inn_bed"]:
 		return "Rest"
 	if target.label == "inn_regulars":

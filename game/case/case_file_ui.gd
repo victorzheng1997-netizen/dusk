@@ -60,7 +60,8 @@ func is_open() -> bool:
 
 
 func open() -> bool:
-	if _open or Game.busy:
+	# A scene that turns it off would never let it close again.
+	if _open or Game.busy or process_mode == Node.PROCESS_MODE_DISABLED:
 		return false
 	_open = true
 	_opened_frame = Engine.get_process_frames()

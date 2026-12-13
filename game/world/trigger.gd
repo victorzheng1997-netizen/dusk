@@ -11,6 +11,10 @@ extends Area3D
 @export var required_for_slice := false
 @export var size := Vector3.ONE
 
+## Optional cues for props placed while the scene is running.
+var action_text := ""
+var prompt_point := Vector3.INF
+
 
 func is_active(state: GameStateData) -> bool:
 	if requires_flag != "" and not state.has_flag(requires_flag):

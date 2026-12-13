@@ -9,6 +9,8 @@ extends Node
 ##   --goodbye=0..2  which answer --auto gives Ada
 ##   --replay        offers the skip to the funeral as if this weren't the first
 ##                   time. With --auto, takes it and checks the funeral save
+##   --continue      restarts the saved part or resumes Chapter 1.
+##                   Anything else starts the prologue again and saves over it
 ## Someone who has finished the prologue gets that offer anyway: X in Part 1.
 
 
@@ -25,5 +27,6 @@ func _ready() -> void:
 			"--stills": draft.stills = value
 			"--goodbye": draft.goodbye = clampi(int(value), 0, 2)
 			"--replay": draft.offer = true
+			"--continue": draft.resume = true
 			"--pick": draft.pick = int(value)
 	get_tree().root.add_child.call_deferred(draft)

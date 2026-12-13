@@ -293,6 +293,12 @@ func _hand(x: float, y: float) -> Vector3:
 func _on_pose(actor: String, pose: String) -> void:
 	if actor == "memory":
 		play(pose)
+	elif actor == "draft":
+		# Three gestures only the longer goodbye asks for.
+		match pose:
+			"show_tickets": _rook("ticket")
+			"reach_in": _rook("reach")
+			"paw_up": _nest("paw", NEST, true)
 
 
 func _cue(cue: String) -> void:

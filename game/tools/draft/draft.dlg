@@ -155,9 +155,6 @@ young_rook(neutral): Well, it's got a window.
 young_rook(nervous): Hey, it's all right. It's only the laundry.
 
 === d4_bed
-* Sit on the floor with your back to the bed. -> d4_sit
-
-=== d4_sit
 @set d_tried_sitting
 @set d_sitting
 @end
@@ -491,6 +488,8 @@ rook(neutral): Come on, love.
 
 === d7_bus
 @beat 900
+@pose draft last_knee
+@beat 1150
 > The last bus back to Greyhallow.
 
 # Two Chapter 1 scenes that used to explain those calls. Now the player has

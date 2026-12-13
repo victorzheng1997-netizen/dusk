@@ -50,6 +50,8 @@ func _ready() -> void:
 		else:
 			get_tree().change_scene_to_file.call_deferred(HARBOUR)
 		return
+	if LongOpening.asked_for():
+		LongOpening.choose()
 	# capture.sh places this rehearsal's save beside the temporary movie.
 	if OS.is_debug_build() and "--title-tour" in OS.get_cmdline_user_args() and OS.has_environment("DUSK_TITLE_DIR"):
 		Game.save_path = OS.get_environment("DUSK_TITLE_DIR").path_join("title_tour.json")
@@ -159,6 +161,8 @@ func _start_new() -> void:
 	Game.new_game()
 	Game.state.set_flag("funeral_pending")
 	Game.state.set_flag("prologue_pending")
+	if LongOpening.chosen:
+		Game.state.set_flag(LongOpening.FLAG)
 	Game.state.map = "cottage"
 	_depart(Game.map_path(Game.state.map), true)
 

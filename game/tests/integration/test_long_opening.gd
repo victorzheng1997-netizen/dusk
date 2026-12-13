@@ -1,0 +1,326 @@
+extends RefCounted
+## The opt-in longer opening through the real title, bus and Laundry Row.
+## Old saves and an ordinary New Game must never notice it.
+
+const OPENING := preload("res://tests/integration/test_opening_saves.gd")
+const SAVE := "user://test_long_opening.json"
+const MEMORIES := ["miss_kettle", "miss_pups", "miss_ada"]
+const YOUNG := "res://art/world/chars/young_rook"
+
+var tree := Engine.get_main_loop() as SceneTree
+var old_state := Game.state
+var old_path := Game.save_path
+var old_busy := Game.busy
+var old_story := Game.story
+
+
+func _begin() -> void:
+	Game.save_path = SAVE
+	Game.busy = false
+	Game.new_game()
+
+
+func _end() -> void:
+	LongOpening.chosen = false
+	LongOpening.installed = true
+	for node in tree.root.get_children():
+		if node is MapPassage:
+			node.free()
+	if tree.current_scene:
+		tree.current_scene.free()
+	for tail in ["", ".tmp"]:
+		if FileAccess.file_exists(SAVE + tail):
+			DirAccess.remove_absolute(SAVE + tail)
+	Game.state = old_state
+	Game.save_path = old_path
+	Game.busy = old_busy
+	Game.story = old_story
+
+
+func _title(item: String) -> Harbour:
+	for node in tree.root.get_children():
+		if node is MapPassage:
+			node.free()
+	Game.busy = false
+	Game.state = GameStateData.new()
+	T.eq(tree.change_scene_to_file("res://ui/title_screen.tscn"), OK)
+	await tree.scene_changed
+	tree.current_scene.choose(item)
+	await tree.scene_changed
+	await tree.process_frame
+	return tree.current_scene as Harbour
+
+
+func _settled(old_id: int) -> Harbour:
+	for i in 900:
+		var h := tree.current_scene as Harbour
+		if h and h.get_instance_id() != old_id and not tree.root.has_node("MapPassage"):
+			return h
+		await tree.process_frame
+	T.ok(false, "the next place never opened")
+	return tree.current_scene as Harbour
+
+
+## Reads to the end. Returns what was said and the story beats in between.
+func _read(h: Harbour, answer := 2) -> Array:
+	var said := []
+	var pose := func(_actor, what): said.append("@" + what)
+	h.dialogue.request_pose.connect(pose)
+	for i in 160:
+		if not h.dialogue.is_open():
+			break
+		if h.dialogue.choice_pending():
+			h.dialogue.choose(answer if h.dialogue._choice_options.size() == 3 else 0)
+			continue
+		if not h.dialogue.in_beat():
+			said.append(h.dialogue._plain)
+		h.dialogue.advance()
+	T.ok(not h.dialogue.is_open(), "the conversation ends")
+	h.dialogue.request_pose.disconnect(pose)
+	return said
+
+
+func _saved() -> GameStateData:
+	return SaveSystem.load_state(SAVE)
+
+
+func _answers(state: GameStateData) -> Array:
+	return MEMORIES.filter(func(flag): return state.has_flag(flag))
+
+
+## From the kitchen to the bus stop.
+func _catch_the_bus(h: Harbour) -> Harbour:
+	_read(h)
+	h.dialogue_requested.emit("morning_ada_tea")
+	_read(h)
+	var id := h.get_instance_id()
+	MapPassage.cross(h, "morning_bus")
+	return await _settled(id)
+
+
+func _check_room(h: Harbour, answer: String, msg: String) -> void:
+	T.eq([h.map_id, Game.state.map], ["laundry_row", "laundry_row"], msg)
+	T.eq([h.rook.frames_dir, h.wick.visible], [YOUNG, false], msg)
+	var saved := _saved()
+	T.eq([saved.map, _answers(saved)], ["laundry_row", [answer]], msg)
+	for flag in ["long_opening", "prologue_pending", "funeral_pending", "packed_ticket"]:
+		T.ok(saved.has_flag(flag), "%s: %s" % [msg, flag])
+	T.ok(not saved.has_flag("prologue_done"), msg)
+
+
+## Plays the first night with the rehearsal's own hands. `until` stops early.
+func _play_night(h: Harbour, until := "") -> Array:
+	var night := h.get_node("Night")
+	night.auto = true
+	night.fast = true
+	var heard := []
+	h.dialogue.closed.connect(func(label): heard.append(label))
+	for i in 9000:
+		if not is_instance_valid(h) or tree.current_scene != h or (until != "" and until in heard):
+			return heard
+		await tree.process_frame
+	T.ok(false, "the night never ended, after %s" % [heard])
+	return heard
+
+
+func _check_funeral(h: Harbour, answer: String, msg: String) -> void:
+	T.eq(h.map_id, "churchyard", msg)
+	T.ok(h.congregation and h.wick.visible and not h.has_node("Prologue") and not h.has_node("Night"), msg)
+	T.eq(h.rook.frames_dir, "res://art/world/chars/rook", msg)
+	var saved := _saved()
+	var flags := saved.flags.keys()
+	flags.sort()
+	var expected := ["funeral_pending", "long_opening", "morning_began", "packed_ticket", "prologue_done", answer]
+	expected.sort()
+	T.eq(flags, expected, msg)
+	T.eq([saved.map, saved.party.size(), saved.case_file.clues], ["churchyard", 1, []], msg)
+	T.ok(not MapPassage.available("quay_road"), msg + ": no way round the funeral")
+
+
+func test_every_goodbye_rides_to_laundry_row_and_on_to_the_funeral():
+	var calls := ["What's that rattling?", "What's that thumping?", "I remembered my joke."]
+	for goodbye in 3:
+		var msg: String = MEMORIES[goodbye]
+		_begin()
+		LongOpening.chosen = true
+		var h := await _title("New Game")
+		T.ok(Game.state.has_flag("long_opening"))
+		h = await _catch_the_bus(h)
+		T.ok(h.has_node("Prologue") and h.dialogue.is_open(), "the real goodbye")
+		var stop := h.get_instance_id()
+		var said := _read(h, goodbye)
+		for part in ["@show_tickets", "@reach_in", "@paw_up", "You are.", "Want up?"]:
+			T.ok(part in said, "%s: %s" % [msg, part])
+		T.ok(not said.any(func(line): return "Nine years later" in line), "the years wait for the last bus")
+		h = await _settled(stop)
+		_check_room(h, msg, msg)
+		var lines := []
+		h.dialogue.closed.connect(func(label): lines.append(label))
+		var room := h.get_instance_id()
+		var heard := {}
+		var night := h.get_node("Night")
+		night.auto = true
+		night.fast = true
+		for i in 9000:
+			if not is_instance_valid(h) or tree.current_scene != h:
+				break
+			if h.dialogue.is_open():
+				heard[h.dialogue._plain] = true
+			await tree.process_frame
+		T.eq(lines.slice(-3), ["d4_lift", "d4_lift_again", "d4_call"], msg)
+		for i in 3:
+			T.eq(heard.has(calls[i]), i == goodbye, "%s on the phone: %s" % [msg, calls[i]])
+		h = await _settled(room)
+		_check_funeral(h, msg, msg)
+		T.ok(is_same(Game.story, old_story), "Chapter 1 has its own words back")
+		_end()
+
+
+func test_quitting_in_laundry_row_starts_the_night_again_with_the_same_goodbye():
+	for until in ["", "d4_start", "d4_bed", "d4_lift_again"]:
+		var msg: String = "quit after " + until
+		_begin()
+		LongOpening.chosen = true
+		var h := await _title("New Game")
+		h = await _catch_the_bus(h)
+		var stop := h.get_instance_id()
+		_read(h, 1)
+		h = await _settled(stop)
+		if until != "":
+			await _play_night(h, until)
+			await tree.process_frame
+		T.eq(_saved().map, "laundry_row", msg)
+		# The launch flag only matters to New Game. The save knows the rest.
+		LongOpening.chosen = false
+		h = await _title("Continue")
+		for i in 200:
+			if h.dialogue.is_open():
+				break
+			await tree.process_frame
+		_check_room(h, "miss_pups", msg)
+		T.eq(h.dialogue._plain, "6 Laundry Row. Four flights up.", msg)
+		T.ok(h.rook.position.distance_to(Vector3(2.7, 0, 1.2)) < 0.05, msg + ": back at the door")
+		T.ok(not Game.state.flags.keys().any(func(flag): return flag.begins_with("d_s")), msg)
+		T.ok(not MapPassage.available("go_down") or h.triggers().is_empty(), msg + ": no other way out")
+		var room := h.get_instance_id()
+		await _play_night(h)
+		h = await _settled(room)
+		_check_funeral(h, "miss_pups", msg)
+		_end()
+
+
+func test_quitting_at_the_stop_asks_again_and_keeps_the_longer_road():
+	_begin()
+	LongOpening.chosen = true
+	var h := await _title("New Game")
+	h = await _catch_the_bus(h)
+	for i in 80:
+		if h.dialogue.choice_pending():
+			break
+		h.dialogue.advance()
+	h.dialogue.choose(0)
+	h.dialogue.advance()
+	LongOpening.chosen = false
+	h = await _title("Continue")
+	T.eq(_answers(Game.state), [])
+	var stop := h.get_instance_id()
+	_read(h, 2)
+	h = await _settled(stop)
+	_check_room(h, "miss_ada", "second try")
+	_end()
+
+
+## Launched either way, a save from the short opening takes the short road.
+func test_old_saves_and_an_ordinary_new_game_never_see_laundry_row():
+	for launched in [false, true]:
+		for stage: String in OPENING.OPENING:
+			if stage == "off the last bus":
+				continue
+			_begin()
+			LongOpening.chosen = launched
+			var f := FileAccess.open(SAVE, FileAccess.WRITE)
+			f.store_string(OPENING.OPENING[stage] % OPENING.REST)
+			f.close()
+			var h := await _title("Continue")
+			T.ok(is_same(Game.story, old_story), stage)
+			if h.map_id == "cottage":
+				h = await _catch_the_bus(h)
+			var stop := h.get_instance_id()
+			var said := _read(h, 0)
+			T.eq(said[-1], "Nine years later. The last bus back to Greyhallow.", stage)
+			h = await _settled(stop)
+			T.eq(h.map_id, "churchyard", stage)
+			T.ok(h.congregation and not _saved().has_flag("long_opening") and _saved().has_flag("prologue_done"), stage)
+			T.eq(_answers(_saved()), ["miss_kettle"], stage)
+			_end()
+	_begin()
+	var h := await _title("New Game")
+	var flags := Game.state.flags.keys()
+	flags.sort()
+	T.eq(flags, ["funeral_pending", "prologue_pending"], "New Game as it ships")
+	T.ok(is_same(Game.story, old_story) and h.map_id == "cottage")
+	_end()
+
+
+func test_the_longer_opening_stays_out_of_the_benchmark_and_the_players_slot():
+	T.ok(not Game.MAPS.has("laundry_row") and Game.has_map("laundry_row"))
+	T.eq(Game.map_path("laundry_row"), LongOpening.ROOM)
+	# One source: the builder's room with nothing changed but its id.
+	var scene := FileAccess.get_file_as_string(LongOpening.ROOM)
+	T.ok('path="res://tools/draft/laundry.tscn"' in scene)
+	T.eq([scene.count("[node "), scene.count("[sub_resource"), scene.count("[ext_resource")], [1, 0, 1])
+	T.ok(Harbour.PLACES.has("laundry_row"))
+	T.ok(not LongOpening.asked_for() and not LongOpening.chosen)
+	T.ok(LongOpening.SAVE not in ["user://save.json", "user://dev_save.json", "user://prologue_draft.json"])
+	LongOpening.choose()
+	T.eq([LongOpening.chosen, Game.save_path], [true, LongOpening.SAVE])
+	LongOpening.chosen = false
+	Game.save_path = old_path
+
+
+func _write(flags: Array, map: String) -> void:
+	var state := GameStateData.new()
+	state.party.append(Creature.create("wick", 12))
+	for flag in flags:
+		state.set_flag(flag)
+	state.map = map
+	state.position = Vector3(1, 0, 1)
+	T.eq(SaveSystem.save(state, SAVE), OK)
+
+
+## Exports have no tools folder. A stray save must not look for one.
+func test_a_build_without_laundry_row_takes_its_saves_to_the_funeral():
+	var flags := ["long_opening", "prologue_pending", "funeral_pending", "morning_began", "packed_ticket"]
+	_begin()
+	LongOpening.installed = false
+	T.ok(not Game.has_map("laundry_row") and not LongOpening.asked_for())
+	T.eq(Game.map_path("laundry_row"), Game.map_path("harbour"))
+	T.eq(Game.travel("laundry_row", Vector3.INF, Vector2.DOWN), ERR_DOES_NOT_EXIST)
+	_write(flags + ["miss_pups", "d_sitting"], "laundry_row")
+	var h := await _title("Continue")
+	T.ok(h.get_node("World/Bus").visible and Game.busy, "the last bus is leaving")
+	_check_funeral(h, "miss_pups", "stray night save")
+	_end()
+	# And one from the stop gets the short goodbye, whole.
+	_begin()
+	LongOpening.installed = false
+	_write(flags, "churchyard")
+	h = await _title("Continue")
+	T.ok(is_same(Game.story, old_story))
+	var stop := h.get_instance_id()
+	T.eq(_read(h, 0)[-1], "Nine years later. The last bus back to Greyhallow.")
+	h = await _settled(stop)
+	_check_funeral(h, "miss_kettle", "stray stop save")
+	_end()
+
+
+func test_c_never_opens_a_case_file_that_cannot_close():
+	_begin()
+	for flag in ["long_opening", "prologue_pending", "funeral_pending", "miss_ada"]:
+		Game.state.set_flag(flag)
+	T.eq(Game.travel("laundry_row", Vector3.INF, Vector2.DOWN), OK)
+	await tree.scene_changed
+	var h := tree.current_scene as Harbour
+	Game.busy = false
+	T.ok(not h.case_ui.open() and not Game.busy)
+	_end()

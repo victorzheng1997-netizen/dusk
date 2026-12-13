@@ -148,6 +148,26 @@ func test_prompt_floats_over_the_target_while_walking_and_clear_of_rook():
 		_done(h)
 
 
+func test_action_prompt_replaces_the_marker_only_for_its_own_target():
+	var h := _open("cottage")
+	var spot := _spot(h, "ada_chair")
+	_stand(h, spot, 0.6)
+	spot.prompt_point = spot.global_position + Vector3.UP * 0.4
+	spot.action_text = "Sit by the bed"
+	h.cues.update(0.1)
+	T.ok(h.cues.showing_for(spot))
+	T.ok(not h.cues.showing_for(_spot(h, "ada_coat")))
+	T.eq(h.cues.word.text, "Sit by the bed")
+	T.ok(not h.cues.plate.get_rect().intersects(h.cues.rook_rect()))
+	spot.action_text = "Sit back down"
+	h.cues.update(0.1)
+	T.eq(h.cues.word.text, "Sit back down")
+	Game.busy = true
+	h.cues.update(0.1)
+	T.ok(not h.cues.showing_for(spot))
+	_done(h)
+
+
 func test_both_hide_while_the_game_is_busy():
 	var h := _open("cottage")
 	_stand(h, _spot(h, "ada_chair"), 0.6)

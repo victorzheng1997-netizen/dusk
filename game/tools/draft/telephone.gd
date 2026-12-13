@@ -282,7 +282,7 @@ func vigil() -> void:
 		_pose(t, wick, "", "")
 		t.tween_callback(wick.face_toward.bind(wick.position + Vector3.LEFT))
 	, 0.7)
-	_daybreak(13.0)
+	_daybreak(9.5)
 	await _stage(func(t: Tween):
 		t.tween_callback(draft._gesture_sound.bind("paw"))
 		_walk(t, wick, SLIPPERS[1] + Vector3(0.62, 0, 0), 0.95, Vector3.LEFT))
@@ -295,7 +295,7 @@ func vigil() -> void:
 		_walk(t, wick, STAND + Vector3(-0.86, 0, 0.06), 0.4, Vector3.RIGHT)
 		_pose(t, wick, "chin", "right")
 		t.tween_callback(draft._gesture_sound.bind("bedding"))
-	, 7.5)
+	, 4.0)
 	# Hurrying through the slippers doesn't skip the morning.
 	if _light.is_valid():
 		_light.set_speed_scale(8.0)

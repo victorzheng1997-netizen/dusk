@@ -24,6 +24,7 @@ for mode in reading rapid; do
 			! grep -Fxq "LAUNDRY after=d4_$laundry" "$log" ||
 			! grep -Fxq "$route" "$log" ||
 			! grep -q '^PASS funeral save ' "$log" ||
+			! grep -Fxq "PASS chapel approach" "$log" ||
 			[ "$(grep -c '^PART ' "$log")" -ne 7 ] ||
 			grep -Ev "$dummy" "$log" | grep -Eq 'SCRIPT ERROR|^ERROR:|^WARNING:'; then
 			cat "$log" >&2
@@ -43,10 +44,11 @@ for choice in 0 1 2; do
 	echo "skip, choice $choice"
 	if ! tools/play_prologue_draft.sh --auto --fast --replay --goodbye="$choice" >"$log" 2>&1 ||
 		! grep -Fxq "PASS funeral save $memory" "$log" ||
+		! grep -Fxq "PASS chapel approach" "$log" ||
 		grep -q '^PART ' "$log" ||
 		grep -Ev "$dummy" "$log" | grep -Eq 'SCRIPT ERROR|^ERROR:|^WARNING:'; then
 		cat "$log" >&2
 		exit 1
 	fi
-	grep '^PASS funeral save ' "$log"
+	grep '^PASS ' "$log"
 done

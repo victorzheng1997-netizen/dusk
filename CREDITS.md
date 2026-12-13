@@ -107,6 +107,7 @@ listed here, people and models alike.
   Ada’s walk and carry poses. Rook’s standing and seated phone poses.
   [Young Rook on the telephone and asleep](art/reference/prologue/production/first-night.png).
   Dialogue portraits of Jean and Mr Dunmore, the coat change and Wick at three.
+  Wick’s 23 city frames at age three.
   Five blanket sprites and the wall and worktop phones with separate receivers.
   The baker at Alder’s Bread, Rook’s coat handoff, Jean, Mr Dunmore and their footwear from
   the [city references](art/reference/prologue/city/family-ab.png).

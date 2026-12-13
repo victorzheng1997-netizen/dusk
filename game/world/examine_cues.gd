@@ -116,6 +116,10 @@ func update(delta: float) -> void:
 	stars.queue_redraw()
 
 
+func showing_for(spot: Trigger) -> bool:
+	return plate.visible and _target.get("spot") == spot
+
+
 ## After a look: remember what it would say if asked again.
 func looked_at(label: String) -> void:
 	for spot: Trigger in _room.triggers():
@@ -190,6 +194,8 @@ func _anchor() -> Vector3:
 	if _target.actor:
 		return _drawn(_target.actor) + Vector3.UP * _height(_target.actor)
 	var spot: Trigger = _target.spot
+	if spot.prompt_point.is_finite():
+		return spot.prompt_point + Vector3.UP * 0.12
 	if PROMPTS.has(spot.trigger_id):
 		return PROMPTS[spot.trigger_id]
 	return POINTS.get(spot.trigger_id, spot.global_position + Vector3.UP * 0.9) + Vector3.UP * 0.12
