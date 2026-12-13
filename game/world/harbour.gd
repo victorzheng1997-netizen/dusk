@@ -23,6 +23,9 @@ const PLACES := {
 	"marsh": preload("res://world/places/marsh.gd"),
 	"cannery": preload("res://world/places/cannery.gd"),
 	"office": preload("res://world/places/cannery.gd"),
+	"city_walk": preload("res://world/places/city_years.gd"),
+	"city_flat": preload("res://world/places/city_years.gd"),
+	"last_bus": preload("res://world/places/city_years.gd"),
 	"laundry_row": preload("res://world/places/laundry_row.gd"),
 }
 ## How far Rook can reach (feet to feet, or feet to a trigger box), metres.

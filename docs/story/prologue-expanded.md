@@ -1,6 +1,6 @@
 # Prologue | Before We Left, the longer version
 
-**Playable rehearsal, 13 December 2026.** Written by Claude and Neon with Vic's notes. Reviewed and revised by Astra. All seven parts run in `tools/play_prologue_draft.sh`. Use keys 1 through 7 to jump. New Game still uses the short opening. The expanded version has a separate save.
+**Playable rehearsal, 13 December 2026.** Written by Claude and Neon with Vic's notes. Reviewed and revised by Astra. Run `godot --path game -- --long-opening` for all seven parts from the title with a separate save. For scene jumps use `tools/play_prologue_draft.sh` and keys 1 through 7. Normal New Game still uses the short opening.
 
 By the time Rook and Wick get off the bus for the funeral, the player should know Ada, know how Wick behaves and have a reason to trust her.
 

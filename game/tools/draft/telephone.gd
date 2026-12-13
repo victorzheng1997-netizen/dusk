@@ -23,7 +23,9 @@ const SAT_EAR := [Vector2(-8, 50), -62.0]
 
 # Wick's nose, from her feet.
 const NOSE_DOWN := Vector2(40, 1)
-const NOSE_UP := Vector2(38, 42)
+const NOSE_LOW := Vector2(44, 27)
+const NOSE_UP := Vector2(40, 42)
+const NOSE_FRONT := Vector2(0, 34)
 const SLIPPERS := [Vector3(-1.35, 0, -0.55), Vector3(-1.1, 0, 0.4)]
 const DROPS := [Vector3(1.95, 0, -1.02), Vector3(2.3, 0, -0.92)]
 ## Dunmore's, from the bus shelter, in another colour. Eight empty rows
@@ -68,7 +70,14 @@ func _follow() -> void:
 	receiver.hang(off_hook)
 	if carried:
 		var wick: Walker = draft.room.wick
-		var nose := NOSE_DOWN if wick.pose == "search" else NOSE_UP
+		var nose := NOSE_UP
+		if wick.pose == "search":
+			nose = NOSE_DOWN
+		elif wick.pose == "lower":
+			nose = NOSE_LOW
+		elif wick.pose_facing == "down":
+			nose = NOSE_FRONT
+		carried.flip_h = wick._sprite.flip_h
 		carried.global_position = wick.global_position + _painted(nose, wick._sprite.flip_h) + Vector3(0, 0, 0.07)
 
 
@@ -308,20 +317,32 @@ func vigil() -> void:
 func _fetch(which: int, time: float) -> void:
 	var wick: Walker = draft.room.wick
 	var slipper := slippers[which]
+	var side := "left" if slipper.global_position.x < wick.position.x else "right"
 	await _stage(func(t: Tween):
-		_pose(t, wick, "search", "left" if slipper.global_position.x < wick.position.x else "right")
-		t.tween_interval(0.35)
+		_pose(t, wick, "search", side)
+		t.tween_interval(0.26)
 		t.tween_callback(func(): carried = slipper)
-		t.tween_interval(0.15)
+		t.tween_interval(0.1)
+		_pose(t, wick, "lower", side)
+		t.tween_interval(0.14)
+		# On the return trip she turns through front view with the slipper.
+		if side == "left":
+			t.tween_callback(func():
+				wick.pose_facing = "down"
+				wick.set_pose(""))
+			t.tween_interval(0.12)
 		_pose(t, wick, "", ""))
 	await _stage(func(t: Tween):
 		t.tween_callback(draft._gesture_sound.bind("paw"))
 		_walk(t, wick, DROPS[which] + Vector3(-0.62, 0, -0.05), time, Vector3.RIGHT))
 	await _stage(func(t: Tween):
+		_pose(t, wick, "lower", "right")
+		t.tween_interval(0.12)
 		_pose(t, wick, "search", "right")
-		t.tween_interval(0.3)
+		t.tween_interval(0.18)
 		t.tween_callback(func():
 			carried = null
+			slipper.flip_h = false
 			slipper.global_position = DROPS[which])
 		t.tween_callback(draft._gesture_sound.bind("bedding"))
 	, 0.3)

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://tools/draft/city.tscn" id="1"]
+
+[node name="CityWalk" instance=ExtResource("1")]
+metadata/map_id = "city_walk"

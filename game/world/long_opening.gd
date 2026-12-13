@@ -1,13 +1,13 @@
 class_name LongOpening
 extends RefCounted
-## Opt-in: the longer opening, as far as the real game can play it. The
-## goodbye's bus goes to Laundry Row first, and to the funeral after that.
+## Each city scene restarts at its opening mark on Continue.
 ## Run `godot --path game -- --long-opening` for a title with its own save.
 ##
 ## A save keeps the opening it was started with. Without FLAG nothing here
 ## does anything, so a short opening always finishes as one.
 
 const FLAG := "long_opening"
+const FED := "fed_litter"
 const LAUNDRY := "laundry_row"
 ## The same room as the rehearsal, under its own id. Exports leave tools out,
 ## so they have neither this nor the words.
@@ -15,14 +15,24 @@ const ROOM := "res://tools/draft/laundry_row.tscn"
 const SAVE := "user://long_opening.json"
 ## Still the rehearsal's words, so there's only one copy while they change.
 const WORDS := "res://tools/draft/draft.dlg"
-const GOODBYE := ["morning_goodbye", "morning_taps"]
+const CITY := "city_walk"
+const FLAT := "city_flat"
+const BUS := "last_bus"
+const MAPS := {
+	LAUNDRY: ROOM,
+	CITY: "res://tools/draft/city_walk.tscn",
+	FLAT: "res://tools/draft/city_flat.tscn",
+	BUS: "res://tools/draft/last_bus.tscn",
+}
+const CALLBACKS := ["ada_grave", "tell_ada", "phone_memory"]
 
 ## New Game starts the longer one. The title sets this from the launch flag.
 static var chosen := false
 ## False in every release build, and anywhere the pieces are missing.
-static var installed := OS.is_debug_build() and ResourceLoader.exists(ROOM) and FileAccess.file_exists(WORDS)
+static var installed := OS.is_debug_build() and FileAccess.file_exists(WORDS) and MAPS.values().all(func(path): return ResourceLoader.exists(path))
 static var _short := {}
 static var _long := {}
+static var _chapter := {}
 
 
 static func asked_for() -> bool:
@@ -39,7 +49,7 @@ static func under_way() -> bool:
 	return installed and Game.state.has_flag(FLAG) and Game.state.has_flag("prologue_pending")
 
 
-## A save from Laundry Row in a build without it. The goodbye is already
+## A city save in a build without those rooms. The goodbye is already
 ## said, so go on to the funeral instead of losing that too.
 static func finish(state: GameStateData) -> void:
 	for flag: String in state.flags.keys():
@@ -53,17 +63,19 @@ static func finish(state: GameStateData) -> void:
 	state.facing = Vector2.DOWN
 
 
-## Every map calls this as it opens. The longer goodbye and the first night
-## are only in the story while a save that has them is playing.
+## A save from the earlier opening has never seen the two calls. Keep
+## the original grave and quay conversations for those players.
 static func tell() -> void:
-	var telling := not _long.is_empty() and is_same(Game.story, _long)
-	if under_way() and not telling:
+	var opening := under_way()
+	var callbacks := installed and Game.state.has_flag(FLAG) and Game.state.has_flag("heard_pike")
+	if not is_same(Game.story, _long) and not is_same(Game.story, _chapter):
+		if not opening and not callbacks:
+			return
 		_short = Game.story
 		_long = _short.duplicate()
+		_chapter = _short.duplicate()
 		var words: Dictionary = DlgParser.parse(FileAccess.get_file_as_string(WORDS)).nodes
-		for label: String in words:
-			if label in GOODBYE or label.begins_with("d4_"):
-				_long[label] = words[label]
-		Game.story = _long
-	elif telling and not under_way():
-		Game.story = _short
+		_long.merge(words, true)
+		for label in CALLBACKS:
+			_chapter[label] = words[label]
+	Game.story = _long if opening else (_chapter if callbacks else _short)

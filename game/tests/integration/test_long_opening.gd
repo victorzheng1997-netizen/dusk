@@ -28,7 +28,7 @@ func _end() -> void:
 			node.free()
 	if tree.current_scene:
 		tree.current_scene.free()
-	for tail in ["", ".tmp"]:
+	for tail in ["", ".tmp", ".finished", ".finished.tmp"]:
 		if FileAccess.file_exists(SAVE + tail):
 			DirAccess.remove_absolute(SAVE + tail)
 	Game.state = old_state
@@ -45,14 +45,17 @@ func _title(item: String) -> Harbour:
 	Game.state = GameStateData.new()
 	T.eq(tree.change_scene_to_file("res://ui/title_screen.tscn"), OK)
 	await tree.scene_changed
-	tree.current_scene.choose(item)
+	var title := tree.current_scene
+	title.choose(item)
+	if item == "New Game" and title._confirming:
+		title.choose("Yes")
 	await tree.scene_changed
 	await tree.process_frame
 	return tree.current_scene as Harbour
 
 
 func _settled(old_id: int) -> Harbour:
-	for i in 900:
+	for i in 2400:
 		var h := tree.current_scene as Harbour
 		if h and h.get_instance_id() != old_id and not tree.root.has_node("MapPassage"):
 			return h
@@ -88,8 +91,19 @@ func _answers(state: GameStateData) -> Array:
 	return MEMORIES.filter(func(flag): return state.has_flag(flag))
 
 
+## The five o'clock feed, if this save still has it to come.
+func _feed(h: Harbour) -> Harbour:
+	if not h.has_node("Feed"):
+		return h
+	var id := h.get_instance_id()
+	h.get_node("Feed").auto = true
+	h.get_node("Feed").fast = true
+	return await _settled(id)
+
+
 ## From the kitchen to the bus stop.
 func _catch_the_bus(h: Harbour) -> Harbour:
+	h = await _feed(h)
 	_read(h)
 	h.dialogue_requested.emit("morning_ada_tea")
 	_read(h)
@@ -123,7 +137,7 @@ func _play_night(h: Harbour, until := "") -> Array:
 	return heard
 
 
-func _check_funeral(h: Harbour, answer: String, msg: String) -> void:
+func _check_funeral(h: Harbour, answer: String, msg: String, full := false) -> void:
 	T.eq(h.map_id, "churchyard", msg)
 	T.ok(h.congregation and h.wick.visible and not h.has_node("Prologue") and not h.has_node("Night"), msg)
 	T.eq(h.rook.frames_dir, "res://art/world/chars/rook", msg)
@@ -131,10 +145,37 @@ func _check_funeral(h: Harbour, answer: String, msg: String) -> void:
 	var flags := saved.flags.keys()
 	flags.sort()
 	var expected := ["funeral_pending", "long_opening", "morning_began", "packed_ticket", "prologue_done", answer]
+	if full:
+		expected.append_array(["fed_litter", "heard_pike"])
 	expected.sort()
 	T.eq(flags, expected, msg)
 	T.eq([saved.map, saved.party.size(), saved.case_file.clues], ["churchyard", 1, []], msg)
 	T.ok(not MapPassage.available("quay_road"), msg + ": no way round the funeral")
+
+
+func _ride_home(h: Harbour, answer: String, choice: int) -> Harbour:
+	for id in [LongOpening.CITY, LongOpening.FLAT, LongOpening.BUS]:
+		T.eq(h.map_id, id)
+		if not h.has_node("Years"):
+			return h
+		var saved := _saved()
+		T.eq([saved.map, _answers(saved)], [id, [answer]])
+		T.eq(saved.has_flag("heard_pike"), id == LongOpening.BUS)
+		T.ok(saved.has_flag("prologue_pending") and not saved.has_flag("prologue_done"))
+		var years := h.get_node("Years")
+		years.auto = true
+		years.fast = true
+		years.pick = choice
+		var old_id := h.get_instance_id()
+		for frame in 7200:
+			if not is_instance_valid(h) or tree.current_scene != h:
+				break
+			await tree.process_frame
+		if is_instance_valid(h) and tree.current_scene == h:
+			T.ok(false, "stuck in " + id)
+			return h
+		h = await _settled(old_id)
+	return h
 
 
 func test_every_goodbye_rides_to_laundry_row_and_on_to_the_funeral():
@@ -171,8 +212,10 @@ func test_every_goodbye_rides_to_laundry_row_and_on_to_the_funeral():
 		for i in 3:
 			T.eq(heard.has(calls[i]), i == goodbye, "%s on the phone: %s" % [msg, calls[i]])
 		h = await _settled(room)
-		_check_funeral(h, msg, msg)
-		T.ok(is_same(Game.story, old_story), "Chapter 1 has its own words back")
+		h = await _ride_home(h, msg, goodbye)
+		_check_funeral(h, msg, msg, true)
+		T.ok(not Game.story.has("d5_start"))
+		T.ok(Game.story.phone_memory.any(func(op): return op.get("text", "") == "I don't remember hanging up."))
 		_end()
 
 
@@ -205,7 +248,7 @@ func test_quitting_in_laundry_row_starts_the_night_again_with_the_same_goodbye()
 		var room := h.get_instance_id()
 		await _play_night(h)
 		h = await _settled(room)
-		_check_funeral(h, "miss_pups", msg)
+		T.eq([h.map_id, _answers(_saved())], [LongOpening.CITY, ["miss_pups"]])
 		_end()
 
 
@@ -324,3 +367,59 @@ func test_c_never_opens_a_case_file_that_cannot_close():
 	Game.busy = false
 	T.ok(not h.case_ui.open() and not Game.busy)
 	_end()
+
+
+func test_continue_restarts_each_city_scene_at_its_first_line():
+	for id in [LongOpening.CITY, LongOpening.FLAT, LongOpening.BUS]:
+		_begin()
+		var flags := ["long_opening", "prologue_pending", "funeral_pending", "miss_pups", "packed_ticket", "d_jean_away"]
+		if id == LongOpening.BUS:
+			flags.append("heard_pike")
+		_write(flags, id)
+		var h := await _title("Continue")
+		for frame in 300:
+			if h.dialogue.is_open():
+				break
+			await tree.process_frame
+		var opening := {LongOpening.CITY: "d5_start", LongOpening.FLAT: "d6_start", LongOpening.BUS: "d7_bus"}
+		T.eq([h.map_id, h.dialogue._label], [id, opening[id]])
+		T.eq(_answers(Game.state), ["miss_pups"])
+		T.ok(not Game.state.has_flag("d_jean_away"))
+		_end()
+
+
+func test_replay_from_the_title_remembers_the_last_goodbye_after_a_restart():
+	for choice in 3:
+		_begin()
+		LongOpening.chosen = true
+		_write(["prologue_done", "long_opening", "heard_pike", "miss_pups"], "churchyard")
+		var h := await _title("New Game")
+		T.ok(h.get_node("Feed").replay != null)
+		h = await _title("Continue")
+		var feed := h.get_node("Feed")
+		T.eq(feed.replay.last, 1)
+		for frame in 120:
+			if feed.replay.can_open():
+				break
+			await tree.process_frame
+		T.ok(feed.replay.open())
+		var id := h.get_instance_id()
+		feed.replay.picked.emit(choice)
+		h = await _settled(id)
+		_check_funeral(h, MEMORIES[choice], "title skip", true)
+		T.ok(Game.story.phone_memory.any(func(op): return op.get("text", "") == "I don't remember hanging up."))
+		_end()
+
+
+func test_chapter_one_remembers_only_calls_that_were_played():
+	for heard in [true, false]:
+		_begin()
+		var flags := ["long_opening", "prologue_done", "funeral_pending", "miss_ada"]
+		if heard:
+			flags.append("heard_pike")
+		_write(flags, "churchyard")
+		await _title("Continue")
+		T.eq(Game.story.phone_memory.any(func(op): return op.get("text", "") == "I don't remember hanging up."), heard)
+		T.eq(Game.story.ada_grave.any(func(op): return op.get("text", "") == "I never told you what Wick did on Sunday."), heard)
+		T.ok(not Game.story.has("d1_start"))
+		_end()

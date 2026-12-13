@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://maps/churchyard.tscn" id="1"]
+
+[node name="LastBus" instance=ExtResource("1")]
+metadata/map_id = "last_bus"

@@ -85,8 +85,13 @@ func continue_game() -> bool:
 	var s := SaveSystem.load_state(save_path)
 	if s == null:
 		return false
-	if s.map == LongOpening.LAUNDRY and not LongOpening.installed:
-		LongOpening.finish(s)
+	if LongOpening.MAPS.has(s.map):
+		if not LongOpening.installed:
+			LongOpening.finish(s)
+		else:
+			# The scene rebuilds its actors and props at their starting marks.
+			s.position = Vector3.INF
+			s.facing = Vector2.DOWN
 	if not has_map(s.map):
 		# A place on a map this build doesn't have means nothing in the
 		# harbour: keep the story and start at the spawn.
@@ -99,13 +104,13 @@ func continue_game() -> bool:
 
 
 func has_map(id: String) -> bool:
-	return MAPS.has(id) or (id == LongOpening.LAUNDRY and LongOpening.installed)
+	return MAPS.has(id) or (LongOpening.MAPS.has(id) and LongOpening.installed)
 
 
 ## The scene for a map id. An unknown id gives the harbour.
 func map_path(id: String) -> String:
-	if id == LongOpening.LAUNDRY and LongOpening.installed:
-		return LongOpening.ROOM
+	if LongOpening.MAPS.has(id) and LongOpening.installed:
+		return LongOpening.MAPS[id]
 	return MAPS.get(id, MAPS[START_MAP])
 
 

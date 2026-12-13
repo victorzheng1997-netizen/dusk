@@ -6,7 +6,9 @@ For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
 Run `tools/play_prologue_draft.sh` to play, or `tools/test_prologue_draft.sh` to check all three goodbyes at reading speed and on rapid Confirm. Automated runs have their own temporary saves and verify the funeral handoff. New Game still opens the short version.
 
-To test the first bus inside the game, run `godot --path game -- --long-opening` in a debug build. The title uses `user://long_opening.json`. This route starts at the ticket hunt, plays the longer goodbye and Laundry Row, then goes to the funeral. Continue in Laundry Row restarts that night with the same goodbye. The seven-part rehearsal remains the way to play the full story.
+Run `godot --path game -- --long-opening` to play all seven parts from the title in a debug build. This uses `user://long_opening.json`. A new run after a finish remembers the goodbye in `user://long_opening.json.finished`. Press X during the feed to choose a goodbye and skip to the funeral.
+
+Continue restarts the feed until the boots go on. The ticket hunt keeps its own progress. The first bus asks again if interrupted. Laundry Row, the city walk, the flat and the last bus restart at their opening marks with the same goodbye. Only a save with the calls behind it gets the revised grave and quay conversations. A build without the city rooms sends an interrupted city save to the funeral.
 
 Use `tools/play_prologue_draft.sh --continue` to restart the current part or resume Chapter 1. The first bus asks for a goodbye again if interrupted. Later parts remember the answer. Older unfinished rehearsals without a part number restart at Part 1. A normal launch starts over and can overwrite the rehearsal slot.
 
@@ -32,7 +34,7 @@ Run `tools/play_prologue_draft.sh --part=7` for the last bus. The first ride’s
 
 * Play all seven parts without jumping. Note when you first want to get back to Greyhallow. Check the sound balance on speakers and the pause before Wick brings each slipper.
 * Check whether the change in Wick’s coat reads on the first transition from the bench to the flat without a side by side comparison.
-* Before changing New Game, connect the feed, the city walk, the telephone and the last ride to the title flow. Give the city and flat their own map IDs, move the remaining rehearsal dependencies into the game and carry over the part checkpoints and skip history. Keep the old callbacks for saves that never saw the telephone scene. Five short opening saves passed Continue with both scripts. Keep the short opening until Vic approves the switch.
+* Before changing New Game, move the long opening dependencies out of the excluded tools folder. Verify a release build with both new and old saves. Keep the old callbacks for saves that never saw the telephone scene. Five short opening saves passed Continue with both scripts. Keep the short opening until Vic approves the switch.
 
 ## Review checkpoint | 13 December 2026
 

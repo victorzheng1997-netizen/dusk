@@ -50,6 +50,8 @@ var basket: Node3D
 var flame: OmniLight3D
 var ride: Node3D
 var beat := ""
+## The feed, while it's still to come or playing.
+var feed: Node
 
 var _tween: Tween
 var _climb: Tween
@@ -63,6 +65,13 @@ var _sway: Tween
 
 
 func _ready() -> void:
+	if room.map_id == "cottage" and _feed_first():
+		# Before dawn the kitchen has its own light, cast and triggers.
+		# Loaded here because exported builds leave tools out.
+		feed = load("res://tools/draft/feed_in_game.gd").new()
+		feed.name = "Feed"
+		room.add_child(feed)
+		return
 	room.wick.hide()
 	room.wick.set_physics_process(false)
 	rook.use_frames(YOUNG)
@@ -84,12 +93,27 @@ func _ready() -> void:
 		_bus_stop(world.environment)
 
 
+## Once the ticket hunt has begun, the feed is behind them even if the save
+## is older than the feed.
+func _feed_first() -> bool:
+	return LongOpening.under_way() and not [LongOpening.FED, "morning_began", "packed_ticket"].any(Game.state.has_flag)
+
+
 func _kitchen(air: Environment) -> void:
+	if Game.state.has_flag(LongOpening.FED):
+		# Rook has Ada's boots on, and nobody has moved the suitcase.
+		room.get_node("World/Boots").hide()
+		var case := WorldScale.sprite(load("res://art/world/props/case_upright.png"))
+		case.name = "Case"
+		case.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		case.offset.y -= FOOT_PX
+		case.position = Vector3(0.95, 0, 2.95)
+		room.add_child(case)
 	air.ambient_light_color = Color("#FFF1D8")
 	air.ambient_light_energy = 2.0
 	# Begin halfway across the kitchen, looking up to Ada on the stairs.
 	# Keep Rook above the dialogue panel by the table and the front door.
-	if not Game.state.has_position():
+	if not Game.state.has_position() or (Game.state.has_flag(LongOpening.FED) and not Game.state.has_flag("morning_began")):
 		rook.position = Vector3(0, 0, 0.25)
 		rook.face_toward(Vector3(5, 0, -1))
 		rook.reset_physics_interpolation()
@@ -642,6 +666,10 @@ func _box(size: Vector3, at: Vector3) -> MeshInstance3D:
 
 
 func arrive() -> void:
+	if feed:
+		await feed.play()
+		MapPassage.cross(room, "eight_oclock")
+		return
 	if room.map_id == "cottage":
 		if not Game.state.has_flag("morning_began"):
 			await room.play_scene("before_we_left")

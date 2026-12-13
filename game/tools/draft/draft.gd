@@ -85,8 +85,6 @@ func _ready() -> void:
 		if not (e.contains("unknown label") and Game.story.has(e.get_slice("'", 1))):
 			push_error("draft.dlg: " + e)
 	Game.story.merge(extra.nodes, true)
-	GameData._table("speakers").merge({
-		"jean": {"name": "Jean", "voice": 1.08}, "dunmore": {"name": "Mr Dunmore", "voice": 0.66}})
 	_set_up()
 	if skip:
 		_skip_to_funeral()
@@ -634,6 +632,8 @@ func _to_cafe(jean: Npc) -> void:
 
 ## 5. A spring morning. Wick leads.
 func _slippers() -> void:
+	GameData._table("speakers").merge({
+		"jean": {"name": "Jean", "voice": 1.08}, "dunmore": {"name": "Mr Dunmore", "voice": 0.66}})
 	await _open(CITY, false)
 	var world := room.get_node("Environment") as WorldEnvironment
 	world.environment = world.environment.duplicate()
@@ -685,7 +685,8 @@ func _slippers() -> void:
 	while player.position.z < 3.0 or (player.position.z < 4.2 and absf(player.position.x + 7.0) > 1.9):
 		await get_tree().physics_frame
 	_drop("d5_cafe")
-	jean.hidden_if_flag = "draft"
+	Game.state.set_flag("d_jean_away")
+	jean.hidden_if_flag = "d_jean_away"
 	jean.hide()
 	# A fast player can outrun Wick. Wait for both actors instead of
 	# teleporting her to the bench after she has already answered.
@@ -723,7 +724,8 @@ func _slippers() -> void:
 	if auto and (not props.has("Bus") or props.Bus.visible or shade.modulate.a < 0.99):
 		push_error("The bus sequence did not finish before the cut")
 	reunion.leave()
-	jean.hidden_if_flag = "draft"
+	Game.state.set_flag("d_jean_away")
+	jean.hidden_if_flag = "d_jean_away"
 	jean.hide()
 	await _wait(0.5)
 	var r := room.rook
@@ -1595,7 +1597,7 @@ func _dialogue_closed(label: String) -> void:
 ## The goodbye's own stage, without the part that starts it.
 func _memory() -> Node:
 	var here := get_tree().current_scene as Harbour
-	if not here or here.map_id != "churchyard":
+	if not here or here.map_id not in ["churchyard", LongOpening.BUS]:
 		await _open("churchyard", true)
 	elif here != room:
 		_adopt()

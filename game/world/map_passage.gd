@@ -5,7 +5,11 @@ extends CanvasLayer
 
 const DOORS := {
 	"morning_bus": ["churchyard", Vector3.INF, Vector2.DOWN, "Catch bus"],
-	"laundry_out": ["churchyard", Vector3.INF, Vector2.DOWN, ""],
+	"eight_oclock": ["cottage", Vector3.INF, Vector2.DOWN, ""],
+	"laundry_out": [LongOpening.CITY, Vector3.INF, Vector2.DOWN, ""],
+	"city_out": [LongOpening.FLAT, Vector3.INF, Vector2.DOWN, ""],
+	"flat_out": [LongOpening.BUS, Vector3.INF, Vector2.DOWN, ""],
+	"bus_out": ["churchyard", Vector3.INF, Vector2.DOWN, ""],
 	"marsh_path": ["marsh", Vector3(-16.5, 0, 2), Vector2.RIGHT, "Marsh"],
 	"marsh_out": ["harbour", Vector3(22.7, 0, -0.5), Vector2.LEFT, "Quay"],
 	"works_path": ["cannery", Vector3(-8.4, 0, 1), Vector2.RIGHT, "Cannery"],
@@ -75,13 +79,15 @@ func _change(origin: Node, door: Array) -> void:
 		at = HarbourLayout.SPAWN
 	# The return bus opens a fresh copy of the same stop nine years later.
 	var to: String = door[0]
-	var returning: bool = Game.state.has_flag("prologue_pending") and Game.state.map in ["churchyard", LongOpening.LAUNDRY] and to == "churchyard"
+	var returning: bool = Game.state.has_flag("prologue_pending") and Game.state.map in ["churchyard", LongOpening.BUS] and to == "churchyard"
 	# The longer opening has a first night in the city before those years.
 	if returning and Game.state.map == "churchyard" and LongOpening.under_way():
 		to = LongOpening.LAUNDRY
 		returning = false
 	var err := Game.travel(to, at, door[2])
 	if err == OK:
+		if to == LongOpening.BUS:
+			Game.state.set_flag("heard_pike")
 		if returning:
 			Game.state.set_flag("prologue_pending", false)
 			Game.state.set_flag("prologue_done")

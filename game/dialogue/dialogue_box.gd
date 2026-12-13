@@ -260,7 +260,8 @@ func _show(speaker: String, mood: String, text: String) -> void:
 	if speaker != "":
 		_cast[left] = _portrait_path
 		if not left and _portrait_path != "" and not _cast.has(true):
-			var rook := "young_rook" if Game.state.has_flag("prologue_pending") else "rook"
+			var grown := Game.state.map in [LongOpening.CITY, LongOpening.FLAT, LongOpening.BUS]
+			var rook := "young_rook" if Game.state.has_flag("prologue_pending") and not grown else "rook"
 			_cast[true] = _find_portrait(rook, "neutral")
 	_text.visible_characters = 0
 	_place(speaker, left, text)
