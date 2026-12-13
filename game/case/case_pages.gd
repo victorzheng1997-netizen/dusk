@@ -28,22 +28,22 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("spoke_harrow"):
 			harrow = "He remembers the chip in Ada's blue dish. I put it there."
 		if s.has_flag("lettie_truth"):
-			harrow = "Lettie says she owes him money. How much?"
+			harrow = "Lettie owes him more than the cottage is worth."
 		if s.has_flag("service_done"):
 			harrow += " Wick growled at his cuff."
 		if s.has_flag("chapter1_complete"):
-			harrow = "He came to the office. His tobacco was in the binding. Did he sign S.H.?"
+			harrow = "The book smells like his tobacco. Are those his initials on the payment slip?"
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))
 	if s.has_flag("spoke_grace"):
 		notes.append(_person("grace", "From Nell's search",
 				"She kept my map. Last week Ada asked what Nell wore in her hair."))
 	if s.has_flag("spoke_keeper") or s.has_flag("met_keeper") or file.has_clue("keepers_lamp"):
-		var keeper := "Brought thrift for Ada. She stole the first lot for his window box."
+		var keeper := "Brought flowers from his window box. Ada dug them up for him."
 		if s.has_flag("met_keeper") or file.has_clue("keepers_lamp"):
 			keeper = "Saw a lamp on the pier. Got his boots on, then went back to bed."
 		notes.append(_person("keeper", "Lighthouse keeper", keeper))
 	if s.has_flag("ada_key") or s.has_flag("asked_kit"):
-		var kit := "Took the last two little ones home in a coat. Left the lamps on for me."
+		var kit := "Took the last two puppies home in a coat. Left the lamps on for me."
 		if s.has_flag("asked_kit"):
 			kit = "I asked who Ada was meeting. Kit said, \"I didn't go.\" Then looked at the cannery."
 		if s.has_flag("kit_tomorrow"):
@@ -51,7 +51,7 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		notes.append(_person("kit", "Helped at Ada's", kit))
 	if file.has_clue("working_late"):
 		notes.append(_person("lad", "Cannery crew",
-				"I asked about the quay. He gave me an alibi for the whole shift.", "rattled"))
+				"I asked about the steps. He gave me an alibi for the whole shift.", "rattled"))
 	if "gull" in party or s.has_flag("gull_befriended") or file.has_clue("sawn_planks"):
 		var gull := "Wouldn't come to me. Hopped down off the boat for Wick."
 		if file.has_clue("sawn_planks"):
@@ -88,18 +88,20 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("ded_shift"):
 			note = "The night shift had a false alibi. Ferris was trying to protect his brother."
 		if s.has_flag("ferris_confided"):
-			note = "Light at midnight, gone at 12.15. Coyle took the page. Ferris kept the stub."
+			note = "Light at midnight, gone at 12:15. Coyle took the page. Ferris kept the torn edge."
 		if s.has_flag("pike_page"):
-			note = "Pike gave the midnight page back to Coyle. Ferris still has the stub."
+			note = "Pike gave the midnight page back to Coyle. Ferris still has the torn edge."
 		if s.has_flag("found_watch_page"):
-			note = "His midnight watch page was in the ledger. Compare the tear with his stub."
+			note = "His midnight watch page was in the ledger. Check if the torn edges match."
 		notes.append(_person("ferris", "Marsh gate", note))
 	if s.has_flag("met_pike") or file.has_clue("early_report"):
 		var pike := "He says the wood was rotten. What can I prove?"
+		if file.has_clue("sawn_planks") and file.has_clue("new_boards"):
+			pike = "Compare the cut boards with the new ones in the case file."
 		if s.has_flag("ded_sabotage"):
 			pike = "Show him the saw marks. Ask for the original report."
 		if file.has_clue("early_report"):
-			pike = "Signed at 4.10, during our call."
+			pike = "Signed at 4:10, during our call."
 		if s.has_flag("ded_payoff"):
 			pike = "Paid off. Afraid of someone in the office."
 		if s.has_flag("pike_cart"):
@@ -114,7 +116,7 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("wick_helped_seal"):
 			seal = "Wick lay down beside the seal. For once nobody was ringing the bell."
 		if s.has_flag("ring_spared"):
-			seal = "My scarf muffled the stop. We got past without a fight."
+			seal = "My scarf muffled the bell. We got past without a fight."
 		notes.append(_person("drownbell", "Tide / Gloom", seal))
 	return notes
 
@@ -151,7 +153,7 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 			quay = "Where did those sawn planks come from? Check the end of the pier."
 		elif s.has_flag("quay_steps_searched") and not s.has_flag("marsh_arrived"):
 			if not file.has_clue("ada_note"):
-				quay = "Before the marsh, back to Ada's. I promised we'd go home."
+				quay = "Check Ada's kitchen desk before crossing the marsh."
 			else:
 				quay += " East to the marsh."
 		notes.append(_place("harbour", "Greyhallow quay", quay))
@@ -216,6 +218,6 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("chapter1_complete"):
 			office = "Harrow came to find us. The ledger is still on the desk."
 		if s.has_flag("found_watch_page"):
-			office = "Ferris's missing page was behind the receipt. The torn edge has a notch."
+			office = "Ferris's missing page was behind the payment slip. The torn edge has a notch."
 		notes.append(_place("office", "Weigh office", office))
 	return notes

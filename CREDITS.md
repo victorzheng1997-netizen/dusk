@@ -47,6 +47,8 @@ listed here, people and models alike.
   peaceful encounters, story choices, notebook updates and regression tests.
   [Morning bus cast and animation art](art/reference/prologue/production/README.md),
   cottage windows, wicker basket, bedroom photo and scene checks.
+  Chapter 1 writing and directing pass, including witness branches,
+  companion scenes, the cannery script and dialogue regression tests.
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
   T3 Code: original lead developer. Design docs and plans, initial game code and tests
   (Godot/GDScript), the art tools and checkers, cleanup of art to the pixel
@@ -63,7 +65,8 @@ listed here, people and models alike.
   clue fairness, character voices and the consequences of player choices.
   Morning bus staging, dialogue cues, transitions and prologue tests.
   Open dialogue look, portrait cut-outs from Sol and Astra's paintings,
-  text layout and the voice sound.
+  text layout and the voice sound. Chapter 1 writing and directing
+  pass for the morning bus, funeral and return to the cottage.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and
   battle sprites, the harbour texture and prop kit, UI frames, battle
@@ -76,7 +79,8 @@ listed here, people and models alike.
   lists), `tools/setup.sh` and `tools/dev.sh`. Independent narrative reviews
   of the prologue and Chapter 1, including dialogue, scene continuity and
   what players can learn on different routes. Research into how similar
-  games present dialogue.
+  games present dialogue. Chapter 1 staging for Pike and the quiet
+  moment with Wick after the confrontation.
 - **Codex built-in image generation** (OpenAI; the exact model was not
   reported): the high-resolution reference paintings Sol and Astra worked from. They
   are kept under `art/reference/` and the `work/` folders.

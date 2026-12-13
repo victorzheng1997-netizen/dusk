@@ -3,7 +3,7 @@
 	"steps":[
 		{"walk_to":[-9,0.1],"run":true},{"walk_to":[-9,-2.85]},{"face":"inn_door"},{"wait":0.42},{"door":"inn"},
 		{"wait":1.1},{"still":"lantern"},{"walk_to":[0,-1.8]},{"walk_to":[-1.28,-1.82]},{"face":"bryony"},{"wait":0.47},
-		{"talk":true,"stills":{"bryony":1,"key":3}},{"choose":0,"beat":0.62},{"talk":true,"stills":{"port":4}},
+		{"talk":true,"stills":{"bryony":1,"key":3}},{"choose":0,"beat":0.62},{"talk":true,"stills":{"port":5}},
 		{"wait":0.55},{"walk_to":[0.72,-0.34]},{"walk_to":[4.73,-0.32]},{"walk_to":[4.73,-1.55]},{"face":"lettie"},{"wait":0.35},
 		{"talk":true,"stills":{"lettie":1}},{"choose":0,"beat":0.56},{"talk":true,"stills":{"train":5}},
 		{"wait":0.8},{"open":"case_file"},{"press":"move_right"},{"press":"move_up"},{"wait":0.76},{"still":"people"},
@@ -11,7 +11,7 @@
 		{"press":"move_left","repeat":2},{"press":"confirm"},{"press":"move_down"},{"press":"confirm"},
 		{"wait":0.83},{"still":"pair"},{"press":"confirm"},{"wait":1.14},{"still":"alibi"},{"wait":0.65},
 		{"press":"confirm"},{"talk":true},{"wait":0.61},{"face":"lettie"},{"talk":true},{"choose":0,"beat":0.64},
-		{"talk":true,"stills":{"truth":2}},{"wait":0.8},{"open":"case_file"},{"press":"move_left"},
+		{"talk":true,"stills":{"truth":4}},{"wait":0.8},{"open":"case_file"},{"press":"move_left"},
 		{"wait":0.8},{"still":"deductions"},{"wait":0.45},{"close":"case_file"},
 		{"walk_to":[4.45,1.44]},{"walk_to":[6.4,1.35]},{"face":"inn_up"},{"wait":0.5},{"door":"inn_room"},
 		{"wait":0.62},{"still":"room"},{"talk":true,"timeout":8,"beat":0.91,"stills":{"bed":2,"peek":3,"sprawl":6}},

@@ -186,3 +186,58 @@ func test_decline_then_repeat_rest_with_gull_and_go_back_downstairs():
 	T.ok(h.rook.position.distance_to(Vector3(6.4, 0, 1.38)) < 0.08)
 	T.eq(SaveSystem.load_state(SAVE).map, "inn")
 	_clean()
+
+
+func test_every_approach_establishes_the_alibi_and_drink_in_either_order():
+	for bryony_choice in 3:
+		for lettie_choice in 3:
+			for first in ["bryony", "lettie"]:
+				var state := GameStateData.new()
+				for witness in [first, "lettie" if first == "bryony" else "bryony"]:
+					var runner := DlgRunner.new(Game.story, state)
+					T.ok(runner.start(witness))
+					var words := ""
+					var choices := 0
+					for step in 40:
+						if not runner.is_active():
+							break
+						var event := runner.next()
+						if event.t == "choice":
+							choices += 1
+							runner.choose(bryony_choice if witness == "bryony" else lettie_choice)
+						elif event.t == "line":
+							words += event.text.to_lower() + " "
+					T.ok(not runner.is_active(), witness)
+					T.eq(choices, 1)
+					var facts := ["lettie", "night ada died", "port and hot water", "midnight"]
+					if witness == "lettie":
+						facts = ["first train", "morning after", "city all night"]
+					for fact in facts:
+						T.ok(fact in words, "%s missing %s" % [witness, fact])
+					state = GameStateData.from_dict(state.to_dict())
+				T.ok(state.case_file.has_clue("city_alibi") and state.case_file.has_clue("inn_drink"))
+				T.eq(state.has_flag("bryony_confided"), bryony_choice == 0)
+				T.eq(state.has_flag("lettie_kind"), lettie_choice == 0)
+
+
+func test_lettie_followups_preserve_the_debt_and_the_players_confidence():
+	for kind in [true, false]:
+		for approach in 3:
+			var s := GameStateData.new()
+			s.set_flag("ded_alibi")
+			s.set_flag("lettie_kind", kind)
+			var run := DlgRunner.new(Game.story, s)
+			T.ok(run.start("lettie"))
+			var words := ""
+			for i in 48:
+				if not run.is_active():
+					break
+				var event := run.next()
+				if event.t == "choice":
+					run.choose(approach)
+				elif event.t == "line":
+					words += event.text.to_lower() + " "
+			T.ok(not run.is_active() and s.has_flag("lettie_truth"))
+			T.ok("harrow" in words and "lamp" in words and "gate" in words, words)
+			T.eq("glass" in words, kind)
+			T.eq(s.has_flag("lettie_trusted"), approach == 0)

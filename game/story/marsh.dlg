@@ -1,57 +1,73 @@
 === marsh_path
 @if quay_steps_searched -> marsh_home
 @if gull_befriended -> marsh_wait
-> A strip of planks runs east into the reeds. Something on the upturned boat gives a little cry.
+> A cry from the upturned boat stops Rook at the first plank of the marsh path.
+@if recognised_gull -> marsh_gull
 rook(neutral): Hang on. I know that voice.
 @end
 
+=== marsh_gull
+rook(neutral): That's Gull again. Come on, Wick. Let's go back.
+@end
+
 === marsh_wait
-> The boards run out into the salt marsh. Gull keeps looking back at the steps.
+> Gull won't follow. It keeps looking back at the quay steps.
 @end
 
 === marsh_home
 @if ada_key -> marsh_desk
-rook(neutral): I promised we'd go home. Back to the cottage first.
-@goto marsh_desk
+rook(neutral): Let's check Ada's cottage before we cross.
+@end
 
 === marsh_desk
-rook(neutral): Ada wrote everything down. I want a look at the desk downstairs in the cottage.
+rook(neutral): Ada wrote everything down. Let's try her desk in the kitchen.
 @end
 
 === marsh_arrival
-> Tufts of wool cling to the posts. A long way off, a bell knocks once in the wind.
-rook(neutral): We tied wool round the posts when we went looking for Nell.
-rook(neutral): White for ground we'd covered. Red for the pools.
+> A bell knocks once, a long way off. Tufts of wool flutter on the posts.
+rook(neutral): I didn't think there'd be any left.
 @pose wick search
-> Wick noses a strand of dirty white wool.
+> Under the dirt the wool's still white.
+rook(neutral): We tied those when we were looking for Nell. White meant we'd searched there. Red meant deep water.
 wick(neutral): Two knots.
-rook(neutral): Ada always went back along the line and tied a second one.
+rook(neutral): Ada used to come along behind me and tie every knot again.
 @pose wick listen
 rook(neutral): We ran out of white.
 @set marsh_arrived
 @end
 
 === old_skiff
-> Two names cut into the thwart. ADA, in neat capitals. Underneath it, a much smaller ROOK.
+> On the seat, ADA in neat capitals. Someone's squeezed ROOK in underneath.
 rook(wry): She made me sand that down three times. Still there.
 @end
 
 === night_bell
-> The bell rope has been cut. A child's mitten is tied round the clapper.
-rook(neutral): Nell was nine.
+> Someone cut the bell rope and wrapped a child's mitten around the metal tongue.
+@pose wick listen
+wick(neutral): Nell's?
+rook(neutral): Could be. She was nine.
 > Rook turns the cuff inside out. No name.
-rook(neutral): I'm not taking this to Grace until I know whose it is.
-> The wool is worn right through where the iron hits it.
+@if spoke_grace -> mitten_grace
+rook(neutral): I can't take this to Grace. What if it's some other kid's?
+@goto mitten_wool
+
+=== mitten_grace
+wick(neutral): Grace said to call even if you weren't sure.
+rook(neutral): I know. I'm trying to think how I'd start that call.
+@goto mitten_wool
+
+=== mitten_wool
+> The wool's worn thin where it muffled the bell.
 @set saw_mitten
 @end
 
 === wild_tinclaw
 @set saw_tinclaw
-> A Tinclaw scrapes at the empty bait pot. It stops to watch the pocket where Rook keeps Wick's biscuits.
+> A Tinclaw's scraping out the bait pot. At the rustle of a biscuit wrapper it drops the pot.
 @goto tinclaw_choice
 
 === tinclaw_choice
-* Approach Tinclaw. -> tinclaw_fight
+* Battle Tinclaw. -> tinclaw_fight
 * Give it space. -> marsh_pass
 
 === tinclaw_fight
@@ -59,11 +75,11 @@ rook(neutral): I'm not taking this to Grace until I know whose it is.
 
 === wild_haarmoth
 @set saw_haarmoth
-> A Haarmoth drifts closer each time Rook stops moving. One step and it folds itself away into the reeds.
+> Every time Rook stops, a Haarmoth drifts a little closer. One more step and it's gone among the reeds.
 @goto moth_choice
 
 === moth_choice
-* Approach Haarmoth. -> moth_fight
+* Battle Haarmoth. -> moth_fight
 * Give it space. -> marsh_pass
 
 === moth_fight
@@ -73,18 +89,18 @@ rook(neutral): I'm not taking this to Grace until I know whose it is.
 @end
 
 === tinclaw_join
-tinclaw(neutral): Wick gets half. Tinclaw takes the other half, turns it over twice and puts it in the empty pot.
+tinclaw(neutral): Wick's finished her half of the biscuit before Tinclaw's even turned its half over. Into the bait pot it goes.
 rook(wry): Saving it for later?
 > Tinclaw joins the party.
 @end
 
 === haarmoth_join
-haarmoth(neutral): Rook sits quite still. A pair of feet, light as eyelashes, settles on the brim of the hat.
+haarmoth(neutral): Rook holds still. Something tickles, light as an eyelash. Haarmoth's landed on the brim of their hat.
 > Haarmoth joins the party.
 @end
 
 === wild_win
-> Something stirs in the shelter of the reeds. Try again on the next visit.
+> The reeds close behind it. It'll be back next time.
 @end
 
 === wild_leave
@@ -92,7 +108,7 @@ haarmoth(neutral): Rook sits quite still. A pair of feet, light as eyelashes, se
 @end
 
 === wild_loss
-> Back on the bank, Rook checks everyone over. The party is ready to go again.
+> Back on the bank, there's time to catch a breath. Everyone recovers.
 @end
 
 === ferris
@@ -100,42 +116,61 @@ haarmoth(neutral): Rook sits quite still. A pair of feet, light as eyelashes, se
 @if marsh_gate_won -> gate_win
 @if gate_tried -> gate_retry
 @pose ferris stop
-ferris(neutral): Mr Coyle's orders. Nobody through till six.
-rook(wary): That path belongs to the town.
-ferris(neutral): Well, I'll stand here till the town comes and tells me different.
+ferris(neutral): I'm on night watch till six. Mr Coyle says nobody gets through.
+rook(wary): I need to talk to the night crew. They were working when Ada Morrow went off the pier.
+@pose ferris downcast
+ferris(weary): Ada. Right. I'm sorry.
+@pose ferris stop
+ferris(neutral): Look, the last guy who let someone through lost his job.
 @set gate_tried
 @goto gate_offer
 
 === gate_retry
-ferris(neutral): Still hours to go.
+ferris(neutral): Still on watch, Rook. Still can't let you through.
 @goto gate_offer
 
 === gate_offer
 @if ded_meeting -> gate_witness
-* Ask Wick and the others to help. -> gate_fight
+@if clue_keepers_lamp -> gate_lamp
+rook(neutral): Wick, there's another place we could try. The lighthouse overlooks the pier.
+@goto gate_decide
+
+=== gate_lamp
+rook(neutral): A lamp at midnight. Wick, wasn't that the time on Ada's note?
+@goto gate_decide
+
+=== gate_decide
+* Try to step over the chain. -> gate_fight
 * Come back later. -> marsh_pass
 
 === gate_witness
-* Ask Wick and the others to help. -> gate_fight
+* Try to step over the chain. -> gate_fight
 * Come back later. -> marsh_pass
 * Ask about the midnight watch. -> gate_account
 
 === gate_account
-rook(neutral): Ada had an appointment on the pier at midnight. Who was on watch here?
-ferris(neutral): Me. Ten at night till six in the morning. Same as tonight.
-> Rook unfolds Ada's note. Ferris reads it twice.
-rook(neutral): What did you put in the watch book?
-> Ferris looks along the path to the works.
-ferris(weary): Twelve sharp, light on the pier. Quarter past, light gone.
-rook(neutral): Will you show me?
-ferris(weary): Coyle tore that page out. Left me the stub.
-rook(neutral): Keep that stub. The torn edge might matter.
-ferris(weary): There's something else I kept.
+rook(neutral): The night Ada died, were you here at midnight?
+ferris(neutral): Ten till six, same as tonight. Why?
+rook(neutral): Someone saw a light on the pier at midnight. That's the time Ada wrote down. Look.
+> Ferris reads Ada's note twice before handing it back.
+ferris(weary): Someone else saw it?
+rook(neutral): You saw the lamp?
+@pose ferris watch_works
+@beat 800
+@pose ferris downcast
+ferris(weary): I wrote it in the watch book. Midnight. Gone by 12:15.
+rook(neutral): Can I see it?
+ferris(weary): You can see where Coyle tore the page out. There's a strip left.
+rook(neutral): Keep that strip. If I find the page, we can match the edges.
+ferris(weary): Wait. If you're checking who was here that night, there's something I need to show you.
+ferris(weary): It's about my little brother.
 @set ferris_confided
 @goto gate_cards
 
 === gate_fight
 @pose ferris reset
+ferris(neutral): Back up. I'm serious.
+> A Haarmoth spreads its wings across the path.
 @battle marsh_gate
 
 === gate_loss
@@ -145,17 +180,28 @@ ferris(neutral): Easy, now. There's a dry patch under the willow.
 
 === gate_win
 @pose ferris reset
-ferris(weary): Coyle can dock me the hour. I'm done keeping watch for him.
+ferris(weary): Wait. My little brother's on that crew. What are you going to ask?
+rook(neutral): Where he was when Ada fell.
+ferris(weary): Good luck. He won't tell me either.
 @goto gate_cards
 
 === gate_cards
 @sound paper
-> Ferris counts out a bundle of pink time cards and offers them across the chain.
-rook(neutral): All stamped six on the dot. How many clocks have you got?
+> Ferris sorts through a stack of time cards. He holds one back.
+ferris(weary): These are from the night Ada died.
+rook(neutral): There's one more.
 @pose ferris downcast
-ferris(weary): One. I put the lot through myself.
-rook(wary): When did you last see the crew?
-ferris(weary): Half of them? Supper. Nine thirty, night Ada died.
+ferris(weary): My brother's. He works with the kid Coyle put on the steps.
+ferris(weary): Just let me explain first, okay?
+rook(neutral): Go ahead.
+> Ferris slides the last card across the chain with the others.
+rook(wary): Six sharp.
+ferris(weary): He's seventeen. Saving up for a motorbike. I didn't want him losing a whole night's pay.
+rook(neutral): Hang on. These all say six. How many people did you clock out?
+@pose ferris reset
+ferris(weary): {I clocked them all out myself.}
+rook(wary): When did you last see them together?
+ferris(weary): We ate together at nine thirty. I didn't see half those guys again until the next shift.
 # Early quay saves can have lad_gone without his statement in the book.
 @ifnot lad_gone -> cards_found
 @clue working_late
@@ -163,19 +209,22 @@ ferris(weary): Half of them? Supper. Nine thirty, night Ada died.
 
 === cards_found
 @clue punch_cards
-ferris(weary): My brother's name is on one of those. He's seventeen. I thought I was saving him a day's pay.
+rook(neutral): Why keep the cards?
+ferris(weary): Coyle told me to burn them. Told me to say my brother was running the clock.
+rook(neutral): Can you prove it was you?
+ferris(weary): Turn one over. That's my signature.
 @sound chain
 @pose ferris open
-> Ferris lowers the chain.
+> The last link comes down with a clatter.
 @if ferris_confided -> gate_trust
 @goto gate_done
 
 === gate_trust
-ferris(weary): If Pike wants to know who kept those, give him my name. Leave my brother out of it.
+ferris(weary): Tell Pike I punched the cards. Just leave my brother out of it.
 @goto gate_done
 
 === gate_done
-> Ferris takes the path back to the willow.
+> Ferris heads back towards the willow without looking round.
 @set gate_open
 @if ferris_confided -> gate_reward
 @end
@@ -185,13 +234,13 @@ ferris(weary): If Pike wants to know who kept those, give him my name. Leave my 
 @end
 
 === deduce_d_shift
-rook(wary): The lad on the quay knew what answer to give before I asked the question.
+rook(wary): That kid at the steps said the whole crew was there.
 @if pike_won -> shift_late
 rook(neutral): I want to hear what Pike made of those cards.
 @goto shift_done
 
 === shift_late
-rook(neutral): Those cards can't put a single one of them inside the works.
+rook(neutral): Those cards can't prove anyone was inside the cannery.
 @goto shift_done
 
 === shift_done
@@ -202,23 +251,25 @@ rook(neutral): Those cards can't put a single one of them inside the works.
 @if marsh_star -> staff_again
 > White paint flakes off the old tide gauge. Below the lowest mark, a little star has been cut into the wood.
 @if spoke_grace -> staff_grace
-rook(neutral): I drew one just like it on the search map. Where Nell's mum stood.
+rook(neutral): I drew one just like it on the search map. Where Grace stood when we were looking for Nell.
 @goto staff_wait
 
 === staff_grace
-rook(neutral): Grace kept the map. Somebody put the star here too.
+rook(neutral): That's the star I drew for Grace. Who else saw that map?
 @goto staff_wait
 
 === staff_wait
 @pose wick chin
-> Wick settles against Rook's leg. Across the water the lights come on in the cannery, one window at a time.
+> Across the water the cannery lights come on, one window at a time. Wick's chin gets heavier.
 * Stay with Wick a little longer. -> staff_stay
 * Head back. -> staff_done
 
 === staff_stay
 @pose rook kneel
-rook(neutral): You'd have liked Nell. She always had something in her pockets.
-rook(neutral): An acorn. A green marble. Once, a live crab.
+rook(neutral): You'd have loved Nell. Always had something in her pockets.
+rook(neutral): Acorns, marbles. She had a crab in there once.
+wick(neutral): Alive?
+rook(neutral): Yeah. It got me on the nose.
 > Wick nudges the hand holding the notebook. Rook closes it.
 wick(neutral): Tell me about the crab.
 @set stayed_at_star

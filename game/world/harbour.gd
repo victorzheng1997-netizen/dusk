@@ -115,6 +115,7 @@ func _ready() -> void:
 	acting.name = "Acting"
 	add_child(acting)
 	dialogue.request_sound.connect(acting.sound)
+	dialogue.beat_finished.connect(acting.land_beat)
 	if map_id in ["inn", "inn_room"]:
 		var life := preload("res://world/inn_life.gd").new()
 		life.name = "InnLife"
@@ -431,10 +432,19 @@ func _run_dialogue(label: String) -> void:
 			_on_trigger_entered.call_deferred(rook, steps)
 
 
+## Lets a guard leave mid-conversation and opens their gate at once.
+func depart_guard(guard: Npc, dir := Vector2.UP) -> void:
+	if not guard or not guard.visible:
+		return
+	_walk_off(guard, true, dir)
+	guard.set_present(false)
+
+
 ## Open the gate immediately. A separate walker takes the path around
 ## the barrels so the lad's blocking body never travels down the quay.
-func _walk_off(lad: Npc, step_aside := false) -> void:
+func _walk_off(lad: Npc, step_aside := false, dir := Vector2.UP) -> void:
 	var walker := Walker.new()
+	walker.name = lad.name + "WalkOff"
 	walker.player_controlled = false
 	walker.frames_dir = lad.frames_dir
 	walker.foot_inset_px = lad.foot_inset_px
@@ -445,12 +455,11 @@ func _walk_off(lad: Npc, step_aside := false) -> void:
 	add_child(walker)
 	walker.global_position = lad.global_position
 	walker.reset_physics_interpolation()
-	walker.input_override = Vector2.RIGHT
-	walker.face_toward(lad.global_position + Vector3.RIGHT)
+	walker.input_override = dir if step_aside else Vector2.RIGHT
+	walker.face_toward(lad.global_position + Vector3(walker.input_override.x, 0, walker.input_override.y))
 	var walk := walker.create_tween()
 	if step_aside:
-		walker.input_override = Vector2.UP
-		walk.tween_interval(0.18)
+		walk.tween_interval(0.28 if dir != Vector2.UP else 0.18)
 	else:
 		walk.tween_interval(0.65)
 		walk.tween_callback(func(): walker.input_override = Vector2.UP)

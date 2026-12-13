@@ -1,10 +1,10 @@
 # Greyhallow, the evening of Ada Morrow's funeral.
 === arrival
-> Greyhallow. The last bus of the day disappears down the hill.
+> Greyhallow. There won't be another bus till morning.
 @pose wick listen
-rook(neutral): You know where we are, don't you?
-> Wick has her nose to the wind, one paw raised. The lane to the chapel is on the right.
-rook(neutral): Chapel first, love. We'll go home after.
+rook(neutral): Wick? Where are you going?
+wick(neutral): Home. I know the way.
+rook(neutral): I know you do, love. We have to go up to the chapel first.
 @set bus_arrived
 
 === quay_road
@@ -12,40 +12,43 @@ rook(neutral): Chapel first, love. We'll go home after.
 rook(neutral): They're waiting for us in the chapel. Up the path, Wick.
 
 === wait_grave
-rook(neutral): Just a minute. I want to find Ada's grave first. East of the chapel, by the candles.
+rook(neutral): Not yet. I want to see Ada first. She's east of the chapel, by the candles.
 
 === eulogy
 @pose harrow notes
-> Mayor Silas Harrow unfolds a sheet of paper. The bottom inch is covered in crossings out.
-harrow(solemn): Ada raised Rook in the cottage above the quay. Fed half this room, too.
+> Mayor Silas Harrow unfolds a sheet of paper. The last few lines are crossed out.
+harrow(solemn): Ada Morrow raised Rook in that little cottage above the quay. Half of us here grew up in her kitchen.
 harrow(solemn): I was fifteen the winter my father lost his boat.
-harrow(solemn): One afternoon Ada Morrow came to our door. Would I shift a load of seaweed for her? Sixpence and my tea.
+harrow(solemn): Ada offered me a few coins and a hot dinner if I'd help out in the garden.
 @pose harrow open
-harrow(neutral): From the garden gate to the bottom of the garden. Every Tuesday. All winter.
-harrow(neutral): Now, I thought I knew what she grew in that garden.
-harrow(neutral): But I couldn't for the life of me work out what ate that much seaweed.
-> Someone in the back pew laughs.
+harrow(neutral): Every Tuesday I'd haul a pile of seaweed from the gate to the vegetable patch.
+harrow(neutral): By the next Tuesday there'd be another pile waiting for me.
+harrow(neutral): Years later I told my brother about that job.
 @pose harrow notes
-harrow(solemn): At my brother's wedding I found out what he used to do on Wednesdays.
-harrow(neutral): Sixpence and his tea. All the way back up to the gate.
+harrow(neutral): He said, "Oh, I worked Wednesdays."
+harrow(neutral): "She paid me to haul it back."
+> Someone in the back row laughs.
 > Harrow folds the paper along its old crease.
-harrow(solemn): Neither of us ever had to say we were hungry.
-harrow(solemn): I never did thank her. I kept meaning to.
+harrow(solemn): We both got dinner. Neither of us had to ask.
+harrow(solemn): I kept meaning to tell her I knew.
+harrow(solemn): To thank her, I mean. I never did.
 @pose harrow open
-> The mayor offers Rook a hand. There's a smell of sweet tobacco on the cuff of his coat.
+> The mayor holds out a hand to Rook. The cuff of his coat smells of sweet tobacco.
 @pose wick guard
-wick(uneasy): Too close. That smoke.
+wick(uneasy): That smell. On his sleeve.
 @sound warning
 @pose wick growl
-> A low growl. It goes on until Harrow draws his hand back.
+> Harrow draws his hand back.
+harrow(solemn): What's she growling at?
+rook(neutral): Something on your sleeve.
 @pose harrow notes
-rook(neutral): Give her a little room, please.
+rook(neutral): Could you give her a little room?
 harrow(solemn): It's all right. She's missing someone too.
 @pose wick listen
-> The last hymn ends. Grace Ashby gathers up a stack of handbills from the pew.
-> MISSING. NELL ASHBY, AGED NINE. A new number in ink under the same school photograph.
-rook(neutral): Ten years. Grace still carries that picture of her daughter everywhere.
-rook(neutral): Outside, Wick. Ada's just east of the chapel. Look for the candles.
+> The last hymn ends. Grace Ashby gathers up a stack of missing person flyers.
+> NELL ASHBY. Missing since age nine. Grace has updated the phone number under her daughter's photo.
+rook(neutral): Nell would be nineteen now. I helped Grace put up the first ones.
+rook(neutral): Come on, Wick. Ada's outside, just east of the chapel. Look for the candles.
 @set service_done
 
 === kit_service
@@ -54,10 +57,10 @@ rook(neutral): Outside, Wick. Ada's just east of the chapel. Look for the candle
 === mayor_yard
 @if spoke_harrow -> mayor_again
 @pose harrow open
-harrow(neutral): Did you ever find the sixpences?
-rook(neutral): In a blue dish on the windowsill. She let me count them when I couldn't sleep.
+harrow(neutral): Do you remember that dish Ada kept her spare change in?
+rook(neutral): The blue one on the windowsill? She let me count the coins when I couldn't sleep.
 @pose harrow notes
-harrow(solemn): That would be the one. A chip out of the rim.
+harrow(solemn): Always wondered how it got that chip.
 rook(neutral): I did that.
 @set spoke_harrow
 
@@ -68,25 +71,32 @@ harrow(solemn): Take all the time you need, Rook.
 @if spoke_grace -> grace_again
 @pose grace fold
 grace(neutral): I've still got that map, Rook.
-rook(neutral): Grace. I didn't know you'd kept it.
-grace(neutral): Ten years. That wet list of names, and on the back, every bit of marsh they'd searched for Nell.
+rook(neutral): The one on the back of the volunteer list? God, that got soaked.
+grace(neutral): You could hardly read the names. But I could see every bit of marsh they'd searched for Nell.
 @pose grace look
 grace(soft): You drew a little star where I was standing.
-rook(neutral): So you could get your bearings.
-grace(soft): I know. Everyone else kept telling me to go home.
-grace(neutral): Ada came round last week. Wanted to know what my daughter had in her hair that night.
-rook(wary): Did she say why?
-grace(neutral): I asked. She wanted to be sure of something first.
+rook(neutral): That was just so you'd know which way up to hold it.
+grace(soft): I know what it was for, Rook. Everybody else kept telling me to go home.
+@pose grace fold
+grace(neutral): Did Ada ever ask you about Nell's hair?
+rook(wary): No. Why?
+grace(neutral): Last week she asked if Nell had anything in her hair the night she went missing.
+grace(soft): I remember the fight we had about brushing it. Can't remember if I put a clip in.
+rook(neutral): Do you think Ada found something?
+grace(neutral): I asked her three times.
+grace(soft): "Let me be sure first, Grace."
+rook(neutral): I'm sorry. She didn't tell me.
+grace(soft): If you find out, I don't need you to be sure. Just call me.
 @set spoke_grace
 
 === grace_again
 @pose grace fold
-grace(soft): Ada always brought a second pair of gloves. At first I thought she was forgetful.
+grace(soft): Ada always took two pairs of gloves out on the marsh. I was slow to work out who the other pair was for.
 
 === keeper_pew
 @if spoke_keeper_pew -> keeper_hymn
 @set spoke_keeper_pew
-keeper(neutral): Second verse. Ada used to go up where the rest of us went down.
+keeper(neutral): We all used to lose the tune here. Ada just sang louder.
 @end
 
 === keeper_hymn
@@ -95,13 +105,13 @@ keeper(neutral): Second verse. Ada used to go up where the rest of us went down.
 === keeper_yard
 @if spoke_keeper -> keeper_flowers
 @pose tobias dip
-keeper(grim): Leave a bit of room by the candles, would you? I've got some thrift for Ada.
+keeper(grim): Is there room by the candles? I brought Ada some flowers.
 rook(neutral): Off the headland?
-keeper(neutral): From my window box. She stole the first lot off the headland for me.
+keeper(neutral): My window box. Ada dug them up for me years ago.
 @set spoke_keeper
 
 === keeper_flowers
-> Tobias picks a brown leaf out of the thrift.
+> Tobias picks a brown leaf off a stem.
 
 === ada_grave
 @if farewell -> grave_again
@@ -110,18 +120,18 @@ keeper(neutral): From my window box. She stole the first lot off the headland fo
 > ADA MORROW. A curl of pale wood still clings to the last letter.
 @pose rook kneel
 @pose wick sit
-rook(neutral): On the phone, that last time. You asked if she still sleeps on the bed.
-rook(wry): She lets me have the bit by the wall.
+rook(neutral): That last time on the phone, you asked if Wick still sleeps on the bed.
+rook(wry): I said she lets me have the bit by the wall.
 * Tell Ada what Wick did -> tell_ada
 * Sit with Wick a little longer -> sit_quiet
 
 === tell_ada
 @sound bus_memory
-rook(neutral): You said, "Put me on, then." And you whistled her in for supper.
+rook(neutral): You made me hold the phone up to her ear. Remember? You did the dinner whistle.
 rook(neutral): Ada, she went straight to the front door.
 @pose wick listen
 rook(wry): I had to sit down on the mat, I was laughing so hard.
-rook(neutral): I was saving that one to tell you when I got here.
+rook(neutral): I thought, I'll tell Ada when I get home. You were still on the phone.
 @set told_ada
 @goto leave_grave
 
@@ -129,21 +139,21 @@ rook(neutral): I was saving that one to tell you when I got here.
 @sound bus_memory
 > Rook whistles three descending notes. Ada's call for supper.
 @pose wick listen
-> Wick looks up the lane, just as she looked at the front door of the flat when Ada whistled down the phone.
+> Wick looks up the lane. One ear stays turned toward the cottage.
 @pose wick sit
 wick(sad): I know it's you. Do it again.
 @set sat_with_wick
 @goto leave_grave
 
 === leave_grave
-> The wind bends the candle flames. Wick's burns straight and still.
-rook(neutral): Let's walk down to the quay. Through those two lamps.
+> The candles flicker in the wind. The flame on Wick's tail barely moves.
+rook(neutral): I want to see where she fell. Come on, Wick. Down past those two lamps.
 @set farewell
 
 === too_soon
-rook(neutral): We'll come back when it's quiet. The service is starting.
+rook(neutral): Not yet. They're waiting for us in the chapel.
 
 === grave_again
 @pose wick sit
-> A few grains of salt on the wood. Wick sits beside the candles.
+> There's already salt in the letters.
 rook(neutral): Hello, Ada.

@@ -2,13 +2,13 @@
   "early_report": {
     "id": "early_report",
     "title": "Pike's report",
-    "text": "A17. Pike signed the accident report at 4.10 am. The boats brought Ada in at 6.10. He knew they were still looking.",
-    "source": "Carbon copy"
+    "text": "A17. Pike signed the accident report at 4:10 a.m. The boats brought Ada in at 6:10. He knew they were still looking.",
+    "source": "Police report"
   },
   "ledger": {
     "id": "ledger",
     "title": "Ring nights",
-    "text": "Coyle kept the takings from the fights in his fish ledger. A receipt for Sergeant Pike bears the number A17 and the initials S.H.",
+    "text": "Coyle listed fight money alongside the fish sales. A payment to Pike is marked A17. Approved by S.H.",
     "source": "Cannery office"
   },
   "punch_cards": {
@@ -26,19 +26,19 @@
   "new_boards": {
     "id": "new_boards",
     "title": "New boards at the pier's end",
-    "text": "Pale timber at the pier's end. The old boards are grey with salt and the new nail heads still shine.",
+    "text": "The boards at the end of the pier are new. The nails still shine. The rest of the pier is grey with salt.",
     "source": "The pier"
   },
   "changed_lock": {
     "id": "changed_lock",
     "title": "Ada's lock was changed",
-    "text": "Police tape across Ada's cottage door. A new brass lock. Ada never gave me a key for that one.",
+    "text": "There's police tape across Ada's door. Someone changed the lock.",
     "source": "Ada's door"
   },
   "working_late": {
     "id": "working_late",
     "title": "\"Working late\"",
-    "text": "I asked about the quay. Coyle's lad says the whole shift was at the works when Ada went in.",
+    "text": "I asked about the steps. The kid said the whole crew was at the cannery when Ada fell.",
     "source": "Coyle's lad"
   },
   "ada_note": {

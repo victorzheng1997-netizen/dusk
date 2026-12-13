@@ -210,3 +210,28 @@ func test_cottage_and_quay_required_in_either_order():
 	Game.state.set_flag("marsh_arrived")
 	T.ok(MapPassage.available("marsh_path"), "legacy return crossing")
 	_clean()
+
+
+func test_ferris_keeps_the_gate_choices_when_the_lamp_is_unpaired():
+	var s := GameStateData.new()
+	s.case_file.add_clue("ada_note")
+	s.case_file.add_clue("keepers_lamp")
+	for visit in 2:
+		var run := DlgRunner.new(Game.story, s)
+		T.ok(run.start("ferris"))
+		var options := 0
+		for i in 60:
+			if not run.is_active():
+				break
+			var event := run.next()
+			if event.t == "choice":
+				options = event.options.size()
+				run.choose(1 if visit == 0 else 2)
+			T.ok(event.t != "battle")
+		T.ok(not run.is_active())
+		T.eq(options, 2 + visit)
+		T.eq(s.has_flag("gate_open"), visit == 1)
+		T.eq(s.has_flag("ferris_confided"), visit == 1)
+		T.eq(s.case_file.has_clue("punch_cards"), visit == 1)
+		s = GameStateData.from_dict(s.to_dict())
+		s.set_flag("ded_meeting")

@@ -97,6 +97,8 @@ func next() -> Dictionary:
 				return {"t": "battle", "id": c.arg}
 			"befriend":
 				return {"t": "befriend", "species": c.arg, "level": c.level}
+			"beat":
+				return {"t": "beat", "ms": c.ms}
 			"pose":
 				return {"t": "pose", "actor": c.arg, "pose": c.value}
 			"icon":
@@ -120,7 +122,7 @@ func choices_ahead() -> Array:
 		match c.op:
 			"choice":
 				return c.options
-			"line", "narr", "card", "battle", "reward", "end":
+			"line", "narr", "card", "beat", "battle", "reward", "end":
 				return []
 			"goto", "if", "ifnot":
 				if c.op == "goto" or _holds(c.arg) == (c.op == "if"):

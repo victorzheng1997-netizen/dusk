@@ -82,3 +82,9 @@ func test_duplicate_node_error():
 func test_ending_card_requires_copy():
 	T.eq(_cmds("=== a\n@card To be continued."), [{"op": "card", "text": "To be continued."}])
 	T.eq(DlgParser.parse("=== a\n@card").errors.size(), 1)
+
+
+func test_beat_duration():
+	T.eq(_cmds("=== a\n@beat 800"), [{"op": "beat", "ms": 800}])
+	for value in ["", "0", "-1", "10001", "0.5", "500 ms"]:
+		T.ok(not DlgParser.parse("=== a\n@beat " + value).errors.is_empty(), value)

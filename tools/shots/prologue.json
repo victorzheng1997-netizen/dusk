@@ -1,13 +1,14 @@
 {
 	"name":"prologue", "beat":0.48,
 	"steps":[
-		{"talk":true,"stills":{"kitchen":1,"job":4,"receipt":8}},{"choose":2},{"talk":true},
-		{"walk_to":[-2.6,2.35]},{"walk_to":[-4.24,2.35]},{"face":"ada_tea"},{"talk":true,"stills":{"ticket":1,"pocket":6}},
+		{"talk":true,"stills":{"kitchen":1,"ticket_check":5,"receipt":6}},{"choose":2},{"talk":true},
+		{"walk_to":[-2.6,2.35]},{"walk_to":[-4.24,2.35]},{"face":"ada_tea"},{"talk":true,"stills":{"ticket":1,"pocket":3}},
 		{"walk_to":[0,2.79]},{"face":"down"},{"door":"churchyard"},
-		{"talk":true,"beat":0.75,"stills":{"set_down":1,"basket":2,"boot":3,"rent":6,"smooth":7,"camera":8,"photograph":9}},
+		{"wait":0.65},{"still":"set_down"},{"wait":1.45},{"still":"basket"},
+		{"talk":true,"beat":0.75,"stills":{"boot":1,"lift":3,"camera":4,"goodbye":5}},
 		{"wait":1.0},{"still":"question"},
-		{"choose":2},{"talk":true,"beat":0.75,"stills":{"fuss":1,"joke":2,"wrong":5,"home":6,"tickets":8,"wave":12}},
-		{"wait":3.2},{"still":"promise"},
-		{"choose":1},{"talk":true,"beat":0.9,"stills":{"paw":1,"lap":2,"sleep":3,"years":4}},{"wait":6.0},{"still":"present"}
+		{"choose":2},{"talk":true,"beat":0.75,"stills":{"joke":1,"wrong":4,"home":5,"teach":7,"ride":10}},
+		{"wait":0.6},{"still":"promise"},
+		{"choose":1},{"wait":0.52},{"still":"paw"},{"wait":1.35},{"still":"lap"},{"wait":0.72},{"still":"sleep"},{"talk":true,"beat":0.9,"stills":{"years":1}},{"wait":6.0},{"still":"present"}
 	]
 }

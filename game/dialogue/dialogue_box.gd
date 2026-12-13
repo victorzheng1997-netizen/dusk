@@ -6,6 +6,7 @@ extends CanvasLayer
 signal closed(label: String)
 signal request_battle(id: String)
 signal request_befriend(species: String, level: int)
+signal beat_finished
 signal request_pose(actor: String, pose: String)
 signal request_sound(cue: String)
 signal request_icon(actor: String, icon: String)
@@ -48,6 +49,7 @@ var _opened_frame := -1
 ## Seconds until the next character. Holds the breaths and gesture beats.
 var _until_next := 0.0
 var _gestured := false
+var _beat_left := 0.0
 ## The words without their markup, as typed.
 var _plain := ""
 ## How far the words are raised to leave room for the choices.
@@ -100,6 +102,7 @@ func begin(label: String) -> bool:
 	if not _runner.start(label):
 		return false
 	_label = label
+	_beat_left = 0.0
 	_open = true
 	_opened_frame = Engine.get_process_frames()
 	Game.busy = true
@@ -148,6 +151,15 @@ func resume(label := "") -> void:
 	_next()
 
 
+## Remove the person opposite Rook when they leave during a scene.
+func dismiss_listener() -> void:
+	_cast.erase(false)
+
+
+func in_beat() -> bool:
+	return _beat_left > 0.0
+
+
 func choice_pending() -> bool:
 	return not _choice_options.is_empty()
 
@@ -171,6 +183,9 @@ func toast_visible() -> bool:
 
 
 func _next() -> void:
+	if in_beat():
+		_beat_left = 0.0
+		beat_finished.emit()
 	if ending.visible:
 		ending.dismiss()
 	while true:
@@ -200,6 +215,18 @@ func _next() -> void:
 				return
 			"befriend":
 				request_befriend.emit(e.species, e.level)
+			"beat":
+				_beat_left = e.ms / 1000.0
+				_gestured = false
+				_marker.hide()
+				_hide_now()
+				# A subsequent choice must never bring the previous line back.
+				_speaker = ""
+				_name.text = ""
+				_portrait_path = ""
+				_place("", false, "")
+				_text.visible_characters = -1
+				return
 			"pose":
 				_gestured = true
 				request_pose.emit(e.actor, e.pose)
@@ -417,6 +444,7 @@ func show_toast(message: String) -> void:
 
 
 func _close() -> void:
+	_beat_left = 0.0
 	ending.dismiss()
 	_open = false
 	_waiting_battle = false
@@ -471,6 +499,13 @@ func _process(delta: float) -> void:
 		if _toast_left <= 0.0:
 			_toast.visible = false
 	if not _open or _waiting_battle:
+		return
+	if in_beat():
+		# Consume at most one transition per frame, including a confirm at expiry.
+		if delta >= _beat_left or (Engine.get_process_frames() != _opened_frame and Input.is_action_just_pressed("confirm")):
+			_next()
+		else:
+			_beat_left -= delta
 		return
 	if _typing():
 		_type(delta)

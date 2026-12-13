@@ -2,22 +2,29 @@
 # Rook uses they/them. Wick uses she/her. Wick speaks to Rook.
 
 === intro
-> Night on Greyhallow quay. A funeral wreath turns slowly in the black water below.
+> A funeral wreath turns slowly in the black water below the quay.
 > Wick leans against Rook's leg, flame no higher than a match.
 rook(neutral): Ada said you'd grow out of that.
 rook(neutral): Glad you didn't.
 wick(sad): You're leaning too.
 @ifnot service_done -> phone_memory
-rook(neutral): Was it his hand, in the chapel?
-wick(uneasy): His sleeve. I could still smell it when we got outside.
+rook(neutral): What was that smell on the mayor's coat?
+wick(uneasy): Sweet smoke. I could still smell it outside.
 @goto phone_memory
 
 === phone_memory
-> The water lifts the wreath and knocks it against a post.
-rook(neutral): Four ten in the morning. I was sitting on the kitchen floor with the phone plugged in.
-rook(neutral): Sergeant Pike said the boats were still looking. I could hear him writing.
-rook(wary): Next call, it was an accident. She'd slipped at the end of the pier.
+> The wreath knocks against a post.
+rook(neutral): Remember when Sergeant Pike called? I sat on the kitchen floor for an hour.
 wick(neutral): I brought you both slippers.
+rook(neutral): Yeah. It was 4:10 in the morning and you still went back for the other one.
+rook(neutral): He kept telling me the boats were still out looking for Ada.
+@pose wick listen
+rook(wary): And the whole time, scratch, scratch. I could hear his pen.
+wick(neutral): You kept asking him to say it again.
+rook(neutral): Then he calls back and says she slipped off the pier. Just an accident.
+rook(wary): So who saw her fall?
+wick(neutral): You're on leave.
+rook(neutral): I know. I just want to ask around.
 @set intro_done
 
 === wick_home
@@ -25,7 +32,9 @@ wick(neutral): That board still creaks. Third one from the stairs.
 @goto wick_choices
 
 === wick_lantern
-wick(happy): I can smell sausages. Did we order any?
+wick(happy): Did we order sausages?
+rook(neutral): No.
+wick(happy): We still could.
 @goto wick_choices
 
 === wick_reeds
@@ -53,7 +62,7 @@ wick(neutral): Come down here a minute.
 @if wick_idle_1 -> wick_idle_second
 @set wick_idle_1
 @pose wick alert
-wick(neutral): You've been standing here a long time.
+wick(neutral): Are we waiting for somebody?
 @goto wick_choices
 
 === wick_choices
@@ -72,7 +81,7 @@ wick(neutral): I'll keep watch.
 
 === wick_two_taps
 @sound two_taps
-> Rook crouches and taps twice on one knee.
+> Two taps on one knee.
 @pose wick chin
 wick(neutral): Just my chin?
 @if wick_bus_ride -> wick_lap
@@ -85,7 +94,7 @@ rook(neutral): My foot was asleep by the first stop.
 === wick_lap
 @pose wick paws
 wick(happy): I still fit.
-rook(wry): I walked right into that.
+rook(wry): Right. Can't feel my foot.
 
 === wick_idle_second
 @clear wick_idle_1
@@ -109,31 +118,38 @@ wick(neutral): Just my chin today.
 
 === wick_steady
 @pose rook kneel
-> Rook kneels beside Wick until the chain falls still.
+> They stay like that until the chain stops rattling.
 
 === keeper
 @if met_keeper -> keeper_again
-keeper(neutral): Heard your step and thought it was Ada. Still doing that.
-rook(neutral): Same boots. I took hers to the city.
-> Tobias looks down.
-rook(wary): Were you on watch the night Ada died?
-keeper(grim): {A lamp} moving out along the pier. Midnight, near enough.
-keeper(grim): Might've been two shapes. The light went out and that was that.
-rook(wary): Did you go down?
+keeper(neutral): Ada? Oh, Rook. Sorry. It's the way you come down those steps.
+rook(neutral): Probably the boots. They're hers. I took them to the city.
+> Tobias looks down at the scuffed toes.
+rook(wary): Can you see the end of the pier from the lighthouse, Tobias?
+keeper(grim): From my bedroom. I can tell you who's fishing by how they cast.
+rook(wary): So the night Ada died...
+keeper(grim): No. It was too dark to see who it was.
+rook(neutral): But you saw someone.
+keeper(grim): {A lamp} going down the pier, about midnight. I thought there were two people.
+rook(wary): Where was the second one?
+keeper(grim): Hang on. Don't write that down.
+keeper(grim): Two shadows. Could've been one person. Then the light went out.
+rook(neutral): Did you go down?
 @pose keeper regret
-keeper(grim): I got as far as putting my boots on. Then I went back to bed.
+keeper(grim): I got my boots on.
+keeper(grim): Sat there a bit with them on. Then I went back to bed.
 @clue keepers_lamp
 @set met_keeper
 
 === keeper_again
 @pose keeper regret
-keeper(grim): Been leaving my boots by the door since.
+keeper(grim): I leave my boots by the door now.
 
 === pier_end
-> At the end of the pier, pale boards stand out against the salt-grey wood.
+> The last few boards are pale. The rest are grey with salt.
 @pose rook inspect
 @pose wick search
-> The {new nail heads} still shine.
+> Even in this light the {new nail heads} shine.
 @pose wick uneasy
 wick(uneasy): Fresh sap. It's still on my paw.
 @clue new_boards
@@ -145,30 +161,37 @@ wick(uneasy): Fresh sap. It's still on my paw.
 rook(wry): That used to get me in after curfew.
 @clue changed_lock
 @set tried_lock
-> A brass key clicks against a button. Kit is waiting by the corner of the cottage.
+> A little click. Kit's tapping a brass key against a coat button by the corner of the cottage.
 
 === lad
 # A save taken after the win but before the follow-up lands here.
 @if lad_quay_won -> lad_after_win
 @pose lad mock
-lad(sneer): Mr Coyle says this end of the quay's shut. I'm to say it's for safety.
-rook(neutral): Coyle owns the cannery. When did he buy the quay?
-> Rook tries to step past. Tinclaw snaps a claw shut across the path.
-lad(sneer): I did say it. You heard me say it.
+lad(sneer): Hey, stop. Mr Coyle said nobody goes down those steps.
+lad(sneer): Especially some detective from the city.
+rook(wry): Did he say what I look like?
+lad(sneer): No. He said to look for the dog with the tail on fire.
+rook(neutral): Coyle owns the cannery. Since when does he own the quay?
+> Tinclaw snaps a claw shut an inch from Rook's boot.
+lad(sneer): Don't make me go back and tell him I let somebody through.
 @pose lad reset
 @battle lad_quay
 
 === lad_after_win
-rook(wary): What's down here that needs guarding?
-lad(rattled): We were at the works when Ada went in. All of us. Whole shift.
-rook(neutral): I asked about the quay.
+rook(wary): What's down those steps?
+lad(rattled): Look, I wasn't even here when Ada fell.
+lad(rattled): We were at the cannery. {The whole shift.}
+rook(neutral): Why are you telling me that?
+lad(rattled): You asked where I was.
+rook(neutral): I asked about the steps.
 @pose lad startled
-> The lad starts to answer, thinks better of it, and walks off.
+> He steps aside. Something knocks against the underside of the steps.
+wick(alert): Gull heard it too. Over there, on the boat.
 @clue working_late
 @set lad_gone
 
 === lad_after_lose
-lad(sneer): If anyone asks, you turned back on your own.
+lad(sneer): You turned back on your own. Got it?
 @pose wick uneasy
 wick(uneasy): Give me a minute.
 @pose rook comfort
@@ -178,9 +201,9 @@ rook(neutral): Easy. I've got you.
 === gull
 @if gull_befriended -> gull_again
 @pose gull watch
-gull(wary): Gull hunches on the upturned boat, claws hooked into the wood.
+gull(wary): Gull's claws dig into the hull of the upturned boat.
 @if recognised_gull -> gull_options
-rook(neutral): There's Ada's Gull. First time I've seen you without her.
+rook(neutral): Hey, Gull. I keep looking behind you for Ada.
 @set recognised_gull
 @goto gull_options
 
@@ -190,13 +213,13 @@ rook(neutral): There's Ada's Gull. First time I've seen you without her.
 
 === gull_flees
 @pose gull flee
-gull(wary): One hard beat of its wings takes Gull out over the water.
+gull(wary): The rush of air off Gull's wings blows spray into Rook's face.
 @pose gull return
-> It circles back toward the boat when Rook steps away.
+> Only when Rook backs off does Gull circle back to the boat.
 
 === gull_sit
 @pose rook sit
-> Rook sits on the cold stone. After a while, Gull loosens its grip on the boat.
+> The stone's cold through Rook's trousers. Eventually Gull loosens its grip.
 * Hold out a hand to Gull -> gull_reach
 * Let Wick go to Gull -> gull_trust
 
@@ -224,10 +247,10 @@ wick(sad): Like me at the front door.
 wick(neutral): Easy, Gull. It's me.
 @if party_full -> gull_no_room
 @pose gull hop
-gull(trusting): Gull hops down and folds its wings beside Wick.
+gull(trusting): One wing brushes Wick's back as Gull folds it away.
 @pose rook rise
 @pose gull lead
-> Rook gets up. Gull hops to the steps and looks back.
+> At the top of the steps Gull stops and looks back.
 @befriend gull 10
 @set gull_befriended
 
@@ -243,31 +266,31 @@ gull(trusting): Gull shuffles closer to Wick's flame.
 @ifnot gull_befriended -> harbour_end
 @if quay_steps_searched -> harbour_end
 @pose gull search
-> Gull scrambles down the quay steps and tugs at something underneath.
+> Something knocks against the underside of the steps as Gull tugs at it.
 @pose gull retrieve
-> It drags two dark plank ends onto the stone. The cut faces catch the light.
+> Two plank ends scrape over the stone. The wood's dark with water except where it's been cut.
 rook(wary): {Saw marks}. Almost all the way through.
 @clue sawn_planks
 @if clue_new_boards -> quay_next
-rook(neutral): Before we leave the quay, I want to see the end of that pier.
+rook(neutral): If these came from the end of that pier, what did they put in their place?
 @goto quay_next
 
 === quay_next
 @if read_ada_note -> quay_path
 @if homecoming -> quay_desk
-rook(neutral): I promised we'd go home, Wick. Let's try the cottage.
+rook(neutral): Let's go home, Wick. I need to look through Ada's things.
 @set quay_steps_searched
 @end
 
 === quay_desk
-rook(neutral): I should've looked through Ada's desk while we were there.
+rook(neutral): We missed Ada's desk. Back to the cottage, love.
 @set quay_steps_searched
 @end
 
 === quay_path
 > A bell rings across the reeds.
-rook(neutral): Whole shift at the works, he said. Let's see who clocks them in.
-wick(alert): Across the marsh. I can hear the gate.
+rook(neutral): That kid said everyone was at the cannery. Let's check the time cards.
+wick(alert): I can hear someone at the gate across the marsh.
 @set quay_steps_searched
 
 === harbour_end
@@ -275,5 +298,5 @@ wick(alert): Across the marsh. I can hear the gate.
 
 === deduce_d_sabotage
 @set slice_complete
-rook(wary): Somebody had to get those boards off the pier before morning.
-wick(uneasy): All that wood. Wouldn't it be loud?
+rook(wary): Somebody got those boards up and laid fresh ones before morning.
+wick(uneasy): How did nobody hear the hammering?

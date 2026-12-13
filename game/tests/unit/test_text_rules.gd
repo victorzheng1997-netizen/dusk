@@ -72,6 +72,14 @@ func test_story_parses():
 		T.eq(r.errors, [], p)
 
 
+func test_stage_directions_never_appear_as_player_text():
+	var nodes := _merged()
+	for label in nodes:
+		for c in nodes[label]:
+			if c.op in ["narr", "line"]:
+				T.ok(not c.text.strip_edges().begins_with("@"), "%s: %s" % [label, c.text])
+
+
 func test_no_dashes():
 	var files := _story_files()
 	for f in DirAccess.get_files_at("res://data"):

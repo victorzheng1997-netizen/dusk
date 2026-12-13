@@ -299,3 +299,80 @@ func test_optional_evidence_reaches_pike_and_the_ledger():
 		T.ok(branch.case_file.has_clue("ledger") and branch.has_flag("found_watch_page"))
 		T.ok(saw_reference and not r.is_active())
 	_done()
+
+
+# A player can arrive with either lead and any subset of the optional evidence.
+# The cart time is specific to one interview. Both must lead to the same report.
+func test_pike_interview_routes_keep_their_own_evidence():
+	for lead in 2:
+		for mask in 8:
+			var s := GameStateData.new()
+			s.set_flag("ded_sabotage")
+			s.set_flag("ded_search", bool(mask & 1))
+			s.set_flag("ded_shift", bool(mask & 2))
+			s.set_flag("ferris_confided", bool(mask & 4))
+			var r := DlgRunner.new(Game.story, s)
+			T.ok(r.start("pike"))
+			var battle := ""
+			var heard_rotten := false
+			for i in 80:
+				var event := r.next()
+				if event.t == "line" and "rotten" in event.text:
+					heard_rotten = true
+				if event.t == "choice":
+					T.ok(heard_rotten, "Pike must give his account before either challenge")
+					r.choose(lead)
+				elif event.t == "battle":
+					battle = event.id
+					break
+			T.eq(battle, "pike")
+			T.eq(s.has_flag("pike_cart"), lead == 1)
+			T.eq(s.has_flag("pike_saw_marks"), lead == 0)
+			T.eq(s.has_flag("pike_lock_checked"), bool(mask & 1))
+			T.eq(s.has_flag("pike_shift_checked"), bool(mask & 2))
+			T.eq(s.has_flag("pike_page"), bool(mask & 4))
+			T.ok(not s.case_file.has_clue("early_report"))
+			var after := DlgRunner.new(Game.story, GameStateData.from_dict(s.to_dict()))
+			T.ok(after.start("pike_after"))
+			var transcript := ""
+			var cues := []
+			for i in 80:
+				var event := after.next()
+				if event.t == "end":
+					break
+				if event.t == "pose" and event.actor == "pike":
+					cues.append(event.pose)
+				if event.t == "clue" and event.id == "early_report":
+					T.ok("4:10" in transcript and "6:10" in transcript)
+					cues.append("report_found")
+				transcript += event.get("text", "") + "\n"
+			T.ok(not after.is_active())
+			T.eq("5:05" in transcript, lead == 1)
+			T.ok("office" in transcript)
+			T.eq(cues.slice(-3), ["report_found", "open", "leave"])
+
+
+func test_pike_retry_accepts_new_evidence_once():
+	var s := GameStateData.new()
+	for flag in ["pike_tried", "pike_cart", "ded_search", "ded_shift", "ferris_confided", "pike_page"]:
+		s.set_flag(flag)
+	for attempt in 2:
+		s = GameStateData.from_dict(s.to_dict())
+		var runner := DlgRunner.new(Game.story, s)
+		T.ok(runner.start("pike"))
+		var words := ""
+		var battle := ""
+		for i in 40:
+			var event := runner.next()
+			if event.t == "choice":
+				runner.choose(0)
+			elif event.t == "battle":
+				battle = event.id
+				break
+			words += event.get("text", "") + "\n"
+		T.eq(battle, "pike")
+		T.eq("council" in words, attempt == 0)
+		T.eq("time cards" in words, attempt == 0)
+		T.ok("watch book" not in words)
+		T.ok(s.has_flag("pike_lock_checked") and s.has_flag("pike_shift_checked"))
+		T.ok(s.has_flag("pike_cart") and not s.has_flag("pike_saw_marks"))

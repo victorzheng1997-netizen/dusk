@@ -2,6 +2,11 @@ extends RefCounted
 
 const BOX := "res://dialogue/dialogue_box.tscn"
 const SCRIPT := """
+=== pause_test
+rook: Before.
+@beat 200
+@beat 100
+wick: After.
 === two
 wick(happy): First line.
 rook: Second line.
@@ -279,4 +284,28 @@ func test_the_memory_shows_rook_at_eighteen():
 	b.begin("call")
 	T.ok(b.portrait_path().ends_with("ada_neutral.png"), b.portrait_path())
 	T.ok(str(b._cast[true]).ends_with("young_rook_neutral.png"), str(b._cast[true]))
+	_done(b)
+
+
+func test_beats_hide_text_and_advance_independently():
+	var b := _box()
+	T.ok(b.begin("pause_test"))
+	b.advance()
+	T.eq(b.visible_text(), "Before.")
+	b.advance()
+	T.ok(b.is_open() and Game.busy and b.in_beat())
+	T.eq(b.visible_text(), "")
+	T.eq(b.speaker_name(), "")
+	b.advance()
+	T.ok(b.in_beat())
+	b._process(0.05)
+	T.ok(b.in_beat())
+	b._process(0.06)
+	T.ok(not b.in_beat())
+	T.eq(b.speaker_name(), "Wick")
+	b.advance()
+	b._process(0.5)
+	T.eq(b.visible_text(), "After.")
+	b.advance()
+	T.ok(not Game.busy)
 	_done(b)

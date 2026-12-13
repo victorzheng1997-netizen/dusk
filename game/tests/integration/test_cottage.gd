@@ -269,3 +269,46 @@ func test_finale_keeps_all_three_optional_leads():
 	var finale := _read_scene(s, "last_page")
 	T.ok("Kit" in finale and "tide gauge" in finale and "council" in finale)
 	T.ok(s.has_flag("chapter1_complete"))
+
+
+func test_unpaired_boards_and_revisited_desk_give_route_specific_hints():
+	var s := GameStateData.new()
+	s.case_file.add_clue("sawn_planks")
+	T.ok("case file" not in _read_scene(s, "pike"))
+	s.case_file.add_clue("new_boards")
+	T.ok("case file" in _read_scene(s, "pike"))
+	T.ok(not s.has_flag("ded_sabotage"))
+	s.set_flag("service_done")
+	_read_scene(s, "ada_note")
+	var again := _read_scene(GameStateData.from_dict(s.to_dict()), "ada_note")
+	T.ok("drawer" in again and "smoke" in again and "Midnight" in again, again)
+	s.set_flag("marsh_star")
+	T.ok("tide gauge" in _read_scene(s, "last_page"))
+	T.ok(not s.has_flag("stayed_at_star"))
+
+
+func test_kit_shows_the_key_before_either_reply_in_both_visit_orders():
+	for door_first in [false, true]:
+		for reply in [0, 1]:
+			var state := GameStateData.new()
+			if door_first:
+				_read_scene(state, "ada_door")
+			var runner := DlgRunner.new(Game.story, state)
+			T.ok(runner.start("kit"))
+			var shown := false
+			var replies := 0
+			for step in 40:
+				if not runner.is_active():
+					break
+				var event := runner.next()
+				if event.t == "pose" and event.actor == "kit" and event.pose == "key":
+					shown = true
+				elif event.t == "choice":
+					T.ok(shown)
+					replies += 1
+					runner.choose(reply)
+			T.ok(not runner.is_active())
+			T.eq(replies, 1)
+			T.eq(state.has_flag("kit_confided"), reply == 0)
+			T.ok(state.has_flag("ada_key"))
+			T.eq(state.case_file.clues, ["changed_lock"])

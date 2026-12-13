@@ -60,6 +60,7 @@ func _ready() -> void:
 	rook.use_frames(YOUNG)
 	rook.get_node("Fill").light_energy = 0.8
 	room.dialogue.request_pose.connect(_on_pose)
+	room.dialogue.beat_finished.connect(land)
 	var world := room.get_node("Environment") as WorldEnvironment
 	world.environment = world.environment.duplicate()
 	# Night needs a heavy bloom. In daylight it only washes out the ink.
@@ -263,7 +264,7 @@ func land() -> void:
 		_landing = true
 		_tween.custom_step(60.0)
 		_landing = false
-		for node: Node3D in [ada, basket]:
+		for node: Node3D in [ada, basket, pup]:
 			if node:
 				node.reset_physics_interpolation()
 
@@ -317,28 +318,25 @@ func _stop_beat(t: Tween, next: String) -> void:
 		"boot":
 			_rook("reach")
 			_nest("idle_right_0", NEST, true)
-		"knew":
-			_rook("")
-			_nest("idle_down_0")
 		"smooth":
 			_frames(t, ada, [["bend", 0.14], ["tie", 0.1]])
 			var thumb := ada.position.x
 			t.tween_property(ada, "position:x", thumb + WorldScale.px(3), 0.3).set_trans(Tween.TRANS_SINE)
 			t.tween_property(ada, "position:x", thumb, 0.2)
-		"camera":
+		"lift":
+			# Let Rook meet the puppy before Ada gets the camera out.
 			_look(ada, "idle_right_0", true)
-			_rook("reach")
-			_step(t, ada, rook.position.x + ADA_BACK)
-			t.tween_callback(_look.bind(ada, "camera", true))
-		"photograph":
-			# Both hands under the puppy. She looks at Rook instead of Ada.
 			rig.frame_story(_stage(0.74) + Vector3(0, 0.1, 0), 19, 14.5)
 			_rook("lift")
 			_look(pup, "held", true)
 			t.tween_property(pup, "position", _hand(31, 36), 0.24).set_trans(Tween.TRANS_SINE)
 			t.tween_callback(_rook.bind("hold"))
 			t.tween_property(pup, "position", _hand(28, 56), 0.2).set_trans(Tween.TRANS_SINE)
-			t.tween_interval(0.5)
+		"camera":
+			_step(t, ada, rook.position.x + ADA_BACK)
+			t.tween_callback(_look.bind(ada, "camera", true))
+		"photograph":
+			t.tween_interval(0.45)
 			t.tween_callback(_noise.bind("confirm"))  # Mechanical click of Ada's shutter.
 			t.tween_callback(func(): _shade.color = Color("#F3E5CC"))
 			t.tween_property(_shade, "modulate:a", 0.55, 0.035)
@@ -455,6 +453,7 @@ func _depart(t: Tween) -> void:
 
 
 func _board() -> void:
+	room.dialogue.dismiss_listener()
 	if not ride:
 		_build_ride()
 	rook.position = RIDE

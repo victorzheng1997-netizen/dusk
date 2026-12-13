@@ -17,21 +17,21 @@
     "id": "d_alibi",
     "clues": ["city_alibi", "inn_drink"],
     "title": "Lettie was here",
-    "text": "Lettie was in Greyhallow the night Ada died. A lie about the train tells me where to ask next. It doesn't put her on the pier.",
+    "text": "Lettie was in Greyhallow the night Ada died. Why did she tell me she was in the city? It doesn't put her on the pier.",
     "sets_flag": "ded_alibi"
   },
   {
     "id": "d_shift",
     "clues": ["working_late", "punch_cards"],
-    "title": "An empty shift",
-    "text": "The time cards put Coyle's crew at the cannery. Ferris punched them all. The crew could have been on the pier.",
+    "title": "Who was on shift?",
+    "text": "Ferris clocked everyone out himself. The cards don't prove the crew stayed at the cannery.",
     "sets_flag": "ded_shift"
   },
   {
     "id": "d_payoff",
     "clues": ["early_report", "ledger"],
-    "title": "A verdict for sale",
-    "text": "Pike signed an accident report two hours before the boats brought Ada in. The ring paid him that night. Who gave the order?",
+    "title": "Pike's payment",
+    "text": "Pike signed an accident report two hours before the boats brought Ada in. The payment slip has the same number as the report. Who approved it?",
     "sets_flag": "ded_payoff"
   },
   {

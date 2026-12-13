@@ -1,13 +1,6 @@
 extends RefCounted
 
 const SAVE := "user://test_departure.json"
-const GESTURES := {
-	"Ada sets down": "set_down", "Two ears rise": "ears", "smooths the ribbon": "smooth",
-	"Hold still": "camera", "Rook lifts the puppy": "photograph", "going to miss": "ask",
-	"basket tips": "tip", "fusses with the knot": "fuss", "driver takes both": "tickets",
-	"bus pulls away": "departure", "paw lands": "paw", "Rook taps twice": "taps",
-	"puppy sleeps": "sleep", "Nine years later": "years",
-}
 var tree := Engine.get_main_loop() as SceneTree
 var old_state := Game.state
 var old_path := Game.save_path
@@ -142,12 +135,13 @@ func _lines(choices: Array) -> Array:
 			return out
 		if h.dialogue.choice_pending():
 			h.dialogue.choose(choices.pop_front())
-		else:
-			h.dialogue.advance()
-		if h.dialogue.is_open() and not h.dialogue.choice_pending():
-			var line := [memory.beat, h.dialogue._text.text]
-			if out.is_empty() or out[-1] != line:
-				out.append(line)
+			continue
+		if memory.beat == "departure" and not h.dialogue.in_beat():
+			T.ok(not h.dialogue._cast.has(false), "Ada stays at the bus stop")
+		var line := [memory.beat, h.dialogue.in_beat()]
+		if out.is_empty() or out[-1] != line:
+			out.append(line)
+		h.dialogue.advance()
 	T.ok(false, "unclosed goodbye")
 	return out
 
@@ -202,21 +196,55 @@ func test_ticket_acting_lets_go_before_rook_walks():
 	_finish()
 
 
+func test_reveal_and_shutter_run_without_text_or_input():
+	var h := await _at_stop()
+	var box := h.dialogue
+	var memory := h.get_node("Prologue")
+	T.ok(box.in_beat() and not box._root.visible and Game.busy)
+	for i in 210:
+		if not box.in_beat():
+			break
+		await tree.process_frame
+	T.eq(memory.beat, "boot")
+	T.ok(box._root.visible and "ticket" in box._plain)
+	for i in 20:
+		if memory.beat == "photograph":
+			break
+		box.advance()
+	T.ok(box.in_beat() and not box._root.visible)
+	var flashed := false
+	for i in 115:
+		flashed = flashed or memory._shade.modulate.a > 0.1
+		if not box.in_beat():
+			break
+		await tree.process_frame
+	T.ok(flashed, "shutter plays before the question")
+	T.eq(memory.beat, "ask")
+	T.ok(box._root.visible and not box.choice_pending())
+	_finish()
+
+
 func test_every_goodbye_line_arrives_with_its_own_gesture():
-	var endings := [["morning_kettle", "kettle", "kettle_out"], ["morning_pups", "four", "tip"], ["morning_ada", "fuss", "joke"]]
+	# Match the performance to the UI, independently of the wording.
+	var branches := [
+		[["kettle", false], ["kettle_out", false]],
+		[["four", false], ["tip", true], ["tip", false]],
+		[["fuss", true], ["joke", false]],
+	]
 	for answer in 3:
 		var h := await _at_stop()
 		T.ok(h.dialogue.is_open(), "the stop starts the goodbye on arrival")
-		var seen := _lines([answer, answer % 2])
-		var beats := {}
-		for s in seen:
-			for words in GESTURES:
-				if s[1].contains(words):
-					T.eq(s[0], GESTURES[words], s[1])
-			beats[s[0]] = true
-		for cue in endings[answer].slice(1):
-			T.ok(beats.has(cue), "%s plays %s" % [endings[answer][0], cue])
-		T.eq(beats.has("paw"), answer % 2 == 1)
+		var expected := [
+			["set_down", true], ["ears", true], ["boot", false], ["smooth", true],
+			["lift", true], ["lift", false], ["camera", false], ["photograph", true], ["ask", false],
+		]
+		expected.append_array(branches[answer])
+		expected.append_array([["money", false], ["tickets", true], ["teach", false],
+			["tried", false], ["departure", true], ["departure", false]])
+		if answer % 2 == 1:
+			expected.append(["paw", true])
+		expected.append_array([["taps", true], ["sleep", true], ["years", true], ["years", false]])
+		T.eq(_lines([answer, answer % 2]), expected)
 		# The final line starts a root-level MapPassage. Let it finish before
 		# freeing the map or its pending travel will replace the next test's scene.
 		for tick in 120:
@@ -242,6 +270,7 @@ func test_goodbye_gestures_land_where_the_hands_are():
 	memory.land()
 	T.eq([memory.ada.get_meta("frame"), memory.pup.get_meta("frame")], ["idle_right_0", "idle_down_0"])
 	T.ok(memory.ada.flip_h, "Ada faces Rook")
+	memory.play("lift")
 	memory.play("camera")
 	memory.play("photograph")
 	T.eq(memory.ada.get_meta("frame"), "camera")
@@ -325,7 +354,7 @@ func test_everyone_stays_in_frame_and_clear_of_the_words():
 		var local := cam.global_transform.affine_inverse() * p
 		var scale := 180.0 / (tan(deg_to_rad(cam.fov) * 0.5) * -local.z)
 		return Vector2(320 + local.x * scale, 180 - local.y * scale)
-	for cue in ["set_down", "ears", "smooth", "camera", "photograph", "ask", "kettle", "four", "tip", "fuss", "money", "tickets", "teach", "departure", "paw", "taps", "sleep", "years"]:
+	for cue in ["set_down", "ears", "smooth", "lift", "camera", "photograph", "ask", "kettle", "four", "tip", "fuss", "money", "tickets", "teach", "departure", "paw", "taps", "sleep", "years"]:
 		memory.play(cue)
 		memory.land()
 		if rig._swing_tween.is_running():
@@ -345,4 +374,22 @@ func test_everyone_stays_in_frame_and_clear_of_the_words():
 			T.ok(head.y > 4.0 and feet.y < DialogueLayout.TOP, "%s %s %d to %d" % [cue, who.name, head.y, feet.y])
 			if cue in ["ask", "departure"]:
 				T.ok(feet.x < 258.0, "%s %s stands clear of the answers, x=%d" % [cue, who.name, feet.x])
+	_finish()
+
+
+func test_confirm_skips_only_one_silent_gesture():
+	var h := await _at_stop()
+	var box := h.dialogue
+	var memory := h.get_node("Prologue")
+	Input.action_press("confirm")
+	box._process(0.01)
+	Input.action_release("confirm")
+	T.eq(memory.beat, "set_down")
+	await tree.process_frame
+	await tree.process_frame
+	Input.action_press("confirm")
+	await tree.process_frame
+	Input.action_release("confirm")
+	T.eq(memory.beat, "ears")
+	T.ok(box.in_beat() and box.visible_text().is_empty())
 	_finish()

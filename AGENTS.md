@@ -46,5 +46,7 @@ Sol (art), others as Vic brings them in. These rules apply to every agent.
 
 ## Writing
 
+- Use the [master dialogue and text guide](docs/story/dialogue-and-text.md) when writing, directing or reviewing scenes and player-facing text.
+
 - No em or en dashes in game text, docs, briefs or commit messages.
 - Rook, the detective, is gender-neutral. Names are placeholders.

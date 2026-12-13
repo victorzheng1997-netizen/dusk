@@ -466,10 +466,10 @@ func _step_talk(step: Dictionary, shot_name: String, default_beat: float, stills
 		if dlg.choice_pending():
 			break
 		var type_guard := 0
-		while dlg.is_open() and not dlg.choice_pending() and dlg.call("_typing") and type_guard < 1800:
+		while dlg.is_open() and not dlg.choice_pending() and not dlg.waiting_for_battle() and (dlg.in_beat() or dlg.call("_typing")) and type_guard < 1800:
 			await get_tree().process_frame
 			type_guard += 1
-		if not dlg.is_open() or dlg.choice_pending():
+		if not dlg.is_open() or dlg.choice_pending() or dlg.waiting_for_battle():
 			break
 
 		# Capture any named still scheduled for this 1-based line number.

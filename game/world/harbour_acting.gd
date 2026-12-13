@@ -6,6 +6,10 @@ extends Node
 const DOWN := ["ready", "bend", "lower", "crouch", "kneel"]
 const UP := ["crouch", "lower", "bend", "ready", ""]
 const BEAT := 0.095
+const PIKE_STEP := 0.18
+const PIKE_PRESS_STEP := 0.08
+const PIKE_MAX_BACK := 0.28
+const PIKE_LEAVE_DIR := Vector2(-0.35, -0.94)
 
 @onready var _rook: Walker = $"../Rook"
 @onready var _wick: Follower = $"../Wick"
@@ -19,17 +23,30 @@ var _paired := false
 var _low := false
 var _approach: Tween
 var _rise: Tween
+var _pike: Npc
+var _pike_home := Vector3.INF
+var _gate_home_x := 0.0
+var _pike_back := 0.0
+var _pike_step_target := Vector3.INF
+var _pike_departed := false
+var _pike_move: Tween
+var _latch_tween: Tween
+var _latch_home_y := NAN
+var _latch_dropped := false
 
 
 func begin(label: String) -> void:
 	_stop_rise()
 	if label == "eulogy":
 		_close_up(Vector3(0, 0.18, -1.43), 22.0, 19.0)
-	elif label in ["pike", "ring", "ferris", "wild_tinclaw", "wild_haarmoth"]:
-		var witness: Walker = get_parent().find_npc(label)
-		_rook.velocity = Vector3.ZERO
-		var pitch := 40 if absf(witness.position.x - _rook.position.x) < 0.6 else 21
-		_close_up(_rook.position.lerp(witness.position, 0.46) + Vector3.UP * 0.14, pitch, 17.0)
+	elif label in ["pike", "pike_after", "pike_loss", "pike_release", "ring", "ferris", "wild_tinclaw", "wild_haarmoth"]:
+		var witness_id := "pike" if label in ["pike_after", "pike_loss", "pike_release"] else label
+		var witness: Walker = get_parent().find_npc(witness_id)
+		if witness:
+			_rook.velocity = Vector3.ZERO
+			if witness_id == "pike":
+				_begin_pike(witness as Npc)
+			_frame_witness(witness)
 	elif label in ["ledger", "last_page"]:
 		_rook.velocity = Vector3.ZERO
 		var book := get_node("../World/Ledger") as Sprite3D
@@ -87,6 +104,11 @@ func _close_up(centre: Vector3, pitch: float, lens: float) -> void:
 	_rig.frame_story(centre, pitch, lens)
 
 
+func _frame_witness(witness: Walker) -> void:
+	var pitch := 40 if absf(witness.position.x - _rook.position.x) < 0.6 else 21
+	_close_up(_rook.position.lerp(witness.position, 0.46) + Vector3.UP * 0.14, pitch, 17.0)
+
+
 func _face(actor: Walker, direction: String) -> void:
 	# Keep the interaction vector intact for the save and the next press.
 	if not _original.has(actor):
@@ -98,7 +120,7 @@ func _face(actor: Walker, direction: String) -> void:
 	actor.set_pose("")
 
 
-func _pair(comfort := false, frame_pair := true) -> void:
+func _pair(comfort := false, frame_pair := true, lens := 14.0, pitch := 19.0) -> void:
 	if _paired:
 		return
 	_paired = true
@@ -128,7 +150,7 @@ func _pair(comfort := false, frame_pair := true) -> void:
 	_approach = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_approach.tween_property(_wick, "global_position", goal, 0.32).set_trans(Tween.TRANS_SINE)
 	if frame_pair:
-		_close_up(at.lerp(goal, 0.5) + Vector3.UP * 0.12, 19.0, 14.0)
+		_close_up(at.lerp(goal, 0.5) + Vector3.UP * 0.12, pitch, lens)
 
 
 func _interrupt(actor: Walker) -> void:
@@ -176,6 +198,12 @@ func cue(actor: Walker, action: String) -> void:
 		_rook_cue(action)
 	elif actor == _wick:
 		_wick_cue(action)
+	elif action == "watch_works":
+		# From both the cottage and the marsh gate the cannery lies east.
+		_interrupt(actor)
+		_face(actor, "right")
+	elif actor.name == "Pike":
+		_pike_cue(actor as Npc, action)
 	else:
 		_face(actor, "left" if actor.global_position.x > _rook.global_position.x else "right")
 		if action == "open" and actor.name == "Ferris":
@@ -189,6 +217,150 @@ func cue(actor: Walker, action: String) -> void:
 			_frames(_track(actor), actor, ["dip", "regret"], 0.31)
 		else:
 			_hold(actor, "" if action == "reset" else action)
+
+
+func _begin_pike(pike: Npc) -> void:
+	if pike == null:
+		return
+	if _pike != pike or not _pike_home.is_finite():
+		_pike = pike
+		_pike_home = pike.position
+		var gate := pike.get_node_or_null("Gate") as Node3D
+		_gate_home_x = gate.position.x if gate else 0.0
+	_pike_back = 0.0
+	_pike_departed = false
+	_pike_step_target = Vector3.INF
+
+
+func _pike_cue(pike: Npc, action: String) -> void:
+	if pike == null:
+		return
+	if _pike != pike or not _pike_home.is_finite():
+		_begin_pike(pike)
+	var toward_rook := "left" if pike.global_position.x > _rook.global_position.x else "right"
+	match action:
+		"back":
+			_land_pike()
+			_interrupt(pike)
+			_face(pike, toward_rook)
+			var next_back := PIKE_STEP if _pike_back <= 0.0 else minf(_pike_back + PIKE_PRESS_STEP, PIKE_MAX_BACK)
+			_step_pike(pike, next_back)
+		"window":
+			_land_pike()
+			_interrupt(pike)
+			if _pike_back < PIKE_STEP:
+				_pike_back = PIKE_STEP
+				var retreat := 1.0 if _rook.global_position.x <= _pike_home.x else -1.0
+				_pike_step_target = _pike_home + Vector3(retreat * _pike_back, 0.0, 0.0)
+				_place_pike(pike, _pike_step_target)
+			_face(pike, "up")
+			_close_up(_rook.position.lerp(pike.position, 0.5) + Vector3(0.0, 0.22, -0.2), 19.0, 18.0)
+		"face":
+			_land_pike()
+			_interrupt(pike)
+			_face(pike, toward_rook)
+			_frame_witness(pike)
+		"open":
+			_land_pike()
+			_interrupt(pike)
+			_face(pike, "right" if toward_rook == "left" else "left")
+			_drop_latch()
+			var t := _track(pike)
+			t.tween_interval(0.26)
+			t.tween_callback(_face.bind(pike, toward_rook))
+			t.tween_callback(pike.set_pose.bind("lower"))
+		"leave":
+			get_parent().dialogue.dismiss_listener()
+			_land_pike()
+			_interrupt(pike)
+			_finish_latch(true)
+			if pike.visible and not _pike_departed:
+				_pike_departed = true
+				get_parent().depart_guard(pike, PIKE_LEAVE_DIR.normalized())
+			_restore_pike_transform()
+			_original.erase(pike)
+			_wick.velocity = Vector3.ZERO
+			_wick.input_override = Vector2.ZERO
+			_face(_wick, "right" if _wick.global_position.x <= _rook.global_position.x else "left")
+			var wick_look := _rook.global_position + (_wick.global_position - _rook.global_position).limit_length(1.6)
+			_close_up(_rook.global_position.lerp(wick_look, 0.42) + Vector3.UP * 0.14, 20.0, 20.0)
+		_:
+			_land_pike()
+			_face(pike, toward_rook)
+			_hold(pike, "" if action == "reset" else action)
+
+
+func _place_pike(pike: Npc, pos: Vector3) -> void:
+	pike.position = pos
+	var gate := pike.get_node_or_null("Gate") as Node3D
+	if gate:
+		gate.position.x = _gate_home_x - (pos.x - _pike_home.x)
+
+
+func _step_pike(pike: Npc, dist: float) -> void:
+	_pike_back = dist
+	var start_x := pike.position.x
+	var retreat := 1.0 if _rook.global_position.x <= _pike_home.x else -1.0
+	var end_x := _pike_home.x + retreat * dist
+	_pike_step_target = Vector3(end_x, _pike_home.y, _pike_home.z)
+	if is_equal_approx(start_x, end_x):
+		return
+	_pike_move = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_pike_move.tween_method(func(u: float):
+		var x := lerpf(start_x, end_x, u)
+		var lift := sin(u * PI) * WorldScale.px(2)
+		_place_pike(pike, Vector3(x, _pike_home.y + lift, _pike_home.z))
+	, 0.0, 1.0, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_pike_move.tween_callback(func():
+		_place_pike(pike, _pike_step_target)
+		_pike_move = null
+	)
+
+
+func _land_pike() -> void:
+	if _pike_move and _pike_move.is_valid():
+		_pike_move.kill()
+	_pike_move = null
+	if _pike and _pike_step_target.is_finite():
+		_place_pike(_pike, _pike_step_target)
+
+
+func _restore_pike_transform() -> void:
+	if _pike and _pike_home.is_finite():
+		_place_pike(_pike, _pike_home)
+		_pike.reset_physics_interpolation()
+
+
+func _drop_latch() -> void:
+	var latch := get_node_or_null("../World/Latch") as Node3D
+	if latch == null:
+		return
+	if is_nan(_latch_home_y):
+		_latch_home_y = latch.position.y
+	if _latch_tween and _latch_tween.is_valid():
+		_latch_tween.kill()
+	_latch_dropped = true
+	latch.visible = true
+	latch.position.y = _latch_home_y
+	_latch_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_latch_tween.tween_property(latch, "position:y", 0.08, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_latch_tween.tween_callback(func():
+		latch.visible = false
+		latch.position.y = _latch_home_y
+		_latch_tween = null
+	)
+
+
+func _finish_latch(hide_latch := false) -> void:
+	if _latch_tween and _latch_tween.is_valid():
+		_latch_tween.kill()
+	_latch_tween = null
+	var latch := get_node_or_null("../World/Latch") as Node3D
+	if latch and not is_nan(_latch_home_y):
+		latch.position.y = _latch_home_y
+		if hide_latch:
+			latch.visible = false
+	_latch_home_y = NAN
 
 
 func _rook_cue(action: String) -> void:
@@ -246,6 +418,8 @@ func _wick_cue(action: String) -> void:
 		_wick.velocity = Vector3.ZERO
 		_wick.input_override = Vector2.ZERO
 		_face(_wick, "left" if _wick.global_position.x > _rook.global_position.x else "right")
+	if action == "chin" and not _paired:
+		_pair(false, true, 19.0, 19.5)
 	if action not in ["happy", "chin", "paws", "sniff", "other_pocket", "uneasy", "growl"]:
 		_hold(_wick, action)
 		return
@@ -276,11 +450,39 @@ func _wick_cue(action: String) -> void:
 			_frames(t, _wick, ["listen", "growl"], 0.24)
 
 
+## Confirm can end the silent interval before the movement finishes.
+func land_beat() -> void:
+	if _pike_move:
+		_land_pike()
+		_pike.reset_physics_interpolation()
+	if _latch_tween:
+		_finish_latch(true)
+	if _approach and _approach.is_valid():
+		_approach.custom_step(60.0)
+		_wick.reset_physics_interpolation()
+	for actor in _tracks.keys():
+		var t: Tween = _tracks[actor]
+		if t.is_valid():
+			t.custom_step(60.0)
+			actor.reset_physics_interpolation()
+
+
 func finish() -> void:
 	_wick.story_mark = Vector3.INF
 	for t in _tracks.values():
 		t.kill()
 	_tracks.clear()
+	if _pike_move and _pike_move.is_valid():
+		_pike_move.kill()
+	_pike_move = null
+	_finish_latch(_latch_dropped)
+	_latch_dropped = false
+	_restore_pike_transform()
+	_pike = null
+	_pike_home = Vector3.INF
+	_pike_back = 0.0
+	_pike_step_target = Vector3.INF
+	_pike_departed = false
 	if _approach:
 		_approach.kill()
 		_approach = null

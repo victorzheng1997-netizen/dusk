@@ -1,162 +1,160 @@
-# A kitchen in daylight, then the bus stop outside the chapel.
-# Ada is upstairs, packing the washing basket. The puppy has no name yet.
+# Ada calls down from upstairs. Rook has yet to name the puppy.
 === before_we_left
-> Greyhallow, nine years ago. The morning Rook left home.
-> From upstairs comes the sound of Ada wrestling with a cupboard that sticks.
-ada: At eighteen I was already on my second job.
-young_rook(nervous): I've got a job.
-ada: I know. I was going to say I got the sack from the first one.
-> The cupboard gives.
-ada: Have you got your ticket?
+> Greyhallow, nine years ago. The morning Rook left for the city.
+ada: Want me to walk you to the bus?
+young_rook: Ada, it's one street. I think I'll manage.
+ada: All right, all right. Got your ticket?
 @pose memory receipt
-young_rook: It's in my hand.
-> Rook looks down at a receipt for half a pound of butter.
-ada: Where did you have it last?
-* I was writing down the address. -> morning_address
-* I was feeding the litter. -> morning_feed
-* You had it. -> morning_blame
+young_rook: Right here.
+> A receipt for butter.
+young_rook(nervous): Okay, don't laugh. Have you seen my ticket?
+ada: Where did you last have it?
+* I was writing down my new address. -> morning_address
+* I was feeding the puppies. -> morning_feed
+* I thought you had it. -> morning_blame
 
 === morning_address
-ada: Try the desk under the window. I wrote the number down too.
+ada: Check the desk by the window.
 @set morning_began
 
 === morning_feed
-ada: I washed the bottles. Try the dresser on the left.
+ada: Try the dresser on the left, by the bottles.
 @set morning_began
 
 === morning_blame
-ada: I did. You took it off me in case I lost it.
-young_rook: Right.
-ada: Start with the breakfast table.
+ada: I gave it back to you at breakfast. Check the table.
 @set morning_began
 
 === morning_ada_note
 @sound paper
 @pose memory read
-> Number six, Laundry Row. The landlady's letter is folded along the same line twice.
-> "Yes, dogs. No, I don't mind how big. It's the man with the cornet I'm trying to get rid of."
+> The lease for Rook's new place at 6 Laundry Row.
+> Rook's circled "Dogs allowed" twice.
 @if packed_ticket -> morning_packed
-> A wet ring on the blotter. Rook took the tea over to the table. What else went with it?
+> No ticket. There's a wet ring on the desk.
+ada: Oh, I moved the teapot. Try the kitchen table.
 
 === morning_ada_cups
 @sound glass
-> Six feeding bottles upside down on the dresser. The smallest still has a tooth mark in the rubber.
+> Six tiny bottles, upside down to dry. One has teeth marks.
 @if packed_ticket -> morning_packed
-ada: You came through with that tray. Look by the pot!
+young_rook: It's not here.
+ada: Did you check under the teapot?
 
 === morning_ada_coat
-> Rook's old school coat hangs on its peg. A thumb still fits through the hole in the cuff.
-ada: You'll have to come round for tea sometimes.
-young_rook(nervous): I thought you'd ask me to stay and take over.
-ada(warm): I've had eighteen years of telling you what to do. I'm ready for a cup of tea.
+> Rook's old school coat. A thumb still fits through the hole in the cuff.
+@if packed_ticket -> morning_packed
+ada: So, are we still doing Sunday dinners?
+young_rook(nervous): I thought you were going to ask me to stay and run the kennels.
+ada(warm): I've got help. I just want to know how many potatoes to peel.
 
 === morning_ada_chair
-> A woollen sock peeps out from under the chair.
-young_rook(happy): I found the other one!
-ada: Leave it. That little one sleeps with it.
-> Rook slides the sock back under the chair.
+> A sock under the chair, chewed through at the toe.
+@if packed_ticket -> morning_packed
+young_rook(happy): Found my other sock!
+ada: Leave it there, will you? One of the puppies sleeps with it.
 
 === morning_go_up
-ada: Stay down there a minute. I'm tying something.
 @if packed_ticket -> morning_packed
-ada: Did you take the ticket off the tea tray?
+ada: Wait downstairs! I'm almost done.
+ada: Try looking under the teapot.
 
 === morning_ada_tea
 @if packed_ticket -> morning_packed
 @sound paper
 @pose memory found
-> The corner of a bus ticket sticks to the bottom of the pot. A second ticket comes away with it.
-young_rook: Ada? There's a child's fare here.
-ada: Driver said if it takes up a seat, it pays.
-young_rook: What takes up a seat?
-ada(warm): You'll see. Put them somewhere safe.
+> Two bus tickets under the teapot. One adult, one child.
+young_rook: Ada? Who's coming with me?
 @set packed_ticket
 @pose memory pocket
-> Rook buttons both tickets into a pocket. The front door is behind the boots.
+ada: I'll meet you at the bus stop. Bring both tickets.
 
 === morning_packed
-> Two stiff corners press against Rook's ribs. Both tickets are safe.
+> Both tickets are in Rook's pocket. Time to catch the bus.
 
 === morning_bus
-ada: Try the table. Lift the pot this time.
+ada: You're forgetting your ticket! Did you look under the teapot?
 
 === morning_goodbye
 @pose memory set_down
-> At the bus stop Ada sets down a washing basket. A little flame dips below the wicker.
+@beat 1250
 @sound bedding
 @pose memory ears
-> Two ears rise. Ada has tied a burgundy ribbon to the collar. One small loop, one long tail.
+@beat 1650
 @pose memory boot
-young_rook(happy): The one who sleeps on my boot.
-ada: Eight weeks today. Enough food in there till payday. And your sock.
-@pose memory knew
-young_rook: You *knew* I asked about dogs?
-ada(warm): You asked before you asked about the rent.
+young_rook(happy): You bought her a bus ticket?
+ada(warm): The driver made me.
 @pose memory smooth
-> Ada smooths the ribbon flat with her thumb.
+@beat 900
+@pose memory lift
+@beat 750
+young_rook(happy): Hi, sweetheart. You're coming with me.
 @pose memory camera
-ada(warm): Hold still, both of you.
+ada(warm): Over here, you two. Just one picture.
 @pose memory photograph
-> Rook lifts the puppy with both hands. The camera clicks.
+@beat 1500
 @pose memory ask
-ada(soft): What are you going to miss?
-* The kettle rattling at five. -> morning_kettle
-* All those feet on the stairs. -> morning_pups
+ada(soft): What are you going to miss most?
+* The kettle rattling at five in the morning. -> morning_kettle
+* All those paws on the stairs. -> morning_pups
 * You. -> morning_ada
 
 === morning_kettle
 @set miss_kettle
 @pose memory kettle
-ada: A twist of paper under the lid would stop that.
+ada: How do you hear that? I put paper under the lid.
 @pose memory kettle_out
-young_rook: I know. I took it out.
+young_rook: I take it out.
 @goto morning_ticket
 
 === morning_pups
 @set miss_pups
 @pose memory four
-ada(warm): You'll have four of them.
+ada(warm): Well, you're taking four of them with you.
 @pose memory tip
-> The basket tips. Rook catches it against one shin.
-young_rook(happy): That's plenty.
+@beat 1000
+young_rook(happy): Whoa! Let's keep all four in the basket.
 @goto morning_ticket
 
 === morning_ada
 @set miss_ada
 @pose memory fuss
-> Ada fusses with the knot again.
+@beat 1350
 @pose memory joke
 ada(soft): I had something funny ready in case you said that.
 @goto morning_ticket
 
 === morning_ticket
 @pose memory money
-ada: Money?
-young_rook: In the biscuit tin.
-ada(soft): And if it all goes wrong?
-young_rook(nervous): Come home.
-ada(soft): Good.
+ada: You've got the rent money, right?
+young_rook: Yeah, in the biscuit tin.
+young_rook(nervous): What if I hate the job?
+ada(soft): Then you call me. I'll come get you.
+young_rook: Okay.
 @pose memory tickets
-> The driver takes both tickets.
+@sound paper
+@beat 800
 @pose memory teach
 ada(soft): You'll have to teach her to sleep on her own.
 young_rook: I know.
 @pose memory tried
 ada: I tried.
 @sound bus_memory
-> The bus pulls away. A small nose pushes through the wicker.
+@beat 4500
+young_rook: Want up?
 * Tap your knee twice. -> morning_taps
-* Offer a hand. -> morning_paw
+* Offer a hand, then tap twice. -> morning_paw
 
 === morning_paw
 @pose memory paw
-> A paw lands in Rook's palm. Then another. There isn't room for the rest.
+@beat 850
 @goto morning_taps
 
 === morning_taps
 @sound two_taps
-> Rook taps twice on one knee. Up comes the whole dog.
+@beat 1150
 @pose memory sleep
-> Forty miles from the city, Rook needs the toilet. The puppy sleeps all the way.
+@beat 1700
 @pose memory years
-> Nine years later, the last bus back to Greyhallow.
+@beat 950
+> Nine years later. The last bus back to Greyhallow.

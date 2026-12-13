@@ -8,6 +8,7 @@ extends RefCounted
 ##   > text                         narration
 ##   In any text, *word* leans on a word and {word} marks one worth remembering.
 ##   @sound cue                  play a cue without a text advance
+##   @beat 900                     hide dialogue for 900 ms, confirm skips
 ##   @card text                     full-screen ending narration
 ##   * option text -> label         choice option; consecutive * lines form one menu
 ##   @set f  @clear f  @clue id  @goto label  @if f -> label  @ifnot f -> label
@@ -94,6 +95,11 @@ static func _command(body: String, line_no: int, errors: Array[String], jumps: A
 	var op := parts[0] if parts.size() > 0 else ""
 	var args := parts.slice(1)
 	match op:
+		"beat":
+			if args.size() != 1 or not args[0].is_valid_int() or int(args[0]) <= 0 or int(args[0]) > 10000:
+				errors.append("line %d: @beat needs 1 to 10000 milliseconds" % line_no)
+				return {}
+			return {"op": "beat", "ms": int(args[0])}
 		"card":
 			if args.is_empty():
 				errors.append("line %d: @card needs text" % line_no)
