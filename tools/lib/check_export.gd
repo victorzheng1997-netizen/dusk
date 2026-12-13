@@ -74,7 +74,7 @@ func _run() -> void:
 	var item := OS.get_cmdline_user_args()[0]
 	change_scene_to_file("res://ui/title_screen.tscn")
 	await _ticks(10)
-	if item in ["Opening", "Resume"]:
+	if "--long-opening" in OS.get_cmdline_user_args():
 		await _opening(game, item)
 		return
 	if current_scene.selected_item() != ("Continue" if item in ["Bedroom", "Inn", "Marsh", "Cannery", "Office"] else item):
@@ -297,19 +297,34 @@ func _run() -> void:
 	quit(0)
 
 
-## Start from the actual title in two fresh processes. The ordinary slot
+## Follow one isolated long save across process exits. The ordinary slot
 ## already holds the Chapter 1 ending from the preceding checks.
+const ROUTES := {
+	"Opening": ["cottage", "cottage", "churchyard", "laundry_row", "city_walk"],
+	"City": ["city_walk", "city_flat", "last_bus", "churchyard"],
+	"Resume": ["churchyard"],
+	"Replay": ["cottage", "churchyard"],
+}
+
+
 func _opening(game: Node, item: String) -> void:
 	var normal := FileAccess.get_sha256("user://save.json")
-	var resume := item == "Resume"
+	var route: Array = ROUTES[item]
 	if normal.is_empty() or game.save_path != "user://long_opening.json" \
-			or current_scene.selected_item() != ("Continue" if resume else "New Game"):
+			or current_scene.selected_item() != ("New Game" if item == "Opening" else "Continue"):
 		_failed("opening slot or title selection")
 		return
+	if item == "Replay":
+		await _press("move_up")
+		await _press("confirm")
+		if not current_scene.confirming() or current_scene.selected_item() != "No":
+			_failed("replace save prompt")
+			return
+		await _press("move_down")
 	await _press("confirm")
-	var route := ["cottage", "cottage", "churchyard", "laundry_row", "city_walk", "city_flat", "last_bus", "churchyard"]
 	var seen := []
 	var previous := 0
+	var finished := false
 	for frame in 23000:
 		await process_frame
 		var h := current_scene
@@ -318,15 +333,24 @@ func _opening(game: Node, item: String) -> void:
 		if previous != h.get_instance_id():
 			previous = h.get_instance_id()
 			seen.append(h.map_id)
-			if seen != (["churchyard"] if resume else route.slice(0, seen.size())):
+			if seen != route.slice(0, seen.size()):
 				_failed("unexpected route %s" % [seen])
 				return
+			if item == "Replay" and h.has_node("Feed"):
+				if not await _skip_feed(h.get_node("Feed")):
+					_failed("replay menu or remembered answer")
+					return
+				continue
 			for actor in ["Feed", "Night", "Years"]:
 				if h.has_node(actor):
 					var part := h.get_node(actor)
 					part.auto = true
 					part.fast = true
-		if not resume and seen.size() in [1, 4, 5, 6, 7]:
+		if item == "Opening" and h.map_id == "city_walk" and h.get_node("Years").ended == "d5_good":
+			# Close after buying bread. Continue should restage the walk from its start.
+			finished = true
+			break
+		if h.has_node("Feed") or h.has_node("Night") or h.has_node("Years"):
 			continue
 		if h.dialogue.is_open():
 			if h.dialogue.choice_pending():
@@ -340,15 +364,47 @@ func _opening(game: Node, item: String) -> void:
 				else:
 					h.dialogue_requested.emit("morning_ada_tea")
 			elif game.state.has_flag("bus_arrived"):
+				finished = true
 				break
 	var flags: Dictionary = game.state.flags
-	if seen != (["churchyard"] if resume else route) or game.busy \
-			or not flags.has_all(["long_opening", "fed_litter", "miss_kettle", "heard_pike", "prologue_done", "bus_arrived"]) \
-			or flags.has("prologue_pending") or flags.keys().any(func(key): return key.begins_with("d_")) \
-			or game.story.has("d5_start") or FileAccess.get_sha256("user://save.json") != normal:
+	var answers := ["miss_kettle", "miss_pups", "miss_ada"].filter(func(key): return flags.has(key))
+	var valid := flags.has_all(["long_opening", "fed_litter", "packed_ticket"])
+	if item == "Opening":
+		valid = valid and flags.has("prologue_pending") and not flags.has("prologue_done")
+	else:
+		valid = valid and not game.busy and flags.has_all(["heard_pike", "prologue_done", "bus_arrived"]) \
+				and not flags.has("prologue_pending") and not flags.keys().any(func(key): return key.begins_with("d_")) \
+				and not game.story.has("d5_start")
+	if not finished or not valid or seen != route or FileAccess.get_sha256("user://save.json") != normal \
+			or answers != (["miss_pups"] if item == "Replay" else ["miss_kettle"]):
 		_failed("opening handoff %s %s" % [seen, flags])
 		return
 	print("Pack check passed: ", item, ", ", seen)
 	current_scene.queue_free()
 	await _ticks(10)
 	quit(0)
+
+
+## Use the same keys as a returning player. Back out once, then change the goodbye.
+func _skip_feed(feed: Node) -> bool:
+	var menu: Node = feed.replay
+	if not menu or menu.last != 0:
+		return false
+	for frame in 600:
+		if menu.can_open():
+			break
+		await process_frame
+	await _ticks(3)
+	await _press("cancel")
+	if not menu.is_open():
+		return false
+	await _press("cancel")
+	if menu.is_open():
+		return false
+	await _ticks(3)
+	await _press("cancel")
+	if not menu.is_open():
+		return false
+	await _press("move_down")
+	await _press("confirm")
+	return true

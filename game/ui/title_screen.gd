@@ -50,8 +50,7 @@ func _ready() -> void:
 		else:
 			get_tree().change_scene_to_file.call_deferred(HARBOUR)
 		return
-	if LongOpening.asked_for():
-		LongOpening.choose()
+	LongOpening.select_slot(OS.get_cmdline_user_args())
 	# capture.sh places this rehearsal's save beside the temporary movie.
 	if OS.is_debug_build() and "--title-tour" in OS.get_cmdline_user_args() and OS.has_environment("DUSK_TITLE_DIR"):
 		Game.save_path = OS.get_environment("DUSK_TITLE_DIR").path_join("title_tour.json")

@@ -162,6 +162,14 @@ func _ride_home(h: Harbour, answer: String, choice: int) -> Harbour:
 		T.eq([saved.map, _answers(saved)], [id, [answer]])
 		T.eq(saved.has_flag("heard_pike"), id == LongOpening.BUS)
 		T.ok(saved.has_flag("prologue_pending") and not saved.has_flag("prologue_done"))
+		var sound := h.get_node("HarbourSound") as HarbourSound
+		if id == LongOpening.CITY:
+			for at in [Vector3(4, 0, 3), Vector3(-7, 0, 7), Vector3(-15, 0, 12)]:
+				T.eq(sound.boot_cue(at), "step_stone", "city cobbles at %s" % at)
+		elif id == LongOpening.FLAT:
+			T.eq(sound.boot_cue(Vector3.ZERO), "step_wood")
+		else:
+			T.eq(sound.boot_cue(Vector3(-7, 0, 7)), "", "churchyard grass")
 		var years := h.get_node("Years")
 		years.auto = true
 		years.fast = true
@@ -313,9 +321,10 @@ func test_the_longer_opening_stays_out_of_the_benchmark_and_the_players_slot():
 	T.ok('path="res://prologue/laundry.tscn"' in scene)
 	T.eq([scene.count("[node "), scene.count("[sub_resource"), scene.count("[ext_resource")], [1, 0, 1])
 	T.ok(Harbour.PLACES.has("laundry_row"))
-	T.ok(not LongOpening.asked_for() and not LongOpening.chosen)
+	LongOpening.select_slot(PackedStringArray())
+	T.eq([LongOpening.chosen, Game.save_path], [false, old_path])
 	T.ok(LongOpening.SAVE not in ["user://save.json", "user://dev_save.json", "user://prologue_draft.json"])
-	LongOpening.choose()
+	LongOpening.select_slot(PackedStringArray(["--long-opening"]))
 	T.eq([LongOpening.chosen, Game.save_path], [true, LongOpening.SAVE])
 	LongOpening.chosen = false
 	Game.save_path = old_path
@@ -331,12 +340,20 @@ func _write(flags: Array, map: String) -> void:
 	T.eq(SaveSystem.save(state, SAVE), OK)
 
 
-## Exports have no tools folder. A stray save must not look for one.
+func test_missing_rooms_cannot_redirect_a_long_launch_to_the_ordinary_slot():
+	LongOpening.installed = false
+	LongOpening.select_slot(PackedStringArray(["--long-opening"]))
+	T.eq([LongOpening.chosen, Game.save_path], [false, LongOpening.SAVE])
+	LongOpening.installed = true
+	Game.save_path = old_path
+
+
+## An incomplete installation can still load a city save.
 func test_a_build_without_laundry_row_takes_its_saves_to_the_funeral():
 	var flags := ["long_opening", "prologue_pending", "funeral_pending", "morning_began", "packed_ticket"]
 	_begin()
 	LongOpening.installed = false
-	T.ok(not Game.has_map("laundry_row") and not LongOpening.asked_for())
+	T.ok(not Game.has_map("laundry_row"))
 	T.eq(Game.map_path("laundry_row"), Game.map_path("harbour"))
 	T.eq(Game.travel("laundry_row", Vector3.INF, Vector2.DOWN), ERR_DOES_NOT_EXIST)
 	_write(flags + ["miss_pups", "d_sitting"], "laundry_row")

@@ -234,7 +234,7 @@ func _first_night() -> void:
 	await _say("d4_lean")
 	await _wait(1.6)
 	_shake = 0.0
-	rumble.stop()
+	_wind_down()
 	night.quiet()
 	await _wait(0.8)
 	room.rig.release()
@@ -388,7 +388,7 @@ func _slippers() -> void:
 	_clear_spots()
 	var sound := room.get_node("HarbourSound") as HarbourSound
 	sound.indoors = false
-	sound.hilltop = true
+	sound.city_street = true
 	var wick := room.wick
 	wick.use_frames("res://art/world/chars/wick_city")
 	wick.show()
@@ -1138,9 +1138,12 @@ func _dawn() -> void:
 		t.tween_property(room.get_node("Lights/" + id), "light_energy", 3.0, 5.0)
 
 
-func _on_sound(cue: String) -> void:
-	if cue in ["ring"]:
-		_sound(cue)
+## A beat is over, in its own time or by Confirm. What it was playing must not
+## run on under the next line. A phone nobody has answered keeps ringing.
+func _beat_over() -> void:
+	_finish_gesture()
+	if not _ringing:
+		tune.stop()
 
 
 func _onto_bed() -> void:
@@ -1272,9 +1275,12 @@ func _open(_place: String, _young: bool, _dress := true, _pending := false) -> v
 
 func _adopt() -> void:
 	room = get_tree().current_scene as Harbour
+	_listen()
+
+
+func _listen() -> void:
 	room.dialogue.request_pose.connect(_on_pose)
-	room.dialogue.beat_finished.connect(_finish_gesture)
-	room.dialogue.request_sound.connect(_on_sound)
+	room.dialogue.beat_finished.connect(_beat_over)
 	room.dialogue.closed.connect(_dialogue_closed)
 
 
@@ -1569,7 +1575,8 @@ func _sound(cue: String) -> void:
 			tune.stream = CallSounds.pen()
 			tune.play()
 		"rumble":
-			rumble.stream = _drone()
+			rumble.stream = CallSounds.machines()
+			rumble.volume_linear = 1.0
 			rumble.play()
 			_rattle_mug()
 		_:
@@ -1593,29 +1600,11 @@ func _rattle_mug() -> void:
 			motion.tween_callback(_sound.bind("glass"))
 
 
-func _drone() -> AudioStreamWAV:
-	var rate := 22050
-	var data := PackedByteArray()
-	var low := 0.0
-	for i in rate * 2:
-		low = low * 0.97 + randf_range(-1.0, 1.0) * 0.03
-		var beat := 0.55 + 0.45 * sin(i * TAU * 2.0 / rate)
-		var v := (sin(i * TAU * 55.0 / rate) * 0.4 + low * 2.2) * beat
-		var s := int(clampf(v * 0.5, -1.0, 1.0) * 32767.0)
-		data.append(s & 0xFF)
-		data.append((s >> 8) & 0xFF)
-	var w := _wav(data, rate)
-	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	w.loop_end = rate * 2
-	return w
-
-
-func _wav(data: PackedByteArray, rate: int) -> AudioStreamWAV:
-	var w := AudioStreamWAV.new()
-	w.format = AudioStreamWAV.FORMAT_16_BITS
-	w.mix_rate = rate
-	w.data = data
-	return w
+## The machines finish their cycle. A hard stop sounds like a fault.
+func _wind_down() -> void:
+	var t := create_tween()
+	t.tween_property(rumble, "volume_linear", 0.0, 0.7)
+	t.tween_callback(rumble.stop)
 
 
 # ---------------------------------------------------------------- every tick

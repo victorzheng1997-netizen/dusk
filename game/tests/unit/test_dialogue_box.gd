@@ -285,6 +285,10 @@ func test_words_wait_for_the_box_and_the_portraits():
 	b.advance()  # Wick to Rook, so the portraits change sides
 	b._type(DialogueBox.SWAP * 0.9)
 	T.eq(b.visible_text(), "", "the portraits change first")
+	b.advance()
+	T.eq(b._slots[true].modulate, Color.WHITE, "Confirm lights the new speaker immediately")
+	T.eq(b._slots[true].position, DialogueLayout.portrait(true, true).position)
+	T.eq(b._slots[false].modulate, DialogueBox.DIMMED, "the previous speaker is listening")
 	_done(b)
 
 

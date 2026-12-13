@@ -125,6 +125,9 @@ func advance() -> void:
 	if not _open or _waiting_battle or choice_pending():
 		return
 	if _typing():
+		# Revealing all the words also finishes the change of speaker.
+		if _swap and _swap.is_valid() and _swap.is_running():
+			_swap.custom_step(SWAP + 0.001)
 		_text.visible_characters = -1
 		return
 	_next()

@@ -86,3 +86,27 @@ static func whistle() -> AudioStreamWAV:
 			var breath := rng.randf_range(-0.038, 0.038)
 			samples.append((sin(phase) + breath) * env * 0.135)
 	return _clip(samples)
+
+
+## The launderette below. Two seconds that loop, so the noise has to come
+## round to where it started or every turn of the drum begins with a tick.
+static func machines() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6
+	var n := RATE * 2
+	var blend := RATE / 10
+	var noise := PackedFloat32Array()
+	var low := 0.0
+	for i in n + blend:
+		low = low * 0.97 + rng.randf_range(-1.0, 1.0) * 0.03
+		noise.append(low)
+	for i in blend:
+		noise[i] = lerpf(noise[n + i], noise[i], float(i) / blend)
+	var samples := PackedFloat32Array()
+	for i in n:
+		var beat := 0.55 + 0.45 * sin(i * TAU * 2.0 / RATE)
+		samples.append((sin(i * TAU * 55.0 / RATE) * 0.4 + noise[i] * 2.2) * beat * 0.5)
+	var clip := _clip(samples)
+	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	clip.loop_end = n
+	return clip

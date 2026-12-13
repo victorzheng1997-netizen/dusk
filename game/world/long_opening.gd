@@ -33,14 +33,12 @@ static var _long := {}
 static var _chapter := {}
 
 
-static func asked_for() -> bool:
-	return installed and "--long-opening" in OS.get_cmdline_user_args()
-
-
-## From here until the game closes, every save goes to the opening's own slot.
-static func choose() -> void:
-	chosen = true
-	Game.save_path = SAVE
+## The launch argument selects the slot even if an incomplete installation
+## can only play the short opening. Never offer to replace the ordinary save.
+static func select_slot(args: PackedStringArray) -> void:
+	if "--long-opening" in args:
+		Game.save_path = SAVE
+		chosen = installed
 
 
 static func under_way() -> bool:

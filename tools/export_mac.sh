@@ -166,11 +166,11 @@ PY
 # executable can run an external test script. The release template cannot.
 home="$stage/check-home"
 mkdir -p "$home/Library/Application Support"
-for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening Resume; do
+for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening City Resume Replay; do
 	set -- "$item"
 	frames=4200
 	case "$item" in
-		Opening|Resume) set -- "$item" --long-opening; frames=24000 ;;
+		Opening|City|Resume|Replay) set -- "$item" --long-opening; frames=24000 ;;
 	esac
 	log="$stage/smoke.log"
 	if ! (cd "$stage" && HOME="$home" DUSK_CHECK_HOME="$home" godot --headless \

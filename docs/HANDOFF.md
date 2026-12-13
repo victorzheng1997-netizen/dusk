@@ -8,7 +8,7 @@ Run `tools/play_prologue_draft.sh` to play, or `tools/test_prologue_draft.sh` to
 
 Run `open -n "$HOME/Desktop/Dusk.app" --args -- --long-opening` for all seven parts from the Mac title, or `godot --path game -- --long-opening` from source. Use the same launch command to Continue. This uses `user://long_opening.json`. A new run after a finish remembers the goodbye in `user://long_opening.json.finished`. Press X during the feed to choose a goodbye and skip to the funeral.
 
-The game and rehearsal share the director and dialogue under `game/prologue/`. Only the rehearsal in `game/tools/draft/` handles jumping to a part, stills and its private save. Run `tools/dev.sh` before `tools/export_mac.sh`. Export checks map freshness, plays through all seven parts from the pack, then loads the funeral in another process and checks the ordinary save is unchanged.
+The game and rehearsal share the director and dialogue under `game/prologue/`. Only the rehearsal in `game/tools/draft/` handles jumping to a part, stills and its private save. Run `tools/dev.sh` before `tools/export_mac.sh`. Export checks map freshness, quits after the bakery, continues through the funeral, then reopens the game to test Continue and the replay menu. Each process checks the ordinary save is unchanged.
 
 Continue restarts the feed until the boots go on. The ticket hunt keeps its own progress. The first bus asks again if interrupted. Laundry Row, the city walk, the flat and the last bus restart at their opening marks with the same goodbye. Only a save with the calls behind it gets the revised grave and quay conversations. A build without the city rooms sends an interrupted city save to the funeral.
 

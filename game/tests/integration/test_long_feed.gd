@@ -14,7 +14,15 @@ var old_busy := Game.busy
 var old_story := Game.story
 
 
+func _clear_slot() -> void:
+	for tail in ["", ".tmp", ".finished", ".finished.tmp"]:
+		if FileAccess.file_exists(SAVE + tail):
+			DirAccess.remove_absolute(SAVE + tail)
+
+
 func _begin(chosen := true) -> void:
+	# An interrupted run can leave New Game waiting on a replacement prompt.
+	_clear_slot()
 	Game.save_path = SAVE
 	Game.busy = false
 	Game.new_game()
@@ -29,9 +37,7 @@ func _end() -> void:
 			node.free()
 	if tree.current_scene:
 		tree.current_scene.free()
-	for tail in ["", ".tmp"]:
-		if FileAccess.file_exists(SAVE + tail):
-			DirAccess.remove_absolute(SAVE + tail)
+	_clear_slot()
 	Game.state = old_state
 	Game.save_path = old_path
 	Game.busy = old_busy
@@ -262,7 +268,7 @@ func test_short_openings_and_builds_without_tools_have_no_feed():
 		T.ok(not h.has_node("Feed") and not h.has_node("Case"), stage)
 		T.ok(is_same(Game.story, old_story), stage)
 		_end()
-	# A stray longer save in a release build gets the short morning.
+	# A longer save without the city maps gets the short morning.
 	_begin()
 	h = await _title("New Game")
 	LongOpening.installed = false

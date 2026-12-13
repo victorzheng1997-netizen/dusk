@@ -181,7 +181,6 @@ young_rook(happy): Fine. Just for tonight.
 
 === d4_call
 @pose draft phone
-@sound ring
 @beat 2900
 ada(neutral): Hello?
 young_rook(happy): It's me. We're here.

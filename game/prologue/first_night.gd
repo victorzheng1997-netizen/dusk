@@ -24,7 +24,7 @@ const LIFT := Vector2(23, 45)
 const STANDING := Vector2(13, 79)
 const WALKING := Vector2(10, 80)
 const SEATED := Vector2(15, 54)
-const REACHING := Vector2(14, 53)
+const REACHING := Vector2(9, 51)
 const Handset := preload("res://prologue/corded_handset.gd")
 
 ## Her flame and the end of her tail, from the painted profile.
@@ -355,7 +355,7 @@ func falls() -> void:
 	, 0.0, 1.0, 0.5)
 	t.tween_callback(draft._frame.bind(pup, "paw"))
 	_rook(t, "offer", "left")
-	_to(t, REACHING, true, 62.0, 0.1)
+	_to(t, REACHING, true, 37.0, 0.1)
 	t.tween_interval(0.2)
 	# The blanket slips off first. She tips over into it while reaching.
 	t.tween_callback(func():
@@ -435,6 +435,8 @@ func phone() -> void:
 	_to(t, HAND, false, 30.0, 0.14)
 	_rook(t, "phone", "right")
 	_to(t, STANDING, false, 66.0, 0.18)
+	# It rings at Ada's end once it's at Rook's ear.
+	_noise(t, "ring")
 	t.tween_interval(0.36)
 	t.tween_callback(draft._close_up.bind(Vector3(-1.45, 0.05, -0.45), 24, 14.5))
 	t.tween_callback(func():
@@ -458,9 +460,9 @@ func night() -> void:
 	tail.hide()
 	_whole("sleep")
 	draft.room.rook.hide()
-	_spread("cover", Vector3(-2.66, 0.48, -1.03))
+	_spread("cover", Vector3(-2.56, 0.70, -0.93))
 	# High enough that the blanket doesn't hide her flame.
-	pup.position = Vector3(-2.52, 0.88, -1.1)
+	pup.position = Vector3(-2.52, 0.97, -1.1)
 	# Her curled tail is lower than in the standing frame. Let the warm
 	# spill reach the pillow once the table lamp goes out.
 	var flame := pup.get_node("TailLight") as OmniLight3D

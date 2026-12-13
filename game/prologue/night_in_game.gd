@@ -22,10 +22,7 @@ func play() -> void:
 ## The map is already open, and changing it is the passage's job.
 func _open(_place: String, _young: bool, _fit := true, _pending := false) -> void:
 	_forget_rehearsal()
-	room.dialogue.request_pose.connect(_on_pose)
-	room.dialogue.beat_finished.connect(_finish_gesture)
-	room.dialogue.request_sound.connect(_on_sound)
-	room.dialogue.closed.connect(_dialogue_closed)
+	_listen()
 
 
 func _dress() -> void:

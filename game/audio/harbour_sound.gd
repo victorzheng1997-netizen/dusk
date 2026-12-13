@@ -21,6 +21,7 @@ var tavern := false
 var marsh := false
 var works := false
 var hilltop := false
+var city_street := false
 var has_clock := false
 
 
@@ -84,7 +85,7 @@ func _process(delta: float) -> void:
 		db = -10.0 if Game.busy else -5.0
 	elif tavern:
 		db = -12.0 if Game.busy else -7.0
-	elif hilltop:
+	elif hilltop or city_street:
 		db = -21.0
 	if piano.playing and Game.options.music > 0.0:
 		db -= 4.0
@@ -100,6 +101,17 @@ static func surface(pos: Vector3) -> String:
 	return "step_stone"
 
 
+func boot_cue(pos: Vector3) -> String:
+	# The city street, lane and shelter road are all cobbled.
+	if city_street:
+		return "step_stone"
+	if marsh:
+		return "step_wood" if MarshLayout.on_boards(pos) else "step_marsh"
+	if hilltop and absf(pos.x) > 1.54 and (pos.z > 4 or pos.z < (-1.1 if pos.x > 0 else 0.85)):
+		return ""
+	return "step_wood" if indoors else surface(pos)
+
+
 func _boot(pos: Vector3) -> void:
 	if not _rook.is_on_floor():
 		return
@@ -109,11 +121,7 @@ func _boot(pos: Vector3) -> void:
 	var stride := 1.38 if _rook.running else 0.98
 	if _boot_distance >= stride:
 		_boot_distance = fmod(_boot_distance, stride)
-		var cue := "step_wood" if indoors else surface(pos)
-		if marsh:
-			cue = "step_wood" if MarshLayout.on_boards(pos) else "step_marsh"
-		if hilltop and absf(pos.x) > 1.54 and (pos.z > 4 or pos.z < (-1.1 if pos.x > 0 else 0.85)):
-			return
+		var cue := boot_cue(pos)
 		if cue != "":
 			foley.play_cue(cue)
 

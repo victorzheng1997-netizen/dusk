@@ -8,7 +8,8 @@ var _scene: Node
 
 func tune(sound: HarbourSound) -> void:
 	sound.indoors = room.map_id == LongOpening.FLAT
-	sound.hilltop = not sound.indoors
+	sound.city_street = room.map_id == LongOpening.CITY
+	sound.hilltop = room.map_id == LongOpening.BUS
 
 
 func begin() -> void:
