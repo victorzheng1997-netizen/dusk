@@ -1,0 +1,507 @@
+# THROWAWAY. The longer prologue, from docs/story/prologue-expanded.md.
+# Nodes with the same name as one in story/ replace it while the draft runs.
+
+# 1. The five o'clock feed
+
+=== d1_start
+> Greyhallow, nine years ago. Five in the morning.
+ada(warm): You could've slept in. It's your last day.
+young_rook(neutral): I was awake anyway.
+ada(neutral): Good. You can do the bottles.
+
+=== d1_bottles
+@sound glass
+> Six bottles, still warm.
+
+=== d1_count
+ada(neutral): Three, four, five. Where's yours?
+young_rook(neutral): She isn't mine.
+ada(warm): She's been under the table since you brought that suitcase down.
+
+=== d1_table
+@if d_tried_sitting -> d1_sit
+> The littlest one has squeezed herself into the corner.
+@goto d1_choice
+
+=== d1_choice
+* Reach under the table. -> d1_reach
+* Hold out the bottle. -> d1_bottle
+* Sit down with your back to her. -> d1_sit
+
+=== d1_reach
+@pose draft shy
+@beat 700
+young_rook(nervous): Okay. Sorry.
+ada(soft): Sit down with her a minute. She doesn't like being grabbed.
+* Hold out the bottle. -> d1_bottle
+* Sit down with your back to her. -> d1_sit
+
+=== d1_bottle
+@pose draft peek
+@beat 900
+@pose draft shy
+@beat 500
+young_rook(neutral): It's the same milk everyone else got.
+* Reach under the table. -> d1_reach
+* Sit down with your back to her. -> d1_sit
+
+=== d1_sit
+@set d_tried_sitting
+@set d_sitting
+@end
+
+=== d1_asleep
+young_rook(touched): Ada. She's on my foot.
+ada(warm): I can see that.
+young_rook(nervous): Has anyone asked about her?
+ada(neutral): She's going today.
+young_rook(surprised): Today? Oh.
+ada(neutral): Why?
+young_rook(nervous): I was going to ask you something. It doesn't matter.
+@pose draft ada_looks
+@beat 900
+young_rook(touched): Just tell them not to grab her.
+ada(soft): I'll tell them.
+@pose draft ada_lifts
+@beat 1300
+young_rook(surprised): I need that boot.
+ada(warm): She's asleep on it. Take mine, they're by the door.
+@pose draft ada_leaves
+@beat 900
+
+=== d1_boots
+> Ada's boots. They're a bit big.
+
+# 2. The ticket hunt. The rest of it is the real script.
+
+=== before_we_left
+> Eight o'clock. The bus goes at half past.
+ada: Want me to walk you to the bus?
+young_rook: Ada, it's one street. I think I'll manage.
+ada: All right, all right. Got your ticket?
+@pose memory receipt
+young_rook: Right here.
+> A receipt for butter.
+young_rook(nervous): Okay, don't laugh. Have you seen my ticket?
+ada: Where did you last have it?
+* I was writing down my new address. -> morning_address
+* I was feeding the puppies. -> morning_feed
+* I thought you had it. -> morning_blame
+
+=== morning_ada_cups
+@sound glass
+> This morning's bottles, upside down to dry. One has teeth marks.
+@if packed_ticket -> morning_packed
+young_rook: It's not here.
+ada: Did you check under the teapot?
+
+# 3. The bus stop, with two new lines and no jump to nine years later.
+
+=== morning_goodbye
+@pose memory set_down
+@beat 1250
+@sound bedding
+@pose memory ears
+@beat 1650
+@pose memory boot
+young_rook(surprised): You bought her a bus ticket?
+ada(warm): The driver made me.
+young_rook(surprised): You said somebody was taking her.
+ada(soft): You are.
+@pose memory smooth
+@beat 900
+@pose memory lift
+@beat 750
+young_rook(happy): Hi, sweetheart. You're coming with me.
+@pose memory camera
+ada(warm): Over here, you two. Just one picture.
+@pose memory photograph
+@beat 1500
+@pose memory ask
+ada(soft): What are you going to miss most?
+* The kettle rattling at five in the morning. -> morning_kettle
+* All those paws on the stairs. -> morning_pups
+* You. -> morning_ada
+
+=== morning_taps
+@sound two_taps
+@beat 1150
+@pose memory sleep
+@beat 2600
+
+# 4. First night in the city
+
+=== d4_start
+> 6 Laundry Row. Four flights up.
+young_rook(neutral): Well, it's got a window.
+
+=== d4_window
+> A brick wall, close enough to touch.
+
+=== d4_shelf
+> Room for about four books.
+
+=== d4_machines
+young_rook(nervous): Hey, it's all right. It's only the laundry.
+
+=== d4_bed
+@if d_tried_sitting -> d4_sit
+* Reach under the bed. -> d4_reach
+* Sit on the floor with your back to the bed. -> d4_sit
+
+=== d4_reach
+@pose draft shy
+@beat 700
+* Sit on the floor with your back to the bed. -> d4_sit
+
+=== d4_sit
+@set d_tried_sitting
+@set d_sitting
+@end
+
+=== d4_lean
+young_rook(touched): I don't like it much either.
+
+=== d4_lift
+@pose draft into_basket
+@beat 1500
+@pose draft out_again
+@beat 1100
+
+=== d4_lift_again
+@pose draft into_basket
+@beat 1500
+@pose draft out_again
+@beat 1100
+young_rook(happy): Fine. Just for tonight.
+@pose draft burrow
+@beat 1200
+
+=== d4_call
+@pose draft phone
+@sound ring
+@beat 2300
+ada(neutral): Hello?
+young_rook(happy): It's me. We're here.
+ada(warm): How are the stairs?
+young_rook(neutral): Awful. I had to carry her *and* the case.
+ada(neutral): And how is she?
+young_rook(neutral): She keeps leaning on me. I nearly fell over.
+ada(warm): She'll grow out of that.
+@if miss_ada -> d4_joke
+@if miss_kettle -> d4_kettle
+@if miss_pups -> d4_paws
+@goto d4_name
+
+=== d4_kettle
+young_rook(neutral): What's that rattling?
+ada(warm): The kettle. I took the paper out.
+young_rook(touched): Leave it on a minute.
+@beat 1800
+@goto d4_name
+
+=== d4_paws
+young_rook(neutral): What's that thumping?
+ada(soft): The stairs. They keep going up to check your room.
+young_rook(touched): Tell them I'm sorry.
+@beat 1800
+@goto d4_name
+
+=== d4_joke
+ada(warm): I remembered my joke.
+young_rook(happy): Go on, then.
+ada(soft): No, hang on. Give me a second.
+young_rook(touched): Are you crying?
+ada(soft): No. Are you?
+young_rook(touched): Yes.
+@beat 1800
+@goto d4_name
+
+=== d4_name
+ada(neutral): Is she in her basket?
+young_rook(nervous): She was. She's under my blanket now.
+ada(warm): Already?
+@pose draft tail
+young_rook(happy): All I can see is the end of her tail. It's sticking out like a wick.
+@pose draft ears
+@beat 1200
+young_rook(surprised): Oh. Hello.
+ada(neutral): What's happened?
+young_rook(surprised): She looked up when I said that. Wick?
+@pose draft falls
+@beat 1500
+ada(neutral): What was that noise?
+young_rook(happy): That was Wick.
+
+# 5. The man in his slippers
+
+=== d5_start
+> Three years later. They still live above the laundry.
+rook(warm): Breakfast?
+wick(hopeful): The good bakery.
+rook(wry): That's twenty minutes away.
+wick(neutral): You need the walk.
+
+=== d5_near
+wick(skeptical): Not that one.
+rook(neutral): It's right here.
+wick(neutral): He never gives me the end.
+
+=== d5_good
+> The baker cuts the end off a loaf and gives it to Wick. The rest goes in Rook's bag.
+
+=== d5_jean
+jean: Rook! Have you seen my dad?
+rook(concerned): No. What's happened?
+jean: His bed's empty and the front door was open. He's only got his slippers on, I've got his shoes here.
+rook(neutral): Is there anywhere he likes to go?
+jean: The café. He goes every day. I'm going there now.
+rook(neutral): Can we borrow one of those?
+@pose draft sniff
+@beat 1500
+wick(alert): Soap. And toast.
+rook(neutral): Can you find him?
+@pose draft jean_goes
+
+=== d5_corner
+rook(neutral): Wick, the café's this way.
+wick(alert): He went this way.
+
+=== d5_cafe
+jean: It's shut. He isn't here.
+
+=== d5_bench
+rook(neutral): There's nobody here.
+wick(neutral): He's here.
+rook(neutral): Wick, it's an empty bench.
+wick(neutral): He's *here*.
+
+=== d5_leave
+rook(neutral): Come on, Wick.
+wick(neutral): No.
+
+=== d5_low
+@pose draft low
+@beat 2600
+@pose draft high
+@beat 800
+
+=== d5_found
+@pose draft advert_gone
+@beat 600
+rook(concerned): Mr Dunmore? Are you all right?
+dunmore: I'm not asleep. I'm early.
+rook(neutral): What are you early for?
+dunmore: The ten to six. I'm driving it.
+* Can we wait with you? -> d5_wait
+* Jean's looking for you. -> d5_tell
+
+=== d5_wait
+dunmore: You'll need a ticket.
+rook(neutral): I've got some bread.
+dunmore: That'll do.
+@goto d5_jean_comes
+
+=== d5_tell
+dunmore: Is she? What have I done?
+rook(warm): Nothing. She's got your shoes.
+dunmore: Oh. I wondered where they were.
+@goto d5_jean_comes
+
+=== d5_jean_comes
+@pose draft feet
+@beat 1500
+@pose draft jean_comes
+@beat 2200
+jean: Dad!
+dunmore: There's a dog on my feet.
+jean: That's Wick, Dad. She lives upstairs.
+jean: How did you find him?
+rook(wry): Wick did. I was trying to leave.
+@pose draft first_bus
+@beat 3000
+> Mr Dunmore waves at the first bus. The driver waves back.
+@pose draft they_go
+@beat 2600
+
+=== d5_sorry
+rook(neutral): Sorry. You did say.
+wick(hopeful): Is there any bread left?
+@pose draft bread
+@beat 1300
+* Tap your knee twice. -> d5_taps
+
+=== d5_taps
+@sound two_taps
+@beat 900
+@pose draft climbs_up
+@beat 2600
+
+# 6. The telephone
+
+=== d6_start
+> Six years later. A bigger flat. Rook's been on leave from work for three weeks.
+wick(hopeful): You've got your coat on. Are we going to work?
+rook(neutral): Not today, love.
+wick(neutral): You said that yesterday.
+
+=== d6_letter
+@sound paper
+> "Compulsory leave on full pay, pending review." It's been folded and unfolded a lot.
+
+=== d6_window
+> You can see the sky from this one.
+
+=== d6_sunday
+wick(alert): That's Ada.
+rook(neutral): You don't know that.
+wick(neutral): It's Sunday.
+
+=== d6_call
+@pose draft answer
+@beat 500
+rook(warm): Hello, Ada.
+ada(warm): Hang on. No. Drop it! Sorry, one of the new ones has got my bootlace.
+rook(wry): Which boot?
+ada(warm): The left. It's always the left. How's work?
+* Busy. -> d6_busy
+* Quiet, for once. -> d6_quiet
+* There's something I should tell you. -> d6_tell
+
+=== d6_busy
+rook(neutral): Busy.
+@pose draft wick_looks
+@beat 900
+ada(neutral): Are you still coming next weekend, or is that busy too?
+rook(warm): We're coming. I promise.
+@goto d6_bed
+
+=== d6_quiet
+rook(neutral): Quiet, for once.
+@pose draft wick_looks
+@beat 900
+ada(warm): Good. Then you've got no excuse next weekend.
+rook(warm): We're coming. I promise.
+@goto d6_bed
+
+=== d6_tell
+rook(neutral): There's something I should tell you.
+@pose draft wick_looks
+ada(soft): Is it bad?
+rook(neutral): It'll keep till next weekend.
+ada(soft): So you are coming this time.
+rook(warm): We're coming. I promise.
+@goto d6_bed
+
+=== d6_bed
+ada(warm): I'll do extra potatoes.
+rook(wry): Wick doesn't eat potatoes.
+ada(warm): She does here. Is she still sleeping on the bed?
+rook(wry): She lets me have the bit by the wall.
+ada(warm): Put me on, then.
+* Hold the phone down to Wick. -> d6_whistle
+
+=== d6_whistle
+@pose draft phone_down
+@beat 2600
+@pose draft to_the_door
+@beat 1900
+@pose draft on_the_mat
+@beat 1300
+ada(neutral): Rook? What's she done?
+rook(warm): I'll tell you when I get there. I want to see your face.
+ada(warm): Next weekend, then.
+rook(warm): Next weekend.
+
+=== d6_night
+> Thursday. Ten past four in the morning.
+
+=== d6_pike
+@pose draft answer
+@beat 500
+rook(neutral): Hello?
+pike(neutral): Rook? It's Sergeant Pike, in Greyhallow. I'm sorry about the hour.
+rook(concerned): What's happened?
+pike(neutral): It's Ada. She's missing. The boats are out looking for her now.
+@pose draft pen
+@beat 1600
+rook(shocked): Say that again.
+pike(neutral): The boats are still out, Rook.
+rook(grieving): Say it again.
+
+=== d6_found
+> Twenty past six.
+* Pick up the phone. -> d6_brought_in
+
+=== d6_brought_in
+@pose draft pick_up
+@beat 700
+pike(neutral): They've brought her in. I'm sorry, Rook. She slipped off the pier. It was an accident.
+@beat 2200
+
+=== d6_saturday
+> Saturday.
+
+=== d6_key
+@sound chain
+wick(neutral): That's Ada's key.
+rook(grieving): Yeah.
+
+=== d6_case
+@pose draft shut_case
+@beat 900
+> The case snaps shut.
+rook(neutral): Come on, love.
+
+# 7. The last bus
+
+=== d7_bus
+@beat 900
+> The last bus back to Greyhallow.
+
+# Two Chapter 1 scenes that used to explain those calls. Now the player has
+# heard them, so these pick up what was left unsaid.
+
+=== ada_grave
+@if farewell -> grave_again
+@ifnot funeral_pending -> grave_again
+@ifnot service_done -> too_soon
+> ADA MORROW. A curl of pale wood still clings to the last letter.
+@pose rook kneel
+@pose wick sit
+rook(neutral): I never told you what Wick did on Sunday.
+rook(wry): I said I wanted to see your face.
+* Tell Ada what Wick did -> tell_ada
+* Sit with Wick a little longer -> sit_quiet
+
+=== tell_ada
+@sound bus_memory
+rook(warm): You did the dinner whistle, and she went straight to the front door.
+@pose wick listen
+rook(wry): I had to sit down on the mat, I was laughing so hard.
+@pose rook falter
+@pose wick comfort
+rook(grieving): You were still on the phone. I could've just told you.
+@set told_ada
+@goto leave_grave
+
+=== phone_memory
+> The wreath knocks against a post.
+rook(neutral): I keep going over that phone call.
+@pose wick chin
+wick(comforting): I brought you both slippers.
+rook(neutral): Yeah. It was 4:10 in the morning and you still went back for the other one.
+@pose rook kneel
+rook(grieving): He kept telling me the boats were still out looking for her.
+@pose wick listen
+rook(wary): And the whole time, scratch, scratch. I could hear his pen.
+@pose wick comfort
+wick(neutral): You kept asking him to say it again.
+@pose rook hold
+rook(neutral): Then he calls back and says she slipped off the pier. Just an accident.
+@pose rook rise
+@pose wick look_up
+rook(wary): So who saw her fall?
+wick(skeptical): You're on leave.
+rook(neutral): I know. I just want to ask around.
+@set intro_done

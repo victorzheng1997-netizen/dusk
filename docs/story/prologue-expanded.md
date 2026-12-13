@@ -1,0 +1,566 @@
+# Prologue | Before We Left, the longer version
+
+**Draft, 13 December 2026.** Written by Claude and Neon, with Vic's notes. It isn't in the real game yet. There's a rough playable version with stand-in art: run `tools/play_prologue_draft.sh`. The current prologue stays as it is until Vic approves this.
+
+**What it's for:** by the time Rook and Wick get off the bus for the funeral, the player should know Ada, know how Wick behaves and have a reason to trust her.
+
+| | Scene | Wick | Status | Rough time |
+| --- | --- | --- | --- | --- |
+| 1 | The five o'clock feed | Puppy | New | 2 min |
+| 2 | The ticket hunt | Puppy, upstairs | Already in the game, new opening | 1.5 min |
+| 3 | The bus stop | Puppy | Already in the game, two new lines | 1.5 min |
+| 4 | First night in the city | Puppy | New | 2 min |
+| 5 | The man in his slippers | Three | New | 3.5 min |
+| 6 | The telephone | Nine | New | 2.5 min |
+| 7 | The last bus | Nine | Already in the game, one changed line | A few seconds |
+
+Times are guesses until somebody plays it. Directions are in *italics*. Choices start with an arrow.
+
+---
+
+## 1. The five o'clock feed
+
+*Ada's kitchen, still dark outside. One lamp on. Ada is at the table with six small bottles. Rook's suitcase is by the door. Rook comes down the stairs.*
+
+> Greyhallow, nine years ago. Five in the morning.
+
+**Ada:** You could've slept in. It's your last day.\
+**Young Rook:** I was awake anyway.\
+**Ada:** Good. You can do the bottles.
+
+*The player picks up the bottles. Ada whistles three falling notes. Puppies come skidding in from every side and pile up around Rook's feet.*
+
+**Ada:** Three, four, five. Where's yours?\
+**Young Rook:** She isn't mine.\
+**Ada:** She's been under the table since you brought that suitcase down.
+
+*The player walks to the table. There's a small flame underneath it.*
+
+> The littlest one has squeezed herself into the corner.
+
+→ **Reach under the table.**
+
+*She backs further in.*
+
+**Young Rook:** Okay. Sorry.\
+**Ada:** Sit down with her a minute. She doesn't like being grabbed.
+
+→ **Hold out the bottle.**
+
+*Her nose comes out. Rook leans in to look, and she's gone again.*
+
+**Young Rook:** It's the same milk everyone else got.
+
+→ **Sit down with your back to her.**
+
+*Rook sits on the floor, facing the room. The text clears and the player gets control back. If they stand up or turn round, she stops and waits. If they leave the controls alone, she comes out a few steps at a time, sniffs Rook's elbow, drinks the whole bottle and falls asleep across Rook's left boot.*
+
+**Young Rook (quietly):** Ada. She's on my foot.\
+**Ada:** I can see that.\
+**Young Rook:** Has anyone asked about her?\
+**Ada:** She's going today.\
+**Young Rook:** Today? Oh.\
+**Ada:** Why?\
+**Young Rook:** I was going to ask you something. It doesn't matter.
+
+*Ada looks at Rook, then at the puppy.*
+
+**Young Rook:** Just tell them not to grab her.\
+**Ada:** I'll tell them.
+
+*Ada crouches and picks up the puppy with the boot still underneath her.*
+
+**Young Rook:** I need that boot.\
+**Ada:** She's asleep on it. Take mine, they're by the door.
+
+*Ada carries them both upstairs. The player puts on Ada's boots. The window goes from dark to morning.*
+
+**What it sets up**
+
+- Sitting down and waiting is how the player befriends Gull in Chapter 1.
+- The lease on the desk has "Dogs allowed" circled twice. Anyone who finds it in the next scene will know what Rook was going to ask.
+- Rook wears Ada's boots from here on. Rook's old pair has the teeth marks.
+- The player hears Ada's whistle from Ada. The next time is at her grave.
+
+---
+
+## 2. The ticket hunt
+
+*The scene in the game now, with a new first line. Daylight. Rook's at the front door with their coat on, ready to go.*
+
+> Eight o'clock. The bus goes at half past.
+
+**Ada:** Want me to walk you to the bus?\
+**Young Rook:** Ada, it's one street. I think I'll manage.\
+**Ada:** All right, all right. Got your ticket?\
+**Young Rook:** Right here.
+
+> A receipt for butter.
+
+*The rest plays as it does today: the lease, the bottles, the school coat, the sock, the teapot and the two tickets. Ada stays on the stairs. This time the player knows what she's got up there.*
+
+**One small fix.** The bottles on the dresser are now the ones Rook just used, so that line needs a tweak.
+
+---
+
+## 3. The bus stop
+
+*The scene in the game now, with two new lines. They're in bold italics.*
+
+*Ada puts the basket down. Two ears come up out of the blanket.*
+
+**Young Rook:** You bought her a bus ticket?\
+**Ada:** The driver made me.\
+***Young Rook: You said somebody was taking her.***\
+***Ada: You are.***
+
+*Rook lifts her out.*
+
+**Young Rook:** Hi, sweetheart. You're coming with me.
+
+*The photograph, the question about what Rook will miss, the rent money and "I tried" all stay exactly as they are. So do the two taps on the knee. She falls asleep in Rook's lap and the bus goes dark.*
+
+---
+
+## 4. First night in the city
+
+*A small room at the top of the house. A bed, a wardrobe, a window, a shelf with one mug, a door to the landing. The basket is on the floor.*
+
+> 6 Laundry Row. Four flights up.
+
+**Young Rook:** Well, it's got a window.
+
+*The player can look round. The window looks onto a brick wall. The shelf has room for about four books. After a few steps the machines start up downstairs. The floor shakes and the mug rattles along the shelf. The puppy shoots out of the basket and under the bed.*
+
+**Young Rook:** Hey, it's all right. It's only the laundry.
+
+*The player goes to the bed.*
+
+→ **Reach under the bed.**
+
+*Her flame shrinks back into the corner.*
+
+→ **Sit on the floor with your back to the bed.**
+
+*Same as the kitchen. This time nobody tells the player what to do. She comes out, leans her whole side against Rook's leg and stays there until the machines stop.*
+
+**Young Rook:** I don't like it much either.
+
+*The player puts her back in the basket. She climbs out and gets on the bed. After the second try, Rook gives up.*
+
+**Young Rook:** Fine. Just for tonight.
+
+*She digs herself under the blanket until only the end of her tail is showing. The phone on the landing starts to twinkle.*
+
+*Rook pulls the cord in through the door and sits on the floor.*
+
+**Ada:** Hello?\
+**Young Rook:** It's me. We're here.\
+**Ada:** How are the stairs?\
+**Young Rook:** Awful. I had to carry her *and* the case.\
+**Ada:** And how is she?\
+**Young Rook:** She keeps leaning on me. I nearly fell over.\
+**Ada:** She'll grow out of that.
+
+*What comes next depends on what the player said they'd miss.*
+
+*The kettle:*
+
+> **Young Rook:** What's that rattling?\
+> **Ada:** The kettle. I took the paper out.\
+> **Young Rook:** Leave it on a minute.
+
+*The paws on the stairs:*
+
+> **Young Rook:** What's that thumping?\
+> **Ada:** The stairs. They keep going up to check your room.\
+> **Young Rook:** Tell them I'm sorry.
+
+*Ada:*
+
+> **Ada:** I remembered my joke.\
+> **Young Rook:** Go on, then.\
+> **Ada:** No, hang on. Give me a second.\
+> **Young Rook:** Are you crying?\
+> **Ada:** No. Are you?\
+> **Young Rook:** Yes.
+>
+> *Neither of them can talk for a bit.*
+
+**Ada:** Is she in her basket?\
+**Young Rook:** She was. She's under my blanket now.\
+**Ada:** Already?\
+**Young Rook:** All I can see is the end of her tail. It's sticking out like a wick.
+
+*The blanket moves. Two ears come out.*
+
+**Young Rook:** Oh. Hello.\
+**Ada:** What's happened?\
+**Young Rook:** She looked up when I said that. Wick?
+
+*She gets up, still wearing the blanket, and falls off the bed trying to reach Rook.*
+
+**Ada:** What was that noise?\
+**Young Rook:** That was Wick.
+
+*Later, with the light off, Rook's asleep on the edge of the mattress. The small flame is in the middle.*
+
+---
+
+## 5. The man in his slippers
+
+*Early on a spring morning. The street outside 6 Laundry Row, shutters down, lamps still on. Wick's full size now.*
+
+> Three years later. They still live above the laundry.
+
+**Rook:** Breakfast?\
+**Wick:** The good bakery.\
+**Rook:** That's twenty minutes away.\
+**Wick:** You need the walk.
+
+*She sets off. This is the first time she leads and the player follows. If the player goes the other way, she sits down at the corner and waits.*
+
+*If the player tries the bakery next door:*
+
+> **Wick:** Not that one.\
+> **Rook:** It's right here.\
+> **Wick:** He never gives me the end.
+
+*At the good bakery the baker hands Rook a loaf, cuts off the end and gives it to Wick. Rook puts the rest in their bag.*
+
+*On the way back, Jean from the second floor is out in the street in her dressing gown, holding a pair of men's shoes.*
+
+**Jean:** Rook! Have you seen my dad?\
+**Rook:** No. What's happened?\
+**Jean:** His bed's empty and the front door was open. He's only got his slippers on, I've got his shoes here.\
+**Rook:** Is there anywhere he likes to go?\
+**Jean:** The café. He goes every day. I'm going there now.\
+**Rook:** Can we borrow one of those?
+
+*Rook holds it out. Wick takes her time.*
+
+**Wick:** Soap. And toast.\
+**Rook:** Can you find him?
+
+*She's already walking. The player follows her to the crossroads. The café is on the left. Wick goes right.*
+
+**Rook:** Wick, the café's this way.\
+**Wick:** He went this way.
+
+*The player decides. If they go left, the café's shut and Jean is knocking on the glass. He isn't there. Wick is still at the corner when they get back.*
+
+*She leads them down to the main road. There's a bus shelter with an empty bench and a big advert on the end wall. Wick lies down in front of the bench.*
+
+**Rook:** There's nobody here.\
+**Wick:** He's here.\
+**Rook:** Wick, it's an empty bench.\
+**Wick:** He's *here*.
+
+*The player has control.*
+
+- *If they walk away, she doesn't follow. Rook calls her and she says, "No."*
+- *If they sit down on the ground next to her, the camera comes down with them. From there you can see a tartan slipper under the edge of the advert. Wick's looking straight at it.*
+- *If they walk round behind the shelter, they find him.*
+
+*An old man is asleep on the ground on the other side, with his back against the advert.*
+
+**Rook:** Mr Dunmore? Are you all right?\
+**Mr Dunmore:** I'm not asleep. I'm early.\
+**Rook:** What are you early for?\
+**Mr Dunmore:** The ten to six. I'm driving it.
+
+→ **"Can we wait with you?"**
+
+> **Mr Dunmore:** You'll need a ticket.\
+> **Rook:** I've got some bread.\
+> **Mr Dunmore:** That'll do.
+
+→ **"Jean's looking for you."**
+
+> **Mr Dunmore:** Is she? What have I done?\
+> **Rook:** Nothing. She's got your shoes.\
+> **Mr Dunmore:** Oh. I wondered where they were.
+
+*Rook puts their coat round him. Wick lies down on his feet. The light comes up. After a moment Jean comes running along the road with the shoes.*
+
+**Jean:** Dad!\
+**Mr Dunmore:** There's a dog on my feet.\
+**Jean:** That's Wick, Dad. She lives upstairs.\
+**Jean:** How did you find him?\
+**Rook:** Wick did. I was trying to leave.
+
+*Jean gets his shoes on him and takes him home. He waves at the first bus. The driver waves back.*
+
+*Rook and Wick sit down on the bench.*
+
+**Rook:** Sorry. You did say.\
+**Wick:** Is there any bread left?
+
+*Rook gives her the rest of the loaf. The prompt appears: tap your knee twice. Wick looks at Rook's lap. She's far too big for it. She climbs up anyway.*
+
+**What it sets up**
+
+- This is the first time the player hears Wick talk. Nobody mentions it.
+- Wick can tell you what's there. Rook decides what it means, and sometimes decides too fast.
+- The player has ignored her or trusted her, and found out she was right.
+- Rook finds out they like this. They start police training that year.
+
+---
+
+## 6. The telephone
+
+*Six years later. A bigger flat with a proper kitchen and a window you can see the sky from. It's tidy and it's warm. They've done all right. Rook's standing in the middle of it with their coat on.*
+
+> Six years later. A bigger flat. Rook's been on leave from work for three weeks.
+
+**Wick:** You've got your coat on. Are we going to work?\
+**Rook:** Not today, love.\
+**Wick:** You said that yesterday.
+
+*The player can look round. There's a letter on the table.*
+
+> "Compulsory leave on full pay, pending review." It's been folded and unfolded a lot.
+
+*The window:*
+
+> You can see the sky from this one.
+
+*The phone rings.*
+
+**Wick:** That's Ada.\
+**Rook:** You don't know that.\
+**Wick:** It's Sunday.
+
+*The player answers it.*
+
+**Rook:** Hello, Ada.\
+**Ada:** Hang on. No. Drop it! Sorry, one of the new ones has got my bootlace.\
+**Rook:** Which boot?\
+**Ada:** The left. It's always the left. How's work?
+
+→ **Busy.**
+
+> **Ada:** Are you still coming next weekend, or is that busy too?\
+> **Rook:** We're coming. I promise.
+
+→ **Quiet, for once.**
+
+> **Ada:** Good. Then you've got no excuse next weekend.\
+> **Rook:** We're coming. I promise.
+
+→ **There's something I should tell you.**
+
+> **Ada:** Is it bad?\
+> **Rook:** It'll keep till next weekend.\
+> **Ada:** So you are coming this time.\
+> **Rook:** We're coming. I promise.
+
+*Whichever one the player picks, Wick looks up at Rook.*
+
+**Ada:** I'll do extra potatoes.\
+**Rook:** Wick doesn't eat potatoes.\
+**Ada:** She does here. Is she still sleeping on the bed?\
+**Rook:** She lets me have the bit by the wall.\
+**Ada:** Put me on, then.
+
+→ **Hold the phone down to Wick.**
+
+*Three falling notes down the line, the same ones that called the puppies. Wick runs to the front door and puts her paws up on it. Rook laughs so hard they end up sitting on the mat.*
+
+**Ada:** Rook? What's she done?\
+**Rook:** I'll tell you when I get there. I want to see your face.\
+**Ada:** Next weekend, then.\
+**Rook:** Next weekend.
+
+*The same room, dark. Wick has most of the bed. The phone rings.*
+
+> Thursday. Ten past four in the morning.
+
+*The player crosses the room and answers it.*
+
+**Rook:** Hello?\
+**Sergeant Pike:** Rook? It's Sergeant Pike, in Greyhallow. I'm sorry about the hour.\
+**Rook:** What's happened?\
+**Sergeant Pike:** It's Ada. She's missing. The boats are out looking for her now.
+
+*A pen, scratching on paper.*
+
+**Rook:** Say that again.\
+**Sergeant Pike:** The boats are still out, Rook.\
+**Rook:** Say it again.
+
+*Rook slides down onto the kitchen floor. Nothing asks the player to do anything. Wick gets off the bed and brings one slipper. She goes back for the other. Then she puts her chin on Rook's knees and stays there while the window slowly gets light. The phone rings.*
+
+> Twenty past six.
+
+→ **Pick up the phone.**
+
+**Sergeant Pike:** They've brought her in. I'm sorry, Rook. She slipped off the pier. It was an accident.
+
+*Grey daylight. The suitcase is open on the bed. Wick's sitting on the mat by the door.*
+
+> Saturday.
+
+*The player picks up a key from the table.*
+
+**Wick:** That's Ada's key.\
+**Rook:** Yeah.
+
+*The player closes the suitcase.*
+
+> The case snaps shut.
+
+**Rook:** Come on, love.
+
+**What it sets up**
+
+- The player knows why they're going back, and that it was the weekend Rook had promised.
+- They've lied to Ada, or nearly told her. Either way it's Rook's last chance, and nobody says so.
+- Pike's first call says the boats are still out. That matters later, so nothing in the scene draws attention to it.
+- It's the two puppy scenes turned round. This time Rook's on the floor and Wick's the one who comes over.
+- Rook's leave is paid. Money isn't why they come home.
+
+**Two small changes in Chapter 1 (only in the rough version so far)**
+
+The grave and the quay used to explain these calls. Now the player has heard them, so they pick up what was left unsaid.
+
+> *At the grave*\
+> **Rook:** I never told you what Wick did on Sunday.\
+> **Rook:** I said I wanted to see your face.
+>
+> *If the player tells her:*\
+> **Rook:** You did the dinner whistle, and she went straight to the front door.\
+> **Rook:** I had to sit down on the mat, I was laughing so hard.\
+> **Rook:** You were still on the phone. I could've just told you.
+
+> *On the quay*\
+> **Rook:** I keep going over that phone call.
+
+---
+
+## 7. The last bus
+
+*The flat goes dark. The same two on a bus seat at night with rain on the glass.*
+
+> The last bus back to Greyhallow.
+
+*Into the funeral as it is now.*
+
+---
+
+## What we'd have to make
+
+| | Needed |
+| --- | --- |
+| **Places** | The room at Laundry Row. A short city street with a bakery, a café and a bus shelter. The flat with the kitchen. |
+| **People** | Jean and Mr Dunmore, with one or two portraits each. The baker only needs a small figure in the shop. |
+| **Young Rook** | Sitting on the floor, holding a phone. |
+| **Rook at 21** | The grown Rook we have is dressed for the funeral, so the city morning needs a different coat. |
+| **Wick** | A puppy under a blanket, a litter of five, and a version of grown Wick without the grey nose. |
+| **Sound** | Ada's whistle, washing machines, a telephone and a pen on paper. The whistle would be used in Chapter 1, too. |
+| **Code** | Wick walking ahead and waiting at corners. Sitting still so a puppy comes to you. |
+
+## How we'd build it
+
+| | What happens | Good and bad |
+| --- | --- | --- |
+| **A. Rough version first (our pick)** | Build all seven scenes with plain rooms and the art we already have. Vic plays it, then we cut and make the final art. | We find out what drags before anyone paints it. It'll look unfinished the first time. |
+| **B. One scene at a time** | Finish the feed completely, then the first night, and so on. | Something lovely to look at early. We might finish a scene that gets cut. |
+
+## Worth knowing
+
+- **Length.** This takes the prologue from about three minutes to about nine if you go straight through, and longer if you look at everything.
+- **The cut.** Today the puppy falls asleep in Rook's lap and we cut straight to nine years later in the same seat. Now the bus comes after the telephone scene.
+- **Our notes.** The background notes say Rook phoned from a boarding house that first night. The game already says 6 Laundry Row, so we've used that and would correct the notes.
+- **Playing again.** Anyone starting a second game should be able to skip to the funeral.
+
+---
+
+## Cut scene, kept for reference
+
+Vic cut the suitcase on 13 December 2026 for length.
+
+### The suitcase
+
+*The same room a year later. There's ice on the inside of the window and a towel along the bottom of the door. Wick is full size and takes up the bed. Rook comes in from work with their coat on.*
+
+> The next winter. The boiler's been broken for eleven days.
+
+**Wick:** You're early. Your sleeves are wet.\
+**Young Rook:** I dropped a whole rack of plates and they sent me home.\
+**Wick:** There's a parcel from Ada. I didn't touch it.
+
+*If the player looks at the window first:*
+
+> The ice is on the inside.
+>
+> **Wick:** Don't lick it.
+
+*The parcel's on the table. One corner has been chewed.*
+
+> Six tins with a silver fish on the label. Ada's note says, "Are you eating properly?"
+
+**Wick:** So are we opening one, or just looking at the picture?\
+**Young Rook:** Hang on. I can't feel my fingers.
+
+*Rook puts the tin down and looks at the radiator, then at the suitcase on top of the wardrobe.*
+
+**Young Rook:** Ada said she'd come and get me if I hated it.\
+**Wick:** Do you?\
+**Young Rook:** Today I do.\
+**Wick:** Are we going to Ada's?\
+**Young Rook:** I think so. There's a bus at six.
+
+*The player packs. There's a jumper on the chair, some books on the shelf and Wick's bowl on the floor. Each one goes in the case on the bed.*
+
+- *The jumper: Wick takes it out again and lies on it.*
+- *The books: she moves over to make room for them.*
+- *The bowl:*
+
+> **Wick:** I'm still using that.\
+> **Young Rook:** It's empty.\
+> **Wick:** I know. I've been meaning to say.
+
+*When the player turns back to the bed, she's lying in the suitcase.*
+
+**Young Rook:** Wick, I need to shut that.\
+**Wick:** You can put things on top of me. I don't mind.
+
+→ **Try to shut the case.**
+
+*The lid comes down as far as her back and stops. She doesn't move. The choice comes back with only the next option left.*
+
+→ **Sit down next to her.**
+
+*Rook sits on the edge of the bed. Wick brings the warm end of her tail round to their hands without being asked. The player holds the button and Rook's hands close around it. The room gets warmer while they hold on.*
+
+**Wick:** Is it the early bus?\
+**Young Rook:** Yeah. Why?\
+**Wick:** The bakery gives out the ends on Fridays.\
+**Young Rook:** That's tomorrow.\
+**Wick:** I know.\
+**Young Rook:** All right. We'll get the next one.
+
+*Rook opens a tin and they share it. Then Rook finds a postcard and a pen, and answers Ada's question.*
+
+→ **"Yes. Thanks for the fish."**
+
+> **Wick:** You didn't say about the boiler.\
+> **Young Rook:** She'd be on the morning bus.
+
+→ **"Yes. The boiler's broken, though. Please send a blanket."**
+
+> **Wick:** Ask for two.
+
+→ **"I nearly came home tonight. Wick was in the suitcase."**
+
+> **Wick:** I was comfortable.
+
+*Nobody catches the next one, either. The next scene opens on the suitcase, back on top of the wardrobe and covered in dust.*
+
+**What it sets up**
+
+- This is the first time the player hears Wick talk. Nobody mentions it.
+- Wick asks if Rook really hates it, then gives them a reason to stay until Friday. She doesn't argue, and neither of them calls it a big decision.
+- The player chooses how much Ada gets told. Rook is still dodging her questions nine years after leaving.
+- The tins are the ones Rook recognises later in Chapter 1.

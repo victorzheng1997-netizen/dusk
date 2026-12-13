@@ -137,7 +137,7 @@ Rook could. They'd answered her, too.
 
 They filed the correction under their own name and took the original
 recording to their supervisor. The department put them on compulsory
-leave pending review. The owner had already scraped the paint off by the
+leave on full pay, pending review. The owner had already scraped the paint off by the
 time Rook went to apologise. He asked them to go away. They did.
 
 Rook can still recite the sentence they wrote. They have a much harder

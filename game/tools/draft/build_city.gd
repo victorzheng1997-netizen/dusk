@@ -1,0 +1,160 @@
+extends RefCounted
+## THROWAWAY. A street with two bakeries and a cafe, a lane down to the main
+## road, and a bus shelter. Rook's door is at x 0.
+
+var b
+var world: Node3D
+var lights: Node3D
+
+
+func build(builder, root: Node3D) -> void:
+	b = builder
+	world = b._add(root, Node3D.new(), "World")
+	lights = b._add(root, Node3D.new(), "Lights")
+	root.set_meta("walkable", AABB(Vector3(-20, -0.1, -2), Vector3(44, 0.4, 18)))
+	var env: Environment = root.get_node("Environment").environment
+	env.background_color = Color("#59627F")
+	env.fog_enabled = false
+	env.volumetric_fog_enabled = false
+	env.ambient_light_color = Color("#A9B2CE")
+	env.ambient_light_energy = 0.95
+	env.glow_intensity = 0.5
+	var rig := root.get_node("CameraRig") as CameraRig
+	rig.pitch_deg = 31
+	rig.distance = 25
+	rig.fov = 25.0
+	rig.look_ahead_z = -1.6
+	rig.limits_x = Vector2(-14.5, 14.5)
+	rig.limits_z = Vector2(-1.5, 12.0)
+	var spawn := Vector3(0, 0, 0.6)
+	root.get_node("Rook").position = spawn
+	root.get_node("Wick").position = spawn + Vector3.LEFT
+	b._add(root, Marker3D.new(), "Spawn").position = spawn
+	b._build_moon(lights)
+	var sun := lights.get_node("Moon") as DirectionalLight3D
+	sun.light_color = Color("#C6CBE6")
+	sun.light_energy = 0.8
+
+	var cobbles: Material = b._block_mat("cobbles", 0.92, Color("#CFC8C4"))
+	var grass: Material = b._block_mat("grass_v2", 0.95)
+	var stone: Material = b._block_mat("stone_wall", 0.9, Color("#B8AFAA"))
+	var wood: Material = b._block_mat("planks", 0.9, Color("#8F6B58"))
+	var paint: Material = b._block_mat("plaster_wall", 0.8, Color("#3E6A66"))
+	_box("Ground", Vector3(0, -0.2, 6), Vector3(64, 0.38, 26), grass, true)
+	_box("Street", Vector3(0, -0.1, 1.5), Vector3(44, 0.22, 5), cobbles, true)
+	_box("Lane", Vector3(-7, -0.1, 7), Vector3(4, 0.22, 6), cobbles, true)
+	_box("Road", Vector3(0, -0.1, 12.6), Vector3(64, 0.22, 5.2), cobbles, true)
+
+	# Shops along the back of the street.
+	var x := -19.8
+	for id in ["inn_side", "inn_side", "inn_side", "inn_front", "inn_side", "inn_side", "inn_side", "inn_side"]:
+		var width := 10.0 if id == "inn_front" else 4.0
+		if id == "inn_front":
+			x = -5.0
+		_house(id, x + width * 0.5, width)
+		x += width
+	_sign("Cafe", "CAFE", -17.8)
+	_sign("Near", "BAKERY", 7.0)
+	_sign("Good", "ALDER'S BREAD", 15.0)
+	_sign("Home", "6", 1.35, 2.0)
+
+	_wall("Back", Vector3(0, 1, -1.0), Vector3(44, 2, 0.2))
+	_wall("West", Vector3(-19.2, 1, 6), Vector3(0.2, 2, 20))
+	_wall("East", Vector3(18.2, 1, 6), Vector3(0.2, 2, 20))
+	_wall("South", Vector3(0, 1, 15.1), Vector3(44, 2, 0.2))
+	# Low garden walls either side of the lane.
+	for part in [[-19.2, -9.0], [-5.0, 18.2]]:
+		var mid: float = (part[0] + part[1]) * 0.5
+		var span: float = part[1] - part[0]
+		_box("Garden%d" % int(mid), Vector3(mid, 0.3, 4.1), Vector3(span, 0.6, 0.3), stone, true)
+		_wall("GardenStop%d" % int(mid), Vector3(mid, 1, 6.6), Vector3(span, 2, 5.4))
+		_box("Verge%d" % int(mid), Vector3(mid, 0.3, 9.3), Vector3(span, 0.6, 0.3), stone, true)
+	for at in [Vector3(-12, 0, 6.4), Vector3(-15.5, 0, 7.6), Vector3(-2.5, 0, 6.2), Vector3(1.5, 0, 7.7), Vector3(6, 0, 6.5), Vector3(11, 0, 7.4), Vector3(15, 0, 6.2)]:
+		_prop("bush", at)
+	for at in [Vector3(-4.2, 0, 3.6), Vector3(10.2, 0, 3.6), Vector3(-12.6, 0, 3.6), Vector3(-3.2, 0, 10.1), Vector3(11.5, 0, 10.1)]:
+		_prop("lamp_post", at)
+		_lamp(at + Vector3(0, 2.9, 0.2))
+
+	# The shelter. The advert is the only part you can't see through.
+	for px in [2.9, 4.45, 6.35]:
+		_box("Post%d" % int(px * 10), Vector3(px, 1.15, 10.75), Vector3(0.1, 2.3, 0.1), paint)
+	_box("Roof", Vector3(4.6, 2.36, 11.05), Vector3(3.9, 0.12, 1.25), paint)
+	_box("Bench", Vector3(3.65, 0.45, 10.95), Vector3(1.4, 0.1, 0.42), wood, true)
+	for s in [-1, 1]:
+		_box("BenchLeg%d" % s, Vector3(3.65 + s * 0.55, 0.2, 10.95), Vector3(0.1, 0.4, 0.36), wood)
+	_box("Advert", Vector3(5.4, 1.28, 10.75), Vector3(1.8, 1.9, 0.08), b._block_mat("plaster_wall", 0.7, Color("#D9A441")), true)
+	_label("AdvertText", "HOLIDAYS\nBY THE SEA", Vector3(5.4, 1.45, 10.81), 44, Color("#2D3550"))
+	_wall("ShelterStop", Vector3(2.8, 1, 10.1), Vector3(0.2, 2, 1.4))
+	_prop("chapel_stop", Vector3(7.4, 0, 11.6))
+	# His slipper, for anyone who gets down low enough.
+	_box("Slipper", Vector3(5.0, 0.1, 10.5), Vector3(0.3, 0.14, 0.16), b._block_mat("plaster_wall", 0.9, Color("#B23A3A")))
+
+
+func _box(id: String, centre: Vector3, size: Vector3, mat: Material, solid := false) -> void:
+	b._box(world, id, centre - size / 2, centre + size / 2, mat, solid)
+
+
+func _wall(id: String, at: Vector3, size: Vector3) -> void:
+	var block := Node3D.new()
+	block.position = at
+	b._add(world, block, id)
+	b._collider(block, size)
+
+
+func _house(tex: String, x: float, width: float) -> void:
+	var face := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(width, 6)
+	face.mesh = quad
+	var mat := WorldScale.facade_material(b._tex("facades/" + tex), b._tex("facades/" + tex + "_glow"))
+	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	mat.emission = Color("#FFA352")
+	mat.emission_energy_multiplier = 0.8
+	face.material_override = mat
+	face.position = Vector3(x, 3, -1.1)
+	var id := "House%d" % int(x * 10)
+	b._add(world, face, id)
+	_box(id + "Body", Vector3(x, 3, -3.2), Vector3(width, 6, 4.1), b._block_mat("plaster_wall", 0.95, Color("#8C7A74")))
+	var roof := MeshInstance3D.new()
+	var prism := PrismMesh.new()
+	prism.size = Vector3(4.8, 2.2, width + 0.2)
+	roof.mesh = prism
+	roof.rotation_degrees.y = 90
+	roof.position = Vector3(x, 7.1, -3.1)
+	roof.material_override = b._block_mat("slate_roof_v2", 0.85)
+	b._add(world, roof, id + "Roof")
+
+
+func _sign(id: String, words: String, x: float, y := 3.05) -> void:
+	var wide := 0.5 if words.length() < 3 else 2.7
+	_box(id + "Board", Vector3(x, y, -1.0), Vector3(wide, 0.46, 0.08), b._block_mat("planks", 0.9, Color("#4B3A4A")))
+	_label(id + "Sign", words, Vector3(x, y, -0.94), 34, Color("#F3E5CC"))
+
+
+func _label(id: String, words: String, at: Vector3, points: int, tint: Color) -> void:
+	var text := Label3D.new()
+	text.text = words
+	text.font = load("res://ui/fonts/Literata.ttf")
+	text.font_size = points
+	text.pixel_size = 0.0085
+	text.modulate = tint
+	text.outline_size = 0
+	text.position = at
+	b._add(world, text, id)
+
+
+func _prop(key: String, at: Vector3) -> void:
+	var sprite := WorldScale.sprite(b._tex("props/" + key))
+	sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	sprite.position = at
+	b._add(world, sprite, "%s%d%d" % [key, int(at.x * 10), int(at.z)])
+
+
+func _lamp(at: Vector3) -> void:
+	var light := OmniLight3D.new()
+	light.light_color = Color("#FFB66C")
+	light.light_energy = 1.8
+	light.omni_range = 5.0
+	light.light_specular = 0.0
+	light.position = at
+	b._add(lights, light, "Lamp%d%d" % [int(at.x * 10), int(at.z)])
