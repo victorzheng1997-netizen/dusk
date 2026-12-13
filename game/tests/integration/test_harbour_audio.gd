@@ -56,3 +56,156 @@ func test_local_mix_and_ending():
 	Game.save_path = old_path
 	Game.busy = old_busy
 	Game.state = old_state
+
+
+func test_music_follows_the_story_and_yields_to_cues():
+	var old_state := Game.state
+	var old_busy := Game.busy
+	var old_path := Game.save_path
+	Game.save_path = "user://test_score.json"
+	Game.new_game()
+	Game.state.set_flag("intro_done")
+	var room: Harbour = load("res://maps/harbour.tscn").instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(room)
+	var mix := room.get_node("HarbourSound") as HarbourSound
+	var music := mix.score
+	music._process(1.0)
+	T.ok(music.bed.playing and music.bed.stream.loop)
+	T.eq(music.bed.bus, &"Music")
+	T.ok(music.bed.volume_linear > 0.25)
+	var map_track := music.bed.stream
+	music.in_battle = true
+	music._process(1.0)
+	T.ok(music.fight.playing and music.fight.stream.loop)
+	T.eq(music.fight.bus, &"Music")
+	T.ok(music.bed.volume_linear < 0.001)
+	music.in_battle = false
+	music._process(1.0)
+	T.eq(music.bed.stream, map_track)
+	T.ok(not music.fight.playing and music.bed.volume_linear > 0.25)
+	mix.play_cue("bus_memory")
+	music._process(0.3)
+	T.ok(mix.piano.playing and music.bed.volume_linear < 0.001)
+	mix.piano.stop()
+	for event in ["d1_bottles", "d1_asleep", "d4_lean", "d6_call", "d6_saturday"]:
+		music._after(event)
+		music._process(1.0)
+		music._process(1.0)
+		T.eq(music.bed.playing, event not in ["d1_asleep", "d6_call"], event)
+	music.leaving = true
+	music._process(0.28)
+	T.ok(music.bed.volume_linear < 0.001)
+	room.free()
+	DirAccess.remove_absolute(Game.save_path)
+	Game.save_path = old_path
+	Game.busy = old_busy
+	Game.state = old_state
+
+
+const Score := preload("res://audio/score.gd")
+
+
+func test_all_arrangements_are_long_form_and_loop_privately():
+	for piece in [Score.TITLE, Score.ADA, Score.WICK, Score.FAREWELL, Score.CITY,
+			Score.HARBOUR, Score.INQUIRY, Score.BATTLE]:
+		T.ok(piece.get_length() > 60.0 and not piece.loop, piece.resource_path)
+	# Catch placeholders, clipped downloads and the full taproom track instead of the loop.
+	for entry in [[Score.HOME, 266.17], [Score.CANNERY, 583.82], [Score.OFFICE, 180.44], [Score.TAPROOM, 57.73]]:
+		var piece: AudioStreamOggVorbis = entry[0]
+		T.ok(absf(piece.get_length() - entry[1]) < 0.1 and not piece.loop, piece.resource_path)
+
+
+func _with(flags: Array) -> GameStateData:
+	var state := GameStateData.new()
+	state.party.append(Creature.create("wick", 12))
+	for flag in flags:
+		state.set_flag(flag)
+	return state
+
+
+func test_every_approved_piece_has_a_place():
+	var opening := ["prologue_pending"]
+	var later := ["homecoming", "marsh_arrived"]
+	var places := [
+		["cottage", opening, Score.ADA], ["churchyard", opening, Score.TITLE],
+		["laundry_row", opening, null], ["city_walk", opening, Score.CITY],
+		["city_flat", opening, Score.ADA], ["last_bus", opening, Score.FAREWELL],
+		["churchyard", [], Score.FAREWELL], ["chapel", [], Score.FAREWELL],
+		["harbour", [], Score.HARBOUR], ["inn", [], Score.TAPROOM], ["inn_room", [], null],
+		["cottage", [], null], ["cottage", ["homecoming"], Score.HOME],
+		["bedroom", ["homecoming"], Score.HOME],
+		["cottage", later, Score.ADA], ["bedroom", later, Score.ADA],
+		["marsh", later, Score.INQUIRY], ["cannery", later, Score.CANNERY],
+		["office", later, Score.OFFICE],
+	]
+	# These two follow a story beat or a fight instead of a room.
+	var used := [Score.WICK, Score.BATTLE]
+	for place in places:
+		T.eq(Score.theme(place[0], _with(place[1])), place[2], "%s %s" % [place[0], place[1]])
+		used.append(place[2])
+	for piece in [Score.TITLE, Score.ADA, Score.WICK, Score.FAREWELL, Score.CITY,
+			Score.HARBOUR, Score.INQUIRY, Score.BATTLE, Score.HOME, Score.CANNERY,
+			Score.OFFICE, Score.TAPROOM]:
+		T.ok(piece in used, piece.resource_path)
+
+
+func test_continue_brings_back_the_rooms_music_after_fights_and_silences():
+	var old_state := Game.state
+	var old_busy := Game.busy
+	var old_path := Game.save_path
+	Game.save_path = "user://test_score_rooms.json"
+	var tree := Engine.get_main_loop() as SceneTree
+	var works := ["ada_key", "homecoming", "read_ada_note", "marsh_arrived", "gate_open", "intro_done"]
+	for stop in [["inn", [], Score.TAPROOM], ["cannery", works, Score.CANNERY],
+			["office", works + ["ring_won"], Score.OFFICE],
+			["bedroom", ["ada_key", "homecoming"], Score.HOME],
+			["cottage", ["ada_key", "homecoming"], Score.HOME], ["cottage", works, Score.ADA],
+			["cottage", ["ada_key"], null]]:
+		var state := _with(stop[1])
+		state.map = stop[0]
+		T.eq(SaveSystem.save(state, Game.save_path), OK)
+		Game.busy = false
+		T.ok(Game.continue_game())
+		var room: Harbour = load(Game.map_path(Game.state.map)).instantiate()
+		tree.root.add_child(room)
+		var mix := room.get_node("HarbourSound") as HarbourSound
+		var music := mix.score
+		for i in 4:
+			music._process(1.0)
+		var msg: String = "%s %s" % [stop[0], stop[1]]
+		if stop[2] == null:
+			T.ok(not music.bed.playing, msg + ": Wick searches a quiet house")
+			Game.state.set_flag("homecoming")
+			room.dialogue.closed.emit("ada_homecoming")
+			for i in 4:
+				music._process(1.0)
+			T.eq(music._current, Score.HOME, msg + ": then they are home")
+			T.eq(Score.theme("cottage", Game.state), Score.HOME, msg + ": and still are on Continue")
+		else:
+			T.eq(music._current, stop[2], msg)
+		T.ok(music.bed.playing and music.bed.stream.loop and music.bed.volume_linear > 0.25, msg)
+		var piece := music._current
+		music.in_battle = true
+		music._process(1.0)
+		T.ok(music.fight.playing and music.bed.volume_linear < 0.001, msg + ": a fight takes over")
+		music.in_battle = false
+		for i in 2:
+			music._process(1.0)
+		T.ok(music._current == piece and music.bed.volume_linear > 0.25 and not music.fight.playing, msg + ": and hands back")
+		if stop[0] == "office":
+			# The card can stay up for longer than the phrase that came with it.
+			room.dialogue.ending.visible = true
+			for i in 3:
+				music._process(1.0)
+			T.ok(not mix.piano.playing and music.bed.volume_linear < 0.001, "nothing creeps in under the last card")
+			room.dialogue.ending.visible = false
+			for i in 2:
+				music._process(1.0)
+			T.ok(music.bed.volume_linear > 0.25, "the office returns with control")
+		room.free()
+	for tail in ["", ".tmp"]:
+		if FileAccess.file_exists(Game.save_path + tail):
+			DirAccess.remove_absolute(Game.save_path + tail)
+	Game.save_path = old_path
+	Game.busy = old_busy
+	Game.state = old_state

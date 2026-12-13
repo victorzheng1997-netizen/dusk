@@ -244,11 +244,14 @@ func _play(e: Dictionary, hit := false, missed := false) -> void:
 		"miss":
 			await _say("It misses.")
 		"damage":
+			var mult: float = e.get("mult", 1.0)
+			if _stage != null and _stage.has_method("prepare_hit"):
+				var seen: Dictionary = _shown[e.side]
+				_stage.prepare_hit(float(seen.hp - int(e.hp)) / maxi(seen.maximum, 1), mult)
 			await _act(e.side, "hurt", e.get("source", ""))
 			_shown[e.side].hp = int(e.hp)
 			_send_condition(e.side)
 			await _set_plate(e.side, true)
-			var mult: float = e.get("mult", 1.0)
 			if e.get("source", "") == "burn":
 				await _say("%s smarts from its burn." % who)
 			elif mult >= 2.0:

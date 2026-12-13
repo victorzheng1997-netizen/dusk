@@ -9,11 +9,17 @@ const WINDUP := 0.16
 const FLIGHT := 0.34
 const STRIKES := ["lunge", "pinch", "peck"]
 const BRACES := ["hold_fast", "shell_up"]
+const MIDDLING := 0.45
+const FILL := 4.4
 
 var _fx: BattleEffects
 var _sounds: BattleFoley
 var _miss := false
 var _incoming := ""
+## How hard the next hit lands, 0 to 1. A hit nobody described is middling.
+var _force := MIDDLING
+var _hush: Tween
+var _jolt: Tween
 
 @onready var _rook: Walker = $"../Rook"
 @onready var _wick: Follower = $"../Wick"
@@ -48,7 +54,7 @@ func enter(battle_id: String, player_species: String, foe_species: String) -> vo
 	_fill_pos = fill.position
 	_fill_range = fill.omni_range
 	_fill_energy = fill.light_energy
-	fill.light_energy = 4.4
+	fill.light_energy = FILL
 	fill.omni_range = 6.5
 	# The same soft fill reaches both combatants while the camera is low.
 	fill.position.x = arena.spread + arena.rook_back
@@ -65,6 +71,11 @@ func enter(battle_id: String, player_species: String, foe_species: String) -> vo
 
 
 func exit() -> void:
+	for t: Tween in [_hush, _jolt]:
+		if t:
+			t.kill()
+	_rig._cam.v_offset = 0.0
+	_force = MIDDLING
 	for child in get_children():
 		child.free()
 	_actors.clear()
@@ -141,6 +152,7 @@ func switch_player(species_id: String) -> void:
 	step.tween_property(arriving, "position", mark, 0.32).set_trans(Tween.TRANS_SINE)
 	step.parallel().tween_property(arriving.ink, "shader_parameter/dissolve", 0.0, 0.24)
 	await step.finished
+	_scuff(arriving, arriving.forward, 3)
 	arriving.set_physics_process(true)
 	pose_reached.emit("sent_" + species_id)
 
@@ -149,6 +161,54 @@ func set_condition(side: String, hp: int, maximum: int, status: String) -> void:
 	var actor := combatant(side)
 	if actor:
 		actor.set_condition(hp, maximum, status)
+
+
+## Told just before a hurt: the share of their strength it takes, and whether
+## it was the right thing to hit them with.
+func prepare_hit(lost: float, mult: float) -> void:
+	_force = clampf(0.2 + lost * 1.5, 0.0, 1.0)
+	if mult >= 2.0:
+		_force = maxf(_force, 0.85)
+	elif mult <= 0.5:
+		_force = minf(_force, 0.2)
+
+
+## Puddles on the quay and the marsh. Dry boards and stone everywhere else.
+func wet(at: Vector3) -> bool:
+	match get_parent().get_meta("map_id", "harbour"):
+		"harbour": return at.z > 0.0 and HarbourSound.surface(at) == "step_stone"
+		"marsh": return not MarshLayout.on_boards(at)
+	return false
+
+
+func _scuff(s: BattleFighter, away: Vector3, count: int, power := 0.5) -> void:
+	if s.species != "haarmoth":
+		_fx.scuff(s.position, away, count, wet(s.global_position), power)
+
+
+## The soft fill drops back while a move carries its own light, so the light
+## it throws is the one you notice. Nobody ever falls out of sight.
+func _quiet(time: float) -> void:
+	if _hush:
+		_hush.kill()
+	var fill := _rook.get_node("Fill") as OmniLight3D
+	_hush = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
+	_hush.tween_property(fill, "light_energy", FILL * 0.68, WINDUP)
+	_hush.tween_interval(time)
+	_hush.tween_property(fill, "light_energy", FILL, 0.4)
+
+
+## A heavy blow knocks the camera down a texel or two. Others don't move it.
+func _knock(force: float) -> void:
+	if force < 0.7:
+		return
+	if _jolt:
+		_jolt.kill()
+	var cam := _rig._cam
+	_jolt = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_jolt.tween_method(func(u: float):
+		cam.v_offset = WorldScale.px(2.4 * force) * cos(u * TAU * 1.5) * (1.0 - u)
+	, 0.0, 1.0, 0.2)
 
 
 func prepare_move(_side: String, _move: String, missed: bool) -> void:
@@ -188,6 +248,9 @@ func _attack(s: BattleFighter, tag: String, move: String, hit: bool, missed: boo
 	if not brace and move not in ["low_growl", "mourning_cry"]:
 		_rig.track_strike(s.forward.x, WINDUP + travel, 1.0 if strike else 0.58)
 	_sounds.play_cue(move)
+	if not strike:
+		_quiet(FLIGHT)
+		_fx.gather(s, move, WINDUP)
 	s.set_pose("windup")
 	pose_reached.emit(tag + "_windup")
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -199,10 +262,13 @@ func _attack(s: BattleFighter, tag: String, move: String, hit: bool, missed: boo
 		t.tween_callback(pose_reached.emit.bind(move + "_cast"))
 		t.tween_interval(FLIGHT * 0.5)
 	else:
+		t.tween_callback(_scuff.bind(s, -s.forward, 5, 0.6))
 		t.tween_property(s, "position", s.home + s.forward * reach, travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		if move != "pinch":
 			var height := 0.42 if move == "peck" else 0.15
 			t.parallel().tween_method(func(u: float): s.lift(height * 4.0 * u * (1.0 - u)), 0.0, 1.0, travel)
+	if strike:
+		t.tween_callback(_scuff.bind(s, s.forward, 4))
 	t.tween_callback(pose_reached.emit.bind(tag + "_attack"))
 	if missed:
 		t.tween_callback(_sounds.play_cue.bind("miss"))
@@ -224,15 +290,21 @@ func _attack(s: BattleFighter, tag: String, move: String, hit: bool, missed: boo
 
 func _hurt(s: BattleFighter, tag: String, source: String) -> void:
 	var burn := source == "burn"
+	var force := _force
+	_force = MIDDLING
 	s.set_pose("hurt")
-	_fx.impact(s, source)
+	_fx.impact(s, source, force)
 	if not burn:
 		_sounds.play_cue("impact")
+		_knock(force)
 	s.ink.set_shader_parameter("hit_flash", 0.12 if burn else 0.19)
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	var recoil := Vector3.ZERO if burn else -s.forward * 0.205
-	t.tween_interval(0.042)
+	var recoil := Vector3.ZERO if burn else -s.forward * lerpf(0.12, 0.31, force)
+	# The harder it lands, the longer both of them hang on the contact.
+	t.tween_interval(lerpf(0.034, 0.075, force))
 	t.tween_callback(pose_reached.emit.bind(tag + "_hurt"))
+	if not burn:
+		t.tween_callback(_scuff.bind(s, -s.forward, roundi(lerpf(2, 8, force)), 0.55))
 	t.tween_property(s, "position", s.home + recoil, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(s.ink, "shader_parameter/hit_flash", 0.0, 0.115)
 	t.tween_property(s, "position", s.home, 0.145).set_trans(Tween.TRANS_SINE)
@@ -248,6 +320,8 @@ func _faint(s: BattleFighter, tag: String) -> void:
 	t.tween_interval(0.115)
 	t.tween_callback(s.set_pose.bind("faint"))
 	t.tween_callback(pose_reached.emit.bind(tag + "_faint"))
+	t.tween_callback(_scuff.bind(s, s.forward, 5, 0.6))
+	t.tween_callback(_scuff.bind(s, -s.forward, 5, 0.6))
 	t.tween_interval(0.34)
 	t.tween_property(s.ink, "shader_parameter/dissolve", 1.0, 0.36)
 	t.tween_callback(s.hide)

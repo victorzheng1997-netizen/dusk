@@ -19,7 +19,8 @@ const EAR := [Vector2(1, 82), -62.0]
 const REACH := [Vector2(32, 57), 0.0]
 const AT_SIDE := [Vector2(-6, 31), -80.0]
 const TO_WICK := [Vector2(34, 57), -28.0]
-const SAT_EAR := [Vector2(-8, 50), -62.0]
+const SAT_EAR := [Vector2(-5, 52), -63.0]
+const SHOULDER := [Vector2(11, 81), -68.0]
 
 # Wick's nose, from her feet.
 const NOSE_DOWN := Vector2(40, 1)
@@ -148,8 +149,8 @@ func answer(night: bool) -> void:
 	t.tween_interval(0.16)
 	t.tween_callback(_lift)
 	_to(t, REACH, 0.06)
+	_to(t, EAR, 0.08)
 	_pose(t, r, "phone", "right")
-	_to(t, EAR, 0.22)
 	if not night:
 		_walk(t, wick, BESIDE, 0.55, Vector3.RIGHT)
 		_pose(t, wick, "sit", "right")
@@ -177,30 +178,29 @@ func to_the_door() -> void:
 	draft._close_up(Vector3(2.45, 0.62, -0.3), 24, 20)
 	var t: Tween = draft._begin_gesture()
 	t.tween_callback(draft._gesture_sound.bind("paw"))
+	# Take the receiver back as Wick turns, then tuck it against the collar
+	# for the walk. Rook can follow her without leaving the phone behind.
+	_to(t, EAR, 0.18, true)
+	_pose(t, r, "phone", "left")
 	_walk(t, wick, DOOR, 0.8, Vector3.RIGHT)
 	_pose(t, wick, "paws", "right")
 	t.tween_callback(draft._gesture_sound.bind("timber"))
-	# Turn with the receiver already in the lowered hand.
-	_pose(t, r, "ready", "right")
-	t.tween_callback(func():
-		grip = _painted(AT_SIDE[0]) + Vector3(0, 0, 0.1)
-		receiver.rotation.z = deg_to_rad(AT_SIDE[1])
-		_follow()
-		receiver.reset_physics_interpolation())
-	t.tween_interval(0.2)
+	_pose(t, r, "phone", "right")
+	_to(t, EAR, 0.12)
 
 
 ## Laughing too hard to stay up.
 func on_the_mat() -> void:
 	var r: Walker = draft.room.rook
 	var t: Tween = draft._begin_gesture()
+	_to(t, SHOULDER, 0.10)
 	_walk(t, r, MAT, 0.6, Vector3.RIGHT)
 	_pose(t, r, "bend", "right")
-	t.tween_interval(0.22)
-	_pose(t, r, "sit", "right")
-	t.tween_callback(draft._gesture_sound.bind("bedding"))
-	_to(t, SAT_EAR, 0.25)
+	_to(t, [Vector2(16, 73), -52.0], 0.09)
+	t.tween_interval(0.12)
 	_pose(t, r, "phone_sit", "right")
+	_to(t, SAT_EAR, 0.08)
+	t.tween_callback(draft._gesture_sound.bind("bedding"))
 
 
 ## The second call. Rook reaches it down without getting up.
@@ -257,6 +257,7 @@ func vigil() -> void:
 		t.tween_property(self, "grip", BASE + CRADLE - STAND, 0.45).set_trans(Tween.TRANS_SINE)
 		t.parallel().tween_property(receiver, "rotation:z", 0.0, 0.45)
 		t.tween_callback(hang_up)
+		_pose(t, r, "ready", "right")
 		t.tween_callback(draft._gesture_sound.bind("timber"))
 	, 0.9)
 	draft._close_up(Vector3(0.75, 0.5, -0.75), 25, 19)

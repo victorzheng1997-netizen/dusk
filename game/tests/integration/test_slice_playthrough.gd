@@ -14,6 +14,7 @@ var h: Harbour
 var asked: Array[String] = []
 ## One flood for each set of people standing about: nothing else moves.
 static var _navs := {}
+var _old_story: Dictionary
 var _old_save: String
 var _old_state: GameStateData
 
@@ -70,18 +71,50 @@ func _cross(facing: Vector2, destination: String) -> void:
 	h.dialogue_requested.connect(func(label): asked.append(label))
 
 
+## Feed and city scenes use their own input driver. Wait through the map
+## change, including the second visit to the cottage for the ticket hunt.
+func _play_part(actor: String, destination: String) -> void:
+	var part := h.get_node(actor)
+	part.auto = true
+	part.fast = true
+	var old := h.get_instance_id()
+	for frame in 9000:
+		await _tree().process_frame
+		var room := _tree().current_scene as Harbour
+		if room and room.get_instance_id() != old and not _tree().root.has_node("MapPassage"):
+			h = room
+			T.eq(h.map_id, destination)
+			return
+	T.ok(false, "did not reach " + destination)
+
+
 func _start(quiet := false) -> void:
+	_old_story = Game.story
 	_old_save = Game.save_path
 	_old_state = Game.state
 	Game.save_path = SAVE
 	_clean()
 	await _launch("New Game")
 	T.eq(h.map_id, "cottage")
+	await _play_part("Feed", "cottage")
 	var memory: Array = ShotDirector.load_shot_file("tools/shots/prologue.json").shots[0].steps
+	# The old shot waits for the funeral after the bus. The new route
+	# gets off at Laundry Row, where the next director takes over.
+	while not memory.back().has("talk"):
+		memory.pop_back()
 	for step in memory:
 		step.beat = 0.01
 	await _steps(memory)
-	h = _tree().current_scene
+	for frame in 600:
+		await _tree().process_frame
+		h = _tree().current_scene as Harbour
+		if h and h.has_node("Night") and not _tree().root.has_node("MapPassage"):
+			break
+	await _play_part("Night", "city_walk")
+	await _play_part("Years", "city_flat")
+	await _play_part("Years", "last_bus")
+	await _play_part("Years", "churchyard")
+	T.ok(Game.state.has_flag("heard_pike"))
 	h.dialogue_requested.connect(func(label): asked.append(label))
 	T.eq(h.map_id, "churchyard")
 	T.ok(Game.state.has_flag("prologue_done") and Game.busy)
@@ -122,10 +155,11 @@ func _finish() -> void:
 	Game.busy = false
 	Game.save_path = _old_save
 	Game.state = _old_state
+	Game.story = _old_story
 
 
 func _clean() -> void:
-	for tail in ["", ".tmp"]:
+	for tail in ["", ".tmp", ".finished", ".finished.tmp"]:
 		if FileAccess.file_exists(SAVE + tail):
 			DirAccess.remove_absolute(SAVE + tail)
 

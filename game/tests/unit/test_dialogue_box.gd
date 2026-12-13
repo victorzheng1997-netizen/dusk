@@ -282,7 +282,9 @@ func test_words_wait_for_the_box_and_the_portraits():
 	T.ok(b.visible_text() != "", "then the words start")
 	b._root.modulate.a = 1.0
 	b._text.visible_characters = -1
+	b._marker.show()
 	b.advance()  # Wick to Rook, so the portraits change sides
+	T.ok(not b._marker.visible, "the previous line’s marker disappears immediately")
 	b._type(DialogueBox.SWAP * 0.9)
 	T.eq(b.visible_text(), "", "the portraits change first")
 	b.advance()

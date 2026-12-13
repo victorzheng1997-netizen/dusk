@@ -14,6 +14,7 @@ const V1 := '{"version":1,"flags":["intro_done","lad_gone"],"party":[{"species_i
 var _old_save := Game.save_path
 var _old_state := Game.state
 var _old_busy := Game.busy
+var _old_story := Game.story
 
 
 func _tree() -> SceneTree:
@@ -40,6 +41,7 @@ func _done() -> void:
 	Game.busy = _old_busy
 	Game.state = _old_state
 	Game.save_path = _old_save
+	Game.story = _old_story
 
 
 func _write(text: String) -> void:
@@ -182,7 +184,7 @@ func test_new_game_over_an_indoor_save_starts_in_the_prologue():
 	T.eq(Game.save_now(), OK)
 	T.eq(await _choose(["New Game", "Yes"], Game.map_path("cottage")), Game.map_path("cottage"))
 	T.eq(Game.state.map, "cottage")
-	T.ok(Game.state.has_flag("prologue_pending") and _tree().current_scene.dialogue.is_open())
+	T.ok(Game.state.has_flag("prologue_pending") and _tree().current_scene.has_node("Feed"))
 	T.ok(not Game.state.has_flag("slice_complete"))
 	_done()
 

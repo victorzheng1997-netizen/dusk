@@ -252,6 +252,7 @@ func _next() -> void:
 
 
 func _show(speaker: String, mood: String, text: String) -> void:
+	_marker.hide()  # The old line may have advanced after this frame’s UI update.
 	var info := GameData.speaker(speaker) if speaker != "" else {}
 	_name.text = info.get("name", speaker.capitalize()) if speaker != "" else ""
 	if info.get("silent", false) or (speaker != "wick" and not GameData.species(speaker).is_empty()):

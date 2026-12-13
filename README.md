@@ -3,17 +3,22 @@
 # Dusk
 
 Dusk is the working title of a story-driven creature RPG set in Greyhallow.
-The Chapter 1 preview runs in Godot 4.7.2. New Game opens on the pier,
-then steps back nine years to the morning Rook left home. Walk around
-Ada's kitchen and press Z to look for the bus ticket. Once it's packed,
-face the front door by the boots and press Z to catch the bus.
+The Chapter 1 preview runs in Godot 4.7.2. Choose New Game for the full
+seven-part prologue. After the pier, the story begins at five in the
+morning in Ada's kitchen. Walk up to the bottles and press Z to help
+feed the puppies. At eight, find the bus ticket and use the front door
+by the boots. Follow Rook and Wick through their years in the city.
+
+Continue keeps the opening your save started with. Once you've finished
+the full prologue, press X during the feed on a new run to choose a
+goodbye and skip to the funeral.
 
 Nine years later, Rook and Wick return for Ada's funeral. From the bus
 stop walk right, then up the path to the chapel. Face the doors and press Z.
 After the service, leave by the centre aisle. Ada's grave is east of
 the chapel. The two lamps mark the way down to the quay.
 
-Continue keeps your progress. From an earlier save you can visit the
+From an earlier save you can visit the
 quiet churchyard at the top of the harbour steps. Kit waits to the
 right of Ada's cottage. Face a doorway, stairs or a front mat and press
 Z to change rooms.
@@ -80,9 +85,12 @@ Dusk is made by one person working with AI models.
 | **Gemini 4 Neon** (Google) | Capture and setup tools, and story reviews. |
 | **Codex image generation** (OpenAI) | Reference paintings that Sol and Astra worked from. |
 
-**Music and sound:** piano from "Regret" by Wolfgang_ (source credits Ted Kerr),
-with recordings shared by the OpenGameArt and Freesound communities. Every
-music and sound source is CC0.
+**Music and sound**
+
+The [score](music/README.md) combines eight original arrangements with
+recordings by Scott Buckley, Ruskerdax and RandomMind. Piano excerpts from
+Wolfgang_'s "Regret" accompany story moments. See the [music licenses](music/recordings.txt)
+and [full credits](CREDITS.md) for sources and edits.
 
 **Fonts:** Jersey 10 and Pixelify Sans, both under the SIL Open Font License.
 

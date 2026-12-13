@@ -1,5 +1,5 @@
 extends RefCounted
-## The five o'clock feed at the start of the opt-in longer opening, and
+## The five o'clock feed at the start of the default opening, and
 ## quitting in it or in the ticket hunt after it.
 
 const OPENING := preload("res://tests/integration/test_opening_saves.gd")
@@ -20,17 +20,15 @@ func _clear_slot() -> void:
 			DirAccess.remove_absolute(SAVE + tail)
 
 
-func _begin(chosen := true) -> void:
+func _begin() -> void:
 	# An interrupted run can leave New Game waiting on a replacement prompt.
 	_clear_slot()
 	Game.save_path = SAVE
 	Game.busy = false
 	Game.new_game()
-	LongOpening.chosen = chosen
 
 
 func _end() -> void:
-	LongOpening.chosen = false
 	LongOpening.installed = true
 	for node in tree.root.get_children():
 		if node is MapPassage:
@@ -60,7 +58,6 @@ func _title(item: String) -> Harbour:
 
 
 func _continue() -> Harbour:
-	LongOpening.chosen = false  # The save alone has to know.
 	return await _title("Continue")
 
 
@@ -251,8 +248,9 @@ func test_a_longer_save_without_a_feed_is_not_sent_back_to_one():
 		_end()
 
 
-func test_short_openings_and_builds_without_tools_have_no_feed():
-	_begin(false)
+func test_legacy_saves_and_incomplete_builds_have_no_feed():
+	_begin()
+	LongOpening.installed = false
 	var h := await _title("New Game")
 	T.ok(not h.has_node("Feed") and not h.has_node("Case") and h.get_node("World/Boots").visible)
 	T.eq(h.dialogue._plain, "Greyhallow, nine years ago. The morning Rook left for the city.")

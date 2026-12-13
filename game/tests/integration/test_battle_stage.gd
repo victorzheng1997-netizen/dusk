@@ -189,3 +189,102 @@ func test_battle_audio_covers_learnsets_and_routes_to_effects():
 		T.ok(BattleFoley.CLIPS.has(cue) and BattleFoley.CLIPS[cue].get_length() > 0.0, cue)
 	await _stage.exit()
 	_h.free()
+
+
+func _moving(kinds: Array) -> Array:
+	var seen := []
+	for child in _stage._fx.get_children():
+		if child is Sprite3D and kinds.any(func(k): return k in (child.material_override as ShaderMaterial).get_shader_parameter("f0").resource_path):
+			seen.append(child)
+	return seen
+
+
+func test_a_heavier_hit_throws_them_further_and_moves_the_camera():
+	_load()
+	await _stage.enter("lad_quay", "wick", "tinclaw")
+	var crab: BattleFighter = _stage.combatant("enemy")
+	var cam := _h.get_node("CameraRig/Camera") as Camera3D
+	var tree := Engine.get_main_loop() as SceneTree
+	var found := []
+	for hit in [[0.04, 0.5], [0.5, 2.0]]:
+		var most := [0.0, 0.0]
+		var sample := func():
+			most[0] = maxf(most[0], crab.position.distance_to(crab.home))
+			most[1] = maxf(most[1], absf(cam.v_offset))
+		tree.physics_frame.connect(sample)
+		_stage.prepare_hit(hit[0], hit[1])
+		await _stage.act("enemy", "hurt", "lunge")
+		for i in 20:
+			await tree.physics_frame
+		tree.physics_frame.disconnect(sample)
+		T.ok(crab.position.is_equal_approx(crab.home))
+		T.ok(is_zero_approx(cam.v_offset), "the camera settles")
+		found.append(most)
+	T.ok(found[1][0] > found[0][0] + 0.1, "recoil %s" % [found])
+	T.ok(found[0][1] == 0.0 and found[1][1] > 0.0 and found[1][1] < 0.05, "camera %s" % [found])
+	T.eq(_stage._force, BattleStage.MIDDLING, "one hit each")
+	await _stage.exit()
+	_h.free()
+
+
+func test_light_travels_settles_and_honours_the_preset():
+	_load()
+	var preset: String = Game.options.graphics
+	var fill := _h.get_node("Rook/Fill") as OmniLight3D
+	var tree := Engine.get_main_loop() as SceneTree
+	var strength := fill.light_energy
+	var pieces := {}
+	for tier in ["high", "balanced", "low"]:
+		Game.options.graphics = tier
+		await _stage.enter("lad_quay", "wick", "tinclaw")
+		var fx: BattleEffects = _stage._fx
+		var light := fx._light
+		var seen := {"shadow": false, "from": INF, "to": -INF, "fill": INF, "peak": 0.0}
+		var sample := func():
+			if light.visible:
+				seen.shadow = seen.shadow or light.shadow_enabled
+				seen.from = minf(seen.from, light.position.x)
+				seen.to = maxf(seen.to, light.position.x)
+			seen.peak = maxf(seen.peak, light.light_energy + fx._contact.light_energy)
+			seen.fill = minf(seen.fill, fill.light_energy)
+		tree.physics_frame.connect(sample)
+		await _stage.act("player", "attack", "ember_flick", true)
+		_stage.act("enemy", "hurt")
+		pieces[tier] = _moving(["ember_"]).size()
+		for i in 70:
+			await tree.physics_frame
+		tree.physics_frame.disconnect(sample)
+		T.eq(seen.shadow, tier == "high", tier)
+		T.ok(seen.to - seen.from > 1.2, tier + ": it crosses the quay")
+		T.ok(seen.peak < 3.0, tier + ": no flash, %.2f" % seen.peak)
+		T.ok(seen.fill > 2.5 and seen.fill < 3.5, tier + ": both stay lit, %.2f" % seen.fill)
+		T.ok(not light.visible and not fx._contact.visible, tier + ": both lights go out")
+		T.ok(is_equal_approx(fill.light_energy, BattleStage.FILL), tier)
+		T.eq(_moving([""]).size(), 0, tier + ": nothing left lying about")
+		await _stage.exit()
+		T.eq(fill.light_energy, strength)
+	T.ok(pieces.low < pieces.high and pieces.balanced == pieces.high, str(pieces))
+	Game.options.graphics = preset
+	_h.free()
+
+
+func test_puddles_splash_and_pieces_stop_at_the_ground():
+	_load()
+	T.ok(_stage.wet(Vector3(14, 0, 1.4)) and not _stage.wet(Vector3(0, 0, -3.35)) and not _stage.wet(Vector3(4, 0, 6)))
+	await _stage.enter("lad_quay", "wick", "tinclaw")
+	var tree := Engine.get_main_loop() as SceneTree
+	var lowest := INF
+	_stage.prepare_hit(0.6, 2.0)
+	_stage.act("enemy", "hurt", "brine_spray")
+	for i in 60:
+		await tree.physics_frame
+		for piece in _moving(["dust", "splash"]):
+			lowest = minf(lowest, piece.position.y)
+	T.ok(lowest > 0.0 and lowest < 0.1, "reaches the stone: %.3f" % lowest)
+	# Leaving in the middle of everything takes it all away.
+	_stage.act("player", "attack", "ember_flick", true)
+	for i in 14:
+		await tree.physics_frame
+	await _stage.exit()
+	T.eq([_stage.get_child_count(), (_h.get_node("CameraRig/Camera") as Camera3D).v_offset], [0, 0.0])
+	_h.free()

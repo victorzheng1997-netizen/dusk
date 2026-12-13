@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Esc menu: Party, Case File, Save, Options, Back.
+## Esc menu: Party, Case File, Save, Options, Music credits, Back.
 
 signal open_case_file
 
@@ -9,6 +9,18 @@ const SETTINGS := ["text_speed", "volume", "music", "ambience", "effects",
 	"window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]
 const TITLES := ["Text speed", "Master", "Music", "Ambience", "Effects",
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Graphics"]
+
+const MUSIC_CREDITS := """Home Was You  /  Katabasis I
+Scott Buckley    www.scottbuckley.com.au
+CC BY 4.0    creativecommons.org/licenses/by/4.0/
+Trimmed, faded and mixed for looping playback.
+
+Moil    Ruskerdax
+The Bard's Tale    RandomMind
+Regret    Wolfgang_
+CC0 1.0
+
+Original score    Astra, Opus and Neon"""
 
 var _open := false
 var _root: Control
@@ -33,7 +45,7 @@ func _ready() -> void:
 	add_child(_root)
 	var panel := Panel.new()
 	panel.position = Vector2(440, 16)
-	panel.size = Vector2(184, 148)
+	panel.size = Vector2(184, 166)
 	panel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(panel)
 	_menu = MenuList.new()
@@ -88,9 +100,9 @@ func open() -> bool:
 	Game.busy = true
 	_sub = ""
 	if Game.state.has_flag("prologue_pending"):
-		_menu.set_items(["Save", "Options", "Back"])
+		_menu.set_items(["Save", "Options", "Music credits", "Back"])
 	else:
-		_menu.set_items(["Party", "Case File", "Save", "Options", "Back"])
+		_menu.set_items(["Party", "Case File", "Save", "Options", "Music credits", "Back"])
 	_menu.active = true
 	_root.get_node("Detail").visible = false
 	_settings.hide()
@@ -137,6 +149,8 @@ func _on_chosen(item: String) -> void:
 			_readout.get_parent().show()
 			_keys.text = "W / S   Select        A / D   Change        X   Back"
 			_draw_options()
+		"Music credits":
+			_show_detail("credits", MUSIC_CREDITS)
 		"Back":
 			close()
 
@@ -144,6 +158,10 @@ func _on_chosen(item: String) -> void:
 func _show_detail(kind: String, text: String) -> void:
 	_sub = kind
 	_menu.active = false
+	if kind == "credits":
+		_detail.add_theme_font_size_override("font_size", 18)
+	else:
+		_detail.remove_theme_font_size_override("font_size")
 	_detail.text = text
 	_root.get_node("Detail").visible = true
 
@@ -175,12 +193,12 @@ func _build_settings() -> void:
 	rule.color = Color("#57596D")
 	_settings.add_child(rule)
 	var info := Panel.new()
-	info.position = Vector2(440, 176)
-	info.size = Vector2(184, 118)
+	info.position = Vector2(440, 188)
+	info.size = Vector2(184, 106)
 	info.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(info)
 	_readout = Label.new()
-	_readout.position = Vector2(8, 15)
+	_readout.position = Vector2(8, 9)
 	_readout.size = Vector2(168, 88)
 	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

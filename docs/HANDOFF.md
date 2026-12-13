@@ -2,13 +2,13 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
-## Expanded prologue in the Mac preview | 13 December 2026
+## Seven-part prologue | 13 December 2026
 
-Run `tools/play_prologue_draft.sh` to play, or `tools/test_prologue_draft.sh` to check all three goodbyes at reading speed and on rapid Confirm. Automated runs have their own temporary saves and verify the funeral handoff. New Game still opens the short version.
+Vic approved the switch. Choose New Game in Dusk to play all seven parts. Continue preserves the route in the save, including the original short opening. The ordinary slot is `user://save.json`. Finishing the prologue unlocks X during the next feed to choose a goodbye and skip to the funeral.
 
-Run `open -n "$HOME/Desktop/Dusk.app" --args -- --long-opening` for all seven parts from the Mac title, or `godot --path game -- --long-opening` from source. Use the same launch command to Continue. This uses `user://long_opening.json`. A new run after a finish remembers the goodbye in `user://long_opening.json.finished`. Press X during the feed to choose a goodbye and skip to the funeral.
+For anyone who already started in the separate preview slot, `open -n "$HOME/Desktop/Dusk.app" --args -- --long-opening` still opens `user://long_opening.json`. Both slots have their own replay history. No save is copied between them.
 
-The game and rehearsal share the director and dialogue under `game/prologue/`. Only the rehearsal in `game/tools/draft/` handles jumping to a part, stills and its private save. Run `tools/dev.sh` before `tools/export_mac.sh`. Export checks map freshness, quits after the bakery, continues through the funeral, then reopens the game to test Continue and the replay menu. Each process checks the ordinary save is unchanged.
+Run `tools/play_prologue_draft.sh` for rehearsal controls or `tools/test_prologue_draft.sh` to verify all three goodbyes at reading speed, on rapid Confirm and on replay. Run `tools/dev.sh` before `tools/export_mac.sh`. The export check starts a normal New Game and plays into Chapter 1. Separate runs check the preview slot, interrupted city scenes, replay and an old ticket hunt.
 
 Continue restarts the feed until the boots go on. The ticket hunt keeps its own progress. The first bus asks again if interrupted. Laundry Row, the city walk, the flat and the last bus restart at their opening marks with the same goodbye. Only a save with the calls behind it gets the revised grave and quay conversations. A build without the city rooms sends an interrupted city save to the funeral.
 
@@ -21,6 +21,8 @@ Returning players can press X in Part 1 to skip to the funeral. The menu offers 
 The five littermates now gather around Rook and head upstairs. Vic approved [lineup B](../art/reference/prologue/littermates/lineup-b-study.png) for all five siblings. All 30 sibling frames are in the rehearsal. Rook switches to one sock as Ada lifts the boot and sleeping puppy together. Ada now has walking and carrying frames. Check the count, lift and stairs in motion. The laundry basket and whistle gestures now finish on Confirm. The [production handoff](story/prologue-expanded.md#review-and-production-handoff--13-december) records the original gaps. Headless Godot reports a dummy shader allocation on exit even with the churchyard loaded separately.
 
 The suitcase stays by the door and the boots are gone from the floor. The first line about the city waits for the room to appear. Part 2 covers going straight to the teapot, trying the front door early and checking the dresser. Part 3 now opens on the bus already at the kerb. Ada puts the basket down after the curtain lifts. Rook checks the tickets and reaches for the puppy. Check Ada's wave as the bus leaves, the two invitations and all three goodbyes.
+
+To check a scene’s sound, run `tools/capture.sh /tmp/telephone.wav --part=6`. Add `--fast` for rapid Confirm. This records the master bus before the volume control, using the dummy audio driver and a temporary home. Use this to check levels and cue order. The dummy audio driver can drift from the scene clock, so use rendered footage for timing against a frame. Delete review WAV files when done.
 
 Run `tools/play_prologue_draft.sh --part=4` for Laundry Row. Look through the window, check the shelf or wait 14 seconds. The machines start on all three paths. The mug rattles to the right before the puppy runs. The wall phone is on the landing jamb so Rook can see the bed. Rook takes the receiver back to the bed. Watch the tail pause, the ears emerge and Wick land in the blanket. The route checks cover each opening at both speeds and check all twelve gestures in order. Watch the folded blanket turn into a heap, a cape, a landing pile and the cover at lights out. Auto checks which parts of Wick peek out after each change. Young Rook has dedicated standing and kneeling phone poses and a sleeping frame. The far hand covers the grip. On the walk the receiver rests between ear and shoulder.
 
@@ -36,11 +38,10 @@ Run `tools/play_prologue_draft.sh --part=7` for the last bus. The first ride’s
 
 * Play all seven parts without jumping. Note when you first want to get back to Greyhallow. Check the sound balance on speakers and the pause before Wick brings each slipper.
 * Check whether the change in Wick’s coat reads on the first transition from the bench to the flat without a side by side comparison.
-* Before changing New Game, move the long opening dependencies out of the excluded tools folder. Verify a release build with both new and old saves. Keep the old callbacks for saves that never saw the telephone scene. Five short opening saves passed Continue with both scripts. Keep the short opening until Vic approves the switch.
 
 ## Review checkpoint | 13 December 2026
 
-Vic paused after review to start a fresh thread. The [expanded prologue](story/prologue-expanded.md#review-and-production-handoff--13-december) has a scene-by-scene production handoff. Run `tools/play_prologue_draft.sh` for the separate rehearsal save. New Game still uses the short opening. Three automated routes reached the funeral in about nine simulated minutes. Check the new art rule in [AGENTS.md](../AGENTS.md) before production. No new art was made in this review.
+Vic paused after review to start a fresh thread. The [expanded prologue](story/prologue-expanded.md#review-and-production-handoff--13-december) has a scene-by-scene production handoff. Run `tools/play_prologue_draft.sh` for the separate rehearsal save. At that checkpoint, New Game used the short opening. Three automated routes reached the funeral in about nine simulated minutes. Check the new art rule in [AGENTS.md](../AGENTS.md) before production. No new art was made in this review.
 
 The [Chapter 2 options](story/chapter-2-options.md) include Astra's review and a proposed alternate route. Full spoilers. Keep the decisions open and out of the playtest. The storyboard is unchanged.
 

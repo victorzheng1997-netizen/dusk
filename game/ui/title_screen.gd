@@ -160,7 +160,7 @@ func _start_new() -> void:
 	Game.new_game()
 	Game.state.set_flag("funeral_pending")
 	Game.state.set_flag("prologue_pending")
-	if LongOpening.chosen:
+	if LongOpening.installed:
 		Game.state.set_flag(LongOpening.FLAG)
 	Game.state.map = "cottage"
 	_depart(Game.map_path(Game.state.map), true)

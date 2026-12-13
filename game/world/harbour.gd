@@ -83,6 +83,7 @@ func _ready() -> void:
 	add_child(dev)
 	refresh()
 	place.furnish()
+	preload("res://world/light_air.gd").dress(self)
 	if not run_dialogue:
 		return
 	_add_screens()

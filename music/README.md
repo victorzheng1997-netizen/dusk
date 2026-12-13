@@ -1,0 +1,50 @@
+# Dusk score
+
+The MIDI files here are editable arrangements. The game plays stereo Vorbis
+loops in [game/audio/music](../game/audio/music). All twelve tracks share the
+Music volume control. A short piano cue takes the foreground for the bus
+memory and skyline. The flat falls quiet before the late call.
+
+| Preview start | MIDI | Scene | Lead colours |
+| --- | --- | --- | --- |
+| 0:00 | [Dusk](dusk.mid) | Title and the first bus stop | Horn, harp, strings |
+| 0:12 | [Ada](ada.mid) | Kitchen and first night | Piano and cello |
+| 0:24 | [Wick](wick.mid) | Five bottles and a missing puppy | Pizzicato and winds |
+| 0:36 | [City](city.mid) | The walk home | Clarinet, guitar and bass |
+| 0:48 | [Harbour](harbour.mid) | Greyhallow quay | Accordion and flute |
+| 1:00 | [Inquiry](inquiry.mid) | Marsh | Plucked strings and clarinet |
+| 1:12 | [Battle](battle.mid) | Encounters | Wick's melody in a faster arrangement |
+| 1:24 | [Farewell](farewell.mid) | Return, churchyard and chapel | Ada's theme in B minor |
+
+## Rebuilding
+
+The Python arrangements in [tools/audio](../tools/audio) are the source.
+Run from the project root after `tools/setup.sh`. The renderer only calls the
+offline synthesis API, so it can skip the live playback dependency. Use
+[GeneralUser GS 2.0.3](https://github.com/mrbumpy409/GeneralUser-GS/tree/684543d5e5efaef08d02be50dcda8d552478fa60).
+The bank is only needed for rendering. See the
+[license and sample provenance note](https://github.com/mrbumpy409/GeneralUser-GS/blob/684543d5e5efaef08d02be50dcda8d552478fa60/documentation/LICENSE.txt).
+
+```sh
+uv pip install --python tools/.venv/bin/python mido==1.3.3 numpy==2.5.5
+uv pip install --python tools/.venv/bin/python --no-deps tinysoundfont==0.3.7
+tools/.venv/bin/python -B tools/audio/score.py /path/to/GeneralUser-GS.sf2
+tools/dev.sh --only=harbour_audio
+```
+
+Append track names such as `ada farewell` to render a subset. The renderer
+reads the MIDI back, wraps the instrument and room tails into the next bar,
+and sets a fixed gain per track to preserve phrase dynamics.
+
+## Additional recordings
+
+| Recording | Where it plays |
+| --- | --- |
+| Home Was You | After Wick searches Ada's cottage, until the first marsh visit |
+| The Bard's Tale | The Drowned Lantern taproom |
+| Katabasis I | Cannery yard |
+| Moil | Cannery office |
+
+The [recording credits](recordings.txt) include source links, edits and
+license details. These four tracks ship as Ogg files and are independent
+of the MIDI renderer. The eight original themes remain in the game.

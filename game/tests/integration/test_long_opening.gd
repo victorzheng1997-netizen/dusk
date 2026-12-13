@@ -1,6 +1,6 @@
 extends RefCounted
-## The opt-in longer opening through the real title, bus and Laundry Row.
-## Old saves and an ordinary New Game must never notice it.
+## The default opening through the real title, bus and Laundry Row.
+## Continue keeps older saves on the route they started.
 
 const OPENING := preload("res://tests/integration/test_opening_saves.gd")
 const SAVE := "user://test_long_opening.json"
@@ -21,7 +21,6 @@ func _begin() -> void:
 
 
 func _end() -> void:
-	LongOpening.chosen = false
 	LongOpening.installed = true
 	for node in tree.root.get_children():
 		if node is MapPassage:
@@ -191,7 +190,6 @@ func test_every_goodbye_rides_to_laundry_row_and_on_to_the_funeral():
 	for goodbye in 3:
 		var msg: String = MEMORIES[goodbye]
 		_begin()
-		LongOpening.chosen = true
 		var h := await _title("New Game")
 		T.ok(Game.state.has_flag("long_opening"))
 		h = await _catch_the_bus(h)
@@ -231,7 +229,6 @@ func test_quitting_in_laundry_row_starts_the_night_again_with_the_same_goodbye()
 	for until in ["", "d4_start", "d4_bed", "d4_lift_again"]:
 		var msg: String = "quit after " + until
 		_begin()
-		LongOpening.chosen = true
 		var h := await _title("New Game")
 		h = await _catch_the_bus(h)
 		var stop := h.get_instance_id()
@@ -241,8 +238,6 @@ func test_quitting_in_laundry_row_starts_the_night_again_with_the_same_goodbye()
 			await _play_night(h, until)
 			await tree.process_frame
 		T.eq(_saved().map, "laundry_row", msg)
-		# The launch flag only matters to New Game. The save knows the rest.
-		LongOpening.chosen = false
 		h = await _title("Continue")
 		for i in 200:
 			if h.dialogue.is_open():
@@ -262,7 +257,6 @@ func test_quitting_in_laundry_row_starts_the_night_again_with_the_same_goodbye()
 
 func test_quitting_at_the_stop_asks_again_and_keeps_the_longer_road():
 	_begin()
-	LongOpening.chosen = true
 	var h := await _title("New Game")
 	h = await _catch_the_bus(h)
 	for i in 80:
@@ -271,7 +265,6 @@ func test_quitting_at_the_stop_asks_again_and_keeps_the_longer_road():
 		h.dialogue.advance()
 	h.dialogue.choose(0)
 	h.dialogue.advance()
-	LongOpening.chosen = false
 	h = await _title("Continue")
 	T.eq(_answers(Game.state), [])
 	var stop := h.get_instance_id()
@@ -281,39 +274,39 @@ func test_quitting_at_the_stop_asks_again_and_keeps_the_longer_road():
 	_end()
 
 
-## Launched either way, a save from the short opening takes the short road.
-func test_old_saves_and_an_ordinary_new_game_never_see_laundry_row():
-	for launched in [false, true]:
-		for stage: String in OPENING.OPENING:
-			if stage == "off the last bus":
-				continue
-			_begin()
-			LongOpening.chosen = launched
-			var f := FileAccess.open(SAVE, FileAccess.WRITE)
-			f.store_string(OPENING.OPENING[stage] % OPENING.REST)
-			f.close()
-			var h := await _title("Continue")
-			T.ok(is_same(Game.story, old_story), stage)
-			if h.map_id == "cottage":
-				h = await _catch_the_bus(h)
-			var stop := h.get_instance_id()
-			var said := _read(h, 0)
-			T.eq(said[-1], "Nine years later. The last bus back to Greyhallow.", stage)
-			h = await _settled(stop)
-			T.eq(h.map_id, "churchyard", stage)
-			T.ok(h.congregation and not _saved().has_flag("long_opening") and _saved().has_flag("prologue_done"), stage)
-			T.eq(_answers(_saved()), ["miss_kettle"], stage)
-			_end()
+func test_old_saves_still_take_the_short_route():
+	for stage: String in OPENING.OPENING:
+		if stage == "off the last bus":
+			continue
+		_begin()
+		var f := FileAccess.open(SAVE, FileAccess.WRITE)
+		f.store_string(OPENING.OPENING[stage] % OPENING.REST)
+		f.close()
+		var h := await _title("Continue")
+		T.ok(is_same(Game.story, old_story), stage)
+		if h.map_id == "cottage":
+			h = await _catch_the_bus(h)
+		var stop := h.get_instance_id()
+		var said := _read(h, 0)
+		T.eq(said[-1], "Nine years later. The last bus back to Greyhallow.", stage)
+		h = await _settled(stop)
+		T.eq(h.map_id, "churchyard", stage)
+		T.ok(h.congregation and not _saved().has_flag("long_opening") and _saved().has_flag("prologue_done"), stage)
+		T.eq(_answers(_saved()), ["miss_kettle"], stage)
+		_end()
+
+
+func test_new_game_starts_the_feed_without_a_launch_argument():
 	_begin()
 	var h := await _title("New Game")
 	var flags := Game.state.flags.keys()
 	flags.sort()
-	T.eq(flags, ["funeral_pending", "prologue_pending"], "New Game as it ships")
-	T.ok(is_same(Game.story, old_story) and h.map_id == "cottage")
+	T.eq(flags, ["funeral_pending", "long_opening", "prologue_pending"], "New Game as it ships")
+	T.ok(Game.story.has("d1_start") and h.map_id == "cottage" and h.has_node("Feed"))
 	_end()
 
 
-func test_the_longer_opening_stays_out_of_the_benchmark_and_the_players_slot():
+func test_only_the_preview_argument_selects_a_separate_slot():
 	T.ok(not Game.MAPS.has("laundry_row") and Game.has_map("laundry_row"))
 	T.eq(Game.map_path("laundry_row"), LongOpening.ROOM)
 	# One source: the builder's room with nothing changed but its id.
@@ -322,11 +315,10 @@ func test_the_longer_opening_stays_out_of_the_benchmark_and_the_players_slot():
 	T.eq([scene.count("[node "), scene.count("[sub_resource"), scene.count("[ext_resource")], [1, 0, 1])
 	T.ok(Harbour.PLACES.has("laundry_row"))
 	LongOpening.select_slot(PackedStringArray())
-	T.eq([LongOpening.chosen, Game.save_path], [false, old_path])
+	T.eq(Game.save_path, old_path)
 	T.ok(LongOpening.SAVE not in ["user://save.json", "user://dev_save.json", "user://prologue_draft.json"])
 	LongOpening.select_slot(PackedStringArray(["--long-opening"]))
-	T.eq([LongOpening.chosen, Game.save_path], [true, LongOpening.SAVE])
-	LongOpening.chosen = false
+	T.eq(Game.save_path, LongOpening.SAVE)
 	Game.save_path = old_path
 
 
@@ -343,7 +335,7 @@ func _write(flags: Array, map: String) -> void:
 func test_missing_rooms_cannot_redirect_a_long_launch_to_the_ordinary_slot():
 	LongOpening.installed = false
 	LongOpening.select_slot(PackedStringArray(["--long-opening"]))
-	T.eq([LongOpening.chosen, Game.save_path], [false, LongOpening.SAVE])
+	T.eq(Game.save_path, LongOpening.SAVE)
 	LongOpening.installed = true
 	Game.save_path = old_path
 
@@ -408,7 +400,6 @@ func test_continue_restarts_each_city_scene_at_its_first_line():
 func test_replay_from_the_title_remembers_the_last_goodbye_after_a_restart():
 	for choice in 3:
 		_begin()
-		LongOpening.chosen = true
 		_write(["prologue_done", "long_opening", "heard_pike", "miss_pups"], "churchyard")
 		var h := await _title("New Game")
 		T.ok(h.get_node("Feed").replay != null)

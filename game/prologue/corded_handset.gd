@@ -44,11 +44,14 @@ func hang(off_hook: bool) -> void:
 	var to := to_global(Vector3(0.13 if _desk else -0.13, -0.055, 0))
 	var slack := 1.5 if off_hook else 0.25
 	if _desk:
-		slack = clampf(0.75 - _socket.distance_to(to) * 0.2, 0.12, 0.5) if off_hook else 0.06
+		slack = clampf(1.05 - _socket.distance_to(to) * 0.12, 0.52, 0.82) if off_hook else 0.06
 	var last := _socket
 	for i in _cord.size():
 		var w := (i + 1.0) / _cord.size()
 		var p := _socket.lerp(to, w) + Vector3.DOWN * sin(w * PI) * slack
+		if _desk and off_hook:
+			# Drape around the counter’s end, clear of the seated listener.
+			p.x += 0.42 * sin(w * PI) * (1.5 - w)
 		p.y = maxf(p.y, _socket.y - 0.03 if _desk and p.z < -1.94 else 0.025)
 		var d := p - last
 		_cord[i].visible = d.length_squared() > 0.000004

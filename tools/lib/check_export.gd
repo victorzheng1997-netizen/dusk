@@ -72,21 +72,40 @@ func _run() -> void:
 		_failed("missing or broken story")
 		return
 	var item := OS.get_cmdline_user_args()[0]
+	# Resume a pre-switch ticket hunt in a separate, empty test home.
+	if item == "Legacy":
+		game.new_game()
+		game.state.map = "cottage"
+		for flag in ["prologue_pending", "funeral_pending", "morning_began"]:
+			game.state.set_flag(flag)
+		if game.save_now() != OK:
+			_failed("legacy fixture")
+			return
 	change_scene_to_file("res://ui/title_screen.tscn")
 	await _ticks(10)
-	if "--long-opening" in OS.get_cmdline_user_args():
-		await _opening(game, item)
-		return
-	if current_scene.selected_item() != ("Continue" if item in ["Bedroom", "Inn", "Marsh", "Cannery", "Office"] else item):
-		_failed("expected " + item)
-		return
-	await _press("confirm")
-	await _ticks(85)
+	if item in ROUTES:
+		if not await _opening(game, item):
+			return
+		if item != "New Game":
+			print("Pack check passed: ", item, ", ", ROUTES[item])
+			current_scene.queue_free()
+			await _ticks(10)
+			quit(0)
+			return
+	else:
+		if current_scene.selected_item() != "Continue":
+			_failed("expected Continue for " + item)
+			return
+		await _press("confirm")
+		await _ticks(85)
 	var h := current_scene
 	if not h.has_node("HarbourSound"):
 		_failed("title did not open the harbour")
 		return
-	if item == "New Game":
+	if item == "Legacy":
+		if h.has_node("Feed") or game.state.has_flag("long_opening"):
+			_failed("legacy save changed openings")
+			return
 		await _finish_lines()
 		if h.map_id != "cottage" or not game.state.has_flag("morning_began"):
 			_failed("morning in the kitchen")
@@ -107,6 +126,10 @@ func _run() -> void:
 		if h.map_id != "churchyard" or not game.state.has_flag("bus_arrived"):
 			_failed("bus arrival")
 			return
+		if game.state.has_flag("heard_pike") or game.story.has("d5_start"):
+			_failed("legacy save saw the city")
+			return
+	if item in ["New Game", "Legacy"]:
 		await _use(Vector3(0,0,-4.4), Vector3.FORWARD)
 		await _finish_lines()
 		if current_scene.map_id != "chapel" or not game.state.has_flag("service_done"):
@@ -128,7 +151,12 @@ func _run() -> void:
 		await _ticks(32)
 		Input.action_release("move_right")
 		await _ticks(15)
-		for action in ["pause", "move_up", "move_up", "confirm", "move_up",
+		for action in ["pause", "move_up", "move_up", "confirm"]:
+			await _press(action)
+		if h.pause_menu._sub != "credits" or not h.pause_menu._detail.text.contains("Scott Buckley"):
+			_failed("music credits")
+			return
+		for action in ["cancel", "move_up", "confirm", "move_up",
 				"move_right", "cancel", "move_up", "confirm"]:
 			await _press(action)
 		if h.pause_menu._detail.text != "Saved.":
@@ -297,9 +325,10 @@ func _run() -> void:
 	quit(0)
 
 
-## Follow one isolated long save across process exits. The ordinary slot
-## already holds the Chapter 1 ending from the preceding checks.
+## New Game plays straight through in the ordinary slot. The old preview
+## slot also exercises quitting after the bakery and replaying the opening.
 const ROUTES := {
+	"New Game": ["cottage", "cottage", "churchyard", "laundry_row", "city_walk", "city_flat", "last_bus", "churchyard"],
 	"Opening": ["cottage", "cottage", "churchyard", "laundry_row", "city_walk"],
 	"City": ["city_walk", "city_flat", "last_bus", "churchyard"],
 	"Resume": ["churchyard"],
@@ -307,19 +336,22 @@ const ROUTES := {
 }
 
 
-func _opening(game: Node, item: String) -> void:
-	var normal := FileAccess.get_sha256("user://save.json")
+func _opening(game: Node, item: String) -> bool:
+	var preview := item != "New Game"
+	var normal := FileAccess.get_sha256("user://save.json") if preview else ""
 	var route: Array = ROUTES[item]
-	if normal.is_empty() or game.save_path != "user://long_opening.json" \
-			or current_scene.selected_item() != ("New Game" if item == "Opening" else "Continue"):
+	var expected_slot := "user://long_opening.json" if preview else "user://save.json"
+	var starting := item in ["New Game", "Opening"]
+	if (preview and normal.is_empty()) or game.save_path != expected_slot \
+			or current_scene.selected_item() != ("New Game" if starting else "Continue"):
 		_failed("opening slot or title selection")
-		return
+		return false
 	if item == "Replay":
 		await _press("move_up")
 		await _press("confirm")
 		if not current_scene.confirming() or current_scene.selected_item() != "No":
 			_failed("replace save prompt")
-			return
+			return false
 		await _press("move_down")
 	await _press("confirm")
 	var seen := []
@@ -335,11 +367,11 @@ func _opening(game: Node, item: String) -> void:
 			seen.append(h.map_id)
 			if seen != route.slice(0, seen.size()):
 				_failed("unexpected route %s" % [seen])
-				return
+				return false
 			if item == "Replay" and h.has_node("Feed"):
 				if not await _skip_feed(h.get_node("Feed")):
 					_failed("replay menu or remembered answer")
-					return
+					return false
 				continue
 			for actor in ["Feed", "Night", "Years"]:
 				if h.has_node(actor):
@@ -375,14 +407,11 @@ func _opening(game: Node, item: String) -> void:
 		valid = valid and not game.busy and flags.has_all(["heard_pike", "prologue_done", "bus_arrived"]) \
 				and not flags.has("prologue_pending") and not flags.keys().any(func(key): return key.begins_with("d_")) \
 				and not game.story.has("d5_start")
-	if not finished or not valid or seen != route or FileAccess.get_sha256("user://save.json") != normal \
+	if not finished or not valid or seen != route or (preview and FileAccess.get_sha256("user://save.json") != normal) \
 			or answers != (["miss_pups"] if item == "Replay" else ["miss_kettle"]):
 		_failed("opening handoff %s %s" % [seen, flags])
-		return
-	print("Pack check passed: ", item, ", ", seen)
-	current_scene.queue_free()
-	await _ticks(10)
-	quit(0)
+		return false
+	return true
 
 
 ## Use the same keys as a returning player. Back out once, then change the goodbye.

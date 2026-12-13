@@ -1,6 +1,6 @@
 # Prologue | Before We Left, the longer version
 
-**Opt-in Mac preview, 13 December 2026.** Written by Claude and Neon with Vic's notes. Reviewed and revised by Astra. Run `open -n "$HOME/Desktop/Dusk.app" --args -- --long-opening` on Mac or `godot --path game -- --long-opening` from source for all seven parts from the title with a separate save. For scene jumps use `tools/play_prologue_draft.sh` and keys 1 through 7. Normal New Game still uses the short opening.
+**Default opening, 13 December 2026.** Written by Claude and Neon with Vic's notes. Reviewed and revised by Astra. Choose New Game to play all seven parts. Continue keeps the opening recorded in an existing save. For rehearsal only, use `tools/play_prologue_draft.sh` and keys 1 through 7.
 
 By the time Rook and Wick get off the bus for the funeral, the player should know Ada, know how Wick behaves and have a reason to trust her.
 
@@ -487,7 +487,7 @@ Keep all seven parts for the next human playtest. Leave the suitcase chapter cut
 | Telephone | Keep paid leave, a promised visit, the whistle and the two trips for slippers. | Show the receiver, lowered hand, laugh and slide to the floor. Check the first call at 4:10, recovery at 6:10 and second call at 6:20. Let players hear the pen without telling them what Pike wrote. |
 | Last bus | Return to the original seat composition with grown Wick. | Carry the goodbye flags into the cottage. Test the grave and quay edits above, including silence at the grave. The launcher stops its timer before these conversations. |
 
-**Before moving any of this into New Game.** Preserve the real save and Continue path. Decide where a returning player can skip and how to preserve or select the goodbye memory. Keep part jumps, automatic play and rehearsal flags out of production. The rehearsal uses stand-in geometry, borrowed cast members and timed actions that can outlive a skipped beat. Test rapid Confirm during the lift, basket, whistle and lap gesture. Give each a defined landing pose. Resolve the shutdown resource warnings from the headless launcher. Check the pictures and audio in a rendered pass.
+**Original pre-release checklist.** Preserve the real save and Continue path. Decide where a returning player can skip and how to preserve or select the goodbye memory. Keep part jumps, automatic play and rehearsal flags out of production. The rehearsal uses stand-in geometry, borrowed cast members and timed actions that can outlive a skipped beat. Test rapid Confirm during the lift, basket, whistle and lap gesture. Give each a defined landing pose. Resolve the shutdown resource warnings from the headless launcher. Check the pictures and audio in a rendered pass.
 
 ## Worth knowing
 

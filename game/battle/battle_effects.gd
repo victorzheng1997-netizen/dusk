@@ -1,36 +1,75 @@
 class_name BattleEffects
 extends Node3D
-## One short-range light follows the action. Effects and tweens live only
-## as long as this encounter. All positions use the stage's local space.
+## One short-range light travels with the move and a second stays where it
+## lands. Effects and tweens live only as long as this encounter. All
+## positions use the stage's local space, and loose pieces fall to its floor.
 
 const FX := "res://art/world/battle/effects/"
 const WARM := Color("#F8C786")
 const SEA := Color("#A0CADA")
 const VOICE := Color("#BCA6D9")
 const FRONT := Vector3(0, 0, 0.12)
+const GRAVITY := 7.5
+## Kicked up from the ground, so as dim and cool as the ground is.
+const DUST := Color("#8C8A93")
+const PUDDLE := Color("#7C9AAC")
 var _light := OmniLight3D.new()
+var _contact := OmniLight3D.new()
 var _pulse: Tween
+var _landed: Tween
 var _materials := {}
 
 
 func _ready() -> void:
-	_light.light_energy = 0.0
-	_light.light_specular = 0.0
-	_light.light_volumetric_fog_energy = 0.0
-	_light.shadow_enabled = false
-	_light.omni_range = 2.4
-	add_child(_light)
+	for light: OmniLight3D in [_light, _contact]:
+		light.light_energy = 0.0
+		light.light_specular = 0.0
+		light.light_volumetric_fog_energy = 0.0
+		light.shadow_enabled = false
+		light.omni_range = 2.4
+		light.hide()
+		add_child(light)
+	_light.omni_range = 3.2
 
 
-func _glow(origin: Vector3, end: Vector3, tint: Color, energy: float, duration: float) -> void:
+## Loose pieces at each graphics preset.
+func _some(count: int) -> int:
+	return ceili(count * 0.5) if Game.options.graphics == "low" else count
+
+
+## Rides along with the projectile, so it lights the stones it passes and
+## swings both fighters' shadows behind them. Only High pays for the shadows.
+func _glow(origin: Vector3, end: Vector3, tint: Color, energy: float, duration: float, arc := 0.0) -> void:
 	if _pulse:
 		_pulse.kill()
 	_light.light_color = tint
 	_light.position = origin + Vector3.BACK * 0.53
+	_light.shadow_enabled = Game.options.graphics == "high"
+	_light.show()
+	_light.reset_physics_interpolation()
 	_pulse = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_pulse.tween_property(_light, "light_energy", energy, 0.045)
-	_pulse.parallel().tween_property(_light, "position", end + Vector3.BACK * 0.53, duration)
+	_pulse.tween_property(_light, "light_energy", energy, minf(0.1, duration * 0.5)).from(0.0)
+	_pulse.parallel().tween_method(func(u: float):
+		_light.position = origin.lerp(end, u) + Vector3(0, 4.0 * arc * u * (1.0 - u), 0.53)
+	, 0.0, 1.0, duration)
 	_pulse.tween_property(_light, "light_energy", 0.0, 0.17).set_trans(Tween.TRANS_SINE)
+	_pulse.tween_callback(_light.hide)
+
+
+## Low and close to the stone, where the blow landed. It comes up over three
+## ticks and sinks slowly. Fire smoulders a moment longer than the rest.
+func _land(at: Vector3, tint: Color, energy: float, fade: float) -> void:
+	if _landed:
+		_landed.kill()
+	_contact.light_color = tint
+	_contact.position = at + Vector3(0, -0.14, 0.5)
+	_contact.show()
+	_contact.reset_physics_interpolation()
+	_landed = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_landed.tween_property(_contact, "light_energy", energy, 0.05).from(0.0)
+	_landed.tween_property(_contact, "light_energy", energy * 0.4, fade * 0.4).set_trans(Tween.TRANS_SINE)
+	_landed.tween_property(_contact, "light_energy", 0.0, fade * 0.6).set_trans(Tween.TRANS_SINE)
+	_landed.tween_callback(_contact.hide)
 
 
 func _card(key: String, tint: Color, flip: bool) -> Sprite3D:
@@ -73,17 +112,67 @@ func _fly(key: String, origin: Vector3, end: Vector3, duration: float, arc := 0.
 	t.tween_callback(s.queue_free)
 
 
-func _burst(at: Vector3, tint: Color, water := false) -> void:
-	for i in 10:
-		var ray := Vector3(cos(i * 2.4), sin(i * 2.4), 0.0)
-		var finish := at + ray * (0.42 + 0.045 * i)
-		var tex := "@splash_%d" % (i % 3) if water else ("@ember_a" if i % 2 else "@ember_b")
-		_fly(tex, at, finish, 0.16 + i * 0.012, 0.08, 0, tint)
+static func _texel(p: Vector3) -> Vector3:
+	return p.snappedf(1.0 / WorldScale.TEXELS_PER_METRE)
+
+
+## Throw pieces off `at` and let them drop to the stone. Solid ones bounce
+## once. Water breaks where it lands. Each one's path comes from its number,
+## so a fight never touches the game's random sequence.
+func _shed(keys: Array, at: Vector3, away: Vector3, count: int, tint: Color, power := 1.0, wet := false) -> void:
+	var ground := 0.04
+	for i in _some(count):
+		var a := fposmod(i * 0.618, 1.0)
+		var b := fposmod(i * 0.414 + 0.3, 1.0)
+		var speed := away * lerpf(0.2, 2.5, a) * power
+		speed += Vector3(0, lerpf(0.8, 2.9, b) * power, lerpf(-0.8, 1.3, fposmod(i * 0.755, 1.0)) * power)
+		var drop := maxf(at.y - ground, 0.0)
+		var lands := (speed.y + sqrt(speed.y * speed.y + 2.0 * GRAVITY * drop)) / GRAVITY
+		var hop := 0.0 if wet else minf(0.17, lands * 0.4)
+		var s := _card(keys[i % keys.size()], tint, i % 2 == 1)
+		s.position = _texel(at)
+		s.reset_physics_interpolation()
+		s.show()
+		var rest := at + speed * lands
+		rest.y = ground
+		var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		t.tween_method(func(time: float):
+			s.position = _texel(at + speed * time + Vector3.DOWN * GRAVITY * 0.5 * time * time)
+		, 0.0, lands, lands)
+		if wet:
+			if i % 3 == 0:
+				t.tween_callback(_fly.bind("@splash_%d" % (i % 2), rest, rest, 0.15, 0.0, 0.0, tint))
+		else:
+			t.tween_method(func(u: float):
+				s.position = _texel(rest + Vector3(speed.x * hop * 0.4 * u, 0.28 * hop * 4.0 * u * (1.0 - u), 0))
+			, 0.0, 1.0, hop)
+			t.tween_property(s, "modulate:a", 0.0, 0.08 + 0.2 * b)
+		t.tween_callback(s.queue_free)
+
+
+## Weight on the stones: a push-off, a landing or a skid.
+func scuff(at: Vector3, away: Vector3, count: int, wet: bool, power := 0.5) -> void:
+	_shed(["@dust"], Vector3(at.x, 0.06, at.z) + FRONT, away, count, PUDDLE if wet else DUST, power, wet)
+
+
+## Breath drawn before a cast. The motes close on the place it leaves from.
+func gather(s: BattleFighter, move: String, time: float) -> void:
+	if move not in ["ember_flick", "brine_spray", "gust"]:
+		return
+	var at := _mouth(s)
+	var fire := move == "ember_flick"
+	for i in _some(7):
+		var ray := Vector3(cos(i * 2.4), sin(i * 2.4) * 0.8, 0) * (0.34 + 0.05 * (i % 3))
+		_fly("@ember_a" if fire else "@dust", at + ray, at, time * (0.7 + 0.1 * (i % 3)), 0, 0, WARM if fire else SEA)
+
+
+func _mouth(s: BattleFighter) -> Vector3:
+	return s.position + s.forward * 0.52 + Vector3.UP * (0.65 if s.species == "tinclaw" else 0.9) + FRONT
 
 
 func launch(s: BattleFighter, target: BattleFighter, move: String, missed: bool, flight: float) -> void:
 	var d := s.forward
-	var start := s.position + d * 0.52 + Vector3.UP * (0.65 if s.species == "tinclaw" else 0.9) + FRONT
+	var start := _mouth(s)
 	var end := target.position - d * 0.24 + Vector3.UP * 0.59 + FRONT
 	if missed:
 		end += Vector3.UP * 1.06 + d * 0.45
@@ -96,7 +185,7 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, missed: bool,
 			if shell:
 				_fly("shards", foot + d * 0.38, foot + d * 0.53 + Vector3.UP * 0.82, 0.38, 0.1)
 			for i in 8:
-				var p := foot + Vector3.RIGHT * ((i - 3.5) * 0.21)
+				var p := _texel(foot + Vector3.RIGHT * ((i - 3.5) * 0.21))
 				_fly("@dust", p, p + Vector3.UP * (0.65 + 0.12 * (i % 3)), 0.4, 0, 0.02 * (i % 3), tint)
 			_glow(foot, foot + Vector3.UP * 0.44, tint, 1.0, 0.26)
 		"low_growl", "mourning_cry":
@@ -114,25 +203,49 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, missed: bool,
 			var arc := 0.27 if fire else (0.06 if gust else 0.18)
 			var key := "fire" if fire else ("wind" if gust else "brine")
 			_fly(key, start, end, flight, arc, 0.0, Color.WHITE, s.flip_h)
-			for i in 8:
+			for i in _some(8):
 				var tex := "@ember_b" if fire else ("@dust" if gust else "@splash_%d" % (i % 3))
 				var spread := Vector3.UP * (i % 4 - 1.5) * 0.085
 				_fly(tex, start + spread, end + spread, flight, arc + 0.05 * (i % 3), i * 0.014, tint)
-			_glow(start, end, tint, 1.45 if fire else 1.15, flight)
+			_glow(start, end, tint, 2.3 if fire else 1.5, flight, arc)
+			if fire:
+				# Sparks drop off the tongue of flame and die on the stone.
+				for i in 3:
+					var u := 0.25 + 0.25 * i
+					var along := start.lerp(end, u) + Vector3.UP * (4.0 * arc * u * (1.0 - u))
+					create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_callback(
+							_shed.bind(["@ember_a"], along, d, 2, WARM, 0.35)).set_delay(flight * u)
 
 
-func impact(s: BattleFighter, move: String) -> void:
+## `force` is 0 for a graze and 1 for a blow that really costs them.
+func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 	var p := s.position + s.forward * 0.39 + Vector3.UP * 0.52 + FRONT
+	var away := -s.forward
 	var cool := move in ["gust", "brine_spray", "pinch"]
 	var tint := SEA if cool else WARM
 	if move == "burn":
 		p = s.position + Vector3.UP * 0.3 + FRONT
 		_fly("fire", p, p + Vector3.UP * 0.46, 0.26, 0, 0, WARM, false, 0.5)
-	else:
-		_fly("hit", p, p + Vector3.UP * 0.08, 0.13, 0, 0, tint, false, 0.75)
-		if move == "pinch" or move == "lunge":
-			_fly("cut", p + Vector3.DOWN * 0.13, p + Vector3.UP * 0.27, 0.17, 0, 0, tint, not s.flip_h)
-		elif move == "peck" or move == "gust":
-			_fly("feather", p, p - s.forward * 0.48 + Vector3.DOWN * 0.37, 0.46, 0.32)
-		_burst(p, tint, move == "brine_spray")
-	_glow(p, p, tint, 1.05, 0.07)
+		for i in _some(5):
+			var from := p + Vector3(-0.3 + 0.15 * i, 0.04 * (i % 2), 0)
+			_fly("@ember_a", from, from + Vector3(0.05 * (i % 3 - 1), 0.6 + 0.08 * (i % 3), 0), 0.5, 0, 0.04 * i, WARM)
+		_land(p, WARM, 0.8, 0.42)
+		return
+	_fly("hit", p, p + Vector3.UP * 0.08, 0.13, 0, 0, tint, false, 0.75)
+	if move == "pinch" or move == "lunge":
+		_fly("cut", p + Vector3.DOWN * 0.13, p + Vector3.UP * 0.27, 0.17, 0, 0, tint, not s.flip_h)
+	elif move == "peck" or move == "gust":
+		_fly("feather", p, p + away * 0.48 + Vector3.DOWN * 0.37, 0.46, 0.32)
+	var count := roundi(lerpf(6, 15, force))
+	var power := lerpf(0.65, 1.15, force)
+	match move:
+		"ember_flick":
+			_shed(["@ember_a", "@ember_b"], p, away, count, WARM, power)
+		"brine_spray":
+			_shed(["@dust", "@splash_2", "@dust"], p, away, count + 3, SEA, power, true)
+		"gust":
+			# Whatever was lying on the quay goes with it.
+			_shed(["@leaf_0", "@dust", "@leaf_1", "@dust"], p, away, count, Color("#A9B0A8"), power)
+		_:
+			_shed(["@dust", "@ember_a"] if not cool else ["@dust"], p, away, count, tint, power)
+	_land(p, tint, lerpf(0.8, 1.5, force), 0.46 if move == "ember_flick" else 0.26)

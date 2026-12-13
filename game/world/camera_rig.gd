@@ -35,12 +35,10 @@ func _ready() -> void:
 	_cam.current = true
 	var attrs := CameraAttributesPractical.new()
 	attrs.dof_blur_far_enabled = true
-	attrs.dof_blur_far_distance = distance + 8.0
-	attrs.dof_blur_far_transition = 10.0
+	_focus(attrs, distance)
 	attrs.dof_blur_near_enabled = true
-	attrs.dof_blur_near_distance = distance - 10.0
-	attrs.dof_blur_near_transition = 4.0
-	attrs.dof_blur_amount = 0.08
+	attrs.dof_blur_near_transition = 6.0
+	attrs.dof_blur_amount = 0.07
 	_cam.attributes = attrs
 	_target = get_node_or_null(target_path)
 	if _target:
@@ -122,12 +120,18 @@ func _swing(aim: Vector3, pitch: float, radius: float, lens: float) -> void:
 		_cam.position = Vector3(0, sin(p), cos(p)) * r
 		_cam.rotation.x = -p
 		_cam.fov = lerpf(old_fov, lens, t)
-		var close := clampf((distance - r) / (distance - 16.0), 0.0, 1.0)
-		attrs.dof_blur_far_distance = r + lerpf(8.0, 0.55, close)
-		attrs.dof_blur_far_transition = lerpf(10.0, 3.0, close)
-		attrs.dof_blur_near_distance = r * 0.6875
+		_focus(attrs, r)
 	if _swing_tween and _swing_tween.is_valid():
 		_swing_tween.kill()
 	_swing_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_swing_tween.tween_method(pose, 0.0, 1.0, SWING_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _swing_tween.finished
+
+
+## Keep the nearer band wide enough for the character's head when the camera
+## leads the walk. Tighten the far band as the camera orbits into a close-up.
+func _focus(attrs: CameraAttributesPractical, radius: float) -> void:
+	var close := clampf((distance - radius) / (distance - 16.0), 0.0, 1.0)
+	attrs.dof_blur_far_distance = radius + lerpf(3.35, 0.55, close)
+	attrs.dof_blur_far_transition = lerpf(7.5, 3.0, close)
+	attrs.dof_blur_near_distance = radius - lerpf(5.1, 5.0, close)

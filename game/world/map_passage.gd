@@ -66,6 +66,7 @@ func _change(origin: Node, door: Array) -> void:
 	shade.modulate.a = 0.0
 	add_child(shade)
 	var sound := origin.get_node("HarbourSound") as HarbourSound
+	sound.score.leaving = true
 	var fade := create_tween()
 	fade.tween_property(shade, "modulate:a", 1.0, 0.28)
 	fade.parallel().tween_property(sound.water, "volume_db", -56.0, 0.28)
@@ -93,6 +94,7 @@ func _change(origin: Node, door: Array) -> void:
 			Game.state.set_flag("prologue_done")
 		await get_tree().scene_changed
 	else:
+		sound.score.leaving = false
 		push_error("Opening %s: %s" % [to, error_string(err)])
 	await create_tween().tween_property(shade, "modulate:a", 0.0, 0.32).finished
 	Game.busy = false

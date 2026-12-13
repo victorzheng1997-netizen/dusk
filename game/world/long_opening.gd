@@ -1,7 +1,7 @@
 class_name LongOpening
 extends RefCounted
 ## Each city scene restarts at its opening mark on Continue.
-## Run `godot --path game -- --long-opening` for a title with its own save.
+## New Game uses all seven parts. The old preview argument keeps its own slot.
 ##
 ## A save keeps the opening it was started with. Without FLAG nothing here
 ## does anything, so a short opening always finishes as one.
@@ -24,8 +24,6 @@ const MAPS := {
 }
 const CALLBACKS := ["ada_grave", "tell_ada", "phone_memory"]
 
-## New Game starts the longer one. The title sets this from the launch flag.
-static var chosen := false
 ## Older builds may lack the city maps and dialogue.
 static var installed := FileAccess.file_exists(WORDS) and MAPS.values().all(func(path): return ResourceLoader.exists(path))
 static var _short := {}
@@ -38,7 +36,6 @@ static var _chapter := {}
 static func select_slot(args: PackedStringArray) -> void:
 	if "--long-opening" in args:
 		Game.save_path = SAVE
-		chosen = installed
 
 
 static func under_way() -> bool:

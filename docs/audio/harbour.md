@@ -1,6 +1,6 @@
 # Greyhallow harbour audio
 
-Dusk is the working title. This first mix uses human music and field recordings from OpenGameArt. All sources are CC0. See [credits](../../CREDITS.md#audio).
+See the [score notes](../../music/README.md) for the twelve tracks and the [credits](../../CREDITS.md#additional-music) for the recordings and their licenses.
 
 ## Music
 
@@ -9,13 +9,13 @@ Wolfgang_ published [Regret](https://opengameart.org/content/regret-short-emotio
 - `bus_memory.ogg` uses 0 to 11.95 seconds with a fade beginning at 9.4. The first two taps and Wick putting her chin on Rook's knee play over the water alone. The piano enters as Rook remembers the bus. Repeating the gesture skips the memory and the music.
 - `skyline.ogg` uses 31.14 to 47.9 seconds with a 400 ms fade in and a 760 ms fade out. It begins on the ending card, leaving Wick's growl line unscored.
 
-On the title, the bus memory phrase plays once over a separate copy of
-the quay loop. The piano starts at -8 dB and the water at -11 dB after
+On the title, Dusk loops over a separate copy of the quay ambience.
+The score starts at -3 dB and the water at -11 dB after
 a short fade in. The two voices fade together when the player starts
 or continues. Gameplay begins with its own sound mix. The title honours
 the Music and Ambience levels saved in Options.
 
-Each story cue plays once. Closing the conversation early fades the music over two seconds. There is no continuous score during exploration.
+Each story cue plays once. Closing the conversation early fades the music over two seconds. The exploration score fades down for the piano. The final card stays quiet when its cue ends.
 
 ## Water and effects
 

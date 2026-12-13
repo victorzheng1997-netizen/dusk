@@ -1,0 +1,57 @@
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, fog_disabled;
+
+// A small box around each pool of light. Integrate only the air between its
+// front face and the first solid pixel, including the actors' cutout sprites.
+uniform sampler2D depth : hint_depth_texture, filter_nearest, repeat_disable;
+uniform bool window;
+uniform vec3 extent;
+uniform vec3 source;
+uniform vec3 radiance;
+uniform int steps = 8;
+varying vec3 local;
+varying vec3 eye;
+
+void vertex() {
+	local = VERTEX;
+	eye = (inverse(MODELVIEW_MATRIX) * vec4(0., 0., 0., 1.)).xyz;
+}
+
+float panes(vec3 p) {
+	// Parallel bars projected down and to the right of the sill.
+	vec2 uv = p.xy + vec2(-0.43, 0.58) * p.z;
+	vec2 edge = 1.0 - smoothstep(vec2(0.42, 0.38), vec2(0.86, 0.78), abs(uv));
+	float bars = smoothstep(0.012, 0.105, abs(uv.x)) * smoothstep(0.02, 0.13, abs(uv.y));
+	return edge.x * edge.y * (0.29 + 0.71 * bars) * smoothstep(-0.48, 0.12, p.z);
+}
+
+void fragment() {
+	vec3 ray = normalize(local - eye);
+	vec3 far_edge = (extent - sign(ray) * local) / max(abs(ray), vec3(0.00001));
+	float span = min(far_edge.x, min(far_edge.y, far_edge.z));
+	float z = texture(depth, SCREEN_UV).r;
+	vec4 hit = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0);
+	float solid = length(hit.xyz / hit.w) - length(VERTEX);
+	float stride = max(0.0, min(span, solid)) / float(steps);
+	vec3 p = local - source + 0.5 * ray * stride;
+	float light = 0.0;
+	for (int i = 0; i < steps; i++) {
+		if (window) {
+			light += panes(p) * (1.0 - smoothstep(0.0, 4.7, p.z));
+		} else {
+			float fall = max(-p.y, 0.0);
+			float radius = 0.34 + 0.49 * fall;
+			float r = length(p.xz) / radius;
+			light += (1.0 - smoothstep(0.0, 1.0, r)) * (1.0 - smoothstep(0.0, 0.35, p.y)) / (1.0 + fall * 1.35);
+		}
+		p += ray * stride;
+	}
+	light *= stride;
+	if (window && solid < span) {
+		vec3 surface = local + ray * solid - source;
+		float floor_mask = 1.0 - smoothstep(0.09, 0.30, surface.y + source.y + extent.y);
+		light += floor_mask * panes(surface) * smoothstep(1.3, 2.8, surface.z) * (1.0 - smoothstep(3.3, 4.65, surface.z));
+	}
+	ALBEDO = radiance * light;
+	ALPHA = 1.0;
+}

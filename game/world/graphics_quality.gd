@@ -27,6 +27,9 @@ static func apply(harbour: Node, preset: String) -> void:
 		for lamp in lights.get_children():
 			if lamp is OmniLight3D:
 				_suppress(lamp, &"shadow_enabled", low)
+				var air := lamp.get_node_or_null("LightAir")
+				if air:
+					air.quality(preset)
 	var camera := harbour.get_node_or_null("CameraRig/Camera") as Camera3D
 	if camera and camera.attributes is CameraAttributesPractical:
 		# CameraRig creates these per instance and animates focus distances.

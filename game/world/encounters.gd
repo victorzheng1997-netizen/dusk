@@ -19,12 +19,15 @@ func fight(battle_id: String) -> void:
 	for c: Creature in Game.state.party:
 		if not c.fainted() and not c.moves.is_empty():
 			room.place.before_battle(battle_id)
+			var sound := room.get_node("HarbourSound") as HarbourSound
+			sound.score.in_battle = true
 			# A creature standing in the yard becomes the fighter itself.
 			var animal := room.find_npc(battle_id) if battle_id == "ring" or data.get("wild", false) else null
 			if animal:
 				animal.hide()
 			await room.stage.enter(battle_id, c.species_id, data.get("enemy", {}).get("species", ""))
 			result = await room.battle.start(battle_id, room.stage)
+			sound.score.in_battle = false
 			await room.stage.exit()
 			if animal and (battle_id == "ring" or result in ["left", "lost"]):
 				animal.show()

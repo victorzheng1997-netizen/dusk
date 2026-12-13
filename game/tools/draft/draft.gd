@@ -20,13 +20,23 @@ var finished := ""
 var times := {}
 var _still_at := 0.0
 var _still_n := 0
+var _mix: AudioEffectRecord
 
 
 func _ready() -> void:
+	if auto and OS.has_environment("DUSK_MIX_PATH"):
+		_mix = AudioEffectRecord.new()
+		_mix.format = AudioStreamWAV.FORMAT_16_BITS
+		AudioServer.add_bus_effect(0, _mix)
+		_mix.set_recording_active(true)
 	process_physics_priority = -2
 	Game.save_path = _auto_path() if auto else SAVE
 	# Honour the requested capture resolution without changing saved options.
 	Game.options.apply(null if auto and stills != "" else get_tree())
+	if _mix:
+		OS.low_processor_usage_mode = true
+		OS.low_processor_usage_mode_sleep_usec = 8000
+		get_tree().create_timer(300.0).timeout.connect(get_tree().quit.bind(1))
 	var extra := DlgParser.parse(FileAccess.get_file_as_string("res://prologue/opening.dlg"))
 	for e: String in extra.errors:
 		# Most "unknown" labels are in the real script.
@@ -152,6 +162,12 @@ func _report() -> void:
 				result = await _check_arrival()
 		else:
 			await get_tree().create_timer(2.0).timeout
+		if _mix:
+			_mix.set_recording_active(false)
+			var clip := _mix.get_recording()
+			if clip == null or clip.save_to_wav(OS.get_environment("DUSK_MIX_PATH")) != OK:
+				push_error("Could not write the prologue mix")
+				result = 1
 		get_tree().unload_current_scene()
 		rumble.stop()
 		tune.stop()

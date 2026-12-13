@@ -7,6 +7,7 @@ const MEMORY := preload("res://audio/bus_memory.ogg")
 const SKYLINE := preload("res://audio/skyline.ogg")
 
 var water := AudioStreamPlayer.new()
+var score := preload("res://audio/score.gd").new()
 var piano := AudioStreamPlayer.new()
 var clock := AudioStreamPlayer.new()
 var foley := HarbourFoley.new()
@@ -35,6 +36,8 @@ func bind(rook: Walker, wick: Walker, dialogue: DialogueBox, case_ui: CaseFileUI
 	piano.bus = &"Music"
 	add_child(water)
 	add_child(piano)
+	add_child(score)
+	score.bind(get_parent(), piano)
 	clock.bus = &"Ambience"
 	clock.volume_db = -4.0
 	var ticks := preload("res://audio/clock.ogg").duplicate() as AudioStreamOggVorbis
@@ -58,6 +61,8 @@ func bind(rook: Walker, wick: Walker, dialogue: DialogueBox, case_ui: CaseFileUI
 
 
 func _exit_tree() -> void:
+	score.bed.stop()
+	score.fight.stop()
 	water.stop()
 	piano.stop()
 	clock.stop()

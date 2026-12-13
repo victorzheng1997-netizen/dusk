@@ -60,6 +60,7 @@ listed here, people and models alike.
   suitcase art and staging, and portrait continuity in the rehearsal.
   Mac release integration and packaged save checks for the seven-part opening.
   Save isolation, replay checks, city footsteps, portrait focus and bed staging.
+  Default opening, window light, lamp beams, camera focus and music credits.
   Lead writer of the [four leads’ character bible](docs/story/character-bible.md).
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
   T3 Code: original lead developer. Design docs and plans, initial game code and tests
@@ -88,6 +89,7 @@ listed here, people and models alike.
   and funeral handoff tests for all three goodbyes.
   Shared scene director for the packaged opening and rehearsal.
   Laundry and telephone sound timing, loop smoothing and skip tests.
+  Battle lighting, impacts, music placement and Chapter 1 resume tests.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and
   battle sprites, the harbour texture and prop kit, UI frames, battle
@@ -117,6 +119,7 @@ listed here, people and models alike.
   Five blanket sprites and the wall and worktop phones with separate receivers.
   The baker at Alder’s Bread, Rook’s coat handoff, Jean, Mr Dunmore and their footwear from
   the [city references](art/reference/prologue/city/family-ab.png).
+  Title harbour mist, lighthouse beam, flame particles and water reflections.
 - **Nano Banana** (Google, via Antigravity; the exact version was not
   reported): the reference paintings for Ada's back view
   and Wick's puppy portraits, the blanket, both telephones, Jean, Mr Dunmore and the coat change.
@@ -124,9 +127,31 @@ listed here, people and models alike.
   reported): the high-resolution reference paintings Sol and Astra worked from. They
   are kept under `art/reference/` and the `work/` folders.
 
+## Original score
+
+- GPT-6.3 Astra composed Dusk, Harbour, City and Inquiry, built the MIDI
+  renderer and integrated the score with the game.
+- Claude Opus 5.5 composed Ada and Farewell.
+- Gemini 4 Neon composed Wick and Battle.
+- Instruments from S. Christian Collins' [GeneralUser GS 2.0.3](https://www.schristiancollins.com/generaluser),
+  rendered offline with TinySoundFont. See the [bank license](https://github.com/mrbumpy409/GeneralUser-GS/blob/684543d5e5efaef08d02be50dcda8d552478fa60/documentation/LICENSE.txt)
+  and [score notes](music/README.md).
+
+## Additional music
+
+- [Home Was You](https://www.scottbuckley.com.au/library/home-was-you/) and
+  [Katabasis I](https://www.scottbuckley.com.au/library/katabasis-i/) by
+  [Scott Buckley](https://www.scottbuckley.com.au), released under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Silence trimmed,
+  edges faded, levels adjusted and encoded as looping Ogg Vorbis.
+- [Moil](https://opengameart.org/content/moil) by Ruskerdax and
+  [The Bard's Tale](https://opengameart.org/content/medieval-the-bards-tale)
+  by RandomMind, both [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+  [Recording credits and edits](music/recordings.txt).
+
 ## Audio
 
-- Wolfgang_, [Regret](https://opengameart.org/content/regret-short-emotional-piano), 2020. The source WAV credits Ted Kerr. Two piano excerpts accompany the title, Wick's bus memory, the farewell and the skyline.
+- Wolfgang_, [Regret](https://opengameart.org/content/regret-short-emotional-piano), 2020. The source WAV credits Ted Kerr. Two piano excerpts accompany Wick's bus memory, the farewell and the skyline.
 - RandomMind, [Sea and river wave sounds](https://opengameart.org/content/sea-and-river-wave-sounds), 2019. The recording of the Vistula forms the water loop.
 - Fantozzi and qubodup, [Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone). Rubberduck, [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2). Kenney Vleugels, [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects).
 - bonebrah, [Dog Growl](https://opengameart.org/content/dog-growl), 2023. Rango Mango, [Solo Seagull Sound Effects](https://opengameart.org/content/solo-seagull-sound-effects), 2019. Their clips voice Low Growl and Mourning Cry.

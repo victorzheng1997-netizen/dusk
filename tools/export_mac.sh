@@ -166,10 +166,12 @@ PY
 # executable can run an external test script. The release template cannot.
 home="$stage/check-home"
 mkdir -p "$home/Library/Application Support"
-for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening City Resume Replay; do
+for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening City Resume Replay Legacy; do
 	set -- "$item"
 	frames=4200
 	case "$item" in
+		"New Game") frames=24000 ;;
+		Legacy) home="$stage/legacy-home"; mkdir -p "$home/Library/Application Support" ;;
 		Opening|City|Resume|Replay) set -- "$item" --long-opening; frames=24000 ;;
 	esac
 	log="$stage/smoke.log"
@@ -183,6 +185,7 @@ for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening City Re
 	grep "^Pack check passed:" "$log"
 done
 
+cp "$repo/music/recordings.txt" "$app/Contents/Resources/Music Credits.txt"
 xattr -cr "$app"
 codesign --force --deep --sign - "$app" || die "signing failed"
 codesign --verify --deep --strict "$app" || die "the signature does not verify"
@@ -205,15 +208,12 @@ In Options, select Resolution with the arrows and use left or right to
 change it. Native fills the available 16:9 area. Render scale changes
 the 3D world only. The panel shows both render and output sizes.
 
-Choose New Game to see the opening. Continue keeps your saved progress.
-Look for the bus ticket in Ada's kitchen. Face the front door by the
-boots and press Z to catch the bus. The case file opens in the present.
+Choose New Game to start at five in the morning with Ada and the puppies.
+Walk up to the bottles and press Z. At eight, find the bus ticket in
+Ada's kitchen. Face the front door by the boots and press Z to leave.
 
-Optional longer opening
-  If Dusk.app is on your Desktop, quit Dusk and run this in Terminal:
-  open -n "$HOME/Desktop/Dusk.app" --args -- --long-opening
-  Use that command again to Continue. It keeps a separate save.
-  Double-click Dusk.app to return to your usual game.
+Continue keeps your saved progress. After finishing the prologue once,
+press X during the feed on a new run to skip to the funeral.
 
 On your return, walk right, then up the path to the chapel. Press Z
 at the doors. Leave by the centre aisle and find Ada's grave to the
@@ -234,7 +234,9 @@ Try Befriend at half health or less. Rest at the inn to heal.
 Beyond the marsh gate, follow the east path to the cannery.
 Connect the two pieces of evidence about the pier before you
 challenge Pike. The tea under the awning restores your party.
+
 TXT
+cat "$repo/music/recordings.txt" >> "$pkg/START HERE.txt"
 
 # No extended attributes in the zip: they unpack as stray ._ files that can
 # break the signature. Then check the app a friend would actually unzip.

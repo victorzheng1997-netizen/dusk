@@ -1,0 +1,27 @@
+DUSK
+Additional music
+
+Home Was You by Scott Buckley
+https://www.scottbuckley.com.au/library/home-was-you/
+
+The Weight of Air, Katabasis I by Scott Buckley
+https://www.scottbuckley.com.au/library/katabasis-i/
+
+Both pieces by Scott Buckley are released under CC BY 4.0.
+www.scottbuckley.com.au
+https://creativecommons.org/licenses/by/4.0/
+Dusk trims silence, fades the edges, adjusts volume, converts the
+recordings to Ogg Vorbis and repeats them during play. If you upload
+footage with either piece to YouTube, please include the track credit,
+source, license and changes in the video description.
+
+Moil by Ruskerdax
+https://opengameart.org/content/moil
+
+The Bard's Tale by RandomMind
+https://opengameart.org/content/medieval-the-bards-tale
+
+These two recordings are released under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+Dusk uses the composer's loop of The Bard's Tale, trims silence and
+fades the edges of Moil, and adjusts volume and encoding for both.
