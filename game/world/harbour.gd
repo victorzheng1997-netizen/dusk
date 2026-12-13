@@ -26,8 +26,7 @@ var dev_args := PackedStringArray()
 
 var gull_scene: GullScene
 var _congregation := false
-var _hint: Label
-var _stationary := 0.0
+var cues: ExamineCues
 var acting: HarbourActing
 var dialogue: DialogueBox
 var battle: BattleScene
@@ -74,20 +73,8 @@ func _ready() -> void:
 		add_child(gull_scene)
 	dialogue = DialogueBoxScene.instantiate()
 	add_child(dialogue)
-	_hint = Label.new()
-	_hint.position = Vector2(458, 308)
-	_hint.size = Vector2(166, 36)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_hint.add_theme_stylebox_override("normal", UiArt.frame("nameplate"))
-	_hint.add_theme_color_override("font_color", Color("#F8C786"))
-	_hint.hide()
-	dialogue.add_child(_hint)
-	Game.busy_changed.connect(func(busy: bool):
-		if busy:
-			_hint.hide()
-			_stationary = 0.0
-	)
+	cues = ExamineCues.new(self)
+	add_child(cues)
 	dialogue_requested.connect(_run_dialogue)
 	dialogue.request_pose.connect(dialogue_pose)
 	dialogue.request_icon.connect(dialogue_icon)
@@ -293,6 +280,7 @@ func _interaction_target() -> Dictionary:
 	var best_label := ""
 	var best_d := INF
 	var best_actor: Walker = null
+	var best_spot: Trigger = null
 	var cands: Array = [[wick, "wick_idle"]] if wick.visible else []
 	for n in npcs():
 		if n.visible and n.dlg_label != "":
@@ -315,32 +303,23 @@ func _interaction_target() -> Dictionary:
 			best_d = dist
 			best_label = t.dlg_label
 			best_actor = null
-	return {} if best_label == "" else {"label": best_label, "actor": best_actor}
+			best_spot = t
+	return {} if best_label == "" else {"label": best_label, "actor": best_actor, "spot": best_spot}
 
 
-func _interaction_hint(delta: float) -> void:
-	if Vector2(rook.velocity.x, rook.velocity.z).length() > 0.15:
-		_stationary = 0.0
-		_hint.hide()
-		return
-	_stationary += delta
-	if _stationary < 0.22:
-		return
-	# Recheck at 10 Hz as Wick settles beside Rook.
-	_stationary = 0.12
-	var target := _interaction_target()
-	_hint.visible = not target.is_empty()
-	if _hint.visible:
-		var action := "Talk" if target.actor else "Examine"
-		if MapPassage.available(target.label):
-			action = MapPassage.DOORS[target.label][3]
-		elif target.label in ["yard_rest","inn_bed"]:
-			action = "Rest"
-		elif target.label == "wick_idle":
-			action = "Talk to Wick"
-		elif target.label in ["gull", "wild_tinclaw", "wild_haarmoth", "ring"]:
-			action = "Approach"
-		_hint.text = "Z    " + action
+## The word beside the key: what Z does to this target.
+func action_for(target: Dictionary) -> String:
+	if MapPassage.available(target.label):
+		return MapPassage.DOORS[target.label][3]
+	if target.label in ["yard_rest", "inn_bed"]:
+		return "Rest"
+	if target.label == "inn_regulars":
+		return "Listen"
+	if target.label == "wick_idle":
+		return "Talk to Wick"
+	if target.label in ["gull", "wild_tinclaw", "wild_haarmoth", "ring"]:
+		return "Approach"
+	return "Talk" if target.actor else "Examine"
 
 
 func _flat(v: Vector3) -> Vector2:
@@ -423,6 +402,7 @@ func _run_dialogue(label: String) -> void:
 		if guard and guard.visible and not guard.is_present(Game.state):
 			_walk_off(guard, true)
 	refresh()
+	cues.looked_at(label)
 	Game.autosave()
 	# Approaching from the east can put Rook inside the area before
 	# Gull joins. No second body_entered signal will fire in that case.
@@ -551,7 +531,6 @@ func _process(_delta: float) -> void:
 	_release_dev_key()
 	if not run_dialogue or Game.busy:
 		return
-	_interaction_hint(_delta)
 	if Input.is_action_just_pressed("confirm"):
 		interact()
 	elif Input.is_action_just_pressed("case_file") and not has_node("Prologue"):

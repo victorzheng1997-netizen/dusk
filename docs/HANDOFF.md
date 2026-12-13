@@ -27,6 +27,14 @@ and the nine-year cut all play before the funeral. Only the memory uses
 the daylight windows and the wicker basket. Check all three goodbyes,
 their callbacks and Continue with [the prologue tests](../game/tests/integration/test_prologue.gd).
 
+### Things to examine
+
+Objects with something new to say [twinkle](../game/world/examine_cues.gd)
+when Rook is a few steps away, and the Z prompt floats over whatever it would
+use. A twinkle stops after a look and returns if the story changes the words.
+A new object needs a point in `POINTS` (or a place in `NO_TWINKLE`); a test
+fails without one. [Design](superpowers/specs/2026-12-12-dusk-things-to-examine-design.md).
+
 ### After the playtest
 
 - Use Vic's experience to decide where Chapter 1 still needs work. Watch

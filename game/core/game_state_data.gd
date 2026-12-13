@@ -13,6 +13,9 @@ var map := "harbour"
 var position := Vector3.INF
 ## Unit vector on the ground (x, z).
 var facing := Vector2.DOWN
+## What each examined thing would say next, as a hash of its words.
+## It twinkles again once the story changes them.
+var looked := {}
 
 
 func has_position() -> bool:
@@ -39,6 +42,7 @@ func to_dict() -> Dictionary:
 		"map": map,
 		"position": [position.x, position.y, position.z] if has_position() else null,
 		"facing": [facing.x, facing.y],
+		"looked": looked.duplicate(),
 	}
 
 
@@ -66,6 +70,11 @@ static func from_dict(d: Dictionary) -> GameStateData:
 		var v := Vector2(look[0], look[1])
 		if v.is_finite() and v.length() > 0.001:
 			s.facing = v.normalized()
+	var seen = d.get("looked")
+	if seen is Dictionary:
+		for label in seen:
+			if label is String and (seen[label] is float or seen[label] is int):
+				s.looked[label] = int(seen[label])
 	return s
 
 

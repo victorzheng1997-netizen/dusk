@@ -131,6 +131,27 @@ func choices_ahead() -> Array:
 	return []
 
 
+## The words a scene would show now, up to its first choice or battle.
+## Runs on a copy, so nothing in the game changes.
+static func preview(nodes: Dictionary, state: GameStateData, label: String) -> String:
+	var ahead := DlgRunner.new(nodes, GameStateData.from_dict(state.to_dict()))
+	var words := PackedStringArray()
+	if not ahead.start(label):
+		return ""
+	for i in MAX_SILENT_STEPS:
+		var e := ahead.next()
+		match e.t:
+			"line", "narr":
+				words.append(e.text)
+			"choice":
+				for o in e.options:
+					words.append(o.text)
+				break
+			"battle", "end":
+				break
+	return "\n".join(words)
+
+
 ## Picks an option of the pending choice. Ignored when nothing is pending
 ## or the index is out of range.
 func choose(i: int) -> void:
