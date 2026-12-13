@@ -323,6 +323,11 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
 
 - `tools/dev.sh`: import, rebuild the harbour if its sources changed, run the
   tests (about 30 s). `tools/test.sh --only=name` for a subset.
+- `tools/compare.sh`: proves a cleanup changed nothing. It plays 13 recorded
+  routes on the last commit and on your files, then compares every frame
+  (about two minutes). Name routes to check only those. It can't hear
+  sounds or see shaders, particles and menus, so use `tools/shoot.sh` for
+  those.
 - `tools/balance.sh`: how hard each fight is, from thousands of simulated
   playthroughs (about 30 s). `--set` tries a number without editing the
   game. [How to read it](../tools/balance/README.md).
