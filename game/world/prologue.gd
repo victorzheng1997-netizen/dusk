@@ -638,7 +638,7 @@ func _box(size: Vector3, at: Vector3) -> MeshInstance3D:
 func arrive() -> void:
 	if room.map_id == "cottage":
 		if not Game.state.has_flag("morning_began"):
-			await room._run_dialogue("before_we_left")
+			await room.play_scene("before_we_left")
 		return
 	await room.dialogue.run("morning_goodbye")
 	MapPassage.cross(room, "morning_bus")

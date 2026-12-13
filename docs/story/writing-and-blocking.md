@@ -93,7 +93,7 @@ Neon picked the [cannery confrontation](../../game/story/cannery.dlg#L79). In [W
 Try this with the existing words first. These are directions for the team, never text for the player.
 
 * **Before the fight.** Pike holds the gap. As Rook presses him, he gives up half a step, still blocking the way. His eyes go to the office window just before “Keep it down.” Rook offers to go to the station. Pike looks back at Rook. Now we can see who he's afraid of.
-* **After the fight.** Keep Pike there through his offer of tea. Let him leave on that awkward kindness. Currently the [walk away](../../game/world/harbour.gd#L420) happens after the conversation. Moving it earlier would require staging work and a check that the gate still opens correctly.
+* **After the fight.** Keep Pike there through his offer of tea. Let him leave on that awkward kindness. Currently the [walk away](../../game/world/encounters.gd#L67) happens after the conversation. Moving it earlier would require staging work and a check that the gate still opens correctly.
 * **Alone.** Widen the frame enough to see Wick stop Rook reaching for the notebook. Keep “Yours first.” Keep the four crescent marks in Rook's palm. That's exactly the kind of detail the player can't see at this scale, and it changes how we understand the whole interview.
 
 ## A pass at the desk and a pass in the game

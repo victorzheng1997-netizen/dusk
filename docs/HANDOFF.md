@@ -50,9 +50,8 @@ prologue. Ada's clock ticks once Rook winds it. [Design](superpowers/specs/2026-
   the playtest is what Vic thinks happened and which clues led there.
   If the solution changes, revisit earlier clues so players can work it out
   and the characters' choices still make sense in hindsight.
-- Consider moving location-specific behaviour out of `game/world/harbour.gd`
-  before adding more maps. Separately, check which old clips Vic wants to
-  keep before removing anything from earlier sessions.
+- Check which old clips Vic wants to keep before removing anything from
+  earlier sessions.
 
 ## What Dusk is
 
@@ -150,6 +149,12 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   fights through the reveal. The same route runs from the tide gauge
   in test_cannery with only Wick and Gull. The export check fights
   both guards with a boosted Wick and resumes in the office.
+- `game/world/harbour.gd` runs every map. What makes a location different
+  (who is there, its arrival scene, its sound, what follows a talk or a
+  fight) lives in `game/world/places`. To add a map, write a script there
+  and list it in `Harbour.PLACES` and `Game.MAPS`. `place.gd` explains each
+  moment it can act on. Fights and walk-offs are in `encounters.gd`, and
+  the `--dev-*` launch flags are in `game/dev/dev_start.gd`.
 - `tools/dev.sh` builds all ten maps. The yard and ledger room use
   `game/tools/build_cannery.gd`. The marsh uses
   `game/world/marsh_layout.gd` and `game/tools/build_marsh.gd`.

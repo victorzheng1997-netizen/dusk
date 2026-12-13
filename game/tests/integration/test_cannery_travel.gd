@@ -229,7 +229,7 @@ func test_locked_office_door_answers_with_a_line():
 		_clean()
 		return
 	var asked := []
-	h.dialogue_requested.disconnect(h._run_dialogue)
+	h.dialogue_requested.disconnect(h.play_scene)
 	h.dialogue_requested.connect(func(label): asked.append(label))
 	await _settle(h, "cannery")
 	if await _stand_at(h, "office_door"):

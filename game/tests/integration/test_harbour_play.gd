@@ -190,9 +190,9 @@ func test_dev_flag_skips_intro():
 
 
 func test_dev_keys_parse():
-	T.eq(Harbour.parse_keys("120:confirm,180:case_file"), [[120, "confirm"], [180, "case_file"]])
-	T.eq(Harbour.parse_keys("12:confirm,oops"), [])
-	T.eq(Harbour.parse_keys("x:confirm"), [])
+	T.eq(DevStart.parse_keys("120:confirm,180:case_file"), [[120, "confirm"], [180, "case_file"]])
+	T.eq(DevStart.parse_keys("12:confirm,oops"), [])
+	T.eq(DevStart.parse_keys("x:confirm"), [])
 
 
 func test_dev_keys_press_confirm():

@@ -356,7 +356,7 @@ func _pike_cue(pike: Npc, action: String) -> void:
 			_finish_latch(true)
 			if pike.visible and not _pike_departed:
 				_pike_departed = true
-				get_parent().depart_guard(pike, PIKE_LEAVE_DIR.normalized())
+				get_parent().encounters.depart(pike, PIKE_LEAVE_DIR.normalized())
 			_restore_pike_transform()
 			_original.erase(pike)
 			_wick.velocity = Vector3.ZERO

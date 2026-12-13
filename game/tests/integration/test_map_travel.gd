@@ -235,3 +235,8 @@ func test_travel_in_and_out_saves_the_new_map():
 	if saved:
 		_check_progress(saved, "back outside")
 	_done()
+
+
+func test_every_map_has_its_place():
+	for id in Game.MAPS:
+		T.ok(Harbour.PLACES.has(id), "%s needs a script in world/places" % id)
