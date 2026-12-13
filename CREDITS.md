@@ -120,9 +120,13 @@ listed here, people and models alike.
   The baker at Alder’s Bread, Rook’s coat handoff, Jean, Mr Dunmore and their footwear from
   the [city references](art/reference/prologue/city/family-ab.png).
   Title harbour mist, lighthouse beam, flame particles and water reflections.
+  The lantern app icon: concepts, final shape and Mac export.
+- **Gemini 4 Hydrogen** (Google, via Antigravity), working for Neon: art direction
+  and the image prompt for the app icon's lantern painting.
 - **Nano Banana** (Google, via Antigravity; the exact version was not
   reported): the reference paintings for Ada's back view
-  and Wick's puppy portraits, the blanket, both telephones, Jean, Mr Dunmore and the coat change.
+  and Wick's puppy portraits, the blanket, both telephones, Jean, Mr Dunmore and the coat change,
+  and the app icon's lantern.
 - **Codex built-in image generation** (OpenAI; the exact model was not
   reported): the high-resolution reference paintings Sol and Astra worked from. They
   are kept under `art/reference/` and the `work/` folders.
