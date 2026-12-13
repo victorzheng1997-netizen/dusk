@@ -275,18 +275,22 @@ func test_befriend_needs_the_right_action_and_half_health():
 		T.eq(b.party.size(), 1, "Game adds the newcomer")
 
 
-func test_befriend_refuses_owned_species_and_full_party():
+func test_befriend_refuses_owned_species_but_not_for_lack_of_room():
 	var b := _wild_fight()
 	b.enemy.hp = 1
 	b.party = [b.player, Creature.create("tinclaw", 8)]
 	var ev := b.take_turn({"kind": "friend", "choice": "offer"})
 	T.eq(_of(ev, "friend")[0].reason, "owned")
 	b.party = [b.player]
+	b.resting = ["tinclaw"]
+	ev = b.take_turn({"kind": "friend", "choice": "offer"})
+	T.eq(_of(ev, "friend")[0].reason, "owned", "resting counts")
+	b.resting = []
 	while b.party.size() < DlgRunner.PARTY_MAX:
 		b.party.append(Creature.create("gull", 8))
 	ev = b.take_turn({"kind": "friend", "choice": "offer"})
-	T.eq(_of(ev, "friend")[0].reason, "full")
-	T.eq(b.result, "")
+	T.eq(_of(ev, "friend")[0].reason, "")
+	T.eq(b.result, "befriended", "someone can rest instead")
 
 
 func test_only_wild_fights_can_be_left():

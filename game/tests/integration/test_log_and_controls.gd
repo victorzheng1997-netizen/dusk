@@ -101,3 +101,31 @@ func test_no_prompt_is_stuck_on_the_keyboard():
 			if file.ends_with(".gd"):
 				var found := key.search(FileAccess.get_file_as_string("res://%s/%s" % [dir, file]))
 				T.ok(found == null, "%s: %s" % [file, found.get_string() if found else ""])
+
+
+func test_a_fifth_friend_is_asked_about_once_the_scene_is_over():
+	var h := await _harbour()
+	var old := Game.save_path
+	Game.save_path = "user://test_fifth_friend.json"
+	for id in ["gull", "tinclaw"]:
+		Game.state.party.append(Creature.create(id, 12))
+	Game.state.party.append(Creature.create("drownbell", 12))
+	T.eq(Game.handle_battle_end("wild_haarmoth", "befriended"), "haarmoth_join")
+	h.play_scene("haarmoth_join")
+	T.ok(not h.pause_menu.is_open(), "not over the words")
+	for i in 60:
+		if not h.dialogue.is_open():
+			break
+		h.dialogue.advance()
+		await _tree().process_frame
+	for i in 5:
+		await _tree().process_frame
+	T.ok(h.pause_menu.is_open() and h.pause_menu._newcomer)
+	await _press("confirm")
+	T.ok(not h.pause_menu.is_open() and not Game.busy)
+	var saved := SaveSystem.load_state(Game.save_path)
+	T.eq(saved.party.map(func(c): return c.species_id), ["wick", "haarmoth", "tinclaw", "drownbell"])
+	T.eq(saved.resting.map(func(c): return c.species_id), ["gull"])
+	DirAccess.remove_absolute(Game.save_path)
+	Game.save_path = old
+	_done(h)

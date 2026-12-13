@@ -1,6 +1,7 @@
 extends SceneTree
 ## Headless test runner.
-## tools/test.sh [--only=substring]  (fast: --fixed-fps 60 + uncapped frames)
+## tools/test.sh runs several of these at once, each on its own share
+## (--shard=i/n, dealt out by the times in --dealt).
 
 const DIRS := ["res://tests/unit", "res://tests/integration"]
 const SAVE := "user://test_run_save.json"
@@ -21,26 +22,32 @@ func _run() -> void:
 	root.get_node("Game").save_path = SAVE
 	root.get_node("Game").options = Options.new()
 	var only := ""
+	var shard := PackedStringArray(["0", "1"])
+	var times := {}
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.substr(7)
+		elif a.begins_with("--shard="):
+			shard = a.substr(8).split("/")
+		elif a.begins_with("--dealt=") and FileAccess.file_exists(a.substr(8)):
+			times = JSON.parse_string(FileAccess.get_file_as_string(a.substr(8)))
+	var mine := _share(only, times, int(shard[0]), int(shard[1]))
+	# Menus ignore input on the frame they open, and frame 0 looks like one.
+	for i in 3:
+		await process_frame
 	var passed := 0
 	var failed := 0
 	for dir in DIRS:
 		for file in _test_files(dir):
+			if not mine.has(file):
+				continue
 			var script: GDScript = load(dir + "/" + file)
 			if script == null or not script.can_instantiate():
 				T.failures.append("%s: failed to load (parse error?)" % file)
-				failed += 1
+				failed += mine[file].size()
 				continue
-			var methods := []
-			for m in script.get_script_method_list():
-				if m.name.begins_with("test_") and not methods.has(m.name):
-					methods.append(m.name)
-			for m in methods:
+			for m in mine[file]:
 				var name := "%s.%s" % [file.get_basename(), m]
-				if only != "" and not name.contains(only):
-					continue
 				var inst = script.new()
 				if inst is Node:
 					root.add_child(inst)
@@ -48,7 +55,9 @@ func _run() -> void:
 				var before := T.failures.size()
 				catcher.take()
 				T.errors_allowed = false
+				var began := Time.get_ticks_msec()
 				await inst.call(m)
+				print("TIME %d %s" % [Time.get_ticks_msec() - began, name])
 				if inst is Node:
 					inst.queue_free()
 				for e in catcher.take():
@@ -69,6 +78,41 @@ func _run() -> void:
 		print("FAIL ", f)
 	print("PASS %d / FAIL %d" % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+## This copy's tests, by file. Every copy works out the same deal: longest
+## first, each to whoever has the least to do. A script that won't load counts
+## as one test, so it can't go missing.
+func _share(only: String, times: Dictionary, me: int, copies: int) -> Dictionary:
+	var all := []
+	for dir in DIRS:
+		for file in _test_files(dir):
+			var names := []
+			for line in FileAccess.get_file_as_string(dir + "/" + file).split("\n"):
+				if line.begins_with("func test_"):
+					names.append(line.trim_prefix("func ").get_slice("(", 0))
+			for m in names:
+				var name := "%s.%s" % [file.get_basename(), m]
+				if only == "" or name.contains(only):
+					all.append([float(times.get(name, 50.0)), file, m])
+	print("FOUND %d" % all.size())
+	var order := range(all.size())
+	order.sort_custom(func(a, b): return all[a][0] > all[b][0] if all[a][0] != all[b][0] else a < b)
+	var load_so_far := []
+	load_so_far.resize(copies)
+	load_so_far.fill(0.0)
+	var dealt := []
+	for i in order:
+		var least: int = load_so_far.find(load_so_far.min())
+		load_so_far[least] += all[i][0] + 2.0
+		if least == me:
+			dealt.append(i)
+	# Back in file order, as they were written to run.
+	dealt.sort()
+	var mine := {}
+	for i in dealt:
+		mine.get_or_add(all[i][1], []).append(all[i][2])
+	return mine
 
 
 func _test_files(dir: String) -> Array:

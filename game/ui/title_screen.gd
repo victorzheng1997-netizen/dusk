@@ -1,16 +1,58 @@
 extends Control
-## Title: Continue (default when a save exists), New Game (asks before
-## replacing a save), Quit.
+## Title: Continue (the game played last), New Game (asks for a slot, and
+## before replacing a save), Load and Quit.
 
 const HARBOUR := "res://maps/harbour.tscn"  # rebuilt in 2.5D on branch hd2d
-const MAIN_ITEMS := ["New Game", "Continue", "Quit"]
+const MAIN_ITEMS := ["New Game", "Continue", "Load", "Quit"]
+const SLOT := "Slot "
 
 const TitleHarbour := preload("res://ui/title_harbour.gd")
 var _pier: TitleHarbour
 var _departing := false
+## The list in use: the main one, or the slots.
 var _menu: MenuList
+var _main_list: MenuList
 var _prompt: Label
+var _keys: Label
+var _slot_list: SlotList
 var _confirming := false
+## What the slot list is for: "", "New Game" or "Load".
+var _picking := ""
+## The slot a new game would go in.
+var _target := ""
+
+
+## One row a save: where Rook is, then how far along and when.
+class SlotList extends MenuList:
+	var notes: Array[Dictionary] = []
+
+	func _redraw() -> void:
+		super._redraw()
+		for i in get_child_count():
+			var row: Label = get_child(i)
+			row.add_theme_color_override("font_shadow_color", Color("#121424"))
+			row.add_theme_constant_override("shadow_offset_x", 1)
+			row.add_theme_constant_override("shadow_offset_y", 1)
+			row.custom_minimum_size = Vector2(240, 37 if i < notes.size() else 23)
+			row.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+			if i >= notes.size():
+				continue
+			var note := notes[i]
+			row.text = str(i + 1)
+			_note(row, note.place, 0, 20, Color.WHITE)
+			_note(row, "     ".join([note.part, note.when].filter(func(t): return t != "")), 17, 16, Color("#B9BDCC"))
+
+	func _note(row: Label, words: String, y: int, points: int, ink: Color) -> void:
+		var label := Label.new()
+		label.text = words
+		label.position = Vector2(33, y)
+		label.size = Vector2(205, points + 2)
+		label.add_theme_font_size_override("font_size", points)
+		label.add_theme_color_override("font_color", ink)
+		label.add_theme_color_override("font_shadow_color", Color("#121424"))
+		label.add_theme_constant_override("shadow_offset_x", 1)
+		label.add_theme_constant_override("shadow_offset_y", 1)
+		row.add_child(label)
 
 
 class TitleMenu extends MenuList:
@@ -73,12 +115,18 @@ func _ready() -> void:
 		add_child(rule)
 	_label("Greyhallow Harbour", 122, 22, Color("#F8C786"))
 	_prompt = _label("", 154, 20, Color("#F8C786"))
-	Controls.prompt(_label("", 312, 18, Color("#B9BDCC")), "{up_down}   Move       {confirm}   Select")
+	_keys = _label("", 312, 18, Color("#B9BDCC"))
 	_menu = TitleMenu.new()
 	_menu.position = Vector2(394, 178)
 	_menu.add_theme_constant_override("separation", 4)
 	add_child(_menu)
 	_menu.chosen.connect(choose)
+	_slot_list = SlotList.new()
+	_slot_list.position = Vector2(360, 176)
+	_slot_list.add_theme_constant_override("separation", 0)
+	add_child(_slot_list)
+	_slot_list.chosen.connect(choose)
+	_main_list = _menu
 	_show_main()
 
 
@@ -97,20 +145,95 @@ func _label(text: String, y: float, points: int, tint: Color) -> Label:
 
 
 func _process(_delta: float) -> void:
-	if _confirming and not _departing and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause")):
+	if (_confirming or _picking != "") and not _departing and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause")):
+		_back()
+
+
+func _use_list(list: MenuList) -> void:
+	for l: MenuList in [_main_list, _slot_list]:
+		l.visible = l == list
+		l.active = l == list
+	_menu = list
+	var back := "" if not _confirming and _picking == "" else "     {cancel}   Back"
+	Controls.prompt(_keys, ("{up_down}   Move       {confirm}   Select" if back == "" else "{up_down}   Move     {confirm}   Select") + back)
+
+
+func _back() -> void:
+	if _confirming and _picking != "":
+		_show_slots(_picking, SLOT + str(SaveSlots.paths().find(_target) + 1))
+	else:
 		_show_main()
+
+
+func _show_slots(purpose: String, start := "") -> void:
+	_confirming = false
+	_picking = purpose
+	_prompt.text = "Start in which slot?" if purpose == "New Game" else "Load which game?"
+	_use_list(_slot_list)
+	var paths := SaveSlots.paths()
+	var items := []
+	var unusable := []
+	var free := ""
+	_slot_list.notes.clear()
+	for i in paths.size():
+		var note := SaveSlots.describe(paths[i])
+		_slot_list.notes.append(note)
+		items.append(SLOT + str(i + 1))
+		if purpose == "Load" and (note.empty or note.broken):
+			unusable.append(items[-1])
+		if note.empty and free == "":
+			free = items[-1]
+	if start == "":
+		start = free if purpose == "New Game" and free != "" else SLOT + str(maxi(paths.find(SaveSlots.latest()), 0) + 1)
+	_slot_list.set_items(items + ["Back"], unusable, start)
+
+
+func _ask_to_replace(path: String) -> void:
+	_target = path
+	_confirming = true
+	var paths := SaveSlots.paths()
+	_prompt.text = "Replace your saved game?" if paths.size() == 1 else "Replace the game in slot %d?" % (paths.find(path) + 1)
+	_use_list(_main_list)
+	_menu.position.y = 192
+	_menu.set_items(["No", "Yes"], [], "No")
+
+
+func _pick(path: String) -> void:
+	if _picking == "Load":
+		_continue(path)
+	elif FileAccess.file_exists(path):
+		_ask_to_replace(path)
+	else:
+		_target = path
+		_start_new()
+
+
+func _continue(path: String) -> void:
+	var before := Game.save_path
+	if path != "":
+		Game.save_path = path
+	if path != "" and Game.continue_game():
+		_depart(Game.map_path(Game.state.map))
+	else:
+		Game.save_path = before
+		_show_main()  # the save went away while the title was up
 
 
 func _show_main() -> void:
 	_confirming = false
+	_picking = ""
 	_prompt.text = ""
-	_menu.position.y = 178
-	var has_save := Game.has_save()
-	_menu.set_items(MAIN_ITEMS, [] if has_save else ["Continue"], "Continue" if has_save else "New Game")
+	_use_list(_main_list)
+	var has_save := SaveSlots.latest() != ""
+	var items := MAIN_ITEMS.duplicate()
+	if SaveSlots.paths().size() == 1:
+		items.erase("Load")
+	_menu.position.y = 178 if items.size() < 4 else 174
+	_menu.set_items(items, [] if has_save else ["Continue", "Load"], "Continue" if has_save else "New Game")
 
 
 func continue_enabled() -> bool:
-	return not _menu.is_disabled(1) and not _confirming
+	return not _menu.is_disabled(1) and not _confirming and _picking == ""
 
 
 func selected_item() -> String:
@@ -127,23 +250,25 @@ func choose(item: String) -> void:
 		return
 	match item:
 		"New Game":
-			if Game.has_save():
-				_confirming = true
-				_prompt.text = "Replace your saved game?"
-				_menu.position.y = 192
-				_menu.set_items(["No", "Yes"], [], "No")
+			var paths := SaveSlots.paths()
+			_target = paths[0]
+			if not paths.any(func(p): return FileAccess.file_exists(p)):
+				_start_new()
+			elif paths.size() > 1:
+				_show_slots("New Game")
+			elif SaveSlots.latest() != "":
+				_ask_to_replace(paths[0])
 			else:
 				_start_new()
+		"Load":
+			_show_slots("Load")
 		"Yes":
 			if _confirming:
 				_start_new()
-		"No":
-			_show_main()
+		"No", "Back":
+			_back()
 		"Continue":
-			if Game.continue_game():
-				_depart(Game.map_path(Game.state.map))
-			else:
-				_show_main()  # the save went away while the title was up
+			_continue(SaveSlots.latest())
 		"Quit":
 			_departing = true
 			_menu.active = false
@@ -154,9 +279,13 @@ func choose(item: String) -> void:
 			# Allow the mixer to release both Ogg decoders before teardown.
 			await tree.create_timer(0.10).timeout
 			tree.quit()
+		_:
+			if item.begins_with(SLOT):
+				_pick(SaveSlots.paths()[int(item.trim_prefix(SLOT)) - 1])
 
 
 func _start_new() -> void:
+	Game.save_path = _target
 	Game.new_game()
 	Game.state.set_flag("funeral_pending")
 	Game.state.set_flag("prologue_pending")

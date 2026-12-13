@@ -159,7 +159,7 @@ func _run() -> void:
 		for action in ["cancel", "move_up", "confirm", "move_up",
 				"move_right", "cancel", "move_up", "confirm"]:
 			await _press(action)
-		if h.pause_menu._detail.text != "Saved.":
+		if h.pause_menu._detail.text != "Saved in slot 1.":
 			_failed("manual save")
 			return
 		await _press("confirm")

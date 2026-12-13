@@ -14,7 +14,7 @@ func _ready() -> void:
 	var prior := SaveSystem.load_state(Game.save_path)
 	if prior and prior.has_flag("prologue_done") and prior.has_flag("heard_pike"):
 		Replay.remember(history, Replay.goodbye_in(prior))
-	known = [history]
+	known = [history] + SaveSlots.finished()
 	_offer_skip()
 
 

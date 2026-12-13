@@ -1,9 +1,33 @@
+class_name PartyRoster
 extends Control
-## A read-only party view. Keep the same order as the Switch panel.
+## The party, in the same order as the Switch panel. Read-only unless
+## `selected` puts a cursor on someone.
 
 const CREAM := Color("#F3E5CC")
 const GOLD := Color("#F8C786")
 const LOW := Color("#EE9276")
+
+## The row the cursor is on, or -1 for a plain list.
+var selected := -1
+
+
+## A soft gold bar behind the chosen row, beside the portrait.
+static func highlight(area: Rect2) -> Control:
+	var bar := ColorRect.new()
+	bar.color = Color(GOLD, 0.18)
+	bar.position = area.position
+	bar.size = area.size
+	var edge := ColorRect.new()
+	edge.color = GOLD
+	edge.size = Vector2(2, area.size.y)
+	bar.add_child(edge)
+	return bar
+
+
+static func portrait_of(c: Creature) -> Texture2D:
+	var mood := "trusting" if c.species_id == "gull" else "neutral"
+	var path := "%s/%s_%s.png" % [GameData.speaker(c.species_id).get("portrait_dir", ""), c.species_id, mood]
+	return load(path) if ResourceLoader.exists(path) else null
 
 
 func refresh(party: Array, descriptions: Array[String]) -> void:
@@ -16,14 +40,13 @@ func refresh(party: Array, descriptions: Array[String]) -> void:
 		row.size = Vector2(380, 54)
 		row.accessibility_name = descriptions[i]
 		add_child(row)
-		var mood := "trusting" if c.species_id == "gull" else "neutral"
-		var path := "%s/%s_%s.png" % [GameData.speaker(c.species_id).get("portrait_dir", ""), c.species_id, mood]
+		if i == selected:
+			row.add_child(highlight(Rect2(54, 0, row.size.x - 54, 52)))
 		var portrait := TextureRect.new()
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		portrait.size = Vector2(52, 52)
-		if ResourceLoader.exists(path):
-			portrait.texture = load(path)
+		portrait.texture = portrait_of(c)
 		row.add_child(portrait)
 		_text(row, c.display_name(), Rect2(60, 0, 142, 24), CREAM)
 		_text(row, "Lv %d" % c.level, Rect2(204, 0, 68, 24), GOLD)

@@ -23,8 +23,7 @@ func refresh() -> void:
 func after_dialogue(label: String) -> void:
 	if label == "yard_rest" and Game.state.has_flag("yard_rest_pending"):
 		Game.state.set_flag("yard_rest_pending", false)
-		for c in Game.state.party:
-			c.heal_full()
+		Game.state.heal_everyone()
 
 
 ## Solving the pair away from the book leaves the reveal at the desk.

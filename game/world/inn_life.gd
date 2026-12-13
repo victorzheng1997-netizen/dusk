@@ -113,8 +113,7 @@ func rest(first_visit := false) -> void:
 	$"../HarbourSound".play_cue("bedding")
 	if first_visit:
 		_wake()
-	for creature in Game.state.party:
-		creature.heal_full()
+	Game.state.heal_everyone()
 	await get_tree().create_timer(0.75).timeout
 	await create_tween().tween_property(shade, "modulate:a", 0.0, 0.58).finished
 	curtain.queue_free()

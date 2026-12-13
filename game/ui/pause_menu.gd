@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal open_case_file
 signal open_log
+signal party_changed
 
 const LEVELS := ["volume", "music", "ambience", "effects"]
 const SETTINGS := ["text_speed", "volume", "music", "ambience", "effects",
@@ -33,7 +34,11 @@ var _values: Array[Label] = []
 var _readout: Label
 var _keys: Label
 var _controls: String
-var _roster := preload("res://ui/party_roster.gd").new()
+var _roster := PartyRoster.new()
+var _resting := preload("res://ui/resting_list.gd").new()
+var _resting_note: Label
+## Asking who makes room for the friend who just joined.
+var _newcomer := false
 var _sub := ""  # "", "party", "saved", "options"
 var _opt_index := 0
 var _opened_frame := -1
@@ -68,6 +73,7 @@ func _ready() -> void:
 	_roster.position = _detail.position
 	_roster.size = _detail.size
 	dpanel.add_child(_roster)
+	_build_resting()
 	var controls := Panel.new()
 	controls.name = "Controls"
 	controls.position = Vector2(16, 302)
@@ -108,6 +114,8 @@ func open() -> bool:
 	_root.get_node("Detail").visible = false
 	_settings.hide()
 	_readout.get_parent().hide()
+	_resting.get_parent().hide()
+	_newcomer = false
 	Controls.prompt(_keys, _controls)
 	_root.visible = true
 	return true
@@ -128,13 +136,119 @@ func party_lines() -> Array[String]:
 	return out
 
 
+## After befriending someone with a full party: straight to who rests instead.
+func open_newcomer() -> bool:
+	if Game.state.resting.is_empty() or not open():
+		return false
+	_newcomer = true
+	_on_chosen("Party")
+	return true
+
+
+func _first_to_rest() -> int:
+	for i in Game.state.party.size():
+		if Game.state.can_rest(i):
+			return i
+	return -1
+
+
+## The party with the cursor on `member`, and the resting friends beside it
+## with theirs on `rested`. -1 leaves a list without a cursor.
+func _show_party(member: int, rested := -1) -> void:
+	var s := Game.state
+	if _newcomer:
+		rested = s.resting.size() - 1
+	_roster.selected = member
+	_roster.refresh(s.party, party_lines())
+	var swapping := member >= 0
+	_resting.get_parent().visible = swapping
+	if not swapping:
+		return
+	_resting.refresh(s.resting, rested)
+	if _newcomer:
+		var friend: String = s.resting[-1].display_name()
+		_resting_note.text = "Who rests so %s can join?" % friend
+		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Rest        {cancel}   Let %s rest" % friend)
+	else:
+		_resting_note.text = "Wick always comes along." if rested < 0 else "Who takes %s's place?" % s.party[member].display_name()
+		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Swap        {cancel}   Back")
+
+
+## The party page while someone is resting: pick a member, then who replaces
+## them. A newcomer is already picked.
+func _run_party() -> void:
+	var s := Game.state
+	var choosing := _resting.selected >= 0 and not _newcomer
+	var way := int(Input.is_action_just_pressed("move_down")) - int(Input.is_action_just_pressed("move_up"))
+	if way and choosing:
+		_resting.move(way)
+	elif way:
+		var i := _roster.selected
+		for n in s.party.size():
+			i = posmod(i + way, s.party.size())
+			if s.can_rest(i):
+				break
+		_show_party(i)
+	elif Input.is_action_just_pressed("confirm"):
+		if choosing or _newcomer:
+			s.swap(_roster.selected, _resting.selected)
+			var done := _newcomer
+			if done:
+				close()
+			else:
+				_show_party(_roster.selected)
+			party_changed.emit()
+		else:
+			_show_party(_roster.selected, 0)
+	elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
+		if _newcomer:
+			close()
+		elif choosing:
+			_show_party(_roster.selected)
+		else:
+			_leave_detail()
+
+
+func _leave_detail() -> void:
+	_sub = ""
+	_menu.active = true
+	_menu._built_frame = Engine.get_process_frames()
+	_root.get_node("Detail").visible = false
+	_resting.get_parent().hide()
+	Controls.prompt(_keys, _controls)
+
+
+func _build_resting() -> void:
+	var panel := Panel.new()
+	panel.position = Vector2(440, 16)
+	panel.size = Vector2(184, 278)
+	panel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
+	_root.add_child(panel)
+	var title := Label.new()
+	title.text = "Resting"
+	title.position = Vector2(12, 8)
+	title.modulate = Color("#DBB795")
+	panel.add_child(title)
+	_resting.position = Vector2(10, 32)
+	_resting.size = Vector2(164, 190)
+	panel.add_child(_resting)
+	_resting_note = Label.new()
+	_resting_note.position = Vector2(12, 222)
+	_resting_note.size = Vector2(160, 50)
+	_resting_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_resting_note.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_resting_note.add_theme_font_size_override("font_size", 16)
+	_resting_note.modulate = Color("#F3E5CC")
+	panel.add_child(_resting_note)
+
+
 func _on_chosen(item: String) -> void:
 	_roster.visible = item == "Party"
 	_detail.visible = not _roster.visible
 	match item:
 		"Party":
-			_roster.refresh(Game.state.party, party_lines())
 			_show_detail("party", "")
+			_show_party(_first_to_rest() if not Game.state.resting.is_empty() else -1)
 		"Case File":
 			close()
 			open_case_file.emit()
@@ -143,7 +257,7 @@ func _on_chosen(item: String) -> void:
 			open_log.emit()
 		"Save":
 			var err := Game.save_now()
-			_show_detail("saved", "Saved." if err == OK else "Couldn't save: %s" % error_string(err))
+			_show_detail("saved", _saved() if err == OK else "Couldn't save: %s" % error_string(err))
 		"Options":
 			_opt_index = 0
 			_sub = "options"
@@ -157,6 +271,11 @@ func _on_chosen(item: String) -> void:
 			_show_detail("credits", MUSIC_CREDITS)
 		"Back":
 			close()
+
+
+func _saved() -> String:
+	var paths := SaveSlots.paths()
+	return "Saved." if paths.size() == 1 else "Saved in slot %d." % (paths.find(Game.save_path) + 1)
 
 
 func _show_detail(kind: String, text: String) -> void:
@@ -279,11 +398,11 @@ func _process(_d: float) -> void:
 			_menu.active = true
 			_root.get_node("Detail").visible = false
 		return
+	if _sub == "party" and _roster.selected >= 0:
+		_run_party()
+		return
 	if _sub != "" and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("pause")):
-		_sub = ""
-		_menu.active = true
-		_menu._built_frame = Engine.get_process_frames()
-		_root.get_node("Detail").visible = false
+		_leave_detail()
 		return
 	if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
 		close()

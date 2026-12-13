@@ -20,6 +20,8 @@ var result := ""
 var turn := 0
 ## The live party, never reordered. `player` is whichever member is fighting.
 var party: Array
+## Species resting at home. They're friends already.
+var resting: Array = []
 var wild := false
 var friend_action := ""
 ## The active creature fainted and another can fight: only a switch is taken.
@@ -117,10 +119,8 @@ func _switch_to(index: int, ev: Array) -> void:
 
 func _befriend(choice: String, ev: Array) -> void:
 	var reason := ""
-	if party.any(func(c): return c.species_id == enemy.species_id):
+	if enemy.species_id in resting or party.any(func(c): return c.species_id == enemy.species_id):
 		reason = "owned"
-	elif party.size() >= DlgRunner.PARTY_MAX:
-		reason = "full"
 	elif choice != friend_action:
 		reason = "wrong"
 	elif enemy.hp * 2 > enemy.max_hp():

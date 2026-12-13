@@ -22,7 +22,6 @@ const FRIEND_REPLIES := {
 	"wrong": "%s takes no interest.",
 	"wary": "%s looks over, but it's still too wary.",
 	"owned": "Rook already travels with a %s.",
-	"full": "There's no room for another companion.",
 }
 ## The tabs above the panel. A tab opens the page of the same name.
 const TAB_NAMES := {"party": "Switch", "friend": "Befriend", "leave": "Leave", "moves": "Back"}
@@ -99,6 +98,7 @@ func start(battle_id: String, stage: Node = null) -> String:
 	engine = BattleEngine.new(player, foe, rng_seed, party)
 	engine.wild = _battle.get("wild", false)
 	engine.friend_action = _battle.get("friend_action", "")
+	engine.resting = Game.state.resting.map(func(c): return c.species_id)
 	_ai_rng.seed = 11
 	_last_move = 0
 	_root.visible = true

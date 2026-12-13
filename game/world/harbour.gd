@@ -120,6 +120,7 @@ func _add_screens() -> void:
 	pause_menu = PauseScene.instantiate()
 	add_child(pause_menu)
 	pause_menu.open_case_file.connect(func(): case_ui.open.call_deferred())
+	pause_menu.party_changed.connect(Game.autosave)
 	pause_menu.open_log.connect(func(): dialogue.open_log.call_deferred())
 	var sound := HarbourSound.new()
 	sound.name = "HarbourSound"
@@ -331,6 +332,8 @@ func play_scene(label: String) -> void:
 	refresh()
 	cues.looked_at(label)
 	Game.autosave()
+	if Game.choose_who_rests and pause_menu.open_newcomer():
+		Game.choose_who_rests = false
 
 
 func _on_deduction_dialogue(label: String) -> void:
@@ -339,11 +342,9 @@ func _on_deduction_dialogue(label: String) -> void:
 
 
 func _on_befriend(species: String, level: int) -> void:
-	if Game.state.party.size() >= DlgRunner.PARTY_MAX:
-		return
 	var c := Creature.create(species, level)
-	if c:
-		Game.state.party.append(c)
+	if c and not Game.state.knows(species):
+		Game.choose_who_rests = not Game.state.welcome(c)
 		dialogue.show_toast("%s joined the party" % GameData.speaker(species).get("name", c.display_name()))
 
 

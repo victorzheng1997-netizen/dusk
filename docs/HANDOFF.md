@@ -2,6 +2,14 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
+## Save slots, a fifth friend and quicker tests | 13 December 2026
+
+- **Three saves.** `user://save.json` is slot 1, with `save_2.json` and `save_3.json` beside it. Continue opens the one played last, Load picks one and New Game asks which slot to use. [SaveSlots](../game/core/save_slots.gd) only reads. `Game.save_path` is the game being played. The preview slot, rehearsals and tests set a path of their own and keep the old single-save title.
+- Finishing the prologue in any slot offers the skip to the funeral in the others.
+- **A fifth friend.** Four travel and the rest go in `GameStateData.resting`. Use `state.welcome()` to add anyone. If the party was full, set `Game.choose_who_rests` and the map asks after the scene. The Party page swaps friends once somebody is resting, so Chapter 1 never shows it. Wick can't be swapped out. Healing reaches everyone. Where they rest is a story decision still to make, so the screen only says "Resting". `tools/shoot.sh tools/shots/party_room.json build/party` films it.
+- The `party_full` check in Gull's quay scene is unchanged. New recruits don't need one.
+- **Tests** run in eight copies of Godot at once, each with a throwaway home folder, in about 15 seconds. `tools/test.sh --times` lists the slowest and `--jobs=1` runs them in a single copy. Tests never touch the player's saves.
+
 ## Controller and conversation log | 13 December 2026
 
 Dusk plays on a controller. Prompts name the buttons of whatever was touched last, with PlayStation shapes for a DualSense.
@@ -385,7 +393,7 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
 ## Tools
 
 - `tools/dev.sh`: import, rebuild the harbour if its sources changed, run the
-  tests (about 30 s). `tools/test.sh --only=name` for a subset.
+  tests (about 15 s). `tools/test.sh --only=name` for a subset.
 - `tools/compare.sh`: proves a cleanup changed nothing. It plays 13 recorded
   routes on the last commit and on your files, then compares every frame
   (about two minutes). Name routes to check only those. It can't hear
@@ -422,5 +430,3 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
 - Verify 60 fps at 1080p on an M1 Pro MacBook Pro. The M5 Max quick
   benchmark measures view cost and cannot establish this target.
 - Rook slides 0.1 to 0.4 m when a dialogue opens (Vic's call).
-- The four current species fit exactly. Before adding another recruit,
-  give the player a way to make room without removing Wick.

@@ -87,14 +87,10 @@ fi
 test_status="tests skipped"
 rc=0
 if [ "$run_tests" -eq 1 ]; then
-	if [ -n "$only" ]; then
-		godot --headless --fixed-fps 60 --path game --script res://tests/run_tests.gd -- "$only" >"$tmp/test.log" 2>&1 || rc=$?
-	else
-		godot --headless --fixed-fps 60 --path game --script res://tests/run_tests.gd >"$tmp/test.log" 2>&1 || rc=$?
-	fi
+	python3 tools/lib/run_tests.py ${only:+"$only"} >"$tmp/test.log" 2>&1 || rc=$?
 	summary="$(grep -E '^PASS [0-9]+ / FAIL [0-9]+' "$tmp/test.log" | tail -1 || true)"
 	if [ "$rc" -ne 0 ]; then
-		grep -E '^FAIL |^SCRIPT ERROR:|^ERROR:' "$tmp/test.log" >&2 || tail -20 "$tmp/test.log" >&2
+		grep -v '^PASS ' "$tmp/test.log" >&2 || true
 	fi
 	if [ -n "$summary" ]; then
 		if [ -n "$only" ]; then

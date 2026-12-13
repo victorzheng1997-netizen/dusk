@@ -15,7 +15,7 @@ static func _person(id: String, relation: String, fact: String, mood := "neutral
 static func people(s: GameStateData) -> Array[Dictionary]:
 	var notes: Array[Dictionary] = []
 	var file := s.case_file
-	var party := s.party.map(func(c): return c.species_id)
+	var party := (s.party + s.resting).map(func(c): return c.species_id)
 	if "wick" in party:
 		var wick := "Leans against my leg when she wants me to stay still."
 		if s.has_flag("photo_seen") or s.has_flag("wick_bus_ride"):

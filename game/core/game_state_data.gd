@@ -9,6 +9,8 @@ const LOG_KINDS := ["line", "narr", "choice", "break"]
 
 var flags := {}
 var party: Array = []  # of Creature
+## Friends there's no room for. They keep their level and can swap back in.
+var resting: Array = []  # of Creature
 var case_file := CaseFile.new()
 var map := "harbour"
 ## Rook's feet, in metres. INF means nowhere yet: the map uses its spawn.
@@ -38,6 +40,36 @@ func has_flag(f: String) -> bool:
 	return flags.get(f, false) == true
 
 
+func knows(species: String) -> bool:
+	return (party + resting).any(func(c): return c.species_id == species)
+
+
+## A new friend joins the party, or rests if it's full. True if they joined.
+func welcome(friend: Creature) -> bool:
+	var room := party.size() < DlgRunner.PARTY_MAX
+	(party if room else resting).append(friend)
+	return room
+
+
+## Wick goes where Rook goes.
+func can_rest(index: int) -> bool:
+	return index >= 0 and index < party.size() and party[index].species_id != "wick"
+
+
+func swap(index: int, rested: int) -> bool:
+	if not can_rest(index) or rested < 0 or rested >= resting.size():
+		return false
+	var out: Creature = party[index]
+	party[index] = resting[rested]
+	resting[rested] = out
+	return true
+
+
+func heal_everyone() -> void:
+	for c: Creature in party + resting:
+		c.heal_full()
+
+
 func remember(kind: String, text := "", who := "") -> void:
 	if kind == "break" and not log.is_empty() and log[-1].kind == "break":
 		return
@@ -51,6 +83,7 @@ func to_dict() -> Dictionary:
 		"version": SAVE_VERSION,
 		"flags": flags.keys(),
 		"party": party.map(func(c): return c.to_dict()),
+		"resting": resting.map(func(c): return c.to_dict()),
 		"case_file": case_file.to_dict(),
 		"map": map,
 		"position": [position.x, position.y, position.z] if has_position() else null,
@@ -66,12 +99,13 @@ static func from_dict(d: Dictionary) -> GameStateData:
 	for f in (fl if fl is Array else []):
 		if f is String:
 			s.flags[f] = true
-	var pa = d.get("party", [])
-	for cd in (pa if pa is Array else []):
-		if cd is Dictionary:
-			var c := Creature.from_dict(cd)
-			if c != null:
-				s.party.append(c)
+	for list in ["party", "resting"]:
+		var pa = d.get(list, [])
+		for cd in (pa if pa is Array else []):
+			if cd is Dictionary:
+				var c := Creature.from_dict(cd)
+				if c != null:
+					s.get(list).append(c)
 	var cf = d.get("case_file")
 	if cf is Dictionary:
 		s.case_file = CaseFile.from_dict(cf)

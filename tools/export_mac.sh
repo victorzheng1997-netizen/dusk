@@ -220,8 +220,10 @@ Choose New Game to start at five in the morning with Ada and the puppies.
 Walk up to the bottles and press Z. At eight, find the bus ticket in
 Ada's kitchen. Face the front door by the boots and press Z to leave.
 
-Continue keeps your saved progress. After finishing the prologue once,
-press X during the feed on a new run to skip to the funeral.
+There are three save slots. Continue opens the game you played last and
+Load lets you choose. New Game asks which slot to use. After finishing
+the prologue once, press X during the feed on a new run to skip to the
+funeral.
 
 On your return, walk right, then up the path to the chapel. Press Z
 at the doors. Leave by the centre aisle and find Ada's grave to the

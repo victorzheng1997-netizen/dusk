@@ -26,8 +26,13 @@ const MAPS := {
 var state := GameStateData.new()
 var story := {}
 var story_errors: Array[String] = []
-var save_path := "user://save.json"
+## Three games side by side. Use SaveSlots to choose between them.
+var slots: Array[String] = ["user://save.json", "user://save_2.json", "user://save_3.json"]
+## The one being played. The rehearsal, tests and dev runs set their own.
+var save_path := slots[0]
 var options := Options.load_from()
+## A new friend found the party full. The map asks once the scene is over.
+var choose_who_rests := false
 var busy := false:
 	set(v):
 		if v != busy:
@@ -173,9 +178,9 @@ func handle_battle_end(battle_id: String, result: String) -> String:
 			return b.on_leave
 		if result == "befriended":
 			var species: String = b.enemy.species
-			if state.party.size() >= DlgRunner.PARTY_MAX or state.party.any(func(c): return c.species_id == species):
+			if state.knows(species):
 				return b.on_leave
-			state.party.append(Creature.create(species, int(b.enemy.level)))
+			choose_who_rests = not state.welcome(Creature.create(species, int(b.enemy.level)))
 			state.set_flag(species + "_befriended")
 			return b.on_friend
 	if result == "won":
@@ -183,6 +188,5 @@ func handle_battle_end(battle_id: String, result: String) -> String:
 		# overworld saves when that dialogue ends.
 		state.set_flag(battle_id + "_won")
 		return b.get("on_win", "")
-	for c in state.party:
-		c.heal_full()
+	state.heal_everyone()
 	return b.get("on_lose", "")
