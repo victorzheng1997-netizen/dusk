@@ -70,6 +70,10 @@ kept dipping out of sight behind the wicker. Rook reached down and tapped
 twice on their knee. Up came the whole dog. She slept the whole way
 to the city. Rook needed the toilet for the last forty miles.
 
+Rook went off to the city in Ada's boots and still wears them. Ada wore
+Rook's old pair for the next nine years and never asked for hers back.
+Rook's are by her front door, with little teeth marks in the left one.
+
 That evening Rook phoned Ada from the hall of the boarding house. The pup
 was asleep on the bed, her tail sticking out from under the blanket like
 the wick of a candle. By the end of the call she had a name.
@@ -161,6 +165,10 @@ to call everyone in for supper. Wick went straight to the front door.
 Rook laughed so hard they had to sit down.
 
 They meant to tell Ada that story when they got there.
+
+When Ada died she was knitting a pair of gloves. One was finished and she
+was about halfway through the other. The finished one fits Rook. Nobody
+has said who they were for.
 
 At twenty-seven, Rook comes home with a black coat, the old key and a
 return ticket. Wick is nine. She keeps looking towards the headland
@@ -281,6 +289,11 @@ anything in the case file.
 - Wick is eight weeks old in the departure memory and the bedroom
   photograph. Switch to adult Wick at the nine-year cut on the bus
   and keep her grown throughout the present-day story.
+- Ada's kitchen clock needs winding once a week, so it has stopped by the
+  time Rook gets home. If the player winds it, it keeps ticking.
+- Coyle keeps a paper bag of herring heads in his coat at the cannery
+  office. Wick says the seal's breath smells like that. Nobody says aloud
+  that he feeds Drownbell himself.
 - Wick speaks to Rook in short, familiar sentences. She knows their habits,
   notices scents and sounds, and takes her share of the bed seriously.
   Keep room for silent gestures. Other creatures communicate through
