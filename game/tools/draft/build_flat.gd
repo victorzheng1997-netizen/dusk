@@ -40,9 +40,9 @@ func build(builder, root: Node3D) -> void:
 	_box("Cupboard", Vector3(2.75, 2.35, -2.5), Vector3(2.1, 0.7, 0.4), green)
 	_box("Stove", Vector3(1.7, 0.95, -2.3), Vector3(0.6, 0.05, 0.5), ink)
 	_prop("Pot", "kettle", 1.7, 0.97, -2.2)
-	_lamp("KitchenLamp", 3.5, 0.94, -2.35, 2.6)
-	# The front door, its mat, and the phone on the wall beside it.
+	_lamp("KitchenLamp", 2.2, 0.94, -2.35, 2.6)
+	# The front door and its mat. The phone sits at this end of the worktop,
+	# facing out into the room (telephone.gd).
 	_box("Door", Vector3(4.12, 1.1, 0.75), Vector3(0.1, 2.2, 1.1), ink)
 	_cloth("mat", 3.35, 0.8)
-	_box("Phone", Vector3(4.02, 1.3, -0.7), Vector3(0.12, 0.42, 0.3), b._block_mat("plaster_wall", 0.5, Color("#B5483C")))
 	_cloth("rug", -0.9, 0.75)

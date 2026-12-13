@@ -2,7 +2,25 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
-## Next session | Vic's Chapter 1 playtest
+## Expanded prologue rehearsal | 13 December 2026
+
+Run `tools/play_prologue_draft.sh` to play, or `tools/test_prologue_draft.sh` to check all three goodbyes at reading speed and on rapid Confirm. Automated runs have their own temporary saves and verify the funeral handoff. New Game still opens the short version.
+
+The five littermates now gather around Rook and head upstairs. Vic approved [lineup B](../art/reference/prologue/littermates/lineup-b-study.png) for all five siblings. All 30 sibling frames are in the rehearsal. Rook switches to one sock as Ada lifts the boot and sleeping puppy together. Ada now has walking and carrying frames. Check the count, lift and stairs in motion. The laundry basket and whistle gestures now finish on Confirm. The [production handoff](story/prologue-expanded.md#review-and-production-handoff--13-december) records the original gaps. Headless Godot reports a dummy shader allocation on exit even with the churchyard loaded separately.
+
+Vic chose the [right pair, B](../art/reference/prologue/city/family-ab.png). Jean wears a cranberry dressing gown and Mr Dunmore a teal cardigan. In part 5, take the café detour, then walk away from Wick at the bench. Rook admits trying to leave. That route now rejoins the shoe change and first bus. On a second run, interact with Wick to spot the tartan slipper. Walking behind the sign directly also works. Jean kneels to fit the shoes and helps her dad up. He waves at the first bus and walks home with her in Rook’s coat. Rook stays in shirtsleeves on the bench. The driver’s reply is narrated.
+
+Vic chose [baker A](../art/reference/prologue/city/baker-ab.png), with the white cap and copper moustache. Try the shop next door before Alder’s Bread. The baker has the heel already cut, hands Rook the loaf, then kneels for Wick. Both gestures finish on Confirm. Automated choice 1 tries the near bakery first. All routes check the handoff.
+
+Run `tools/play_prologue_draft.sh --part=6` for the telephone. Rook now has standing and seated phone poses. The receiver and cord follow the poses. Wick carries one slipper at a time before dawn. Auto checks both drops, the receiver back on its hook and Wick resting her chin before the second call. The rendered pass was muted. The phone is still rehearsal geometry.
+
+## Review checkpoint | 13 December 2026
+
+Vic paused after review to start a fresh thread. The [expanded prologue](story/prologue-expanded.md#review-and-production-handoff--13-december) has a scene-by-scene production handoff. Run `tools/play_prologue_draft.sh` for the separate rehearsal save. New Game still uses the short opening. Three automated routes reached the funeral in about nine simulated minutes. Check the new art rule in [AGENTS.md](../AGENTS.md) before production. No new art was made in this review.
+
+The [Chapter 2 options](story/chapter-2-options.md) include Astra's review and a proposed alternate route. Full spoilers. Keep the decisions open and out of the playtest. The storyboard is unchanged.
+
+## Vic's Chapter 1 playtest
 
 Give Vic a chance to play through Chapter 1 before starting Chapter 2.
 Vic is happy with the writing overall and dropped the strict 9/10 target.

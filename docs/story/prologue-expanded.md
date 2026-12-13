@@ -1,20 +1,20 @@
 # Prologue | Before We Left, the longer version
 
-**Draft, 13 December 2026.** Written by Claude and Neon, with Vic's notes. It isn't in the real game yet. There's a rough playable version with stand-in art: run `tools/play_prologue_draft.sh`. The current prologue stays as it is until Vic approves this.
+**Draft, 13 December 2026.** Written by Claude and Neon with Vic's notes. Reviewed and revised by Astra. It isn't in the real game yet. There's a rough playable version with stand-in art: run `tools/play_prologue_draft.sh`. The current prologue stays as it is until Vic approves this.
 
 **What it's for:** by the time Rook and Wick get off the bus for the funeral, the player should know Ada, know how Wick behaves and have a reason to trust her.
 
-| | Scene | Wick | Status | Rough time |
+| | Scene | Wick | Status | Rehearsal |
 | --- | --- | --- | --- | --- |
-| 1 | The five o'clock feed | Puppy | New | 2 min |
-| 2 | The ticket hunt | Puppy, upstairs | Already in the game, new opening | 1.5 min |
-| 3 | The bus stop | Puppy | Already in the game, two new lines | 1.5 min |
-| 4 | First night in the city | Puppy | New | 2 min |
-| 5 | The man in his slippers | Three | New | 3.5 min |
-| 6 | The telephone | Nine | New | 2.5 min |
-| 7 | The last bus | Nine | Already in the game, one changed line | A few seconds |
+| 1 | The five o'clock feed | Puppy | New | 1:12 |
+| 2 | The ticket hunt | Puppy, upstairs | Already in the game, new opening | 0:39 |
+| 3 | The bus stop | Puppy | Already in the game, two new lines | 0:57 |
+| 4 | First night in the city | Puppy | New | 1:33 |
+| 5 | The man in his slippers | Three | New | 2:03 |
+| 6 | The telephone | Nine | New | 2:27 |
+| 7 | The last bus | Nine | Already in the game, one changed line | 0:05 |
 
-Times are guesses until somebody plays it. Directions are in *italics*. Choices start with an arrow.
+These are simulated reading times from the direct “You” route. The launcher truncates each part to whole seconds. The full run took 9:00. Two alternate passes took 9:03 and 9:04. This tests pacing and progression, not how long a first-time human reader needs. Directions are in *italics*. Choices start with an arrow.
 
 ---
 
@@ -37,6 +37,8 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 *The player walks to the table. There's a small flame underneath it.*
 
 > The littlest one has squeezed herself into the corner.
+
+*Retire each unsuccessful option after one try. Sitting down is always available.*
 
 → **Reach under the table.**
 
@@ -80,7 +82,7 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 - Sitting down and waiting is how the player befriends Gull in Chapter 1.
 - The lease on the desk has "Dogs allowed" circled twice. Anyone who finds it in the next scene will know what Rook was going to ask.
 - Rook wears Ada's boots from here on. Rook's old pair has the teeth marks.
-- The player hears Ada's whistle from Ada. The next time is at her grave.
+- The player hears Ada's whistle from Ada. It comes back down the phone on Sunday.
 
 ---
 
@@ -88,7 +90,7 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 
 *The scene in the game now, with a new first line. Daylight. Rook's at the front door with their coat on, ready to go.*
 
-> Eight o'clock. The bus goes at half past.
+> Eight o'clock. Rook's bus to the city leaves in half an hour.
 
 **Ada:** Want me to walk you to the bus?\
 **Young Rook:** Ada, it's one street. I think I'll manage.\
@@ -99,7 +101,9 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 
 *The rest plays as it does today: the lease, the bottles, the school coat, the sock, the teapot and the two tickets. Ada stays on the stairs. This time the player knows what she's got up there.*
 
-**One small fix.** The bottles on the dresser are now the ones Rook just used, so that line needs a tweak.
+*At the dresser:*
+
+> This morning's bottles, upside down to dry. One has teeth marks.
 
 ---
 
@@ -136,13 +140,9 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 
 *The player goes to the bed.*
 
-→ **Reach under the bed.**
-
-*Her flame shrinks back into the corner.*
-
 → **Sit on the floor with your back to the bed.**
 
-*Same as the kitchen. This time nobody tells the player what to do. She comes out, leans her whole side against Rook's leg and stays there until the machines stop.*
+*Rook remembers the kitchen. Let the player settle beside the bed without repeating the wrong answers. She recognises them sooner this time. She comes out, leans her whole side against Rook's leg and stays there until the machines stop.*
 
 **Young Rook:** I don't like it much either.
 
@@ -190,7 +190,7 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 **Ada:** Is she in her basket?\
 **Young Rook:** She was. She's under my blanket now.\
 **Ada:** Already?\
-**Young Rook:** All I can see is the end of her tail. It's sticking out like a wick.
+**Young Rook:** Just her tail sticking out. Looks like a candle wick.
 
 *The blanket moves. Two ears come out.*
 
@@ -213,7 +213,10 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 
 > Three years later. They still live above the laundry.
 
-**Rook:** Breakfast?\
+**Rook:** Breakfast?
+
+*Wick sniffs along the street, then looks back at Rook. Give the player a moment to see who answers.*
+
 **Wick:** The good bakery.\
 **Rook:** That's twenty minutes away.\
 **Wick:** You need the walk.
@@ -232,10 +235,10 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 
 **Jean:** Rook! Have you seen my dad?\
 **Rook:** No. What's happened?\
-**Jean:** His bed's empty and the front door was open. He's only got his slippers on, I've got his shoes here.\
+**Jean:** The front door was wide open. He went out in his slippers.\
 **Rook:** Is there anywhere he likes to go?\
 **Jean:** The café. He goes every day. I'm going there now.\
-**Rook:** Can we borrow one of those?
+**Rook:** Are those his shoes? Can I borrow one?
 
 *Rook holds it out. Wick takes her time.*
 
@@ -251,10 +254,8 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 
 *She leads them down to the main road. There's a bus shelter with an empty bench and a big advert on the end wall. Wick lies down in front of the bench.*
 
-**Rook:** There's nobody here.\
-**Wick:** He's here.\
-**Rook:** Wick, it's an empty bench.\
-**Wick:** He's *here*.
+**Rook:** There's nobody on the bench.\
+**Wick:** He's here.
 
 *The player has control.*
 
@@ -287,6 +288,10 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 **Mr Dunmore:** There's a dog on my feet.\
 **Jean:** That's Wick, Dad. She lives upstairs.\
 **Jean:** How did you find him?\
+**Rook:** Wick did. She wouldn't budge till I looked.
+
+*If the player started to leave instead, Rook admits it.*
+
 **Rook:** Wick did. I was trying to leave.
 
 *Jean gets his shoes on him and takes him home. He waves at the first bus. The driver waves back.*
@@ -406,9 +411,7 @@ Times are guesses until somebody plays it. Directions are in *italics*. Choices 
 **Wick:** That's Ada's key.\
 **Rook:** Yeah.
 
-*The player closes the suitcase.*
-
-> The case snaps shut.
+*The player closes the suitcase. Hold for the snap of the latch.*
 
 **Rook:** Come on, love.
 
@@ -434,7 +437,15 @@ The grave and the quay used to explain these calls. Now the player has heard the
 > **Rook:** You were still on the phone. I could've just told you.
 
 > *On the quay*\
-> **Rook:** I keep going over that phone call.
+> **Rook:** I don't remember hanging up.\
+> **Wick:** You sat on the floor.\
+> **Rook:** You brought me both slippers.\
+> **Rook:** I remember Pike writing something down.\
+> **Wick:** You kept asking him to say it again.\
+> **Rook:** When he called back, he said she slipped.\
+> **Rook:** So who saw her fall?
+
+Keep the pen audible on Thursday and name the writing here for players with sound off. Let the report supply the exact time again at the gate.
 
 ---
 
@@ -460,18 +471,27 @@ The grave and the quay used to explain these calls. Now the player has heard the
 | **Sound** | Ada's whistle, washing machines, a telephone and a pen on paper. The whistle would be used in Chapter 1, too. |
 | **Code** | Wick walking ahead and waiting at corners. Sitting still so a puppy comes to you. |
 
-## How we'd build it
+## Review and production handoff | 13 December
 
-| | What happens | Good and bad |
+Keep all seven parts for the next human playtest. Leave the suitcase chapter cut. The question to watch is when the player first wants to get back to Greyhallow. If the last stretch drags, trim repeated travel and prompts before cutting the wait between the calls.
+
+| Part | What to preserve | What still needs to read in the finished scene |
 | --- | --- | --- |
-| **A. Rough version first (our pick)** | Build all seven scenes with plain rooms and the art we already have. Vic plays it, then we cut and make the final art. | We find out what drags before anyone paints it. It'll look unfinished the first time. |
-| **B. One scene at a time** | Finish the feed completely, then the first night, and so on. | Something lovely to look at early. We might finish a scene that gets cut. |
+| Feed | The player discovers that giving her space works. | Light the room before dawn. Five littermates need distinct movement. Show the puppy asleep on the boot, then Ada lifting both and carrying them up the stairs. She vanishes from Ada's arms in the stand-in. |
+| Tickets | State the city destination even for players who skip the lease. | Put the old boots away after the swap. Keep the door and bottles usable. Don't let a second kitchen visit imply Rook changed back. |
+| Bus | Let the player's question about the child ticket resolve when the ears appear. | Check all three replies and both invitations. Keep the puppy nameless in the UI. Cut to Laundry Row before the existing age transition. |
+| First night | Two steps towards Rook instead of four. Getting closer takes less time now. | Animate the lean, the blanket moving and the ears coming up at “wick”. Make her landing safe and funny. Rook needs a receiver and a sleeping pose. Decide whether the phone is in the room or on a landing with a sightline to the bed. |
+| City | The first answer comes after Wick sniffs. Rook only admits trying to leave if the player did. | Replace borrowed faces and clothes. Establish the shoe handoff and return. Test walking to the café, going around the sign first, leaving the bench and sitting beside Wick. Check that Wick is already at the bench when Rook speaks. |
+| Telephone | Keep paid leave, a promised visit, the whistle and the two trips for slippers. | Show the receiver, lowered hand, laugh and slide to the floor. Check the first call at 4:10, recovery at 6:10 and second call at 6:20. Let players hear the pen without telling them what Pike wrote. |
+| Last bus | Return to the original seat composition with grown Wick. | Carry the goodbye flags into the cottage. Test the grave and quay edits above, including silence at the grave. The launcher stops its timer before these conversations. |
+
+**Before moving any of this into New Game.** Preserve the real save and Continue path. Decide where a returning player can skip and how to preserve or select the goodbye memory. Keep part jumps, automatic play and rehearsal flags out of production. The rehearsal uses stand-in geometry, borrowed cast members and timed actions that can outlive a skipped beat. Test rapid Confirm during the lift, basket, whistle and lap gesture. Give each a defined landing pose. Resolve the shutdown resource warnings from the headless launcher. Check the pictures and audio in a rendered pass.
 
 ## Worth knowing
 
 - **Length.** This takes the prologue from about three minutes to about nine if you go straight through, and longer if you look at everything.
 - **The cut.** Today the puppy falls asleep in Rook's lap and we cut straight to nine years later in the same seat. Now the bus comes after the telephone scene.
-- **Our notes.** The background notes say Rook phoned from a boarding house that first night. The game already says 6 Laundry Row, so we've used that and would correct the notes.
+- **Our notes.** The background notes place the call in a boarding house hall. Reconcile that with the chosen phone placement at 6 Laundry Row once approved.
 - **Playing again.** Anyone starting a second game should be able to skip to the funeral.
 
 ---

@@ -110,7 +110,7 @@ for who, gestures in [("kit", ["hesitate", "fidget", "key"]),
     CONTRACT["chars/" + who] = {n: (128, 128) for n in
                                ["idle_down_0", "idle_up_0", "idle_right_0"] + ["pose_" + g for g in gestures]}
 POSES = {
-    "rook": "ready bend lower crouch kneel lift tap offer reach pet sit beckon lock key insert turn handle bow",
+    "rook": "ready bend lower crouch kneel lift tap offer reach pet sit beckon lock key insert turn handle bow phone phone_sit unbutton",
     "wick": "alert listen lower chin paw_lift paw_one paws sniff search happy uneasy growl sit sit_breathe sit_blink",
     "gull": "perch crouch wings_up wings_out wings_down land search peck",
     "tobias": "dip regret",
@@ -138,10 +138,27 @@ CONTRACT["chars/wick"].update({f"pose_{n}": (160, 96) for n in
 # Nine years earlier. These actors have their own costumes and gestures.
 CONTRACT["chars/young_rook"] = dict.fromkeys(
     char_names() + ["pose_" + n for n in "ticket reach lift hold tap offer".split()], (128, 128))
+CONTRACT["chars/young_rook_sock"] = dict.fromkeys(char_names() + ["pose_tap"], (128, 128))
 CONTRACT["chars/ada"] = dict.fromkeys(
     "idle_down_0 idle_up_0 idle_right_0 walk_up_0 walk_up_1 walk_up_2 walk_up_3 pose_bend pose_tie pose_camera pose_wave".split(), (128, 128))
+CONTRACT["chars/ada"].update(dict.fromkeys(
+    ["pose_carry"] + [f"{motion}_{i}" for motion in ("walk_right", "pose_carry") for i in range(4)],
+    (128, 128)))
 CONTRACT["chars/puppy_wick"] = dict.fromkeys(
     "idle_down_0 idle_right_0 pose_sleep pose_peek pose_held pose_paw".split(), (64, 64))
+for sibling in range(5):
+    CONTRACT[f"chars/litter_{sibling}"] = CONTRACT["chars/puppy_wick"].copy()
+# Alder's Bread and the walk home. These sets use profiles on the street.
+profile = ["idle_right_0"] + [f"walk_right_{i}" for i in range(4)]
+CONTRACT["chars/baker"] = dict.fromkeys(["idle_right_0", "pose_give", "pose_lower"], (128, 128))
+CONTRACT["chars/jean"] = dict.fromkeys(
+    profile + ["pose_kneel", "pose_help"] + [f"walk_link_{i}" for i in range(4)], (128, 128))
+CONTRACT["chars/dunmore"] = dict.fromkeys(
+    profile + ["pose_" + n for n in "sleep awake shoes wave coat coat_shoes rise wave_stand".split()],
+    (128, 128))
+CONTRACT["chars/rook_shirt"] = dict.fromkeys(
+    profile + ["idle_down_0", "pose_coat", "pose_drape", "pose_sit"], (128, 128))
+CONTRACT["props"].update(city_shoe=(32, 32), city_slipper=(32, 32), city_loaf=(32, 32), city_heel=(32, 32))
 CONTRACT["props"].update(day_window=(112, 112), wicker_basket=(80, 48), wicker_front=(80, 48))
 
 
@@ -164,7 +181,7 @@ def check_file(path, rel, want, palette):
         problems.append(f"{rel}: art must be visible with binary alpha")
     if rel.startswith(("normals/", "heights/")) and alpha.getextrema()[0] != 255:
         problems.append(f"{rel}: surface maps must be opaque")
-    if rel.startswith(("chars/", "battle/")) and not rel.startswith(("battle/effects/", "battle/placeholder/")):
+    if rel.startswith(("chars/", "battle/", "props/city_")) and not rel.startswith(("battle/effects/", "battle/placeholder/")):
         bounds = alpha.getbbox()
         airborne = rel.startswith(("chars/gull/pose_wings_", "chars/gull/walk_"))
         if not bounds or bounds[3] > want[1] - FOOT_INSET or (not airborne and bounds[3] != want[1] - FOOT_INSET):

@@ -90,6 +90,12 @@ Keep the viewpoint honest. Distinguish what Wick senses, what Rook infers and wh
 
 ## Direct for the screen
 
+**Build the art the story needs.** During the first blocking pass, write down the exact moment the player should notice a change. Check it with the art we have. If it reads as a stock pose, an unexplained jump or a line describing missing action, commission the missing portrait, sprite, prop, animation or combination as part of that scene. A deliberate still hold can be right. Give it a purpose.
+
+* Use a portrait for the change in someone's face, a world pose for what they do and animation when the order or weight of the movement matters. Watch the listener too.
+* For example, the second slipper only matters if we see Wick put the first down, look back and choose to go again. Plan the pickup, carry and release, the mouth contact and the empty return trip. Let Rook stay still.
+* Mark stand-ins in the brief. Follow [world art rules](../art/hd2d-style-guide.md) and Vic's design sign-off. Verify the intended read in motion, muted, at gameplay scale and on skip before marking the scene finished.
+
 Block the approach, the moment power changes hands and the exit. Sketch where Rook, Wick, the witness and the important object stand. Decide where the player looks while reading. A wider shot can establish distance. Move closer when a face, hand or hesitation becomes important. Tobias looking down at his boots earns that change.
 
 1. Check the default view, both portrait positions and the tallest choice menu. On the 640 by 360 grid, the shade begins at y 180. Aim to keep feet above y 262 and important gestures clear of the portraits. Choices lift the text. Check the [layout](../../game/dialogue/dialogue_layout.gd) in the actual build.
@@ -131,6 +137,7 @@ What still needs words
 Choice, immediate response and later callback
 Required facts, optional context and repeat visits
 Camera, gesture, sound, exit and skip behavior
+Missing art or motion, stand-ins, design approval and in-game check
 Case file, objective, save and retry effects
 First-time reaction, exact snag and proposed fix
 How it was verified and what remains uncertain

@@ -107,6 +107,17 @@ B fits a scene already in the prologue. Young Rook says, "I thought you were goi
 
 Lettie's challenge gives Kit something to lose. I'd leave out any suggestion that Kit killed Ada for the house. She didn't know it was coming to her, so the suspicion would last about a minute.
 
+## Lead writer review | 13 December
+
+**Working preference, pending Vic.** I lean towards B for the first two decisions, A for the morning and B for the house. Keep Claude's alternate below until after the blind playtest. Certainty about a suspect alone doesn't tell us whether a reveal works. Ask the player which pieces of evidence got them there and what would change their mind.
+
+* **The order.** With B, let the player reconstruct the actual words Pike heard, then prove what happened independently. Give them a satisfying way to show intent through a later choice, such as who authorised the cover-up after learning exactly how Ada died. A player who reports the words honestly should be able to finish the case. Don't make an ambiguous sentence carry the entire ending.
+* **Fairness if we choose C.** Put the clerk in ordinary contact with the player early. Give him a reason to matter beyond his initials. Let a curious player compare two examples of the handwriting as soon as both are in hand. The hearing can prompt a second look for everyone else. Check the notebook's claim about whose tobacco it is and the old-save fallback as well as the spoken scene.
+* **Ada's entries.** Let players turn the pages themselves. A shorter entry might just mean a busy day. Put a meticulous entry for a different customer on the same page as one of the dates. Let Kit notice that Ada still weighed every puppy to the gram. Save the verdict on what Ada understood.
+* **Kit's morning.** Honour `kit_tomorrow` before anyone opens the case file. She asked for Mum to be home. Establish that Mum is back from her shift and let Kit choose where they sit. With only `asked_kit`, let Rook apologise for asking outside. If they never asked, start with the tag. On all routes give Kit a concrete goal for the day and the player a way to follow it.
+* **Trust.** If pressed about who knew, let Kit set a limit out loud. Try “I can tell you where I was. Can we leave the rest till I've got them out?” Let Rook ask which animals. Give Kit a credible safety concern now and a change in circumstances before Chapter 5. Don't replay the same refusal for three chapters.
+* **The house.** Let the first breakfast belong to Kit and Rook. Give the letter its own return to the cottage after the rescue, away from the book and the last phone call. Make room for Rook to be hurt even if they agree. Establish what access Kit actually has while Lettie considers a challenge.
+
 ## How Chapter 2 could play
 
 This uses Claude's picks. It needs two new places: the council records room and a holding pen on the marsh. The cottage, the quay, the inn and the marsh are already built.
@@ -124,6 +135,18 @@ The will needs a quiet moment too, as a letter from Lettie's lawyer at breakfast
 **With A or B,** Silas owns up to the payment in step 1 and a stranger runs the records room. The rest stays the same.
 
 **With C,** the request form goes in the case file with Sam's initials on it. Nobody mentions them. After the tape in Chapter 4, Rook goes back and looks.
+
+### Revised playable route to rehearse
+
+1. **At the latch.** Resume with the report still beside the slip. Let the player choose what to show. A full signature can't settle initials. Leave with a records request and a reason to come back in daylight. Keep a way to check on Drownbell on either outcome.
+2. **At breakfast.** If promised, hear Kit first. Otherwise let her join over the tag at the records room. Give the other route the same shift information before it becomes evidence. Let Pip try to get a seat on Kit's lap while they eat. One ordinary interruption is enough.
+3. **At the counter.** Ask the player to match one numbered tag to a treatment bill. The seller's name points home. Give a player who returns to the counter the same documents, with their last comparison intact.
+4. **At the kennels.** Kit opens the book before Rook finishes explaining it. The player compares entries. Give Kit the decision to go check on an animal due for collection. Show a pickup time or destination so the next trip follows from something the player found.
+5. **On the road.** Let players show the driver the collection discrepancy and ask him to open the pen, or explicitly challenge him. Give him a reason to cooperate, such as a receipt he's expected to sign for an animal he hasn't seen. If he refuses, Wick can follow the van and Kit can use her work access. No dropped key required. Losing or walking away must leave a path back.
+6. **At the pen.** One frightened animal holds back. In the kitchen the player waited for Wick. Here they can step back and let her do the waiting. Allow a quiet route with just Wick, including after a battle. The treatment card stays available regardless of recruitment or party capacity. Check who can safely take the animal tonight.
+7. **Back home.** Give the house news space, then return control. Let the player place the call about the collar. End on the competing collection request. Keep the vet's number and the next destination in the case file.
+
+**Continuity checks.** Chapter 1 can end without questioning Kit about midnight, without the torn page, without Lettie's confidence and with either seal outcome. Don't assume those conversations. The office ending shows a latch lifting. The case page already names a visitor, so check when that page becomes readable. Decide if the old animal Ada bought back is alive before assigning the tag to a recruit. A treatment record can link two animals without making them the same one. Track Grace's request separately from what the player can prove.
 
 ## Loose threads from Chapter 1
 

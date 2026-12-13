@@ -29,20 +29,27 @@ ada(warm): She's been under the table since you brought that suitcase down.
 * Sit down with your back to her. -> d1_sit
 
 === d1_reach
+@set d_reached
 @pose draft shy
 @beat 700
 young_rook(nervous): Okay. Sorry.
 ada(soft): Sit down with her a minute. She doesn't like being grabbed.
+@if d_offered_milk -> d1_wait
 * Hold out the bottle. -> d1_bottle
 * Sit down with your back to her. -> d1_sit
 
 === d1_bottle
+@set d_offered_milk
 @pose draft peek
 @beat 900
 @pose draft shy
 @beat 500
 young_rook(neutral): It's the same milk everyone else got.
+@if d_reached -> d1_wait
 * Reach under the table. -> d1_reach
+* Sit down with your back to her. -> d1_sit
+
+=== d1_wait
 * Sit down with your back to her. -> d1_sit
 
 === d1_sit
@@ -75,7 +82,7 @@ ada(warm): She's asleep on it. Take mine, they're by the door.
 # 2. The ticket hunt. The rest of it is the real script.
 
 === before_we_left
-> Eight o'clock. The bus goes at half past.
+> Eight o'clock. Rook's bus to the city leaves in half an hour.
 ada: Want me to walk you to the bus?
 young_rook: Ada, it's one street. I think I'll manage.
 ada: All right, all right. Got your ticket?
@@ -145,13 +152,6 @@ young_rook(neutral): Well, it's got a window.
 young_rook(nervous): Hey, it's all right. It's only the laundry.
 
 === d4_bed
-@if d_tried_sitting -> d4_sit
-* Reach under the bed. -> d4_reach
-* Sit on the floor with your back to the bed. -> d4_sit
-
-=== d4_reach
-@pose draft shy
-@beat 700
 * Sit on the floor with your back to the bed. -> d4_sit
 
 === d4_sit
@@ -222,7 +222,7 @@ ada(neutral): Is she in her basket?
 young_rook(nervous): She was. She's under my blanket now.
 ada(warm): Already?
 @pose draft tail
-young_rook(happy): All I can see is the end of her tail. It's sticking out like a wick.
+young_rook(happy): Just her tail sticking out. Looks like a candle wick.
 @pose draft ears
 @beat 1200
 young_rook(surprised): Oh. Hello.
@@ -238,9 +238,14 @@ young_rook(happy): That was Wick.
 === d5_start
 > Three years later. They still live above the laundry.
 rook(warm): Breakfast?
+@pose draft bakery
+@beat 850
 wick(hopeful): The good bakery.
 rook(wry): That's twenty minutes away.
 wick(neutral): You need the walk.
+
+=== d5_nothing
+@end
 
 === d5_near
 wick(skeptical): Not that one.
@@ -248,18 +253,25 @@ rook(neutral): It's right here.
 wick(neutral): He never gives me the end.
 
 === d5_good
-> The baker cuts the end off a loaf and gives it to Wick. The rest goes in Rook's bag.
+@pose draft buy_loaf
+@beat 1750
+@pose draft give_heel
+@beat 2200
 
 === d5_jean
+@pose draft meet_jean
+@beat 750
 jean: Rook! Have you seen my dad?
 rook(concerned): No. What's happened?
-jean: His bed's empty and the front door was open. He's only got his slippers on, I've got his shoes here.
+jean: The front door was wide open. He went out in his slippers.
 rook(neutral): Is there anywhere he likes to go?
 jean: The café. He goes every day. I'm going there now.
-rook(neutral): Can we borrow one of those?
+rook(neutral): Are those his shoes? Can I borrow one?
 @pose draft sniff
 @beat 1500
 wick(alert): Soap. And toast.
+@pose draft return_shoe
+@beat 550
 rook(neutral): Can you find him?
 @pose draft jean_goes
 
@@ -271,12 +283,11 @@ wick(alert): He went this way.
 jean: It's shut. He isn't here.
 
 === d5_bench
-rook(neutral): There's nobody here.
+rook(neutral): There's nobody on the bench.
 wick(neutral): He's here.
-rook(neutral): Wick, it's an empty bench.
-wick(neutral): He's *here*.
 
 === d5_leave
+@set d_walked_away
 rook(neutral): Come on, Wick.
 wick(neutral): No.
 
@@ -290,6 +301,7 @@ wick(neutral): No.
 @pose draft advert_gone
 @beat 600
 rook(concerned): Mr Dunmore? Are you all right?
+@pose draft dunmore_wakes
 dunmore: I'm not asleep. I'm early.
 rook(neutral): What are you early for?
 dunmore: The ten to six. I'm driving it.
@@ -309,6 +321,8 @@ dunmore: Oh. I wondered where they were.
 @goto d5_jean_comes
 
 === d5_jean_comes
+@pose draft coat
+@beat 2900
 @pose draft feet
 @beat 1500
 @pose draft jean_comes
@@ -317,12 +331,24 @@ jean: Dad!
 dunmore: There's a dog on my feet.
 jean: That's Wick, Dad. She lives upstairs.
 jean: How did you find him?
+@if d_walked_away -> d5_admit
+rook(warm): Wick did. She wouldn't budge till I looked.
+@goto d5_bus
+
+=== d5_admit
 rook(wry): Wick did. I was trying to leave.
+@goto d5_bus
+
+=== d5_bus
+@pose draft shoes_on
+@beat 1650
+@pose draft help_up
+@beat 3300
 @pose draft first_bus
-@beat 3000
-> Mr Dunmore waves at the first bus. The driver waves back.
+@beat 3700
+> The driver waves back.
 @pose draft they_go
-@beat 2600
+@beat 3250
 
 === d5_sorry
 rook(neutral): Sorry. You did say.
@@ -359,7 +385,7 @@ wick(neutral): It's Sunday.
 
 === d6_call
 @pose draft answer
-@beat 500
+@beat 1700
 rook(warm): Hello, Ada.
 ada(warm): Hang on. No. Drop it! Sorry, one of the new ones has got my bootlace.
 rook(wry): Which boot?
@@ -407,7 +433,7 @@ ada(warm): Put me on, then.
 @pose draft to_the_door
 @beat 1900
 @pose draft on_the_mat
-@beat 1300
+@beat 1600
 ada(neutral): Rook? What's she done?
 rook(warm): I'll tell you when I get there. I want to see your face.
 ada(warm): Next weekend, then.
@@ -418,7 +444,7 @@ rook(warm): Next weekend.
 
 === d6_pike
 @pose draft answer
-@beat 500
+@beat 900
 rook(neutral): Hello?
 pike(neutral): Rook? It's Sergeant Pike, in Greyhallow. I'm sorry about the hour.
 rook(concerned): What's happened?
@@ -450,7 +476,7 @@ rook(grieving): Yeah.
 === d6_case
 @pose draft shut_case
 @beat 900
-> The case snaps shut.
+@beat 600
 rook(neutral): Come on, love.
 
 # 7. The last bus
@@ -487,18 +513,17 @@ rook(grieving): You were still on the phone. I could've just told you.
 
 === phone_memory
 > The wreath knocks against a post.
-rook(neutral): I keep going over that phone call.
+rook(neutral): I don't remember hanging up.
 @pose wick chin
-wick(comforting): I brought you both slippers.
-rook(neutral): Yeah. It was 4:10 in the morning and you still went back for the other one.
+wick(comforting): You sat on the floor.
 @pose rook kneel
-rook(grieving): He kept telling me the boats were still out looking for her.
+rook(warm): You brought me both slippers.
 @pose wick listen
-rook(wary): And the whole time, scratch, scratch. I could hear his pen.
+rook(thinking): I remember Pike writing something down.
 @pose wick comfort
 wick(neutral): You kept asking him to say it again.
 @pose rook hold
-rook(neutral): Then he calls back and says she slipped off the pier. Just an accident.
+rook(wary): When he called back, he said she slipped.
 @pose rook rise
 @pose wick look_up
 rook(wary): So who saw her fall?

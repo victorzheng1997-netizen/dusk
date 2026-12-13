@@ -83,11 +83,14 @@ func build(builder, root: Node3D) -> void:
 	for s in [-1, 1]:
 		_box("BenchLeg%d" % s, Vector3(3.65 + s * 0.55, 0.2, 10.95), Vector3(0.1, 0.4, 0.36), wood)
 	_box("Advert", Vector3(5.4, 1.28, 10.75), Vector3(1.8, 1.9, 0.08), b._block_mat("plaster_wall", 0.7, Color("#D9A441")), true)
-	_label("AdvertText", "HOLIDAYS\nBY THE SEA", Vector3(5.4, 1.45, 10.81), 44, Color("#2D3550"))
+	_label("AdvertText", "HOLIDAYS\nBY THE SEA", Vector3(5.4, 1.45, 10.81), 35, Color("#2D3550"))
 	_wall("ShelterStop", Vector3(2.8, 1, 10.1), Vector3(0.2, 2, 1.4))
 	_prop("chapel_stop", Vector3(7.4, 0, 11.6))
 	# His slipper, for anyone who gets down low enough.
-	_box("Slipper", Vector3(5.0, 0.1, 10.5), Vector3(0.3, 0.14, 0.16), b._block_mat("plaster_wall", 0.9, Color("#B23A3A")))
+	var slipper := WorldScale.sprite(load("res://art/world/props/city_slipper.png"))
+	slipper.offset.y -= 8
+	slipper.position = Vector3(5.0, 0, 10.5)
+	b._add(world, slipper, "Slipper")
 
 
 func _box(id: String, centre: Vector3, size: Vector3, mat: Material, solid := false) -> void:

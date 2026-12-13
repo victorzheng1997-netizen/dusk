@@ -6,6 +6,12 @@ Sol (art), others as Vic brings them in. These rules apply to every agent.
 
 ## Art
 
+- **Let the scene decide what art we make.** When a story beat needs a new
+  portrait, expression, sprite, prop or animation to read clearly, include it
+  in the scene's scope. Stand-ins are fine for rehearsal. Before calling the
+  scene finished, check it at gameplay speed, with the text box up and on skip.
+  See the [direction checklist](docs/story/dialogue-and-text.md#direct-for-the-screen).
+
 - **Image editing software: PhotoCraft** (`/Applications/PhotoCraft.app`). Use it
   for all pixel cleanup and editing. Do not install or use any other image
   editor, and remove any you installed earlier.
