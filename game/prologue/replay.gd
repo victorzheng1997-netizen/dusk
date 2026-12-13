@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Lets someone who has seen the prologue go straight to the
-## funeral. X opens it during the first scene, and nothing asks them to.
+## funeral. Back opens it during the first scene, and nothing asks them to.
 
 signal picked(goodbye: int)
 
@@ -140,12 +140,12 @@ func _process(delta: float) -> void:
 		elif draft.auto:
 			_auto_pick(delta)
 		return
-	# X also closes the pause menu, so it has to have been free a frame ago.
+	# Back also closes the pause menu, so it has to have been free a frame ago.
 	var could := can_open()
 	if could and _could and (Input.is_action_just_pressed("cancel") or draft.auto):
 		open()
 	_could = could
-	# Long enough to notice, then out of the picture. X still works.
+	# Long enough to notice, then out of the picture. Back still works.
 	var shown: bool = could and draft.ended == ""
 	_hint.modulate.a = move_toward(_hint.modulate.a, 1.0 if shown else 0.0, delta * 4.0)
 

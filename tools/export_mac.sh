@@ -200,8 +200,8 @@ DUSK  (Chapter 1 preview)
 
 Controls
   Arrows or WASD   move        Shift  run
-  Z / Space / Enter  talk, confirm
-  X / Backspace    back        C      case file
+  J / Space / Enter  talk, confirm
+  K / Backspace    back        I      case file
   Esc              menu (save, sound, display, graphics)
   L                read back what people said
 
@@ -217,24 +217,24 @@ change it. Native fills the available 16:9 area. Render scale changes
 the 3D world only. The panel shows both render and output sizes.
 
 Choose New Game to start at five in the morning with Ada and the puppies.
-Walk up to the bottles and press Z. At eight, find the bus ticket in
-Ada's kitchen. Face the front door by the boots and press Z to leave.
+Walk up to the bottles and press J. At eight, find the bus ticket in
+Ada's kitchen. Face the front door by the boots and press J to leave.
 
 There are three save slots. Continue opens the game you played last and
 Load lets you choose. New Game asks which slot to use. After finishing
-the prologue once, press X during the feed on a new run to skip to the
+the prologue once, press K during the feed on a new run to skip to the
 funeral.
 
-On your return, walk right, then up the path to the chapel. Press Z
+On your return, walk right, then up the path to the chapel. Press J
 at the doors. Leave by the centre aisle and find Ada's grave to the
 right of the chapel. The path between the two lamps leads to the quay.
 
-Talk to Kit by the cottage. Face the front mat or stairs and press Z
+Talk to Kit by the cottage. Face the front mat or stairs and press J
 to change rooms. Progress saves on arrival and after conversations.
 
 The Drowned Lantern is west of the pier. Ask Bryony about a room.
-Press C for the notebook and use left or right to change tabs. On
-Evidence, use Z to mark two clues, then Z again to connect them.
+Press I for the notebook and use left or right to change tabs. On
+Evidence, use J to mark two clues, then J again to connect them.
 
 Find Ada's note in the downstairs desk and follow Gull to the boards.
 Take the path east to the salt marsh.

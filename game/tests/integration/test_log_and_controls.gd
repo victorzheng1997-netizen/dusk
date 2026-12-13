@@ -88,14 +88,14 @@ func test_prompts_fit_and_name_the_right_buttons():
 	T.ok(h.case_ui._hint.text.contains("○  Close"), h.case_ui._hint.text)
 	T.ok(_width(h.case_ui._hint) <= h.case_ui._hint.size.x, h.case_ui._hint.text)
 	Controls.use(Controls.KEYS)
-	T.ok(h.case_ui._hint.text.contains("X  Close"))
+	T.ok(h.case_ui._hint.text.contains("K  Close"))
 	h.case_ui.close()
 	_done(h)
 
 
 func test_no_prompt_is_stuck_on_the_keyboard():
 	# Every label that names a key has to go through Controls.
-	var key := RegEx.create_from_string("\"[^\"]*(\\b[ZXCL]\\b {2,}|WASD|W / S|A / D|\\bEsc\\b|Z or X)[^\"]*\"|text = \"Z\"")
+	var key := RegEx.create_from_string("\"[^\"]*(\\b[JKIL]\\b {2,}|WASD|W / S|A / D|\\bEsc\\b|J or K)[^\"]*\"|text = \"J\"")
 	for dir in ["ui", "case", "dialogue", "world", "battle", "prologue"]:
 		for file in DirAccess.get_files_at("res://" + dir):
 			if file.ends_with(".gd"):

@@ -11,7 +11,7 @@ extends Node
 ##                   time. With --auto, takes it and checks the funeral save
 ##   --continue      restarts the saved part or resumes Chapter 1.
 ##                   Anything else starts the prologue again and saves over it
-## Someone who has finished the prologue gets that offer anyway: X in Part 1.
+## Someone who has finished the prologue gets that offer anyway: Back in Part 1.
 
 
 func _ready() -> void:

@@ -266,7 +266,7 @@ func _interaction_target() -> Dictionary:
 	return {} if best_label == "" else {"label": best_label, "actor": best_actor, "spot": best_spot}
 
 
-## The word beside the key: what Z does to this target.
+## The word beside the key: what Confirm does to this target.
 func action_for(target: Dictionary) -> String:
 	if MapPassage.available(target.label):
 		return MapPassage.DOORS[target.label][3]

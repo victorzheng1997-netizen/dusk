@@ -101,7 +101,7 @@ func test_pause_graphics_keyboard_layout_and_reload():
 	T.eq(Game.options.graphics, "balanced")
 	T.ok(not h.get_node("Environment").environment.volumetric_fog_enabled)
 	var panel := menu._settings
-	T.ok(menu._values[-1].text.contains("Balanced") and menu._keys.text.contains("X   Back"))
+	T.ok(menu._values[-1].text.contains("Balanced") and menu._keys.text.contains("K   Back"))
 	T.ok(Rect2(Vector2.ZERO, Options.GRID).encloses(panel.get_rect()))
 	T.ok(menu._readout.get_visible_line_count() == 4)
 	await _press("confirm")

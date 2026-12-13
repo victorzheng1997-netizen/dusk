@@ -111,7 +111,7 @@ func _withdraw_skip() -> void:
 		replay = null
 
 
-## What X does belongs to whoever owns the save, so the owner overrides this.
+## What Back does belongs to whoever owns the save, so the owner overrides this.
 func _skip_with(_answer: int) -> void:
 	_withdraw_skip()
 
@@ -1434,7 +1434,7 @@ func _basket(at: Vector3) -> void:
 	_sprite_prop("BasketFront", "wicker_front", at + Vector3(0, 0, 0.08))
 
 
-## Something to press Z on. `mark` is where the star floats.
+## Something to press Confirm on. `mark` is where the star floats.
 func _spot(label: String, at: Vector3, size: Vector3, mark := Vector3.INF, word := "", kind := "examine") -> Trigger:
 	var t := Trigger.new()
 	t.trigger_id = label

@@ -18,9 +18,9 @@ Dusk plays on a controller. Prompts name the buttons of whatever was touched las
 | --- | --- | --- |
 | Move | WASD or arrows | Left stick or D-pad |
 | Run | Shift | R2 or Square |
-| Interact, next line, select | Z | Cross |
-| Back | X | Circle |
-| Case file | C | Triangle |
+| Interact, next line, select | J | Cross |
+| Back | K | Circle |
+| Case file | I | Triangle |
 | Conversation log | L | L1 |
 | Pause menu | Esc | Options |
 
@@ -44,7 +44,7 @@ Use `tools/play_prologue_draft.sh --continue` to restart the current part or res
 
 Walk up to the bottles, the bed, the phone and the suitcase. Each star gives way to a prompt naming the action. In Laundry Row, press Confirm once to sit by the bed. Move away before Wick comes out and check that the prompt changes to “Sit back down”.
 
-Returning players can press X in Part 1 to skip to the funeral. The menu offers the original three goodbyes, marks the last one if known and lets you go back with X, Esc or Keep playing. The hint fades after the opening exchange. Use `tools/play_prologue_draft.sh --replay` to preview the menu without a completed save. The rehearsal remembers a finish in `user://prologue_draft_finished.json`. It reads the player save to recognise a returning player, never writes to it and keeps the manual rehearsal in its own slot. The route script also checks all three skips.
+Returning players can press K in Part 1 to skip to the funeral. The menu offers the original three goodbyes, marks the last one if known and lets you go back with K, Esc or Keep playing. The hint fades after the opening exchange. Use `tools/play_prologue_draft.sh --replay` to preview the menu without a completed save. The rehearsal remembers a finish in `user://prologue_draft_finished.json`. It reads the player save to recognise a returning player, never writes to it and keeps the manual rehearsal in its own slot. The route script also checks all three skips.
 
 The five littermates now gather around Rook and head upstairs. Vic approved [lineup B](../art/reference/prologue/littermates/lineup-b-study.png) for all five siblings. All 30 sibling frames are in the rehearsal. Rook switches to one sock as Ada lifts the boot and sleeping puppy together. Ada now has walking and carrying frames. Check the count, lift and stairs in motion. The laundry basket and whistle gestures now finish on Confirm. The [production handoff](story/prologue-expanded.md#review-and-production-handoff--13-december) records the original gaps. Headless Godot reports a dummy shader allocation on exit even with the churchyard loaded separately.
 
@@ -101,7 +101,7 @@ their callbacks and Continue with [the prologue tests](../game/tests/integration
 ### Things to examine
 
 Objects with something new to say [twinkle](../game/world/examine_cues.gd)
-when Rook is a few steps away, and the Z prompt floats over whatever it would
+when Rook is a few steps away, and the J prompt floats over whatever it would
 use. A twinkle stops after a look and returns if the story changes the words.
 A new object needs a point in `POINTS` (or a place in `NO_TWINKLE`); a test
 fails without one. Things without a `morning_` scene are plain scenery in the
@@ -172,7 +172,7 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   Replay the reunion with `tools/shoot.sh tools/shots/kit_and_pip.json build/kit-and-pip`.
 - The first visit starts Wick's search. Quitting during the search loads
   the arrival save and repeats it. After the conversation the flag
-  `homecoming` prevents replays. Press Z facing the stairs to go up or
+  `homecoming` prevents replays. Press J facing the stairs to go up or
   the mat to return. Downstairs the desk holds Ada's note. Pair it with
   Tobias's lamp, then go back to Kit. Upstairs inspect the photo.
 - The Drowned Lantern is west of the pier. Bryony B gives Rook the
@@ -299,8 +299,8 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   Sit down and let Wick approach. Gull joins at level 10 and leads Rook
   to the landing. A full party leaves Gull on the boat. The steps also
   work if Rook was standing on them when Gull joined. The two plank ends
-  stay on the quay after the search. Press C to open the case file, mark
-  the new boards and the sawn planks with Z, then press Z to connect them.
+  stay on the quay after the search. Press I to open the case file, mark
+  the new boards and the sawn planks with J, then press J to connect them.
   Dismiss the deduction and finish the exchange with Wick. The game
   saves and returns control to Rook. The same route runs
   in the test suite and in the full capture, including all five clues.
@@ -341,7 +341,7 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   Options separates internal 3D size from output. Render scale affects
   the 3D pass only. Keep world art at 64 texels per metre.
   Window size and audio levels are independent. The pause menu shows
-  controls, and standing still near a target shows the current Z action.
+  controls, and standing still near a target shows the current J action.
 
 ## Vic's decisions (don't reopen without asking)
 

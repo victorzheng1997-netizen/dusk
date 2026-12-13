@@ -5,34 +5,34 @@
 Dusk is the working title of a story-driven creature RPG set in Greyhallow.
 The Chapter 1 preview runs in Godot 4.7.2. Choose New Game for the full
 seven-part prologue. After the pier, the story begins at five in the
-morning in Ada's kitchen. Walk up to the bottles and press Z to help
+morning in Ada's kitchen. Walk up to the bottles and press J to help
 feed the puppies. At eight, find the bus ticket and use the front door
 by the boots. Follow Rook and Wick through their years in the city.
 
 Continue keeps the opening your save started with. Once you've finished
-the full prologue, press X during the feed on a new run to choose a
+the full prologue, press K during the feed on a new run to choose a
 goodbye and skip to the funeral.
 
 Nine years later, Rook and Wick return for Ada's funeral. From the bus
-stop walk right, then up the path to the chapel. Face the doors and press Z.
+stop walk right, then up the path to the chapel. Face the doors and press J.
 After the service, leave by the centre aisle. Ada's grave is east of
 the chapel. The two lamps mark the way down to the quay.
 
 From an earlier save you can visit the
 quiet churchyard at the top of the harbour steps. Kit waits to the
 right of Ada's cottage. Face a doorway, stairs or a front mat and press
-Z to change rooms.
+J to change rooms.
 
 West of the pier, the Drowned Lantern is open. Talk to Bryony at the
 bar for the key to Room Three. Both Bryony and Lettie remember the
-night Ada died. Press C and use left and right to switch between
+night Ada died. Press I and use left and right to switch between
 Evidence, People, Places and Deductions. On Evidence, mark two clues
-with Z, then press Z again to connect them. X undoes the last mark.
+with J, then press J again to connect them. K undoes the last mark.
 You can review a deduction without replaying the conversation.
 
 Visit Kit and search Ada's downstairs desk. Once Gull recovers the
 boards and you have Ada's note, follow the planks east from the quay.
-Face the path and press Z to enter the salt marsh. You can walk around
+Face the path and press J to enter the salt marsh. You can walk around
 the wild creatures. If you approach one, watch how it reacts to Rook.
 
 Beyond the marsh gate, head east to the cannery. Pike wants to see
@@ -47,7 +47,7 @@ encounter immediately. Check the party with Esc and rest at the inn
 to bring everyone back to full health.
 
 Use the arrows or WASD to move and hold Shift to run. Face a person or
-object and press Z to interact. C opens the case file, X goes back and
+object and press J to interact. I opens the case file, K goes back and
 Esc opens the pause menu. Choose Options there to change graphics,
 sound, text speed and display settings. The game saves as the story advances.
 
