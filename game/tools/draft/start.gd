@@ -7,6 +7,9 @@ extends Node
 ##   --pick=0..2     preferred option for other choices
 ##   --stills=dir    saves a picture every few seconds
 ##   --goodbye=0..2  which answer --auto gives Ada
+##   --replay        offers the skip to the funeral as if this weren't the first
+##                   time. With --auto, takes it and checks the funeral save
+## Someone who has finished the prologue gets that offer anyway: X in Part 1.
 
 
 func _ready() -> void:
@@ -21,5 +24,6 @@ func _ready() -> void:
 			"--fast": draft.fast = true
 			"--stills": draft.stills = value
 			"--goodbye": draft.goodbye = clampi(int(value), 0, 2)
+			"--replay": draft.offer = true
 			"--pick": draft.pick = int(value)
 	get_tree().root.add_child.call_deferred(draft)

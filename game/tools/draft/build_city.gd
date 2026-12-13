@@ -41,19 +41,40 @@ func build(builder, root: Node3D) -> void:
 	var wood: Material = b._block_mat("planks", 0.9, Color("#8F6B58"))
 	var paint: Material = b._block_mat("plaster_wall", 0.8, Color("#3E6A66"))
 	_box("Ground", Vector3(0, -0.2, 6), Vector3(64, 0.38, 26), grass, true)
-	_box("Street", Vector3(0, -0.1, 1.5), Vector3(44, 0.22, 5), cobbles, true)
+	_box("Street", Vector3(0, -0.1, 1.5), Vector3(54, 0.22, 5), cobbles, true)
 	_box("Lane", Vector3(-7, -0.1, 7), Vector3(4, 0.22, 6), cobbles, true)
 	_box("Road", Vector3(0, -0.1, 12.6), Vector3(64, 0.22, 5.2), cobbles, true)
 
+	# A dark stone gutter separates the wet kerb from the garden wall.
+	var kerb: Material = b._block_mat("step_tread", 0.9, Color("#888996"))
+	var drain: Material = b._block_mat("cobbles_wet", 0.6, Color("#858597"))
+	for side in [[-25.0, -9.0], [-5.0, 25.0]]:
+		var mid: float = (side[0] + side[1]) * 0.5
+		var span: float = side[1] - side[0]
+		_box("Gutter%d" % int(mid), Vector3(mid, 0, 3.42), Vector3(span, 0.03, 0.55), drain)
+		for z in [3.08, 9.98]:
+			_box("Kerb%d_%d" % [int(mid), int(z)], Vector3(mid, 0.01, z), Vector3(span, 0.04, 0.15), kerb)
+
 	# Shops along the back of the street.
-	var x := -19.8
-	for id in ["inn_side", "inn_side", "inn_side", "inn_front", "inn_side", "inn_side", "inn_side", "inn_side"]:
-		var width := 10.0 if id == "inn_front" else 4.0
-		if id == "inn_front":
-			x = -5.0
-		_house(id, x + width * 0.5, width)
-		x += width
-	_sign("Cafe", "CAFE", -17.8)
+	_house("inn_front", 0.0, 10.0)
+	for x in [-25.8, -21.8, -17.8, -13.8, -9.8, 7.0, 11.0, 15.0, 19.0, 23.0, 27.0]:
+		_house("inn_side", x, 4.0)
+	# The lane faces a recessed yard. Keep the far horizon out of the gap.
+	_house("inn_side", -6.4, 4.0, -3.0)
+	_box("Yard", Vector3(-6.4, 0, -2), Vector3(2.85, 0.035, 2.05), cobbles)
+	_prop("fence", Vector3(-6.85, 0, -1.26))
+	_prop("crates", Vector3(-5.62, 0, -1.55))
+	_prop("washing_line", Vector3(-6.45, 2.1, -1.6))
+	_prop("ivy", Vector3(3.4, 3.95, -1.02))
+	_prop("ivy", Vector3(-13.3, 3.75, -1.02))
+	_prop("weeds_wall", Vector3(-8.65, 0, -0.93))
+	_prop("weeds_wall", Vector3(4.55, 0, -0.93))
+	_shopfront("Alder", 15.0, Color("#9D493B"), true)
+	_shopfront("Cafe", -17.8, Color("#427570"), false)
+	_city_prop("Loaves", "city_bread", Vector3(13.72, 0.02, -0.59))
+	for px in [-16.45, -1.3, 8.45, 17.48]:
+		_city_prop("Pot%d" % int(px * 10), "city_daffodils", Vector3(px, 0.02, -0.68))
+	_sign("Cafe", "CAFÉ", -17.8)
 	_sign("Near", "BAKERY", 7.0)
 	_sign("Good", "ALDER'S BREAD", 15.0)
 	_sign("Home", "6", 1.35, 2.0)
@@ -63,7 +84,7 @@ func build(builder, root: Node3D) -> void:
 	_wall("East", Vector3(18.2, 1, 6), Vector3(0.2, 2, 20))
 	_wall("South", Vector3(0, 1, 15.1), Vector3(44, 2, 0.2))
 	# Low garden walls either side of the lane.
-	for part in [[-19.2, -9.0], [-5.0, 18.2]]:
+	for part in [[-25.0, -9.0], [-5.0, 25.0]]:
 		var mid: float = (part[0] + part[1]) * 0.5
 		var span: float = part[1] - part[0]
 		_box("Garden%d" % int(mid), Vector3(mid, 0.3, 4.1), Vector3(span, 0.6, 0.3), stone, true)
@@ -75,6 +96,12 @@ func build(builder, root: Node3D) -> void:
 		_prop("lamp_post", at)
 		_lamp(at + Vector3(0, 2.9, 0.2))
 
+	# Layer the gardens without obscuring the turn, the bench or the slipper.
+	for px in [-16.5, -11.7, -3.4, 0.25, 8.75, 13.4]:
+		_prop("bush", Vector3(px, 0, 5.65))
+	for px in [-17.1, -13.2, -10.3, -3.5, -0.5, 2.85, 5.54, 7.7, 9.9, 14.55]:
+		_prop("tuft_b", Vector3(px, 0, 8.4))
+		_prop("flowers_a", Vector3(px + 0.41, 0, 8.62))
 	# The shelter. The advert is the only part you can't see through.
 	for px in [2.9, 4.45, 6.35]:
 		_box("Post%d" % int(px * 10), Vector3(px, 1.15, 10.75), Vector3(0.1, 2.3, 0.1), paint)
@@ -82,8 +109,9 @@ func build(builder, root: Node3D) -> void:
 	_box("Bench", Vector3(3.65, 0.45, 10.95), Vector3(1.4, 0.1, 0.42), wood, true)
 	for s in [-1, 1]:
 		_box("BenchLeg%d" % s, Vector3(3.65 + s * 0.55, 0.2, 10.95), Vector3(0.1, 0.4, 0.36), wood)
-	_box("Advert", Vector3(5.4, 1.28, 10.75), Vector3(1.8, 1.9, 0.08), b._block_mat("plaster_wall", 0.7, Color("#D9A441")), true)
-	_label("AdvertText", "HOLIDAYS\nBY THE SEA", Vector3(5.4, 1.45, 10.81), 35, Color("#2D3550"))
+	_box("Advert", Vector3(5.4, 1.28, 10.75), Vector3(1.8, 1.9, 0.08), b._block_mat("plaster_wall", 0.7, Color("#F7D39E")), true)
+	_city_prop("Poster", "city_poster", Vector3(5.4, 0.77, 10.81))
+	_label("AdvertText", "BY THE SEA", Vector3(5.4, 0.56, 10.82), 26, Color("#2D3550"))
 	_wall("ShelterStop", Vector3(2.8, 1, 10.1), Vector3(0.2, 2, 1.4))
 	_prop("chapel_stop", Vector3(7.4, 0, 11.6))
 	# His slipper, for anyone who gets down low enough.
@@ -104,7 +132,7 @@ func _wall(id: String, at: Vector3, size: Vector3) -> void:
 	b._collider(block, size)
 
 
-func _house(tex: String, x: float, width: float) -> void:
+func _house(tex: String, x: float, width: float, front := -1.1) -> void:
 	var face := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2(width, 6)
@@ -114,18 +142,44 @@ func _house(tex: String, x: float, width: float) -> void:
 	mat.emission = Color("#FFA352")
 	mat.emission_energy_multiplier = 0.8
 	face.material_override = mat
-	face.position = Vector3(x, 3, -1.1)
+	face.position = Vector3(x, 3, front)
 	var id := "House%d" % int(x * 10)
 	b._add(world, face, id)
-	_box(id + "Body", Vector3(x, 3, -3.2), Vector3(width, 6, 4.1), b._block_mat("plaster_wall", 0.95, Color("#8C7A74")))
+	_box(id + "Body", Vector3(x, 3, front - 2.1), Vector3(width, 6, 4.1), b._block_mat("plaster_wall", 0.95, Color("#8C7A74")))
 	var roof := MeshInstance3D.new()
 	var prism := PrismMesh.new()
 	prism.size = Vector3(4.8, 2.2, width + 0.2)
 	roof.mesh = prism
 	roof.rotation_degrees.y = 90
-	roof.position = Vector3(x, 7.1, -3.1)
+	roof.position = Vector3(x, 7.1, front - 2.0)
 	roof.material_override = b._block_mat("slate_roof_v2", 0.85)
 	b._add(world, roof, id + "Roof")
+
+
+func _city_prop(id: String, key: String, at: Vector3) -> void:
+	var art := WorldScale.sprite(b._tex("props/" + key))
+	art.offset.y -= 8
+	art.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	art.position = at
+	b._add(world, art, id)
+
+
+func _shopfront(id: String, x: float, tint: Color, open: bool) -> void:
+	var canvas: Material = b._block_mat("plaster_wall", 0.95, tint)
+	var trim: Material = b._block_mat("planks", 0.95, Color("#E8C491"))
+	_box(id + "Canopy", Vector3(x, 2.56, -0.74), Vector3(3.74, 0.13, 0.69), canvas)
+	_box(id + "Valance", Vector3(x, 2.44, -0.42), Vector3(3.74, 0.22, 0.07), canvas)
+	_box(id + "Trim", Vector3(x, 2.34, -0.42), Vector3(3.74, 0.045, 0.09), trim)
+	for side in [-1, 1]:
+		_box(id + "Bracket" + str(side), Vector3(x + side * 1.72, 2.24, -0.96), Vector3(0.11, 0.64, 0.15), canvas)
+	if open:
+		var oven := OmniLight3D.new()
+		oven.position = Vector3(x, 1.32, -0.72)
+		oven.light_color = Color("#FFB365")
+		oven.light_energy = 1.6
+		oven.omni_range = 3.6
+		oven.light_specular = 0.0
+		b._add(lights, oven, "BakeryWindow")
 
 
 func _sign(id: String, words: String, x: float, y := 3.05) -> void:

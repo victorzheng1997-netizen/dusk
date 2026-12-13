@@ -3,6 +3,11 @@ extends Node
 ## changing it. It opens each place, puts stand-ins in it and waits for the
 ## player. docs/story/prologue-expanded.md is the script it follows.
 
+const CallSounds := preload("res://tools/draft/call_sounds.gd")
+const Replay := preload("res://tools/draft/replay.gd")
+## Every physics tick. Waiting on this ends quietly when a part jump frees us.
+signal ticked
+
 const YOUNG := "res://art/world/chars/young_rook"
 const SOCK := "res://art/world/chars/young_rook_sock"
 const PUP := "res://art/world/chars/puppy_wick"
@@ -22,6 +27,15 @@ var fast := false
 var stills := ""
 var goodbye := 2
 var pick := -1
+## Go straight to the funeral with `goodbye`, from whatever is on screen.
+var skip := false
+## Offer that even to someone who hasn't finished the prologue.
+var offer := false
+## Where a finished run is remembered, and the saves that might know of one.
+## Automated runs neither ask nor tell.
+var finished := ""
+var known: Array = []
+var replay: Replay
 
 var room: Harbour
 var shade := ColorRect.new()
@@ -45,6 +59,7 @@ var home := Vector3.ZERO
 var leading := false
 var _ringing := false
 var _next_ring := 0.0
+var _bell: AudioStreamWAV
 var _shake := 0.0
 var _pace := 0.0
 var _still_at := 0.0
@@ -54,6 +69,7 @@ var _gesture: Tween
 var _skipping := false
 ## Ada's walk upstairs outlasts her last beat, so it has its own timeline.
 var _exit: Tween
+var _sliding: Tween
 
 
 func _ready() -> void:
@@ -86,7 +102,64 @@ func _ready() -> void:
 	for player: AudioStreamPlayer in [rumble, tune]:
 		player.bus = &"Effects"
 		add_child(player)
+	if skip:
+		_skip_to_funeral()
+		return
+	if not auto:
+		finished = Replay.FINISHED
+		known = [finished, SAVE, "user://save.json"]
+	_offer_skip()
 	_play_from(first)
+
+
+## Only someone who has been to the funeral is told they can skip to it.
+func _offer_skip() -> void:
+	var before := Replay.recall(known)
+	if first != 1 or (before.is_empty() and not offer):
+		return
+	# This run is about to save over the rehearsal slot.
+	if not before.is_empty() and finished != "" and not FileAccess.file_exists(finished):
+		Replay.remember(finished, before.goodbye)
+	replay = Replay.new()
+	replay.name = "Replay"
+	replay.draft = self
+	replay.last = before.get("goodbye", -1)
+	replay.picked.connect(_skip_with)
+	add_child(replay)
+
+
+func _withdraw_skip() -> void:
+	if replay:
+		replay.queue_free()
+		replay = null
+
+
+## A new node, like a part jump, so nothing from the first scene follows.
+func _skip_with(answer: int) -> void:
+	var next = load("res://tools/draft/draft.gd").new()
+	next.name = "Draft%d" % Time.get_ticks_msec()
+	next.skip = true
+	next.goodbye = answer
+	next.auto = auto
+	next.fast = fast
+	next.stills = stills
+	next.finished = finished
+	get_tree().root.add_child(next)
+	queue_free()
+
+
+## What New Game would have saved by now, then the same handoff as Part 7.
+func _skip_to_funeral() -> void:
+	part = 7
+	shade.modulate.a = 0.0
+	if get_tree().current_scene:
+		get_tree().current_scene.process_mode = Node.PROCESS_MODE_DISABLED
+	await _drop_curtain()
+	Game.new_game()
+	for flag: String in ["morning_began", "packed_ticket", Replay.MEMORIES[goodbye]]:
+		Game.state.set_flag(flag)
+	await _hand_over()
+	_report()
 
 
 func _play_from(n: int) -> void:
@@ -129,7 +202,8 @@ func _report() -> void:
 		tree.process_frame.connect(tree.quit.bind(result), CONNECT_ONE_SHOT)
 		queue_free()
 	else:
-		var f := FileAccess.open("user://prologue_draft_times.txt", FileAccess.WRITE)
+		# A skipped run has no reading times to report.
+		var f := FileAccess.open("user://prologue_draft_times.txt", FileAccess.WRITE) if not skip else null
 		if f:
 			f.store_string("\n".join(lines) + "\n")
 		queue_free()  # The real Chapter 1 carries on.
@@ -151,11 +225,13 @@ func _check_handoff() -> int:
 			or not saved.has_flag("funeral_pending")):
 		push_error("Draft did not save the handoff to the funeral")
 		return 1
-	for flag: String in saved.flags:
-		if flag == "draft" or flag == "prologue_pending" or flag.begins_with("d_"):
-			push_error("Rehearsal flag survived the handoff: " + flag)
-			return 1
 	var memories := ["miss_kettle", "miss_pups", "miss_ada"]
+	# Everything New Game knows by now, and nothing from the rehearsal or from
+	# further into the funeral.
+	for flag: String in saved.flags:
+		if flag not in ["morning_began", "packed_ticket", "prologue_done", "funeral_pending"] and flag not in memories:
+			push_error("Unexpected flag in the funeral save: " + flag)
+			return 1
 	for i in memories.size():
 		if saved.has_flag(memories[i]) != (i == goodbye):
 			push_error("Wrong goodbye in the funeral save")
@@ -173,7 +249,7 @@ func _feed() -> void:
 	room.rook.position = Vector3(3.2, 0, 1.6)
 	room.rook.face_toward(Vector3(-3, 0, 1.0))
 	_clear_spots()
-	_prop_box("Case", Vector3(0.95, 0.24, 2.95), Vector3(0.7, 0.48, 0.24), Color("#8A4F35"))
+	_luggage("case_upright", Vector3(0.95, 0, 2.95))
 	ada = _doll("Ada", ADA, Vector3(-2.35, 0, 0.9))
 	_frame(ada, "idle_right_0")
 	home = Vector3(-4.75, 0, 1.5)
@@ -193,7 +269,7 @@ func _feed() -> void:
 	room.rook.face_toward(Vector3(0, 0, 2))
 	litter.call_in(room.rook.position + Vector3(0, 0, 0.95))
 	while litter.is_moving():
-		await get_tree().physics_frame
+		await ticked
 		if (auto and fast) or Input.is_action_just_pressed("confirm"):
 			litter.land()
 	# Let the whole entrance play wide, then show all five faces above the text.
@@ -222,6 +298,7 @@ func _feed() -> void:
 	room.get_node("World/Boots").hide()
 	room.rook.use_frames(YOUNG)
 	_sound("step_wood")
+	_withdraw_skip()
 	await _wait(0.5)
 
 
@@ -230,11 +307,17 @@ func _tickets() -> void:
 	await _open("cottage", true, false, true)
 	# Rook is wearing Ada's boots after the feed.
 	room.get_node("World/Boots").hide()
-	_lift_curtain()
+	# The suitcase is where it was at five o'clock.
+	_luggage("case_upright", Vector3(0.95, 0, 2.95))
+	# The scene starts itself, and its first line is the only one that tells
+	# every player where the bus goes. Hold it until it can be read.
+	room.dialogue.process_mode = Node.PROCESS_MODE_DISABLED
+	await _lift_curtain()
+	room.dialogue.process_mode = Node.PROCESS_MODE_INHERIT
 	while not get_tree().root.has_node("MapPassage"):
 		if auto:
 			_auto_tickets()
-		await get_tree().physics_frame
+		await ticked
 	_auto_stop()
 	# The next place must not start the old version by itself.
 	Game.state.set_flag("prologue_pending", false)
@@ -247,11 +330,38 @@ func _tickets() -> void:
 
 ## 3. The real goodbye, played by the real scene.
 func _bus_stop() -> void:
+	# A part jump can start here with an older stop still on screen.
+	if first == 3:
+		await _open("churchyard", true)
 	var mem := await _memory()
-	_lift_curtain()
+	# The stop only keeps a bus for the funeral or the short prologue.
+	room.get_node("World/Bus").show()
+	room.case_ui.process_mode = Node.PROCESS_MODE_DISABLED
+	var beats := []
+	room.dialogue.request_pose.connect(func(_who, what): beats.append(what))
+	# Ada puts the basket down in the first second. Let the player see it.
+	Game.busy = true
+	await _lift_curtain()
 	await room.dialogue.run("morning_goodbye")
+	if auto:
+		_check_bus(mem, beats)
 	await _drop_curtain()
 	mem.queue_free()
+
+
+func _check_bus(mem: Node, beats: Array) -> void:
+	var answer: String = ["kettle", "four", "fuss"][goodbye]
+	var offered := beats.has("paw")
+	print("BUS goodbye=%s hand=%s" % [answer, offered])
+	for other in ["kettle", "four", "fuss"]:
+		if beats.has(other) != (other == answer):
+			push_error("The goodbye played %s instead of %s" % [beats, answer])
+	if not Game.state.has_flag(["miss_kettle", "miss_pups", "miss_ada"][goodbye]):
+		push_error("The goodbye was not remembered")
+	if offered != (pick != 0):
+		push_error("Rook gave the wrong invitation")
+	if room.get_node("World/Bus").position.x > -20.0 or room.rook.pose != "tap" or mem.pup.get_meta("frame") != "sleep":
+		push_error("The ride did not end with her asleep in Rook's lap")
 
 
 ## 4. Laundry Row, the first night.
@@ -262,7 +372,12 @@ func _first_night() -> void:
 	_basket(Vector3(0.9, 0, 0.75))
 	pup = _baby("Pup", Vector3(0.9, _px(19), 0.78))
 	_frame(pup, "idle_down_0")
-	_prop_box("Case", Vector3(1.75, 0.24, 1.6), Vector3(0.7, 0.48, 0.24), Color("#8A4F35"))
+	_luggage("case_upright", Vector3(1.75, 0, 1.6))
+	var night := preload("res://tools/draft/first_night.gd").new()
+	night.name = "FirstNight"
+	night.draft = self
+	props.Night = night
+	room.add_child(night)
 	await _lift_curtain()
 	await _say("d4_start")
 	var window := _spot("d4_window", Vector3(-0.35, 0, -2.2), Vector3(1.2, 1.8, 0.8), Vector3(-0.35, 1.9, -2.5))
@@ -275,7 +390,10 @@ func _first_night() -> void:
 		since += _dt() * (0.0 if Game.busy else 1.0)
 	while Game.busy:
 		await get_tree().physics_frame
-	_want(null)
+	# Clear both prompts before the mug moves. A second Examine here would
+	# cover the shelf and let another conversation run over the escape.
+	_drop("d4_window")
+	_drop("d4_shelf")
 	await _wait(0.5)
 	_sound("rumble")
 	_shake = 1.0
@@ -286,38 +404,39 @@ func _first_night() -> void:
 	await _scamper(pup, home, 0.4)
 	_frame(pup, "peek")
 	await _say("d4_machines")
-	_drop("d4_window")
-	_drop("d4_shelf")
 	var bed := _spot("d4_bed", Vector3(-2.5, 0, -0.85), Vector3(2.3, 1.8, 0.5), Vector3(-2.35, 0.8, -0.9))
 	_want(bed)
 	await _until_sitting("d4_bed")
-	await _sit_still(bed, Vector3(-1.75, 0, -0.3), "", 2)
+	# Out from under the bed and round Rook's back, then in to the knee.
+	await _sit_still(bed, Vector3(-1.75, 0, -0.3), "", 2, Vector3(-0.35, 0, -0.95))
 	_drop("d4_bed")
-	_frame(pup, "idle_right_0", true)
 	_close_up(room.rook.position + Vector3(0.3, 0.25, 0), 22, 16)
 	await _say("d4_lean")
 	await _wait(1.6)
 	_shake = 0.0
 	rumble.stop()
+	night.quiet()
 	await _wait(0.8)
 	room.rig.release()
 	room.rook.pose_facing = ""
 	room.rook.set_pose("")
 	await _onto_bed()
 	for label in ["d4_lift", "d4_lift_again"]:
-		await _visit(label, Vector3(-2.6, 0, -0.85), Vector3(2.3, 1.8, 0.5), Vector3(-2.2, 1.2, -0.9), "Pick her up")
+		await _visit(label, Vector3(-2.6, 0, -0.85), Vector3(2.3, 1.8, 0.5), Vector3(-2.5, 1.35, -0.9), "Pick her up")
 	await _visit("d4_call", Vector3(3.95, 0, 1.15), Vector3(0.5, 1.8, 1.0), Vector3(3.95, 1.65, 1.25), "Call Ada")
-	room.rig.release()
+	if auto and night.landed != ["lean", "bed", "basket", "bed", "basket", "bed",
+			"burrow", "phone", "tail", "ears", "falls", "found"]:
+		push_error("First night beats landed as %s" % [night.landed])
 	# Lights out. One small flame in the middle of the bed.
 	await _drop_curtain()
-	room.rook.hide()
 	for light: Light3D in room.get_node("Lights").get_children():
-		light.visible = light.name == "Window"
-		light.light_energy *= 0.5
+		light.visible = light.name in ["Window", "HallLamp"]
+		if light.name == "Window":
+			light.light_energy *= 0.5
+	room.get_node("World/TableLamp").modulate = Color("#272335")
 	_air().ambient_light_energy = 0.35
-	_frame(pup, "sleep")
-	pup.position = Vector3(-2.75, 0.62, -1.1)
-	_close_up(Vector3(-2.4, 0.5, -0.9), 26, 17)
+	night.night()
+	room.rig.cut_story(Vector3(-2.4, 0.5, -0.9), 26, 15)
 	await _lift_curtain()
 	await _wait(3.2)
 
@@ -631,6 +750,8 @@ func _telephone() -> void:
 	await _visit("d6_pike", PHONE[0], PHONE[1], PHONE[2])
 	await phone.vigil()
 	if auto:
+		if not phone.receiver.global_position.is_equal_approx(phone.BASE + phone.CRADLE):
+			push_error("Receiver missed its cradle before the second call")
 		if phone.off_hook or phone.carried or wick.pose != "chin" or r.pose != "sit":
 			push_error("Wick and Rook did not settle before Pike rang again")
 		for i in 2:
@@ -648,8 +769,13 @@ func _telephone() -> void:
 	_pack_up()
 	await _lift_curtain()
 	await _say("d6_saturday")
-	await _visit("d6_key", Vector3(-0.3, 0, -1.6), Vector3(1.3, 1.8, 1.0), Vector3(0.05, 1.25, -1.5))
-	await _visit("d6_case", Vector3(-2.3, 0, -0.8), Vector3(2.4, 1.8, 0.5), Vector3(-2.2, 1.6, -0.9))
+	await _visit("d6_key", Vector3(-0.3, 0, -1.6), Vector3(1.3, 1.8, 1.0), Vector3(0.05, 1.25, -1.5), "Take the key")
+	if auto and props.Key.visible:
+		push_error("Ada's key is still on the table")
+	room.rig.release()
+	await _visit("d6_case", Vector3(-2.3, 0, -0.8), Vector3(2.4, 1.8, 0.5), Vector3(-2.2, 1.6, -0.9), "Close the suitcase")
+	if auto and props.Case.texture != preload("res://art/world/props/case_shut.png"):
+		push_error("Rook left for the last bus with the suitcase open")
 	await _wait(0.5)
 
 
@@ -684,9 +810,10 @@ func _pack_up() -> void:
 	day.light_energy = 3.2
 	_air().ambient_light_color = Color("#A9AFBE")
 	_air().ambient_light_energy = 1.1
-	_prop_box("Key", Vector3(0.05, 0.86, -1.55), Vector3(0.2, 0.04, 0.07), Color("#D9A84A"))
-	_prop_box("Case", Vector3(-2.1, 0.66, -0.85), Vector3(1.15, 0.26, 0.4), Color("#8A4F35"))
-	_prop_box("Lid", Vector3(-2.1, 1.0, -1.16), Vector3(1.15, 0.46, 0.06), Color("#8A4F35"))
+	var key := _sprite_prop("Key", "house_key", Vector3(0.05, 0.84, -1.68))
+	key.offset.y -= 8
+	key.rotation_degrees.x = -80
+	_luggage("case_open", Vector3(-2.1, 0.56, -0.93))
 
 
 func _sky(tint: Color, time: float) -> void:
@@ -719,13 +846,26 @@ func _trot(who: Walker, to: Vector3) -> void:
 func _last_bus() -> void:
 	await _open("churchyard", false)
 	var mem := await _memory()
+	Game.busy = true
 	mem._board()
-	mem.land()
 	mem.play("years")
+	mem.land()
+	# The same close view the first bus went dark on. Boarding leaves room on
+	# the right for two answers, and nobody's asking this time.
+	room.rig.cut_story(mem._stage(0.5), 19, 14.5)
 	await _wait(0.7)
-	_lift_curtain()
-	await _say("d7_bus")
+	# Hold the words until the seat is in view, however fast Confirm goes.
+	await _lift_curtain()
+	await room.dialogue.run("d7_bus")
 	await _drop_curtain()
+	await _hand_over()
+
+
+## The end of the prologue, played or skipped: clear the rehearsal out of the
+## story and let the real funeral begin.
+func _hand_over() -> void:
+	if finished != "":
+		Replay.remember(finished, Replay.goodbye_in(Game.state))
 	Game.state.set_flag("prologue_pending", false)
 	Game.state.set_flag("prologue_done")
 	Game.state.set_flag("funeral_pending")
@@ -735,8 +875,8 @@ func _last_bus() -> void:
 	Game.busy = false
 	Game.travel("churchyard", Vector3.INF, Vector2.DOWN)
 	await get_tree().scene_changed
-	_lift_curtain()
-	await _wait(0.6)
+	# The curtain goes when this node does, so let it finish.
+	await _lift_curtain()
 
 
 # ---------------------------------------------------------------- acting
@@ -752,6 +892,11 @@ func _finish_gesture() -> void:
 			if is_instance_valid(actor):
 				actor.reset_physics_interpolation()
 	_gesture = null
+
+
+## Whether the scene is still carrying someone to their next mark.
+func is_moving() -> bool:
+	return [_gesture, _exit, _sliding].any(func(t): return t and t.is_valid() and t.is_running())
 
 
 func _gesture_sound(cue: String) -> void:
@@ -791,47 +936,32 @@ func _on_pose(actor: String, what: String) -> void:
 			_finish_gesture()
 			_exit = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 			_carry_upstairs(_exit)
+		# At the bus stop, between the beats of the real goodbye.
+		"show_tickets":
+			_pose(r, "ticket")
+		"reach_in":
+			_pose(r, "reach")
+		"paw_up":
+			var mem := room.get_node("Memory")
+			mem._nest("paw", mem.NEST, true)
+		"lean":
+			props.Night.lean()
 		"into_basket":
-			var t := _begin_gesture()
-			_pose(r, "lift", "left")
-			_frame(pup, "held")
-			t.tween_property(pup, "position", r.position + Vector3(-0.4, 0.6, 0.1), 0.25)
-			t.tween_interval(0.2)
-			t.tween_callback(_gesture_sound.bind("bedding"))
-			t.tween_callback(_pose.bind(r, "hold", "right"))
-			t.tween_property(pup, "position", Vector3(0.9, _px(19), 0.78), 0.6).set_trans(Tween.TRANS_SINE)
-			t.tween_callback(_frame.bind(pup, "idle_down_0"))
+			props.Night.into_basket()
 		"out_again":
-			_pose(r, "", "")
-			_bed_run(_begin_gesture())
+			props.Night.out_again()
 		"burrow":
-			_sound("bedding")
-			_frame(pup, "sleep")
-			var t := _begin_gesture()
-			t.tween_interval(0.5)
-			t.tween_callback(_under_blanket.bind(true))
+			props.Night.burrow()
 		"phone":
-			_pose(r, "ticket", "left")
-			_close_up(Vector3(1.1, 0.75, 0.1), 24, 25)
+			props.Night.phone()
 		"tail":
-			_close_up(Vector3(-1.9, 0.65, -0.7), 24, 17)
-			await _wait(0.8)
+			props.Night.show_tail()
 		"ears":
-			_under_blanket(false)
-			_frame(pup, "peek")
-			_close_up(Vector3(-1.9, 0.65, -0.7), 24, 17)
+			props.Night.ears()
 		"falls":
-			var t := _begin_gesture()
-			_frame(pup, "idle_right_0")
-			t.tween_property(pup, "position", Vector3(-1.1, 0.6, -0.4), 0.3)
-			t.tween_callback(_frame.bind(pup, "paw"))
-			t.tween_property(pup, "position", Vector3(-0.8, 0, 0.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			t.tween_callback(_gesture_sound.bind("bedding"))
-			t.tween_callback(_frame.bind(pup, "peek"))
-			t.tween_interval(0.35)
-			t.tween_callback(_frame.bind(pup, "idle_right_0"))
-			t.tween_callback(_close_up.bind(Vector3(1.1, 0.75, 0.1), 24, 25))
-			_bound(t, Vector3(-0.8, 0, 0), r.position + Vector3(-0.55, 0, 0.1), 0.65)
+			props.Night.falls()
+		"found":
+			props.Night.found()
 		"bakery":
 			r.face_toward(wick.position)
 			_pose(wick, "sniff", "right")
@@ -882,15 +1012,34 @@ func _on_pose(actor: String, what: String) -> void:
 			_sound("pen")
 		"pick_up":
 			props.Phone.from_the_floor()
+		"take_key":
+			_close_up(Vector3(0.2, 0.8, -1.3), 24, 15)
+			var key: Sprite3D = props.Key
+			var t := _begin_gesture().set_parallel()
+			_take_mark(t, r, Vector3(0.65, 0, -1.28), 0.5)
+			t.chain().tween_callback(_pose.bind(r, "reach", "left"))
+			t.chain().tween_property(key, "position", Vector3(0.1, 0.82, -1.16), 0.18)
+			t.parallel().tween_property(key, "rotation_degrees:x", 0.0, 0.18)
+			t.chain().tween_callback(_gesture_sound.bind("chain"))
+			t.chain().tween_property(key, "position", Vector3(0.66, 0.52, -1.14), 0.24)
+			t.chain().tween_callback(key.hide)
+			t.parallel().tween_callback(_pose.bind(r, ""))
 		"shut_case":
-			var t := _begin_gesture().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			_pose(r, "reach", "left" if r.position.x > props.Lid.position.x else "right")
-			_sound("creak")
-			t.tween_property(props.Lid, "position", Vector3(-2.1, 0.82, -0.85), 0.5)
-			t.parallel().tween_property(props.Lid, "rotation_degrees:x", 90.0, 0.5)
-			t.tween_callback(_gesture_sound.bind("timber"))
-			t.tween_interval(0.3)
-			t.tween_callback(_pose.bind(r, "", ""))
+			_close_up(Vector3(-1.86, 0.73, -0.85), 22, 14)
+			var luggage: Sprite3D = props.Case
+			var t := _begin_gesture().set_parallel()
+			_take_mark(t, r, Vector3(-1.34, 0, -0.8), 0.58)
+			t.chain().tween_callback(_pose.bind(r, "reach", "left"))
+			t.parallel().tween_callback(_gesture_sound.bind("creak"))
+			t.chain().tween_interval(0.28)
+			t.chain().tween_callback(luggage.set_texture.bind(preload("res://art/world/props/case_half.png")))
+			t.chain().tween_interval(0.18)
+			t.chain().tween_callback(luggage.set_texture.bind(preload("res://art/world/props/case_shut.png")))
+			t.parallel().tween_callback(_gesture_sound.bind("timber"))
+			t.chain().tween_interval(0.3)
+			t.chain().tween_callback(_pose.bind(r, "", ""))
+			t.parallel().tween_callback(r.face_toward.bind(wick.position))
+			t.parallel().tween_callback(room.rig.release)
 		"low":
 			# A last fraction of a step would immediately clear the seated pose.
 			r.velocity = Vector3.ZERO
@@ -913,7 +1062,7 @@ func _on_pose(actor: String, what: String) -> void:
 		"advert_gone":
 			_want(null)
 			props.Dunmore.show()
-			for id in ["Advert", "AdvertText", "Slipper", "Roof", "Post29", "Post44", "Post63"]:
+			for id in ["Advert", "AdvertText", "Poster", "Slipper", "Roof", "Post29", "Post44", "Post63"]:
 				(room.get_node("World/" + id) as Node3D).hide()
 			r.velocity = Vector3.ZERO
 			r.position = Vector3(6.35, 0, 10.35)
@@ -929,6 +1078,8 @@ func _on_pose(actor: String, what: String) -> void:
 			t.tween_callback(_pose.bind(wick, "sprawl")).set_delay(0.8)
 			_morning()
 		"jean_comes":
+			# Rook listens to the reunion before speaking again.
+			room.dialogue._cast[true] = room.dialogue._find_portrait("rook", "shirt_neutral")
 			var jean := room.get_node("Npcs/Jean") as Npc
 			jean.position = Vector3(-1.5, 0, 12.0)
 			jean.hidden_if_flag = ""
@@ -1095,7 +1246,7 @@ func _see_them_off() -> void:
 	Game.busy = true
 	var since := 0.0
 	while _exit and _exit.is_valid():
-		await get_tree().physics_frame
+		await ticked
 		since += _dt()
 		if since > 0.4 and ((auto and fast) or Input.is_action_just_pressed("confirm")):
 			_skipping = true
@@ -1148,16 +1299,8 @@ func _on_sound(cue: String) -> void:
 
 func _onto_bed() -> void:
 	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_bed_run(t)
+	props.Night.bed_run(t)
 	await t.finished
-
-
-func _bed_run(t: Tween) -> void:
-	_frame(pup, "idle_right_0", true)
-	_bound(t, pup.position, Vector3(-1.1, 0, -0.4), 0.8)
-	t.tween_callback(_gesture_sound.bind("bedding"))
-	t.tween_property(pup, "position", Vector3(-2.3, 0.56, -1.0), 0.3).set_trans(Tween.TRANS_SINE)
-	t.tween_callback(_frame.bind(pup, "idle_down_0"))
 
 
 func _bound(t: Tween, from: Vector3, to: Vector3, duration: float) -> void:
@@ -1165,33 +1308,6 @@ func _bound(t: Tween, from: Vector3, to: Vector3, duration: float) -> void:
 	t.tween_method(func(w: float):
 		pup.position = from.lerp(to, w) + Vector3.UP * absf(sin(w * TAU * 3)) * _px(4)
 	, 0.0, 1.0, duration)
-
-
-## Only the end of her tail shows. Crop the frame around her flame.
-func _under_blanket(on: bool) -> void:
-	pup.region_enabled = on
-	if on:
-		_frame(pup, "idle_down_0")
-		# Only her painted flame and the tip of her tail show.
-		pup.region_enabled = true
-		pup.region_rect = Rect2(16, 33, 5, 10)
-		pup.offset = Vector2(0, 5)
-		pup.position = Vector3(-2.6, 0.82, -0.9)
-		var glow := OmniLight3D.new()
-		glow.name = "TailGlow"
-		glow.light_color = Color("#FFB45E")
-		glow.light_energy = 0.8
-		glow.omni_range = 1.1
-		glow.position = Vector3(0, 0.3, 0.3)
-		pup.add_child(glow)
-	else:
-		if pup.has_node("TailGlow"):
-			pup.get_node("TailGlow").queue_free()
-		pup.shaded = true
-		pup.region_enabled = false
-		pup.offset = Vector2(0, pup.texture.get_height() * 0.5 - 8)
-		pup.material_override = Walker.actor_material(pup.texture, true)
-		pup.position = Vector3(-2.2, 0.56, -0.98)
 
 
 func _morning() -> void:
@@ -1205,7 +1321,8 @@ func _morning() -> void:
 
 ## Rook sits with their back to her. She comes out while the player leaves
 ## the controls alone, and stops if they get up.
-func _sit_still(spot: Trigger, seat: Vector3, tip: String, steps := 4) -> void:
+## `past` bends her path, so she can come round rather than through them.
+func _sit_still(spot: Trigger, seat: Vector3, tip: String, steps := 4, past := Vector3.INF) -> void:
 	var r := room.rook
 	var gone := 0.0
 	var sitting := false
@@ -1227,7 +1344,7 @@ func _sit_still(spot: Trigger, seat: Vector3, tip: String, steps := 4) -> void:
 			_close_up(r.position + Vector3(0.3, 0.3, 0), 27, 19)
 			if tip != "":
 				_hint(tip)
-		await get_tree().physics_frame
+		await ticked
 		if Game.busy:
 			continue
 		if sitting and Vector2(r.velocity.x, r.velocity.z).length() > 0.3:
@@ -1251,7 +1368,9 @@ func _sit_still(spot: Trigger, seat: Vector3, tip: String, steps := 4) -> void:
 		gone = minf(1.0, gone + _dt() / (1.75 * steps))
 		var step := floorf(gone * steps)
 		var along := (step + smoothstep(0.0, 0.45, gone * steps - step)) / steps
-		pup.position = from.lerp(to, minf(along, 1.0))
+		along = minf(along, 1.0)
+		var bend := past if past.is_finite() else from.lerp(to, 0.5)
+		pup.position = from.lerp(bend, along).lerp(bend.lerp(to, along), along)
 		var moving := gone * steps - step < 0.45
 		if moving:
 			_frame(pup, "idle_right_0", to.x < from.x)
@@ -1308,6 +1427,8 @@ func _open(place: String, young: bool, dress := true, pending := false) -> void:
 	props.clear()
 	_shake = 0.0
 	rumble.stop()
+	tune.stop()
+	_next_ring = 0.0
 	ended = ""
 	Game.busy = false
 	Game.state.set_flag("prologue_pending", pending)
@@ -1345,6 +1466,15 @@ var _sat_low := false
 
 
 func _dialogue_closed(label: String) -> void:
+	if auto and part == 2 and label == "morning_ada_tea":
+		print("TICKETS after=", ended)
+		if not Game.state.has_flag("packed_ticket") or room.get_node("World/Boots").visible or room.rook.frames_dir != YOUNG:
+			push_error("Expected both tickets in Rook's pocket and Ada's boots on Rook.")
+	if auto and label == "d4_machines":
+		var mug := room.get_node("World/Mug") as Node3D
+		if not is_equal_approx(mug.position.x, 3.37) or not is_zero_approx(mug.rotation.z):
+			push_error("The mug did not settle on the shelf before the puppy hid.")
+		print("LAUNDRY after=", ended)
 	ended = label
 	if label == "d5_cafe":
 		_visited_cafe = true
@@ -1398,6 +1528,7 @@ func _baby(id: String, at: Vector3) -> Sprite3D:
 	var s := _doll(id, PUP, at)
 	s.material_override.set_shader_parameter("candle_energy", 0.45)
 	var light := OmniLight3D.new()
+	light.name = "TailLight"
 	light.light_color = Color("#F8C786")
 	light.light_energy = 0.22
 	light.omni_range = 1.1
@@ -1444,6 +1575,7 @@ func _npc(id: String, frames: String, at: Vector3, look: String) -> Npc:
 func _slide(who: Node3D, to: Vector3, time: float) -> void:
 	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_property(who, "position", to, time).set_trans(Tween.TRANS_SINE)
+	_sliding = t
 	await t.finished
 
 
@@ -1459,18 +1591,9 @@ func _scamper(who: Sprite3D, to: Vector3, time: float) -> void:
 	await t.finished
 
 
-func _prop_box(id: String, at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var box := MeshInstance3D.new()
-	box.mesh = mesh
-	var mat := WorldScale.block_material(load("res://art/world/textures/plaster_wall.png"))
-	mat.albedo_color = tint
-	box.material_override = mat
-	room.add_child(box)
-	box.position = at
-	props[id] = box
-	return box
+func _luggage(frame: String, at: Vector3) -> void:
+	var luggage := _sprite_prop("Case", frame, at)
+	luggage.offset.y -= 8
 
 
 func _sprite_prop(id: String, key: String, at: Vector3) -> Sprite3D:
@@ -1550,9 +1673,9 @@ func _say(label: String) -> void:
 
 func _heard(label: String) -> void:
 	while ended != label:
-		await get_tree().physics_frame
+		await ticked
 	while Game.busy:
-		await get_tree().physics_frame
+		await ticked
 
 
 func _visit(label: String, at: Vector3, size: Vector3, mark: Vector3, word := "") -> void:
@@ -1563,7 +1686,7 @@ func _visit(label: String, at: Vector3, size: Vector3, mark: Vector3, word := ""
 
 func _until_sitting(label: String) -> void:
 	while not (ended == label and Game.state.has_flag("d_sitting")):
-		await get_tree().physics_frame
+		await ticked
 
 
 func _close_up(aim: Vector3, pitch: float, lens: float) -> void:
@@ -1609,63 +1732,46 @@ func _wait(seconds: float) -> void:
 
 # ---------------------------------------------------------------- sound
 
+func bell_shaking() -> bool:
+	return _ringing and CallSounds.ringing_at(_clock - (_next_ring - CallSounds.PERIOD))
+
+
 func _sound(cue: String) -> void:
 	match cue:
 		"whistle":
-			tune.stream = _notes([[880.0, 0.32], [740.0, 0.32], [587.0, 0.7]], 0.28, true)
+			tune.stream = CallSounds.whistle()
 			tune.play()
 		"ring":
-			tune.stream = _notes([[430.0, 0.35], [0.0, 0.2], [430.0, 0.35], [0.0, 0.9], [430.0, 0.35]], 0.16, false)
+			if not _bell:
+				_bell = CallSounds.ring()
+			tune.stream = _bell
 			tune.play()
 		"pen":
-			tune.stream = _scratch()
+			tune.stream = CallSounds.pen()
 			tune.play()
 		"rumble":
 			rumble.stream = _drone()
 			rumble.play()
+			_rattle_mug()
 		_:
 			room.get_node("HarbourSound").foley.play_cue(cue)
 
 
-## Stand-in tones until somebody records the real thing.
-func _notes(tones: Array, level: float, breathy: bool) -> AudioStreamWAV:
-	var rate := 22050
-	var data := PackedByteArray()
-	var phase := 0.0
-	for tone in tones:
-		var n := int(tone[1] * rate)
-		for i in n:
-			var w := float(i) / n
-			var f: float = tone[0] * (1.0 - 0.03 * w if breathy else 1.0)
-			phase += TAU * f / rate
-			var env := minf(1.0, minf(i, n - i) / 700.0)
-			var v := sin(phase) * env
-			if breathy:
-				v = v * 0.92 + randf_range(-0.08, 0.08) * env
-			elif tone[0] > 0.0:
-				v = signf(sin(phase)) * 0.5 * env * (0.6 + 0.4 * signf(sin(i * TAU * 22.0 / rate)))
-			else:
-				v = 0.0
-			var s := int(v * level * 32767.0)
-			data.append(s & 0xFF)
-			data.append((s >> 8) & 0xFF)
-	return _wav(data, rate)
-
-
-## A nib on paper, in short strokes.
-func _scratch() -> AudioStreamWAV:
-	var rate := 22050
-	var data := PackedByteArray()
-	var last := 0.0
-	for i in int(rate * 2.4):
-		var t := float(i) / rate
-		var stroke := maxf(0.0, sin(t * TAU * 3.1)) * (0.0 if fmod(t, 0.9) > 0.72 else 1.0)
-		var n := randf_range(-1.0, 1.0)
-		var s := int((n - last) * stroke * 0.09 * 32767.0)
-		last = n
-		data.append(s & 0xFF)
-		data.append((s >> 8) & 0xFF)
-	return _wav(data, rate)
+## The first jolts walk the mug along the shelf just before the puppy bolts.
+## Bind to the prop so a part jump also cancels the sound cue.
+func _rattle_mug() -> void:
+	var mug := room.get_node("World/Mug") as Node3D
+	var at := mug.position
+	var motion := mug.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	for i in 4:
+		var landing := at + Vector3.RIGHT * _px(4 * (i + 1))
+		var tilt := 0.18 if i % 2 == 0 else -0.18
+		motion.tween_property(mug, "rotation:z", tilt, 0.07)
+		motion.parallel().tween_property(mug, "position", landing + Vector3.UP * _px(2), 0.07)
+		motion.tween_property(mug, "rotation:z", 0.0, 0.08)
+		motion.parallel().tween_property(mug, "position", landing, 0.08)
+		if i == 0:
+			motion.tween_callback(_sound.bind("glass"))
 
 
 func _drone() -> AudioStreamWAV:
@@ -1697,8 +1803,9 @@ func _wav(data: PackedByteArray, rate: int) -> AudioStreamWAV:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	ticked.emit()
 	if _ringing and _clock > _next_ring and room and is_instance_valid(room):
-		_next_ring = _clock + 3.4
+		_next_ring = _clock + CallSounds.PERIOD
 		_sound("ring")
 	if is_instance_valid(star) and star:
 		star.modulate.a = 0.55 + 0.45 * sin(_clock * 5.0)
@@ -1706,7 +1813,7 @@ func _physics_process(delta: float) -> void:
 	if room and is_instance_valid(room):
 		var cam := room.rig.get_node("Camera") as Camera3D
 		cam.v_offset = sin(_clock * 46.0) * 0.012 * _shake
-		if auto:
+		if auto and not (replay and replay.is_open()):
 			_autoplay(delta)
 			if fmod(_clock, 20.0) < delta:
 				print("  %.0fs part %d rook %s goal %s busy %s open %s ended %s leading %s" % [_clock, part, room.rook.position.snappedf(0.1), goal.trigger_id if is_instance_valid(goal) and goal else "-", Game.busy, room.dialogue.is_open(), ended, leading])
@@ -1725,17 +1832,24 @@ func _photograph() -> void:
 	get_viewport().get_texture().get_image().save_png("%s/p%d_%03d.png" % [stills, part, _still_n])
 
 
+## A part jump would switch an automated run to the manual save. While a door
+## is opening, it would leave two scene changes racing each other.
+func _can_jump() -> bool:
+	return not auto and not get_tree().root.has_node("MapPassage")
+
+
 ## Number keys jump to a part, so nobody has to replay the whole thing.
 func _unhandled_key_input(event: InputEvent) -> void:
-	if auto:
-		return  # A part jump would switch an automated run to the manual save.
+	if not _can_jump():
+		return
 	var key := event as InputEventKey
 	if not key or not key.pressed or key.echo or key.keycode < KEY_1 or key.keycode > KEY_7:
 		return
 	var next = load("res://tools/draft/draft.gd").new()
 	next.name = "Draft%d" % Time.get_ticks_msec()
 	next.first = key.keycode - KEY_0
-	next.goodbye = goodbye
+	# Later parts answer to the goodbye they gave, if they got that far.
+	next.goodbye = Replay.goodbye_in(Game.state, goodbye)
 	Game.busy = false
 	get_tree().root.add_child(next)
 	queue_free()
@@ -1781,6 +1895,14 @@ func _autoplay(delta: float) -> void:
 	if part == 5 and _city_detour():
 		return
 	if goal and is_instance_valid(goal):
+		if part == 4 and goal.trigger_id == "d4_window":
+			# The laundry starts even if the player hasn't examined anything.
+			if pick == 2:
+				_auto_stop()
+				return
+			if pick == 1:
+				_go_to(spots.d4_shelf)
+				return
 		_go_to(goal)
 	elif leading:
 		_toward(room.wick.position, 1.4)
@@ -1843,22 +1965,29 @@ func _toward(at: Vector3, stop: float) -> void:
 var _errand := 0
 
 
-## The same walk the real prologue's shot list takes.
+## Try the door early or check the bottles before finding the tickets.
 func _auto_tickets() -> void:
 	if Game.busy or shade.modulate.a > 0.5:
 		_auto_stop()
 		return
 	var r := room.rook
-	var path := [Vector3(-2.6, 0, 2.35), Vector3(-4.24, 0, 2.35)] if not Game.state.has_flag("packed_ticket") else [Vector3(0, 0, 2.6)]
+	var path := [Vector3(-2.6, 0, 2.35), Vector3(-4.24, 0, 2.35)]
+	var face := Vector3(-4.5, 0, 1)
+	if Game.state.has_flag("packed_ticket") or (pick == 1 and ended != "morning_bus"):
+		path = [Vector3(0, 0, 2.6)]
+		face = Vector3(0, 0, 4)
+	elif pick == 2:
+		if ended == "morning_ada_cups":
+			path.push_front(Vector3(-2.6, 0, -0.65))
+		else:
+			path = [Vector3(-2.6, 0, -0.65), Vector3(-5, 0, -1.95)]
+			face = Vector3(-5, 0, -2.83)
 	if _errand < path.size():
 		_toward(path[_errand], 0.2)
 		if Vector2(path[_errand].x - r.position.x, path[_errand].z - r.position.z).length() < 0.25:
 			_errand += 1
 		return
 	_auto_stop()
-	if not Game.state.has_flag("packed_ticket"):
-		r.face_toward(Vector3(-4.5, 0, 1))
+	r.face_toward(face)
+	if room.interact():
 		_errand = 0
-	else:
-		r.face_toward(Vector3(0, 0, 4))
-	room.interact()

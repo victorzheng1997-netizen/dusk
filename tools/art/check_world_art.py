@@ -137,7 +137,7 @@ CONTRACT["chars/wick"].update({f"pose_{n}": (160, 96) for n in
 
 # Nine years earlier. These actors have their own costumes and gestures.
 CONTRACT["chars/young_rook"] = dict.fromkeys(
-    char_names() + ["pose_" + n for n in "ticket reach lift hold tap offer".split()], (128, 128))
+    char_names() + ["pose_" + n for n in "ticket reach lift hold tap offer phone phone_sit sleep".split()], (128, 128))
 CONTRACT["chars/young_rook_sock"] = dict.fromkeys(char_names() + ["pose_tap"], (128, 128))
 CONTRACT["chars/ada"] = dict.fromkeys(
     "idle_down_0 idle_up_0 idle_right_0 walk_up_0 walk_up_1 walk_up_2 walk_up_3 pose_bend pose_tie pose_camera pose_wave".split(), (128, 128))
@@ -159,6 +159,13 @@ CONTRACT["chars/dunmore"] = dict.fromkeys(
 CONTRACT["chars/rook_shirt"] = dict.fromkeys(
     profile + ["idle_down_0", "pose_coat", "pose_drape", "pose_sit"], (128, 128))
 CONTRACT["props"].update(city_shoe=(32, 32), city_slipper=(32, 32), city_loaf=(32, 32), city_heel=(32, 32))
+CONTRACT["props"].update(
+    case_upright=(80, 72), case_open=(80, 72), case_half=(80, 72), case_shut=(80, 72),
+    city_driver=(32, 32), city_wave=(32, 32),
+    house_key=(32, 32), city_poster=(112, 104), city_bread=(80, 64), city_daffodils=(48, 48),
+    laundry_folded=(80, 48), laundry_heap=(80, 48), laundry_cape=(80, 48),
+    laundry_pile=(80, 48), laundry_cover=(144, 48),
+    laundry_phone=(48, 48), laundry_handset=(32, 24), flat_phone=(48, 48), flat_handset=(32, 24))
 CONTRACT["props"].update(day_window=(112, 112), wicker_basket=(80, 48), wicker_front=(80, 48))
 
 
@@ -181,7 +188,7 @@ def check_file(path, rel, want, palette):
         problems.append(f"{rel}: art must be visible with binary alpha")
     if rel.startswith(("normals/", "heights/")) and alpha.getextrema()[0] != 255:
         problems.append(f"{rel}: surface maps must be opaque")
-    if rel.startswith(("chars/", "battle/", "props/city_")) and not rel.startswith(("battle/effects/", "battle/placeholder/")):
+    if rel.startswith(("chars/", "battle/", "props/city_", "props/laundry_", "props/flat_", "props/case_", "props/house_key")) and not rel.startswith(("battle/effects/", "battle/placeholder/")):
         bounds = alpha.getbbox()
         airborne = rel.startswith(("chars/gull/pose_wings_", "chars/gull/walk_"))
         if not bounds or bounds[3] > want[1] - FOOT_INSET or (not airborne and bounds[3] != want[1] - FOOT_INSET):

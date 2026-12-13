@@ -111,9 +111,12 @@ ada: Did you check under the teapot?
 @pose memory ears
 @beat 1650
 @pose memory boot
+@pose draft show_tickets
 young_rook(surprised): You bought her a bus ticket?
 ada(warm): The driver made me.
+@pose draft reach_in
 young_rook(surprised): You said somebody was taking her.
+@pose draft paw_up
 ada(soft): You are.
 @pose memory smooth
 @beat 900
@@ -160,27 +163,29 @@ young_rook(nervous): Hey, it's all right. It's only the laundry.
 @end
 
 === d4_lean
+@pose draft lean
+@beat 1500
 young_rook(touched): I don't like it much either.
 
 === d4_lift
 @pose draft into_basket
-@beat 1500
+@beat 2300
 @pose draft out_again
-@beat 1100
+@beat 1300
 
 === d4_lift_again
 @pose draft into_basket
-@beat 1500
+@beat 2300
 @pose draft out_again
-@beat 1100
+@beat 1300
 young_rook(happy): Fine. Just for tonight.
 @pose draft burrow
-@beat 1200
+@beat 1700
 
 === d4_call
 @pose draft phone
 @sound ring
-@beat 2300
+@beat 2900
 ada(neutral): Hello?
 young_rook(happy): It's me. We're here.
 ada(warm): How are the stairs?
@@ -224,13 +229,15 @@ ada(warm): Already?
 @pose draft tail
 young_rook(happy): Just her tail sticking out. Looks like a candle wick.
 @pose draft ears
-@beat 1200
+@beat 1700
 young_rook(surprised): Oh. Hello.
 ada(neutral): What's happened?
 young_rook(surprised): She looked up when I said that. Wick?
 @pose draft falls
-@beat 1500
+@beat 2500
 ada(neutral): What was that noise?
+@pose draft found
+@beat 900
 young_rook(happy): That was Wick.
 
 # 5. The man in his slippers
@@ -240,17 +247,17 @@ young_rook(happy): That was Wick.
 rook(warm): Breakfast?
 @pose draft bakery
 @beat 850
-wick(hopeful): The good bakery.
+wick(city_hopeful): The good bakery.
 rook(wry): That's twenty minutes away.
-wick(neutral): You need the walk.
+wick(city_neutral): You need the walk.
 
 === d5_nothing
 @end
 
 === d5_near
-wick(skeptical): Not that one.
+wick(city_skeptical): Not that one.
 rook(neutral): It's right here.
-wick(neutral): He never gives me the end.
+wick(city_neutral): He never gives me the end.
 
 === d5_good
 @pose draft buy_loaf
@@ -269,7 +276,7 @@ jean: The café. He goes every day. I'm going there now.
 rook(neutral): Are those his shoes? Can I borrow one?
 @pose draft sniff
 @beat 1500
-wick(alert): Soap. And toast.
+wick(city_alert): Soap. And toast.
 @pose draft return_shoe
 @beat 550
 rook(neutral): Can you find him?
@@ -277,19 +284,19 @@ rook(neutral): Can you find him?
 
 === d5_corner
 rook(neutral): Wick, the café's this way.
-wick(alert): He went this way.
+wick(city_alert): He went this way.
 
 === d5_cafe
 jean: It's shut. He isn't here.
 
 === d5_bench
 rook(neutral): There's nobody on the bench.
-wick(neutral): He's here.
+wick(city_neutral): He's here.
 
 === d5_leave
 @set d_walked_away
 rook(neutral): Come on, Wick.
-wick(neutral): No.
+wick(city_neutral): No.
 
 === d5_low
 @pose draft low
@@ -328,15 +335,15 @@ dunmore: Oh. I wondered where they were.
 @pose draft jean_comes
 @beat 2200
 jean: Dad!
-dunmore: There's a dog on my feet.
+dunmore(coat): There's a dog on my feet.
 jean: That's Wick, Dad. She lives upstairs.
 jean: How did you find him?
 @if d_walked_away -> d5_admit
-rook(warm): Wick did. She wouldn't budge till I looked.
+rook(shirt_warm): Wick did. She wouldn't budge till I looked.
 @goto d5_bus
 
 === d5_admit
-rook(wry): Wick did. I was trying to leave.
+rook(shirt_wry): Wick did. I was trying to leave.
 @goto d5_bus
 
 === d5_bus
@@ -351,8 +358,8 @@ rook(wry): Wick did. I was trying to leave.
 @beat 3250
 
 === d5_sorry
-rook(neutral): Sorry. You did say.
-wick(hopeful): Is there any bread left?
+rook(shirt_neutral): Sorry. You did say.
+wick(city_hopeful): Is there any bread left?
 @pose draft bread
 @beat 1300
 * Tap your knee twice. -> d5_taps
@@ -469,13 +476,14 @@ pike(neutral): They've brought her in. I'm sorry, Rook. She slipped off the pier
 > Saturday.
 
 === d6_key
-@sound chain
+@pose draft take_key
+@beat 1250
 wick(neutral): That's Ada's key.
 rook(grieving): Yeah.
 
 === d6_case
 @pose draft shut_case
-@beat 900
+@beat 1470
 @beat 600
 rook(neutral): Come on, love.
 

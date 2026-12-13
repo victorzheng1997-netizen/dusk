@@ -69,3 +69,44 @@ Repaint the first reference as a single isolated straight-on SQUARE window sprit
 ## [snapshot.png](snapshot.png)
 
 A single tiny old-fashioned framed photograph for an original pixel-art RPG on transparent, seen straight on. Match the exact wide wooden rectangular frame, dark plum outline, warm sepia print and aspect of first reference. Inside the photo, a new close-up of the androgynous young adult with short dark tousled hair, rust jacket and cream sweater from second image, holding up the tiny puppy from the third image with BOTH hands supporting her from BELOW. Happy affectionate candid moment. Rook left, cuddling the small hound on right, faces close, both looking toward the viewer. Very round baby hound with long floppy ears, cream muzzle and bib, dark ears, little tuft, a distinct burgundy half-bow with one loop and ONE long tail on her collar. No name tag. Heads dominate. Fingers of both hands visible beneath the puppy just inside lower edge of photograph. Portrait in restrained warm sepia shades with selective burgundy for ribbon, nostalgic, big blocky clusters of color. Classic hand-pixeled game item, final image will be just 48x40 pixels, so extremely simple. No scenery, text, stand, no cast shadow, blank transparent beyond outer border. Whole frame clearly visible.
+
+## [first-night.png](first-night.png)
+
+Young Rook at 6 Laundry Row, from the approved right profile and the kneeling
+pose. Left to right, Rook takes the call at the landing, kneels beside the bed,
+then sleeps facing the player with their head on the left. The far hand is
+empty so the receiver can move between the hook and the two grips. Wick,
+the tail flame and the blanket stay separate. Neon reduced the three figures
+at one scale and matched the existing costume palette.
+
+## [Cranberry blanket](blanket-source.png)
+
+Neon kept the cream hem across five shapes. The folded stack sits at the foot
+of the bed. The heap hides Wick, the cape travels with her to the edge, and
+the pile lands first. At lights out the wide cover leaves the flame exposed.
+The ears and tail belong to Wick and can move independently of the wool.
+
+## [Telephones](phones-source.png)
+
+The black wall phone at Laundry Row has a brass hook on the left. Six years
+later the red rotary phone rests on the worktop. Each receiver is a separate
+sprite centred on its grip. The cord follows the mouthpiece as Rook moves.
+
+## [Rook’s suitcase](suitcase.png)
+
+Use the upright case by the door at five and at eight, then beside the basket
+at Laundry Row. On Saturday the same straps and clasps face the player as
+Rook shuts the case on the bed. Open, halfway down and latched all share the
+same lower edge. Keep the key separate so Rook can take it from the table.
+
+## [Laundry Row and the bus shelter](row-props.png)
+
+Clockwise from the top left, Ada’s key, the lighthouse poster, spring bulbs
+and the bread display. The poster leaves space below the board for the one
+visible slipper. Only Alder’s puts out the bread.
+
+## [First bus](driver.png)
+
+The driver faces right in the moving bus. The cap stays in place as the
+hand comes up after Mr Dunmore waves. Keep the line for anyone who misses
+the hand through the small pane. The bus at the chapel stays unchanged.

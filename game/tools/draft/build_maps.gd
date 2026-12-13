@@ -17,7 +17,12 @@ func _init() -> void:
 		return
 	var ok := true
 	var stub: GDScript
+	# The launcher passes a room name so rebuilding one set doesn't replace
+	# the generated node IDs in both unrelated scenes. No arguments builds all.
+	var requested := OS.get_cmdline_user_args()
 	for id in ["laundry", "city", "flat"]:
+		if not requested.is_empty() and id not in requested:
+			continue
 		var b = parts.new()
 		var root := Node3D.new()
 		root.name = id.to_pascal_case()

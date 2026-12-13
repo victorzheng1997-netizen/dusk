@@ -54,6 +54,10 @@ listed here, people and models alike.
   Pip's design and final sprite poses, Kit and Pip's portraits,
   cottage reunion and dialogue tests.
   City rehearsal, family and bakery references, bread exchange and bus shelter staging.
+  Laundry Row lighting, landing, mug, blanket, first night pose references,
+  telephone staging, moving cords, blanket animation, the double ring, whistle and pen cues,
+  and ticket hunt route checks. City shopfronts, shelter, driver, key,
+  suitcase art and staging, and portrait continuity in the rehearsal.
   Lead writer of the [four leads’ character bible](docs/story/character-bible.md).
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
   T3 Code: original lead developer. Design docs and plans, initial game code and tests
@@ -76,7 +80,10 @@ listed here, people and models alike.
   Rook and Wick's physical reactions at the grave, quay and cannery.
   Pip's movement around Kit, button gestures and staging tests.
   Character bible review of emotional arcs and continuity.
-  Direction of the five o’clock feed, the coat and walk home, and the telephone rehearsal.
+  Direction of the five o’clock feed, the child ticket reveal, Wick’s first
+  night, the coat and walk home, the telephone and the final bus ride.
+  Ticket hunt continuity, rehearsal replay menu, save compatibility
+  and funeral handoff tests for all three goodbyes.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and
   battle sprites, the harbour texture and prop kit, UI frames, battle
@@ -98,11 +105,14 @@ listed here, people and models alike.
   [The five littermates](art/reference/prologue/littermates/README.md), their
   kitchen entrances, movement and tests. Young Rook’s one-sock frames and
   Ada’s walk and carry poses. Rook’s standing and seated phone poses.
+  [Young Rook on the telephone and asleep](art/reference/prologue/production/first-night.png).
+  Dialogue portraits of Jean and Mr Dunmore, the coat change and Wick at three.
+  Five blanket sprites and the wall and worktop phones with separate receivers.
   The baker at Alder’s Bread, Rook’s coat handoff, Jean, Mr Dunmore and their footwear from
   the [city references](art/reference/prologue/city/family-ab.png).
 - **Nano Banana** (Google, via Antigravity; the exact version was not
   reported): the reference paintings for Ada's back view
-  and Wick's puppy portraits.
+  and Wick's puppy portraits, the blanket, both telephones, Jean, Mr Dunmore and the coat change.
 - **Codex built-in image generation** (OpenAI; the exact model was not
   reported): the high-resolution reference paintings Sol and Astra worked from. They
   are kept under `art/reference/` and the `work/` folders.

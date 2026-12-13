@@ -133,3 +133,23 @@ LEFT HALF (Option A, curious and a little shy): Keep the shy closed-mouth charm 
 
 RIGHT HALF (Option B, delighted): Same exact tiny eight-week-old puppy matching Option A in muzzle shortness, round baby skull, shorter neck, scale, headroom, and ribbon (ONE loop, ONE long tail). Looking UP brightly with joyful sparkling open amber eyes, long ears lifting slightly at the base with excitement. Mouth JUST BARELY OPEN in a delicate sweet baby puppy smile with at most the tiny pink tip of her tongue peeking out (smaller, gentler, younger mouth than Image 1 right; NO visible sharp canine tooth).
 ```
+
+## Laundry Row neighbours
+
+[Jean](jean-source.png) and [Mr Dunmore](dunmore-source.png) use the
+[right pair in the approved study](../city/family-ab.png). Neon matched
+their sprites and the existing dialogue cast, then masked and resized both
+paintings in PhotoCraft. The neutral poses face Rook. Check Jean at the
+first mention of the café and Mr Dunmore with both ticket choices visible.
+These are their costumes before the coat changes hands.
+
+## The borrowed coat and Wick at three
+
+Use [Rook in shirtsleeves](rook-shirt-source.png) for the reunion and the
+bench, including the listening portrait. [Mr Dunmore in the coat](dunmore-coat-source.png)
+keeps the teal cardigan visible. Neon aligned the existing expressions in
+PhotoCraft so the faces stay in place across the handoff.
+
+The four city portraits of Wick use the approved adult paintings. Neon
+adjusted the grey along the bridge of the nose in PhotoCraft, keeping
+her cream markings and ribbon. The original paintings return for the call.

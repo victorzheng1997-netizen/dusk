@@ -6,7 +6,7 @@ extends Node3D
 ## lands it. The receiver and the slippers then follow whoever has them.
 
 const BASE := Vector3(3.25, 0.93, -2.12)
-const CRADLE := Vector3(0, 0.2, 0.02)
+const CRADLE := Vector3(0, 0.25, 0.02)
 ## Where Rook stands to use it. The same spot is where they slide down.
 const STAND := Vector3(2.72, 0, -1.5)
 const BESIDE := Vector3(1.3, 0, -1.2)
@@ -18,7 +18,7 @@ const MAT := Vector3(2.3, 0, 0.95)
 const EAR := [Vector2(1, 82), -62.0]
 const REACH := [Vector2(32, 57), 0.0]
 const AT_SIDE := [Vector2(-6, 31), -80.0]
-const HELD_DOWN := [Vector2(38, 25), -25.0]
+const TO_WICK := [Vector2(34, 57), -28.0]
 const SAT_EAR := [Vector2(-8, 50), -62.0]
 
 # Wick's nose, from her feet.
@@ -30,54 +30,24 @@ const DROPS := [Vector3(1.95, 0, -1.02), Vector3(2.3, 0, -0.92)]
 ## sit under the sole.
 const SLIPPER := "res://art/world/props/city_slipper.png"
 const RED := Color(1.9, 0.85, 0.8)
-const CORD := 22
+const Handset := preload("res://tools/draft/corded_handset.gd")
 
 var draft: Node
-var receiver := Node3D.new()
+var receiver := Handset.new("flat_handset", BASE + Vector3(-0.17, 0.05, 0.05), true)
 ## Receiver from Rook's feet, in metres, while it's off the hook.
 var grip := Vector3.ZERO
 var off_hook := false
 var slippers: Array[Sprite3D] = []
 var carried: Sprite3D
-var _body := Node3D.new()
-var _cord: Array[MeshInstance3D] = []
+var _body := Handset.prop("flat_phone")
 var _light: Tween
 
 
 func _ready() -> void:
 	position = BASE
-	var red := StandardMaterial3D.new()
-	red.albedo_color = Color("#C8452F")
-	red.roughness = 0.8
-	var dark := red.duplicate() as StandardMaterial3D
-	dark.albedo_color = Color("#443748")
 	add_child(_body)
-	_part(_body, Vector3(0, 0.06, 0), Vector3(0.36, 0.12, 0.26), red)
-	_part(_body, Vector3(0, 0.1, 0.1), Vector3(0.17, 0.1, 0.1), dark)
-	for side in [-1, 1]:
-		_part(_body, Vector3(side * 0.11, 0.15, 0), Vector3(0.05, 0.07, 0.1), dark)
-	receiver.top_level = true
 	add_child(receiver)
-	_part(receiver, Vector3.ZERO, Vector3(0.3, 0.055, 0.07), red)
-	for side in [-1, 1]:
-		_part(receiver, Vector3(side * 0.125, -0.045, 0), Vector3(0.085, 0.075, 0.085), red)
-	for i in CORD:
-		var bit := _part(self, Vector3.ZERO, Vector3(0.025, 0.025, 1), dark)
-		bit.top_level = true
-		_cord.append(bit)
 	_follow()
-
-
-func _part(parent: Node, at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var m := MeshInstance3D.new()
-	m.mesh = mesh
-	m.material_override = mat
-	m.layers = 1 | Walker.CHAR_LAYER
-	m.position = at
-	parent.add_child(m)
-	return m
 
 
 func _physics_process(_delta: float) -> void:
@@ -87,7 +57,7 @@ func _physics_process(_delta: float) -> void:
 func _follow() -> void:
 	# The bell shakes it, for anyone playing without sound.
 	var shake := 0.0
-	if draft and draft._ringing and draft._next_ring - draft._clock > 1.3:
+	if draft and draft.bell_shaking():
 		shake = sin(draft._clock * 70.0) * 0.035
 	_body.rotation.z = shake
 	if off_hook:
@@ -95,29 +65,11 @@ func _follow() -> void:
 	else:
 		receiver.global_position = BASE + CRADLE + Vector3(0, absf(shake), 0)
 		receiver.rotation.z = -shake
-	_hang_cord()
+	receiver.hang(off_hook)
 	if carried:
 		var wick: Walker = draft.room.wick
 		var nose := NOSE_DOWN if wick.pose == "search" else NOSE_UP
 		carried.global_position = wick.global_position + _painted(nose, wick._sprite.flip_h) + Vector3(0, 0, 0.07)
-
-
-func _hang_cord() -> void:
-	var from := BASE + Vector3(-0.17, 0.05, 0.05)
-	var to := receiver.to_global(Vector3(0.13, -0.08, 0))
-	var slack := clampf(0.75 - from.distance_to(to) * 0.2, 0.12, 0.5) if off_hook else 0.06
-	var last := from
-	for i in CORD:
-		var w := (i + 1.0) / CORD
-		var p := from.lerp(to, w) + Vector3.DOWN * sin(w * PI) * slack
-		# Over the edge of the worktop, and no lower than the floor.
-		if p.z < -1.94:
-			p.y = maxf(p.y, 0.95)
-		p.y = maxf(p.y, 0.02)
-		var d := p - last
-		if d.length() > 0.002:
-			_cord[i].global_transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.normalized().y) < 0.98 else Vector3.RIGHT).scaled_local(Vector3(1, 1, d.length())), last + d * 0.5)
-		last = p
 
 
 func _painted(at: Vector2, left := false) -> Vector3:
@@ -145,6 +97,7 @@ func hang_up() -> void:
 	off_hook = false
 	receiver.rotation.z = 0.0
 	_follow()
+	receiver.reset_physics_interpolation()
 
 
 func _pose(t: Tween, who: Walker, pose: String, look: String) -> void:
@@ -193,14 +146,14 @@ func answer(night: bool) -> void:
 		_pose(t, wick, "sit", "right")
 
 
-## Rook kneels and holds it to her ear. Ada whistles.
+## The outstretched hand meets the ear as Wick steps under the receiver.
 func to_wick() -> void:
 	var r: Walker = draft.room.rook
 	var wick: Walker = draft.room.wick
 	var t: Tween = draft._begin_gesture()
-	_pose(t, r, "offer", "left")
-	_to(t, HELD_DOWN, 0.3, true)
-	_walk(t, wick, STAND + Vector3(-1.24, 0, 0.04), 0.15, Vector3.RIGHT)
+	_pose(t, r, "reach", "left")
+	_to(t, TO_WICK, 0.16, true)
+	_walk(t, wick, STAND + Vector3(-0.88, 0, 0.04), 0.21, Vector3.RIGHT)
 	_pose(t, wick, "listen", "right")
 	t.tween_interval(0.25)
 	t.tween_callback(draft._gesture_sound.bind("whistle"))
@@ -218,8 +171,14 @@ func to_the_door() -> void:
 	_walk(t, wick, DOOR, 0.8, Vector3.RIGHT)
 	_pose(t, wick, "paws", "right")
 	t.tween_callback(draft._gesture_sound.bind("timber"))
+	# Turn with the receiver already in the lowered hand.
 	_pose(t, r, "ready", "right")
-	_to(t, AT_SIDE, 0.2)
+	t.tween_callback(func():
+		grip = _painted(AT_SIDE[0]) + Vector3(0, 0, 0.1)
+		receiver.rotation.z = deg_to_rad(AT_SIDE[1])
+		_follow()
+		receiver.reset_physics_interpolation())
+	t.tween_interval(0.2)
 
 
 ## Laughing too hard to stay up.

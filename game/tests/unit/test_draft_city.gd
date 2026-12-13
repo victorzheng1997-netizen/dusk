@@ -1,10 +1,29 @@
 extends RefCounted
-## Either answer to Mr Dunmore can follow either choice at the bench.
-## Ending the admission without a jump once cut the whole bus sequence.
+## Wardrobe continuity on both answers at the bench. Test the exact images:
+## the normal dialogue fallback would silently put the old coat back on.
+
+const SCRIPT := "res://tools/draft/draft.dlg"
+
+
+func test_wick_ages_between_the_city_and_the_call():
+	var nodes: Dictionary = DlgParser.parse(FileAccess.get_file_as_string(SCRIPT)).nodes
+	var seen := {}
+	for label: String in nodes:
+		if not label.begins_with("d5_") and not label.begins_with("d6_"):
+			continue
+		for line: Dictionary in nodes[label]:
+			if line.op != "line" or line.speaker != "wick":
+				continue
+			var city := label.begins_with("d5_")
+			T.eq(line.mood.begins_with("city_"), city, label)
+			if city:
+				seen[line.mood] = true
+				T.ok(ResourceLoader.exists(DialogueBox.BUSTS % ["wick", line.mood]), line.mood)
+	T.eq(seen.size(), 4)
 
 
 func test_both_replies_and_bench_routes_reach_the_bus():
-	var parsed := DlgParser.parse(FileAccess.get_file_as_string("res://tools/draft/draft.dlg"))
+	var parsed := DlgParser.parse(FileAccess.get_file_as_string(SCRIPT))
 	for left in [false, true]:
 		for reply in 2:
 			var state := GameStateData.new()
@@ -25,6 +44,12 @@ func test_both_replies_and_bench_routes_reach_the_bus():
 						chose = true
 						runner.choose(reply)
 					"line":
+						if event.speaker == "rook":
+							T.eq(event.mood.begins_with("shirt_"), "coat" in poses)
+						if event.speaker == "dunmore":
+							T.eq(event.mood == "coat", "coat" in poses)
+						var path := DialogueBox.BUSTS % [event.speaker, event.mood]
+						T.ok(ResourceLoader.exists(path), path)
 						if event.speaker == "rook" and "trying to leave" in event.text:
 							admitted = true
 			T.ok(chose)

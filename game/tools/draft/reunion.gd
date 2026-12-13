@@ -24,6 +24,7 @@ const BUS_OUT := 21.0
 var draft: Node
 var old: Sprite3D
 var jean: Npc
+var driver: Sprite3D
 var given := false
 var _walked := 0.0
 
@@ -170,6 +171,14 @@ func bus() -> void:
 	draft._sound("bus")
 	var b: Sprite3D = draft._sprite_prop("Bus", "chapel_bus", Vector3(BUS_IN, 0, 14.0))
 	b.flip_h = true
+	# The driver's side window ends 96 pixels above the wheels. Both
+	# frames share the same cap and shoulder position within the pane.
+	driver = WorldScale.sprite(preload("res://art/world/props/city_driver.png"))
+	driver.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	driver.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	driver.offset.y -= 8
+	driver.position = Vector3(WorldScale.px(167), WorldScale.px(96), 0.02)
+	b.add_child(driver)
 	var lamp := OmniLight3D.new()
 	lamp.name = "Headlamp"
 	lamp.light_color = Color("#FFE2A8")
@@ -181,7 +190,9 @@ func bus() -> void:
 	var t: Tween = draft._begin_gesture()
 	t.tween_property(b, "position:x", BUS_STOP, 1.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_callback(func(): wear("wave_stand", true)).set_delay(1.15)
-	# The driver's answer, for anyone who misses the words.
+	# The driver sees him first, then returns his greeting.
+	t.tween_interval(0.22)
+	t.tween_callback(driver.set_texture.bind(preload("res://art/world/props/city_wave.png")))
 	for i in 2:
 		t.tween_property(lamp, "light_energy", 5.0, 0.09).set_delay(0.18)
 		t.tween_property(lamp, "light_energy", 0.6, 0.16)
@@ -194,6 +205,7 @@ func home() -> void:
 	var wick: Walker = draft.room.wick
 	var t: Tween = draft._begin_gesture()
 	t.tween_callback(func(): wear("idle_right_0", true))
+	t.tween_callback(driver.set_texture.bind(preload("res://art/world/props/city_driver.png")))
 	t.tween_interval(0.15)
 	_go(t, [[old, HOME, true], [jean, HOME + ARM, true]], 3.0)
 	t.parallel().tween_property(b, "position:x", BUS_OUT, 2.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

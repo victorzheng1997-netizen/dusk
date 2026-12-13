@@ -1,20 +1,22 @@
 # Prologue | Before We Left, the longer version
 
-**Draft, 13 December 2026.** Written by Claude and Neon with Vic's notes. Reviewed and revised by Astra. It isn't in the real game yet. There's a rough playable version with stand-in art: run `tools/play_prologue_draft.sh`. The current prologue stays as it is until Vic approves this.
+**Playable rehearsal, 13 December 2026.** Written by Claude and Neon with Vic's notes. Reviewed and revised by Astra. All seven parts run in `tools/play_prologue_draft.sh`. Use keys 1 through 7 to jump. New Game still uses the short opening. The expanded version has a separate save.
 
-**What it's for:** by the time Rook and Wick get off the bus for the funeral, the player should know Ada, know how Wick behaves and have a reason to trust her.
+By the time Rook and Wick get off the bus for the funeral, the player should know Ada, know how Wick behaves and have a reason to trust her.
 
-| | Scene | Wick | Status | Rehearsal |
+| Part | Scene | Wick | What to watch | Autoplay |
 | --- | --- | --- | --- | --- |
-| 1 | The five o'clock feed | Puppy | New | 1:12 |
-| 2 | The ticket hunt | Puppy, upstairs | Already in the game, new opening | 0:39 |
-| 3 | The bus stop | Puppy | Already in the game, two new lines | 0:57 |
-| 4 | First night in the city | Puppy | New | 1:33 |
-| 5 | The man in his slippers | Three | New | 2:03 |
-| 6 | The telephone | Nine | New | 2:27 |
-| 7 | The last bus | Nine | Already in the game, one changed line | 0:05 |
+| 1 | The five o'clock feed | Puppy | Let go of the controls. Watch Ada take the boot upstairs. | 1:18 |
+| 2 | The ticket hunt | Upstairs | Try the door before finding the tickets. | 0:50 |
+| 3 | The bus stop | Puppy | Look for the ears before Ada explains the ticket. | 0:58 |
+| 4 | First night in the city | Puppy | Watch the tail when Rook says “wick”. | 1:48 |
+| 5 | The man in his slippers | Three | Try walking away from the bench. | 2:10 |
+| 6 | The telephone | Nine | Listen for the dinner whistle and Pike’s pen. | 2:38 |
+| 7 | The last bus | Nine | Compare the seat with the first ride. | 0:06 |
 
-These are simulated reading times from the direct “You” route. The launcher truncates each part to whole seconds. The full run took 9:00. Two alternate passes took 9:03 and 9:04. This tests pacing and progression, not how long a first-time human reader needs. Directions are in *italics*. Choices start with an arrow.
+The “You” route took 9:50 at simulated reading speed. The other two runs took 9:39 and 9:38. The launcher truncates each part to whole seconds and stops timing at the funeral handoff. A first human playthrough is still needed to judge length. See the [current handoff](../HANDOFF.md#expanded-prologue-rehearsal--13-december-2026) for checks and open work. The review near the end of this script records the original production brief.
+
+Directions are in *italics*. Choices start with an arrow.
 
 ---
 
