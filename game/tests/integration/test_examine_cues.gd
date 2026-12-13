@@ -158,3 +158,38 @@ func test_both_hide_while_the_game_is_busy():
 	h.cues.update(0.1)
 	T.ok(not h.cues.plate.visible and not h.cues.stars.visible)
 	_done(h)
+
+
+func test_adas_clock_stays_stopped_until_rook_winds_it():
+	var h := _open("cottage")
+	var sound := h.get_node("HarbourSound") as HarbourSound
+	h.dialogue_requested.emit("ada_clock")
+	while h.dialogue.is_open():
+		if h.dialogue.choice_pending():
+			h.dialogue.choose(1)
+		else:
+			h.dialogue.advance()
+	T.ok(not Game.state.has_flag("clock_wound"), "leaving it alone changes nothing")
+	sound._process(0.1)
+	T.ok(not sound.clock.playing, "silent until wound")
+	_look_at(h, "ada_clock")
+	T.ok(Game.state.has_flag("clock_wound"))
+	for player in sound.foley._players:
+		player.stop()
+	sound._process(0.1)
+	T.ok(sound.clock.playing, "ticks in the kitchen")
+	T.ok(DlgRunner.preview(Game.story, Game.state, "ada_clock").contains("still ticking"))
+	T.eq(h.cues.strength(_spot(h, "ada_clock")), 0.0, "nothing new to say")
+	_done(h)
+
+
+func test_rook_can_stand_where_each_new_thing_is_used():
+	for pair: Array in [["cottage", "ada_boots"], ["cottage", "ada_knitting"], ["cottage", "ada_clock"], ["office", "office_coat"]]:
+		var h := _open(pair[0])
+		var spot := _spot(h, pair[1])
+		var side := -1.0 if pair[1] == "ada_boots" else 1.0
+		h.rook.global_position = Vector3(spot.global_position.x, 0, spot.global_position.z + side * (spot.size.z * 0.5 + 0.65))
+		h.rook.face_toward(spot.global_position)
+		T.ok(not h.rook.test_move(h.rook.global_transform.translated(Vector3.UP * 0.05), Vector3.ZERO), "%s has floor in front" % pair[1])
+		T.eq(h._interaction_target().get("label"), pair[1])
+		_done(h)

@@ -199,4 +199,5 @@ func _office() -> void:
 	_spot("office_out",0,3.23,2.1)
 	_spot("ledger",0,-0.7,1.9)
 	_spot("office_files",-1.46,-2.65,1.72)
+	_spot("office_coat",-5.19,-1.75,1.0)
 	_spot("office_glass",3.92,-3.12,1.7)

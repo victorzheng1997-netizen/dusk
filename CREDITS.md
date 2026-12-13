@@ -120,7 +120,11 @@ listed here, people and models alike.
   and [OwlStorm](https://freesound.org/people/OwlStorm/sounds/151221/).
   See [cannery audio](docs/audio/cannery.md).
 
-All twenty-four sources are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). See the [music and water notes](docs/audio/harbour.md), [harbour Foley](docs/audio/foley.md) and [battle Foley](docs/audio/battle.md) for edits.
+- Ada's clock is wound by [Gerent](https://freesound.org/people/Gerent/sounds/558732/)
+  and ticks by [janacp](https://freesound.org/people/janacp/sounds/253997/).
+  See [harbour Foley](docs/audio/foley.md).
+
+All twenty-six sources are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). See the [music and water notes](docs/audio/harbour.md), [harbour Foley](docs/audio/foley.md) and [battle Foley](docs/audio/battle.md) for edits.
 
 ## Fonts
 

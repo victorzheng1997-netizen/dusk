@@ -94,6 +94,7 @@ func _ready() -> void:
 	sound.works = map_id in ["cannery", "office"]
 	sound.indoors = map_id in ["office", "chapel", "cottage", "bedroom", "inn", "inn_room"]
 	sound.tavern = map_id == "inn"
+	sound.has_clock = map_id == "cottage"
 	sound.marsh = map_id == "marsh"
 	sound.hilltop = map_id == "churchyard"
 	add_child(sound)

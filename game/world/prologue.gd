@@ -98,7 +98,12 @@ func _kitchen(air: Environment) -> void:
 	rig.position = rig._goal()
 	rig.reset_physics_interpolation()
 	for spot in room.triggers():
-		spot.dlg_label = "morning_bus" if spot.dlg_label == "go_out" else "morning_" + spot.dlg_label
+		var label: String = "morning_bus" if spot.dlg_label == "go_out" else "morning_" + spot.dlg_label
+		# Nine years ago, some things have no story yet.
+		if not Game.story.has(label):
+			spot.free()
+			continue
+		spot.dlg_label = label
 	for lamp in ["DeskLight", "TeaLight", "StairLight"]:
 		room.get_node("Lights/" + lamp).hide()
 	for window in ["WestWindow", "EastWindow"]:

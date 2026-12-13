@@ -21,3 +21,12 @@ The 15 one-shots under `game/audio/foley/` use three [CC0 1.0](https://creativec
 | `confirm` | A short, filtered `bookOpen` and the second click of `metalClick`, both by Kenney. |
 
 Each mix was trimmed, filtered, faded at the edges, balanced by the loudest 50 ms and soft limited before conversion to mono 44.1 kHz 16-bit PCM. Sample peaks range from -29.52 to -15.81 dBFS. Playback rotates takes independently per cue. One call to `play_cue("two_taps")` plays the complete gesture.
+
+## Ada's clock
+
+Both Freesound pages list CC0 1.0. The edits use the high quality MP3 previews.
+
+- **Winding.** `foley/clock_wind.wav` is two turns of the key from Gerent's [clockKey-cranking-winding](https://freesound.org/people/Gerent/sounds/558732/), at 2.9 to 3.53 s and 6.05 to 6.68 s, with 120 ms between them. Filtered below 160 Hz and above 9 kHz, 12 dB quieter.
+- **Ticking.** `clock.ogg` is four full swings from janacp's [Pendulum clock](https://freesound.org/people/janacp/sounds/253997/), at 0.2445 to 4.875 s, folded to mono and raised 10 dB. It loops in the cottage kitchen once Rook winds the clock (`clock_wound`).
+
+Levels were measured in a recorded playthrough. The balance still needs a listening check.

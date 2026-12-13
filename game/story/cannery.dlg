@@ -331,6 +331,12 @@ rook(neutral): The wind was just as strong out on the marsh. How come that bell 
 > Someone's underlined the instructions for the driver. LOWER RING. USE CELLAR ENTRANCE.
 @end
 
+=== office_coat
+> The name inside the collar says COYLE. There's a paper bag of herring heads in the pocket.
+@pose wick sniff
+wick(uneasy): The seal's breath smells like that.
+@end
+
 === office_glass
 > From here the whole path across the marsh is visible. Every lamp, right back to the quay.
 @end

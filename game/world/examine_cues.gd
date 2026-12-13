@@ -11,6 +11,9 @@ const POINTS := {
 	"ada_coat": Vector3(0.58, 1.7, -3.32),
 	"ada_chair": Vector3(2.6, 1.15, -2.48),
 	"ada_tea": Vector3(-3.85, 1.25, 1.22),
+	"ada_boots": Vector3(-1.2, 0.42, 3.07),
+	"ada_knitting": Vector3(3.5, 0.62, -1.28),
+	"ada_clock": Vector3(3.2, 2.5, -3.44),
 	"rook_bed": Vector3(-3.1, 0.78, -1.5),
 	"rook_photo": Vector3(1.45, 1.35, -1.88),
 	"rook_chair": Vector3(-3.7, 1.15, 1.42),
@@ -26,6 +29,7 @@ const POINTS := {
 	"works_pulley": Vector3(-5.95, 2.6, -2.26),
 	"ledger": Vector3(0.35, 1.55, -0.61),
 	"office_files": Vector3(-0.9, 2.1, -2.71),
+	"office_coat": Vector3(-4.95, 2.1, -1.78),
 	"office_glass": Vector3(4.4, 2.2, -3.17),
 }
 ## Prompts float just above the point, except where that would hide the thing.

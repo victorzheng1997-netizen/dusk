@@ -33,8 +33,12 @@ func _kitchen() -> void:
 	_cloth("rug", 1.56, -0.75)
 	_cloth("mat", 0, 2.71)
 	_prop("Boots", "boots", -1.41, 0, 3.06)
-	_prop("Mending", "basket", 3.15, 0, -2.02)
+	_spot("ada_boots", -1.41, 3.06, 0.75, 0.4)
+	# Forward of the armchair, so Rook can walk behind it to the clock.
+	_prop("Mending", "basket", 3.28, 0, -1.3)
+	_spot("ada_knitting", 3.28, -1.3, 1.1, 0.4)
 	_prop("Clock", "clock", 2.98, 1.45, -3.45)
+	_spot("ada_clock", 3.35, -3.3, 1.1)
 	_stairs(5.0, "go_up")
 	_box("Threshold", Vector3(0, 0.024, 3.49), Vector3(2.0, 0.05, 0.44), oak)
 	_spot("go_out", 0, 3.68, 2.08)

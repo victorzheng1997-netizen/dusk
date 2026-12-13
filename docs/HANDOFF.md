@@ -33,7 +33,8 @@ Objects with something new to say [twinkle](../game/world/examine_cues.gd)
 when Rook is a few steps away, and the Z prompt floats over whatever it would
 use. A twinkle stops after a look and returns if the story changes the words.
 A new object needs a point in `POINTS` (or a place in `NO_TWINKLE`); a test
-fails without one. [Design](superpowers/specs/2026-12-12-dusk-things-to-examine-design.md).
+fails without one. Things without a `morning_` scene are plain scenery in the
+prologue. Ada's clock ticks once Rook winds it. [Design](superpowers/specs/2026-12-12-dusk-things-to-examine-design.md).
 
 ### After the playtest
 

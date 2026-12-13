@@ -30,6 +30,7 @@ const CLIPS := {
 		preload("res://audio/foley/paw_2.wav"),
 		preload("res://audio/foley/paw_3.wav"),
 	],
+	"clock_wind": [preload("res://audio/foley/clock_wind.wav")],
 	"two_taps": [preload("res://audio/foley/two_taps.wav")],
 	"chain": [preload("res://audio/foley/chain.wav")],
 	"paper": [preload("res://audio/foley/paper.wav")],
@@ -47,6 +48,10 @@ func _ready() -> void:
 		player.volume_db = 8.0
 		add_child(player)
 		_players.append(player)
+
+
+func is_playing() -> bool:
+	return _players.any(func(p: AudioStreamPlayer) -> bool: return p.playing)
 
 
 func play_cue(cue: String) -> void:

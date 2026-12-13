@@ -8,6 +8,7 @@ const SKYLINE := preload("res://audio/skyline.ogg")
 
 var water := AudioStreamPlayer.new()
 var piano := AudioStreamPlayer.new()
+var clock := AudioStreamPlayer.new()
 var foley := HarbourFoley.new()
 var _rook: Walker
 var _wick: Walker
@@ -20,6 +21,7 @@ var tavern := false
 var marsh := false
 var works := false
 var hilltop := false
+var has_clock := false
 
 
 func bind(rook: Walker, wick: Walker, dialogue: DialogueBox, case_ui: CaseFileUI) -> void:
@@ -32,6 +34,12 @@ func bind(rook: Walker, wick: Walker, dialogue: DialogueBox, case_ui: CaseFileUI
 	piano.bus = &"Music"
 	add_child(water)
 	add_child(piano)
+	clock.bus = &"Ambience"
+	clock.volume_db = -4.0
+	var ticks := preload("res://audio/clock.ogg").duplicate() as AudioStreamOggVorbis
+	ticks.loop = true
+	clock.stream = ticks
+	add_child(clock)
 	var looped := (preload("res://audio/inn.ogg") if tavern else WATER).duplicate() as AudioStreamOggVorbis
 	if marsh:
 		looped = preload("res://audio/marsh.ogg").duplicate() as AudioStreamOggVorbis
@@ -51,6 +59,7 @@ func bind(rook: Walker, wick: Walker, dialogue: DialogueBox, case_ui: CaseFileUI
 func _exit_tree() -> void:
 	water.stop()
 	piano.stop()
+	clock.stop()
 
 
 func _clue(_id: String) -> void:
@@ -62,6 +71,9 @@ func _process(delta: float) -> void:
 	if _capture_end > 0 and Engine.get_process_frames() >= _capture_end:
 		queue_free()
 		return
+	# Ada's clock ticks once Rook has wound it, after the key stops turning.
+	if has_clock and not clock.playing and Game.state.has_flag("clock_wound") and not foley.is_playing():
+		clock.play()
 	# The tide rises in the mix on the pier and recedes uphill. Leave space
 	# for the piano while it is audible, even if the player skips a line.
 	var shore := smoothstep(-13.0, 6.0, _rook.global_position.z)

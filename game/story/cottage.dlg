@@ -161,6 +161,36 @@ wick(neutral): Did you know?
 rook(wry): Usually.
 > Rook leaves it where it is.
 
+=== ada_boots
+> Rook's old boots. There are little teeth marks in the left one.
+rook(neutral): I went off to the city in Ada's. She wore these for nine years and never asked for hers back.
+@pose wick happy
+wick(happy): I used to sleep on that one.
+rook(wry): I know. I had to feed the puppies in one boot.
+
+=== ada_knitting
+> Ada's knitting. One glove's finished. She was about halfway through the other.
+> Rook tries on the finished one. It fits.
+
+=== ada_clock
+@if clock_wound -> clock_ticking
+> The clock's stopped. It needs winding once a week.
+* Wind it. -> clock_wind
+* Leave it. -> clock_leave
+
+=== clock_wind
+@sound clock_wind
+@set clock_wound
+> It starts ticking again.
+rook(neutral): That's better. It was too quiet in here.
+@end
+
+=== clock_leave
+@end
+
+=== clock_ticking
+> It's still ticking.
+
 === ada_note
 @if read_ada_note -> desk_revisit
 > Two drawers are hanging open. Someone put the bottom one back {upside down}.
