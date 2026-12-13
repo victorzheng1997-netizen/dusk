@@ -1,0 +1,25 @@
+{
+	"name": "Chapter 1",
+	"start": {"species": "wick", "level": 12},
+	"paths": {
+		"Wick and Gull, fight Ferris": [
+			{"fight": "lad_quay"}, {"join": "gull", "level": 10}, {"rest": "inn bed"},
+			{"fight": "marsh_gate"}, {"rest": "teapot"},
+			{"fight": "pike"}, {"heal": "Rook and Wick check each other over"},
+			{"fight": "ring"}
+		],
+		"Wick and Gull, talk to Ferris": [
+			{"fight": "lad_quay"}, {"join": "gull", "level": 10}, {"rest": "inn bed"},
+			{"reward": "marsh_gate"}, {"rest": "teapot"},
+			{"fight": "pike"}, {"heal": "Rook and Wick check each other over"},
+			{"fight": "ring"}
+		],
+		"All four companions": [
+			{"fight": "lad_quay"}, {"join": "gull", "level": 10}, {"rest": "inn bed"},
+			{"befriend": "wild_tinclaw"}, {"befriend": "wild_haarmoth"},
+			{"fight": "marsh_gate"}, {"rest": "teapot"},
+			{"fight": "pike"}, {"heal": "Rook and Wick check each other over"},
+			{"fight": "ring"}
+		]
+	}
+}

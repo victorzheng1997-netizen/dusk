@@ -40,8 +40,9 @@ prologue. Ada's clock ticks once Rook winds it. [Design](superpowers/specs/2026-
 
 - Use Vic's experience to decide where Chapter 1 still needs work. Watch
   for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct.
-  Claude's rough single-move simulations suggested Pike may be harder than
-  Drownbell. Check real fights with switching before changing balance.
+  Pike's Mourngull is level 11 and the party recovers after him, because
+  simulated players with only Wick and Gull won about half those fights and
+  then met Drownbell hurt. Ask Vic how both fights feel.
 - Read the [eight-chapter storyboard](story/storyboard.md) before planning
   Chapter 2, *The Paper Trail*. **Vic is open to changing who the villain is.**
   Harrow's role, Ada's responsibility, the motives and the ending are all
@@ -136,7 +137,8 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   the quay battle. The same walk runs in test_marsh. The export check
   recruits Tinclaw and resumes in the marsh in a fresh process.
 - Pike needs `ded_sabotage` from the two pier clues. Beating him earns
-  `early_report`. The teapot heals the party. Drownbell guards the office.
+  `early_report`. The teapot heals the party, and `@heal` does the same at
+  the end of Pike's scene. Drownbell guards the office.
   Examine the muffled marsh bell and the pulley to calm Drownbell without
   a fight. Peaceful resolutions grant the lead partner the same XP once.
   See [cannery audio](audio/cannery.md).
@@ -316,6 +318,9 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
 
 - `tools/dev.sh`: import, rebuild the harbour if its sources changed, run the
   tests (about 30 s). `tools/test.sh --only=name` for a subset.
+- `tools/balance.sh`: how hard each fight is, from thousands of simulated
+  playthroughs (about 30 s). `--set` tries a number without editing the
+  game. [How to read it](../tools/balance/README.md).
 - `game/maps/harbour.tscn` is generated from `game/world/harbour_layout.gd`
   by `game/tools/build_harbour.gd`. Never hand-edit it.
 - `tools/shoot.sh shots/x.json out/`: clip and stills from a shot list
