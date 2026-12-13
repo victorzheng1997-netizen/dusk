@@ -160,3 +160,42 @@ func test_state_roundtrip():
 	T.eq(back.party.size(), 1)
 	T.eq(back.party[0].level, 12)
 	T.ok(back.case_file.has_clue("new_boards"))
+
+
+func test_heal_restores_the_whole_party():
+	var s := GameStateData.new()
+	for id in ["wick", "gull"]:
+		s.party.append(Creature.create(id, 10))
+	s.party[0].hp = 0
+	s.party[1].hp = 3
+	s.party[1].status = "Burned"
+	var r := DlgRunner.new(DlgParser.parse("=== a\n@heal\n> Better.").nodes, s)
+	T.ok(r.start("a"))
+	T.eq(r.next(), {"t": "heal"})
+	for c in s.party:
+		T.eq(c.hp, c.max_hp())
+		T.eq(c.status, "")
+	T.eq(r.next().text, "Better.")
+	T.eq(DlgParser.parse("=== a\n@heal wick").errors.size(), 1)
+
+
+# Every reply ends with Rook and Wick checking each other over, and the
+# next fight starts with everyone on their feet.
+func test_the_party_recovers_after_pike():
+	for reply in 2:
+		var s := GameStateData.new()
+		s.party.append(Creature.create("wick", 12))
+		s.party.append(Creature.create("gull", 10))
+		s.party[0].hp = 0
+		s.party[1].hp = 2
+		var r := DlgRunner.new(Game.story, s)
+		T.ok(r.start("pike_after"))
+		for i in 80:
+			var event := r.next()
+			if event.t == "end":
+				break
+			if event.t == "choice":
+				r.choose(reply)
+		T.ok(not r.is_active())
+		for c in s.party:
+			T.eq(c.hp, c.max_hp())

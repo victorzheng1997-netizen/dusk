@@ -2,7 +2,7 @@
   "pike": {
     "enemy": {
       "species": "gull",
-      "level": 12
+      "level": 11
     },
     "opponent": "pike",
     "on_win": "pike_after",

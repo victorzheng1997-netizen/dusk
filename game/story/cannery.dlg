@@ -234,6 +234,7 @@ wick(comforting): Yours first.
 @pose rook open
 @pose wick paw
 > Rook opens a fist. Four fingernail marks in the palm.
+@heal
 @end
 
 === ring

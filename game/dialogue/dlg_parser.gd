@@ -13,6 +13,7 @@ extends RefCounted
 ##   * option text -> label         choice option; consecutive * lines form one menu
 ##   @set f  @clear f  @clue id  @goto label  @if f -> label  @ifnot f -> label
 ##   @battle id  @reward id  @befriend species level  @pose actor pose  @icon actor icon  @end
+##   @heal                         the whole party recovers
 ##
 ## @if and @ifnot also take party_full, which DlgRunner reads from the party.
 
@@ -107,6 +108,11 @@ static func _command(body: String, line_no: int, errors: Array[String], jumps: A
 			return {"op": "card", "text": body.trim_prefix("card").strip_edges()}
 		"end":
 			return {"op": "end"}
+		"heal":
+			if not args.is_empty():
+				errors.append("line %d: @heal takes nothing after it" % line_no)
+				return {}
+			return {"op": "heal"}
 		"set", "clear", "clue", "goto", "battle", "reward", "sound":
 			if args.size() != 1 or not _is_id(args[0]):
 				errors.append("line %d: @%s needs one id" % [line_no, op])

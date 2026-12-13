@@ -215,6 +215,8 @@ func _next() -> void:
 			"clue":
 				Game.clue_added.emit(e.id)
 				show_toast("C   Case file updated")
+			"heal":
+				show_toast("Party recovered")
 			"battle":
 				_waiting_battle = true
 				_ease_out()

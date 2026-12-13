@@ -93,6 +93,10 @@ func next() -> Dictionary:
 					if not levels.is_empty():
 						line += " Level %d reached." % member.level
 					return {"t": "narr", "text": line}
+			"heal":
+				for member: Creature in _state.party:
+					member.heal_full()
+				return {"t": "heal"}
 			"battle":
 				return {"t": "battle", "id": c.arg}
 			"befriend":
