@@ -86,7 +86,7 @@ Give Vic a chance to play through Chapter 1 before starting Chapter 2.
 Vic is happy with the writing overall and dropped the strict 9/10 target.
 No more scoring rounds.
 
-The playable morning bus sequence is on `hd2d`. Choose **New Game** to
+The playable morning bus sequence is on `main`. Choose **New Game** to
 start in the cottage. Confirming a new game replaces the existing save.
 To see the opening without touching that save, use the clip in
 `build/prologue` or run
@@ -151,9 +151,11 @@ battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
 
 ## Where things stand
 
-Work on branch `hd2d` (pushed to origin, private repo `dusk`). `main` is the
-latest working version, brought up to date with `hd2d` on 2026-12-12. Merge
-into it only with Vic's OK, such as after Vic plays the finished prologue. The current Chapter 1 preview ends in the cannery office.
+Use `main` for development and authorized pushes to the private `dusk` repo.
+The former `hd2d` branch was fast-forwarded into `main` on 14 December 2026.
+See [the agent instructions](../AGENTS.md#code-and-git) for the current workflow.
+
+The current Chapter 1 preview ends in the cannery office.
 
 - New Game starts with the lamp on the pier, then a playable memory of leaving home
   nine years ago. Find the tickets in the cottage and say goodbye at the bus.

@@ -40,7 +40,7 @@ plan after Vic's go.
 - No procedural sprites in anything shown to Vic. Placeholder textures are
   allowed only until Sol's art lands, and only in the `placeholder/` folder.
 - Game and brief text: no em or en dashes. Rook is gender-neutral.
-- Commit on branch `hd2d` only.
+- Follow the current [branch and commit rules](../../../AGENTS.md#code-and-git).
 
 ## Review Focus
 

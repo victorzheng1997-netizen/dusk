@@ -202,7 +202,7 @@ kit and each character's new sprite set.
 3. **Polish and ship:** quality settings, a timed benchmark, a Mac build and a
    friend test.
 
-The work is on branch `hd2d`, cut from `vertical-slice`. The old 2D world
+The work began on branch `hd2d`, cut from `vertical-slice`. The old 2D world
 was deleted there first. The last playable 2D build is commit
 `522b638`; its branch was deleted on 2026-12-12.
 

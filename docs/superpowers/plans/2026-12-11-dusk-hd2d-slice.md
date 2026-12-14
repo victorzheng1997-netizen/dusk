@@ -23,7 +23,7 @@ the 320×180 battle UI draws on top.
 
 ## Global Constraints
 
-- Commit on branch `hd2d` only. Never main without Vic's OK.
+- Follow the current [branch and commit rules](../../../AGENTS.md#code-and-git).
 - Every commit credits each model whose work is in it: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, plus `Co-Authored-By: GPT-6.2 Sol (OpenAI Codex) <noreply@openai.com>` when Sol's art or writing is in it. A new model or third-party asset gets a line in `CREDITS.md`.
 - 32 texels per metre on every world sprite. Sprites `TEXTURE_FILTER_NEAREST`, no mipmaps.
 - 60 fps in normal play, no hitch entering or leaving battle.
