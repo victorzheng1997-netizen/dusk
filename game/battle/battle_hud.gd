@@ -23,8 +23,6 @@ const INK := Color("#0A0C14C0")
 const TYPE_COLORS := {"Water": Color("#6FA9D6"), "Fire": Color("#EE8A58"), "Rock": Color("#DDAA5E"),
 	"Wind": Color("#C2D2BC"), "Nature": Color("#A2BE58"), "Dark": Color("#B48BC9"),
 	"Ice": Color("#D6CDF2"), "Electric": Color("#EFE04A")}
-## Only Study waits for the first encounter chapter. Damage always counts every weakness.
-const STUDY_FROM := {"Electric": 4, "Ice": 5}
 const KINDNESS := {"offer": ["Offer food", "Hold out something to eat."], "wait": ["Sit still", "Let it come to you."],
 	"wick": ["Show Wick", "Let it meet Wick first."]}
 const COMBOS := {"flare": "Flare!", "pounce": "Pounce!"}
@@ -259,8 +257,7 @@ func resists(id: String) -> Array:
 
 
 func _met(id: String, list: String) -> Array:
-	var chapter := int(_battle.get("chapter", 1))
-	return (rules.units[id].c.data().get(list, []) as Array).filter(func(t): return chapter >= STUDY_FROM.get(t, 1))
+	return TypeChart.met(rules.units[id].c, list, int(_battle.get("chapter", 1)))
 
 
 func _state_of(id: String, u: Dictionary) -> String:
@@ -1087,12 +1084,7 @@ func _plate(u: BattleRules.Unit) -> Plate:
 		var icon := _picture(p, Rect2(22 + i * 15, y + 5, 14, 14))
 		p.icons.append(icon)
 		if i >= weaknesses(u.id).size():
-			icon.self_modulate = Color(1, 1, 1, 0.5)
-			var slash := Line2D.new()
-			slash.points = [Vector2(1, 13), Vector2(13, 1)]
-			slash.width = 1.5
-			slash.default_color = CREAM
-			icon.add_child(slash)
+			UiArt.cross_out(icon)
 	for i in u.acts:
 		var plan := _label(p, 12 if rules.foes().size() < 2 else 11, GOLD, 580)
 		plan.size = Vector2(170, 18)

@@ -38,6 +38,7 @@ func refresh(friends: Array, index := selected) -> void:
 			label.add_theme_font_size_override("font_size", 18)
 			label.add_theme_color_override("font_color", part[2])
 			row.add_child(label)
+		row.add_child(UiArt.weak_strip(c, Vector2(96, 18), 14))
 
 
 func move(d: int) -> void:

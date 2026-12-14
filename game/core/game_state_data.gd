@@ -71,6 +71,10 @@ func swap(index: int, rested: int) -> bool:
 	return true
 
 
+func chapter() -> int:
+	return 2 if has_flag("chapter1_complete") else 1
+
+
 ## Experience for every friend, at Ada's or on the road, and what to tell the
 ## player.
 func reward(amount: int) -> PackedStringArray:

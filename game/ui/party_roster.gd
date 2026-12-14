@@ -38,7 +38,8 @@ func refresh(party: Array, descriptions: Array[String]) -> void:
 		var row := Control.new()
 		row.position = Vector2(0, i * 56)
 		row.size = Vector2(380, 54)
-		row.accessibility_name = descriptions[i]
+		row.accessibility_name = "%s  Weak to %s. Resists %s." % [descriptions[i],
+			", ".join(TypeChart.met(c, "weak", Game.state.chapter())), ", ".join(TypeChart.met(c, "resists", Game.state.chapter()))]
 		add_child(row)
 		if i == selected:
 			row.add_child(highlight(Rect2(54, 0, row.size.x - 54, 52)))
@@ -54,16 +55,18 @@ func refresh(party: Array, descriptions: Array[String]) -> void:
 		var fraction := float(c.hp) / c.max_hp()
 		var health := ColorRect.new()
 		health.color = Color("#414459")
-		health.position = Vector2(60, 34)
-		health.size = Vector2(166, 8)
+		health.position = Vector2(60, 24)
+		health.size = Vector2(166, 6)
 		row.add_child(health)
 		var bar := ColorRect.new()
-		bar.size = Vector2(roundf(166 * fraction), 8)
+		bar.size = Vector2(roundf(166 * fraction), 6)
 		bar.color = LOW if fraction <= 0.25 else GOLD
 		health.add_child(bar)
+		_text(row, "Weak", Rect2(60, 29, 44, 24), Color("#DBB795"))
+		row.add_child(UiArt.weak_strip(c, Vector2(106, 34), 17))
 		var condition := "Fainted" if c.fainted() else ""
 		_text(row, " / ".join(c.types()) if condition.is_empty() else condition,
-			Rect2(230, 26, 150, 24), CREAM if condition.is_empty() else LOW, true)
+			Rect2(230, 29, 150, 24), CREAM if condition.is_empty() else LOW, true)
 
 
 func _text(row: Control, caption: String, box: Rect2, ink: Color, right := false) -> void:

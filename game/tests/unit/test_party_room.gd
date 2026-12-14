@@ -186,3 +186,21 @@ func test_everything_on_the_swap_page_fits():
 	T.ok(not panel.get_rect().intersects(p._roster.get_parent().get_rect()))
 	T.ok(Rect2(Vector2.ZERO, panel.size).encloses(p._resting.get_rect()))
 	_done(p)
+
+
+func test_the_party_page_shows_what_everyone_is_weak_to():
+	var s := _full()
+	s.resting.append(Creature.create("drownbell", 14))
+	var p := _menu()
+	p.open()
+	p._on_chosen("Party")
+	await tree.process_frame
+	var icons := func(row: Control) -> Array:
+		var strip: Control = row.get_node("Weak")
+		T.ok(Rect2(Vector2.ZERO, row.size).encloses(strip.get_rect()), "stays in its row")
+		return strip.get_children().map(func(i): return i.name + (" crossed" if i.get_child_count() else ""))
+	T.eq(icons.call(p._roster.get_child(0)), ["Water", "Wind", "Fire crossed"])
+	T.eq(icons.call(p._roster.get_child(1)), ["Rock", "Nature crossed"], "nothing Electric until it turns up")
+	T.eq(icons.call(p._resting.get_child(0)), ["Nature", "Wind", "Water crossed"])
+	T.ok("Weak to Water, Wind. Resists Fire." in p._roster.get_child(0).accessibility_name)
+	_done(p)

@@ -20,6 +20,39 @@ static func type_icon(type: String) -> Texture2D:
 	return load(p) if ResourceLoader.exists(p) else null
 
 
+## Faded, with a line through it: a type that does little.
+static func cross_out(icon: Control) -> void:
+	icon.self_modulate = Color(1, 1, 1, 0.5)
+	var slash := Line2D.new()
+	slash.points = [Vector2(1, icon.size.y - 1), Vector2(icon.size.x - 1, 1)]
+	slash.width = 1.5
+	slash.default_color = Color("#F3E5CC")
+	icon.add_child(slash)
+
+
+## What a friend is weak to, then what it resists, crossed out.
+static func weak_strip(c: Creature, at: Vector2, icon_size: float) -> Control:
+	var strip := Control.new()
+	strip.name = "Weak"
+	strip.position = at
+	var x := 0.0
+	for list in ["weak", "resists"]:
+		for type: String in TypeChart.met(c, list, Game.state.chapter()):
+			var icon := TextureRect.new()
+			icon.name = type
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			icon.texture = type_icon(type)
+			icon.size = Vector2.ONE * icon_size
+			icon.position.x = x + (3 if list == "resists" else 0)
+			strip.add_child(icon)
+			strip.size = Vector2(icon.position.x + icon_size, icon_size)
+			if list == "resists":
+				cross_out(icon)
+			x += icon_size + 2
+	return strip
+
+
 ## Menu rows keep a 16 px gutter on the left; the selected row shows the
 ## painted cursor there.
 static func set_cursor(label: Label, on: bool) -> void:
