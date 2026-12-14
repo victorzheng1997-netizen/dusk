@@ -35,7 +35,7 @@ func refresh(friends: Array, index := selected) -> void:
 			var label := Label.new()
 			label.text = part[0]
 			label.position = Vector2(46, part[1] - 2)
-			label.add_theme_font_size_override("font_size", 18)
+			preload("res://ui/menu_style.gd").print_type(label, 13)
 			label.add_theme_color_override("font_color", part[2])
 			row.add_child(label)
 		row.add_child(UiArt.weak_strip(c, Vector2(96, 18), 14))

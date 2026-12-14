@@ -83,7 +83,7 @@ func _text(row: Control, caption: String, box: Rect2, ink: Color, right := false
 	label.text = caption
 	label.position = box.position
 	label.size = box.size
-	label.add_theme_font_size_override("font_size", 20)
+	preload("res://ui/menu_style.gd").print_type(label, 15)
 	label.add_theme_color_override("font_color", ink)
 	if right:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

@@ -13,6 +13,7 @@ const TITLES := ["Text speed", "Turn zoom", "Turn arrow", "Enemy next move", "EX
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Graphics"]
 
 const Style := preload("res://ui/menu_style.gd")
+const Journal := preload("res://ui/journal.gd")
 const GROUPS := ["Gameplay", "Audio", "Display"]
 const STARTS := [0, 5, 9]
 const HELP := [
@@ -37,10 +38,28 @@ signal settings_closed
 signal title_graphics_changed
 
 class Navigation extends MenuList:
+	func _process(delta: float) -> void:
+		if not active or not is_visible_in_tree() or Engine.get_process_frames() == _built_frame:
+			return
+		if Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
+			var rows := ceili(items.size() / 2.0)
+			move(-rows if index >= rows else mini(rows, items.size() - index - 1))
+		else:
+			super._process(delta)
+
 	func _redraw() -> void:
-		super._redraw()
-		for row in get_children():
-			Style.row(row, row.get_index() == index, false, Vector2(164, 26), 20)
+		for child in get_children():
+			child.free()
+		var rows := ceili(items.size() / 2.0)
+		for i in rows:
+			var pair := HBoxContainer.new()
+			add_child(pair)
+			for j in [i, i + rows]:
+				if j < items.size():
+					var row := Label.new()
+					row.text = items[j]
+					Style.row(row, j == index, false, Vector2(146, 25), 15)
+					pair.add_child(row)
 
 
 const MUSIC_CREDITS := """Home Was You  /  Katabasis I
@@ -78,6 +97,8 @@ var _opened_frame := -1
 var _guide := preload("res://ui/field_guide_view.gd").new()
 var _updated: ColorRect
 var _nav: Panel
+var _place: Label
+var _shade: ColorRect
 var _heading: Label
 var _location: Label
 var _preview := preload("res://ui/menu_preview.gd").new()
@@ -92,35 +113,43 @@ func _ready() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
-	Style.rule(_root, Rect2(0, 0, 640, 360), Color(Style.INK, 0.62))
-	_nav = Style.panel(_root, Rect2(440, 16, 184, 278))
-	Style.label(_nav, "PAUSED", Rect2(16, 6, 152, 30), 19, Style.GOLD)
-	Style.rule(_nav, Rect2(12, 38, 160, 1))
+	_shade = Style.rule(_root, Rect2(0, 0, 640, 360), Color(Journal.NAVY, 0.37))
+	var book := Journal.new(_root)
+	_nav = book.panel(302, 16, 322, 280, Color("#1C2635"), Journal.NAVY, 6)
+	var cover := Journal.new(_nav)
+	cover.panel(4, 4, 314, 271, Color("#1C2635"), Color("#A08057"), 4)
+	Style.pause_heading(cover.text("PAUSED", 20, 10, 90, 20, Journal.BRASS), 22)
+	_place = cover.text("", 105, 11, 196, 18, Journal.DUST)
+	_place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cover.sheet(12, 149, 297, 114)
+	cover.ribbon(288, 146, 32)
+	_preview.position = Vector2(25, 156)
+	_preview.size = Vector2(270, 102)
+	_nav.add_child(_preview)
 	_menu = Navigation.new()
-	_menu.position = Vector2(10, 46)
+	_menu.position = Vector2(13, 38)
 	_menu.add_theme_constant_override("separation", 2)
 	_nav.add_child(_menu)
-	_updated = Style.rule(_nav, Rect2(160, 85, 5, 5), Style.GOLD)
+	_updated = Style.rule(_nav, Rect2(146, 75, 5, 5), Style.GOLD)
 	_root.add_child(_guide)
 	_guide.hide()
 	_menu.chosen.connect(_on_chosen)
 	_menu.focused.connect(_focus_item)
 	var panel := Style.panel(_root, Rect2(16, 16, 412, 278))
 	panel.name = "Detail"
-	_heading = Style.label(panel, "", Rect2(16, 4, 220, 34), 26, Style.GOLD)
-	_location = Style.label(panel, "", Rect2(215, 6, 181, 30), 18, Style.MUTED)
+	_heading = Style.label(panel, "", Rect2(16, 4, 220, 34), 21, Style.GOLD, "Baskerville")
+	_location = Style.label(panel, "", Rect2(215, 6, 181, 30), 14, Style.MUTED)
 	_location.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	Style.rule(panel, Rect2(16, 38, 380, 1))
 	_detail = Style.label(panel, "", Rect2(16, 44, 380, 226))
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for page in [_roster, _preview]:
-		page.position = _detail.position
-		page.size = _detail.size
-		panel.add_child(page)
+	_roster.position = _detail.position
+	_roster.size = _detail.size
+	panel.add_child(_roster)
 	_build_resting()
-	var controls := Style.panel(_root, Rect2(16, 302, 608, 42))
+	var controls := Style.panel(_root, Rect2(0, 318, 640, 42))
 	controls.name = "Controls"
-	_keys = Style.label(controls, "", Rect2(12, 4, 584, 34), 19)
+	_keys = Style.label(controls, "", Rect2(28, 4, 584, 34), 19, Style.PAPER, "")
 	_keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_build_settings()
 	get_window().size_changed.connect(_update_readout, CONNECT_DEFERRED)
@@ -130,6 +159,7 @@ func _ready() -> void:
 func _focus_item(item: String) -> void:
 	_heading.text = "Resume" if item == "Back" else item
 	_location.text = SaveSlots.PLACES.get(Game.state.map, Game.state.map.capitalize())
+	_place.text = _location.text
 	_detail.hide()
 	_roster.hide()
 	_preview.show()
@@ -151,15 +181,16 @@ func open() -> bool:
 	_opened_frame = Engine.get_process_frames()
 	Game.busy = true
 	_sub = ""
-	_controls = "{up_down}   Move      {confirm}   Select      {case_file}   Case file      {log}   Log      {cancel}   Resume"
+	_controls = "{move}   Move      {confirm}   Select      {case_file}   Case file      {log}   Log      {cancel}   Resume"
 	if Game.state.has_flag("prologue_pending"):
-		_controls = "{up_down}   Move      {confirm}   Select      {log}   Log      {cancel}   Resume"
+		_controls = "{move}   Move      {confirm}   Select      {log}   Log      {cancel}   Resume"
 		_menu.set_items(["Conversation log", "Save", "Options", "Music credits", "Back"])
 	else:
 		_menu.set_items(["Party", "Field Guide", "Case File", "Conversation log", "Save", "Options", "Music credits", "Back"])
 	_refresh_marker()
 	_menu.active = true
-	_root.get_node("Detail").show()
+	_root.get_node("Detail").hide()
+	_shade.color.a = 0.16
 	_nav.show()
 	_settings.hide()
 	_readout.get_parent().hide()
@@ -219,7 +250,7 @@ func _show_party(member: int, rested := -1) -> void:
 	_roster.refresh(s.party, party_lines())
 	var swapping := member >= 0
 	_resting.get_parent().visible = not s.resting.is_empty()
-	_nav.visible = s.resting.is_empty()
+	_root.get_node("Detail").position.x = 114 if s.resting.is_empty() else 16
 	if not swapping:
 		_resting.refresh(s.resting, -1)
 		_resting_note.text = "Trade places there, or anywhere Rook can rest."
@@ -289,7 +320,8 @@ func _leave_detail() -> void:
 		return
 	_menu.active = true
 	_menu._built_frame = Engine.get_process_frames()
-	_root.get_node("Detail").show()
+	_root.get_node("Detail").hide()
+	_shade.color.a = 0.16
 	_nav.show()
 	_resting.get_parent().hide()
 	_focus_item(_menu.selected())
@@ -300,6 +332,7 @@ func _build_resting() -> void:
 	var panel := Style.panel(_root, Rect2(440, 16, 184, 278))
 	var title := Label.new()
 	title.text = "At Ada's"
+	Style.print_type(title, 18, "Baskerville")
 	title.position = Vector2(12, 8)
 	title.modulate = Color("#DBB795")
 	panel.add_child(title)
@@ -311,7 +344,7 @@ func _build_resting() -> void:
 	_resting_note.size = Vector2(160, 50)
 	_resting_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_resting_note.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_resting_note.add_theme_font_size_override("font_size", 16)
+	Style.print_type(_resting_note, 13)
 	_resting_note.modulate = Color("#F3E5CC")
 	panel.add_child(_resting_note)
 
@@ -326,6 +359,7 @@ func open_title_options() -> void:
 
 
 func _on_chosen(item: String) -> void:
+	_shade.color.a = 0.37 if item == "Field Guide" else 0.62
 	_preview.hide()
 	_heading.text = item
 	_roster.visible = item == "Party"
@@ -376,12 +410,11 @@ func _saved() -> String:
 
 
 func _show_detail(kind: String, text: String) -> void:
+	_nav.hide()
+	_root.get_node("Detail").position.x = 114
 	_sub = kind
 	_menu.active = false
-	if kind == "credits":
-		_detail.add_theme_font_size_override("font_size", 18)
-	else:
-		_detail.remove_theme_font_size_override("font_size")
+	Style.print_type(_detail, 14 if kind == "credits" else 15)
 	Controls.prompt(_keys, "{confirm}   Done        {cancel}   Back")
 	_detail.text = text
 	_root.get_node("Detail").visible = true
@@ -389,25 +422,25 @@ func _show_detail(kind: String, text: String) -> void:
 
 func _build_settings() -> void:
 	_settings = Style.panel(_root, Rect2(16, 16, 412, 278))
-	Style.label(_settings, "Options", Rect2(16, 4, 200, 34), 26, Style.GOLD)
-	Style.label(_settings, "Changes save automatically", Rect2(198, 7, 198, 30), 17, Style.MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	Style.label(_settings, "Options", Rect2(16, 4, 200, 34), 21, Style.GOLD, "Baskerville")
+	Style.label(_settings, "Changes save automatically", Rect2(198, 7, 198, 30), 13, Style.MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	Style.rule(_settings, Rect2(16, 38, 380, 1))
 	for i in SETTINGS.size():
 		var row := Style.label(_settings, TITLES[i], Rect2(12, 0, 388, 29))
 		_rows.append(row)
-		var value := Style.label(row, "", Rect2(178, 0, 198, 29), 20, Style.GOLD)
+		var value := Style.label(row, "", Rect2(178, 0, 198, 29), 15, Style.GOLD)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_values.append(value)
 	Style.rule(_settings, Rect2(16, 231, 380, 1))
-	_help = Style.label(_settings, "", Rect2(16, 234, 380, 40), 18, Style.MUTED)
+	_help = Style.label(_settings, "", Rect2(16, 234, 380, 40), 14, Style.MUTED)
 	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_sections = Style.panel(_root, Rect2(440, 16, 184, 164))
-	Style.label(_sections, "SECTIONS", Rect2(16, 4, 152, 34), 19, Style.GOLD)
+	Style.label(_sections, "SECTIONS", Rect2(16, 4, 152, 34), 14, Style.GOLD)
 	Style.rule(_sections, Rect2(12, 38, 160, 1))
 	for i in GROUPS.size():
-		_groups.append(Style.label(_sections, GROUPS[i], Rect2(16, 45 + 35 * i, 152, 30), 22))
+		_groups.append(Style.label(_sections, GROUPS[i], Rect2(16, 45 + 35 * i, 152, 30), 16))
 	var info := Style.panel(_root, Rect2(440, 190, 184, 104))
-	_readout = Style.label(info, "", Rect2(8, 4, 168, 96), 20, Style.MUTED)
+	_readout = Style.label(info, "", Rect2(8, 4, 168, 96), 15, Style.MUTED)
 	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
@@ -443,7 +476,7 @@ func _draw_options() -> void:
 		var row := _rows[i]
 		row.visible = STARTS.bsearch(i, false) - 1 == group
 		row.position.y = 45 + (i - STARTS[group]) * 31
-		Style.row(row, current, false, Vector2(388, 29), 20)
+		Style.row(row, current, false, Vector2(388, 29), 15)
 		_values[i].text = "<  %s  >" % caption if current else caption
 	_update_readout()
 

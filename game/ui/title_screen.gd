@@ -37,7 +37,7 @@ class SlotList extends MenuList:
 			row.add_theme_color_override("font_shadow_color", Color("#121424"))
 			row.add_theme_constant_override("shadow_offset_x", 1)
 			row.add_theme_constant_override("shadow_offset_y", 1)
-			Style.row(row, i == index, is_disabled(i), Vector2(264, 38 if i < notes.size() else 23), 20)
+			Style.row(row, i == index, is_disabled(i), Vector2(264, 38 if i < notes.size() else 23), 15)
 			if i >= notes.size():
 				continue
 			var note := notes[i]
@@ -50,7 +50,7 @@ class SlotList extends MenuList:
 		label.text = words
 		label.position = Vector2(43, y)
 		label.size = Vector2(216, points + 2)
-		label.add_theme_font_size_override("font_size", points)
+		Style.print_type(label, 15 if points == 20 else 12)
 		label.add_theme_color_override("font_color", ink)
 		label.add_theme_color_override("font_shadow_color", Color("#121424"))
 		label.add_theme_constant_override("shadow_offset_x", 1)
@@ -62,7 +62,7 @@ class TitleMenu extends MenuList:
 	func _redraw() -> void:
 		super._redraw()
 		for row in get_children():
-			Style.row(row, row.get_index() == index, is_disabled(row.get_index()), Vector2(216, 28), 23)
+			Style.row(row, row.get_index() == index, is_disabled(row.get_index()), Vector2(216, 28), 17)
 			row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			row.get_theme_stylebox("normal").content_margin_right = 21
 
@@ -120,8 +120,9 @@ func _ready() -> void:
 		rule.position = Vector2(x, 113)
 		rule.size = Vector2(34, 1)
 		_front.add_child(rule)
-	_label("Greyhallow Harbour", 101, 22, Color("#F8C786"))
+	Style.print_type(_label("Greyhallow Harbour", 101, 22, Color("#F8C786")), 17, "Baskerville")
 	_prompt = _label("", 133, 19, Color("#F8C786"))
+	Style.print_type(_prompt, 14)
 	_keys = _label("", 319, 18, Color("#B9BDCC"))
 	_menu = TitleMenu.new()
 	_menu.position = Vector2(372, 161)

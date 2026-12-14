@@ -8,6 +8,8 @@ signal opened
 
 enum Page { EVIDENCE, PEOPLE, PLACES, DEDUCTIONS }
 
+const Style := preload("res://ui/menu_style.gd")
+const Journal := preload("res://ui/journal.gd")
 const Pages := preload("res://case/case_pages.gd")
 const TABS := ["Evidence", "People", "Places", "Deductions"]
 const EMPTY := ["No clues yet.", "No one noted yet.", "No places yet.", "No deductions yet."]
@@ -248,8 +250,10 @@ func _process(delta: float) -> void:
 	elif Input.is_action_just_pressed("case_file") or Input.is_action_just_pressed("pause"):
 		close()
 	elif Input.is_action_just_pressed("move_left"):
+		Journal.rustle(_root, true)
 		set_page(_page - 1)
 	elif Input.is_action_just_pressed("move_right"):
+		Journal.rustle(_root, true)
 		set_page(_page + 1)
 	elif _entries.is_empty():
 		return
@@ -268,11 +272,7 @@ func _process(delta: float) -> void:
 
 
 func _refresh() -> void:
-	for i in _tabs.size():
-		var active := i == _page
-		_tabs[i].add_theme_color_override("font_color", CREAM if active else FADED)
-		var style := _tabs[i].get_theme_stylebox("normal") as StyleBoxFlat
-		style.draw_center = active
+	Journal.select_tab(_tabs, _page, 10)
 	var total := _entries.size()
 	_count.text = "%d / %d" % [_index + 1, total] if total > 0 else ""
 	for c in _list.get_children():
@@ -308,6 +308,9 @@ func _details(entry: Dictionary) -> void:
 	if _page == Page.DEDUCTIONS and entry.is_empty():
 		_body.text = "Mark two clues on Evidence, then connect the pair."
 	var bottom := 242 if person or _source.text == "" else 210
+	_body.add_theme_font_size_override("font_size", 15)
+	if _body.get_minimum_size().y > bottom - _body.position.y:
+		_body.add_theme_font_size_override("font_size", 12)
 	_body.size = Vector2(270, bottom - _body.position.y)
 
 
@@ -342,6 +345,7 @@ func _update_hint() -> void:
 
 func _add_row(entry: Dictionary, selected: bool) -> void:
 	var row := Label.new()
+	Style.print_type(row, 15)
 	row.text = entry.title
 	row.custom_minimum_size = Vector2(272, 32)
 	row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -367,10 +371,13 @@ func _add_row(entry: Dictionary, selected: bool) -> void:
 		number.text = "[%d]" % (slot + 1)
 
 
-func _label(parent: Node, rect: Rect2, color: Color, font_size := 20) -> Label:
+func _label(parent: Node, rect: Rect2, color: Color, font_size := 14, family := "Gill Sans") -> Label:
 	var l := Label.new()
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_font_size_override("font_size", font_size)
+	if family != "":
+		Style.print_type(l, font_size, family)
+	else:
+		l.add_theme_font_size_override("font_size", font_size)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	parent.add_child(l)
 	l.position = rect.position
@@ -391,29 +398,24 @@ func _build() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
 	var shade := ColorRect.new()
-	shade.color = Color(Color("#141725"), 0.65)
+	shade.color = Color(Journal.NAVY, 0.37)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(shade)
 	_paper = Panel.new()
 	_paper.position = Vector2(20, 8)
 	_paper.size = Vector2(600, 344)
-	_paper.add_theme_stylebox_override("panel", UiArt.frame("paper_frame"))
+	_paper.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_root.add_child(_paper)
-	for i in TABS.size():
-		var tab := _label(_paper, Rect2(18 + 122 * i, 12, 122, 32), FADED, 24)
-		tab.text = TABS[i]
-		tab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var style := StyleBoxFlat.new()
-		style.bg_color = MARK
-		tab.add_theme_stylebox_override("normal", style)
-		_tabs.append(tab)
-	_count = _label(_paper, Rect2(508, 12, 74, 32), FADED)
+	var book := Journal.new(_paper)
+	_tabs = book.tabs(TABS, 18, 10, 122)
+	book.spread(0, 34, 600, 261, 300, 202)
+	book.rect(-20, 310, 640, 42, Color(Journal.NAVY, 0.94))
+	book.rect(-20, 310, 640, 1, Color(Journal.DUST, 0.35))
+	_count = _label(_paper, Rect2(508, 4, 74, 30), CREAM)
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rule(_paper, Rect2(18, 46, 564, 1))
 	_list = VBoxContainer.new()
 	_list.position = Vector2(16, 50)
 	_paper.add_child(_list)
-	_rule(_paper, Rect2(298, 52, 1, 190))
 	_portrait = TextureRect.new()
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -421,8 +423,8 @@ func _build() -> void:
 	_portrait.position = Vector2(312, 54)
 	_portrait.size = Vector2(88, 88)
 	_paper.add_child(_portrait)
-	_title = _label(_paper, Rect2(), MARK, 24)
-	_body = _label(_paper, Rect2(312, 84, 270, 126), INK, 22)
+	_title = _label(_paper, Rect2(), MARK, 19, "Baskerville")
+	_body = _label(_paper, Rect2(312, 84, 270, 126), INK, 15, "Baskerville")
 	_body.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.add_theme_constant_override("line_spacing", 0)
@@ -430,10 +432,9 @@ func _build() -> void:
 	_rule(_paper, Rect2(18, 246, 564, 1))
 	_slots.append(_label(_paper, Rect2(20, 250, 270, 32), MARK))
 	_slots.append(_label(_paper, Rect2(312, 250, 270, 32), MARK))
-	_msg = _label(_paper, Rect2(18, 250, 564, 32), MARK, 22)
+	_msg = _label(_paper, Rect2(18, 250, 564, 32), MARK, 16)
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rule(_paper, Rect2(18, 284, 564, 1))
-	_hint = _label(_paper, Rect2(18, 290, 564, 36), MARK)
+	_hint = _label(_paper, Rect2(18, 313, 564, 36), CREAM, 20, "")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_build_card()
 
@@ -450,9 +451,9 @@ func _build_card() -> void:
 	var kicker := _label(_card, Rect2(208, 18, 112, 26), FADED)
 	kicker.text = "DEDUCTION"
 	kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_card_title = _label(_card, Rect2(24, 44, 480, 48), MARK, 38)
+	_card_title = _label(_card, Rect2(24, 44, 480, 48), MARK, 28, "Baskerville")
 	_card_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_card_text = _label(_card, Rect2(32, 94, 464, 98), INK, 24)
+	_card_text = _label(_card, Rect2(32, 94, 464, 98), INK, 17, "Baskerville")
 	_card_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_card_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_card_text.add_theme_constant_override("line_spacing", -2)
@@ -461,6 +462,6 @@ func _build_card() -> void:
 	prompt.size = Vector2(184, 42)
 	prompt.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_card.add_child(prompt)
-	var hint := _label(prompt, Rect2(12, 6, 160, 30), GOLD, 22)
+	var hint := _label(prompt, Rect2(12, 6, 160, 30), GOLD, 22, "")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Controls.prompt(hint, "{confirm}   Continue")

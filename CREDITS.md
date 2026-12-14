@@ -24,7 +24,8 @@ listed here, people and models alike.
   Wick, Gull, Tobias and the lad. Battle poses, move effects, lighting,
   choreography, status badges, capture tools and sound editing.
   Live title scene, seated Wick, high tide reflections, menus, graphics
-  presets and gameplay checks on the exported pack.
+  presets and gameplay checks on the exported pack. Journal menus,
+  Field Guide and Case File layouts, menu typography and design previews.
   Kit's portraits and gestures, Ada's cottage interiors, story, movement,
   lighting, camera, transitions, evidence and cross-map playthroughs.
   Opening sequence, chapel, churchyard, funeral story, Harrow and Grace,
@@ -198,6 +199,7 @@ All twenty-six sources are [CC0 1.0](https://creativecommons.org/publicdomain/ze
 
 ## Fonts
 
+- **Baskerville**, **Gill Sans** and **DIN Condensed** are used for menus when available on the system. No copies of these fonts are distributed.
 - **Jersey 10**, copyright 2023 The Soft Type Project Authors
   (github.com/scfried/soft-type-jersey), SIL Open Font License 1.1
   (`game/ui/fonts/OFL-Jersey10.txt`).

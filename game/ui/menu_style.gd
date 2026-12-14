@@ -7,6 +7,40 @@ const MUTED := Color("#DBB795")
 const INK := Color("#141725")
 
 
+## Use installed faces without distributing system font files. Only menu
+## labels opt in, so dialogue, the wordmark and key prompts keep their fonts.
+static var _faces := {}
+
+
+static func face(family: String, tracking := 0) -> Font:
+	var key := family + str(tracking)
+	if not _faces.has(key):
+		var base: Font = ThemeDB.fallback_font
+		if family in OS.get_system_fonts():
+			var system := SystemFont.new()
+			system.font_names = PackedStringArray([family])
+			base = system
+		elif family == "Baskerville":
+			base = preload("res://ui/fonts/Literata.ttf")
+		var font := FontVariation.new()
+		font.base_font = base
+		font.spacing_glyph = tracking
+		_faces[key] = font
+	return _faces[key]
+
+
+static func print_type(l: Label, points: int, family := "Gill Sans", tracking := 0) -> Label:
+	l.add_theme_font_override("font", face(family, tracking))
+	l.add_theme_font_size_override("font_size", points)
+	return l
+
+
+static func pause_heading(l: Label, points: int) -> void:
+	print_type(l, points, "DIN Condensed", 1)
+	l.uppercase = true
+	l.position.y += 3
+
+
 static func box(fill: Color, edge := Color.TRANSPARENT, width := 0) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
@@ -34,22 +68,25 @@ static func rule(parent: Node, area: Rect2, ink := Color("#414355")) -> ColorRec
 	return line
 
 
-static func label(parent: Node, words: String, area: Rect2, points := 20, ink := PAPER) -> Label:
+static func label(parent: Node, words: String, area: Rect2, points := 15, ink := PAPER, family := "Gill Sans") -> Label:
 	var l := Label.new()
 	l.text = words
 	l.position = area.position
 	l.size = area.size
-	l.add_theme_font_size_override("font_size", points)
+	if family != "":
+		print_type(l, points, family)
+	else:
+		l.add_theme_font_size_override("font_size", points)
 	l.add_theme_color_override("font_color", ink)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	parent.add_child(l)
 	return l
 
 
-static func row(l: Label, current: bool, locked: bool, extent: Vector2, points := 21) -> void:
+static func row(l: Label, current: bool, locked: bool, extent: Vector2, points := 15) -> void:
 	l.custom_minimum_size = extent
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", points)
+	print_type(l, points)
 	l.modulate = Color.WHITE
 	l.add_theme_color_override("font_color", Color("#90808A") if locked else (GOLD if current else PAPER))
 	var style := box(Color("#314655") if current else Color.TRANSPARENT)

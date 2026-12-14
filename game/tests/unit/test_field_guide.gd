@@ -76,6 +76,10 @@ func test_guide_navigation_and_back():
 	p.open()
 	await _press("move_down")
 	T.eq(p._menu.selected(), "Field Guide")
+	await _press("move_right")
+	T.eq(p._menu.selected(), "Options")
+	await _press("move_left")
+	T.eq(p._menu.selected(), "Field Guide")
 	T.ok(p._updated.visible)
 	await _press("confirm")
 	var view := p._guide
@@ -83,7 +87,7 @@ func test_guide_navigation_and_back():
 	T.ok(view._sprite.texture != null and view._frames.size() == 2)
 	await _press("move_right")
 	T.eq(view.tab, 1)
-	T.ok(view._sprite.texture != null and view._frames.is_empty())
+	T.ok(view._portrait.texture != null and view._frames.size() == 2)
 	await _press("cancel")
 	T.ok(p.is_open() and p._menu.active and not p._updated.visible)
 	T.eq(p._menu.selected(), "Field Guide")
@@ -144,11 +148,13 @@ func test_all_pages_fit_and_no_future_types():
 				v.part = part
 				v._draw_page()
 				await tree.process_frame
-				T.ok(v._sprite.texture != null)
+				T.ok(v._sprite.texture != null and v._portrait.texture != null)
 				for panel in v.get_children():
 					for child in panel.get_children():
 						T.ok(Rect2(Vector2.ZERO, panel.size).encloses(child.get_rect()), str([i, tab, part, child.get_rect()]))
 						if child is Label:
+							if child.position.x == 87 and child.position.y >= 148:
+								T.ok(child.get_rect().end.y <= 285 and child.get_rect().end.x <= 336, child.text)
 							T.ok("Electric" not in child.text and "Ice" not in child.text)
 				for device in [Controls.PLAYSTATION, Controls.GAMEPAD, Controls.KEYS]:
 					Controls.use(device)
