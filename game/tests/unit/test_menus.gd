@@ -144,3 +144,34 @@ func test_full_party_health_and_back():
 func test_capture_size_beats_the_window_option():
 	T.ok(Options.size_fixed_by_capture("/tmp/m.avi"))
 	T.ok(not Options.size_fixed_by_capture(""))
+
+
+func test_pause_previews_fit_and_only_show_known_information():
+	var old := Game.state
+	Game.new_game()
+	Game.state.map = "inn"
+	Game.state.log.append({"kind": "line", "who": "Rook", "text": "A long line. ".repeat(40)})
+	var p: PauseMenu = _add(PauseMenu.new())
+	Game.busy = false
+	T.ok(p.open())
+	p._menu.move(2)
+	T.eq(p._preview.get_child(0).text, "0 clues       0 deductions")
+	Game.state.case_file.add_clue("sawn_planks")
+	p._menu.move(-1)
+	p._menu.move(1)
+	T.eq(p._preview.get_child(0).text, "1 clue       0 deductions")
+	T.eq(p._preview.get_child(-1).text, GameData.clue("sawn_planks").text)
+	for item in ["Case File", "Conversation log", "Save", "Options", "Music credits", "Back", "Party"]:
+		await p.get_tree().process_frame
+		T.eq(p._menu.selected(), item)
+		for child in p._preview.get_children():
+			T.ok(Rect2(Vector2.ZERO, p._preview.size).encloses(child.get_rect()), item + str(child.get_rect()))
+		p._menu.move(1)
+	p.close()
+	Game.state.set_flag("prologue_pending")
+	T.ok(p.open())
+	T.eq(p._menu.selected(), "Conversation log")
+	T.ok(not "Case File" in p._menu.items and not "Party" in p._menu.items)
+	p.close()
+	p.free()
+	Game.state = old

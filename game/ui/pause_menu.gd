@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Esc menu: Party, Case File, Conversation log, Save, Options, Music credits, Back.
+## Esc menu: Party, Field Guide, Case File, Conversation log, Save, Options, Music credits, Back.
 
 signal open_case_file
 signal open_log
@@ -12,8 +12,36 @@ const SETTINGS := ["text_speed", "turn_zoom", "turn_arrow", "next_move", "exp_ba
 const TITLES := ["Text speed", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects",
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Graphics"]
 
-const ROW := 19
-const DISPLAY_FROM := 9
+const Style := preload("res://ui/menu_style.gd")
+const GROUPS := ["Gameplay", "Audio", "Display"]
+const STARTS := [0, 5, 9]
+const HELP := [
+	"How quickly dialogue appears on screen.",
+	"Move the camera closer to whoever is taking a turn.",
+	"Mark the fighter whose turn it is with an arrow.",
+	"Show what each opponent plans to do next.",
+	"Show progress toward the next level below HP.",
+	"Adjust all sounds together.",
+	"Adjust the score and songs.",
+	"Adjust background sounds like wind and waves.",
+	"Adjust action and interface sounds.",
+	"Play in a window or fill the screen.",
+	"Choose the output size. Native fits your screen.",
+	"Lower the 3D resolution while keeping text sharp.",
+	"Limit how many frames the game draws each second.",
+	"Sync frames to the display to reduce screen tearing.",
+	"Lower lighting and effects quality for smoother play.",
+]
+
+signal settings_closed
+signal title_graphics_changed
+
+class Navigation extends MenuList:
+	func _redraw() -> void:
+		super._redraw()
+		for row in get_children():
+			Style.row(row, row.get_index() == index, false, Vector2(164, 26), 20)
+
 
 const MUSIC_CREDITS := """Home Was You  /  Katabasis I
 Scott Buckley    www.scottbuckley.com.au
@@ -42,9 +70,21 @@ var _resting := preload("res://ui/resting_list.gd").new()
 var _resting_note: Label
 ## Asking who makes room for the friend who just joined.
 var _newcomer := false
-var _sub := ""  # "", "party", "saved", "options"
+var _sub := ""
 var _opt_index := 0
 var _opened_frame := -1
+
+
+var _guide := preload("res://ui/field_guide_view.gd").new()
+var _updated: ColorRect
+var _nav: Panel
+var _heading: Label
+var _location: Label
+var _preview := preload("res://ui/menu_preview.gd").new()
+var _groups: Array[Label] = []
+var _sections: Panel
+var _help: Label
+var _title_only := false
 
 
 func _ready() -> void:
@@ -52,50 +92,52 @@ func _ready() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
-	var panel := Panel.new()
-	panel.position = Vector2(440, 16)
-	panel.size = Vector2(184, 180)
-	panel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
-	_root.add_child(panel)
-	_menu = MenuList.new()
-	_menu.position = Vector2(15, 9)
-	_menu.add_theme_constant_override("separation", 0)
-	panel.add_child(_menu)
+	Style.rule(_root, Rect2(0, 0, 640, 360), Color(Style.INK, 0.62))
+	_nav = Style.panel(_root, Rect2(440, 16, 184, 278))
+	Style.label(_nav, "PAUSED", Rect2(16, 6, 152, 30), 19, Style.GOLD)
+	Style.rule(_nav, Rect2(12, 38, 160, 1))
+	_menu = Navigation.new()
+	_menu.position = Vector2(10, 46)
+	_menu.add_theme_constant_override("separation", 2)
+	_nav.add_child(_menu)
+	_updated = Style.rule(_nav, Rect2(160, 85, 5, 5), Style.GOLD)
+	_root.add_child(_guide)
+	_guide.hide()
 	_menu.chosen.connect(_on_chosen)
-	var dpanel := Panel.new()
-	dpanel.name = "Detail"
-	dpanel.position = Vector2(16, 16)
-	dpanel.size = Vector2(412, 252)
-	dpanel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
-	_root.add_child(dpanel)
-	_detail = Label.new()
-	_detail.position = Vector2(16, 12)
-	_detail.size = dpanel.size - 2 * _detail.position
-	_detail.modulate = Color(0.93, 0.9, 0.84)
-	dpanel.add_child(_detail)
-	_roster.position = _detail.position
-	_roster.size = _detail.size
-	dpanel.add_child(_roster)
+	_menu.focused.connect(_focus_item)
+	var panel := Style.panel(_root, Rect2(16, 16, 412, 278))
+	panel.name = "Detail"
+	_heading = Style.label(panel, "", Rect2(16, 4, 220, 34), 26, Style.GOLD)
+	_location = Style.label(panel, "", Rect2(215, 6, 181, 30), 18, Style.MUTED)
+	_location.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	Style.rule(panel, Rect2(16, 38, 380, 1))
+	_detail = Style.label(panel, "", Rect2(16, 44, 380, 226))
+	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for page in [_roster, _preview]:
+		page.position = _detail.position
+		page.size = _detail.size
+		panel.add_child(page)
 	_build_resting()
-	var controls := Panel.new()
+	var controls := Style.panel(_root, Rect2(16, 302, 608, 42))
 	controls.name = "Controls"
-	controls.position = Vector2(16, 302)
-	controls.size = Vector2(608, 42)
-	controls.add_theme_stylebox_override("panel", UiArt.frame("nameplate"))
-	_root.add_child(controls)
-	_keys = Label.new()
-	_controls = "{move}   Move     {run}   Run     {confirm}   Interact     {case_file}   Case file     {log}   Log     {cancel}   Back"
-	if Game.state.has_flag("prologue_pending"):
-		_controls = "{move}   Move      {run}   Run      {confirm}   Interact      {log}   Log      {cancel}   Back"
-	Controls.prompt(_keys, _controls)
-	_keys.position = Vector2(12, 9)
-	_keys.size = Vector2(584, 28)
+	_keys = Style.label(controls, "", Rect2(12, 4, 584, 34), 19)
 	_keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_keys.modulate = Color("#F3E5CC")
-	controls.add_child(_keys)
 	_build_settings()
 	get_window().size_changed.connect(_update_readout, CONNECT_DEFERRED)
-	_root.visible = false
+	_root.hide()
+
+
+func _focus_item(item: String) -> void:
+	_heading.text = "Resume" if item == "Back" else item
+	_location.text = SaveSlots.PLACES.get(Game.state.map, Game.state.map.capitalize())
+	_detail.hide()
+	_roster.hide()
+	_preview.show()
+	_preview.show_item(item)
+	if item == "Back":
+		Controls.prompt(_keys, "{move}   Move      {run}   Run      {confirm}   Interact      {log}   Log      {cancel}   Resume")
+	else:
+		Controls.prompt(_keys, _controls)
 
 
 func is_open() -> bool:
@@ -109,16 +151,22 @@ func open() -> bool:
 	_opened_frame = Engine.get_process_frames()
 	Game.busy = true
 	_sub = ""
+	_controls = "{up_down}   Move      {confirm}   Select      {case_file}   Case file      {log}   Log      {cancel}   Resume"
 	if Game.state.has_flag("prologue_pending"):
+		_controls = "{up_down}   Move      {confirm}   Select      {log}   Log      {cancel}   Resume"
 		_menu.set_items(["Conversation log", "Save", "Options", "Music credits", "Back"])
 	else:
-		_menu.set_items(["Party", "Case File", "Conversation log", "Save", "Options", "Music credits", "Back"])
+		_menu.set_items(["Party", "Field Guide", "Case File", "Conversation log", "Save", "Options", "Music credits", "Back"])
+	_refresh_marker()
 	_menu.active = true
-	_root.get_node("Detail").visible = false
+	_root.get_node("Detail").show()
+	_nav.show()
 	_settings.hide()
 	_readout.get_parent().hide()
+	_sections.hide()
 	_resting.get_parent().hide()
 	_newcomer = false
+	_guide.hide()
 	Controls.prompt(_keys, _controls)
 	_root.visible = true
 	return true
@@ -171,6 +219,7 @@ func _show_party(member: int, rested := -1) -> void:
 	_roster.refresh(s.party, party_lines())
 	var swapping := member >= 0
 	_resting.get_parent().visible = not s.resting.is_empty()
+	_nav.visible = s.resting.is_empty()
 	if not swapping:
 		_resting.refresh(s.resting, -1)
 		_resting_note.text = "Trade places there, or anywhere Rook can rest."
@@ -220,21 +269,35 @@ func _run_party() -> void:
 			_leave_detail()
 
 
+func _refresh_marker() -> void:
+	_updated.visible = "Field Guide" in _menu.items and Game.state.guide.pages(Game.state).any(func(e): return e.unread)
+
+
 func _leave_detail() -> void:
+	if _sub == "guide":
+		_guide.hide()
+		_refresh_marker()
 	_sub = ""
+	_settings.hide()
+	_readout.get_parent().hide()
+	_sections.hide()
+	if _title_only:
+		_title_only = false
+		_open = false
+		_root.hide()
+		settings_closed.emit()
+		return
 	_menu.active = true
 	_menu._built_frame = Engine.get_process_frames()
-	_root.get_node("Detail").visible = false
+	_root.get_node("Detail").show()
+	_nav.show()
 	_resting.get_parent().hide()
+	_focus_item(_menu.selected())
 	Controls.prompt(_keys, _controls)
 
 
 func _build_resting() -> void:
-	var panel := Panel.new()
-	panel.position = Vector2(440, 16)
-	panel.size = Vector2(184, 278)
-	panel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
-	_root.add_child(panel)
+	var panel := Style.panel(_root, Rect2(440, 16, 184, 278))
 	var title := Label.new()
 	title.text = "At Ada's"
 	title.position = Vector2(12, 8)
@@ -253,13 +316,34 @@ func _build_resting() -> void:
 	panel.add_child(_resting_note)
 
 
+func open_title_options() -> void:
+	_title_only = true
+	_open = true
+	_opened_frame = Engine.get_process_frames()
+	_root.show()
+	_resting.get_parent().hide()
+	_on_chosen("Options")
+
+
 func _on_chosen(item: String) -> void:
+	_preview.hide()
+	_heading.text = item
 	_roster.visible = item == "Party"
 	_detail.visible = not _roster.visible
 	match item:
 		"Party":
 			_show_detail("party", "")
 			_show_party(_first_to_rest() if not Game.state.resting.is_empty() and (_newcomer or Game.state.can_trade()) else -1)
+		"Field Guide":
+			var entries := Game.state.guide.pages(Game.state)
+			if entries.is_empty():
+				_show_detail("guide", "No sightings yet.")
+				return
+			_sub = "guide"
+			_menu.active = false
+			_root.get_node("Detail").hide()
+			_nav.hide()
+			_guide.open(entries, _keys)
 		"Case File":
 			close()
 			open_case_file.emit()
@@ -274,9 +358,11 @@ func _on_chosen(item: String) -> void:
 			_sub = "options"
 			_menu.active = false
 			_root.get_node("Detail").hide()
+			_nav.hide()
+			_sections.show()
 			_settings.show()
 			_readout.get_parent().show()
-			Controls.prompt(_keys, "{up_down}   Select        {left_right}   Change        {cancel}   Back")
+			Controls.prompt(_keys, "{up_down}   Select      {left_right}   Change      {case_file}   Next section      {cancel}   Back")
 			_draw_options()
 		"Music credits":
 			_show_detail("credits", MUSIC_CREDITS)
@@ -296,50 +382,33 @@ func _show_detail(kind: String, text: String) -> void:
 		_detail.add_theme_font_size_override("font_size", 18)
 	else:
 		_detail.remove_theme_font_size_override("font_size")
+	Controls.prompt(_keys, "{confirm}   Done        {cancel}   Back")
 	_detail.text = text
 	_root.get_node("Detail").visible = true
 
 
 func _build_settings() -> void:
-	_settings = Panel.new()
-	_settings.position = Vector2(16, 3)
-	_settings.size = Vector2(412, 297)
-	_settings.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
-	_root.add_child(_settings)
+	_settings = Style.panel(_root, Rect2(16, 16, 412, 278))
+	Style.label(_settings, "Options", Rect2(16, 4, 200, 34), 26, Style.GOLD)
+	Style.label(_settings, "Changes save automatically", Rect2(198, 7, 198, 30), 17, Style.MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	Style.rule(_settings, Rect2(16, 38, 380, 1))
 	for i in SETTINGS.size():
-		var row := Label.new()
-		row.text = TITLES[i]
-		row.position = Vector2(16, 4 + i * ROW + (5 if i >= DISPLAY_FROM else 0))
-		row.add_theme_font_size_override("font_size", 17)
-		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_settings.add_child(row)
-		row.size = Vector2(380, ROW)
+		var row := Style.label(_settings, TITLES[i], Rect2(12, 0, 388, 29))
 		_rows.append(row)
-		var value := Label.new()
-		value.position = Vector2(177, 0)
-		value.add_theme_font_size_override("font_size", 17)
+		var value := Style.label(row, "", Rect2(178, 0, 198, 29), 20, Style.GOLD)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		row.add_child(value)
-		value.size = Vector2(200, ROW)
 		_values.append(value)
-	var rule := ColorRect.new()
-	rule.position = Vector2(18, 6 + DISPLAY_FROM * ROW)
-	rule.size = Vector2(376, 1)
-	rule.color = Color("#57596D")
-	_settings.add_child(rule)
-	var info := Panel.new()
-	info.position = Vector2(440, 200)
-	info.size = Vector2(184, 94)
-	info.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
-	_root.add_child(info)
-	_readout = Label.new()
-	_readout.position = Vector2(8, 3)
-	_readout.size = Vector2(168, 88)
+	Style.rule(_settings, Rect2(16, 231, 380, 1))
+	_help = Style.label(_settings, "", Rect2(16, 234, 380, 40), 18, Style.MUTED)
+	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sections = Style.panel(_root, Rect2(440, 16, 184, 164))
+	Style.label(_sections, "SECTIONS", Rect2(16, 4, 152, 34), 19, Style.GOLD)
+	Style.rule(_sections, Rect2(12, 38, 160, 1))
+	for i in GROUPS.size():
+		_groups.append(Style.label(_sections, GROUPS[i], Rect2(16, 45 + 35 * i, 152, 30), 22))
+	var info := Style.panel(_root, Rect2(440, 190, 184, 104))
+	_readout = Style.label(info, "", Rect2(8, 4, 168, 96), 20, Style.MUTED)
 	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_readout.modulate = Color("#DBB795")
-	info.add_child(_readout)
 
 
 func _update_readout() -> void:
@@ -353,6 +422,12 @@ func _update_readout() -> void:
 
 func _draw_options() -> void:
 	var o := Game.options
+	var group := STARTS.bsearch(_opt_index, false) - 1
+	_help.text = HELP[_opt_index]
+	for i in GROUPS.size():
+		_groups[i].text = "%02d     %s" % [i + 1, GROUPS[i]]
+		_groups[i].modulate = Color.WHITE if group == i else Color(1, 1, 1, 0.62)
+		_groups[i].add_theme_color_override("font_color", Style.GOLD if group == i else Style.PAPER)
 	for i in SETTINGS.size():
 		var key: String = SETTINGS[i]
 		var value = o.get(key)
@@ -365,8 +440,10 @@ func _draw_options() -> void:
 			"resolution": caption = value
 			_: caption = value.capitalize()
 		var current := i == _opt_index
-		UiArt.set_cursor(_rows[i], current)
-		_rows[i].modulate = Color("#F8C786") if current else Color("#F3E5CC")
+		var row := _rows[i]
+		row.visible = STARTS.bsearch(i, false) - 1 == group
+		row.position.y = 45 + (i - STARTS[group]) * 31
+		Style.row(row, current, false, Vector2(388, 29), 20)
 		_values[i].text = "<  %s  >" % caption if current else caption
 	_update_readout()
 
@@ -384,7 +461,11 @@ func _change_option(d: int) -> void:
 			"window", "resolution": o.apply_display(get_window())
 			"render_percent": o.sync_render_size(get_window())
 			"fps_limit", "vsync": o.apply_pacing()
-			"graphics": o.apply_graphics(get_parent())
+			"graphics":
+				if _title_only:
+					title_graphics_changed.emit()
+				else:
+					o.apply_graphics(get_parent())
 	o.save()
 	_draw_options()
 
@@ -392,8 +473,17 @@ func _change_option(d: int) -> void:
 func _process(_d: float) -> void:
 	if not _open or Engine.get_process_frames() == _opened_frame:
 		return
+	if _sub == "guide" and _guide.visible:
+		if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
+			_leave_detail()
+		else:
+			_guide.navigate()
+		return
 	if _sub == "options":
-		if Input.is_action_just_pressed("move_up"):
+		if Input.is_action_just_pressed("case_file"):
+			_opt_index = STARTS[STARTS.bsearch(_opt_index, false) % STARTS.size()]
+			_draw_options()
+		elif Input.is_action_just_pressed("move_up"):
 			_opt_index = posmod(_opt_index - 1, SETTINGS.size())
 			_draw_options()
 		elif Input.is_action_just_pressed("move_down"):
@@ -404,12 +494,7 @@ func _process(_d: float) -> void:
 		elif Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("confirm"):
 			_change_option(1)
 		elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
-			_settings.hide()
-			_readout.get_parent().hide()
-			Controls.prompt(_keys, _controls)
-			_sub = ""
-			_menu.active = true
-			_root.get_node("Detail").visible = false
+			_leave_detail()
 		return
 	if _sub == "party" and _roster.selected >= 0:
 		_run_party()
@@ -417,6 +502,12 @@ func _process(_d: float) -> void:
 	if _sub != "" and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("pause")):
 		_leave_detail()
 		return
-	if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
+	if _sub != "":
+		return
+	if Input.is_action_just_pressed("log"):
+		_on_chosen("Conversation log")
+	elif Input.is_action_just_pressed("case_file") and "Case File" in _menu.items:
+		_on_chosen("Case File")
+	elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
 		close()
 

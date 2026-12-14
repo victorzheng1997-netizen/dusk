@@ -3,7 +3,11 @@ extends Control
 ## before replacing a save), Load and Quit.
 
 const HARBOUR := "res://maps/harbour.tscn"  # rebuilt in 2.5D on branch hd2d
-const MAIN_ITEMS := ["New Game", "Continue", "Load", "Quit"]
+const MAIN_ITEMS := ["New Game", "Continue", "Load", "Options", "Quit"]
+const Style := preload("res://ui/menu_style.gd")
+var _settings: PauseMenu
+var _front := Control.new()
+var _resume_note := ""
 const SLOT := "Slot "
 
 const TitleHarbour := preload("res://ui/title_harbour.gd")
@@ -33,20 +37,19 @@ class SlotList extends MenuList:
 			row.add_theme_color_override("font_shadow_color", Color("#121424"))
 			row.add_theme_constant_override("shadow_offset_x", 1)
 			row.add_theme_constant_override("shadow_offset_y", 1)
-			row.custom_minimum_size = Vector2(240, 37 if i < notes.size() else 23)
-			row.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+			Style.row(row, i == index, is_disabled(i), Vector2(264, 38 if i < notes.size() else 23), 20)
 			if i >= notes.size():
 				continue
 			var note := notes[i]
 			row.text = str(i + 1)
-			_note(row, note.place, 0, 20, Color.WHITE)
+			_note(row, note.place, 0 if not note.empty else 8, 20, Color("#90808A") if is_disabled(i) else Style.PAPER)
 			_note(row, "     ".join([note.part, note.when].filter(func(t): return t != "")), 17, 16, Color("#B9BDCC"))
 
 	func _note(row: Label, words: String, y: int, points: int, ink: Color) -> void:
 		var label := Label.new()
 		label.text = words
-		label.position = Vector2(33, y)
-		label.size = Vector2(205, points + 2)
+		label.position = Vector2(43, y)
+		label.size = Vector2(216, points + 2)
 		label.add_theme_font_size_override("font_size", points)
 		label.add_theme_color_override("font_color", ink)
 		label.add_theme_color_override("font_shadow_color", Color("#121424"))
@@ -59,17 +62,9 @@ class TitleMenu extends MenuList:
 	func _redraw() -> void:
 		super._redraw()
 		for row in get_children():
-			row.add_theme_font_size_override("font_size", 26)
-			row.add_theme_color_override("font_shadow_color", Color("#121424"))
-			row.add_theme_constant_override("shadow_offset_y", 1)
-			row.add_theme_constant_override("shadow_offset_x", 1)
-			row.custom_minimum_size.x = 172
+			Style.row(row, row.get_index() == index, is_disabled(row.get_index()), Vector2(216, 28), 23)
 			row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			var cursor := row.get_node_or_null("Cursor") as TextureRect
-			if cursor:
-				var font: Font = row.get_theme_font("font")
-				var width := font.get_string_size(row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-				cursor.position = Vector2(floorf(72 - width / 2), 10)
+			row.get_theme_stylebox("normal").content_margin_right = 21
 
 
 func _ready() -> void:
@@ -100,31 +95,44 @@ func _ready() -> void:
 	_pier = TitleHarbour.new()
 	_pier.name = "TitleHarbour"
 	add_child(_pier)
+	add_child(_front)
+	_front.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shade := TextureRect.new()
+	var fade := GradientTexture1D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.offsets = PackedFloat32Array([0.0, 0.47, 0.8, 1.0])
+	fade.gradient.colors = PackedColorArray([Color(Style.INK, 0), Color(Style.INK, 0.46), Color(Style.INK, 0.82), Color(Style.INK, 0.88)])
+	shade.texture = fade
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.position = Vector2(224, 0)
+	shade.size = Vector2(416, 360)
+	_front.add_child(shade)
 	# The working title stays separate from the illustration and the save path.
-	var title := _label(ProjectSettings.get_setting("application/config/name").to_upper(), 30, 96, Color("#F3E5CC"))
+	var title := _label(ProjectSettings.get_setting("application/config/name").to_upper(), 18, 90, Color("#F3E5CC"))
 	var lettering := FontVariation.new()
 	lettering.base_font = title.get_theme_font("font")
 	lettering.spacing_glyph = 6
 	title.add_theme_font_override("font", lettering)
 	title.position.x += 2
-	for x in [362, 564]:
+	for x in [357, 569]:
 		var rule := ColorRect.new()
 		rule.color = Color("#DBB795")
-		rule.position = Vector2(x, 134)
+		rule.position = Vector2(x, 113)
 		rule.size = Vector2(34, 1)
-		add_child(rule)
-	_label("Greyhallow Harbour", 122, 22, Color("#F8C786"))
-	_prompt = _label("", 154, 20, Color("#F8C786"))
-	_keys = _label("", 312, 18, Color("#B9BDCC"))
+		_front.add_child(rule)
+	_label("Greyhallow Harbour", 101, 22, Color("#F8C786"))
+	_prompt = _label("", 133, 19, Color("#F8C786"))
+	_keys = _label("", 319, 18, Color("#B9BDCC"))
 	_menu = TitleMenu.new()
-	_menu.position = Vector2(394, 178)
-	_menu.add_theme_constant_override("separation", 4)
-	add_child(_menu)
+	_menu.position = Vector2(372, 161)
+	_menu.add_theme_constant_override("separation", 1)
+	_front.add_child(_menu)
 	_menu.chosen.connect(choose)
+	_menu.focused.connect(_main_hint)
 	_slot_list = SlotList.new()
-	_slot_list.position = Vector2(360, 176)
+	_slot_list.position = Vector2(348, 171)
 	_slot_list.add_theme_constant_override("separation", 0)
-	add_child(_slot_list)
+	_front.add_child(_slot_list)
 	_slot_list.chosen.connect(choose)
 	_main_list = _menu
 	_show_main()
@@ -140,7 +148,7 @@ func _label(text: String, y: float, points: int, tint: Color) -> Label:
 	label.add_theme_color_override("font_color", tint)
 	label.add_theme_color_override("font_shadow_color", Color("#151826"))
 	label.add_theme_constant_override("shadow_offset_y", 4 if points > 40 else 2)
-	add_child(label)
+	_front.add_child(label)
 	return label
 
 
@@ -194,7 +202,9 @@ func _ask_to_replace(path: String) -> void:
 	var paths := SaveSlots.paths()
 	_prompt.text = "Replace your saved game?" if paths.size() == 1 else "Replace the game in slot %d?" % (paths.find(path) + 1)
 	_use_list(_main_list)
-	_menu.position.y = 192
+	var note := SaveSlots.describe(path)
+	_prompt.text += "\n%s     %s" % [note.place, note.when]
+	_menu.position.y = 200
 	_menu.set_items(["No", "Yes"], [], "No")
 
 
@@ -219,16 +229,32 @@ func _continue(path: String) -> void:
 		_show_main()  # the save went away while the title was up
 
 
+func _main_hint(item: String) -> void:
+	if _confirming:
+		return
+	match item:
+		"Continue": _prompt.text = _resume_note
+		"Load": _prompt.text = "Choose a saved game"
+		"Options": _prompt.text = "Gameplay, audio and display"
+		"Quit": _prompt.text = "Close Dusk"
+		_: _prompt.text = "Start a new game"
+
+
 func _show_main() -> void:
 	_confirming = false
 	_picking = ""
 	_prompt.text = ""
 	_use_list(_main_list)
-	var has_save := SaveSlots.latest() != ""
+	var latest := SaveSlots.latest()
+	var has_save := latest != ""
+	if has_save:
+		var note := SaveSlots.describe(latest)
+		var paths := SaveSlots.paths()
+		_resume_note = note.place if paths.size() == 1 else "Slot %d     /     %s" % [paths.find(latest) + 1, note.place]
 	var items := MAIN_ITEMS.duplicate()
 	if SaveSlots.paths().size() == 1:
 		items.erase("Load")
-	_menu.position.y = 178 if items.size() < 4 else 174
+	_menu.position.y = 172 if items.size() < 5 else 161
 	_menu.set_items(items, [] if has_save else ["Continue", "Load"], "Continue" if has_save else "New Game")
 
 
@@ -269,6 +295,15 @@ func choose(item: String) -> void:
 			_back()
 		"Continue":
 			_continue(SaveSlots.latest())
+		"Options":
+			if not _settings:
+				_settings = PauseMenu.new()
+				add_child(_settings)
+				_settings.title_graphics_changed.connect(_pier.apply_graphics)
+				_settings.settings_closed.connect(_return_from_options)
+			_menu.active = false
+			_front.hide()
+			_settings.open_title_options()
 		"Quit":
 			_departing = true
 			_menu.active = false
@@ -282,6 +317,12 @@ func choose(item: String) -> void:
 		_:
 			if item.begins_with(SLOT):
 				_pick(SaveSlots.paths()[int(item.trim_prefix(SLOT)) - 1])
+
+
+func _return_from_options() -> void:
+	_front.show()
+	_menu.active = true
+	_menu._built_frame = Engine.get_process_frames()
 
 
 func _start_new() -> void:

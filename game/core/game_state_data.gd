@@ -11,6 +11,7 @@ var flags := {}
 var party: Array = []  # of Creature
 ## Friends there's no room for. They keep their level and can swap back in.
 var resting: Array = []  # of Creature
+var guide := preload("res://core/field_guide.gd").new()
 var case_file := CaseFile.new()
 var map := "harbour"
 ## Rook's feet, in metres. INF means nowhere yet: the map uses its spawn.
@@ -115,6 +116,7 @@ func to_dict() -> Dictionary:
 		"party": party.map(func(c): return c.to_dict()),
 		"resting": resting.map(func(c): return c.to_dict()),
 		"case_file": case_file.to_dict(),
+		"guide": guide.to_dict(),
 		"map": map,
 		"position": [position.x, position.y, position.z] if has_position() else null,
 		"facing": [facing.x, facing.y],
@@ -136,6 +138,7 @@ static func from_dict(d: Dictionary) -> GameStateData:
 				var c := Creature.from_dict(cd)
 				if c != null:
 					s.get(list).append(c)
+	s.guide.restore(d.get("guide"))
 	var cf = d.get("case_file")
 	if cf is Dictionary:
 		s.case_file = CaseFile.from_dict(cf)

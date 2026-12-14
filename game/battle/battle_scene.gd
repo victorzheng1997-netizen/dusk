@@ -92,6 +92,8 @@ func start(on: BattleStage) -> String:
 	_orders = 0
 	_remarks = _battle.get("remarks", []).duplicate()
 	_remarks.append({"when": "wick_down", "by": "rook", "say": "Stay down, love. I've got you."})
+	for foe in rules.foes():
+		Game.state.guide.encounter(foe.c.species_id, Game.state.map)
 	hud.open(rules, _battle, stage)
 	await _introduce()
 	_remark("start")
@@ -262,6 +264,7 @@ func _play(e: Dictionary, rest: Array) -> void:
 		"depart":
 			await stage.depart(who)
 		"move":
+			Game.state.guide.witness(rules.who_is(who).c.species_id, e.move)
 			hud.line("%s uses %s." % [hud.full_name(who), GameData.move(e.move).name], who)
 			await stage.use(who, e.move, next.get("target", next.get("who", "")) if e.target == "all" else e.target, next.get("t", "") == "hit")
 		"hit":
@@ -384,6 +387,7 @@ func _rook(e: Dictionary) -> void:
 	var tint := BattleEffects.WARM
 	match e.id:
 		"read":
+			Game.state.guide.study(rules.units[on].c.species_id)
 			tint = BattleEffects.VOICE
 			hud.line("Rook watches how %s moves." % hud.full_name(on), "rook")
 		"steady":

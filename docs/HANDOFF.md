@@ -2,6 +2,13 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
+## Field Guide | 14 December 2026
+
+- Open Pause > Field Guide after the prologue. Up and down select a species. Left and right switch between Habitat, Notes, Study and Moves. Confirm cycles through multiple notes or moves. Gold squares mark updated entries until viewed.
+- Each slot stores observations and read markers in an optional `guide` field. [Field Guide](../game/core/field_guide.gd) combines these with current friends, story flags and evidence. Old saves can recover sightings from those sources. Only a played battle event records a move or Study. A friend's matchups are already available in Party.
+- For a new species, add habitat, battle habits and applicable personal notes. For a peaceful encounter, map a flag set when Rook actually sees the creature. Keep proposed locations and future types out of the guide. The [view](../game/ui/field_guide_view.gd) uses battle idle and breathing frames, and dialogue busts for Notes.
+- Run `tools/test.sh --only=field_guide` for save compatibility, battle events, navigation and page bounds.
+
 ## Save slots, a fifth friend and quicker tests | 13 December 2026
 
 - **Three saves.** `user://save.json` is slot 1, with `save_2.json` and `save_3.json` beside it. Continue opens the one played last, Load picks one and New Game asks which slot to use. [SaveSlots](../game/core/save_slots.gd) only reads. `Game.save_path` is the game being played. The preview slot, rehearsals and tests set a path of their own and keep the old single-save title.

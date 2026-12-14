@@ -580,3 +580,24 @@ func test_the_experience_bar_shows_in_fights_unless_turned_off():
 		b.hud.text_time = 0.0
 		await _done(b)
 	Game.options.exp_bar = true
+
+
+func test_field_guide_only_records_what_played():
+	var b := await _open("pike", [Creature.create("gull", 10)])
+	var entries: Dictionary = Game.state.guide.observations
+	T.ok(entries.has("tinclaw") and entries.has("bellfry"))
+	b.hud.show_choice("p0", "lunge", "e1")
+	T.ok(not entries.has("wick"))
+	T.ok(b.choose("rook", "read", "e1"))
+	await _until(func(): return b.pending())
+	T.ok(entries.tinclaw.studied and not entries.bellfry.studied)
+	T.ok(b.choose("p0", "lunge", "e1"))
+	await _until(func(): return b.pending())
+	T.eq(entries.wick.moves, ["lunge"])
+	b.rules.units.e0.plans = [{"move": "climb", "place": 0, "stopped": "broken"}]
+	b.rules.units.e1.plans = [{"move": "shell_up", "place": 0, "stopped": ""}]
+	b.end_turn()
+	await _until(func(): return b.rules.round_no == 2 and b.pending())
+	T.eq(entries.bellfry.moves, [])
+	T.eq(entries.tinclaw.moves, ["shell_up"])
+	await _done(b)

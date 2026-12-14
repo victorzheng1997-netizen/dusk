@@ -3,6 +3,7 @@ extends VBoxContainer
 ## A keyboard list of text items with a cursor. Disabled items are greyed
 ## and skipped.
 
+signal focused(item: String)
 signal chosen(item: String)
 
 var items: Array[String] = []
@@ -22,6 +23,7 @@ func set_items(list: Array, disabled_items := [], start := "") -> void:
 		move(1)
 	_built_frame = Engine.get_process_frames()
 	_redraw()
+	focused.emit(selected())
 
 
 func is_disabled(i: int) -> bool:
@@ -40,6 +42,7 @@ func move(d: int) -> void:
 		if not is_disabled(index):
 			break
 	_redraw()
+	focused.emit(selected())
 
 
 func _redraw() -> void:

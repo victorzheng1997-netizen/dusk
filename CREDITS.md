@@ -62,6 +62,8 @@ listed here, people and models alike.
   Save isolation, replay checks, city footsteps, portrait focus and bed staging.
   Default opening, window light, lamp beams, camera focus and music credits.
   Lead writer of the [four leads’ character bible](docs/story/character-bible.md).
+  Title and pause menu redesign, grouped settings, and the Field Guide,
+  including Rook's notes, battle observations and save compatibility tests.
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
   T3 Code: original lead developer. Design docs and plans, initial game code and tests
   (Godot/GDScript), the art tools and checkers, cleanup of art to the pixel

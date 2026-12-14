@@ -250,3 +250,28 @@ func test_finishing_in_one_slot_offers_the_skip_in_another():
 	DirAccess.rename_absolute(SLOTS[2], SLOTS[0] + ".finished")
 	T.eq(SaveSlots.finished(), [SLOTS[0] + ".finished"] as Array[String])
 	_finish()
+
+
+func test_title_options_return_to_same_row_without_touching_save():
+	_start()
+	_write(0, "inn", ["chapter1_complete"])
+	var before := FileAccess.get_file_as_string(SLOTS[0])
+	var t := _title()
+	T.eq(t._prompt.text, "Slot 1     /     The Drowned Lantern")
+	T.ok(t._prompt.get_minimum_size().x <= 288)
+	await _press("move_down")
+	await _press("move_down")
+	T.eq(t.selected_item(), "Options")
+	await _press("confirm")
+	T.ok(t._settings.is_open() and not t._menu.active)
+	for first in [5, 9, 0]:
+		await _press("case_file")
+		T.eq(t._settings._opt_index, first)
+		T.ok(t._settings._rows[first].is_visible_in_tree())
+		T.ok(not t._settings._rows[first - 1].is_visible_in_tree())
+	await _press("cancel")
+	T.ok(not t._settings.is_open() and t._menu.active)
+	T.eq(t.selected_item(), "Options")
+	T.eq(FileAccess.get_file_as_string(SLOTS[0]), before)
+	t.free()
+	_finish()
