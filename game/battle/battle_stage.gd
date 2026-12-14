@@ -8,22 +8,20 @@ extends Node3D
 signal pose_reached(pose: String)
 
 const WINDUP := 0.16
-const FLIGHT := 0.34
-const STRIKES := ["lunge", "pinch", "peck", "kiln_heave", "bramble_rush", "slate_charge", "springheel", "thornbound"]
-const BRACES := ["hold_fast", "shell_up", "smouldercoat"]
+const FLIGHT := 0.4
+const LUNGE := 0.22
+const STRIKES := ["lunge", "pinch", "peck", "kiln_heave", "bramble_rush", "slate_charge", "springheel", "thornbound", "dive"]
+const BRACES := ["hold_fast", "shell_up", "smouldercoat", "shelter"]
 const FILL := 4.4
 ## Where two on a side stand, from the centre of the arena. The first friend
 ## and the second enemy are in front. One alone stands at the arena's spread.
-const FRIENDS := [Vector3(-1.05, 0, 0.62), Vector3(-2.2, 0, -0.5)]
-const FOES := [Vector3(2.75, 0, -0.5), Vector3(0.98, 0, 0.62)]
+const FRIENDS := [Vector3(-1.68, 0, 0.62), Vector3(-3.08, 0, -0.5)]
+const FOES := [Vector3(3.5, 0, -0.5), Vector3(1.6, 0, 0.62)]
 ## Where somebody Rook whistled for makes their move.
-const HELPER := Vector3(-0.6, 0, 1.25)
+const HELPER := Vector3(-1.1, 0, 1.25)
 ## Aim low, so the fight stands clear of the words.
 const AIM := Vector3(0, -0.42, 0)
 const CLIMB := 0.75
-## Moves without art or a sound of their own borrow the nearest.
-const LOOKS := {"black_flame": "ember_flick", "squall": "gust", "dive": "peck", "toll": "mourning_cry",
-	"climb": "gust", "deep_breath": "low_growl", "shelter": "shell_up", "thick_fog": "gust"}
 
 var fighters := {}
 var _fx: BattleEffects
@@ -231,12 +229,12 @@ func _scuff(s: BattleFighter, away: Vector3, count: int, power := 0.5) -> void:
 
 ## The soft fill drops back while a move carries its own light, so the light
 ## it throws is the one you notice. Nobody ever falls out of sight.
-func _quiet(time: float) -> void:
+func _quiet(time: float, left := 0.68, windup := WINDUP) -> void:
 	if _hush:
 		_hush.kill()
 	var fill := _rook.get_node("Fill") as OmniLight3D
 	_hush = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
-	_hush.tween_property(fill, "light_energy", FILL * 0.68, WINDUP)
+	_hush.tween_property(fill, "light_energy", FILL * left, windup)
 	_hush.tween_interval(time)
 	_hush.tween_property(fill, "light_energy", FILL, 0.4)
 
@@ -266,42 +264,61 @@ func use(who: String, move: String, target := "", hit := false) -> void:
 		await _attack(s, fighters.get(target, s), move, hit)
 
 
+## Everyone a move reaches: the other side, or with `ours` its own.
+func _side(s: BattleFighter, ours := false) -> Array:
+	var them := fighters.values().filter(func(f): return f.visible and (f.flip_h == s.flip_h) == ours)
+	them.sort_custom(func(a, b): return absf(a.home.x - s.home.x) < absf(b.home.x - s.home.x))
+	return them
+
+
 func _attack(s: BattleFighter, target: BattleFighter, move: String, hit: bool) -> void:
-	var look: String = LOOKS.get(move, move)
-	var strike := look in STRIKES
-	var brace := look in BRACES
-	var travel := 0.19 if strike else FLIGHT
+	var strike := move in STRIKES
+	var brace := move in BRACES
+	var pace: Array = BoldMoves.PACE.get(move, [WINDUP, LUNGE if strike else FLIGHT])
+	var windup: float = pace[0]
+	var travel: float = pace[1]
 	var reach := 0.0 if brace else 0.095
 	var height := s.height()
+	var about := GameData.move(move)
+	var crowd := [target]
+	if about.get("all", false) or about.has("team"):
+		crowd = _side(s, about.has("team"))
 	# Aim along the line to them, so a strike lands on the right row.
 	var line := target.home - s.home
 	if absf(line.x) > 0.01:
 		s.forward = Vector3(line.x, 0, line.z) / absf(line.x)
 	if strike:
-		reach = absf(line.x) - (1.1 if look != "peck" else 1.0)
-	if not brace and look not in ["low_growl", "mourning_cry"]:
-		_rig.track_strike(s.forward.x, WINDUP + travel, 1.0 if strike else 0.58)
-	_sounds.play_cue(look)
+		reach = absf(line.x) - (1.1 if move not in ["peck", "dive"] else 1.0)
+	if not brace and move not in ["low_growl", "mourning_cry", "thick_fog"]:
+		_rig.track_strike(s.forward.x, windup + travel, 1.0 if strike else 0.58)
+	_sounds.play_cue(move)
 	if not strike:
-		_quiet(FLIGHT)
-		_fx.gather(s, look, WINDUP)
+		_quiet(travel, 0.5 if move in BoldMoves.DARK else 0.68, windup)
+		_fx.gather(s, move, windup)
 	s.set_pose("windup")
 	pose_reached.emit(s.tag("windup"))
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	t.tween_property(s, "position", s.home - s.forward * (0.13 if strike else 0.045), WINDUP).set_trans(Tween.TRANS_SINE)
+	t.tween_property(s, "position", s.home - s.forward * (0.13 if strike else 0.045), windup).set_trans(Tween.TRANS_SINE)
+	if move == "dive":
+		# One more beat upwards, then everything at once.
+		var top := maxf(height, CLIMB) + BoldMoves.RISE
+		t.parallel().tween_method(s.lift, height, top, windup).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_callback(_fx.bold.plunge.bind(s, top, reach, travel))
+		height = top
 	t.tween_callback(s.set_pose.bind("attack" if strike else ("guard" if brace else "cast")))
 	if not strike:
-		t.tween_callback(_fx.launch.bind(s, target, look, FLIGHT))
-		t.tween_property(s, "position", s.home + s.forward * reach, FLIGHT * 0.5).set_trans(Tween.TRANS_SINE)
+		t.tween_callback(_fx.launch.bind(s, target, move, travel, crowd))
+		t.tween_property(s, "position", s.home + s.forward * reach, travel * 0.5).set_trans(Tween.TRANS_SINE)
 		t.tween_callback(pose_reached.emit.bind(move + "_cast"))
-		t.tween_interval(FLIGHT * 0.5)
+		t.tween_interval(travel * 0.5)
 	else:
-		t.tween_callback(_scuff.bind(s, -s.forward, 5, 0.6))
+		if move != "dive":
+			t.tween_callback(_scuff.bind(s, -s.forward, 5, 0.6))
 		t.tween_property(s, "position", s.home + s.forward * reach, travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		var hop := 0.0
-		if look not in ["pinch", "kiln_heave"]:
-			hop = 0.42 if look in ["peck", "springheel"] else (0.12 if look == "slate_charge" else 0.15)
-		t.parallel().tween_method(func(u: float): s.lift(hop * 4.0 * u * (1.0 - u) + height * (1.0 - u)), 0.0, 1.0, travel)
+		if move not in ["pinch", "kiln_heave", "dive"]:
+			hop = 0.42 if move in ["peck", "springheel"] else (0.12 if move == "slate_charge" else 0.15)
+		t.parallel().tween_method(func(u: float): s.lift(hop * 4.0 * u * (1.0 - u) + height * (1.0 - u * u)), 0.0, 1.0, travel)
 		t.tween_callback(_scuff.bind(s, s.forward, 4))
 	t.tween_callback(pose_reached.emit.bind(s.tag("attack")))
 	t.tween_interval(0.035 if strike else 0.017)
@@ -322,16 +339,17 @@ func _attack(s: BattleFighter, target: BattleFighter, move: String, hit: bool) -
 
 ## Half of a two-round move. A climb stays up there until it comes down.
 func _wind_up(s: BattleFighter, move: String) -> void:
-	var look: String = LOOKS.get(move, move)
-	_sounds.play_cue(look)
-	_fx.gather(s, look, FLIGHT)
+	var time: float = BoldMoves.WIND_UP[move]
+	_sounds.play_cue(move)
+	_fx.gather(s, move, time)
 	s.set_pose("windup")
 	pose_reached.emit(s.tag("windup"))
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	if move == "climb":
-		t.tween_method(s.lift, 0.0, CLIMB, 0.45).set_trans(Tween.TRANS_SINE)
+		t.tween_method(s.lift, 0.0, CLIMB, time).set_trans(Tween.TRANS_SINE)
 	else:
-		t.tween_interval(0.45)
+		_quiet(time, 0.5)
+		t.tween_interval(time)
 	await t.finished
 	s.set_pose("idle")
 
@@ -356,12 +374,16 @@ func hurt(who: String, source: String, lost := 0.17, mult := 1.0) -> void:
 		force = maxf(force, 0.85)
 	elif mult <= 0.5:
 		force = minf(force, 0.2)
+	# The heaviest thing anyone does. The camera always feels it.
+	if source == "dive":
+		force = maxf(force, 0.85)
 	s.set_pose("hurt")
-	_fx.impact(s, LOOKS.get(source, source), force)
+	_fx.impact(s, source, force)
 	if not burn:
-		_sounds.play_cue("impact")
+		_fx.verdict(s, mult)
+		_sounds.play_cue("impact_strong" if mult > 1.0 else ("impact_weak" if mult < 1.0 else "impact"))
 		_knock(force)
-	s.ink.set_shader_parameter("hit_flash", 0.12 if burn else 0.19)
+	s.ink.set_shader_parameter("hit_flash", 0.12 if burn else (0.42 if mult > 1.0 else (0.04 if mult < 1.0 else 0.19)))
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	var rest := s.position if s.covering else s.home
 	var recoil := Vector3.ZERO if burn else -s.forward * lerpf(0.12, 0.31, force)
@@ -499,6 +521,19 @@ func over(who: String, at_home := false) -> Vector2:
 		at = _owner.global_position + Vector3.UP * 1.95
 	var cam := _rig._cam
 	return cam.unproject_position(at) * Vector2(640, 360) / Vector2(cam.get_viewport().get_visible_rect().size)
+
+
+## Where Rook's or the owner's face is on the 640 by 360 screen, hat and all.
+func face_of(who: String) -> Rect2:
+	var body: Node3D = _rook if who == "rook" else _owner
+	if not body:
+		return Rect2()
+	var cam := _rig._cam
+	var grid := Vector2(640, 360) / Vector2(cam.get_viewport().get_visible_rect().size)
+	var top := cam.unproject_position(body.global_position + Vector3(0, 1.82, 0)) * grid
+	var chin := cam.unproject_position(body.global_position + Vector3(0, 1.22, 0)) * grid
+	var wide := (chin.y - top.y) * 0.62
+	return Rect2(top.x - wide, top.y, wide * 2.0, chin.y - top.y)
 
 
 func has_owner() -> bool:

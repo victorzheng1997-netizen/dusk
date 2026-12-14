@@ -54,6 +54,7 @@ var _planned: Array = []
 var _planned_round := 0
 var _remarks: Array = []    # what's left to be said in passing
 var _orders := 0
+var _caught: Array = []     # thrown back already by the blow being told
 
 
 func _ready() -> void:
@@ -238,13 +239,15 @@ func send_in(id: String) -> bool:
 # Showing ---------------------------------------------------------------------
 
 func _show(events: Array) -> void:
+	_caught = []
 	for i in events.size():
-		await _play(events[i], events[i + 1] if i + 1 < events.size() else {})
+		await _play(events[i], events.slice(i + 1))
 		hud.refresh(events[i].now)
 	await stage.settle()
 
 
-func _play(e: Dictionary, next: Dictionary) -> void:
+func _play(e: Dictionary, rest: Array) -> void:
+	var next: Dictionary = rest[0] if rest else {}
 	var who: String = e.get("who", "")
 	for id in [who, e.get("target", "")]:
 		if e.now.units.has(id):
@@ -261,13 +264,19 @@ func _play(e: Dictionary, next: Dictionary) -> void:
 			await stage.use(who, e.move, next.get("target", next.get("who", "")) if e.target == "all" else e.target, next.get("t", "") == "hit")
 		"hit":
 			hud.refresh(e.now)
-			hud.pop(e.target, str(e.amount), BattleHud.GOLD if e.mult > 1.0 else BattleHud.CREAM)
+			hud.pop_damage(e.target, e.amount, e.mult, "" if e.combo != "" else ("Weakness!" if e.mult > 1.0 else ("Resisted" if e.mult < 1.0 else "")))
 			if e.combo != "":
 				hud.pop(e.target, BattleHud.COMBOS[e.combo], BattleHud.RUST, 22.0)
-			elif e.mult < 1.0:
-				hud.pop(e.target, "Resisted", BattleHud.TAN, 22.0)
 			_remark_on_hit(e)
-			await stage.hurt(e.target, e.move, float(e.amount) / e.now.units[e.target].top, e.mult)
+			if e.target in _caught:
+				_caught.erase(e.target)
+				return
+			# One that reaches everybody throws them back together. The rest
+			# of what it does to each is still told in turn.
+			for other: Dictionary in _same_blow(e, rest):
+				_caught.append(other.target)
+				_throw_back(other, 0.07 * _caught.size())
+			await stage.hurt(e.target, e.move, _share(e), e.mult)
 		"guard":
 			await _word(e, "Guard down", BattleHud.COLD, 0.3)
 		"broken":
@@ -314,6 +323,27 @@ func _play(e: Dictionary, next: Dictionary) -> void:
 			hud.line("%s takes over." % hud.name_of(who) if e.fainted else "%s falls back. %s takes over." % [hud.name_of(e.from), hud.name_of(who)], who)
 			await stage.send_in(e.from, who, rules.units[who].c.species_id)
 			stage.set_condition(who, e.now.units[who].hp, e.now.units[who].top, e.now.units[who].status)
+
+
+static func _share(e: Dictionary) -> float:
+	return float(e.amount) / e.now.units[e.target].top
+
+
+## The other hits of the same move, up to whatever anyone does next.
+static func _same_blow(e: Dictionary, rest: Array) -> Array:
+	var more := []
+	for other: Dictionary in rest:
+		if other.t in ["move", "burn", "recover", "lost", "rook", "switch"]:
+			break
+		if other.t == "hit" and other.who == e.who and other.move == e.move:
+			more.append(other)
+	return more
+
+
+func _throw_back(e: Dictionary, after: float) -> void:
+	await get_tree().create_timer(after, false, true).timeout
+	if stage and stage.fighters.has(e.target):
+		stage.hurt(e.target, e.move, _share(e), e.mult)
 
 
 func _remark_on_hit(e: Dictionary) -> void:

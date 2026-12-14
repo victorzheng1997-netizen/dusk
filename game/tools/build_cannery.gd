@@ -129,7 +129,7 @@ func _yard() -> void:
 	_box("Fender",Vector3(0,-0.04,3.94),Vector3(20,0.15,0.16),iron)
 	for x in [-9.6,-6.8,-3.7,1.6,5.7,8.6]:
 		_picture("Bollard","bollard",x,0,3.85)
-	_picture("Catch","net",-7.78,0,3.97)
+	_picture("Catch","net",8.35,0,3.97)
 	_picture("Tie","barrel",1.03,0,3.91)
 	_picture("Tackle","crates",-9.49,0,3.65)
 	_tide()

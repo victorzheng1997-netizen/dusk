@@ -13,6 +13,8 @@ const CREAM := Color("#F3E5CC")
 const GOLD := Color("#F8C786")
 const TAN := Color("#DBB795")
 const MUTED := Color("#8F8A93")
+## Grey, but it has to read over a fight.
+const DULL := Color("#B9B4BF")
 const QUIET := Color("#A39A98")
 const COLD := Color("#A0CADA")
 const DIM := Color("#54566F")
@@ -108,6 +110,7 @@ var _battle := {}
 var _faces := {}            # true: friends, on the left. false: the others.
 var _plates := {}
 var _words := {}
+var _verdicts := {}        # who: the word under the last hit they took
 var _sign: Label
 var _menu: Control
 var _tabs: Array[Label] = []
@@ -383,13 +386,53 @@ func pop(who: String, t: String, color := CREAM, lower := 0.0) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var at := stage.over(who)
 	l.position = Vector2(at.x - 80, clampf(at.y + 20 + lower, 60, 190))
-	# One word at a time over each of them.
+	var rise := 18.0
+	# One word at a time over each of them, under whatever the hit was worth.
 	if not t.lstrip("+").is_valid_int():
 		if is_instance_valid(_words.get(who)):
 			_words[who].free()
 		_words[who] = l
+		if is_instance_valid(_verdicts.get(who)):
+			l.position = _verdicts[who].position + Vector2(0, 20)
+			rise = 0.0
 	var tween := l.create_tween()
-	tween.tween_property(l, "position:y", l.position.y - 18, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(l, "position:y", l.position.y - rise, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(l, "modulate:a", 0.0, 0.25)
+	tween.tween_callback(l.queue_free)
+
+
+## What a hit took. One that found a weakness lands big and settles. One they
+## shrugged off is small and grey, and sinks.
+func pop_damage(who: String, amount: int, mult: float, word := "") -> void:
+	if not stage or text_time <= 0.0:
+		return
+	var size := 32 if mult > 1.0 else (16 if mult < 1.0 else 22)
+	var l := _label(self, size, GOLD if mult > 1.0 else (DULL if mult < 1.0 else CREAM), 640)
+	l.text = str(amount)
+	l.size = Vector2(160, size + 8)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.pivot_offset = l.size * 0.5
+	var at := stage.over(who)
+	l.position = Vector2(at.x - 80, clampf(at.y + 34 - size * 0.6, 56, 190))
+	var drift := 8.0 if mult < 1.0 else -18.0
+	if is_instance_valid(_verdicts.get(who)):
+		_verdicts[who].free()
+	if word != "":
+		var says := _label(self, 15, GOLD if mult > 1.0 else DULL, 640)
+		says.text = word
+		says.size = Vector2(160, 24)
+		says.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		says.position = Vector2(l.position.x, l.position.y + size + 5)
+		_verdicts[who] = says
+		var fade := says.create_tween()
+		fade.tween_property(says, "position:y", says.position.y + drift * 0.6, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		fade.tween_property(says, "modulate:a", 0.0, 0.25)
+		fade.tween_callback(says.queue_free)
+	var tween := l.create_tween()
+	if mult > 1.0:
+		tween.tween_property(l, "scale", Vector2.ONE, 0.16).from(Vector2.ONE * 1.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_interval(0.12)
+	tween.tween_property(l, "position:y", l.position.y + drift, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(l, "modulate:a", 0.0, 0.25)
 	tween.tween_callback(l.queue_free)
 
@@ -832,19 +875,75 @@ func _follow() -> void:
 			# Up in the air it would share the corner with whatever its owner says.
 			if rules.units[id].foe and stage.has_owner() and stage.fighters[id].height() > 0.5 and (_sign.visible or _remark.text != "" and _remark_by == "owner"):
 				p.position.x = minf(p.position.x, 508 - p.bar.size.x * 0.5)
+	_keep_off_faces()
 	if _sign.visible:
 		if stage.has_owner():
 			_sign.position = (stage.over("owner") - Vector2(55, 34)).clamp(Vector2(0, 4), Vector2(522, 400))
+			_sign.position.y = _clear_of_plate(_sign.position, 34.0)
 		elif _plates.has("e0"):
 			_sign.position = _plates.e0.position + Vector2(54, -52)
 	if _remark.text != "":
 		var head := stage.over(_remark_by)
 		var tall := _remark.get_line_count() * 17.0
 		_remark.position = Vector2(clampf(head.x - 64, 6, 506), maxf(head.y - tall - 4, 5))
+		if _remark_by == "owner":
+			_remark.position.y = _clear_of_plate(_remark.position, tall)
 	if _pointer.visible:
 		var id: String = _targets[_aim]
 		var top: float = _plates[id].position.y - (58 + 14 * (_plates[id].plans.size() - 1) if rules.units[id].foe else 40)
 		_pointer.position = Vector2(_plates[id].position.x + 6, top - 12 + 2 * sin(Time.get_ticks_msec() * 0.006))
+
+
+## How far a plate may stand from the middle of whoever it belongs to, in pixels.
+const NUDGE := 30.0
+
+
+## Nobody's health may cover Rook's face, or the face of whoever is behind the
+## fight. A plate slides towards the middle and nudges its partner's along. Past
+## a nudge, the higher of the two moves up out of the way instead.
+func _keep_off_faces() -> void:
+	for side in ["rook", "owner"]:
+		var face := stage.face_of(side)
+		var mine: Array = _plates.keys().filter(func(id): return _plates[id].visible and stage.fighters.has(id) and rules.units[id].foe == (side == "owner"))
+		if not face.has_area():
+			continue
+		for id: String in mine:
+			var p: Plate = _plates[id]
+			if plate_rect(id).intersects(face):
+				var half := p.bar.size.x * 0.5 + 3.0
+				p.position.x = face.end.x + half if side == "rook" else face.position.x - half
+		if mine.size() < 2:
+			continue
+		var a := plate_rect(mine[0])
+		var b := plate_rect(mine[1])
+		if a.intersects(b):
+			var inward := 1.0 if side == "rook" else -1.0
+			var first := a.get_center().x * inward < b.get_center().x * inward
+			var inner: Plate = _plates[mine[1] if first else mine[0]]
+			var into := a.intersection(b).size.x + 4.0
+			if into <= NUDGE:
+				inner.position.x += into * inward
+				continue
+			var top: String = mine[0] if a.position.y < b.position.y else mine[1]
+			var low := b if top == mine[0] else a
+			var up: Plate = _plates[top]
+			up.position.y = maxf(low.position.y - (plate_rect(top).end.y - up.position.y), up.position.y - plate_rect(top).position.y)
+
+
+## What a plate covers: the name down to the last line under the bar.
+func plate_rect(id: String) -> Rect2:
+	var p: Plate = _plates[id]
+	var above := 30.0 if p.state.text != "" else 16.0
+	var bottom := 0.0 if rules.units[id].foe else p.bar.position.y + 17.0
+	return Rect2(p.position.x - p.bar.size.x * 0.5, p.position.y + p.bar.position.y - above, p.bar.size.x, bottom - p.bar.position.y + above)
+
+
+## How high the owner's words go, so they end above the plate beside them.
+func _clear_of_plate(at: Vector2, tall: float) -> float:
+	var p: Plate = _plates.get("e0")
+	if not p or not p.visible or p.position.x + p.bar.size.x * 0.5 < at.x:
+		return at.y
+	return maxf(minf(at.y, p.position.y - (56 if p.state.text == "" else 68) - 14 * (p.plans.size() - 1) - tall), 2.0)
 
 
 # Building --------------------------------------------------------------------

@@ -23,8 +23,14 @@ var health := 1.0
 var flame: FlickerLight
 var sparks: GPUParticles3D
 var ink: ShaderMaterial
+var shadow: Node3D
 ## Metres from the feet to the top of its head.
 var tall := 1.0
+## How much of her candle Wick has kept back. Black Flame takes most of it.
+var banked := 1.0:
+	set(to):
+		banked = to
+		_update_flame()
 var covering := false       # standing in front of its partner
 var _frames := {}
 var _breath := 0.0
@@ -48,7 +54,8 @@ func setup(id: String, kind: String, foe: bool, at: Vector3, source: Follower) -
 		_frames.idle = preload("res://art/world/chars/wick/idle_right_0.png")
 	ink = Walker.actor_material(_frames.idle, kind == "wick")
 	material_override = ink
-	add_child(source.get_node("Shadow").duplicate())
+	shadow = source.get_node("Shadow").duplicate()
+	add_child(shadow)
 	if kind == "wick":
 		flame = source.get_node("Flame").duplicate() as FlickerLight
 		sparks = source.get_node("Embers").duplicate() as GPUParticles3D
@@ -75,6 +82,8 @@ func set_pose(frame: String) -> void:
 
 func lift(metres: float) -> void:
 	_lift = roundi(metres * WorldScale.TEXELS_PER_METRE)
+	# The higher it goes, the smaller the dark patch under it.
+	shadow.scale = Vector3.ONE * lerpf(1.0, 0.5, clampf(metres, 0.0, 1.0))
 	_place()
 
 
@@ -125,6 +134,7 @@ func _update_flame() -> void:
 		heat *= 0.6
 	elif pose == "faint":
 		heat = 0.12
+	heat *= banked
 	flame.flicker = 0.21 if condition == "Shaken" or health < 0.3 else 0.075
 	flame.base_energy = heat * 0.78
 	flame.light_energy = flame.base_energy

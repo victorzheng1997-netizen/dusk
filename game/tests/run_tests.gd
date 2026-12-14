@@ -48,6 +48,9 @@ func _run() -> void:
 				continue
 			for m in mine[file]:
 				var name := "%s.%s" % [file.get_basename(), m]
+				# A key pressed at the end of the last test still counts as just
+				# pressed until the frame is over.
+				await process_frame
 				var inst = script.new()
 				if inst is Node:
 					root.add_child(inst)

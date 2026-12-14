@@ -218,7 +218,7 @@ func test_battle_audio_covers_learnsets_and_routes_to_effects():
 	for id in ["wick", "gull", "tinclaw"]:
 		cues.append_array(Creature.create(id, 12).moves)
 	for cue in cues:
-		T.ok(BattleFoley.CLIPS.has(BattleStage.LOOKS.get(cue, cue)), cue)
+		T.ok(BattleFoley.CLIPS.has(cue), cue)
 	await _stage.exit()
 	_h.free()
 
@@ -336,4 +336,34 @@ func test_early_creature_moves_recover_on_stage():
 			await _stage.hurt("e0", "lunge")
 		T.ok(actor.position.is_equal_approx(actor.home), move)
 	await _stage.exit()
+	_h.free()
+
+
+func test_bold_moves_have_their_own_art_and_clear_up_after_themselves():
+	_load()
+	var tree := Engine.get_main_loop() as SceneTree
+	var own := {"black_flame": "black_flame_", "squall": "squall_", "dive": "dive_streak", "toll": "toll_", "shelter": "slab_", "thick_fog": "fog_bank_"}
+	T.eq(own.keys(), BoldMoves.PACE.keys())
+	await _stage.enter("lad_quay", {"p0": "wick", "p1": "gull"}, {"e0": "bellfry", "e1": "tinclaw"})
+	var wick: BattleFighter = _stage.fighters.p0
+	for move: String in own:
+		T.ok(BattleFoley.CLIPS[move].resource_path.ends_with(move + ".wav"), move)
+		var most := [0, 1.0]
+		var sample := func():
+			most[0] = maxi(most[0], _moving([own[move]]).size())
+			most[1] = minf(most[1], wick.banked)
+		tree.physics_frame.connect(sample)
+		await _stage.use("p0", move, "e1", GameData.move(move).power > 0)
+		if GameData.move(move).power > 0:
+			await _stage.hurt("e1", move)
+		tree.physics_frame.disconnect(sample)
+		T.ok(most[0] > 0, move + " uses its own art")
+		T.eq(most[1] < 0.2, move == "black_flame", move + " takes her candle")
+		for i in 80:
+			await tree.physics_frame
+		T.eq(_moving([""]).size(), 0, move + " leaves nothing lying about")
+		T.eq([wick.banked, wick.height()], [1.0, 0.0], move)
+		T.ok(wick.position.is_equal_approx(wick.home), move)
+	await _stage.exit()
+	T.eq(_stage.get_child_count(), 0)
 	_h.free()

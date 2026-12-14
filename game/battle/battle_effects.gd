@@ -19,6 +19,7 @@ var _contact := OmniLight3D.new()
 var _pulse: Tween
 var _landed: Tween
 var _materials := {}
+var bold := BoldMoves.new(self)
 
 
 func _ready() -> void:
@@ -34,7 +35,7 @@ func _ready() -> void:
 
 
 ## Loose pieces at each graphics preset.
-func _some(count: int) -> int:
+func some(count: int) -> int:
 	return ceili(count * 0.5) if Game.options.graphics == "low" else count
 
 
@@ -73,15 +74,22 @@ func _land(at: Vector3, tint: Color, energy: float, fade: float) -> void:
 	_landed.tween_callback(_contact.hide)
 
 
-func _card(key: String, tint: Color, flip: bool) -> Sprite3D:
-	if not _materials.has(key):
+func _material(key: String, flat := false) -> ShaderMaterial:
+	var id := key + ("_flat" if flat else "")
+	if not _materials.has(id):
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://world/shaders/fx.gdshader")
 		var path := (FX if not key.begins_with("@") else "res://art/world/fx/") + key.trim_prefix("@") + ".png"
 		mat.set_shader_parameter("f0", load(path))
 		mat.set_shader_parameter("energy", 1.55)
-		_materials[key] = mat
-	var material: ShaderMaterial = _materials[key]
+		if flat:
+			mat.set_shader_parameter("billboard", 0)
+		_materials[id] = mat
+	return _materials[id]
+
+
+func _card(key: String, tint: Color, flip: bool, flat := false) -> Sprite3D:
+	var material := _material(key, flat)
 	var s := WorldScale.sprite(material.get_shader_parameter("f0"))
 	s.offset = Vector2.ZERO
 	s.material_override = material
@@ -113,6 +121,34 @@ func _fly(key: String, origin: Vector3, end: Vector3, duration: float, arc := 0.
 	t.tween_callback(s.queue_free)
 
 
+## One pass through `keys` as it goes from `origin` to `end`. `look` can have
+## a tint, flip, delay, loops, the point where it starts to fade, and an ease
+## below 1 to arrive early and drift.
+## "flat" lays it on the ground, stretched so the low camera sees it as drawn.
+func roll(keys: Array, origin: Vector3, end: Vector3, duration: float, look := {}) -> void:
+	var flat: bool = look.get("flat", false)
+	var s := _card(keys[0], look.get("tint", Color.WHITE), look.get("flip", false), flat)
+	if flat:
+		s.rotation.x = -PI * 0.5
+		var cam := get_viewport().get_camera_3d()
+		s.scale.y = 1.0 / maxf(sin(absf(cam.global_rotation.x)) if cam else 0.0, 0.24)
+	s.position = origin
+	s.reset_physics_interpolation()
+	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	if look.get("delay", 0.0) > 0.0:
+		t.tween_interval(look.delay)
+	t.tween_callback(s.show)
+	var frames := keys.size() * int(look.get("loops", 1))
+	t.tween_method(func(u: float):
+		var key: String = keys[mini(int(u * frames), frames - 1) % keys.size()]
+		s.material_override = _material(key, flat)
+		s.texture = s.material_override.get_shader_parameter("f0")
+		s.position = origin.lerp(end, pow(u, look.get("ease", 1.0)))
+		s.modulate.a = 1.0 - smoothstep(look.get("fade", 0.72), 1.0, u)
+	, 0.0, 1.0, duration)
+	t.tween_callback(s.queue_free)
+
+
 static func _texel(p: Vector3) -> Vector3:
 	return p.snappedf(1.0 / WorldScale.TEXELS_PER_METRE)
 
@@ -122,7 +158,7 @@ static func _texel(p: Vector3) -> Vector3:
 ## so a fight never touches the game's random sequence.
 func _shed(keys: Array, at: Vector3, away: Vector3, count: int, tint: Color, power := 1.0, wet := false) -> void:
 	var ground := 0.04
-	for i in _some(count):
+	for i in some(count):
 		var a := fposmod(i * 0.618, 1.0)
 		var b := fposmod(i * 0.414 + 0.3, 1.0)
 		var speed := away * lerpf(0.2, 2.5, a) * power
@@ -158,19 +194,22 @@ func scuff(at: Vector3, away: Vector3, count: int, wet: bool, power := 0.5) -> v
 
 ## Breath drawn before a cast. The motes close on the place it leaves from.
 func gather(s: BattleFighter, move: String, time: float) -> void:
+	if BoldMoves.has(move):
+		bold.gather(s, move, time)
+		return
 	if move not in ["ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow", "cinder_scatter", "scalding_jet"]:
 		return
-	var at := _mouth(s)
+	var at := mouth(s)
 	var fire := move in ["ember_flick", "banked_coal", "cinder_scatter"]
 	var marsh := move == "marsh_snare"
 	var tint := WARM if fire else (MOSS if marsh else SEA)
 	var card := "@ember_a" if fire else ("@leaf_0" if marsh else "@dust")
-	for i in _some(7):
+	for i in some(7):
 		var ray := Vector3(cos(i * 2.4), sin(i * 2.4) * 0.8, 0) * (0.34 + 0.05 * (i % 3))
 		_fly(card, at + ray, at, time * (0.7 + 0.1 * (i % 3)), 0, 0, tint)
 
 
-func _mouth(s: BattleFighter) -> Vector3:
+func mouth(s: BattleFighter) -> Vector3:
 	var height := 0.9
 	var reach := 0.52
 	match s.species:
@@ -192,9 +231,13 @@ func _mouth(s: BattleFighter) -> Vector3:
 	return s.position + s.forward * reach + Vector3.UP * height + FRONT
 
 
-func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float) -> void:
+## `crowd` is everyone it reaches, for the moves that reach more than one.
+func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float, crowd := []) -> void:
+	if BoldMoves.has(move):
+		bold.launch(s, crowd if crowd else [target], move, flight)
+		return
 	var d := s.forward
-	var start := _mouth(s)
+	var start := mouth(s)
 	var end := target.position - d * 0.24 + Vector3.UP * 0.59 + FRONT
 	match move:
 		"hold_fast", "shell_up", "smouldercoat":
@@ -226,7 +269,7 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float
 			var arc := 0.32 if move == "banked_coal" else (0.27 if fire else (0.06 if gust else (0.12 if marsh else 0.18)))
 			var key := "fire" if fire else ("wind" if (gust or marsh) else "brine")
 			_fly(key, start, end, flight, arc, 0.0, MOSS if marsh else Color.WHITE, s.flip_h, 1.15 if move in ["banked_coal", "undertow"] else 1.0)
-			for i in _some(8):
+			for i in some(8):
 				var tex := "@ember_b" if fire else ("@leaf_%d" % (i % 2) if marsh else ("@dust" if gust else "@splash_%d" % (i % 3)))
 				var spread := Vector3.UP * (i % 4 - 1.5) * 0.085
 				_fly(tex, start + spread, end + spread, flight, arc + 0.05 * (i % 3), i * 0.014, tint)
@@ -240,8 +283,24 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float
 							_shed.bind(["@ember_a"], along, d, 2, WARM, 0.35)).set_delay(flight * u)
 
 
+## How right it was to hit them with that, readable without the words: a burst
+## when it found a weakness, a dull scuff when it slid off.
+func verdict(s: BattleFighter, mult: float) -> void:
+	var p := s.position + s.forward * 0.26 + Vector3.UP * minf(0.66, s.tall * 0.55) + FRONT * 1.5
+	if mult > 1.0:
+		roll(["strong_0", "strong_1", "strong_1", "strong_2"], p, p, 0.34, {"flip": not s.flip_h, "fade": 0.86})
+		for i in some(10):
+			var ray := Vector3(cos(i * 2.4), sin(i * 2.4), 0)
+			_fly("@ember_b", p + ray * 0.3, p + ray * (0.95 + 0.12 * (i % 3)), 0.3, 0, 0.03, WARM)
+	elif mult < 1.0:
+		roll(["glance_0", "glance_1"], p + s.forward * 0.16, p + s.forward * 0.3, 0.34, {"flip": not s.flip_h})
+
+
 ## `force` is 0 for a graze and 1 for a blow that really costs them.
 func impact(s: BattleFighter, move: String, force := 0.45) -> void:
+	if BoldMoves.has(move):
+		bold.impact(s, move, force)
+		return
 	var p := s.position + s.forward * 0.39 + Vector3.UP * 0.52 + FRONT
 	var away := -s.forward
 	var cool := move in ["gust", "brine_spray", "pinch", "undertow", "springheel", "echo_chamber", "scalding_jet"]
@@ -250,7 +309,7 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 	if move == "burn":
 		p = s.position + Vector3.UP * 0.3 + FRONT
 		_fly("fire", p, p + Vector3.UP * 0.46, 0.26, 0, 0, WARM, false, 0.5)
-		for i in _some(5):
+		for i in some(5):
 			var from := p + Vector3(-0.3 + 0.15 * i, 0.04 * (i % 2), 0)
 			_fly("@ember_a", from, from + Vector3(0.05 * (i % 3 - 1), 0.6 + 0.08 * (i % 3), 0), 0.5, 0, 0.04 * i, WARM)
 		_land(p, WARM, 0.8, 0.42)

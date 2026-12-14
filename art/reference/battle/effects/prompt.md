@@ -8,3 +8,52 @@ First row from left: (1) a brilliant ragged orange fire comet with round white-h
 Second row: (1) A compact irregular sharp eight-spiked burst of warm white and honey impact sparks surrounding a bright four-pointed star, asymmetrical. (2) Two bold long curved parallel diagonal pale slashes from bottom-left to upper right, golden with brilliant white edges tapering to points, nothing else. (3) An explosion of five clustered angular glinting dark blue-grey slate rock shards with bright top edges bursting outward, empty centre.
 Third row: (1) three nested indigo sound-wave arcs like crescents ))) opening to the left in pale slate lavender and cream, centre transparent. (2) A horizontal curved golden elliptical swirl encircling a patch of empty ground, few tiny fourpoint sparkles. (3) a single light cream feather drifting diagonally in profile, with dark blue-grey tip, curved stem, a couple of notches, no other details. No actual symbols or letters.
 ```
+
+## Bold moves
+
+Built-in image generation with the existing moves atlas as a style reference. The Black Flame, Squall and Dive streak atlas is on the left. The Dive rings, Toll, Shelter and Thick Fog atlas is on the right.
+
+```text
+Use the attached Dusk atlas only as a style reference. Paint new isolated combat sprites for that same original pixel-art game. Match the chunky hard square pixel clusters, thin interrupted dark-indigo outline, stepped highlights, jagged confident silhouettes, and bold positive and negative space of the reference. Hard opaque pigment on true transparent background, generous clear gutters between cells, no visible grid, no text, no ground plane, no glow or gradients. They must read over midnight blue-gray cobbles (#1B1E2F to #3D3D53). Every sprite needs a bright defining edge. Direction is left to right wherever applicable. Follow the exact cell order.
+
+Square atlas with exactly nine individual pieces in three equally spaced columns and three rows. Keep each piece inside its own invisible cell. Distinguish the five fire silhouettes from the atlas's orange fire through shape and color.
+
+Top row left and middle: two registered flicker frames of the same long low horizontal funeral flame, about twice as wide as tall. Like a torn black veil burning, ragged trailing tongues stream left and silhouette opens into an irregular sharp leading lip on the right. Mostly near-black opaque body (#141725, #1B1E2F, #242638), defined by broken pale violet-gray borders (#9C9297, #90808A, #7A6C7A) and only a handful of sizzling cream pinpoints (#F3E5CC) at that inner lip. Use patches of light on top and bottom that define the shape against dark cobbles. No orange, no comet-like round white head. The silhouette should flicker but keep the same center and reach in both cells. Top row right: a single compact angular black ember, one gray-violet edge and a cream point, very simple.
+
+Middle row left, middle, right: three frames of the same narrow vertical funeral pyre, each with the same horizontal ignition point and its base resting on the same row. Left starts at half-height, a low flame catching from the bottom edge. Middle climbs to its full height, ragged layered tongues with the biggest tongue near the center. Right breaks up at almost full height, with a few torn detached tongues. Across all three, shadows occupy most of the body with pale violet-gray rim and only a few cream sparks at the inner tips. No orange.
+
+Bottom row left and middle: two matching frames of a tall leaning squall wall, facing right. A few stacked sweeping silver wind crescents derived from the atlas wind effect, indigo/blue-gray shadow, cool pale cream wind edges, driven diagonal rain slashes between the crescents, irregular seawater spray at the foot. Keep the center and height the same. Both should be noticeably taller than wide. Bottom row right: three or four separated tapering ivory and cool-gray streaks from TOP LEFT down to BOTTOM RIGHT, broadest at the lower right, dark indigo shadow edges, clear channels between the streaks. Steep trajectory. No impact burst.
+```
+
+```text
+Use the attached Dusk atlas only as a style reference. Paint new isolated combat sprites for that same original pixel-art game. Match the chunky hard square pixel clusters, thin interrupted dark-indigo outline, stepped highlights, jagged confident silhouettes, and bold positive and negative space of the reference. Hard opaque pigment on true transparent background, generous clear gutters between cells, no visible grid, no text, no ground plane, no glow or gradients. They must read over midnight blue-gray cobbles (#1B1E2F to #3D3D53). Every sprite needs a bright defining edge. Direction is left to right wherever applicable. Follow the exact cell order.
+
+Paint an atlas in three equally spaced columns and four rows. Each object belongs to a single imaginary cell, with a clear gutter on all sides. Leave the rightmost cell of each of the last two rows empty. There are ten pieces total.
+
+First row: three animation frames of a ground impact ring in stone-dust gray and slate brown. Use a low camera, so all three are clearly flat elliptical outlines with visibly transparent centers and little angular grit kicked outwards. First is small and dense, with a short chunky broken rim. Second is widest and spreads sideways, with a few brighter stone specks. Third is wide but breaks up into very sparse thin torn arcs and a little angular grit. Same ground-plane center in each. No discs, flames or sparks.
+
+Second row: the same heavy bell note expressed as a double-rim deep teal water ring at three sizes, left small, middle medium, right large. Shallow ground-plane ellipse, visibly transparent middle and negative space between doubled rims. Deep teal shadow (#314655, #3C5561, #4C6570), sea-gray (#5F7880) and stepped cream (#F3E5CC) lip on the near foreground edge; some small bright-edged water beads jump from it. Make it bold in the style of the golden ring in the reference. Flat profile, no wave rising on either side.
+
+Third row left and middle: two differently shaped upright slabs of layered shell and slate that act as protective barriers. The left slab is broad and ridged like broken oyster shell, with barnacles at its base. The right is slimmer, slightly pitched as a piece of layered dark blue-gray slate with a few shell deposits at its base. Upper-left light, shattered angular top, pale shell highlights on the ridges, dark indigo underside. Both have a genuinely flat horizontal bottom edge so they can rise out of the ground. Third row right is empty.
+
+Last row left and middle: two wide low rolling banks of sea fog, each an isolated solid graphic pixel shape in four pale gray-violet tones at most, like a carved cluster of overlapping scallops. A light narrow upper rim, medium gray-violet body and dark violet lower curl. Torn base with several genuinely transparent holes like tongues of torn lace. First bank broad and about three times as wide as tall. Second slightly smaller, with a different scalloped crest. No shading gradients, diffusion, or smoky transparency. Last row right is empty.
+```
+
+Extracted and reduced in PhotoCraft, mapped to the master palette with hard alpha, then cleaned by hand in PhotoCraft to sharpen the fire rims, separate rain streaks and open holes in the fog.
+
+## Strong and weak hits
+
+```text
+Create one transparent pixel-art reference atlas for five small battle-effect flipbook frames in the original Dusk RPG. The attached Dusk moves and bold moves atlases are style references only. Match their chunky hard pixel clusters, stepped highlights, thin interrupted dark rims, and jagged confident silhouettes. The sprites are overlays for creatures on midnight blue-gray cobbles (#1B1E2F to #3D3D53).
+
+Use a landscape canvas divided into exactly three equal columns and two equal rows, with invisible cells and generous empty gutters. Center each impact origin at the center of its cell. The bottom right cell is empty. Use true transparency outside the marks and inside the gaps. No writing, numbers, visible grid, scenery, figures, glow, blur, gradients, or antialiasing.
+
+Top left, strong frame 0: a compact, fierce, uneven impact flash, in a dense mass of nearly all cream #F3E5CC. Give it several abrupt, uneven jagged teeth, with a thin stepped gold edge #F8C786 and #EEA964, and a few broken dark rim pixels. The visible flash is about 65 percent as wide and tall as the full burst in the next cell.
+Top middle, strong frame 1: the same blow opening into a much larger asymmetrical, jagged radial explosion, with long, uneven, forked spikes stabbing outward, as if the blow found a fault line. A broad genuinely transparent hole at the impact origin shows the creature through the whole middle. Avoid a regular decorative circle. Use opaque cream #F3E5CC faces, honey gold #F8C786 and #EEA964 stepped edges, with rust terracotta #BF815A and #9E6950 in the tips and broken dark blue-violet along a few undersides. Let the biggest blade lean up-right with a counterstroke down-left and shorter ragged teeth elsewhere. The pointy, energetic reach is much larger than the ordinary little impact star in the moves reference.
+Top right, strong frame 2: an empty center and only a few detached broken ends of those same spikes, farther out along the same rays, with tiny clustered drifting pieces of terracotta and gold and very little cream. Leave most of the cell empty.
+
+Bottom left, weak frame 0: a tiny unimpressive slate scrape. One short curved flick of a shield rim shaped like an open parenthesis, with the convex edge facing left. Place the contact arc near the cell origin, and two or three stubby slate chips on its LEFT that are rebounding away from the contact. It should be about one third the visible width of the full strong burst and half its height. Muted #54566F, #6B6880, #90808A, and only a few #9C9297 edge pixels. No gold, cream, or star.
+Bottom middle, weak frame 1: same scrape at the same contact point, now as a shorter, visibly thinner curved fragment. Two tiny chips drop lower and slightly farther left. Same dull four gray colors, tending darker, and generous negative space. No third bottom sprite.
+```
+
+Mapped the reference to hard alpha and the master palette, then cropped and cleaned in PhotoCraft to sharpen the burst, spread the broken tips, and turn the slate arcs toward the left with clear gaps around the sparks.

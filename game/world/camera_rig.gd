@@ -18,7 +18,7 @@ var _cam: Camera3D
 var _framing := false
 var _swing_tween: Tween
 var _battle_tween: Tween
-const BATTLE_FOV := 19.0
+const BATTLE_FOV := 22.5
 const SWING_TIME := 0.8
 
 

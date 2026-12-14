@@ -76,7 +76,7 @@ Multi-shot batch object (runs all shots in one Godot process, reloading Harbour 
 | `{"teleport": [x, z]}` | `snap_camera` (`true`) | Moves Rook to `[x, z]` (or `[x, y, z]`), places Wick beside Rook with cleared trail, and optionally snaps `CameraRig`. |
 | `{"dialogue": "label"}` | none | Directly starts a dialogue label via `Harbour.dialogue_requested`. |
 | `{"battle": ["rook read e0", "p0 lunge e0"]}` | `then` (`"win"`, `"lose"` or `"befriend"`), `beat` (0.45), `text_time` (1 is normal, 0 is instant), `seed` (7), `timeout` (120), `stills` | Follows a `talk` step that reached a battle. Makes each choice in order, then plays well until the follow-up dialogue. Continue with `talk`. |
-| `{"rehearse": "gull", "moves": ["gust", "pinch", "peck"]}` | Lead is `wick` or `gull` | Plays the requested moves on the quay against Tinclaw. Captures a still per move. Uses temporary actors and skips damage calculations, rewards and story flags. |
+| `{"rehearse": "gull", "moves": ["gust", "pinch", "peck"]}` | `friends`, `foes` (lists of species), `at` (a battle id on this map, default `lad_quay`) | Plays the requested moves with nothing at stake. The lead faces a Tinclaw unless the lists say otherwise. A move goes to whoever knows it, or write `"e0 dive p0"`. Captures a still per move. Uses temporary actors and skips damage calculations, rewards and story flags. |
 
 A battle choice is who, what and at whom. Friends are `p0`, `p1` in party
 order and enemies `e0`, `e1`. Some have no one to aim at: `"p0 low_growl all"`,

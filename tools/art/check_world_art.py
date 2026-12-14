@@ -106,6 +106,13 @@ for species, gesture in {
 CONTRACT["battle/effects"] = {
     "fire": (68, 40), "brine": (72, 48), "wind": (72, 44), "hit": (52, 48),
     "cut": (64, 52), "shards": (60, 56), "cry": (48, 56), "ward": (80, 48), "feather": (32, 24),
+    "black_flame_0": (88, 44), "black_flame_1": (88, 44), "black_ember": (8, 8),
+    "black_pyre_0": (60, 88), "black_pyre_1": (60, 88), "black_pyre_2": (60, 88),
+    "squall_0": (80, 120), "squall_1": (80, 120),
+    "dive_streak": (56, 72), "dive_ring_0": (112, 36), "dive_ring_1": (112, 36), "dive_ring_2": (112, 36),
+    "toll_0": (64, 24), "toll_1": (112, 38), "toll_2": (160, 52),
+    "slab_0": (44, 64), "slab_1": (36, 52), "fog_bank_0": (128, 44), "fog_bank_1": (96, 36),
+    "strong_0": (112, 104), "strong_1": (112, 104), "strong_2": (112, 104), "glance_0": (56, 52), "glance_1": (56, 52),
 }
 CHAR_CANVAS = {"rook": (128, 128), "wick": (96, 96), "tobias": (128, 128), "lad": (128, 128), "gull": (64, 64)}
 

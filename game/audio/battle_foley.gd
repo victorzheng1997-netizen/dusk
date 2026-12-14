@@ -20,6 +20,14 @@ const CLIPS := {
 	"undertow": preload("res://audio/battle/undertow.wav"),
 	"bramble_rush": preload("res://audio/battle/bramble_rush.wav"),
 	"slate_charge": preload("res://audio/battle/slate_charge.wav"),
+	"black_flame": preload("res://audio/battle/black_flame.wav"),
+	"squall": preload("res://audio/battle/squall.wav"),
+	"climb": preload("res://audio/battle/climb.wav"),
+	"dive": preload("res://audio/battle/dive.wav"),
+	"deep_breath": preload("res://audio/battle/deep_breath.wav"),
+	"toll": preload("res://audio/battle/toll.wav"),
+	"shelter": preload("res://audio/battle/shelter.wav"),
+	"thick_fog": preload("res://audio/battle/thick_fog.wav"),
 	# Reuse the closest recorded cues until the early roster has final art.
 	"springheel": preload("res://audio/battle/peck.wav"),
 	"echo_chamber": preload("res://audio/battle/mourning_cry.wav"),
@@ -28,6 +36,8 @@ const CLIPS := {
 	"smouldercoat": preload("res://audio/battle/shell_up.wav"),
 	"scalding_jet": preload("res://audio/battle/brine_spray.wav"),
 	"impact": preload("res://audio/battle/impact.wav"),
+	"impact_strong": preload("res://audio/battle/impact_strong.wav"),
+	"impact_weak": preload("res://audio/battle/impact_weak.wav"),
 	"faint": preload("res://audio/battle/faint.wav"),
 }
 

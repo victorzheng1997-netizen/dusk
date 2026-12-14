@@ -504,34 +504,57 @@ func _step_talk(step: Dictionary, shot_name: String, default_beat: float, stills
 
 
 ## Run a move reel without changing the party, resolving turns or awarding XP.
+## Moves on their own, with nothing at stake. `rehearse` leads against a
+## Tinclaw, or "friends" and "foes" name everyone. A move is "flare", played by
+## whoever knows it, or "e0 dive p0". "at" is the battle whose ground to use.
 func _step_rehearse(step: Dictionary, shot_name: String, stills: Dictionary) -> Dictionary:
-	var lead := str(step.rehearse)
+	var friends: Array = step.get("friends", [step.rehearse])
+	var foes: Array = step.get("foes", ["tinclaw"])
 	var moves: Array = step.get("moves", [])
-	if Game.busy or lead not in ["wick", "gull"] or moves.is_empty():
+	var cast := {}
+	for i in friends.size():
+		cast["p%d" % i] = str(friends[i])
+	for i in foes.size():
+		cast["e%d" % i] = str(foes[i])
+	if Game.busy or moves.is_empty() or cast.values().any(func(id): return GameData.species(id).is_empty()):
 		return {"action": "rehearse", "timed_out": true, "detail": "invalid rehearsal"}
-	var ours := Creature.create(lead, 12).moves
-	var theirs := Creature.create("tinclaw", 8).moves
-	for id in moves:
-		if id not in ours and id not in theirs:
-			return {"action": "rehearse", "timed_out": true, "detail": "unknown move " + str(id)}
+	var plan := []
+	for line: String in moves:
+		var part := line.split(" ")
+		var id: String = part[0] if part.size() == 1 else part[1]
+		var who: String = part[0]
+		if part.size() == 1:
+			var knows := func(c): return id in Creature.create(cast[c], 12).moves
+			var able: Array = cast.keys().filter(knows)
+			who = able[0] if able else ""
+		if not cast.has(who) or GameData.move(id).is_empty():
+			return {"action": "rehearse", "timed_out": true, "detail": "unknown move " + line}
+		plan.append([who, id, part[2] if part.size() > 2 else ("e0" if who[0] == "p" else "p0")])
 	Game.busy = true
 	var stage := _harbour.stage
-	await stage.enter("lad_quay", {"p0": lead}, {"e0": "tinclaw"})
+	var ours := {}
+	var theirs := {}
+	for id: String in cast:
+		(ours if id[0] == "p" else theirs)[id] = cast[id]
+	await stage.enter(str(step.get("at", "lad_quay")), ours, theirs)
 	await _wait_seconds(0.55)
-	for id in moves:
-		var who := "p0" if id in ours else "e0"
-		var at := "e0" if who == "p0" else "p0"
-		var hit: bool = GameData.move(id).power > 0
-		var strike: bool = BattleStage.LOOKS.get(id, id) in BattleStage.STRIKES
-		var mark := ("player_attack" if who == "p0" else "foe_attack") if strike else str(id) + "_cast"
+	for turn: Array in plan:
+		var who: String = turn[0]
+		var id: String = turn[1]
+		var about := GameData.move(id)
+		var hit: bool = about.power > 0
+		var mark := ("player_attack" if who[0] == "p" else "foe_attack") if id in BattleStage.STRIKES else id + "_cast"
 		var capture := func(pose: String):
 			if pose == mark:
 				_capture_still(id, shot_name, stills)
 		stage.pose_reached.connect(capture)
-		await stage.use(who, id, at, hit)
+		await stage.use(who, id, turn[2], hit)
 		stage.pose_reached.disconnect(capture)
 		if hit:
-			await stage.hurt(at, id)
+			var at: Array = cast.keys().filter(func(c): return c[0] != who[0]) if about.get("all", false) else [turn[2]]
+			for i in range(1, at.size()):
+				stage.hurt(at[i], id)
+			await stage.hurt(at[0], id)
 		await _wait_seconds(0.56)
 	await stage.exit()
 	Game.busy = false

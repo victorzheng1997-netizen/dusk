@@ -29,3 +29,22 @@ All four OpenGameArt listings specify [CC0 1.0](https://creativecommons.org/publ
 | `faint` | 762 ms | K `cloth1` gives way to slowed `dropLeather` and `bookPlace1` around 260 ms. A quieter fold of K `cloth3` settles last. |
 
 FFmpeg and Python were used offline to cut, resample, filter, fade, layer and soft limit the recordings. The finished files in `game/audio/battle/` are mono 44.1 kHz 16-bit PCM. The loudest 50 ms of each move measures between -32.0 and -28.5 dBFS RMS before playback. Impact reaches -26.6 dBFS RMS. Sample peaks across all cues range from -22.9 to -15.0 dBFS. The players add 8 dB, matching [Harbour Foley](foley.md).
+
+## Bold moves
+
+Mixed on 13 December 2026 from the finished cues above and the funeral [bell](funeral.md). No new recordings.
+
+| Cue | Length | Source layers and timing |
+| --- | ---: | --- |
+| `black_flame` | 1.15 s | `low_growl` reversed at 72% speed draws in. `ember_flick` at 55% and `banked_coal` at 62%, both rolled off on top, leave with the flame at 300 ms. |
+| `squall` | 1.05 s | Three passes of `gust` at 80%, 110% and 62% speed, with a thin layer of `brine_spray` for the rain. |
+| `climb` | 500 ms | `gust` at 135% for the wing beats, then a light push from `lunge`. |
+| `dive` | 500 ms | `gust` speeding up from 100% to 260% as it falls, then `slate_charge` at 360 ms. |
+| `deep_breath` | 750 ms | `gust` and `undertow` reversed and darkened. |
+| `toll` | 2.2 s | The funeral bell at 82% speed from 220 ms, over a low bed of `undertow` and `low_growl`. |
+| `shelter` | 850 ms | `shell_up` twice, 90 ms apart and slower each time, with `hold_fast` for the weight. |
+| `thick_fog` | 1.4 s | `gust` at 42% speed under a reversed copy at 50%, both dark and slow to rise. |
+
+The loudest 50 ms of each measures between -32.6 and -29.2 dBFS RMS.
+
+`impact_strong` (620 ms, -23.9 dBFS) replaces `impact` when a hit finds a weakness: `impact` at 82% speed, the snap from `pinch` twice, a bright scrape of `shell_up` and a low `slate_charge`. `impact_weak` (240 ms, -32.1 dBFS) is for a resisted hit: `impact` and `hold_fast` with everything above 700 Hz rolled off.

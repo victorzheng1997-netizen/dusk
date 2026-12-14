@@ -369,3 +369,66 @@ func test_story_fights_never_use_a_kind_everyone_travels_with():
 	for id: String in ["lad_quay", "marsh_gate", "pike", "ring"]:
 		for d: Dictionary in GameData.battle(id).enemies:
 			T.ok(not d.species in ["wick", "gull"], id)
+
+
+func test_a_move_that_hits_everyone_throws_them_back_together():
+	var b := await _open("pike", [Creature.create("gull", 12)])
+	b.rules.effort = 5
+	var foes := [_h.stage.fighters.e0, _h.stage.fighters.e1]
+	var seen := {"together": false, "times": [0, 0], "away": [false, false]}
+	var sample := func():
+		var now := foes.map(func(f): return f.position.distance_to(f.home) > 0.05)
+		seen.together = seen.together or now == [true, true]
+		for i in 2:
+			seen.times[i] += int(now[i] and not seen.away[i])
+		seen.away = now
+	_tree().physics_frame.connect(sample)
+	await b._show(b.rules.act("p1", "squall", "all"))
+	_tree().physics_frame.disconnect(sample)
+	T.ok(seen.together, "both at once")
+	T.eq(seen.times, [1, 1], "and only once each")
+	T.eq(b._caught, [])
+	await _done(b)
+
+
+func test_health_never_covers_a_face_or_a_partner():
+	for mate in ["gull", "tinclaw", "haarmoth"]:
+		var b := await _open("pike", [Creature.create(mate, 12)])
+		for i in 3:
+			await _tree().process_frame
+		var rook := _h.stage.face_of("rook")
+		T.ok(rook.has_area() and Rect2(0, 0, 640, 360).encloses(rook), "Rook's face is on screen: %s" % rook)
+		var plates: Dictionary = b.hud._plates
+		for id: String in plates:
+			if not plates[id].visible:
+				continue
+			T.ok(not b.hud.plate_rect(id).intersects(rook), "%s %s clears Rook" % [mate, id])
+			T.ok(Rect2(0, 0, 640, 360).encloses(b.hud.plate_rect(id)), "%s %s is on screen" % [mate, id])
+			for other: String in plates:
+				if other != id and plates[other].visible:
+					T.ok(not b.hud.plate_rect(id).intersects(b.hud.plate_rect(other)), "%s: %s clears %s" % [mate, id, other])
+		await _done(b)
+
+
+func test_strong_and_weak_hits_read_differently():
+	var b := await _open("lad_quay")
+	b.text_time = 1.0
+	var size := {}
+	var burst := {}
+	for mult in [0.5, 1.0, 2.0]:
+		b.hud.pop_damage("e0", 9, mult)
+		size[mult] = (b.hud.get_children().back() as Label).get_theme_font_size("font_size")
+		b.hud.pop_damage("e0", 9, mult, "Word")
+		b.hud.pop("e0", "Guard down")
+		var verdict: Label = b.hud._verdicts.e0
+		T.ok(b.hud._words.e0.position.y >= verdict.position.y + 14, "the next word goes under it")
+		_h.stage._fx.verdict(_h.stage.fighters.e0, mult)
+		var shown := _h.stage._fx.get_children().filter(func(c): return c is Sprite3D).map(func(c): return (c.material_override as ShaderMaterial).get_shader_parameter("f0").resource_path.get_file())
+		burst[mult] = [shown.any(func(f): return f.begins_with("glance")), shown.any(func(f): return f.begins_with("strong"))]
+		for i in 40:
+			await _tree().physics_frame
+	T.ok(size[0.5] < size[1.0] and size[1.0] < size[2.0], str(size))
+	T.eq(burst, {0.5: [true, false], 1.0: [false, false], 2.0: [false, true]})
+	var clips := ["impact", "impact_strong", "impact_weak"].map(func(c): return BattleFoley.CLIPS[c].resource_path)
+	T.ok(clips[0] != clips[1] and clips[1] != clips[2] and clips[0] != clips[2])
+	await _done(b)

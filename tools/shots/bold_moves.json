@@ -1,0 +1,10 @@
+{
+	"name": "bold_moves",
+	"steps": [
+		{"teleport": [15.9, 1.7]}, {"wait": 0.4},
+		{"rehearse": "", "friends": ["wick", "gull"], "foes": ["bellfry", "tinclaw"], "moves": ["p0 black_flame e1", "p1 squall", "e0 climb e0", "e0 dive p0"]},
+		{"wait": 0.3},
+		{"rehearse": "", "friends": ["tinclaw", "haarmoth"], "foes": ["drownbell", "tinclaw"], "moves": ["p0 shelter", "p1 thick_fog", "e0 deep_breath e0", "e0 toll"]},
+		{"wait": 0.4}
+	]
+}
