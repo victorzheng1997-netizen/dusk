@@ -9,12 +9,18 @@ const WINDOWS := ["windowed", "fullscreen"]
 const RESOLUTIONS := {"720p": 2, "1080p": 3, "1440p": 4, "4K": 6, "Native": 0}
 const SCALES := [50, 75, 100]
 const FPS_LIMITS := [30, 60, 120, 0]
+const IN_BATTLE := ["turn_zoom", "turn_arrow", "exp_bar"]
 const GRAPHICS := ["high", "balanced", "low"]
 const GraphicsQuality := preload("res://world/graphics_quality.gd")
 
 var text_speed := "normal"
 ## The camera leans in on whoever is deciding in a fight.
 var turn_zoom := true
+## An arrow hangs over them too.
+var turn_arrow := true
+## How close each friend is to the next level, under their health. A win always
+## shows it.
+var exp_bar := true
 var volume := 0.8
 var music := 1.0
 var ambience := 1.0
@@ -34,7 +40,7 @@ static func choices(key: String) -> Array:
 		"resolution": return RESOLUTIONS.keys()
 		"render_percent": return SCALES
 		"fps_limit": return FPS_LIMITS
-		"vsync", "turn_zoom": return [true, false]
+		"vsync", "turn_zoom", "turn_arrow", "exp_bar": return [true, false]
 		"graphics": return GRAPHICS
 	return []
 
@@ -46,7 +52,8 @@ func text_cps() -> float:
 func save(path := PATH) -> Error:
 	var c := ConfigFile.new()
 	c.set_value("text", "speed", text_speed)
-	c.set_value("battle", "turn_zoom", turn_zoom)
+	for key in IN_BATTLE:
+		c.set_value("battle", key, get(key))
 	c.set_value("audio", "volume", volume)
 	c.set_value("audio", "music", music)
 	c.set_value("audio", "ambience", ambience)
@@ -64,9 +71,10 @@ static func load_from(path := PATH) -> Options:
 	var s = c.get_value("text", "speed", o.text_speed)
 	if s is String and SPEEDS.has(s):
 		o.text_speed = s
-	var zoom = c.get_value("battle", "turn_zoom", o.turn_zoom)
-	if zoom is bool:
-		o.turn_zoom = zoom
+	for key in IN_BATTLE:
+		var on = c.get_value("battle", key, o.get(key))
+		if on is bool:
+			o.set(key, on)
 	for key in ["volume", "music", "ambience", "effects"]:
 		var v = c.get_value("audio", key, o.get(key))
 		if (v is float or v is int) and is_finite(float(v)):

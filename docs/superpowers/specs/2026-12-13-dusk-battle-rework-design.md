@@ -43,7 +43,7 @@ One pool, shared by the whole team. Starts at 1, holds 5, gains 1 a round.
 | Strong move | Costs 2 |
 | A creature's best move | Costs 3 |
 
-Enemies don't use effort. Their heavy moves take two rounds instead, with the wind-up in plain view ("Will climb, then dive").
+Enemies don't use effort. Their heavy moves take two rounds instead, with the wind-up in plain view ("Dive next round").
 
 ## Guard
 

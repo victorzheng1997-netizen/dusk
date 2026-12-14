@@ -54,6 +54,14 @@ func fainted() -> bool:
 	return hp <= 0
 
 
+## How far along it is to the next level, 0 to 1.
+func progress() -> float:
+	if level >= 100:
+		return 1.0
+	var from := level * level * level
+	return clampf(float(xp - from) / ((level + 1) * (level + 1) * (level + 1) - from), 0.0, 1.0)
+
+
 ## Adds experience. Returns each new level reached, in order.
 func gain_xp(n: int) -> Array[int]:
 	var reached: Array[int] = []

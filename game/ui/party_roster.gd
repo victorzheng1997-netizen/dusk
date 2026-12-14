@@ -62,8 +62,17 @@ func refresh(party: Array, descriptions: Array[String]) -> void:
 		bar.size = Vector2(roundf(166 * fraction), 6)
 		bar.color = LOW if fraction <= 0.25 else GOLD
 		health.add_child(bar)
-		_text(row, "Weak", Rect2(60, 29, 44, 24), Color("#DBB795"))
-		row.add_child(UiArt.weak_strip(c, Vector2(106, 34), 17))
+		var growth := ColorRect.new()
+		growth.color = Color("#414459")
+		growth.position = Vector2(60, 31)
+		growth.size = Vector2(166, 2)
+		row.add_child(growth)
+		var grown := ColorRect.new()
+		grown.color = Color("#A0CADA")
+		grown.size = Vector2(roundf(166 * c.progress()), 2)
+		growth.add_child(grown)
+		_text(row, "Weak", Rect2(60, 30, 44, 24), Color("#DBB795"))
+		row.add_child(UiArt.weak_strip(c, Vector2(106, 35), 17))
 		var condition := "Fainted" if c.fainted() else ""
 		_text(row, " / ".join(c.types()) if condition.is_empty() else condition,
 			Rect2(230, 29, 150, 24), CREAM if condition.is_empty() else LOW, true)

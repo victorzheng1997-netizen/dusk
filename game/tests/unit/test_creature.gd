@@ -95,3 +95,12 @@ func test_from_dict_rejects_bad_data():
 	T.eq(Creature.from_dict({"species_id": "nope", "level": 5}), null)
 	var c := Creature.from_dict({"species_id": "wick", "level": 12, "hp": 999})
 	T.eq(c.hp, c.max_hp(), "hp clamped")
+
+
+func test_progress_runs_from_one_level_to_the_next():
+	var w := Creature.create("wick", 12)
+	T.eq(w.progress(), 0.0)
+	w.gain_xp(13 * 13 * 13 - 12 * 12 * 12 - 1)
+	T.ok(w.level == 12 and w.progress() > 0.99 and w.progress() < 1.0)
+	w.gain_xp(1)
+	T.eq([w.level, w.progress()], [13, 0.0])

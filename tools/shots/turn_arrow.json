@@ -1,0 +1,11 @@
+{
+	"name": "turn_arrow", "beat": 0.5,
+	"steps": [
+		{"set_flags": ["intro_done", "lad_gone", "service_done", "gate_open", "marsh_arrived", "gull_befriended", "quay_steps_searched", "ded_shift", "pair_lesson", "pike_shift_checked"]},
+		{"party": ["wick", "gull"], "xp": 330},
+		{"teleport": [23, -0.5]}, {"face": "marsh_path"}, {"door": "marsh"}, {"teleport": [29, 2]}, {"face": "works_path"}, {"door": "cannery"},
+		{"teleport": [-1.65, 1]}, {"face": "pike"}, {"dialogue": "pike_press"}, {"talk": true, "beat": 0.1},
+		{"battle": ["rook read e1", "p1 gust e1", "p0 lunge e1"], "seed": 4, "beat": 0.9, "text_time": 0.8, "stills": {"menu": "rook", "lunge": "wick_aims"}},
+		{"wait": 0.5}, {"press": "confirm", "repeat": 6}, {"wait": 0.5}
+	]
+}

@@ -7,10 +7,13 @@ signal open_log
 signal party_changed
 
 const LEVELS := ["volume", "music", "ambience", "effects"]
-const SETTINGS := ["text_speed", "turn_zoom", "volume", "music", "ambience", "effects",
+const SETTINGS := ["text_speed", "turn_zoom", "turn_arrow", "exp_bar", "volume", "music", "ambience", "effects",
 	"window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]
-const TITLES := ["Text speed", "Turn zoom", "Master", "Music", "Ambience", "Effects",
+const TITLES := ["Text speed", "Turn zoom", "Turn arrow", "EXP in fights", "Master", "Music", "Ambience", "Effects",
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Graphics"]
+
+const ROW := 20
+const DISPLAY_FROM := 8
 
 const MUSIC_CREDITS := """Home Was You  /  Katabasis I
 Scott Buckley    www.scottbuckley.com.au
@@ -299,27 +302,29 @@ func _show_detail(kind: String, text: String) -> void:
 
 func _build_settings() -> void:
 	_settings = Panel.new()
-	_settings.position = Vector2(16, 4)
+	_settings.position = Vector2(16, 3)
 	_settings.size = Vector2(412, 297)
 	_settings.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(_settings)
 	for i in SETTINGS.size():
 		var row := Label.new()
 		row.text = TITLES[i]
-		row.position = Vector2(16, 8 + i * 23 + (8 if i >= 6 else 0))
-		row.size = Vector2(380, 23)
+		row.position = Vector2(16, 6 + i * ROW + (5 if i >= DISPLAY_FROM else 0))
+		row.add_theme_font_size_override("font_size", 18)
 		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_settings.add_child(row)
+		row.size = Vector2(380, ROW)
 		_rows.append(row)
 		var value := Label.new()
 		value.position = Vector2(177, 0)
-		value.size = Vector2(200, 23)
+		value.add_theme_font_size_override("font_size", 18)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(value)
+		value.size = Vector2(200, ROW)
 		_values.append(value)
 	var rule := ColorRect.new()
-	rule.position = Vector2(18, 150)
+	rule.position = Vector2(18, 8 + DISPLAY_FROM * ROW)
 	rule.size = Vector2(376, 1)
 	rule.color = Color("#57596D")
 	_settings.add_child(rule)
@@ -356,7 +361,7 @@ func _draw_options() -> void:
 			"volume", "music", "ambience", "effects": caption = "%d%%" % roundi(value * 100)
 			"render_percent": caption = "%d%%" % value
 			"fps_limit": caption = "%d fps" % value if value else "Unlimited"
-			"vsync", "turn_zoom": caption = "On" if value else "Off"
+			"vsync", "turn_zoom", "turn_arrow", "exp_bar": caption = "On" if value else "Off"
 			"resolution": caption = value
 			_: caption = value.capitalize()
 		var current := i == _opt_index

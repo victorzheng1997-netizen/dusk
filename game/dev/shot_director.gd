@@ -337,9 +337,12 @@ func _run_step(step: Dictionary, _idx: int, shot_name: String, default_beat: flo
 		return await _step_close(str(step.close))
 	if step.has("party"):
 		# {"party": ["wick", "gull"], "resting": ["tinclaw"]}, all at level 12.
-		# "ask": true opens the page as if the last one resting had just joined.
+		# "xp" is how far past level 12 they are. "ask": true opens the page as if
+		# the last one resting had just joined.
 		for list in ["party", "resting"]:
 			Game.state.set(list, step.get(list, []).map(func(id): return Creature.create(id, 12)))
+			for c: Creature in Game.state.get(list):
+				c.gain_xp(int(step.get("xp", 0)))
 		if step.get("ask", false):
 			_harbour.pause_menu.open_newcomer()
 		return {"action": "party"}

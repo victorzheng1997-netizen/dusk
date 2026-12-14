@@ -461,3 +461,51 @@ func test_whoever_decides_steps_forward_and_the_camera_leans_in():
 	T.ok(is_equal_approx(cam.fov, CameraRig.BATTLE_FOV), "it stands back to aim")
 	await _done(b)
 
+
+func test_one_arrow_marks_whose_turn_it_is_then_who_they_aim_at():
+	var b := await _open("lad_quay")
+	var hud := b.hud
+	var tip := func(): return hud._pointer.position + Vector2(7, hud._pointer.size.y + 2)
+	T.ok(hud._pointer.visible)
+	hud._pointer.hide()
+	hud._place_arrow()
+	hud._pointer.position = Vector2.ZERO
+	hud._draw_menu()
+	T.ok(absf(tip.call().x - b.stage.over("rook").x) < 3, "there from its first frame")
+	await _until(func(): return absf(tip.call().x - b.stage.over("rook").x) < 3, 120)
+	await _press("move_right")
+	await _until(func(): return tip.call().distance_to(hud._over_head("p0")) < 4, 120)
+	T.ok(hud._over_head("p0").y <= hud._plates.p0.position.y + hud._plates.p0.who.position.y, "clear of the name")
+	await _press("confirm")
+	await _until(func(): return absf(tip.call().x - hud._plates.e0.position.x) < 3, 120)
+	T.ok(hud._pointer.visible, "even with one enemy")
+	await _press("cancel")
+	Game.options.turn_arrow = false
+	hud._draw_menu()
+	T.ok(not hud._pointer.visible)
+	Game.options.turn_arrow = true
+	await _press("move_right")
+	T.ok(not hud._pointer.visible, "nobody to point at for End turn")
+	await _done(b)
+
+
+func test_the_experience_bar_shows_in_fights_unless_turned_off():
+	for on in [true, false]:
+		Game.options.exp_bar = on
+		var b := await _open("lad_quay")
+		var p: BattleHud.Plate = b.hud._plates.p0
+		var wick: Creature = Game.state.party[0]
+		T.eq(p.growth.visible, on)
+		T.ok(b.hud._plates.e0.growth == null, "only friends have one")
+		var before := [[wick.level, wick.progress()]]
+		wick.gain_xp(13 * 13 * 13 - wick.xp + 100)
+		b.hud.text_time = 1.0
+		b.hud.grow(Game.state.party, before)
+		T.ok(p.growth.visible, "a win always shows it")
+		T.ok(p.level.position.y > p.growth.position.y, "the level moves down for it")
+		await _until(func(): return p.level.text == "Lv 13", 240)
+		T.eq(p.state.text, "Level up!")
+		await _until(func(): return absf(p.growth.fill.size.x - p.growth.size.x * wick.progress()) < 0.1, 240)
+		b.hud.text_time = 0.0
+		await _done(b)
+	Game.options.exp_bar = true

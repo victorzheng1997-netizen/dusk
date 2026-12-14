@@ -64,9 +64,9 @@ class Pips extends Control:
 class Bar extends ColorRect:
 	var fill := ColorRect.new()
 
-	func _init(width: float) -> void:
+	func _init(width: float, tall := 3.5) -> void:
 		color = DIM
-		size = Vector2(width, 3.5)
+		size = Vector2(width, tall)
 		fill.size = size
 		add_child(fill)
 		var rim := ReferenceRect.new()
@@ -89,6 +89,7 @@ class Plate extends Control:
 	var state: Label
 	var hp: Label
 	var bar: Bar
+	var growth: Bar
 	var guard: Pips
 	var weak: Label
 	var icons: Array[TextureRect] = []
@@ -133,6 +134,7 @@ var _speaker_rule: TextureRect
 var _keys: HBoxContainer
 var _pointer: TextureRect
 var _choosing := false
+var _marked := Vector2.INF   # where the arrow is
 var _replacing := false
 var _aiming := false        # picking who to use it on
 var _who := "rook"
@@ -358,6 +360,7 @@ func remark(by: String, t: String) -> bool:
 	_remark_by = by
 	_remark.modulate.a = 0.0
 	_sign.hide()
+	_follow()
 	var tween := _remark.create_tween()
 	tween.tween_property(_remark, "modulate:a", 1.0, 0.15)
 	tween.tween_interval((1.5 + t.length() * 0.045) * text_time)
@@ -442,6 +445,50 @@ func pop_damage(who: String, amount: int, mult: float, word := "") -> void:
 	tween.tween_property(l, "position:y", l.position.y + drift, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(l, "modulate:a", 0.0, 0.25)
 	tween.tween_callback(l.queue_free)
+
+
+## What a win was worth fills the thin bar under everyone's health, round again
+## for each new level. `before` holds each friend's level and progress.
+func grow(party: Array, before: Array) -> void:
+	if text_time <= 0.0:
+		return
+	for id: String in _plates:
+		var i: int = party.find(rules.units[id].c)
+		var p: Plate = _plates[id]
+		if i < 0 or not p.visible:
+			continue
+		_show_growth(p)
+		var from: float = before[i][1]
+		var to: float = party[i].progress()
+		var fill := func(share: float): p.growth.fill.size.x = p.growth.size.x * share
+		fill.call(from)
+		var tween := p.create_tween()
+		tween.tween_interval(0.35)
+		for level in range(int(before[i][0]), party[i].level):
+			tween.tween_method(fill, from, 1.0, 0.25 + 0.75 * (1.0 - from))
+			tween.tween_callback(_level_up.bind(id, level + 1))
+			tween.tween_property(p.growth.fill, "color", CREAM, 0.06)
+			tween.tween_property(p.growth.fill, "color", COLD, 0.2)
+			from = 0.0
+		tween.tween_method(fill, from, to, 0.25 + 0.75 * (to - from))
+
+
+## Makes room for it over the level.
+func _show_growth(p: Plate) -> void:
+	if not p.growth.visible:
+		p.growth.show()
+		p.level.position.y += 4
+
+
+func _level_up(id: String, level: int) -> void:
+	var p: Plate = _plates[id]
+	p.level.text = "Lv %d" % level
+	p.state.text = "Level up!"
+	p.state.add_theme_font_size_override("font_size", 13)
+	p.state.add_theme_color_override("font_color", GOLD)
+	p.state.position.y = p.who.position.y - 17
+	p.state.pivot_offset = p.state.size * 0.5
+	p.create_tween().tween_property(p.state, "scale", Vector2.ONE, 0.2).from(Vector2.ONE * 1.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _show_face(left: bool, who: String) -> void:
@@ -573,7 +620,10 @@ func _draw_menu() -> void:
 	_note.position = Vector2(NOTES, 276 if type != "" else 257)
 	_note.size = Vector2(268, 58)
 	_note.text = _describe(here)
-	_pointer.visible = _aiming and not listed and _targets.size() > 1
+	_pointer.visible = not _replacing and (not listed and (_targets.size() > 1 or Game.options.turn_arrow) if _aiming
+		else Game.options.turn_arrow and not _who in ["end", "leave"])
+	if stage:
+		_place_arrow()
 	for id: String in _plates:
 		var aimed: bool = not _aiming or listed or _targets[_aim] == id or not id in _targets
 		_plates[id].modulate.a = 1.0 if aimed else 0.35
@@ -900,10 +950,27 @@ func _follow() -> void:
 		_remark.position = Vector2(clampf(head.x - 64, 6, 506), maxf(head.y - tall - 4, 5))
 		if _remark_by == "owner":
 			_remark.position.y = _clear_of_plate(_remark.position, tall)
-	if _pointer.visible:
-		var id: String = _targets[_aim]
-		var top: float = _plates[id].position.y - (58 + 14 * (_plates[id].plans.size() - 1) if rules.units[id].foe else 40)
-		_pointer.position = Vector2(_plates[id].position.x + 6, top - 12 + 2 * sin(Time.get_ticks_msec() * 0.006))
+	_place_arrow()
+
+
+## Slides it from whoever's turn it is to whoever they're aiming at.
+func _place_arrow() -> void:
+	if not _pointer.visible:
+		_marked = Vector2.INF
+		return
+	var to := _over_head(_targets[_aim] if _aiming else _who)
+	_marked = to if _marked == Vector2.INF else _marked.lerp(to, 1.0 - exp(-20.0 * get_process_delta_time()))
+	var bob := 2 * sin(Time.get_ticks_msec() * 0.006) - 2
+	_pointer.position = (_marked + Vector2(-7, bob - _pointer.size.y)).max(Vector2(0, 1)).round()
+
+
+## Where the arrow's tip goes: over Rook's hat, or whatever floats over a fighter.
+func _over_head(id: String) -> Vector2:
+	if not _plates.has(id):
+		return stage.over("rook") - Vector2(0, 2)
+	var p: Plate = _plates[id]
+	var up: float = 56.0 + 14.0 * (p.plans.size() - 1) if rules.units[id].foe else 37.0
+	return p.position - Vector2(0, up + (13.0 if p.state.text != "" else 0.0))
 
 
 ## How far a plate may stand from the middle of whoever it belongs to, in pixels.
@@ -1031,10 +1098,8 @@ func _build() -> void:
 	_keys.size = Vector2(300, 16)
 	add_child(_keys)
 	_pointer = TextureRect.new()
-	_pointer.texture = load(UiArt.DIR + "cursor.png")
+	_pointer.texture = load(UiArt.DIR + "turn_arrow.png")
 	_pointer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_pointer.rotation = PI / 2
-	_pointer.scale = Vector2(1.5, 1.5)
 	add_child(_pointer)
 	_pointer.hide()
 	_menu.hide()
@@ -1065,6 +1130,14 @@ func _plate(u: BattleRules.Unit) -> Plate:
 	p.state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if not u.foe:
 		p.level.position = Vector2(-half, y + 3)
+		p.growth = Bar.new(half * 2, 2.5)
+		p.growth.position = Vector2(-half, y + 5.5)
+		p.growth.fill.color = COLD
+		p.growth.fill.size.x = p.growth.size.x * u.c.progress()
+		p.growth.hide()
+		p.add_child(p.growth)
+		if Game.options.exp_bar:
+			_show_growth(p)
 		p.hp = _label(p, 11, CREAM, 580)
 		p.hp.size = Vector2(40, 16)
 		p.hp.position = Vector2(half - 40, y - 17)

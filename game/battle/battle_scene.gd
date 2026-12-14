@@ -127,9 +127,11 @@ func _win() -> void:
 	# The bell that started the fight has the last word.
 	if rules.helper.has("sound") and not rules.confronted:
 		cue.emit(rules.helper.sound)
+	var before := Game.state.party.map(func(c): return [c.level, c.progress()])
 	var lines := Game.state.reward(BattleRules.reward(_battle))
 	if rules.units.values().any(func(u): return not u.foe and u.hp < u.top):
 		lines.append("Everyone gets some of their strength back.")
+	hud.grow(Game.state.party, before)
 	for line in lines:
 		await hud.say(line, "glad" if piece != "" else "rook", "", 1.9)
 
