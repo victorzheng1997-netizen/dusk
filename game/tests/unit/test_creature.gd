@@ -9,6 +9,28 @@ func test_type_chart():
 	T.eq(TypeChart.multiplier("Nonsense", "Water"), 1.0)
 
 
+func test_eight_type_chart():
+	T.eq(TypeChart.TYPES, ["Water", "Fire", "Rock", "Wind", "Nature", "Dark", "Ice", "Electric"])
+	var rows := [
+		[0.5, 2, 2, 1, 0.5, 1, 2, 1],
+		[0.5, 0.5, 0.5, 1, 2, 2, 2, 1],
+		[1, 2, 1, 2, 0.5, 1, 1, 2],
+		[1, 1, 0.5, 1, 2, 2, 1, 0.5],
+		[2, 0.5, 2, 0.5, 1, 1, 0.5, 1],
+		[1, 0.5, 1, 2, 1, 2, 1, 2],
+		[0.5, 0.5, 2, 1, 2, 1, 0.5, 1],
+		[2, 1, 0.5, 2, 1, 0.5, 1, 0.5],
+	]
+	for i in rows.size():
+		var attack: String = TypeChart.TYPES[i]
+		for j in rows.size():
+			var target: String = TypeChart.TYPES[j]
+			T.eq(TypeChart.multiplier(attack, target), float(rows[i][j]), attack + " into " + target)
+			for k in range(j + 1, rows.size()):
+				var pair := [target, TypeChart.TYPES[k]]
+				T.eq(TypeChart.multiplier_vs(attack, pair), float(rows[i][j] * rows[i][k]), attack + " into " + str(pair))
+
+
 func test_dual_type():
 	var wick := ["Fire", "Dark"]
 	for t in ["Rock", "Water", "Wind"]:

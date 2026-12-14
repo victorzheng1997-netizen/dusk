@@ -5,7 +5,7 @@
 :root{color-scheme:light dark;font-family:var(--font-sans,system-ui)}
 body{margin:0 auto;max-width:840px;font-size:14px;color:var(--foreground,CanvasText)}
 h2{font-size:16px;margin:14px 0 6px}p{margin:6px 0 12px;line-height:1.45}
-table{width:100%;table-layout:fixed;border-spacing:3px;font-variant-numeric:tabular-nums}
+body{padding:12px}section{overflow-x:auto}table{min-width:510px;width:100%;table-layout:fixed;border-spacing:3px;font-variant-numeric:tabular-nums}
 td,th{padding:7px 0;text-align:center;font-size:clamp(11px,2.7vw,14px);border-radius:4px}th:first-child{text-align:left}
 td{background:color-mix(in srgb,currentColor 5%,transparent)}
 .high{background:color-mix(in srgb,var(--success,#359265) 25%,transparent);font-weight:750}
@@ -15,84 +15,118 @@ label{min-width:0;font-size:12px}select,input{font:inherit;font-size:14px;box-si
 output{display:block;line-height:1.6;margin:12px 0 4px}small{opacity:.8}
 @media(max-width:505px){form{grid-template-columns:1fr 58px}table{border-spacing:1px}td,th{font-size:11px}}
 </style></head><body>
-<label>Type rules<select id="mode"><option value="live">Campaign today</option><option value="trial">Gloom trial only · proposed</option></select></label>
-<p>Read across from the move to the defender. Green doubles damage. Amber halves it.</p>
-<table aria-label="Damage by move type and defending type" id="chart"></table>
+<h2>Eight-type chart</h2>
+<p>Read from move to defender. Multiply both entries for a pair. Above 1× deals 1.5× damage and below 1× deals 0.6×.</p>
+<section><table aria-label="Raw matchup by move and defender" id="chart"></table></section>
 <h2>Try a matchup</h2>
 <form id="duel" onsubmit="return false">
 <label>Attacker<select id="att"></select></label><label>Level<input type="number" id="al" min="1" max="100" value="12"></label>
 <label>Defender<select id="def"></select></label><label>Level<input type="number" id="dl" min="1" max="100" value="15"></label>
+<label>Try a different defence<select id="pair"><option value="">Species default</option></select></label>
 </form>
 <output id="result" aria-live="polite"></output>
-<table id="incoming" aria-label="Incoming type multipliers for this defender"></table>
-<small>Campaign moves, 13 Dec 2026. The trial changes only the Gloom row. No damaging Gloom move is live yet. Full HP, no stat changes or conditions. Damage bounds assume a hit. Available moves follow the level learnset.</small>
+<section><table id="incoming" aria-label="Raw incoming matchups"></table></section>
+<small>13 December 2026. Base stats and level moves, including speed and affinity. Assumes an unmarked enemy with intact guard, no conditions, combos or encounter bonuses. Changing defence types keeps the selected species’ stats.</small>
 <script>
-const {types,chart,species,moves}={
+const data = {
  "types": [
-  "Tide",
-  "Ember",
-  "Stone",
-  "Gale",
-  "Wild",
-  "Gloom"
+  "Water",
+  "Fire",
+  "Rock",
+  "Wind",
+  "Nature",
+  "Dark",
+  "Ice",
+  "Electric"
  ],
  "chart": {
-  "Tide": [
+  "Water": [
    0.5,
    2,
+   2,
+   1,
+   0.5,
+   1,
+   2,
+   1
+  ],
+  "Fire": [
+   0.5,
+   0.5,
+   0.5,
+   1,
+   2,
+   2,
+   2,
+   1
+  ],
+  "Rock": [
+   1,
+   2,
+   1,
+   2,
+   0.5,
+   1,
+   1,
+   2
+  ],
+  "Wind": [
+   1,
+   1,
+   0.5,
+   1,
+   2,
+   2,
+   1,
+   0.5
+  ],
+  "Nature": [
+   2,
+   0.5,
+   2,
+   0.5,
+   1,
+   1,
+   0.5,
+   1
+  ],
+  "Dark": [
+   1,
+   0.5,
+   1,
+   2,
+   1,
+   2,
+   1,
+   2
+  ],
+  "Ice": [
+   0.5,
+   0.5,
+   2,
+   1,
    2,
    1,
    0.5,
    1
   ],
-  "Ember": [
-   0.5,
-   0.5,
-   0.5,
-   1,
-   2,
-   2
-  ],
-  "Stone": [
-   1,
+  "Electric": [
    2,
    1,
-   2,
    0.5,
-   1
-  ],
-  "Gale": [
-   1,
+   2,
    1,
    0.5,
    1,
-   2,
-   2
-  ],
-  "Wild": [
-   2,
-   0.5,
-   2,
-   0.5,
-   1,
-   1
-  ],
-  "Gloom": [
-   1,
-   0.5,
-   1,
-   2,
-   1,
-   2
+   0.5
   ]
  },
  "species": {
   "wick": {
-   "id": "wick",
    "name": "Wick",
    "types": [
-    "Ember",
-    "Gloom"
+    "Fire",
+    "Dark"
    ],
    "base": {
     "hp": 55,
@@ -102,15 +136,14 @@ const {types,chart,species,moves}={
     "res": 55,
     "spd": 70
    },
-   "xp_yield": 64,
    "learnset": [
     [
      1,
-     "ember_flick"
+     "lunge"
     ],
     [
      1,
-     "lunge"
+     "ember_flick"
     ],
     [
      8,
@@ -118,15 +151,14 @@ const {types,chart,species,moves}={
     ],
     [
      11,
-     "hold_fast"
+     "black_flame"
     ]
    ]
   },
   "tinclaw": {
-   "id": "tinclaw",
    "name": "Tinclaw",
    "types": [
-    "Stone"
+    "Rock"
    ],
    "base": {
     "hp": 60,
@@ -136,7 +168,6 @@ const {types,chart,species,moves}={
     "res": 45,
     "spd": 40
    },
-   "xp_yield": 60,
    "learnset": [
     [
      1,
@@ -153,11 +184,10 @@ const {types,chart,species,moves}={
    ]
   },
   "drownbell": {
-   "id": "drownbell",
    "name": "Drownbell",
    "types": [
-    "Tide",
-    "Gloom"
+    "Water",
+    "Dark"
    ],
    "base": {
     "hp": 89,
@@ -167,7 +197,6 @@ const {types,chart,species,moves}={
     "res": 60,
     "spd": 34
    },
-   "xp_yield": 110,
    "learnset": [
     [
      1,
@@ -188,11 +217,10 @@ const {types,chart,species,moves}={
    ]
   },
   "haarmoth": {
-   "id": "haarmoth",
    "name": "Haarmoth",
    "types": [
-    "Gale",
-    "Gloom"
+    "Wind",
+    "Dark"
    ],
    "base": {
     "hp": 59,
@@ -202,7 +230,6 @@ const {types,chart,species,moves}={
     "res": 74,
     "spd": 64
    },
-   "xp_yield": 68,
    "learnset": [
     [
      1,
@@ -219,10 +246,9 @@ const {types,chart,species,moves}={
    ]
   },
   "gull": {
-   "id": "gull",
    "name": "Mourngull",
    "types": [
-    "Gale"
+    "Wind"
    ],
    "base": {
     "hp": 50,
@@ -232,7 +258,6 @@ const {types,chart,species,moves}={
     "res": 50,
     "spd": 80
    },
-   "xp_yield": 58,
    "learnset": [
     [
      1,
@@ -245,15 +270,18 @@ const {types,chart,species,moves}={
     [
      9,
      "mourning_cry"
+    ],
+    [
+     10,
+     "squall"
     ]
    ]
   },
   "kilnback": {
-   "id": "kilnback",
    "name": "Kilnback",
    "types": [
-    "Ember",
-    "Stone"
+    "Fire",
+    "Rock"
    ],
    "base": {
     "hp": 84,
@@ -263,7 +291,6 @@ const {types,chart,species,moves}={
     "res": 62,
     "spd": 28
    },
-   "xp_yield": 92,
    "learnset": [
     [
      1,
@@ -284,11 +311,10 @@ const {types,chart,species,moves}={
    ]
   },
   "fenlure": {
-   "id": "fenlure",
    "name": "Fenlure",
    "types": [
-    "Wild",
-    "Tide"
+    "Nature",
+    "Water"
    ],
    "base": {
     "hp": 66,
@@ -298,7 +324,6 @@ const {types,chart,species,moves}={
     "res": 70,
     "spd": 74
    },
-   "xp_yield": 94,
    "learnset": [
     [
      1,
@@ -319,11 +344,10 @@ const {types,chart,species,moves}={
    ]
   },
   "cairnram": {
-   "id": "cairnram",
    "name": "Cairnram",
    "types": [
-    "Wild",
-    "Stone"
+    "Nature",
+    "Rock"
    ],
    "base": {
     "hp": 76,
@@ -333,7 +357,6 @@ const {types,chart,species,moves}={
     "res": 54,
     "spd": 52
    },
-   "xp_yield": 96,
    "learnset": [
     [
      1,
@@ -354,11 +377,10 @@ const {types,chart,species,moves}={
    ]
   },
   "thistlehop": {
-   "id": "thistlehop",
    "name": "Thistlehop",
    "types": [
-    "Wild",
-    "Gale"
+    "Nature",
+    "Wind"
    ],
    "base": {
     "hp": 46,
@@ -368,7 +390,6 @@ const {types,chart,species,moves}={
     "res": 48,
     "spd": 88
    },
-   "xp_yield": 55,
    "learnset": [
     [
      1,
@@ -389,11 +410,10 @@ const {types,chart,species,moves}={
    ]
   },
   "bellfry": {
-   "id": "bellfry",
    "name": "Bellfry",
    "types": [
-    "Gale",
-    "Stone"
+    "Wind",
+    "Rock"
    ],
    "base": {
     "hp": 48,
@@ -403,7 +423,6 @@ const {types,chart,species,moves}={
     "res": 61,
     "spd": 69
    },
-   "xp_yield": 62,
    "learnset": [
     [
      1,
@@ -424,11 +443,10 @@ const {types,chart,species,moves}={
    ]
   },
   "briarhound": {
-   "id": "briarhound",
    "name": "Briarhound",
    "types": [
-    "Wild",
-    "Gloom"
+    "Nature",
+    "Dark"
    ],
    "base": {
     "hp": 73,
@@ -438,7 +456,6 @@ const {types,chart,species,moves}={
     "res": 60,
     "spd": 67
    },
-   "xp_yield": 86,
    "learnset": [
     [
      1,
@@ -459,10 +476,9 @@ const {types,chart,species,moves}={
    ]
   },
   "sootmouse": {
-   "id": "sootmouse",
    "name": "Sootmouse",
    "types": [
-    "Ember"
+    "Fire"
    ],
    "base": {
     "hp": 44,
@@ -472,7 +488,6 @@ const {types,chart,species,moves}={
     "res": 52,
     "spd": 85
    },
-   "xp_yield": 55,
    "learnset": [
     [
      1,
@@ -493,11 +508,10 @@ const {types,chart,species,moves}={
    ]
   },
   "cindermoor": {
-   "id": "cindermoor",
    "name": "Cindermoor",
    "types": [
-    "Ember",
-    "Wild"
+    "Fire",
+    "Nature"
    ],
    "base": {
     "hp": 65,
@@ -507,7 +521,6 @@ const {types,chart,species,moves}={
     "res": 58,
     "spd": 36
    },
-   "xp_yield": 71,
    "learnset": [
     [
      1,
@@ -528,11 +541,10 @@ const {types,chart,species,moves}={
    ]
   },
   "steamussel": {
-   "id": "steamussel",
    "name": "Steamussel",
    "types": [
-    "Tide",
-    "Ember"
+    "Water",
+    "Fire"
    ],
    "base": {
     "hp": 61,
@@ -542,7 +554,6 @@ const {types,chart,species,moves}={
     "res": 82,
     "spd": 24
    },
-   "xp_yield": 68,
    "learnset": [
     [
      1,
@@ -565,305 +576,187 @@ const {types,chart,species,moves}={
  },
  "moves": {
   "ember_flick": {
-   "id": "ember_flick",
    "name": "Ember Flick",
-   "type": "Ember",
-   "category": "focus",
+   "type": "Fire",
    "power": 40,
-   "accuracy": 100,
-   "effect": {
-    "kind": "status",
-    "target": "foe",
-    "status": "Burned",
-    "chance": 10
-   }
+   "category": "focus"
   },
   "lunge": {
-   "id": "lunge",
    "name": "Lunge",
-   "type": "Wild",
-   "category": "physical",
+   "type": "Nature",
    "power": 50,
-   "accuracy": 95
+   "category": "physical"
   },
   "low_growl": {
-   "id": "low_growl",
    "name": "Low Growl",
-   "type": "Gloom",
-   "category": "status",
+   "type": "Dark",
    "power": 0,
-   "accuracy": 85,
-   "effect": {
-    "kind": "status",
-    "target": "foe",
-    "status": "Shaken",
-    "chance": 100
-   }
+   "category": "status"
   },
   "hold_fast": {
-   "id": "hold_fast",
    "name": "Hold Fast",
-   "type": "Wild",
-   "category": "status",
+   "type": "Nature",
    "power": 0,
-   "accuracy": 100,
-   "effect": {
-    "kind": "stat",
-    "target": "self",
-    "stat": "def",
-    "stages": 1
-   }
+   "category": "status"
   },
   "pinch": {
-   "id": "pinch",
    "name": "Pinch",
-   "type": "Stone",
-   "category": "physical",
+   "type": "Rock",
    "power": 45,
-   "accuracy": 100
+   "category": "physical"
   },
   "brine_spray": {
-   "id": "brine_spray",
    "name": "Brine Spray",
-   "type": "Tide",
-   "category": "focus",
+   "type": "Water",
    "power": 40,
-   "accuracy": 100,
-   "effect": {
-    "kind": "status",
-    "target": "foe",
-    "status": "Soaked",
-    "chance": 30
-   }
+   "category": "focus"
   },
   "shell_up": {
-   "id": "shell_up",
    "name": "Shell Up",
-   "type": "Stone",
-   "category": "status",
+   "type": "Rock",
    "power": 0,
-   "accuracy": 100,
-   "effect": {
-    "kind": "stat",
-    "target": "self",
-    "stat": "def",
-    "stages": 1
-   }
+   "category": "status"
   },
   "peck": {
-   "id": "peck",
    "name": "Peck",
-   "type": "Wild",
-   "category": "physical",
+   "type": "Nature",
    "power": 35,
-   "accuracy": 100
+   "category": "physical"
   },
   "gust": {
-   "id": "gust",
    "name": "Gust",
-   "type": "Gale",
-   "category": "focus",
+   "type": "Wind",
    "power": 40,
-   "accuracy": 100
+   "category": "focus"
   },
   "mourning_cry": {
-   "id": "mourning_cry",
    "name": "Mourning Cry",
-   "type": "Gloom",
-   "category": "status",
+   "type": "Dark",
    "power": 0,
-   "accuracy": 75,
-   "effect": {
-    "kind": "status",
-    "target": "foe",
-    "status": "Asleep",
-    "chance": 100
-   }
+   "category": "status"
   },
   "banked_coal": {
-   "id": "banked_coal",
    "name": "Banked Coal",
-   "type": "Ember",
-   "category": "focus",
+   "type": "Fire",
    "power": 55,
-   "accuracy": 100,
-   "effect": {
-    "kind": "status",
-    "target": "foe",
-    "status": "Burned",
-    "chance": 20
-   }
+   "category": "focus"
   },
   "kiln_heave": {
-   "id": "kiln_heave",
    "name": "Kiln Heave",
-   "type": "Stone",
-   "category": "physical",
+   "type": "Rock",
    "power": 65,
-   "accuracy": 95
+   "category": "physical"
   },
   "marsh_snare": {
-   "id": "marsh_snare",
    "name": "Marsh Snare",
-   "type": "Wild",
-   "category": "focus",
+   "type": "Nature",
    "power": 45,
-   "accuracy": 100,
-   "effect": {
-    "kind": "stat",
-    "target": "foe",
-    "stat": "spd",
-    "stages": -1
-   }
+   "category": "focus"
   },
   "undertow": {
-   "id": "undertow",
    "name": "Undertow",
-   "type": "Tide",
-   "category": "focus",
+   "type": "Water",
    "power": 65,
-   "accuracy": 95,
-   "effect": {
-    "kind": "status",
-    "target": "foe",
-    "status": "Soaked",
-    "chance": 20
-   }
+   "category": "focus"
   },
   "bramble_rush": {
-   "id": "bramble_rush",
    "name": "Bramble Rush",
-   "type": "Wild",
-   "category": "physical",
+   "type": "Nature",
    "power": 60,
-   "accuracy": 95
+   "category": "physical"
   },
   "slate_charge": {
-   "id": "slate_charge",
    "name": "Slate Charge",
-   "type": "Stone",
-   "category": "physical",
+   "type": "Rock",
    "power": 70,
-   "accuracy": 90
+   "category": "physical"
   },
   "springheel": {
-   "id": "springheel",
    "name": "Springheel",
-   "type": "Gale",
-   "category": "physical",
+   "type": "Wind",
    "power": 40,
-   "accuracy": 100,
-   "effect": {
-    "kind": "stat",
-    "target": "self",
-    "stat": "spd",
-    "stages": 1
-   }
+   "category": "physical"
   },
   "echo_chamber": {
-   "id": "echo_chamber",
    "name": "Echo Chamber",
-   "type": "Stone",
-   "category": "focus",
+   "type": "Rock",
    "power": 35,
-   "accuracy": 100,
-   "effect": {
-    "kind": "stat",
-    "target": "foe",
-    "stat": "res",
-    "stages": -1
-   }
+   "category": "focus"
   },
   "thornbound": {
-   "id": "thornbound",
    "name": "Thornbound",
-   "type": "Wild",
-   "category": "physical",
+   "type": "Nature",
    "power": 55,
-   "accuracy": 100,
-   "effect": {
-    "kind": "stat",
-    "target": "foe",
-    "stat": "spd",
-    "stages": -1
-   }
+   "category": "physical"
   },
   "cinder_scatter": {
-   "id": "cinder_scatter",
    "name": "Cinder Scatter",
-   "type": "Ember",
-   "category": "focus",
+   "type": "Fire",
    "power": 35,
-   "accuracy": 100,
-   "effect": {
-    "kind": "stat",
-    "target": "foe",
-    "stat": "atk",
-    "stages": -1
-   }
+   "category": "focus"
   },
   "smouldercoat": {
-   "id": "smouldercoat",
    "name": "Smouldercoat",
-   "type": "Ember",
-   "category": "status",
+   "type": "Fire",
    "power": 0,
-   "accuracy": 100,
-   "effect": {
-    "kind": "stat",
-    "target": "self",
-    "stat": "def",
-    "stages": 2
-   }
+   "category": "status"
   },
   "scalding_jet": {
-   "id": "scalding_jet",
    "name": "Scalding Jet",
-   "type": "Tide",
-   "category": "focus",
+   "type": "Water",
    "power": 50,
-   "accuracy": 100,
-   "effect": {
-    "kind": "status",
-    "target": "foe",
-    "status": "Burned",
-    "chance": 20
-   }
+   "category": "focus"
+  },
+  "black_flame": {
+   "name": "Black Flame",
+   "type": "Dark",
+   "power": 72,
+   "category": "focus",
+   "guard": 1
+  },
+  "squall": {
+   "name": "Squall",
+   "type": "Wind",
+   "power": 54,
+   "category": "focus"
   }
  }
 };
+const {chart,species,moves}=data;
+const types=data.types;
 const el=id=>document.getElementById(id), floor=Math.floor;
 function grid(id,rows,corner){
  const header='<tr><th>'+corner+'</th>'+types.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr>';
  el(id).innerHTML=header+rows.map(([label,values])=>'<tr><th scope="row">'+label+'</th>'+values.map(n=>'<td class="'+(n>1?'high':n<1?'low':'')+'">'+n+'×</td>').join('')+'</tr>').join('');
 }
-const liveGloom=chart.Gloom.slice();
+for(const [i,x] of data.types.entries()){
+ for(const y of ['',...data.types.slice(i+1)]){
+  const pair=[x,y].filter(Boolean);
+  el('pair').add(new Option(pair.join(' / '),pair.join(',')));
+ }
+}
 for(const id of ['att','def']) for(const [key,c] of Object.entries(species)) el(id).add(new Option(c.name,key));
 el('def').value='drownbell';
 const level=id=>Math.min(100,Math.max(1,floor(Number(el(id).value))));
 const stat=(c,l,k)=>floor(2*c.base[k]*l/100)+(k==='hp'?l+10:5);
 function update(){
- chart.Gloom=liveGloom.slice();
- if(el('mode').value==='trial'){
-  chart.Gloom[types.indexOf('Tide')]=2;
-  chart.Gloom[types.indexOf('Gloom')]=0.5;
- }
  grid('chart',types.map(t=>[t,chart[t]]),'Move ↓');
  const a=species[el('att').value],d=species[el('def').value],l=level('al'),r=level('dl');
- const mult=t=>d.types.reduce((n,k)=>n*chart[t][types.indexOf(k)],1);
- grid('incoming',[['Taken',types.map(mult)]],'Move');
- let out='<b>'+a.name+'</b> ('+a.types.join(' / ')+') against <b>'+d.name+'</b> ('+d.types.join(' / ')+'), '+stat(d,r,'hp')+' HP';
+ const defence=el('pair').value?el('pair').value.split(','):d.types;
+ const mult=t=>defence.reduce((n,k)=>n*chart[t][types.indexOf(k)],1);
+ grid('incoming',[['Raw',types.map(mult)]],'Move');
+ const speed=stat(a,l,'spd')<stat(d,r,'spd')?0.85:1;
+ let out='<b>'+a.name+'</b> ('+a.types.join(' / ')+') against <b>'+d.name+'</b> ('+defence.join(' / ')+'), '+stat(d,r,'hp')+' HP';
  for(const [,key] of a.learnset.filter(([n])=>n<=l).slice(-4)){
   const m=moves[key],p=m.category==='physical',bonus=a.types.includes(m.type)?1.25:1;
-  const base=floor(floor(floor(2*l/5+2)*m.power*stat(a,l,p?'atk':'foc')/stat(d,r,p?'def':'res'))/50)+2;
-  const hit=base*bonus*mult(m.type),e=m.effect;
-  let details=m.power?'<b>'+Math.max(1,floor(hit*.85))+' to '+Math.max(1,floor(hit))+' HP</b> · '+mult(m.type)+'× type'+(bonus>1?' · 1.25× affinity':''):'Status';
-  if(e)details+=' · '+(e.kind==='stat'?(e.target==='self'?'self ':'foe ')+e.stat.toUpperCase()+' '+(e.stages>0?'+':'')+e.stages:e.chance+'% '+e.status+' on hit');
-  out+='<br>'+m.name+' ('+m.type+', '+m.accuracy+'%) · '+details;
+  const base=floor(floor(2*l/5+2)*m.power*stat(a,l,p?'atk':'foc')/stat(d,r,p?'def':'res')/50)+2;
+  const raw=mult(m.type),band=raw>1?1.5:raw<1?0.6:1;
+  const wear=raw>1?(raw===4?2:1)+(m.guard||0):0;
+  const hp=Math.max(1,Math.round(base*band*bonus*speed));
+  out+='<br>'+m.name+' ('+m.type+') · '+(m.power?'<b>'+hp+' HP</b> · '+wear+' guard · '+band+'× type'+(bonus>1?' · 1.25× affinity':'')+(speed<1?' · 0.85× speed':''):'Support');
  }
  el('result').innerHTML=out;
 }
-el('mode').addEventListener('change',update);
 el('duel').addEventListener('input',update);
 update();
 </script></body></html>

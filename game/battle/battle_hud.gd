@@ -19,7 +19,10 @@ const DIM := Color("#54566F")
 const RUST := Color("#EE9268")
 const INK := Color("#0A0C14C0")
 const TYPE_COLORS := {"Water": Color("#6FA9D6"), "Fire": Color("#EE8A58"), "Rock": Color("#DDAA5E"),
-	"Wind": Color("#C2D2BC"), "Nature": Color("#A2BE58"), "Dark": Color("#B48BC9")}
+	"Wind": Color("#C2D2BC"), "Nature": Color("#A2BE58"), "Dark": Color("#B48BC9"),
+	"Ice": COLD, "Electric": GOLD}
+## Only Study waits for the first encounter chapter. Damage always uses the full chart.
+const STUDY_FROM := {"Electric": 4, "Ice": 5}
 const KINDNESS := {"offer": ["Offer food", "Hold out something to eat."], "wait": ["Sit still", "Let it come to you."],
 	"wick": ["Show Wick", "Let it meet Wick first."]}
 const COMBOS := {"flare": "Flare!", "pounce": "Pounce!"}
@@ -241,7 +244,10 @@ func _show_plate(id: String, p: Plate, u: Dictionary) -> void:
 
 
 func weaknesses(id: String) -> Array:
-	return TypeChart.TYPES.filter(func(t): return TypeChart.multiplier_vs(t, rules.units[id].c.types()) > 1.0)
+	var chapter := int(_battle.get("chapter", 1))
+	var defending := rules.units[id].c.types() as Array
+	return TypeChart.TYPES.filter(func(t):
+		return chapter >= STUDY_FROM.get(t, 1) and TypeChart.multiplier_vs(t, defending) > 1.0)
 
 
 func _state_of(id: String, u: Dictionary) -> String:

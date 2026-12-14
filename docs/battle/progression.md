@@ -4,11 +4,7 @@
 
 **Proposal for Vic, 13 December 2026.** This covers XP, levels, moves and passives. The combat rework owns all in-fight behaviour and the five Chapter 1 starter kits. The battle bible owns types and this progression plan.
 
-**Live** means the current working tree. **Draft** exists only in the throwaway two against two fight in `game/tools/battle_draft/`. **Proposed** is new here. All proposed numbers are starting points for the simulator.
-
-## How this fits the team rework
-
-The [rework design](../superpowers/specs/2026-12-13-dusk-battle-rework-design.md) records Vic's team battle direction. Use existing levels in the first balance pass. Shared points, including rewards for resting friends, await approval. A fifth move creates a loadout choice without deleting anything. The examples below assume the proposed starting kits for illustration. Benchmarks from the old campaign only describe the baseline.
+Team battles are live. See the [battle bible](../battle-bible.md) for current rules and the [eight-type chart](ice-electric.md) for later coverage. The progression changes below await approval.
 
 ## Summary
 
@@ -21,30 +17,7 @@ The [rework design](../superpowers/specs/2026-12-13-dusk-battle-rework-design.md
 
 ## What exists now
 
-| Area | Live behaviour | Source |
-|---|---|---|
-| XP curve | Level cubed. Maximum 100 | `Creature.gain_xp` |
-| XP reward | `floor(xp_yield * level / 7)`, times 3 for an opponent | `BattleEngine.xp_reward` |
-| Who earns it | The creature that lands the finish. Talking past Ferris pays the first creature standing | `BattleEngine`, `DlgRunner` |
-| Stats | HP `floor(2 * base * level / 100) + level + 10`. Others the same term plus 5 | `Creature` |
-| Moves | Four maximum. A fifth silently pushes out the oldest | `Creature.gain_xp` |
-| Choosing or relearning moves | None. A forgotten move is gone | No interface |
-| Passives | None | No field in `species.json` |
-| Party | Four travel, the rest go in `resting`. Wick can't rest | `GameStateData` |
-
-### Current gaps
-
-- The forgotten move problem is latent. All 14 species in `species.json` have four or fewer moves, so nothing has been lost yet. The fifth learnset entry triggers it.
-- Battle reports a new level but doesn't announce a new move.
-- Draft kits, powers and multipliers are constants in `rules.gd`. Ember Flick is 40 power live and 35 in the draft. Copy no draft number without deciding which is right.
-
-### Why change XP
-
-The cost of the next level grows faster than battle rewards. At equal level, a trainer opponent with 80 yield pays 342 XP at level 10 against a cost of 331. The next level costs about 1.84 such payouts at 20, 2.72 at 30 and 3.59 at 40. Dusk has a handful of fights per chapter, so we'd need filler or inflated yields.
-
-Finisher XP also punishes using support creatures, especially in two against two.
-
-Chapter 1 today pays 1,560 XP on the required route, whether Ferris is fought or talked round. If Wick earns all of it, Wick ends at level 14. Spread across finishers, the result varies with who landed the last hit.
+The [current reward](../../game/battle/battle_rules.gd) goes to the travelling party on victory or friendship. A scripted peaceful solution can pay the same amount. Resting friends miss that growth. [Creatures](../../game/battle/creature.gd) use cubic XP thresholds and forget the oldest move on learning a fifth. Implement permanent learning before expanding the kits.
 
 ## Proposed levels and points
 
@@ -150,9 +123,9 @@ Use the rework’s effort bands. Plain attacks build 1, light support is free, s
 
 | Creature | Early | 13 to 20 | 24 to 26 | 31 to 34 |
 |---|---|---|---|---|
-| Wick | Ember Flick 1, Lunge 1, Low Growl 8, Hold Fast 11, **Black Flame 12** (Gloom, equipped over Hold Fast) | **Heel 19** (move in front, brace) | **Kindle 25** (strong against Burned, ends it) | **Last Light 33** (Ember, both foes) |
-| Mourngull | Peck 1, Gust 1, Mourning Cry 9, **Squall 10** | **Salt Wing 19** (physical Gale) | **Tailwind 25** (brace ally) | **Harbour Dive 32** |
-| Kilnback | Ember Flick 1, Shell Up 1, Banked Coal 8 | Kiln Heave 13, **Stoke 19** (ally's next Ember attack) | **Hearthwall 26** (cover and brace) | **Open Kiln 33** |
+| Wick | Ember Flick 1, Lunge 1, Low Growl 8, Black Flame 11 | **Heel 19** (move in front, brace) | **Kindle 25** (strong against Burned, ends it) | **Last Light 33** (Fire, both foes) |
+| Mourngull | Peck 1, Gust 1, Mourning Cry 9, Squall 10 | **Salt Wing 19** (physical Wind) | **Tailwind 25** (brace ally) | **Harbour Dive 32** |
+| Kilnback | Ember Flick 1, Shell Up 1, Banked Coal 8 | Kiln Heave 13, **Stoke 19** (ally's next Fire attack) | **Hearthwall 26** (cover and brace) | **Open Kiln 33** |
 | Fenlure | Brine Spray 1, Marsh Snare 1, Low Growl 9 | Undertow 14, **Reed Veil 20** (protect ally from one status) | **Drag Under 26** (strong against Exposed) | **Floodmark 33** |
 
 Bond moves sit outside this table. One possibility is that Wick learns a two creature move with Gull after Chapter 5. Gull learns a calling move after leading Rook in Chapter 6. Vic decides after the scenes exist.
@@ -172,23 +145,23 @@ The first team build excludes traits. The following 28 ideas cover the first two
 - Direct damage modifiers stay within 20%. HP recovery stays within 1/16 of maximum per round.
 - Effort refunds, guard wear and status prevention happen at most once per round for a side, or once per battle where stated.
 - Two equal traits on a side don't stack.
-- Read shows an opponent's trait. Show its name when it triggers. An opponent using its second trait needs a story reason or a clear visual cue.
+- Study shows an opponent's trait. Show its name when it triggers. An opponent using its second trait needs a story reason or a clear visual cue.
 
 | Creature | First trait | Second trait at 20 |
 |---|---|---|
-| Wick | **Faithful**, takes 15% less when stepping in | **Low Light**, deals 15% more below half HP |
+| Wick | **Faithful**, takes 15% less when using Cover | **Low Light**, deals 15% more below half HP |
 | Mourngull | **Lookout**, first hit on a foe preparing an attack wears 1 extra guard, once per round | **Sea Legs**, stops the first Soaked per battle |
 | Tinclaw | **Hard Shell**, takes 20% less from the first hit each battle | **Salvager**, gains 1 effort when a foe's guard breaks, once per battle |
-| Haarmoth | **Soft Wings**, takes 15% less from physical hits while above half HP | **Dust**, the first Shaken it applies lasts 1 extra round |
-| Drownbell | **Deep Toll**, Shaken foes deal 10% less to it | **Undertide**, deals 15% more to Soaked foes |
-| Kilnback | **Firebrick**, stops the first Burned per battle | **Banked Heat**, its first Ember hit after being hit deals 15% more |
+| Haarmoth | **Soft Wings**, takes 15% less from physical hits while above half HP | **Dust**, the first Weakened it applies lasts 1 extra round |
+| Drownbell | **Deep Toll**, Weakened foes deal 10% less to it | **Undertide**, deals 15% more to Soaked foes |
+| Kilnback | **Firebrick**, stops the first Burned per battle | **Banked Heat**, its first Fire hit after being hit deals 15% more |
 | Fenlure | **Patient**, deals 15% more if it acts after its ally | **Reedbed**, ally takes 15% less after Fenlure uses a support move, until round end |
 | Cairnram | **Sure Footed**, stops the first Exposed per battle | **Headlong**, deals 15% more to an open foe |
 | Thistlehop | **Skittish**, takes 15% less if it has already acted | **Seedfall**, its first support move each battle costs 1 less effort |
 | Bellfry | **Roost**, its first support move each battle costs 1 less effort | **Resonance**, its first damaging hit after support wears 1 extra guard, once per round |
-| Briarhound | **Watchful**, stops the first Shaken per battle | **Hold On**, deals 15% more to Exposed foes |
+| Briarhound | **Watchful**, stops the first Weakened per battle | **Hold On**, deals 15% more to Exposed foes |
 | Sootmouse | **Warm Cheeks**, first hit on an unburned foe deals 15% more | **Scurry**, after a support move, takes 15% less until round end |
-| Cindermoor | **Curl Up**, a damage reduction move also clears Shaken | **Smoulder**, the first contact attacker each battle is Burned |
+| Cindermoor | **Curl Up**, a damage reduction move also clears Weakened | **Smoulder**, the first contact attacker each battle is Burned |
 | Steamussel | **Clamp**, takes 15% less while braced | **Pressure**, deals 15% more after taking a hit this round |
 
 Recheck all triggers against the combat spec before coding. Don't recreate a removed rule inside a passive.
@@ -205,7 +178,7 @@ Start with `damage_dealt`, `damage_taken`, `status_try`, `guard_wear`, `guard_br
 2. Once approved, test permanent learning, shared payment and migration against that baseline.
 3. Test revised coverage and trait effects separately. Recheck all six encounters.
 
-Put payment in one function used by battle, dialogue and the simulator. Today `_check_end`, `DlgRunner` and `balance_sim.gd` each call XP logic separately.
+Put payment in one function used by battle, dialogue and the simulator. Keep battle and dialogue on the same reward path.
 
 ## Save migration from version 2 to 3
 
@@ -234,7 +207,7 @@ Unknown moves are dropped, as now. Unknown traits fall back to the first. Loadin
 - Payment covers several levels, catch-up boundaries, the ceiling, fainted and resting friends, and repeat visits.
 - A fifth move is kept in `known` and equipped moves don't change.
 - Migration covers level 12 at 0%, partway and almost full, a resting friend, invalid moves and version 1.
-- Trait limits reset at the right time. Deterministic previews match actual damage. Random rolls stay within the preview range.
+- Trait limits reset at the right time. Deterministic previews match actual damage.
 
 ### Balance gates
 
@@ -242,15 +215,13 @@ Extend the simulator to use the final rules. Every story fight needs results for
 
 | Question | Starting target |
 |---|---|
-| Casual, rested, expected level, required friends | About 80% first try, close to the current rested Pike result |
+| Casual, rested, expected level, required friends | About 80% first try |
 | Same fight at the ceiling | No more than 15 points easier |
 | Any single trait | No more than 8 points change in win rate |
 | Any move equipped on every sensible build | Review it |
 | Any pair clearing every chapter best | Review it |
 
 Show Vic before and after numbers. A playtest outranks the simulator.
-
-On 13 December the draft fight's 100 fight quick run gave a greedy attacker ignoring Rook 0%, casual 77% and planner 100%. That is one fight at fixed levels. It doesn't validate this progression.
 
 ## Decisions for Vic
 

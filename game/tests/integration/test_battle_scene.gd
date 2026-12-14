@@ -272,15 +272,29 @@ func test_plans_fit_next_to_each_other():
 
 
 func test_every_weakness_shows_clear_of_the_guard():
-	for id in ["lad_quay", "wild_haarmoth", "marsh_gate", "pike", "ring"]:
+	for id in ["lad_quay", "wild_tinclaw", "wild_haarmoth", "marsh_gate", "pike", "ring"]:
 		var b := await _open(id, [Creature.create("gull", 12)])
 		for foe in b.rules.foes():
 			foe.known = true
 			b.hud.refresh(b.rules.now())
+			T.ok("Ice" not in b.hud.weaknesses(foe.id) and "Electric" not in b.hud.weaknesses(foe.id), id)
 			var p: BattleHud.Plate = b.hud._plates[foe.id]
 			T.eq(p.icons.filter(func(i): return i.texture != null).size(), b.hud.weaknesses(foe.id).size(), id)
 			T.ok(p.weak.position.x >= p.guard.position.x + foe.full_guard * p.guard.gap - 3, "%s: Weak clears the guard" % id)
 		await _done(b)
+
+
+func test_study_introduces_electric_then_ice():
+	var b := await _open("pike", [Creature.create("gull", 12)])
+	b.hud._battle = b.hud._battle.duplicate()
+	b.hud._battle.chapter = 4
+	T.eq(b.hud.weaknesses("e0"), ["Rock", "Dark", "Electric"])
+	T.eq(b.hud.weaknesses("e1"), ["Water", "Nature"])
+	b.hud._battle.chapter = 5
+	T.eq(b.hud.weaknesses("e1"), ["Water", "Nature", "Ice"])
+	for type in ["Ice", "Electric"]:
+		T.ok(UiArt.type_icon(type) != null, type)
+	await _done(b)
 
 
 func test_names_follow_where_everyone_stands():

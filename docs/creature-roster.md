@@ -4,22 +4,24 @@ Saved for Vic on 13 December 2026. This is a design reference. Chapter placement
 
 ## Scope
 
-The working roster has 28 battle species including Wick. Count a species once regardless of how often it appears. Exclude overworld-only creatures such as Pip and the littermates. A battle species can join without being fought.
+The planned roster has 28 battle species including Wick. Count a species once regardless of how often it appears. Exclude overworld-only creatures such as Pip and the littermates. A battle species can join without being fought.
 
 Vic may expand to **40 battle species** later. The [12 expansion candidates](#optional-expansion-to-40) are saved for consideration. Vic has not committed to expanding. At eight poses each, 28 species need 224 battle frames and 40 need 320, before overworld and scene-specific art.
 
 | # | Species | Type | Chapter | Status |
 |---|---|---|---|---|
-| 01 | Wick | Ember / Gloom | 1 | Playable partner |
-| 02 | Tinclaw | Stone | 1 | Playable encounter |
-| 03 | Mourngull | Gale | 1 | Playable encounter |
-| 04 | Haarmoth | Gale / Gloom | 1 | Playable encounter |
-| 05 | Drownbell | Tide / Gloom | 1 | Playable encounter |
-| 06 | Kilnback | Ember / Stone | 2 | [A approved](../art/reference/creatures/kilnback_ab.png) |
-| 09 | Cairnram | Wild / Stone | 3 | [B approved](../art/reference/creatures/cairnram_ab.png) |
-| 10 | Fenlure | Wild / Tide | 3 | [A approved](../art/reference/creatures/fenlure_ab.png) |
+| 01 | Wick | Fire / Dark | 1 | Playable partner |
+| 02 | Tinclaw | Rock | 1 | Playable encounter |
+| 03 | Mourngull | Wind | 1 | Playable encounter |
+| 04 | Haarmoth | Wind / Dark | 1 | Playable encounter |
+| 05 | Drownbell | Water / Dark | 1 | Playable encounter |
+| 06 | Kilnback | Fire / Rock | 2 | [A approved](../art/reference/creatures/kilnback_ab.png) |
+| 09 | Cairnram | Nature / Rock | 3 | [B approved](../art/reference/creatures/cairnram_ab.png) |
+| 10 | Fenlure | Nature / Water | 3 | [A approved](../art/reference/creatures/fenlure_ab.png) |
 
-Numbers preserve the original pitch order. They are not game IDs. Across all 28, counting both types, Wild and Gloom have 9 each, Stone and Tide 8 each, Ember and Gale 7 each.
+The [eight-type chart](battle/ice-electric.md) is live. Gutterjack and Breakwater are the planned debuts for Electric and Ice. Neither is in the game yet.
+
+Numbers preserve the original pitch order. They are not game IDs. Across all 28, counting both types, Nature appears 9 times, Dark 8, Rock, Water, Fire and Wind 7 each, and Ice and Electric once each.
 
 ## Chapter 1 and 2 design review
 
@@ -29,12 +31,12 @@ Vic approved the six designs below. Each has eight battle frames, two overworld 
 
 | Chapter | Reference | Approved design | Signature move |
 |---|---|---|---|
-| 1 | [Thistlehop](../art/reference/creatures/thistlehop_ab.png) | B, swept ears leave space for the jump | Springheel at level 7 raises Speed on contact |
-| 1 | [Bellfry](../art/reference/creatures/bellfry_ab.png) | B, stone brow and scalloped wings for the chapel | Echo Chamber at level 8 lowers Resistance |
-| 2 | [Briarhound](../art/reference/creatures/briarhound_ab.png) | B, greying beard and paired rose hips | Thornbound at level 10 slows the target |
-| 2 | [Sootmouse](../art/reference/creatures/sootmouse_ab.png) | A, glowing cheeks and match tip | Cinder Scatter at level 8 lowers Attack |
-| 2 | [Cindermoor](../art/reference/creatures/cindermoor_ab.png) | A, rounded gorse silhouette for curling up | Smouldercoat at level 9 raises Defence two stages |
-| 2 | [Steamussel](../art/reference/creatures/steamussel_ab.png) | A, low blue shell with a bright orange seam | Scalding Jet at level 9 has a 20% burn chance |
+| 1 | [Thistlehop](../art/reference/creatures/thistlehop_ab.png) | B, swept ears leave space for the jump | Springheel at level 7 braces the user after hitting |
+| 1 | [Bellfry](../art/reference/creatures/bellfry_ab.png) | B, stone brow and scalloped wings for the chapel | Echo Chamber at level 8 applies Exposed |
+| 2 | [Briarhound](../art/reference/creatures/briarhound_ab.png) | B, greying beard and paired rose hips | Thornbound at level 10 applies Exposed |
+| 2 | [Sootmouse](../art/reference/creatures/sootmouse_ab.png) | A, glowing cheeks and match tip | Cinder Scatter at level 8 applies Weakened |
+| 2 | [Cindermoor](../art/reference/creatures/cindermoor_ab.png) | A, rounded gorse silhouette for curling up | Smouldercoat at level 9 braces the user |
+| 2 | [Steamussel](../art/reference/creatures/steamussel_ab.png) | A, low blue shell with a bright orange seam | Scalding Jet at level 9 applies Burned |
 
 ## The 20 proposed additions
 
@@ -42,95 +44,95 @@ Give each animal a recognizable silhouette and a life outside combat. Keep armou
 
 ### Chapter 2 | The Paper Trail
 
-**07. Briarhound** | Wild / Gloom | Uncommon | Physical attacker | Thornbound
+**07. Briarhound** | Nature / Dark | Uncommon | Physical attacker | Thornbound
 
 A lean wolfhound with rough brambles over the shoulders, uneven muzzle fur and pale amber eyes. Watchful until it knows someone, then deeply affectionate. An older breed Ada raised. A candidate for the old dog whose collar holds the gingham. Keep the dog's identity and fate open. Kilnback could be a separate holding pen rescue linked by the treatment records.
 
-**08. Sootmouse** | Ember | Common | Fast support | Cinder Scatter
+**08. Sootmouse** | Fire | Common | Fast support | Cinder Scatter
 
 A charcoal dormouse with huge ears, sooty paws and a thick matchstick tail. Its cheeks glow as it stores heat. Fearless enough to sleep beside a busy bakery oven. Let players spot one at a cottage hearth before they find a colony by the cannery furnaces.
 
 ### Chapter 3 | The Missing
 
-**11. Skerrit** | Gale / Stone | Common | Fast physical attacker | Quarry Dive
+**11. Skerrit** | Wind / Rock | Common | Fast physical attacker | Quarry Dive
 
 A territorial coastal peregrine with dark hooked talons and pale limestone markings under slate wings. Its folded feathers overlap like roof tiles. Nests on lighthouse cliffs and quarry walls. Give it a tight, steep dive distinct from Mourngull's flight.
 
-**12. Mirehart** | Wild | Rare | Defensive support | Green Shelter
+**12. Mirehart** | Nature | Rare | Defensive support | Green Shelter
 
 A slender reddish marsh deer with cream markings. Moss, reeds and small white flowers hang from broad antlers. Locals consider a dawn sighting lucky. A doe shielding her fawn could make a quiet optional encounter.
 
-**13. Knotter** | Tide / Wild | Common | Physical support | Tangle Toss
+**13. Knotter** | Water / Nature | Common | Physical support | Tangle Toss
 
 A muscular river otter with long whiskers, cream throat and broad tail. It steals bait and weaves discarded fishing line into its den. Let players free one caught in its own collection. Its playful physical style separates it from Fenlure.
 
 ### Chapter 4 | The Fire
 
-**14. Fluewing** | Ember / Gale | Uncommon | Fast special attacker | Updraft
+**14. Fluewing** | Fire / Wind | Uncommon | Fast special attacker | Updraft
 
 A chimney swift with sickle wings, rust-red throat and black feathers that spark on sharp turns. Flocks circling old brick chimneys outside the hearing room establish the city's skyline.
 
-**15. Gutterjack** | Gloom | Common | Disruption specialist | Cheap Shot
+**15. Gutterjack** | Electric | Common | Disruption specialist | Cheap Shot
 
-A hunched urban rat with long forearms, ragged ears and a pale stripe from nose to nape. Cautious and loyal to its colony under the railway platforms. A child feeding one behind a shop or a face-washing idle could soften its reputation.
+A hunched urban rat with long forearms, ragged ears and a pale stripe from nose to nape. Its stripe lights up just before the signal lamps do. Cautious and loyal to its colony under the railway platforms. A child feeding one behind a shop or a face-washing idle could soften its reputation.
 
 ### Chapter 5 | The People We Trust
 
-**16. Breakwater** | Stone / Tide | Uncommon | Physical tank | Breaker Wall
+**16. Breakwater** | Ice | Uncommon | Physical tank | Breaker Wall
 
-A massive walrus with blunt tusks, weathered folds and barnacled shoulders like wave-worn rock. Fishing crews relied on its strength to refloat stranded boats. Ring operators prize its endurance.
+A massive walrus with blunt tusks, weathered folds and barnacled shoulders crusted with frozen spray like wave-worn rock. Fishing crews relied on its strength to refloat stranded boats. Ring operators prize its endurance.
 
-**17. Rivetusk** | Stone | Uncommon | Physical bruiser | Ironroot
+**17. Rivetusk** | Rock | Uncommon | Physical bruiser | Ironroot
 
 A stocky boar with reddish bristles, iron-rich deposits across the brow and uneven metallic tusks. Stubborn and sociable. Quarry workers once used them to locate mineral deposits. A likely choice for Coyle's handlers.
 
-**18. Ashmane** | Ember / Wild | Rare | Mixed attacker | Scorching Gallop
+**18. Ashmane** | Fire / Nature | Rare | Mixed attacker | Scorching Gallop
 
 A dark working horse with copper hair, a mane like burnt autumn grass and heat rising from its hooves. Show a well-kept cart horse on the farm road early so players recognize the condition of one they later find in a transport stable.
 
-**19. Clattercap** | Gloom / Stone | Uncommon | Status tank | Rattle Down
+**19. Clattercap** | Dark / Rock | Uncommon | Status tank | Rattle Down
 
 A shy burrowing badger with a broad skull, long claws and overlapping mineral plates. Its back clicks as it moves. Beneath the works, someone could mistake that sound for footsteps in a disused shaft.
 
 ### Chapter 6 | What Ada Knew
 
-**20. Veilfin** | Tide | Common | Fast special attacker | Mirror Current
+**20. Veilfin** | Water | Common | Fast special attacker | Mirror Current
 
 A translucent silver fish with lace-like trailing fins and faintly visible organs. Schools gather in shallow pools at low tide and scatter as someone approaches.
 
-**21. Bogmantle** | Wild / Gloom | Rare | Special tank | Peat Sleep
+**21. Bogmantle** | Nature / Dark | Rare | Special tank | Peat Sleep
 
 A huge flattened toad with orange eyes beneath a garden of moss, mushrooms and marsh grass. Older animals may stay in one patch for decades. Walkers occasionally step on one thinking it solid ground.
 
-**22. Keening** | Gale / Gloom | Rare | Special attacker | Last Lament
+**22. Keening** | Wind / Dark | Rare | Special attacker | Last Lament
 
 A solitary grey heron with a long crest, dark legs and trailing neck feathers. Introduce its cry chapters before the bird appears. Searchers might mistake it for a distant person in distress. Keep essential evidence accessible with sound off.
 
-**23. Undertusk** | Tide / Gloom | Exceptional | Physical attacker | Blackwater Bite
+**23. Undertusk** | Water / Dark | Exceptional | Physical attacker | Blackwater Bite
 
 A powerful marine mammal with a leopard seal's outline, an ancient toothed whale's pale jaw, black eyes and scarred shoulders. Let players hear about a ring champion before they find an old, exhausted animal in a flooded enclosure. An optional rescue. Check its silhouette against Drownbell.
 
 ### Chapter 7 | The Cost of Truth
 
-**24. Hearthbear** | Ember | Exceptional | Bulky physical attacker | Furnace Grasp
+**24. Hearthbear** | Fire | Exceptional | Bulky physical attacker | Furnace Grasp
 
 A brown bear with cinnamon shoulders, a golden chest patch and visible heat in its breath even in rain. Families in remote settlements once sheltered beside them in winter. One is being shipped out of Greyhallow.
 
-**25. Saltwing** | Gale / Tide | Uncommon | Fast support | Following Wind
+**25. Saltwing** | Wind / Water | Uncommon | Fast support | Following Wind
 
 An albatross with narrow dark blue wings, a weathered cream body and salt crystals around its beak. Dockworkers recognize individual birds that follow their boats for hundreds of miles.
 
-**26. Cragwyrm** | Stone / Wild | Rare | Physical wall | Stonecoil
+**26. Cragwyrm** | Rock / Nature | Rare | Physical wall | Stonecoil
 
 A timid, low reptile with granite scales and yellow lichen, inspired by armadillo lizards and slow worms. It curls into a nearly perfect circle to guard itself. One hides among cargo from the crumbling coast.
 
 ### Chapter 8 | The Last Light
 
-**27. Lanternhart** | Ember / Gale | Exceptional | Special attacker | Beacon Flare
+**27. Lanternhart** | Fire / Wind | Exceptional | Special attacker | Beacon Flare
 
 A charcoal crane with a secretary bird's stance, white face and fan of copper feathers that lights when spread. Put its silhouette on stamps and old lighthouse signs long before players see a living bird.
 
-**28. Stillwake** | Tide / Wild | Exceptional | Defensive support | Quiet Waters
+**28. Stillwake** | Water / Nature | Exceptional | Defensive support | Quiet Waters
 
 A gentle giant with a basking shark's broad back, a manatee's rounded form and pale sensory tendrils. Kelp and shellfish grow along its back. Older residents remember the same visitor returning to the bay when they were children. A peaceful optional encounter near the ending or in the epilogue.
 
@@ -144,66 +146,66 @@ These 12 concepts would add 96 battle poses plus overworld sprites, moves, effec
 
 ### Chapter 1 | The Funeral
 
-**29. Thistlehop** | Wild / Gale | Common | Speed specialist | Springheel
+**29. Thistlehop** | Nature / Wind | Common | Speed specialist | Springheel
 
 A small, long-legged hare with leaf-shaped ears, cream paws and a spherical dandelion tail. When startled, it sheds a trail of seeds before delivering a powerful kick. Nervous but curious, it raids cottage gardens along the meadow paths. Let players spot the vegetable thief before their first optional battle.
 
-**30. Bellfry** | Gale / Stone | Uncommon | Evasive support | Echo Chamber
+**30. Bellfry** | Wind / Rock | Uncommon | Evasive support | Echo Chamber
 
 A sociable long-eared bat with a pale face, mineral deposits on its shoulders and wings that fold like slate. Colonies roost under bridges and church roofs. When the chapel bell rings at Ada's funeral, several stone gargoyles could unfold their wings and scatter.
 
 ### Chapter 2 | The Paper Trail
 
-**31. Cindermoor** | Ember / Wild | Uncommon | Defensive support | Smouldercoat
+**31. Cindermoor** | Fire / Nature | Uncommon | Defensive support | Smouldercoat
 
 A sleepy, stubborn hedgehog with a cream belly and burnt-orange tips on dark spines like scorched gorse. It curls into a ball and radiates heat when frightened. Look for it among heather and dry-stone walls. During dry summers families leave water in shallow dishes outside their gardens.
 
-**32. Steamussel** | Tide / Ember | Common | Special tank | Scalding Jet
+**32. Steamussel** | Water / Fire | Common | Special tank | Scalding Jet
 
 A temperamental blue mussel with an iridescent black shell, vivid orange interior and powerful muscular foot. Steam escapes between the ridges when it stirs. It thrives in warm tidal pools and boiler channels. Cannery workers regularly clear whole colonies from the outlets.
 
 ### Chapter 3 | The Missing
 
-**33. Loomwidow** | Wild / Gloom | Rare | Status specialist | Mourning Lace
+**33. Loomwidow** | Nature / Dark | Rare | Status specialist | Mourning Lace
 
 A patient orb-weaver with pale leg joints and white lace patterns on its rounded black abdomen. Fog beads on great webs stretched between reeds and old fishing posts. Locals once gathered abandoned silk to mend fine fabrics. A mother guarding her egg sac could be an optional encounter near a derelict cottage.
 
-**34. Shalehide** | Stone / Tide | Uncommon | Ambush attacker | Shale Sweep
+**34. Shalehide** | Rock / Water | Uncommon | Ambush attacker | Shale Sweep
 
 A territorial ray with a broad back like overlapping wet shale, a cream underside, raised eyes and a narrow tail. Its flat outline disappears against the seabed in sheltered pools. A fisherman could recognize one just as Rook steps onto what looks like a rock.
 
 ### Chapter 4 | The Fire
 
-**35. Lamplouse** | Ember / Gloom | Common | Special support | False Light
+**35. Lamplouse** | Fire / Dark | Common | Special support | False Light
 
 A sociable beetle with amber wing covers, black legs and a steady golden glow behind plates like a lantern frame. Colonies gather near old streetlights, basements and railway tunnels. Before electric lighting, locals kept them in ventilated glass lanterns. On dark evenings a few might follow Wick's tail.
 
 ### Chapter 5 | The People We Trust
 
-**36. Glasscoil** | Stone / Ember | Rare | Special attacker | Molten Mirror
+**36. Glasscoil** | Rock / Fire | Rare | Special attacker | Molten Mirror
 
 A placid snail with a translucent smoky spiral shell threaded with amber. Each fracture regrows in a unique pattern. A trail of cooling minerals marks its passage around abandoned furnaces and glassworks. Children collect naturally shed fragments. Someone in town could wear a polished piece as a pendant.
 
-**37. Brineveil** | Tide / Gale | Rare | Fast special support | Drift Current
+**37. Brineveil** | Water / Wind | Rare | Fast special support | Drift Current
 
 A translucent pale-blue drifter inspired by the Portuguese man-of-war and moon jellyfish. A crescent sail lifts its trailing ribbons above the waves, sometimes carrying it airborne in a storm. Look for it offshore and around sea caves. After storms, neighbours gather to return stranded colonies to the water.
 
 ### Chapter 6 | What Ada Knew
 
-**38. Hushowl** | Gale / Gloom | Rare | Precision attacker | Silent Descent
+**38. Hushowl** | Wind / Dark | Rare | Precision attacker | Silent Descent
 
 A silent barn owl with a heart-shaped pale face, charcoal mantle and black eyes ringed in muted gold. It watches from rafters in barns and ruined chapels. Local folklore says a Hushowl at the window means someone inside is keeping a secret. Let players glimpse one several chapters before meeting it.
 
-**39. Whistlecrag** | Gale / Stone | Uncommon | Disruption specialist | Faultline Chorus
+**39. Whistlecrag** | Wind / Rock | Uncommon | Disruption specialist | Faultline Chorus
 
 A competitive, angular cricket with powerful hind legs. It rubs two ridged stone wing plates together to whistle across quarry walls and cliffs. Each colony has a distinct call. Experienced workers can find their bearings in fog by listening. Give players a visible landmark too if navigation depends on it.
 
 ### Chapter 7 | The Cost of Truth
 
-**40. Crownshrimp** | Ember / Tide | Exceptional | Physical attacker | Flashboil
+**40. Crownshrimp** | Fire / Water | Exceptional | Physical attacker | Flashboil
 
 A bold crustacean inspired by mantis and pistol shrimp. Burgundy armour, ivory markings and a crown of antennae frame independently moving eyes. Its smooth ceramic-like forelimbs glow just before a strike. Fishermen keep outdoing one another with tales of giants in tidal caves and shipwrecks. Players could discover that some estimates were accurate.
 
 ### Roster check
 
-With all 12 candidates, each of the six types appears on 12 species, counting both types of dual-type creatures. The cumulative roster including Wick would reach 7, 12, 19, 22, 28, 34, 38 and 40 across Chapters 1 through 8. Optional encounters and recruitment choices affect who actually joins.
+With all 12 candidates, Nature, Fire and Wind appear 12 times each, Dark, Rock and Water 11 each, and Electric and Ice once each. The cumulative roster including Wick would reach 7, 12, 19, 22, 28, 34, 38 and 40 across Chapters 1 through 8. Optional encounters and recruitment choices affect who actually joins.
