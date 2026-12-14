@@ -1,12 +1,8 @@
 class_name TypeChart
 extends RefCounted
-## Dusk's eight-type chart. Anything not listed is x1. The reasons are in
-## docs/battle/ice-electric.md and the battle bible.
+## Dusk's eight-type chart. Anything not listed is x1.
 
 const TYPES := ["Water", "Fire", "Rock", "Wind", "Nature", "Dark", "Ice", "Electric"]
-## Nothing has these yet, so the screen doesn't mention them. Take one out when
-## its first creature goes in: Electric in Chapter 4, Ice in Chapter 5.
-const NOT_MET := ["Ice", "Electric"]
 
 const STRONG := {
 	"Water": ["Fire", "Rock", "Ice"],
