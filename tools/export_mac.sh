@@ -238,8 +238,11 @@ Evidence, use J to mark two clues, then J again to connect them.
 
 Find Ada's note in the downstairs desk and follow Gull to the boards.
 Take the path east to the salt marsh.
-Press Up from the top row of moves to reach the battle tabs.
-Try Befriend at half health or less. Rest at the inn to heal.
+In a fight, A and D change character, W and S pick a move, J chooses
+and K goes back. The line over an enemy is what it's about to do.
+Study shows what it's weak to. Hit that to break its guard and stop it.
+Try Befriend at half health, or once its guard is broken. You get some
+health back after a win. Rest at the inn to heal fully.
 
 Beyond the marsh gate, follow the east path to the cannery.
 Connect the two pieces of evidence about the pier before you

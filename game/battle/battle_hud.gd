@@ -20,7 +20,7 @@ const RUST := Color("#EE9268")
 const INK := Color("#0A0C14C0")
 const TYPE_COLORS := {"Water": Color("#6FA9D6"), "Fire": Color("#EE8A58"), "Rock": Color("#DDAA5E"),
 	"Wind": Color("#C2D2BC"), "Nature": Color("#A2BE58"), "Dark": Color("#B48BC9"),
-	"Ice": COLD, "Electric": GOLD}
+	"Ice": Color("#D6CDF2"), "Electric": Color("#EFE04A")}
 ## Only Study waits for the first encounter chapter. Damage always uses the full chart.
 const STUDY_FROM := {"Electric": 4, "Ice": 5}
 const KINDNESS := {"offer": ["Offer food", "Hold out something to eat."], "wait": ["Sit still", "Let it come to you."],

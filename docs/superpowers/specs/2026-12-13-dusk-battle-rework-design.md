@@ -154,7 +154,7 @@ Everything else in the damage sum stays as it is today. These come from the roug
 | Pike | Mourngull and Tinclaw | 3 each | The fight Vic has played. Pike shouts an order every other round. |
 | Drownbell | Drownbell, two moves a round | 5 | The bell rings every other round and it hits harder. Rook can grab the rope. |
 
-A lone enemy that matters gets **two moves a round**, otherwise three actions against one is no contest. Stopping it costs it one of the two, so it always does something. Enemies have more health than a befriended one of the same level: about 1.5 times in pairs, up to 2.3 times alone, and the numbers are in `battles.json`.
+A lone enemy that matters gets **two moves a round**, otherwise three actions against one is no contest. Stopping it costs it one of the two, so it always does something. Enemies have more health than a befriended one of the same level: about 1.5 times in pairs, up to 2.5 times alone, and the numbers are in `battles.json`.
 
 **Confront, fight by fight**
 
@@ -203,7 +203,7 @@ Checked with `tools/balance.sh`, taught the new rules. First try, rested, requir
 
 | Player | Coyle's lad | Ferris, Pike, Drownbell |
 |---|---|---|
-| Always picks the strongest hit, ignores Rook and the plans | 70% or better | About 40 to 50% against Pike and Drownbell. Ferris is gentler. |
+| Always picks the strongest hit, ignores Rook and the plans | 70% or better | About 40 to 50% against Pike and Drownbell. Under 70% against Ferris. |
 | Casual | 95% | About 80% |
 | Plans ahead | 100% | 95% or better |
 
