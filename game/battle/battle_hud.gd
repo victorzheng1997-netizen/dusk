@@ -33,6 +33,7 @@ const COLUMN := 152.0
 const NOTES := 356.0
 const ROW := 19.0
 const ROWS := 6
+const PLAN_ROW := 25.0      # each of an enemy's next moves
 const TAB := 20.0           # between names
 const LAST_TABS := 384.0    # End turn and Leave stand apart from them
 
@@ -93,9 +94,7 @@ class Plate extends Control:
 	var guard: Pips
 	var weak: Label
 	var icons: Array[TextureRect] = []
-	var plans: Array[Label] = []
-	var strikes: Array[ColorRect] = []
-	var backs: Array[TextureRect] = []   # behind a plan that would hurt
+	var plans: Array[PlanBadge] = []
 
 
 ## 1 reads at an ordinary pace, 0 doesn't wait at all.
@@ -121,6 +120,7 @@ var _result: Control        # what a hit would do, line by line
 var _result_tag: Label
 var _result_damage: Label
 var _result_extra: Label
+var _result_next: Label     # what that enemy means to do
 var _result_guard_word: Label
 var _result_guard: Pips
 var _result_left: Label
@@ -249,7 +249,7 @@ func _show_plate(id: String, p: Plate, u: Dictionary) -> void:
 		if p.icons[i].get_child_count() > 0:
 			p.icons[i].get_child(0).visible = u.known
 	for i in p.plans.size():
-		_show_plan(id, p.plans[i], p.strikes[i], p.backs[i], u, i)
+		_show_plan(id, p.plans[i], u, i)
 
 
 ## The types it's weak to that the player has met.
@@ -283,35 +283,56 @@ static func shown(condition: String) -> String:
 	return SHOWN.get(condition, condition.capitalize())
 
 
-func _show_plan(id: String, l: Label, strike: ColorRect, back: TextureRect, u: Dictionary, i: int) -> void:
+func _show_plan(id: String, b: PlanBadge, u: Dictionary, i: int) -> void:
 	var p: Dictionary = u.plans[i] if i < u.plans.size() else {}
-	var stopped: bool = p.get("stopped", "") != ""
-	l.text = "" if p.is_empty() or (p.get("done", false) and not stopped) else _plan_text(p, u.threats[i] if i < u.threats.size() else [])
-	strike.visible = stopped and l.text != ""
-	var wide := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
-	if strike.visible:
-		strike.size = Vector2(wide + 6, 1.2)
-		strike.position = Vector2((l.size.x - wide) * 0.5 - 3, l.size.y * 0.56)
-	var bad := false
-	for h in (u.threats[i] if i < u.threats.size() else []):
-		bad = bad or h.amount * 5 >= now.units[h.target].top * 2 or h.amount >= now.units[h.target].hp
-	l.add_theme_color_override("font_color", MUTED if stopped else (RUST if bad else GOLD))
-	back.visible = bad and not stopped and l.text != ""
-	back.size = Vector2(wide + 36, l.size.y - 2)
-	back.position = Vector2((l.size.x - back.size.x) * 0.5, 1)
-
-
-func _plan_text(p: Dictionary, hits: Array) -> String:
+	b.stopped = p.get("stopped", "") != ""
+	b.visible = not p.is_empty() and (b.stopped or not p.get("done", false))
+	if not b.visible:
+		return
 	var m := GameData.move(p.move)
-	var at: String = now.field[mini(maxi(int(p.place), 0), now.field.size() - 1)]
-	if m.has("plan"):
-		return m.plan % name_of(at) if "%s" in m.plan else m.plan
-	var called: String = m.get("short", m.name)
-	if hits.size() > 1:
-		return "%s hits both for %s" % [called, " and ".join(hits.map(func(h): return str(h.amount)))]
-	if hits.size() == 1:
-		return "%s hits %s for %d" % [called, name_of(hits[0].target), hits[0].amount]
-	return "%s %s %s" % [called, "on" if m.category == "status" else "hits", "everyone" if m.get("all", false) else name_of(at)]
+	var then: String = m.get("then", "")
+	b.icon = UiArt.plan_icon(m)
+	b.ring = 0.5 if then != "" else (1.0 if GameData.is_second_half(p.move) else 0.0)
+	var threats: Array = u.threats[i] if i < u.threats.size() else []
+	b.hits = threats.map(func(h): return _threat(h.target, h.amount))
+	if threats.is_empty() and then == "" and m.get("self", "") == "":
+		b.hits = _reaches(p).map(func(t): return _threat(t, 0))
+	b.bad = threats.any(func(h): return h.amount * 5 >= now.units[h.target].top * 2 or h.amount >= now.units[h.target].hp)
+	b.queue_redraw()
+
+
+## Who a plan lands on, as things stand.
+func _reaches(p: Dictionary) -> Array:
+	if GameData.move(p.move).get("all", false):
+		return now.field.filter(func(id): return now.units[id].hp > 0)
+	return [now.cover if now.cover != "" else now.field[mini(maxi(int(p.place), 0), now.field.size() - 1)]]
+
+
+func _threat(id: String, amount: int) -> Dictionary:
+	return {"amount": amount, "who": rules.who_is(id).c.species_id}
+
+
+## The same in words, for the panel: "Next: Pinch, 9 damage to Wick". Two moves
+## are named and no more, so they stay on one line.
+func next_words(id: String) -> String:
+	var u: Dictionary = now.units[id]
+	var said := PackedStringArray()
+	for i in u.plans.size():
+		var p: Dictionary = u.plans[i]
+		if p.get("stopped", "") != "" or p.get("done", false):
+			continue
+		var m := GameData.move(p.move)
+		var what: String = m.name
+		if m.get("then", "") != "":
+			what = "gets ready to use %s" % GameData.move(m.then).name
+		elif u.plans.size() > 1:
+			pass
+		elif m.has("plan"):
+			what += ", " + (m.plan % name_of(_reaches(p)[0]) if "%s" in m.plan else m.plan)
+		elif i < u.threats.size() and not u.threats[i].is_empty():
+			what += ", " + " and ".join(u.threats[i].map(func(h): return "%d damage to %s" % [h.amount, name_of(h.target)]))
+		said.append(what)
+	return "" if said.is_empty() else "Next: " + ", then ".join(said)
 
 
 ## ---- words
@@ -722,7 +743,7 @@ func _about(id: String) -> String:
 func _outlook(id: String, target: String) -> String:
 	if _who == "rook":
 		match id:
-			"read": return "Learn what %s is weak to. The next hit on it takes 1 more guard." % name_of(target)
+			"read": return "Learn what %s is weak to. The next hit on it takes 1 more guard.\n%s" % [name_of(target), next_words(target)]
 			"steady": return "%s's next attack is 50%% stronger." % name_of(target)
 			"call": return "%s takes the hits meant for %s. Those hits do 35%% less." % [name_of(target), name_of(rules.partner(target))]
 			"patch": return "Get %s back up." % name_of(target) if not rules.units[target].up() else "Patch %s up." % name_of(target)
@@ -746,7 +767,7 @@ func _hits() -> Array:
 		if not rules.units.has(at) or not rules.units[at].foe:
 			continue
 		if not out.has(at):
-			out[at] = {"who": at, "damage": 0, "mult": 1.0, "combo": "", "guard": rules.units[at].guard, "extra": PackedStringArray()}
+			out[at] = {"who": at, "damage": 0, "mult": 1.0, "combo": "", "fells": false, "guard": rules.units[at].guard, "extra": PackedStringArray()}
 		var r: Dictionary = out[at]
 		match e.t:
 			"hit":
@@ -760,6 +781,7 @@ func _hits() -> Array:
 				r.extra.append("It loses its move." if e.stopped else "It keeps its move this time.")
 			"faint":
 				r.extra = PackedStringArray(["Knocks it out."])
+				r.fells = true
 			"wake":
 				r.extra.append("Wakes it up.")
 			"status" when e.status == "Asleep":
@@ -791,26 +813,35 @@ func _show_result(r: Dictionary, type: String) -> void:
 	if u.known and r.mult != 1.0 and r.damage > 0:
 		_result_tag.text = ("Weak to " if r.mult > 1.0 else "Resists ") + type
 	_result_tag.add_theme_color_override("font_color", TYPE_COLORS.get(type, CREAM) if r.mult > 1.0 else MUTED)
-	var row := 0.0
 	var hurts: bool = r.damage > 0
-	_result.get_child(1).visible = hurts
-	_result_damage.visible = hurts
+	var guarded: bool = hurts and u.open == 0
+	_result_extra.text = " ".join(r.extra)
+	_result_next.text = "" if r.fells else next_words(r.who)
+	# A full panel sits a little closer, to stay clear of the keys.
+	var full := hurts and guarded and _result_extra.text != "" and _result_next.text != ""
+	var gap := 15.0 if full else 17.0
+	var y := 273.5 if full else 275.0
+	for part in [_result.get_child(1), _result_damage]:
+		part.visible = hurts
 	if hurts:
 		_result_damage.text = str(r.damage) + ("   " + COMBOS[r.combo] if r.combo != "" else "")
-		row += 18
-	_result_guard_word.position.y = 275 + row
-	_result_guard.position.y = 284.5 + row
-	_result_left.position.y = 275 + row
-	var guarded: bool = hurts and u.open == 0
+		_result.get_child(1).position.y = y
+		_result_damage.position.y = y - 3
+		y += gap
 	for part in [_result_guard_word, _result_guard, _result_left]:
 		part.visible = guarded
 	if guarded:
+		_result_guard_word.position.y = y
+		_result_guard.position.y = y + 9.5
+		_result_left.position.y = y
 		_result_guard.show_count(r.guard, u.full_guard, COLD)
 		_result_left.position.x = NOTES + 62 + u.full_guard * _result_guard.gap + 8
 		_result_left.text = "Breaks" if r.guard == 0 else ("%d left" % r.guard if r.guard < u.guard else "No change")
-		row += 18
-	_result_extra.position.y = 275 + row
-	_result_extra.text = " ".join(r.extra)
+		y += gap
+	_result_extra.position.y = y
+	if _result_extra.text != "":
+		y += gap
+	_result_next.position.y = y + 0.5
 
 
 ## A press that can't work says why.
@@ -933,7 +964,7 @@ func _follow() -> void:
 		var p: Plate = _plates[id]
 		if p.visible and stage.fighters.has(id):
 			var at := stage.over(id, true)
-			var room := 70.0 + 14.0 * (p.plans.size() - 1) if rules.units[id].foe else 46.0
+			var room := 73.0 + PLAN_ROW * (p.plans.size() - 1) if rules.units[id].foe else 46.0
 			# Two on a side need room next to each other.
 			if rules.units[id].foe and _plates.has("e1"):
 				at.x += 12 if id == "e0" else -12
@@ -949,7 +980,9 @@ func _follow() -> void:
 			_sign.position = (stage.over("owner") - Vector2(55, 34)).clamp(Vector2(0, 4), Vector2(522, 400))
 			_sign.position.y = _clear_of_plate(_sign.position, 34.0)
 		elif _plates.has("e0"):
-			_sign.position = _plates.e0.position + Vector2(54, -52)
+			# On the side with room. The camera can push the other one off screen.
+			var widest: float = _plates.e0.plans.reduce(func(w, b): return maxf(w, b.wide()) if b.visible else w, 0.0)
+			_sign.position = _plates.e0.position - Vector2(maxf(_plates.e0.bar.size.x, widest) * 0.5 + _sign.size.x - 6, 46)
 	if _remark.text != "":
 		var head := stage.over(_remark_by)
 		var tall := _remark.get_line_count() * 17.0
@@ -975,7 +1008,7 @@ func _over_head(id: String) -> Vector2:
 	if not _plates.has(id):
 		return stage.over("rook") - Vector2(0, 2)
 	var p: Plate = _plates[id]
-	var up: float = 56.0 + 14.0 * (p.plans.size() - 1) if rules.units[id].foe else 37.0
+	var up: float = 59.0 + PLAN_ROW * (p.plans.size() - 1) if rules.units[id].foe else 37.0
 	return p.position - Vector2(0, up + (13.0 if p.state.text != "" else 0.0))
 
 
@@ -1028,7 +1061,7 @@ func _clear_of_plate(at: Vector2, tall: float) -> float:
 	var p: Plate = _plates.get("e0")
 	if not p or not p.visible or p.position.x + p.bar.size.x * 0.5 < at.x:
 		return at.y
-	return maxf(minf(at.y, p.position.y - (56 if p.state.text == "" else 68) - 14 * (p.plans.size() - 1) - tall), 2.0)
+	return maxf(minf(at.y, p.position.y - (59 if p.state.text == "" else 71) - PLAN_ROW * (p.plans.size() - 1) - tall), 2.0)
 
 
 # Building --------------------------------------------------------------------
@@ -1121,8 +1154,8 @@ func _plate(u: BattleRules.Unit) -> Plate:
 	if u.foe:
 		# Guard and weaknesses share a line.
 		half = maxf(50.0, (u.full_guard * gap + (weaknesses(u.id) + resists(u.id)).size() * 15 + 36) * 0.5)
-	# An enemy with two moves shows two lines.
-	var y := -39.0 - 14.0 * (u.acts - 1) if u.foe else -20.0
+	# An enemy with two moves shows two rows.
+	var y := -42.0 - PLAN_ROW * (u.acts - 1) if u.foe else -20.0
 	p.who = _caps(p, 9)
 	p.who.add_theme_color_override("font_color", CREAM)
 	p.who.position = Vector2(-half, y - 15)
@@ -1165,19 +1198,10 @@ func _plate(u: BattleRules.Unit) -> Plate:
 		if i >= weaknesses(u.id).size():
 			UiArt.cross_out(icon)
 	for i in u.acts:
-		var plan := _label(p, 12 if rules.foes().size() < 2 else 11, GOLD, 580)
-		plan.size = Vector2(170, 18)
-		plan.position = Vector2(-85, y + 18 + 14 * i)
-		plan.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var plan := PlanBadge.new()
+		plan.position = Vector2(0, y + 33 + PLAN_ROW * i)
+		p.add_child(plan)
 		p.plans.append(plan)
-		var back := _picture(plan, Rect2())
-		back.texture = _soft_strip()
-		back.show_behind_parent = true
-		p.backs.append(back)
-		var strike := ColorRect.new()
-		strike.color = MUTED
-		plan.add_child(strike)
-		p.strikes.append(strike)
 	return p
 
 
@@ -1202,6 +1226,8 @@ func _build_result() -> void:
 	_result_left = _label(_result, 13, TAN)
 	_result_extra = _label(_result, 13, CREAM)
 	_result_extra.position.x = NOTES
+	_result_next = _label(_result, 12, TAN)
+	_result_next.position.x = NOTES
 	_result.hide()
 
 
@@ -1253,14 +1279,6 @@ func _label(parent: Node, font_size: float, color: Color, weight := 430) -> Labe
 func _edge(l: Label) -> void:
 	l.add_theme_color_override("font_outline_color", Color("#0A0C14D8"))
 	l.add_theme_constant_override("outline_size", 5)
-
-
-## Dark in the middle, gone at both ends.
-static func _soft_strip() -> GradientTexture2D:
-	var strip := DialogueBox._fade(Color("#0A0C1400"), Color("#0A0C1400"), false)
-	strip.gradient.add_point(0.16, Color("#0A0C14D0"))
-	strip.gradient.add_point(0.84, Color("#0A0C14D0"))
-	return strip
 
 
 func _caps(parent: Node, font_size: int) -> Label:

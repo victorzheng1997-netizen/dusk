@@ -14,6 +14,11 @@ static func move(id: String) -> Dictionary:
 	return _table("moves").get(id, {})
 
 
+## Whether it's what another move gets ready for, as Climb does for Dive.
+static func is_second_half(id: String) -> bool:
+	return _table("moves").values().any(func(m): return m.get("then", "") == id)
+
+
 static func clue(id: String) -> Dictionary:
 	return _table("clues").get(id, {})
 

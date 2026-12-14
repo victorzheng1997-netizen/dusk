@@ -95,7 +95,8 @@ listed here, people and models alike.
   battle sprites, the harbour texture and prop kit, UI frames, battle
   backdrop and title art, and the first draft of the harbour story script.
   Sol painted image-generation references first, then reduced and
-  hand-cleaned them to the grid. The eight flat type icons. Rook's battle
+  hand-cleaned them to the grid. The eight flat type icons and the three
+  for enemy moves that don't hit. Rook's battle
   animations and Bellfry's portrait. Credited as
   co-author on the commits that contain its work.
 - **Gemini 4 Neon** (Google, via Antigravity): dev tools. The event-driven

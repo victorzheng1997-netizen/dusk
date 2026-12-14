@@ -260,16 +260,50 @@ func test_nobody_able_to_fight_is_a_loss():
 	b.free()
 
 
-## Two enemies' plans sit side by side, whatever they mean to do.
-func test_plans_fit_next_to_each_other():
-	var b := await _open("pike", [Creature.create("gull", 10)])
-	var font := b.hud._plates.e0.plans[0].get_theme_font("font") as Font
-	for d in GameData.battle("pike").enemies:
-		for id in d.plans:
-			var words: String = GameData.move(id).get("plan", "%s hits Wick for 28" % GameData.move(id).get("short", GameData.move(id).name))
-			var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			T.ok(wide < 134, "%s is %d wide" % [words, wide])
+## Each enemy's next move in pictures, with the words in the panel.
+func test_a_plan_shows_its_damage_and_whoever_it_hits():
+	var b := await _open("pike", [Creature.create("gull", 12)])
+	var plan := func(move: String, charge := "") -> PlanBadge:
+		b.rules.units.e0.charge = charge
+		b.rules.units.e0.plans = [{"move": move, "place": 1, "stopped": ""}]
+		b.hud.refresh(b.rules.now())
+		return b.hud._plates.e0.plans[0]
+	var badge: PlanBadge = plan.call("gust")
+	var lands: Dictionary = b.rules.now().units.e0.threats[0][0]
+	T.ok(badge.visible and badge.ring == 0.0)
+	T.eq(badge.hits.map(func(h): return [h.amount, h.who]), [[lands.amount, b.rules.units[lands.target].c.species_id]])
+	T.eq(b.hud.next_words("e0"), "Next: Gust, %d damage to %s" % [lands.amount, b.hud.name_of(lands.target)])
+	T.ok(badge.wide() < 106, "leaves room for the enemy beside it: %d" % badge.wide())
+	badge = plan.call("climb")
+	T.eq([badge.ring, badge.hits], [0.5, []], "getting ready hits nobody yet")
+	T.eq(b.hud.next_words("e0"), "Next: gets ready to use Dive")
+	badge = plan.call("dive", "dive")
+	T.ok(badge.ring == 1.0 and badge.hits.size() == 1 and badge.bad)
+	badge = plan.call("shell_up")
+	T.eq(badge.hits, [], "it looks after itself")
+	T.eq(b.hud.next_words("e0"), "Next: Shell Up, takes half damage")
+	badge = plan.call("low_growl")
+	T.eq(badge.hits.map(func(h): return h.amount), [0, 0], "both faces, no damage")
+	b.rules.units.e0.plans = [{"move": "gust", "place": 1, "stopped": "broken"}]
+	b.hud.refresh(b.rules.now())
+	T.ok(badge.visible and badge.stopped, "crossed out")
+	T.eq(b.hud.next_words("e0"), "")
+	b.rules.units.e0.plans = [{"move": "deep_breath", "place": 0, "stopped": ""}, {"move": "lunge", "place": 0, "stopped": ""}]
+	b.hud.refresh(b.rules.now())
+	T.eq(b.hud.next_words("e0"), "Next: gets ready to use Toll, then Lunge", "two are only named")
 	await _done(b)
+
+
+func test_every_creature_has_a_face_for_the_badge():
+	for id in GameData._table("species"):
+		T.ok(PlanBadge.HEADS.has(id) and ResourceLoader.exists("res://art/world/battle/%s/idle.png" % id), id)
+
+
+func test_moves_that_do_not_hit_have_their_own_picture():
+	for pair in [["shell_up", "guard"], ["mourning_cry", "sleep"], ["low_growl", "weaken"]]:
+		T.eq(UiArt.plan_icon(GameData.move(pair[0])).resource_path, "res://art/ui/plan_%s.png" % pair[1])
+	T.eq(UiArt.plan_icon(GameData.move("climb")), UiArt.type_icon("Wind"))
+	T.eq(UiArt.plan_icon(GameData.move("cinder_scatter")), UiArt.type_icon("Fire"), "a hit shows its type")
 
 
 func test_every_weakness_shows_clear_of_the_guard():

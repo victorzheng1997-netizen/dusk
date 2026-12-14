@@ -20,6 +20,15 @@ static func type_icon(type: String) -> Texture2D:
 	return load(p) if ResourceLoader.exists(p) else null
 
 
+## What an enemy's next move looks like: its type if it's a hit, or what it does.
+static func plan_icon(m: Dictionary) -> Texture2D:
+	if m.get("then", "") != "":
+		return type_icon(GameData.move(m.then).type)
+	var does: String = {"Braced": "guard", "Asleep": "sleep", "Shaken": "weaken"}.get(m.get("self", m.get("gives", "")), "") if m.category == "status" else ""
+	var p := DIR + "plan_%s.png" % does
+	return load(p) if does != "" and ResourceLoader.exists(p) else type_icon(m.type)
+
+
 ## Faded, with a line through it: a type that does little.
 static func cross_out(icon: Control) -> void:
 	icon.self_modulate = Color(1, 1, 1, 0.5)
