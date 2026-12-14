@@ -95,6 +95,7 @@ class Plate extends Control:
 	var icons: Array[TextureRect] = []
 	var plans: Array[Label] = []
 	var strikes: Array[ColorRect] = []
+	var backs: Array[TextureRect] = []   # behind a plan that would hurt
 
 
 ## 1 reads at an ordinary pace, 0 doesn't wait at all.
@@ -165,6 +166,8 @@ func open(fight: BattleRules, battle: Dictionary, on: BattleStage) -> void:
 	_plates.clear()
 	for u: BattleRules.Unit in rules.units.values():
 		_plates[u.id] = _plate(u)
+		for l in _plates[u.id].find_children("*", "Label", true, false):
+			_edge(l)
 	_sign.text = str(rules.helper.get("sign", ""))
 	for label in _tabs + [_note, _type, _text, _speaker, _remark]:
 		label.text = ""
@@ -246,7 +249,7 @@ func _show_plate(id: String, p: Plate, u: Dictionary) -> void:
 		if p.icons[i].get_child_count() > 0:
 			p.icons[i].get_child(0).visible = u.known
 	for i in p.plans.size():
-		_show_plan(id, p.plans[i], p.strikes[i], u, i)
+		_show_plan(id, p.plans[i], p.strikes[i], p.backs[i], u, i)
 
 
 ## The types it's weak to that the player has met.
@@ -280,19 +283,22 @@ static func shown(condition: String) -> String:
 	return SHOWN.get(condition, condition.capitalize())
 
 
-func _show_plan(id: String, l: Label, strike: ColorRect, u: Dictionary, i: int) -> void:
+func _show_plan(id: String, l: Label, strike: ColorRect, back: TextureRect, u: Dictionary, i: int) -> void:
 	var p: Dictionary = u.plans[i] if i < u.plans.size() else {}
 	var stopped: bool = p.get("stopped", "") != ""
 	l.text = "" if p.is_empty() or (p.get("done", false) and not stopped) else _plan_text(p, u.threats[i] if i < u.threats.size() else [])
 	strike.visible = stopped and l.text != ""
+	var wide := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 	if strike.visible:
-		var wide := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 		strike.size = Vector2(wide + 6, 1.2)
 		strike.position = Vector2((l.size.x - wide) * 0.5 - 3, l.size.y * 0.56)
 	var bad := false
 	for h in (u.threats[i] if i < u.threats.size() else []):
 		bad = bad or h.amount * 5 >= now.units[h.target].top * 2 or h.amount >= now.units[h.target].hp
 	l.add_theme_color_override("font_color", MUTED if stopped else (RUST if bad else GOLD))
+	back.visible = bad and not stopped and l.text != ""
+	back.size = Vector2(wide + 36, l.size.y - 2)
+	back.position = Vector2((l.size.x - back.size.x) * 0.5, 1)
 
 
 func _plan_text(p: Dictionary, hits: Array) -> String:
@@ -302,10 +308,10 @@ func _plan_text(p: Dictionary, hits: Array) -> String:
 		return m.plan % name_of(at) if "%s" in m.plan else m.plan
 	var called: String = m.get("short", m.name)
 	if hits.size() > 1:
-		return "%s on both  %s" % [called, ", ".join(hits.map(func(h): return str(h.amount)))]
+		return "%s hits both for %s" % [called, " and ".join(hits.map(func(h): return str(h.amount)))]
 	if hits.size() == 1:
-		return "%s on %s  %d" % [called, name_of(hits[0].target), hits[0].amount]
-	return "%s on %s" % [called, "everyone" if m.get("all", false) else name_of(at)]
+		return "%s hits %s for %d" % [called, name_of(hits[0].target), hits[0].amount]
+	return "%s %s %s" % [called, "on" if m.category == "status" else "hits", "everyone" if m.get("all", false) else name_of(at)]
 
 
 ## ---- words
@@ -1039,6 +1045,7 @@ func _build() -> void:
 	_sign = _label(self, 12, RUST, 560)
 	_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sign.size = Vector2(110, 32)
+	_edge(_sign)
 	_menu = Control.new()
 	_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_menu)
@@ -1073,8 +1080,7 @@ func _build() -> void:
 	_remark.add_theme_constant_override("line_spacing", -3)
 	_remark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_remark.size = Vector2(128, 18)
-	_remark.add_theme_color_override("font_outline_color", Color("#0A0C14D8"))
-	_remark.add_theme_constant_override("outline_size", 5)
+	_edge(_remark)
 	_effort_word = _label(self, 12, GOLD, 600)
 	_effort_word.text = "Effort"
 	_effort_word.position = Vector2(518, 230.5)
@@ -1164,6 +1170,10 @@ func _plate(u: BattleRules.Unit) -> Plate:
 		plan.position = Vector2(-85, y + 18 + 14 * i)
 		plan.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		p.plans.append(plan)
+		var back := _picture(plan, Rect2())
+		back.texture = _soft_strip()
+		back.show_behind_parent = true
+		p.backs.append(back)
 		var strike := ColorRect.new()
 		strike.color = MUTED
 		plan.add_child(strike)
@@ -1237,6 +1247,20 @@ func _label(parent: Node, font_size: float, color: Color, weight := 430) -> Labe
 	l.add_theme_color_override("font_color", color)
 	parent.add_child(l)
 	return l
+
+
+## A dark edge, for words over the scene: lit windows sit right behind them.
+func _edge(l: Label) -> void:
+	l.add_theme_color_override("font_outline_color", Color("#0A0C14D8"))
+	l.add_theme_constant_override("outline_size", 5)
+
+
+## Dark in the middle, gone at both ends.
+static func _soft_strip() -> GradientTexture2D:
+	var strip := DialogueBox._fade(Color("#0A0C1400"), Color("#0A0C1400"), false)
+	strip.gradient.add_point(0.16, Color("#0A0C14D0"))
+	strip.gradient.add_point(0.84, Color("#0A0C14D0"))
+	return strip
 
 
 func _caps(parent: Node, font_size: int) -> Label:

@@ -266,8 +266,9 @@ func test_plans_fit_next_to_each_other():
 	var font := b.hud._plates.e0.plans[0].get_theme_font("font") as Font
 	for d in GameData.battle("pike").enemies:
 		for id in d.plans:
-			var words: String = GameData.move(id).get("plan", "%s on Wick  99" % GameData.move(id).get("short", GameData.move(id).name))
-			T.ok(font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x < 134, words)
+			var words: String = GameData.move(id).get("plan", "%s hits Wick for 28" % GameData.move(id).get("short", GameData.move(id).name))
+			var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			T.ok(wide < 134, "%s is %d wide" % [words, wide])
 	await _done(b)
 
 
