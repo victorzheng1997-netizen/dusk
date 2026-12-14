@@ -67,6 +67,7 @@ Without this rule, Mourning Cry every round would mean a lone enemy never acts a
 | Study | Free | Shows an enemy's weaknesses. The next damaging hit on it wears down 1 extra guard, whatever its type. |
 | Encourage | 1 | A creature's next attack is 50% stronger. Clears Weakened. |
 | Cover | 1 | One creature takes every hit meant for the other this round, and takes a third less from those hits. Doesn't stop moves that hit everyone. |
+| Call | 2 | Rook whistles Ada's three notes. A friend who is staying at Ada's runs in, makes their one move and goes home. Once each per fight. Only listed when somebody is there. |
 | Patch up | 2 | Heals just under half. Clears Burned and Soaked. Gets a fainted creature up with less. Twice a fight. |
 | Confront | Free | Uses something Rook has found out against whoever is behind the fight. Once a fight. |
 
@@ -108,7 +109,7 @@ Every move shows its type, its cost and one plain sentence. Accuracy goes. Side 
 | Creature | Moves |
 |---|---|
 | Wick | Lunge (builds 1), Ember Flick (builds 1, burns), Low Growl (free, shakes all enemies), **Black Flame** (3, wears down 1 extra guard if they're weak to it) |
-| Mourngull | Peck (builds 1), Gust (builds 1), Mourning Cry (2, sleep), **Squall** (2, hits all) |
+| Greywing | Peck (builds 1), Gust (builds 1), Mourning Cry (2, sleep), **Squall** (2, hits all) |
 | Tinclaw | Pinch (builds 1), Brine Spray (builds 1, soaks), Shell Up (free, Braced; an enemy also gets back 1 guard) |
 | Haarmoth | Gust (builds 1), Hold Fast (free, Braced), Low Growl (free, shakes all) |
 | Drownbell | Lunge, Brine Spray, Low Growl, **Toll** (enemy only, two rounds, hits everyone) |
@@ -151,8 +152,12 @@ Everything else in the damage sum stays as it is today. These come from the roug
 | Wild Tinclaw | Tinclaw | 3 | Break its guard, then offer food. |
 | Wild Haarmoth | Haarmoth | 3 | It keeps you Weakened. Sit still to befriend it. |
 | Ferris | Haarmoth, two moves a round | 5 | Surviving two moves from one enemy. |
-| Pike | Mourngull and Tinclaw | 3 each | The fight Vic has played. Pike shouts an order every other round. |
+| Pike | Bellfry and Tinclaw | 3 each | The fight Vic has played. Pike shouts an order every other round. |
 | Drownbell | Drownbell, two moves a round | 5 | The bell rings every other round and it hits harder. Rook can grab the rope. |
+
+**Names.** Friends go by their own names and strangers by their kind, so Crumb can face Pike's Tinclaw. Story fights never use a kind everyone travels with, which is why Pike has a Bellfry.
+
+**A full team.** Story fights are built for two. Each friend in reserve who can fight gives the enemies 5% more health and makes them hit 25% harder. Wild fights and the lesson don't change.
 
 A lone enemy that matters gets **two moves a round**, otherwise three actions against one is no contest. Stopping it costs it one of the two, so it always does something. Enemies have more health than a befriended one of the same level: about 1.5 times in pairs, up to 2.5 times alone, and the numbers are in `battles.json`.
 
@@ -192,7 +197,7 @@ As in the rough fight: a large painting of whoever is acting, moves in a list, p
 
 After a win everyone gets 30% of their health back, and a fainted friend gets up. A win has a short piece of music, Pike's is longer, and a new friend gets Wick's waltz. Drownbell's ends on its bell.
 
-In the code, Study is still `read`, Encourage `steady`, Cover `call` and Weakened `Shaken`.
+In the code, Study is still `read`, Encourage `steady`, Cover `call`, Call `whistle` and Weakened `Shaken`. A creature's one move when called is `favour` in `species.json`, or else its strongest.
 - The enemies' half of a round takes six seconds at most, and J skips ahead.
 
 The flat icons replace the old ones everywhere in the game.

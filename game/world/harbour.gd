@@ -122,6 +122,7 @@ func _add_screens() -> void:
 	add_child(pause_menu)
 	pause_menu.open_case_file.connect(func(): case_ui.open.call_deferred())
 	pause_menu.party_changed.connect(Game.autosave)
+	pause_menu.party_changed.connect(refresh)
 	pause_menu.open_log.connect(func(): dialogue.open_log.call_deferred())
 	var sound := HarbourSound.new()
 	sound.name = "HarbourSound"
@@ -280,7 +281,7 @@ func action_for(target: Dictionary) -> String:
 		return "Listen"
 	if target.label == "wick_idle":
 		return "Talk to Wick"
-	if target.label in ["gull", "wild_tinclaw", "wild_haarmoth", "ring"]:
+	if target.label in ["gull", "wild_tinclaw", "wild_haarmoth", "ring"] or target.label.begins_with(Residents.LABEL):
 		return "Approach"
 	return "Talk" if target.actor else "Examine"
 
@@ -346,7 +347,7 @@ func _on_befriend(species: String, level: int) -> void:
 	var c := Creature.create(species, level)
 	if c and not Game.state.knows(species):
 		Game.choose_who_rests = not Game.state.welcome(c)
-		dialogue.show_toast("%s joined the party" % GameData.speaker(species).get("name", c.display_name()))
+		dialogue.show_toast("%s joined the party" % c.own_name())
 
 
 func _process(_delta: float) -> void:

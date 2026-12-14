@@ -16,12 +16,14 @@ const FILL := 4.4
 ## and the second enemy are in front. One alone stands at the arena's spread.
 const FRIENDS := [Vector3(-1.05, 0, 0.62), Vector3(-2.2, 0, -0.5)]
 const FOES := [Vector3(2.75, 0, -0.5), Vector3(0.98, 0, 0.62)]
+## Where somebody Rook whistled for makes their move.
+const HELPER := Vector3(-0.6, 0, 1.25)
 ## Aim low, so the fight stands clear of the words.
 const AIM := Vector3(0, -0.42, 0)
 const CLIMB := 0.75
 ## Moves without art or a sound of their own borrow the nearest.
 const LOOKS := {"black_flame": "ember_flick", "squall": "gust", "dive": "peck", "toll": "mourning_cry",
-	"climb": "gust", "deep_breath": "low_growl"}
+	"climb": "gust", "deep_breath": "low_growl", "shelter": "shell_up", "thick_fog": "gust"}
 
 var fighters := {}
 var _fx: BattleEffects
@@ -37,6 +39,9 @@ var _owner: Node3D
 var _owner_pos: Vector3
 var _return_pos: Vector3
 var _return_facing: Vector2
+var _rook_does := ""
+var _centre: Vector3
+var _rook_moves: Tween
 var _fill_pos: Vector3
 var _fill_range: float
 var _fill_energy: float
@@ -47,6 +52,7 @@ var _fill_energy: float
 func enter(battle_id: String, friends: Dictionary, foes: Dictionary, boss: Node3D = null) -> void:
 	var arena: Dictionary = HarbourLayout.ARENAS[battle_id]
 	var centre: Vector3 = arena.centre
+	_centre = centre
 	_return_pos = _rook.global_position
 	_return_facing = _rook.facing_vec
 	for actor in [_rook, _wick]:
@@ -76,6 +82,7 @@ func enter(battle_id: String, friends: Dictionary, foes: Dictionary, boss: Node3
 			_slide(_owner, centre + arena.owner)
 	await _rig.frame_battle(centre + AIM)
 	_rook.face_toward(centre)
+	pose_rook("fight")
 	for f: BattleFighter in fighters.values():
 		f.set_physics_process(true)
 	pose_reached.emit("ready")
@@ -91,7 +98,7 @@ func _line_up(group: Dictionary, centre: Vector3, spots: Array, alone: float) ->
 
 
 func exit() -> void:
-	for t: Tween in [_hush, _jolt]:
+	for t: Tween in [_hush, _jolt, _rook_moves]:
 		if t:
 			t.kill()
 	_rig._cam.v_offset = 0.0
@@ -106,6 +113,7 @@ func exit() -> void:
 	fill.position = _fill_pos
 	fill.omni_range = _fill_range
 	fill.light_energy = _fill_energy
+	_rook_does = ""
 	_rook.set_pose("")
 	_wick._trail.clear()
 	_wick.show()
@@ -144,6 +152,35 @@ func _spawn(id: String, species: String, foe: bool, at: Vector3) -> BattleFighte
 	fighter.set_physics_process(false)
 	fighters[id] = fighter
 	return fighter
+
+
+## A friend from Ada's comes in past Rook, and goes back the same way.
+func arrive(id: String, species: String) -> void:
+	var mark := to_local(_centre + HELPER)
+	var f := _spawn(id, species, false, to_global(mark))
+	f.position = mark - Vector3.RIGHT * 2.6
+	f.reset_physics_interpolation()
+	f.ink.set_shader_parameter("dissolve", 1.0)
+	f.set_pose("attack" if species == "haarmoth" else "windup")
+	var t := f.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	t.tween_property(f, "position", mark, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(f.ink, "shader_parameter/dissolve", 0.0, 0.2)
+	t.tween_callback(f.set_pose.bind("idle"))
+	await t.finished
+	_scuff(f, f.forward, 4)
+
+
+func depart(id: String) -> void:
+	var f: BattleFighter = fighters.get(id)
+	if not f:
+		return
+	f.flip_h = true
+	var t := f.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	t.tween_property(f, "position", f.home - Vector3.RIGHT * 2.6, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(f.ink, "shader_parameter/dissolve", 1.0, 0.2).set_delay(0.22)
+	await t.finished
+	fighters.erase(id)
+	f.free()
 
 
 ## Exchange doubles in the same pool of light without rebuilding the stage.
@@ -389,8 +426,33 @@ func crack(who: String) -> void:
 
 
 ## Rook's hand in it. `pose` is Rook's, `who` is whoever it's for.
+## Rook's own two-frame actions. "fight" is how they stand in between. Anything
+## else is a single story pose.
+func pose_rook(action: String) -> void:
+	if action == _rook_does:
+		return
+	_rook_does = action
+	if _rook_moves:
+		_rook_moves.kill()
+	if not _rook._has_frame("pose_%s_0" % action):
+		_rook.set_pose(action)
+		return
+	_rook.set_pose(action + "_0")
+	if not _rook._has_frame("pose_%s_1" % action):
+		return
+	var beat: float = {"fight": 0.95, "study": 0.42, "win": 0.6}.get(action, 0.2)
+	_rook_moves = create_tween()
+	_rook_moves.tween_interval(beat)
+	_rook_moves.tween_callback(_rook.set_pose.bind(action + "_1"))
+	# Breathing and writing go round. The rest hold where they land.
+	if action in ["fight", "study"]:
+		_rook_moves.tween_interval(beat)
+		_rook_moves.tween_callback(_rook.set_pose.bind(action + "_0"))
+		_rook_moves.set_loops()
+
+
 func encourage(pose: String, who: String, tint: Color, sparks := false) -> void:
-	_rook.set_pose(pose)
+	pose_rook(pose)
 	if not fighters.has(who):
 		return
 	var foot: Vector3 = fighters[who].position + BattleEffects.FRONT + Vector3.UP * 0.05
@@ -414,7 +476,7 @@ func cover(who: String, other: String) -> void:
 
 
 func settle() -> void:
-	_rook.set_pose("")
+	pose_rook("fight")
 	for s: BattleFighter in fighters.values():
 		if s.covering:
 			s.covering = false

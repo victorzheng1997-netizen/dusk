@@ -39,6 +39,7 @@ const CLIPS := {
 
 var _players: Array[AudioStreamPlayer] = []
 var _next := {}
+var _whistled: AudioStreamWAV
 
 
 func _ready() -> void:
@@ -50,17 +51,24 @@ func _ready() -> void:
 		_players.append(player)
 
 
+## Ada's three falling notes, as they sound in the prologue.
+static func _whistle() -> AudioStreamWAV:
+	return preload("res://prologue/call_sounds.gd").whistle()
+
+
 func is_playing() -> bool:
 	return _players.any(func(p: AudioStreamPlayer) -> bool: return p.playing)
 
 
 func play_cue(cue: String) -> void:
-	if not CLIPS.has(cue):
+	if cue == "ada_whistle" and not _whistled:
+		_whistled = _whistle()
+	if not CLIPS.has(cue) and cue != "ada_whistle":
 		return
 	# Skip overflow so a burst of inputs cannot cut off a playing story cue.
 	for player in _players:
 		if not player.playing:
-			var clips: Array = CLIPS[cue]
+			var clips: Array = CLIPS.get(cue, [_whistled])
 			var index: int = _next.get(cue, 0)
 			player.stream = clips[index]
 			_next[cue] = (index + 1) % clips.size()

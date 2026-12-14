@@ -137,7 +137,7 @@ The remaining mystery outline is Claude's proposal. The cast and scenes below us
 | **Kit** | 22. Idolized Ada and wants to help, maybe too much. | Works nights for Coyle. Ada trusted Kit with the meeting time, and Kit told Coyle without knowing what would happen. |
 | **Bryony Hale** | Innkeeper of the Drowned Lantern. Hears everything, sells nothing for free. | Pays Coyle "insurance" |
 | **Coyle's lads** | Dockhands and ring muscle. The mayor's street-level people. | They are the shady fights around town |
-| **Gull** | Ada's own creature, a Mourngull. It vanished the night she died. Found hiding in the marsh, traumatised. | It saw the planks being sawn and swapped. It is the witness. |
+| **Gull** | Ada's own creature, a Greywing. It vanished the night she died. Found hiding in the marsh, traumatised. | It saw the planks being sawn and swapped. It is the witness. |
 
 ### 6.2 The truth (spoilers, for the team only)
 
@@ -214,7 +214,7 @@ The remaining mystery outline is Claude's proposal. The cast and scenes below us
 - Some creatures can only be befriended outside battle, as story events. Gull is one.
 - **Witness creatures (decided: grounded).** Wick speaks to Rook. Other creatures communicate through behaviour. None show visions. Testimony is behaviour the detective reads: leading Rook somewhere, digging something up, cowering at a voice, refusing a place, reacting to a smell. Rook's narration says what it means, and the clue goes into the case file. Wick does this throughout, and so do befriended witnesses.
 - **Party (decided).** Wick holds one of the four places permanently. She can switch out of a fight. Up to three other creatures can join her.
-- **Chapter 1 roster:** about 8 species. Wick (fully grown and experienced from the start), Gull the Mourngull, and 6 coastal and marsh creatures drawn from the earlier ideas (Haarmoth, Lurkel, Tinclaw, Drownbell), redrawn through the pipeline. The fighters used by Coyle's ring should look scarred and overbred.
+- **Chapter 1 roster:** about 8 species. Wick (fully grown and experienced from the start), Gull the Greywing, and 6 coastal and marsh creatures drawn from the earlier ideas (Haarmoth, Lurkel, Tinclaw, Drownbell), redrawn through the pipeline. The fighters used by Coyle's ring should look scarred and overbred.
 - **Creature journal:** an entry for each creature seen or befriended, with painted art.
 
 **7.5 Battles** (proposal)

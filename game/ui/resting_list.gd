@@ -31,7 +31,7 @@ func refresh(friends: Array, index := selected) -> void:
 		portrait.size = Vector2(34, 34)
 		portrait.texture = PartyRoster.portrait_of(c)
 		row.add_child(portrait)
-		for part: Array in [[c.display_name(), 0, PartyRoster.CREAM], ["Lv %d" % c.level, 16, PartyRoster.GOLD]]:
+		for part: Array in [[c.own_name(), 0, PartyRoster.CREAM], ["Lv %d" % c.level, 16, PartyRoster.GOLD]]:
 			var label := Label.new()
 			label.text = part[0]
 			label.position = Vector2(46, part[1] - 2)

@@ -17,7 +17,7 @@ Team battles are live. See the [battle bible](../battle-bible.md) for current ru
 
 ## What exists now
 
-The [current reward](../../game/battle/battle_rules.gd) goes to the travelling party on victory or friendship. A scripted peaceful solution can pay the same amount. Resting friends miss that growth. [Creatures](../../game/battle/creature.gd) use cubic XP thresholds and forget the oldest move on learning a fifth. Implement permanent learning before expanding the kits.
+The [current reward](../../game/battle/battle_rules.gd) goes to the travelling party on victory or friendship. A scripted peaceful solution can pay the same amount. Friends at Ada's earn the same amount (Vic, 13 December). [Creatures](../../game/battle/creature.gd) use cubic XP thresholds and forget the oldest move on learning a fifth. Implement permanent learning before expanding the kits.
 
 ## Proposed levels and points
 
@@ -124,7 +124,7 @@ Use the rework’s effort bands. Plain attacks build 1, light support is free, s
 | Creature | Early | 13 to 20 | 24 to 26 | 31 to 34 |
 |---|---|---|---|---|
 | Wick | Ember Flick 1, Lunge 1, Low Growl 8, Black Flame 11 | **Heel 19** (move in front, brace) | **Kindle 25** (strong against Burned, ends it) | **Last Light 33** (Fire, both foes) |
-| Mourngull | Peck 1, Gust 1, Mourning Cry 9, Squall 10 | **Salt Wing 19** (physical Wind) | **Tailwind 25** (brace ally) | **Harbour Dive 32** |
+| Greywing | Peck 1, Gust 1, Mourning Cry 9, Squall 10 | **Salt Wing 19** (physical Wind) | **Tailwind 25** (brace ally) | **Harbour Dive 32** |
 | Kilnback | Ember Flick 1, Shell Up 1, Banked Coal 8 | Kiln Heave 13, **Stoke 19** (ally's next Fire attack) | **Hearthwall 26** (cover and brace) | **Open Kiln 33** |
 | Fenlure | Brine Spray 1, Marsh Snare 1, Low Growl 9 | Undertow 14, **Reed Veil 20** (protect ally from one status) | **Drag Under 26** (strong against Exposed) | **Floodmark 33** |
 
@@ -150,7 +150,7 @@ The first team build excludes traits. The following 28 ideas cover the first two
 | Creature | First trait | Second trait at 20 |
 |---|---|---|
 | Wick | **Faithful**, takes 15% less when using Cover | **Low Light**, deals 15% more below half HP |
-| Mourngull | **Lookout**, first hit on a foe preparing an attack wears 1 extra guard, once per round | **Sea Legs**, stops the first Soaked per battle |
+| Greywing | **Lookout**, first hit on a foe preparing an attack wears 1 extra guard, once per round | **Sea Legs**, stops the first Soaked per battle |
 | Tinclaw | **Hard Shell**, takes 20% less from the first hit each battle | **Salvager**, gains 1 effort when a foe's guard breaks, once per battle |
 | Haarmoth | **Soft Wings**, takes 15% less from physical hits while above half HP | **Dust**, the first Weakened it applies lasts 1 extra round |
 | Drownbell | **Deep Toll**, Weakened foes deal 10% less to it | **Undertide**, deals 15% more to Soaked foes |

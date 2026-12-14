@@ -2,7 +2,7 @@
 
 **Approved 13 December 2026.** The chart adds 28 matchups. All 36 [original cells](../../game/battle/type_chart.gd) and all 14 [implemented species](../../game/data/species.json) stay as they are. [Try the calculator](matchups.html) or return to the [battle bible](../battle-bible.md).
 
-**Dark beats and resists Electric.** Think of a blackout swallowing the light. Dark gets its first resistance. Electric still punishes Mourngull, but Haarmoth and Drownbell each cancel that weakness with Dark. Wick already has a good answer to both new types. Black Flame also strips two guard from a pure Electric enemy for three effort.
+**Dark beats and resists Electric.** Think of a blackout swallowing the light. Dark gets its first resistance. Electric still punishes Greywing, but Haarmoth and Drownbell each cancel that weakness with Dark. Wick already has a good answer to both new types. Black Flame also strips two guard from a pure Electric enemy for three effort.
 
 ## How to read the chart
 

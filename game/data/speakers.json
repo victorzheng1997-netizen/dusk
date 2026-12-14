@@ -9,8 +9,8 @@
     "name": "Drownbell",
     "portrait_dir": "res://art/portraits/drownbell"
   },
-  "haarmoth": {"name": "Haarmoth", "portrait_dir": "res://art/portraits/haarmoth"},
-  "tinclaw": {"name": "Tinclaw", "portrait_dir": "res://art/portraits/tinclaw"},
+  "haarmoth": {"name": "Brim", "portrait_dir": "res://art/portraits/haarmoth"},
+  "tinclaw": {"name": "Crumb", "portrait_dir": "res://art/portraits/tinclaw"},
   "ferris": {"name": "Ferris", "voice": 0.86, "portrait_dir": "res://art/portraits/ferris"},
   "bryony": {"name": "Bryony Hale", "voice": 0.8, "portrait_dir": "res://art/portraits/bryony"},
   "lettie": {"name": "Lettie Morrow", "voice": 1.04, "portrait_dir": "res://art/portraits/lettie"},

@@ -307,3 +307,20 @@ wick(sad): I know who tied it.
 > The chair from downstairs. One leg is a little shorter than the others.
 rook(grieving): She'd sit here till I fell asleep. I could tell when she got up.
 > Rook rocks it once. A soft knock against the boards.
+
+# Friends who stay at Ada's. The party page opens afterwards.
+=== home_gull
+gull(trusting): Gull's found the one thread on the armchair that comes loose. There's less armchair than there was this morning.
+@end
+
+=== home_tinclaw
+tinclaw(neutral): Crumb's pushed the biscuit tin into the corner and backed in beside it. Both lids are shut.
+@end
+
+=== home_haarmoth
+haarmoth(neutral): Brim's hanging off the lampshade, asleep. Half the kitchen's gone dim.
+@end
+
+=== home_someone
+> They look up at Rook, then over at the door.
+@end

@@ -89,14 +89,16 @@ rook(neutral): I know. I'm trying to think how I'd start that call.
 @end
 
 === tinclaw_join
-tinclaw(neutral): Wick's finished her half of the biscuit before Tinclaw's even turned its half over. Into the bait pot it goes.
+tinclaw(neutral): Wick's finished her half of the biscuit before the Tinclaw's even turned its half over. Into the bait pot it goes.
 rook(wry): Saving it for later?
-> Tinclaw joins the party.
+rook(warm): Come on, then, Crumb.
+> Crumb joins the party.
 @end
 
 === haarmoth_join
-haarmoth(neutral): Rook holds still. Something tickles, light as an eyelash. Haarmoth's landed on the brim of their hat.
-> Haarmoth joins the party.
+haarmoth(neutral): Rook holds still. Something tickles, light as an eyelash. The Haarmoth's landed on the brim of their hat.
+rook(warm): You can stay there if you like, Brim.
+> Brim joins the party.
 @end
 
 === wild_win

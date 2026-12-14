@@ -132,7 +132,7 @@ func close() -> void:
 func party_lines() -> Array[String]:
 	var out: Array[String] = []
 	for c in Game.state.party:
-		out.append("%s  Lv %d  HP %d/%d" % [c.display_name(), c.level, c.hp, c.max_hp()])
+		out.append("%s  Lv %d  HP %d/%d" % [c.own_name(), c.level, c.hp, c.max_hp()])
 	return out
 
 
@@ -143,6 +143,12 @@ func open_newcomer() -> bool:
 	_newcomer = true
 	_on_chosen("Party")
 	return true
+
+
+## Straight to the party, from someone at Ada's.
+func open_party() -> void:
+	if not Game.state.resting.is_empty() and open():
+		_on_chosen("Party")
 
 
 func _first_to_rest() -> int:
@@ -161,16 +167,18 @@ func _show_party(member: int, rested := -1) -> void:
 	_roster.selected = member
 	_roster.refresh(s.party, party_lines())
 	var swapping := member >= 0
-	_resting.get_parent().visible = swapping
+	_resting.get_parent().visible = not s.resting.is_empty()
 	if not swapping:
+		_resting.refresh(s.resting, -1)
+		_resting_note.text = "Trade places there, or anywhere Rook can rest."
 		return
 	_resting.refresh(s.resting, rested)
 	if _newcomer:
-		var friend: String = s.resting[-1].display_name()
-		_resting_note.text = "Who rests so %s can join?" % friend
-		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Rest        {cancel}   Let %s rest" % friend)
+		var friend: String = s.resting[-1].own_name()
+		_resting_note.text = "Who goes home to Ada's so %s can come along?" % friend
+		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Send home        {cancel}   Send %s home" % friend)
 	else:
-		_resting_note.text = "Wick always comes along." if rested < 0 else "Who takes %s's place?" % s.party[member].display_name()
+		_resting_note.text = "Wick always comes along." if rested < 0 else "Who takes %s's place?" % s.party[member].own_name()
 		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Swap        {cancel}   Back")
 
 
@@ -225,7 +233,7 @@ func _build_resting() -> void:
 	panel.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(panel)
 	var title := Label.new()
-	title.text = "Resting"
+	title.text = "At Ada's"
 	title.position = Vector2(12, 8)
 	title.modulate = Color("#DBB795")
 	panel.add_child(title)
@@ -248,7 +256,7 @@ func _on_chosen(item: String) -> void:
 	match item:
 		"Party":
 			_show_detail("party", "")
-			_show_party(_first_to_rest() if not Game.state.resting.is_empty() else -1)
+			_show_party(_first_to_rest() if not Game.state.resting.is_empty() and (_newcomer or Game.state.can_trade()) else -1)
 		"Case File":
 			close()
 			open_case_file.emit()

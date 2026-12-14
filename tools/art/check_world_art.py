@@ -117,7 +117,9 @@ for who, gestures in [("kit", ["hesitate", "fidget", "key"]),
     CONTRACT["chars/" + who] = {n: (128, 128) for n in
                                ["idle_down_0", "idle_up_0", "idle_right_0"] + ["pose_" + g for g in gestures]}
 POSES = {
-    "rook": "ready bend lower crouch kneel lift tap offer reach pet sit beckon lock key insert turn handle bow phone phone_sit unbutton",
+    "rook": "ready bend lower crouch kneel lift tap offer reach pet sit beckon lock key insert turn handle bow phone phone_sit unbutton "
+            "fight_0 fight_1 study_0 study_1 encourage_0 encourage_1 cover_0 cover_1 patch_0 patch_1 "
+            "confront_0 confront_1 worry_0 win_0 win_1 whistle_0 whistle_1",
     "wick": "alert listen lower chin paw_lift paw_one paws sniff search happy uneasy growl sit sit_breathe sit_blink",
     "gull": "perch crouch wings_up wings_out wings_down land search peck",
     "tobias": "dip regret",

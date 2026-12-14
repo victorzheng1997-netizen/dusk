@@ -286,7 +286,7 @@ Everything else is ×1.
 | --- | --- | --- | --- | --- | --- |
 | `wick` | Wick | Ember + Gloom | 55/60/50/65/55/70 | 64 | 1 ember_flick, 1 lunge, 8 low_growl, 11 hold_fast |
 | `tinclaw` | Tinclaw | Stone | 60/70/75/30/45/40 | 60 | 1 pinch, 1 brine_spray, 7 shell_up |
-| `gull` | Mourngull | Gale | 50/55/40/55/50/80 | 58 | 1 peck, 1 gust, 9 mourning_cry |
+| `gull` | Greywing | Gale | 50/55/40/55/50/80 | 58 | 1 peck, 1 gust, 9 mourning_cry |
 
 **Moves** (type, category, power, accuracy, effect):
 
@@ -711,7 +711,7 @@ The shared rules for every art task:
 ### Task A4: Gull, and the battle back sprites ★
 
 **Deliverables:**
-- **Gull (Mourngull):**
+- **Gull (Greywing):**
   - 96×96 battle front and back sprites
   - a 24×24 overworld set (perched, hop, walk right ×3)
   - painted portraits (wary, trusting)

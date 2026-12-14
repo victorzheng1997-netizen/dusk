@@ -2,6 +2,25 @@
 
 Saved for Vic on 13 December 2026. This is a design reference. Chapter placements, story roles, move names and the 20 additions and 12 expansion candidates are proposals.
 
+## Companions
+
+Vic chose a fixed cast on 13 December 2026, after a first draft by Astra. Ten creatures can travel with Rook. Every other species is an opponent or wildlife. Names from Reed down are working names, and so are their chapters.
+
+| Chapter | Name | Species | Types | Joins | Who they are |
+|---|---|---|---|---|---|
+| 1 | Wick | Wick | Fire / Dark | Story | Rook's partner |
+| 1 | Gull | Greywing | Wind | Story | Ada's companion |
+| 1 | Crumb | Tinclaw | Rock | Can be missed | The bait pot thief who saves half a biscuit |
+| 1 | Brim | Haarmoth | Wind / Dark | Can be missed | The moth that lands on Rook's hat |
+| 2 | Reed | Fenlure | Nature / Water | Story | Kit knows them from her marsh rounds |
+| 2 | Hob | Kilnback | Fire / Rock | Story | Rescued from a holding pen |
+| 3 | Moss | Cairnram | Nature / Rock | Can be missed | Met while retracing the old search |
+| 4 | Sparks | Gutterjack | Electric | Story | From the station near Rook's city flat |
+| 5 | Tug | Breakwater | Ice | Story | A former working animal the harbour crews know |
+| 6 | Clover | Thistlehop | Nature / Wind | Can be missed | The vegetable thief from Ada's garden |
+
+Only these ten need full move sets, traits and scenes of their own. Opponents need a few good moves each.
+
 ## Scope
 
 The planned roster has 28 battle species including Wick. Count a species once regardless of how often it appears. Exclude overworld-only creatures such as Pip and the littermates. A battle species can join without being fought.
@@ -12,7 +31,7 @@ Vic may expand to **40 battle species** later. The [12 expansion candidates](#op
 |---|---|---|---|---|
 | 01 | Wick | Fire / Dark | 1 | Playable partner |
 | 02 | Tinclaw | Rock | 1 | Playable encounter |
-| 03 | Mourngull | Wind | 1 | Playable encounter |
+| 03 | Greywing | Wind | 1 | Playable encounter |
 | 04 | Haarmoth | Wind / Dark | 1 | Playable encounter |
 | 05 | Drownbell | Water / Dark | 1 | Playable encounter |
 | 06 | Kilnback | Fire / Rock | 2 | [A approved](../art/reference/creatures/kilnback_ab.png) |
@@ -56,7 +75,7 @@ A charcoal dormouse with huge ears, sooty paws and a thick matchstick tail. Its 
 
 **11. Skerrit** | Wind / Rock | Common | Fast physical attacker | Quarry Dive
 
-A territorial coastal peregrine with dark hooked talons and pale limestone markings under slate wings. Its folded feathers overlap like roof tiles. Nests on lighthouse cliffs and quarry walls. Give it a tight, steep dive distinct from Mourngull's flight.
+A territorial coastal peregrine with dark hooked talons and pale limestone markings under slate wings. Its folded feathers overlap like roof tiles. Nests on lighthouse cliffs and quarry walls. Give it a tight, steep dive distinct from Greywing's flight.
 
 **12. Mirehart** | Nature | Rare | Defensive support | Green Shelter
 

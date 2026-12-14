@@ -21,7 +21,7 @@ const PAIR_HINT := "Two can fight at once now. With Cover, one of them takes the
 const SWITCH_HINT := "The rest wait in reserve. Switch takes a turn. After a faint, the next one comes in for free."
 const WILD_HINT := "Get it to half its health, or break its guard, and Rook can try to Befriend it."
 
-const ROOK_POSE := {"read": "ready", "steady": "beckon", "call": "beckon", "patch": "kneel", "confront": "offer", "befriend": "offer"}
+const ROOK_POSE := {"read": "study", "steady": "encourage", "call": "cover", "patch": "patch", "whistle": "whistle", "confront": "confront", "befriend": "offer"}
 const FRIEND_LINES := {
 	"offer": "Rook holds out some food.",
 	"wait": "Rook sits very still.",
@@ -70,7 +70,7 @@ func visible_now() -> bool:
 ## Works out who's fighting. False if nobody with Rook can.
 func prepare(battle_id: String) -> bool:
 	_battle = GameData.battle(battle_id)
-	rules = BattleRules.create(_battle, Game.state.party, battle_seed if battle_seed >= 0 else (7 if autoplay != "" else randi()))
+	rules = BattleRules.create(_battle, Game.state.party, battle_seed if battle_seed >= 0 else (7 if autoplay != "" else randi()), Game.state.resting)
 	rules.can_confront = not _way().is_empty()
 	rules.owned = rules.wild and Game.state.knows(_battle.enemies[0].species)
 	return rules.result == ""
@@ -122,6 +122,7 @@ func start(on: BattleStage) -> String:
 func _win() -> void:
 	var piece: String = "friend" if rules.result == "befriended" else _battle.get("win", "win")
 	settled.emit(piece)
+	stage.pose_rook("win")
 	# The bell that started the fight has the last word.
 	if rules.helper.has("sound") and not rules.confronted:
 		cue.emit(rules.helper.sound)
@@ -251,6 +252,10 @@ func _play(e: Dictionary, next: Dictionary) -> void:
 	match e.t:
 		"rook":
 			await _rook(e)
+		"arrive":
+			await stage.arrive(who, e.species)
+		"depart":
+			await stage.depart(who)
 		"move":
 			hud.line("%s uses %s." % [hud.full_name(who), GameData.move(e.move).name], who)
 			await stage.use(who, e.move, next.get("target", next.get("who", "")) if e.target == "all" else e.target, next.get("t", "") == "hit")
@@ -288,6 +293,7 @@ func _play(e: Dictionary, next: Dictionary) -> void:
 			hud.refresh(e.now)
 			var species: String = rules.units[who].c.species_id
 			if not rules.units[who].foe:
+				stage.pose_rook("worry")
 				_remark("wick_down" if species == "wick" else "")
 			elif not rules.foes().is_empty():
 				_remark("down", species)
@@ -355,6 +361,12 @@ func _rook(e: Dictionary) -> void:
 			if e.revived:
 				stage.rise(on)
 			hud.line("Rook gets %s back up." % name if e.revived else "Rook patches %s up." % name, "rook")
+		"whistle":
+			cue.emit("ada_whistle")
+			hud.line("Rook whistles for %s." % name, "rook")
+			stage.encourage(ROOK_POSE.whistle, "", tint)
+			await hud.hold(0.75)
+			return
 		"confront":
 			stage.encourage(ROOK_POSE.confront, "", tint)
 			for words in _way().say:

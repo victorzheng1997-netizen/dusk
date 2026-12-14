@@ -16,7 +16,7 @@
   "bramble_rush": {"id": "bramble_rush", "name": "Bramble Rush", "type": "Nature", "category": "physical", "power": 60, "cost": 2, "note": "A heavy charge."},
   "slate_charge": {"id": "slate_charge", "name": "Slate Charge", "type": "Rock", "category": "physical", "power": 70, "cost": 3, "note": "Its heaviest blow."},
   "springheel": {"id": "springheel", "name": "Springheel", "type": "Wind", "category": "physical", "power": 40, "cost": 2, "self": "Braced", "note": "Hits, then takes half damage this round."},
-  "echo_chamber": {"id": "echo_chamber", "name": "Echo Chamber", "type": "Rock", "category": "focus", "power": 35, "cost": 2, "gives": "Exposed", "note": "Leaves it exposed. It takes 25% more damage for two rounds."},
+  "echo_chamber": {"id": "echo_chamber", "name": "Echo Chamber", "short": "Echo", "type": "Rock", "category": "focus", "power": 35, "cost": 2, "gives": "Exposed", "note": "Leaves it exposed. It takes 25% more damage for two rounds."},
   "thornbound": {"id": "thornbound", "name": "Thornbound", "type": "Nature", "category": "physical", "power": 55, "cost": 2, "gives": "Exposed", "note": "Leaves it exposed. It takes 25% more damage for two rounds."},
   "cinder_scatter": {"id": "cinder_scatter", "name": "Cinder Scatter", "type": "Fire", "category": "focus", "power": 35, "cost": 2, "gives": "Shaken", "note": "Weakens it for two rounds, so its hits do 35% less."},
   "smouldercoat": {"id": "smouldercoat", "name": "Smouldercoat", "type": "Fire", "category": "status", "power": 0, "self": "Braced", "note": "Takes half damage this round.", "plan": "Will take half damage"},
@@ -26,5 +26,7 @@
   "climb": {"id": "climb", "name": "Climb", "type": "Wind", "category": "status", "power": 0, "then": "dive", "plan": "Will climb, then dive"},
   "dive": {"id": "dive", "name": "Dive", "type": "Wind", "category": "physical", "power": 105},
   "deep_breath": {"id": "deep_breath", "name": "Deep Breath", "type": "Dark", "category": "status", "power": 0, "then": "toll", "plan": "Will breathe in, then toll"},
-  "toll": {"id": "toll", "name": "Toll", "type": "Dark", "category": "focus", "power": 80, "all": true}
+  "toll": {"id": "toll", "name": "Toll", "type": "Dark", "category": "focus", "power": 80, "all": true},
+  "shelter": {"id": "shelter", "name": "Shelter", "type": "Rock", "category": "status", "power": 0, "team": "Braced", "note": "Everyone on your side takes half damage this round."},
+  "thick_fog": {"id": "thick_fog", "name": "Thick Fog", "type": "Wind", "category": "status", "power": 0, "all": true, "gives": "Shaken", "note": "Weakens every enemy for two rounds, so their hits do 35% less."}
 }

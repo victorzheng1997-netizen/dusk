@@ -50,7 +50,7 @@ The table includes unplaced species. It lists raw incoming matchups. Omitted typ
 |---|---|---|---|---|---|
 | Wick | Fire / Dark |  | Water, Rock, Wind | Nature, Ice, Electric |  |
 | Tinclaw | Rock |  | Water, Nature, Ice | Fire, Wind, Electric |  |
-| Mourngull | Wind |  | Rock, Dark, Electric | Nature |  |
+| Greywing | Wind |  | Rock, Dark, Electric | Nature |  |
 | Haarmoth | Wind / Dark | Dark | Fire, Rock, Wind | Nature |  |
 | Drownbell | Water / Dark |  | Wind, Nature, Dark | Water, Ice |  |
 | Kilnback | Fire / Rock | Water | Rock | Wind, Dark, Electric | Fire |
@@ -65,7 +65,7 @@ The table includes unplaced species. It lists raw incoming matchups. Omitted typ
 
 ## 3. Team battles
 
-Enemies show plans. Rook and up to two companions act in any order before the surviving plans resolve. Shared effort normally starts at one and caps at five. See [moves](../game/data/moves.json) for costs and gains. Wick learns Black Flame at 11 and Mourngull learns Squall at 10. [Pike](../game/data/battles.json) fields Mourngull and Tinclaw.
+Enemies show plans. Rook and up to two companions act in any order before the surviving plans resolve. Shared effort normally starts at one and caps at five. See [moves](../game/data/moves.json) for costs and gains. Wick learns Black Flame at 11 and Greywing learns Squall at 10. [Pike](../game/data/battles.json) fields Greywing and Tinclaw.
 
 - **Study** reveals weaknesses and marks the next hit for one extra guard. **Encourage** strengthens the next attack and clears Weakened. **Cover** redirects hits meant for a partner. Braced takes precedence over Cover's reduction and ends with the round. Patch up can revive. Confront uses evidence.
 - **Guard** usually starts at three, or five for the two lone bosses. Intact guard does not reduce damage. A raw 2× takes one guard and 4× takes two, plus any effective move bonus. Mark and combo each add one. Breaking guard clears Braced and opens the enemy to 1.5× damage on subsequent hits through the following round.

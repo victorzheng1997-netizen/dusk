@@ -8,6 +8,7 @@ var tree := Engine.get_main_loop() as SceneTree
 
 func _full() -> GameStateData:
 	Game.new_game()
+	Game.state.map = "inn"
 	Game.busy = false
 	for id in OTHERS:
 		Game.state.party.append(Creature.create(id, 12))

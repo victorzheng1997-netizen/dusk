@@ -48,7 +48,7 @@ func refresh(party: Array, descriptions: Array[String]) -> void:
 		portrait.size = Vector2(52, 52)
 		portrait.texture = portrait_of(c)
 		row.add_child(portrait)
-		_text(row, c.display_name(), Rect2(60, 0, 142, 24), CREAM)
+		_text(row, c.own_name(), Rect2(60, 0, 142, 24), CREAM)
 		_text(row, "Lv %d" % c.level, Rect2(204, 0, 68, 24), GOLD)
 		_text(row, "HP %d/%d" % [c.hp, c.max_hp()], Rect2(268, 0, 112, 24), CREAM, true)
 		var fraction := float(c.hp) / c.max_hp()

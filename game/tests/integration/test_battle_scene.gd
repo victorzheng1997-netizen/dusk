@@ -82,7 +82,7 @@ func test_the_whole_menu_works_from_the_keys():
 	T.eq(hud._who, "rook", "back to whoever came before")
 	await _press("move_right")
 	T.eq(hud._who, "p0")
-	T.eq(hud._rows.map(func(r): return r.label.text), ["Lunge", "Ember Flick", "Low Growl", "Black Flame", ""])
+	T.eq(hud._rows.map(func(r): return r.label.text), ["Lunge", "Ember Flick", "Low Growl", "Black Flame", "", ""])
 	T.eq(hud._type.text, "Nature")
 	await _press("move_up")
 	await _press("confirm")
@@ -168,7 +168,7 @@ func test_someone_comes_in_after_a_faint():
 		b.end_turn()
 		await _until(func(): return b.pending() or b.replacing())
 	T.ok(b.replacing())
-	T.eq(b.hud._rows[0].label.text, "Tinclaw")
+	T.eq(b.hud._rows[0].label.text, "Crumb")
 	T.eq(b.hud._tabs[0].text, "", "nobody else can act yet")
 	await _press("cancel")
 	T.ok(b.replacing(), "no way out of it")
@@ -182,7 +182,7 @@ func test_someone_comes_in_after_a_faint():
 func test_switching_takes_the_turn():
 	var b := await _open("pike", [Creature.create("gull", 10), Creature.create("tinclaw", 10)])
 	b.hud.show_choice("p0", "switch", "p2")
-	T.ok(b.hud._listed() and b.hud._rows[0].label.text == "Tinclaw", "picked from a list")
+	T.ok(b.hud._listed() and b.hud._rows[0].label.text == "Crumb", "picked from a list")
 	T.ok(b.choose("p0", "switch", "p2"))
 	await _until(func(): return b.pending())
 	T.ok(not "p2" in b.rules.left_to_act())
@@ -266,7 +266,7 @@ func test_plans_fit_next_to_each_other():
 	var font := b.hud._plates.e0.plans[0].get_theme_font("font") as Font
 	for d in GameData.battle("pike").enemies:
 		for id in d.plans:
-			var words: String = GameData.move(id).get("plan", "%s on Wick  99" % GameData.move(id).name)
+			var words: String = GameData.move(id).get("plan", "%s on Wick  99" % GameData.move(id).get("short", GameData.move(id).name))
 			T.ok(font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x < 134, words)
 	await _done(b)
 
@@ -287,6 +287,7 @@ func test_every_weakness_shows_clear_of_the_guard():
 func test_study_introduces_electric_then_ice():
 	var b := await _open("pike", [Creature.create("gull", 12)])
 	b.hud._battle = b.hud._battle.duplicate()
+	b.rules.units.e0.c = Creature.create("gull", 11)
 	b.hud._battle.chapter = 4
 	T.eq(b.hud.weaknesses("e0"), ["Rock", "Dark", "Electric"])
 	T.eq(b.hud.weaknesses("e1"), ["Water", "Nature"])
@@ -331,3 +332,40 @@ func test_every_remark_fits_over_its_speaker():
 		for r: Dictionary in GameData.battle(id).remarks:
 			T.ok(r.when in ["start", "broken", "down", "wick_hurt", "losing"], id)
 			T.ok(r.say.length() <= 38 and r.get("reply", "").length() <= 38, r.say)
+
+
+func test_rook_stands_and_acts_with_poses_of_their_own():
+	var b := await _open("pike", [Creature.create("gull", 12)])
+	T.ok(_h.rook.pose.begins_with("fight_"), _h.rook.pose)
+	for id: String in BattleScene.ROOK_POSE:
+		_h.stage.pose_rook(BattleScene.ROOK_POSE[id])
+		var kind: String = BattleScene.ROOK_POSE[id]
+		T.ok(_h.rook._has_frame("pose_" + _h.rook.pose), kind)
+		# Kneeling is for winning over an animal. Everything else needs its own.
+		T.ok(id == "befriend" or _h.rook._has_frame("pose_%s_1" % kind), kind)
+	b.text_time = 1.0
+	T.ok(b.choose("rook", "steady", "p0"))
+	T.ok(_h.rook.pose.begins_with("encourage_"), _h.rook.pose)
+	await _until(func(): return b.pending())
+	T.ok(_h.rook.pose.begins_with("fight_"), "back to the stance: " + _h.rook.pose)
+	b.text_time = 0.0
+	await _done(b)
+	T.ok(not BattleScene.ROOK_POSE.values().has("beckon"))
+
+
+## Friends go by their own names and strangers by their kind, so two of a kind
+## on opposite sides can't be mixed up.
+func test_nobody_shares_a_name_across_the_field():
+	var b := await _open("pike", [Creature.create("tinclaw", 12), Creature.create("gull", 12), Creature.create("haarmoth", 12)])
+	var ours := ["p0", "p1", "p2", "p3"].map(b.hud.name_of)
+	T.eq(ours, ["Wick", "Crumb", "Gull", "Brim"])
+	for id in ["e0", "e1"]:
+		T.ok(not b.hud.name_of(id) in ours)
+	T.eq(b.hud.full_name("e1"), "Sergeant Pike's Tinclaw")
+	await _done(b)
+
+
+func test_story_fights_never_use_a_kind_everyone_travels_with():
+	for id: String in ["lad_quay", "marsh_gate", "pike", "ring"]:
+		for d: Dictionary in GameData.battle(id).enemies:
+			T.ok(not d.species in ["wick", "gull"], id)

@@ -56,6 +56,12 @@ func can_rest(index: int) -> bool:
 	return index >= 0 and index < party.size() and party[index].species_id != "wick"
 
 
+## Friends who aren't travelling live at Ada's. They can trade places there, or
+## anywhere Rook can rest.
+func can_trade() -> bool:
+	return map in ["cottage", "bedroom", "inn", "inn_room", "cannery"]
+
+
 func swap(index: int, rested: int) -> bool:
 	if not can_rest(index) or rested < 0 or rested >= resting.size():
 		return false
@@ -65,17 +71,23 @@ func swap(index: int, rested: int) -> bool:
 	return true
 
 
-## Experience for everyone travelling with Rook, and what to tell the player.
+## Experience for every friend, at Ada's or on the road, and what to tell the
+## player.
 func reward(amount: int) -> PackedStringArray:
-	var lines := PackedStringArray(["%s %d experience." % [party[0].display_name() + " gains" if party.size() == 1 else "Everyone gains", amount]])
+	var lines := PackedStringArray(["%s %d experience." % [party[0].own_name() + " gains" if party.size() == 1 else "Everyone gains", amount]])
 	for c: Creature in party:
-		var name: String = GameData.speaker(c.species_id).get("name", c.display_name())
+		var name: String = c.own_name()
 		var knew := c.moves.duplicate()
 		if not c.gain_xp(amount).is_empty():
 			lines.append("%s reaches level %d." % [name, c.level])
 		for id in c.moves:
 			if not id in knew:
 				lines.append("%s learns %s." % [name, GameData.move(id).name])
+	var grew := false
+	for c: Creature in resting:
+		grew = not c.gain_xp(amount).is_empty() or grew
+	if grew:
+		lines.append("Word gets back to Ada's. Everyone there is keeping up.")
 	return lines
 
 

@@ -32,7 +32,7 @@ const BUST := 148.0
 const COLUMN := 152.0
 const NOTES := 356.0
 const ROW := 19.0
-const ROWS := 5
+const ROWS := 6
 const TAB := 20.0           # between names
 const LAST_TABS := 384.0    # End turn and Leave stand apart from them
 
@@ -183,10 +183,10 @@ func words() -> String:
 
 ## What Rook calls them.
 func name_of(id: String) -> String:
-	if not rules.units.has(id):
+	var u := rules.who_is(id)
+	if not u:
 		return "Rook"
-	var c := rules.units[id].c as Creature
-	return c.display_name() if rules.units[id].foe else GameData.speaker(c.species_id).get("name", c.display_name())
+	return u.c.display_name() if u.foe else u.c.own_name()
 
 
 ## The same in a sentence, where an enemy might share a friend's name.
@@ -204,9 +204,9 @@ func _bust(id: String) -> String:
 		return {"rook": "rook_neutral", "glad": "wick_happy"}.get(id, "")
 	if id == "boss":
 		return _battle.get("bust", "")
-	var species: String = rules.units[id].c.species_id
+	var species: String = rules.who_is(id).c.species_id
 	if species == "gull":
-		return "gull_wary" if rules.units[id].foe else "gull_trusting"
+		return "gull_wary" if rules.who_is(id).foe else "gull_trusting"
 	return species + "_neutral"
 
 
@@ -288,11 +288,12 @@ func _plan_text(p: Dictionary, hits: Array) -> String:
 	var at: String = now.field[mini(maxi(int(p.place), 0), now.field.size() - 1)]
 	if m.has("plan"):
 		return m.plan % name_of(at) if "%s" in m.plan else m.plan
+	var called: String = m.get("short", m.name)
 	if hits.size() > 1:
-		return "%s on both  %s" % [m.name, ", ".join(hits.map(func(h): return str(h.amount)))]
+		return "%s on both  %s" % [called, ", ".join(hits.map(func(h): return str(h.amount)))]
 	if hits.size() == 1:
-		return "%s on %s  %d" % [m.name, name_of(hits[0].target), hits[0].amount]
-	return "%s on %s" % [m.name, "everyone" if m.get("all", false) else name_of(at)]
+		return "%s on %s  %d" % [called, name_of(hits[0].target), hits[0].amount]
+	return "%s on %s" % [called, "everyone" if m.get("all", false) else name_of(at)]
 
 
 ## ---- words
@@ -310,7 +311,7 @@ func line(t: String, who := "", speaker := "") -> void:
 	_text.text = t
 	_text.position.y = 264 if speaker != "" else 256
 	_text.show()
-	var left: bool = who in ["rook", "glad"] or (rules.units.has(who) and not rules.units[who].foe)
+	var left: bool = who in ["rook", "glad"] or (rules.who_is(who) != null and not rules.who_is(who).foe)
 	_show_face(true, who if left else "")
 	_show_face(false, "" if left else who)
 	_text.size.x = 280 if _faces[false].visible else 336
@@ -474,7 +475,7 @@ func _enter(aiming: bool) -> void:
 
 ## Targets that aren't standing in front of you are picked from a list.
 func _listed() -> bool:
-	return _aiming and _targets.any(func(t): return t in KINDNESS or (rules.units.has(t) and not rules.units[t].foe and not t in rules.field))
+	return _aiming and _targets.any(func(t): return t in KINDNESS or rules.at_home.has(t) or (rules.units.has(t) and not rules.units[t].foe and not t in rules.field))
 
 
 func _draw_menu() -> void:
@@ -498,7 +499,10 @@ func _draw_menu() -> void:
 	_show_face(false, "")
 	var here := _replacing or _who in todo
 	var listed := _listed()
+	# Six have to sit a little closer.
+	var gap := ROW if maxi(_targets.size() if listed else _list.size(), 1) < 6 else 16.4
 	for i in _rows.size():
+		_place_row(_rows[i], 258.5 + i * gap - (2.0 if gap < ROW else 0.0))
 		if listed:
 			_show_row(_rows[i], _target_row(_targets[i]) if i < _targets.size() else {}, i == _aim)
 		else:
@@ -532,6 +536,8 @@ func _draw_menu() -> void:
 ## What confirming does, by name.
 func _verb() -> String:
 	var d: Dictionary = _list[_cursor]
+	if d.id == "whistle":
+		return "Call " + name_of(_targets[_aim])
 	if d.id == "switch":
 		return "Send in " + name_of(_targets[_aim])
 	return _title(d) if _who == "rook" else "Use " + d.name
@@ -540,8 +546,18 @@ func _verb() -> String:
 func _target_row(t: String) -> Dictionary:
 	if t in KINDNESS:
 		return {"name": KINDNESS[t][0], "ok": true}
-	var u: BattleRules.Unit = rules.units[t]
+	var u := rules.who_is(t)
+	if rules.at_home.has(t):
+		return {"name": name_of(t), "type": u.c.types()[0], "ok": true}
 	return {"name": name_of(t), "type": u.c.types()[0], "ok": true, "side": "%d/%d" % [u.hp, u.top]}
+
+
+func _place_row(row: Dictionary, y: float) -> void:
+	row.bar.position.y = y
+	row.icon.position.y = y + 0.5
+	row.label.position.y = y - 3.5
+	row.side.position.y = y - 1
+	row.pips.position.y = y + 9
 
 
 func _show_row(row: Dictionary, d: Dictionary, on: bool) -> void:
@@ -602,6 +618,9 @@ func _outlook(id: String, target: String) -> String:
 			"call": return "%s takes the hits meant for %s. Those hits do 35%% less." % [name_of(target), name_of(rules.partner(target))]
 			"patch": return "Get %s back up." % name_of(target) if not rules.units[target].up() else "Patch %s up." % name_of(target)
 			"befriend": return KINDNESS[target][1]
+			"whistle":
+				var m := GameData.move(BattleRules.favour(rules.who_is(target).c))
+				return "%s. %s" % [m.name, m.note]
 		return _battle.get("confront", {}).get("note", _list[_cursor].note)
 	if id == "switch":
 		return _about(target)
@@ -695,6 +714,7 @@ func _why_not(d: Dictionary) -> String:
 	if int(d.get("cost", 0)) > int(now.effort):
 		return "Needs %d effort. You have %d. Plain moves build it." % [d.cost, now.effort]
 	match d.id:
+		"whistle": return "Everyone at Ada's has already been."
 		"read": return "Rook has already studied it."
 		"patch": return "Nobody needs it." if now.patches > 0 else "Rook has nothing left to patch with."
 		"confront": return "Rook has already done that." if rules.confronted else str(_battle.get("confront", {}).get("nothing", ""))
@@ -810,7 +830,7 @@ func _follow() -> void:
 				at.x += 14 if id == now.field[0] else -8
 			p.position = Vector2(clampf(at.x, 56, 584), maxf(at.y, room))
 			# Up in the air it would share the corner with whatever its owner says.
-			if rules.units[id].foe and stage.has_owner() and p.position.y < 118 and (_sign.visible or _remark.text != "" and _remark_by == "owner"):
+			if rules.units[id].foe and stage.has_owner() and stage.fighters[id].height() > 0.5 and (_sign.visible or _remark.text != "" and _remark_by == "owner"):
 				p.position.x = minf(p.position.x, 508 - p.bar.size.x * 0.5)
 	if _sign.visible:
 		if stage.has_owner():

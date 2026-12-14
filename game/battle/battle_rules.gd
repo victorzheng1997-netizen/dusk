@@ -32,6 +32,10 @@ const PATCHES := 2
 const PATCH_SHARE := 0.45
 const REVIVE_SHARE := 0.4
 const BURN_SHARE := 0.07
+## A story fight is built for two. Each friend in reserve who can fight makes
+## its enemies this much healthier and hit this much harder.
+const CROWD_HEALTH := 0.05
+const CROWD_MIGHT := 0.25
 const BREATHER := 0.3       # health everyone gets back after a win
 ## Only one of these at a time. Braced and Exposed sit beside them.
 const LASTS := {"Burned": 3, "Soaked": 3, "Shaken": 2, "Asleep": 1}
@@ -43,6 +47,7 @@ const ROOK := {
 	"steady": {"name": "Encourage", "cost": 1, "note": "Their next attack is 50% stronger. If they were weakened, that ends."},
 	"call": {"name": "Cover", "cost": 1, "note": "One takes the hits meant for the other this round. Those hits do 35% less."},
 	"patch": {"name": "Patch up", "cost": 2, "note": "Heals, and clears burns and soaking. Gets a fainted friend back up."},
+	"whistle": {"name": "Call", "cost": 2, "note": "Whistle for a friend who's staying at Ada's. They help once, then run home."},
 	"confront": {"name": "Confront", "note": "Takes 1 guard from every enemy."},
 	"befriend": {"name": "Befriend", "note": "Works at half health, or once its guard is broken."},
 }
@@ -105,13 +110,16 @@ var can_confront := false
 var confronted := false
 var helper := {}            # {every, bonus}: what the enemies' owner does for them
 var helping := false        # this round
+var at_home := {}           # id -> Unit: friends staying at Ada's
+var called := {}            # those who have already been
 var opens := {}             # {Rook's command: the round it first shows up}
 var events_on := true       # the balance tool turns the snapshots off
 var rng := RandomNumberGenerator.new()
 
 
 ## `battle` is an entry of battles.json, `party` the creatures with Rook.
-static func create(battle: Dictionary, party: Array, rng_seed: int) -> BattleRules:
+## `resting` are the friends at Ada's: "h0", "h1" and so on.
+static func create(battle: Dictionary, party: Array, rng_seed: int, resting := []) -> BattleRules:
 	var r := BattleRules.new()
 	r.rng.seed = rng_seed
 	r.wild = battle.get("wild", false)
@@ -128,6 +136,14 @@ static func create(battle: Dictionary, party: Array, rng_seed: int) -> BattleRul
 		r.units[u.id] = u
 		if u.up() and r.field.size() < 2:
 			r.field.append(u.id)
+	for i in resting.size():
+		var u := Unit.new()
+		u.id = "h%d" % i
+		u.c = resting[i]
+		u.top = u.c.max_hp()
+		u.hp = u.top
+		r.at_home[u.id] = u
+	var crowd := r.reserves().size() if battle.has("opponent") else 0
 	var foes: Array = battle.get("enemies", [])
 	for i in foes.size():
 		var d: Dictionary = foes[i]
@@ -135,12 +151,12 @@ static func create(battle: Dictionary, party: Array, rng_seed: int) -> BattleRul
 		u.id = "e%d" % i
 		u.foe = true
 		u.c = Creature.create(d.species, int(d.level))
-		u.top = roundi(u.c.max_hp() * float(d.get("health", 1.0)))
+		u.top = roundi(u.c.max_hp() * float(d.get("health", 1.0)) * (1.0 + CROWD_HEALTH * crowd))
 		u.hp = u.top
 		u.full_guard = int(d.get("guard", 3))
 		u.guard = u.full_guard
 		u.acts = int(d.get("acts", 1))
-		u.might = float(d.get("might", 1.0))
+		u.might = float(d.get("might", 1.0)) * (1.0 + CROWD_MIGHT * crowd)
 		u.kit = d.get("plans", {})
 		r.units[u.id] = u
 	if r.field.is_empty():
@@ -171,7 +187,27 @@ func copy() -> BattleRules:
 	r.rng.state = rng.state
 	for id in units:
 		r.units[id] = units[id].copy()
+	r.at_home = at_home
+	r.called = called.duplicate()
 	return r
+
+
+## Anyone in the fight, or a friend who could be called to it.
+func who_is(id: String) -> Unit:
+	return units.get(id, at_home.get(id))
+
+
+## The one move a friend runs in to make: the one their kind is known for, or
+## the strongest they have.
+static func favour(c: Creature) -> String:
+	var known: String = GameData.species(c.species_id).get("favour", "")
+	if known != "":
+		return known
+	var best: String = c.moves[0]
+	for id: String in c.moves:
+		if int(GameData.move(id).get("power", 0)) > int(GameData.move(best).get("power", 0)):
+			best = id
+	return best
 
 
 ## Leaves the party as the fight left it. Conditions end with the fight.
@@ -224,6 +260,8 @@ func commands(who: String) -> Array:
 		ids = ["read", "steady", "call", "patch", "befriend" if wild else "confront"]
 		if field.size() < 2:
 			ids.erase("call")
+		if not at_home.is_empty():
+			ids.append("whistle")
 		ids = ids.filter(func(id): return round_no >= int(opens.get(id, 0)))
 	else:
 		ids = units[who].c.moves.duplicate()
@@ -260,6 +298,8 @@ func targets(who: String, id: String) -> Array:
 			return ["self"]
 		return ["all"] if d.get("all", false) else ids.call(foes())
 	match id:
+		"whistle":
+			return at_home.keys().filter(func(h): return not called.has(h))
 		"read":
 			return ids.call(foes().filter(func(u): return not u.marked))
 		"steady":
@@ -306,7 +346,9 @@ func act(who: String, id: String, target := "") -> Array:
 	var d := command(who, id)
 	acted[who] = true
 	effort -= int(d.get("cost", 0))
-	if who == "rook":
+	if id == "whistle":
+		_whistle(target, ev)
+	elif who == "rook":
 		_rook(id, target, ev)
 	elif id == "switch":
 		_swap(field.find(who), target, ev)
@@ -386,6 +428,35 @@ func _rook(id: String, target: String, ev: Array) -> void:
 	_tell(ev, e)
 
 
+## A friend runs in, makes their move and goes. One at a time, once each.
+func _whistle(id: String, ev: Array) -> void:
+	var u: Unit = at_home[id]
+	called[id] = true
+	var move := favour(u.c)
+	_tell(ev, {"t": "rook", "id": "whistle", "target": id})
+	_tell(ev, {"t": "arrive", "who": id, "species": u.c.species_id})
+	_use(u, move, _best_for(u, move), ev)
+	_tell(ev, {"t": "depart", "who": id})
+
+
+## Whoever it does the most to: guard first, then damage.
+func _best_for(u: Unit, move: String) -> Array:
+	var m := GameData.move(move)
+	if m.get("all", false):
+		return foes()
+	if m.has("team") or m.get("self", "") != "":
+		return []
+	var best: Unit = null
+	var most := -1.0
+	for f: Unit in foes():
+		var h := hit(u, move, f) if m.category != "status" else {"guard": int(f.status == ""), "amount": 0}
+		var worth := 100.0 * mini(h.guard, f.guard) + mini(h.amount, f.hp)
+		if worth > most:
+			most = worth
+			best = f
+	return [best]
+
+
 func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 	var m := GameData.move(id)
 	var attack: bool = m.category != "status"
@@ -418,6 +489,10 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 		if u.foe and m.get("guard_back", 0) > 0 and u.open == 0:
 			u.guard = mini(u.guard + int(m.guard_back), u.full_guard)
 		_tell(ev, {"t": "status", "who": u.id, "status": "Braced"})
+	if m.get("team", "") == "Braced":
+		for f: Unit in friends():
+			f.braced = true
+			_tell(ev, {"t": "status", "who": f.id, "status": "Braced"})
 	if attack:
 		u.steady = false
 

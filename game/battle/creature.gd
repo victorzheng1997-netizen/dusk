@@ -28,6 +28,12 @@ func data() -> Dictionary:
 	return GameData.species(species_id)
 
 
+## What Rook calls this one. Everyone who travels with Rook has a name of their
+## own. Strangers go by their kind.
+func own_name() -> String:
+	return GameData.speaker(species_id).get("name", display_name())
+
+
 func display_name() -> String:
 	return data().get("name", species_id.capitalize())
 

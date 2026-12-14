@@ -41,15 +41,15 @@
   },
   "pike": {
     "enemies": [
-      {"species": "gull", "level": 11, "health": 1.53, "might": 1.1, "guard": 3, "plans": {"gust": 5, "climb": 3, "peck": 2}},
+      {"species": "bellfry", "level": 11, "health": 1.5, "might": 1.0, "guard": 3, "plans": {"gust": 4, "climb": 3, "echo_chamber": 3}},
       {"species": "tinclaw", "level": 11, "health": 1.4, "might": 1.08, "guard": 3, "plans": {"pinch": 5, "brine_spray": 3, "shell_up": 2}}],
     "helper": {"every": 2, "bonus": 1.45, "sign": "About to\nshout an order", "say": ["pike", "Keep them back!", "Hold the gate!", "Don't let them past!"]},
     "opponent": "pike", "bust": "pike_defensive", "win": "win_big",
     "remarks": [
       {"when": "start", "say": "Quietly! He'll hear us."},
       {"when": "broken", "of": "tinclaw", "say": "Get up. Come on, get up."},
-      {"when": "broken", "of": "gull", "say": "Steady, now. Breathe."},
-      {"when": "down", "of": "gull", "say": "That's enough. Stay there."},
+      {"when": "broken", "of": "bellfry", "say": "Steady, now. Breathe."},
+      {"when": "down", "of": "bellfry", "say": "That's enough. Stay there."},
       {"when": "down", "of": "tinclaw", "say": "All right. You've done enough."},
       {"when": "wick_hurt", "say": "Take her home, Rook. Please."},
       {"when": "losing", "say": "I'll have to write this up.", "reply": "Then put down why."}],

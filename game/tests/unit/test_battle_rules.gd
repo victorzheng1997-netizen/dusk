@@ -22,7 +22,7 @@ func _foe(species: String, plans: Dictionary, more := {}) -> Dictionary:
 	return d
 
 
-## Tinclaw and Mourngull unless told otherwise, so both types of weakness are
+## Tinclaw and Greywing unless told otherwise, so both types of weakness are
 ## about.
 func _rules(foes := [], team := [], more := {}) -> BattleRules:
 	var b := {"enemies": foes if not foes.is_empty() else [_foe("tinclaw", {"pinch": 1}), _foe("gull", {"gust": 1})]}
@@ -571,3 +571,15 @@ func test_a_win_gives_some_health_back_and_a_loss_does_not():
 		r.units.p0.hp = r.units.p0.top
 		r.settle()
 		T.eq(c.hp, c.max_hp())
+
+
+func test_story_enemies_brace_for_a_full_team():
+	var pike := GameData.battle("pike")
+	var two := BattleRules.create(pike, _team(), 3)
+	var four := BattleRules.create(pike, _team([_friend("tinclaw", 12, ["pinch"]), _friend("haarmoth", 12, ["gust"])]), 3)
+	T.ok(four.units.e0.top > two.units.e0.top and four.units.e0.might > two.units.e0.might)
+	var tired := _friend("tinclaw", 12, ["pinch"])
+	tired.hp = 0
+	T.eq(BattleRules.create(pike, _team([tired]), 3).units.e0.top, two.units.e0.top, "only those who can fight count")
+	var wild := GameData.battle("wild_tinclaw")
+	T.eq(BattleRules.create(wild, _team([_friend("haarmoth", 12, ["gust"])]), 3).units.e0.top, BattleRules.create(wild, _team(), 3).units.e0.top)

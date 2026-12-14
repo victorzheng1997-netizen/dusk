@@ -35,6 +35,7 @@
     ]
   },
   "tinclaw": {
+    "favour": "shelter",
     "id": "tinclaw",
     "name": "Tinclaw",
     "types": [
@@ -73,6 +74,7 @@
     "learnset": [[1, "lunge"], [1, "brine_spray"], [6, "low_growl"], [11, "hold_fast"]]
   },
   "haarmoth": {
+    "favour": "thick_fog",
     "id": "haarmoth",
     "name": "Haarmoth",
     "types": ["Wind", "Dark"],
@@ -81,8 +83,9 @@
     "learnset": [[1, "gust"], [1, "hold_fast"], [7, "low_growl"]]
   },
   "gull": {
+    "favour": "mourning_cry",
     "id": "gull",
-    "name": "Mourngull",
+    "name": "Greywing",
     "types": [
       "Wind"
     ],

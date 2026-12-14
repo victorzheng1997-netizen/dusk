@@ -25,7 +25,16 @@ func _ready() -> void:
 
 
 func _uses_battle_art() -> bool:
-	return dlg_label == "ring" or dlg_label.begins_with("wild_")
+	return _species() != ""
+
+
+func _species() -> String:
+	if dlg_label == "ring":
+		return "drownbell"
+	for start in ["wild_", "home_"]: # Wild ones, and friends at Ada's.
+		if dlg_label.begins_with(start):
+			return dlg_label.trim_prefix(start)
+	return ""
 
 
 ## Wild encounters share the battle silhouettes, with the same foot line.
@@ -40,8 +49,7 @@ func _frame(kind: String, dir: String, n: int) -> Texture2D:
 
 func _animal_frame(key: String) -> Texture2D:
 	if not _frames.has(key):
-		var species := "drownbell" if dlg_label == "ring" else dlg_label.trim_prefix("wild_")
-		var path := "res://art/world/battle/%s/%s.png" % [species, key]
+		var path := "res://art/world/battle/%s/%s.png" % [_species(), key]
 		_frames[key] = load(path) if ResourceLoader.exists(path) else null
 	return _frames[key]
 
@@ -50,7 +58,7 @@ func _process(_delta: float) -> void:
 	if not _uses_battle_art() or not visible:
 		return
 	var time := Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
-	var flying := dlg_label == "wild_haarmoth"
+	var flying := _species() == "haarmoth"
 	var cycle := 0.56 if flying else 1.85
 	var key := "breathe" if fmod(time, cycle) < cycle * 0.44 else "idle"
 	var frame := _animal_frame("faint" if pose == "tired" else key)

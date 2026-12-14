@@ -3,11 +3,11 @@ extends RefCounted
 ## A visit, a witness statement and a deduction can each happen separately.
 
 
-static func _person(id: String, relation: String, fact: String, mood := "neutral") -> Dictionary:
+static func _person(id: String, relation: String, fact: String, mood := "neutral", title := "") -> Dictionary:
 	var speaker := GameData.speaker(id)
 	var path := "%s/%s_%s.png" % [speaker.get("portrait_dir", ""), id, mood]
 	return {
-		"id": id, "title": speaker.get("name", id.capitalize()),
+		"id": id, "title": title if title != "" else speaker.get("name", id.capitalize()),
 		"relation": relation, "text": fact, "portrait": path,
 	}
 
@@ -56,7 +56,7 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		var gull := "Wouldn't come to me. Hopped down off the boat for Wick."
 		if file.has_clue("sawn_planks"):
 			gull = "Pulled two plank ends out from under the steps. Both had saw marks."
-		notes.append(_person("gull", "Ada's Mourngull", gull, "trusting"))
+		notes.append(_person("gull", "Ada's Greywing", gull, "trusting"))
 	if s.has_flag("met_bryony") or file.has_clue("inn_drink"):
 		var bryony := "Gave me the key to Room Three. Stairs on the right."
 		if file.has_clue("inn_drink"):
@@ -76,13 +76,13 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			lettie = "Says she was in the city the night Ada died."
 		notes.append(_person("lettie", "Ada's cousin", lettie))
 	if "tinclaw" in party:
-		notes.append(_person("tinclaw", "Rock", "Keeps a biscuit in the tin. I can hear it rattle when we walk."))
+		notes.append(_person("tinclaw", "Tinclaw, Rock", "Keeps a biscuit in the tin. I can hear it rattle when we walk."))
 	elif s.has_flag("saw_tinclaw"):
-		notes.append(_person("tinclaw", "Rock", "By the old skiff. Interested in Wick's biscuits."))
+		notes.append(_person("tinclaw", "Rock", "By the old skiff. Interested in Wick's biscuits.", "neutral", "Tinclaw"))
 	if "haarmoth" in party:
-		notes.append(_person("haarmoth", "Wind / Dark", "Feels like rain on the brim of my hat. I keep checking the sky."))
+		notes.append(_person("haarmoth", "Haarmoth, Wind / Dark", "Feels like rain on the brim of my hat. I keep checking the sky."))
 	elif s.has_flag("saw_haarmoth"):
-		notes.append(_person("haarmoth", "Wind / Dark", "Flies off when I move."))
+		notes.append(_person("haarmoth", "Wind / Dark", "Flies off when I move.", "neutral", "Haarmoth"))
 	if file.has_clue("punch_cards"):
 		var note := "Punched every card at six. Last saw half the crew at supper."
 		if s.has_flag("ded_shift"):

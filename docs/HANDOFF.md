@@ -359,6 +359,8 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
 
 Fights are in `game/data/battles.json`. `confront.ways` lists what Rook can use against whoever is behind one, `remarks` what they say in passing and `win` the music afterwards. Moves without art of their own borrow another's: see `LOOKS` in `battle_stage.gd`. Black Flame, Squall, Dive and Toll still need theirs.
 
+**Companions.** Ten in all (Vic, 13 December): six join through the story and four can be missed. Four travel, with Wick always one of them. The rest live at Ada's (`game/world/residents.gd`), where Rook can talk to them and trade places. Trading also works wherever Rook can rest (`GameStateData.can_trade`). Friends at Ada's earn the same experience as the ones travelling. Every other creature is an opponent or wildlife. The cast is in the [creature roster](creature-roster.md#companions).
+
 For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_fight.json` shows the Pike fight.
 
 ## Vic's decisions (don't reopen without asking)
