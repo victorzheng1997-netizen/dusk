@@ -266,9 +266,10 @@ func _play(e: Dictionary, rest: Array) -> void:
 			await stage.use(who, e.move, next.get("target", next.get("who", "")) if e.target == "all" else e.target, next.get("t", "") == "hit")
 		"hit":
 			hud.refresh(e.now)
-			hud.pop_damage(e.target, e.amount, e.mult, "" if e.combo != "" else ("Weakness!" if e.mult > 1.0 else ("Resisted" if e.mult < 1.0 else "")))
 			if e.combo != "":
-				hud.pop(e.target, BattleHud.COMBOS[e.combo], BattleHud.RUST, 22.0)
+				hud.pop_damage(e.target, e.amount, e.mult, BattleHud.COMBOS[e.combo], BattleHud.RUST)
+			else:
+				hud.pop_damage(e.target, e.amount, e.mult, "Weakness!" if e.mult > 1.0 else ("Resisted" if e.mult < 1.0 else ""))
 			_remark_on_hit(e)
 			if e.target in _caught:
 				_caught.erase(e.target)
@@ -280,10 +281,10 @@ func _play(e: Dictionary, rest: Array) -> void:
 				_throw_back(other, 0.07 * _caught.size())
 			await stage.hurt(e.target, e.move, _share(e), e.mult)
 		"guard":
-			await _word(e, "Guard down", BattleHud.COLD, 0.3)
+			hud.refresh(e.now)
+			await hud.hold(0.2)
 		"broken":
 			hud.refresh(e.now)
-			hud.pop(who, "Guard broken!", BattleHud.COLD)
 			_remark("broken", rules.units[who].c.species_id)
 			await stage.crack(who)
 			await hud.say("%s is wide open.%s" % [hud.full_name(who), " It loses its move." if e.stopped else " It's ready this time, and keeps its move."], who)
@@ -294,7 +295,8 @@ func _play(e: Dictionary, rest: Array) -> void:
 		"wake":
 			await _word(e, "Awake", BattleHud.COLD)
 		"recover":
-			await _word(e, "Guard up", BattleHud.COLD)
+			hud.refresh(e.now)
+			await hud.hold(0.2)
 		"burn":
 			hud.refresh(e.now)
 			hud.line("%s smarts from its burn." % hud.full_name(who), who)

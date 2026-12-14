@@ -189,7 +189,10 @@ As in the rough fight: a large painting of whoever is acting, moves in a list, p
 - **Switch** is the last row of a creature's list, under its moves.
 - **Leave** sits beside End turn in wild fights.
 - Each enemy's next move is a badge over its head: an icon, the damage and the face of whoever it hits. Vic picked this over words, damage shown on your own side and lines across the stage (14 December). A hit uses its type's icon. Guarding is a shield, sleep a closed eye, weakening a snapped fang. A half-filled ring means it is getting ready, a full one that it lands this round. Red means it takes 40% of somebody's health or knocks them out. Aiming at the enemy puts it in words in the panel ("Next: Pinch, 9 damage to Wick").
-- Enemies with two moves show two badges, in the order they will happen. A stopped one is struck through.
+- Nothing over a fighter is said twice, and the badges only show while the player is choosing (Vic, 14 December: "way too cluttered"). During a move an enemy has its name, level, health, guard and condition, and nothing else.
+- Enemies with two moves show both in one row, the second smaller. A move that hits both friends shows one number, the bigger, and both faces. A stopped move leaves the row. If nothing else is coming, its icon stays, crossed out.
+- What an enemy is weak to and resists is in the panel, beside its name, for whoever is being aimed at.
+- When Pike is about to shout or the bell is about to ring, Confront gets a "!" and its description says so.
 - Every condition is a word, never only a colour.
 - Names run in the order everyone is standing. End turn and Leave sit apart from them.
 - A hit shows its damage and the guard it leaves on their own lines.

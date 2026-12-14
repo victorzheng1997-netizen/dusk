@@ -12,6 +12,7 @@ const DISC := 12.5      # half the dark disc behind the icon
 const FACE := 10.5
 const NUMBER := 19
 const TIP := 13.0       # the small arrow before a face, and its room
+const SECOND := 16.0    # how far the second face shows from behind the first
 ## Where the head is on each creature's fight sprite: its middle, then how far
 ## out from there to show, in the sprite's own pixels.
 const HEADS := {
@@ -38,23 +39,18 @@ func _init() -> void:
 
 
 func wide() -> float:
-	var w := DISC * 2
-	for i in hits.size():
-		w += _before(i) + (_number_wide(hits[i]) + 3 if hits[i].amount > 0 else 0.0) + (TIP if _has_tip(i) else 0.0) + FACE * 2
-	return w
+	if stopped or hits.is_empty():
+		return DISC * 2
+	return DISC * 2 + (3 + _number_wide() if _most() > 0 else 0.0) + TIP + FACE * 2 + SECOND * (hits.size() - 1)
 
 
-## A second face stands apart, or it would look as if the first were hitting it.
-func _before(i: int) -> float:
-	return 0.0 if i == 0 else (8.0 if hits[i].amount > 0 else 5.0)
+## The same move can hurt one of them a little more. The bigger number shows.
+func _most() -> int:
+	return hits.reduce(func(m, h): return maxi(m, h.amount), 0)
 
 
-func _has_tip(i: int) -> bool:
-	return i == 0 or hits[i].amount > 0
-
-
-func _number_wide(h: Dictionary) -> float:
-	return _font.get_string_size(str(h.amount), HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER).x
+func _number_wide() -> float:
+	return _font.get_string_size(str(_most()), HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER).x
 
 
 func _draw() -> void:
@@ -68,29 +64,28 @@ func _draw() -> void:
 		draw_arc(Vector2(x, 0), DISC - 0.6, 0, TAU, 40, Color(c, 0.25), 1.8, true)
 		draw_arc(Vector2(x, 0), DISC - 0.6, -PI / 2, -PI / 2 + TAU * ring, 40, c, 1.8, true)
 	draw_texture_rect(icon, Rect2(x - ICON * 0.5, -ICON * 0.5, ICON, ICON), false, Color(1, 1, 1, faint))
-	x += DISC
-	for i in hits.size():
-		var h: Dictionary = hits[i]
-		x += _before(i)
-		if h.amount > 0:
-			x += 3
-			draw_string_outline(_font, Vector2(x, 7), str(h.amount), HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER, 6, Color(DARK, 0.9))
-			draw_string(_font, Vector2(x, 7), str(h.amount), HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER, c)
-			x += _number_wide(h)
-		if _has_tip(i):
-			var tip := PackedVector2Array([Vector2(x + 4, -4), Vector2(x + 8, 0), Vector2(x + 4, 4)])
-			draw_polyline(tip, Color(DARK, 0.85), 4.5, true)
-			draw_polyline(tip, c, 1.8, true)
-			x += TIP
-		_draw_face(Vector2(x + FACE, 0), h, c, faint)
-		x += FACE * 2
 	if stopped:
-		var half := wide() * 0.5 + 3
-		draw_line(Vector2(-half, 0), Vector2(half, 0), Color(DARK, 0.9), 4.0, true)
-		draw_line(Vector2(-half, 0), Vector2(half, 0), c, 1.8, true)
+		var half := DISC * 0.72
+		draw_line(Vector2(x - half, half), Vector2(x + half, -half), Color("#F3E5CC"), 1.8, true)
+		return
+	if hits.is_empty():
+		return
+	x += DISC
+	if _most() > 0:
+		x += 3
+		draw_string_outline(_font, Vector2(x, 7), str(_most()), HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER, 6, Color(DARK, 0.9))
+		draw_string(_font, Vector2(x, 7), str(_most()), HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER, c)
+		x += _number_wide()
+	var tip := PackedVector2Array([Vector2(x + 4, -4), Vector2(x + 8, 0), Vector2(x + 4, 4)])
+	draw_polyline(tip, Color(DARK, 0.85), 4.5, true)
+	draw_polyline(tip, c, 1.8, true)
+	x += TIP + FACE
+	# Overlapping, with the first in front: one hit on both, not one then the other.
+	for i in range(hits.size() - 1, -1, -1):
+		_draw_face(Vector2(x + SECOND * i, 0), hits[i], c)
 
 
-func _draw_face(at: Vector2, h: Dictionary, c: Color, faint: float) -> void:
+func _draw_face(at: Vector2, h: Dictionary, c: Color) -> void:
 	draw_circle(at, FACE + 1.8, c, true, -1, true)
 	draw_circle(at, FACE + 0.4, Color("#7A6C7A"), true, -1, true)
 	if not HEADS.has(h.who):
@@ -104,4 +99,4 @@ func _draw_face(at: Vector2, h: Dictionary, c: Color, faint: float) -> void:
 		var d := Vector2.from_angle(TAU * i / 36)
 		edge.append(at + d * FACE)
 		uv.append((Vector2(head.x, head.y) + d * head.z) / _sprites[h.who].get_size())
-	draw_polygon(edge, PackedColorArray([Color(1, 1, 1, faint)]), uv, _sprites[h.who])
+	draw_polygon(edge, PackedColorArray([Color.WHITE]), uv, _sprites[h.who])

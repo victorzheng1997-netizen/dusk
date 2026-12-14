@@ -294,6 +294,36 @@ func test_a_plan_shows_its_damage_and_whoever_it_hits():
 	await _done(b)
 
 
+func test_two_next_moves_share_one_row_and_a_stopped_one_steps_aside():
+	var b := await _open("ring", [Creature.create("gull", 12)])
+	var u: BattleRules.Unit = b.rules.units.e0
+	u.charge = "toll"
+	u.plans = [{"move": "toll", "place": 0, "stopped": ""}, {"move": "lunge", "place": 0, "stopped": ""}]
+	b.hud.refresh(b.rules.now())
+	var two: Array = b.hud._plates.e0.plans
+	T.ok(two[0].visible and two[1].visible and two[0].position.y == two[1].position.y)
+	T.ok(two[0].scale.x == 1.0 and two[1].scale.x < 1.0)
+	T.ok(two[0].position.x + two[0].wide() * 0.5 < two[1].position.x - two[1].wide() * two[1].scale.x * 0.5)
+	u.plans[0].stopped = "broken"
+	b.hud.refresh(b.rules.now())
+	T.ok(not two[0].visible and two[1].visible and two[1].scale.x == 1.0, "what's left takes its place")
+	u.plans[1].stopped = "broken"
+	b.hud.refresh(b.rules.now())
+	T.ok(two[0].visible and two[0].stopped and not two[1].visible)
+	await _done(b)
+
+
+func test_badges_only_show_while_choosing():
+	var b := await _open("pike", [Creature.create("gull", 12)])
+	b.hud._follow()
+	T.ok(b.hud._choosing and b.hud._plates.e0.coming.visible)
+	b.hud._choosing = false
+	b.hud._follow()
+	T.ok(not b.hud._plates.e0.coming.visible, "a move has the stage to itself")
+	b.hud._choosing = true
+	await _done(b)
+
+
 func test_every_creature_has_a_face_for_the_badge():
 	for id in GameData._table("species"):
 		T.ok(PlanBadge.HEADS.has(id) and ResourceLoader.exists("res://art/world/battle/%s/idle.png" % id), id)
@@ -306,16 +336,18 @@ func test_moves_that_do_not_hit_have_their_own_picture():
 	T.eq(UiArt.plan_icon(GameData.move("cinder_scatter")), UiArt.type_icon("Fire"), "a hit shows its type")
 
 
-func test_every_weakness_shows_clear_of_the_guard():
+func test_the_panel_shows_what_the_target_is_weak_to():
 	for id in ["lad_quay", "wild_tinclaw", "wild_haarmoth", "marsh_gate", "pike", "ring"]:
 		var b := await _open(id, [Creature.create("gull", 12)])
 		for foe in b.rules.foes():
+			var hit := {"who": foe.id, "damage": 9, "mult": 1.0, "combo": "", "guard": foe.guard, "extra": PackedStringArray()}
+			foe.known = false
+			b.hud._show_result(hit)
+			T.ok(b.hud._result_tag.text == "Weak ?" and b.hud._result_types.get_child_count() == 0, "not studied yet")
 			foe.known = true
-			b.hud.refresh(b.rules.now())
+			b.hud._show_result(hit)
 			T.ok("Ice" not in b.hud.weaknesses(foe.id) and "Electric" not in b.hud.weaknesses(foe.id), id)
-			var p: BattleHud.Plate = b.hud._plates[foe.id]
-			T.eq(p.icons.filter(func(i): return i.texture != null).size(), b.hud.weaknesses(foe.id).size() + 1, id + ": and what it resists")
-			T.ok(p.weak.position.x >= p.guard.position.x + foe.full_guard * p.guard.gap - 3, "%s: Weak clears the guard" % id)
+			T.eq(b.hud._result_types.get_child_count(), b.hud.weaknesses(foe.id).size() + 1, id + ": and what it resists")
 		await _done(b)
 
 
