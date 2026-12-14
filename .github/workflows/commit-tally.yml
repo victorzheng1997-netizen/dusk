@@ -1,0 +1,34 @@
+name: Commit tally
+
+# Keeps the "Commits by model" table in README.md current after every push.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: commit-tally
+  cancel-in-progress: true
+
+jobs:
+  tally:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Update README tally
+        run: bash tools/commit_tally.sh
+      - name: Commit if changed
+        run: |
+          git diff --quiet README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update commit tally [skip ci]" README.md
+          git pull --rebase origin main
+          bash tools/commit_tally.sh
+          git diff --quiet README.md || git commit --amend --no-edit README.md
+          git push origin HEAD:main
