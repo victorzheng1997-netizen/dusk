@@ -288,3 +288,23 @@ func test_puddles_splash_and_pieces_stop_at_the_ground():
 	await _stage.exit()
 	T.eq([_stage.get_child_count(), (_h.get_node("CameraRig/Camera") as Camera3D).v_offset], [0, 0.0])
 	_h.free()
+
+
+func test_early_creature_moves_recover_on_stage():
+	_load()
+	await _stage.enter("lad_quay", "wick", "kilnback")
+	for id in ["thistlehop", "bellfry", "briarhound", "sootmouse", "cindermoor", "steamussel"]:
+		await _stage.switch_player(id)
+		var actor: BattleFighter = _stage.combatant("player")
+		for pose in BattleFighter.POSES:
+			actor.set_pose(pose)
+			T.eq(actor.texture.resource_path, BattleFighter.ART + id + "/" + pose + ".png")
+		actor.set_pose("idle")
+		var move := Creature.create(id, 15).moves[2]
+		var hit: bool = GameData.move(move).category != "status"
+		await _stage.act("player", "attack", move, hit)
+		if hit:
+			await _stage.act("enemy", "hurt")
+		T.ok(actor.position.is_equal_approx(actor.home), move)
+	await _stage.exit()
+	_h.free()

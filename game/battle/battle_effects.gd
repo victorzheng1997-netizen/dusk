@@ -158,10 +158,10 @@ func scuff(at: Vector3, away: Vector3, count: int, wet: bool, power := 0.5) -> v
 
 ## Breath drawn before a cast. The motes close on the place it leaves from.
 func gather(s: BattleFighter, move: String, time: float) -> void:
-	if move not in ["ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow"]:
+	if move not in ["ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow", "cinder_scatter", "scalding_jet"]:
 		return
 	var at := _mouth(s)
-	var fire := move in ["ember_flick", "banked_coal"]
+	var fire := move in ["ember_flick", "banked_coal", "cinder_scatter"]
 	var marsh := move == "marsh_snare"
 	var tint := WARM if fire else (MOSS if marsh else SEA)
 	var card := "@ember_a" if fire else ("@leaf_0" if marsh else "@dust")
@@ -172,12 +172,24 @@ func gather(s: BattleFighter, move: String, time: float) -> void:
 
 func _mouth(s: BattleFighter) -> Vector3:
 	var height := 0.9
+	var reach := 0.52
 	match s.species:
+		"sootmouse":
+			height = 0.59
+			reach = 0.23
+		"steamussel":
+			height = 0.44
+			reach = 0.38
+		"bellfry":
+			height = 0.95
+			reach = 0.28
+		"thistlehop", "cindermoor": height = 0.71
+		"briarhound": height = 1.39
 		"tinclaw": height = 0.65
 		"kilnback": height = 0.48
 		"fenlure": height = 1.28
 		"cairnram": height = 1.08
-	return s.position + s.forward * 0.52 + Vector3.UP * height + FRONT
+	return s.position + s.forward * reach + Vector3.UP * height + FRONT
 
 
 func launch(s: BattleFighter, target: BattleFighter, move: String, missed: bool, flight: float) -> void:
@@ -187,27 +199,29 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, missed: bool,
 	if missed:
 		end += Vector3.UP * 1.06 + d * 0.45
 	match move:
-		"hold_fast", "shell_up":
+		"hold_fast", "shell_up", "smouldercoat":
 			var foot := s.position + FRONT + Vector3.UP * 0.05
 			var shell := move == "shell_up"
 			var tint := SEA if shell else WARM
 			_fly("ward", foot, foot + Vector3.UP * 0.24, 0.43, 0.0, 0.0, tint, s.flip_h, 1.2)
+			if move == "smouldercoat":
+				_shed(["@ember_a", "@ember_b"], foot, -d, 9, WARM, 0.75)
 			if shell:
 				_fly("shards", foot + d * 0.38, foot + d * 0.53 + Vector3.UP * 0.82, 0.38, 0.1)
 			for i in 8:
 				var p := _texel(foot + Vector3.RIGHT * ((i - 3.5) * 0.21))
 				_fly("@dust", p, p + Vector3.UP * (0.65 + 0.12 * (i % 3)), 0.4, 0, 0.02 * (i % 3), tint)
 			_glow(foot, foot + Vector3.UP * 0.44, tint, 1.0, 0.26)
-		"low_growl", "mourning_cry":
+		"low_growl", "mourning_cry", "echo_chamber":
 			var bird := move == "mourning_cry"
-			var tint := SEA if bird else VOICE
+			var tint := SEA if bird or move == "echo_chamber" else VOICE
 			_fly("cry", start, end, flight, 0.3 if bird else -0.14, 0, tint, s.flip_h)
 			_fly("cry", start, end, flight, 0.18 if bird else -0.08, 0.095, tint, s.flip_h, 0.6)
 			if bird:
 				_fly("feather", start, end + Vector3.DOWN * 0.47, 0.59, 0.35)
 			_glow(start, end, tint, 0.85, flight)
-		"ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow":
-			var fire := move in ["ember_flick", "banked_coal"]
+		"ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow", "cinder_scatter", "scalding_jet":
+			var fire := move in ["ember_flick", "banked_coal", "cinder_scatter"]
 			var gust := move == "gust"
 			var marsh := move == "marsh_snare"
 			var tint := WARM if fire else (MOSS if marsh else SEA)
@@ -232,8 +246,8 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, missed: bool,
 func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 	var p := s.position + s.forward * 0.39 + Vector3.UP * 0.52 + FRONT
 	var away := -s.forward
-	var cool := move in ["gust", "brine_spray", "pinch", "undertow"]
-	var marsh := move in ["marsh_snare", "bramble_rush"]
+	var cool := move in ["gust", "brine_spray", "pinch", "undertow", "springheel", "echo_chamber", "scalding_jet"]
+	var marsh := move in ["marsh_snare", "bramble_rush", "thornbound"]
 	var tint := MOSS if marsh else (SEA if cool else WARM)
 	if move == "burn":
 		p = s.position + Vector3.UP * 0.3 + FRONT
@@ -244,20 +258,23 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 		_land(p, WARM, 0.8, 0.42)
 		return
 	_fly("hit", p, p + Vector3.UP * 0.08, 0.13, 0, 0, tint, false, 0.75)
-	if move in ["pinch", "lunge", "bramble_rush", "slate_charge"]:
+	if move in ["pinch", "lunge", "bramble_rush", "slate_charge", "thornbound"]:
 		_fly("cut", p + Vector3.DOWN * 0.13, p + Vector3.UP * 0.27, 0.17, 0, 0, tint, not s.flip_h)
 	elif move in ["peck", "gust"]:
 		_fly("feather", p, p + away * 0.48 + Vector3.DOWN * 0.37, 0.46, 0.32)
-	if move in ["kiln_heave", "slate_charge"]:
+	if move in ["kiln_heave", "slate_charge", "echo_chamber"]:
 		_fly("shards", p, p + away * 0.35 + Vector3.UP * 0.35, 0.32, 0.18)
 	var count := roundi(lerpf(6, 15, force))
 	var power := lerpf(0.65, 1.15, force)
 	match move:
-		"ember_flick", "banked_coal":
+		"ember_flick", "banked_coal", "cinder_scatter":
 			_shed(["@ember_a", "@ember_b"], p, away, count, WARM, power)
 		"brine_spray", "undertow":
 			_shed(["@dust", "@splash_2", "@dust"], p, away, count + 3, SEA, power, true)
-		"gust", "bramble_rush":
+		"scalding_jet":
+			_shed(["@splash_1", "@dust", "@splash_2"], p, away, count, SEA, power, true)
+			_shed(["@ember_a"], p, away, 4, WARM, power)
+		"gust", "bramble_rush", "thornbound", "springheel":
 			# Whatever was lying on the quay goes with it.
 			_shed(["@leaf_0", "@dust", "@leaf_1", "@dust"], p, away, count, Color("#A9B0A8"), power)
 		"marsh_snare":
@@ -266,4 +283,4 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 			_shed(["@dust", "@ember_a", "@dust"], p, away, count + 2, WARM, power)
 		_:
 			_shed(["@dust", "@ember_a"] if not cool else ["@dust"], p, away, count, tint, power)
-	_land(p, tint, lerpf(0.8, 1.5, force), 0.46 if move in ["ember_flick", "banked_coal"] else 0.26)
+	_land(p, tint, lerpf(0.8, 1.5, force), 0.46 if move in ["ember_flick", "banked_coal", "cinder_scatter"] else 0.26)

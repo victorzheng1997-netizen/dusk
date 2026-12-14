@@ -23,5 +23,17 @@
   "undertow": {"id": "undertow", "name": "Undertow", "type": "Tide", "category": "focus", "power": 65, "accuracy": 95,
     "effect": {"kind": "status", "target": "foe", "status": "Soaked", "chance": 20}},
   "bramble_rush": {"id": "bramble_rush", "name": "Bramble Rush", "type": "Wild", "category": "physical", "power": 60, "accuracy": 95},
-  "slate_charge": {"id": "slate_charge", "name": "Slate Charge", "type": "Stone", "category": "physical", "power": 70, "accuracy": 90}
+  "slate_charge": {"id": "slate_charge", "name": "Slate Charge", "type": "Stone", "category": "physical", "power": 70, "accuracy": 90},
+  "springheel": {"id": "springheel", "name": "Springheel", "type": "Gale", "category": "physical", "power": 40, "accuracy": 100,
+    "effect": {"kind": "stat", "target": "self", "stat": "spd", "stages": 1}},
+  "echo_chamber": {"id": "echo_chamber", "name": "Echo Chamber", "type": "Stone", "category": "focus", "power": 35, "accuracy": 100,
+    "effect": {"kind": "stat", "target": "foe", "stat": "res", "stages": -1}},
+  "thornbound": {"id": "thornbound", "name": "Thornbound", "type": "Wild", "category": "physical", "power": 55, "accuracy": 100,
+    "effect": {"kind": "stat", "target": "foe", "stat": "spd", "stages": -1}},
+  "cinder_scatter": {"id": "cinder_scatter", "name": "Cinder Scatter", "type": "Ember", "category": "focus", "power": 35, "accuracy": 100,
+    "effect": {"kind": "stat", "target": "foe", "stat": "atk", "stages": -1}},
+  "smouldercoat": {"id": "smouldercoat", "name": "Smouldercoat", "type": "Ember", "category": "status", "power": 0, "accuracy": 100,
+    "effect": {"kind": "stat", "target": "self", "stat": "def", "stages": 2}},
+  "scalding_jet": {"id": "scalding_jet", "name": "Scalding Jet", "type": "Tide", "category": "focus", "power": 50, "accuracy": 100,
+    "effect": {"kind": "status", "target": "foe", "status": "Burned", "chance": 20}}
 }

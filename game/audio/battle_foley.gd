@@ -20,6 +20,13 @@ const CLIPS := {
 	"undertow": preload("res://audio/battle/undertow.wav"),
 	"bramble_rush": preload("res://audio/battle/bramble_rush.wav"),
 	"slate_charge": preload("res://audio/battle/slate_charge.wav"),
+	# Reuse the closest recorded cues until the early roster has final art.
+	"springheel": preload("res://audio/battle/peck.wav"),
+	"echo_chamber": preload("res://audio/battle/mourning_cry.wav"),
+	"thornbound": preload("res://audio/battle/bramble_rush.wav"),
+	"cinder_scatter": preload("res://audio/battle/ember_flick.wav"),
+	"smouldercoat": preload("res://audio/battle/shell_up.wav"),
+	"scalding_jet": preload("res://audio/battle/brine_spray.wav"),
 	"impact": preload("res://audio/battle/impact.wav"),
 	"miss": preload("res://audio/battle/miss.wav"),
 	"faint": preload("res://audio/battle/faint.wav"),

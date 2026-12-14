@@ -96,6 +96,13 @@ CONTRACT["battle/placeholder/tinclaw"] = {pose: (96, 96) for pose in ["idle", "a
 BATTLE_POSES = "idle breathe windup attack cast guard hurt faint".split()
 for species in ("wick", "tinclaw", "gull", "haarmoth", "drownbell", "kilnback", "fenlure", "cairnram"):
     CONTRACT[f"battle/{species}"] = {n: (128, 128) for n in BATTLE_POSES}
+for species, gesture in {
+    "thistlehop": "nibble", "bellfry": "roost", "briarhound": "rest",
+    "sootmouse": "warm", "cindermoor": "sniff", "steamussel": "vent",
+}.items():
+    CONTRACT[f"battle/{species}"] = dict.fromkeys(BATTLE_POSES, (128, 128))
+    size = (128, 128) if species == "briarhound" else (96, 96)
+    CONTRACT[f"chars/{species}"] = dict.fromkeys(("idle_right_0", "idle_right_1", f"pose_{gesture}"), size)
 CONTRACT["battle/effects"] = {
     "fire": (68, 40), "brine": (72, 48), "wind": (72, 44), "hit": (52, 48),
     "cut": (64, 52), "shards": (60, 56), "cry": (48, 56), "ward": (80, 48), "feather": (32, 24),
