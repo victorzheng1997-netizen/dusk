@@ -7,7 +7,7 @@ const ART := "res://art/world/"
 
 var _root: Node3D
 var _materials := {}
-var _stub: GDScript
+var _stand_ins := {}
 
 
 func _init() -> void:
@@ -47,7 +47,7 @@ func _init() -> void:
 	_root.set_meta("map_id", "marsh")
 	_extend(_root, true)
 	_build_environment()
-	_add(_root, BattleStage.new(), "BattleStage")
+	_add_stage(_root)
 	_build_sky(_add(_root.get_node("CameraRig/Camera"), Node3D.new(), "Sky"))
 	preload("res://tools/build_marsh.gd").new().build(self, _root)
 	ok = _save_map("res://maps/marsh.tscn") and ok
@@ -84,20 +84,30 @@ func _save_map(path: String) -> bool:
 	return err == OK
 
 
-## The root runs res://world/harbour.gd in the game. That script uses the
-## Game autoload, which this builder (a --script run) can't compile, so the
-## root gets a stand-in script that claims the real path; the saved scene
-## then refers to the real file.
+## These run in the game and use its autoloads, which this builder (a --script
+## run) can't compile. Naming their classes here, even just to make a node,
+## prints script errors and dev.sh stops. Each node gets a stand-in script that
+## claims the real path instead, so the saved scene refers to the real file.
 const STORY_SCRIPT := "res://world/harbour.gd"
+const STAGE_SCRIPT := "res://battle/battle_stage.gd"
+
+
+func _stand_in(path: String) -> GDScript:
+	if not _stand_ins.has(path):
+		var script := GDScript.new()
+		script.source_code = "extends Node3D\n"
+		script.reload()
+		script.resource_path = path
+		_stand_ins[path] = script
+	return _stand_ins[path]
 
 
 func _attach_story_script(r: Node3D) -> void:
-	if not _stub:
-		_stub = GDScript.new()
-		_stub.source_code = "extends Node3D\n"
-		_stub.reload()
-		_stub.resource_path = STORY_SCRIPT
-	r.set_script(_stub)
+	r.set_script(_stand_in(STORY_SCRIPT))
+
+
+func _add_stage(r: Node3D) -> void:
+	_add(r, Node3D.new(), "BattleStage").set_script(_stand_in(STAGE_SCRIPT))
 
 
 ## The cast and the camera.
@@ -163,7 +173,7 @@ func _extend(r: Node3D, indoors := false) -> void:
 	_add(rig, cam, "Camera")
 	if indoors:
 		return
-	_add(r, BattleStage.new(), "BattleStage")
+	_add_stage(r)
 	_build_sky(_add(cam, Node3D.new(), "Sky"))
 	var weather := Weather.new()
 	_add(rig, weather, "Weather")

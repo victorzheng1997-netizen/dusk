@@ -28,7 +28,7 @@ func _init() -> void:
 		quit(1)
 		return
 	var ok := true
-	var stub: GDScript
+	var stand_ins := {}
 	# Callers pass room names so rebuilding one set does not replace
 	# the generated node IDs in unrelated scenes. No arguments builds all.
 	for id in ROOMS:
@@ -39,10 +39,9 @@ func _init() -> void:
 		root.name = id.to_pascal_case()
 		root.set_meta("map_id", "bedroom")  # Runs on the simplest existing place.
 		b._root = root
-		b._stub = stub
+		b._stand_ins = stand_ins
 		b._extend(root, true)
 		b._build_environment()
 		load("res://tools/draft/build_%s.gd" % id).new().build(b, root)
 		ok = b._save_map(OUT % id) and ok
-		stub = b._stub
 	quit(0 if ok else 1)

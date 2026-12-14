@@ -14,7 +14,7 @@ func build(builder, root: Node3D, inside: bool) -> void:
 		b = builder
 		room = b._add(root, Node3D.new(), "World")
 		lights = b._add(root, Node3D.new(), "Lights")
-		b._add(root, BattleStage.new(), "BattleStage")
+		b._add_stage(root)
 		root.set_meta("walkable", AABB(Vector3(-10,-0.05,-3.2),Vector3(20,0.25,7.2)))
 		root.get_node("Rook").position = ENTRY
 		root.get_node("Wick").position = ENTRY + Vector3.LEFT
