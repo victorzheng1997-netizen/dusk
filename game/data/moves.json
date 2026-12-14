@@ -23,9 +23,9 @@
   "scalding_jet": {"id": "scalding_jet", "name": "Scalding Jet", "type": "Water", "category": "focus", "power": 50, "cost": 2, "gives": "Burned", "note": "Burns for three rounds."},
   "black_flame": {"id": "black_flame", "name": "Black Flame", "type": "Dark", "category": "focus", "power": 72, "cost": 3, "guard": 1, "note": "Wick's strongest move. Takes 1 extra guard from anything weak to it."},
   "squall": {"id": "squall", "name": "Squall", "type": "Wind", "category": "focus", "power": 54, "cost": 2, "all": true, "note": "Hits every enemy."},
-  "climb": {"id": "climb", "name": "Climb", "type": "Wind", "category": "status", "power": 0, "then": "dive", "plan": "Dive next round"},
+  "climb": {"id": "climb", "name": "Climb", "type": "Wind", "category": "status", "power": 0, "then": "dive", "plan": "Preparing to dive"},
   "dive": {"id": "dive", "name": "Dive", "type": "Wind", "category": "physical", "power": 105},
-  "deep_breath": {"id": "deep_breath", "name": "Deep Breath", "type": "Dark", "category": "status", "power": 0, "then": "toll", "plan": "Toll next round"},
+  "deep_breath": {"id": "deep_breath", "name": "Deep Breath", "type": "Dark", "category": "status", "power": 0, "then": "toll", "plan": "Preparing to toll"},
   "toll": {"id": "toll", "name": "Toll", "type": "Dark", "category": "focus", "power": 80, "all": true},
   "shelter": {"id": "shelter", "name": "Shelter", "type": "Rock", "category": "status", "power": 0, "team": "Braced", "note": "Everyone on your side takes half damage this round."},
   "thick_fog": {"id": "thick_fog", "name": "Thick Fog", "type": "Wind", "category": "status", "power": 0, "all": true, "gives": "Shaken", "note": "Weakens every enemy for two rounds, so their hits do 35% less."}
