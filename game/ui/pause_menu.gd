@@ -7,9 +7,9 @@ signal open_log
 signal party_changed
 
 const LEVELS := ["volume", "music", "ambience", "effects"]
-const SETTINGS := ["text_speed", "volume", "music", "ambience", "effects",
+const SETTINGS := ["text_speed", "turn_zoom", "volume", "music", "ambience", "effects",
 	"window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]
-const TITLES := ["Text speed", "Master", "Music", "Ambience", "Effects",
+const TITLES := ["Text speed", "Turn zoom", "Master", "Music", "Ambience", "Effects",
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Graphics"]
 
 const MUSIC_CREDITS := """Home Was You  /  Katabasis I
@@ -299,14 +299,14 @@ func _show_detail(kind: String, text: String) -> void:
 
 func _build_settings() -> void:
 	_settings = Panel.new()
-	_settings.position = Vector2(16, 16)
-	_settings.size = Vector2(412, 278)
+	_settings.position = Vector2(16, 4)
+	_settings.size = Vector2(412, 297)
 	_settings.add_theme_stylebox_override("panel", UiArt.frame("menu_frame"))
 	_root.add_child(_settings)
 	for i in SETTINGS.size():
 		var row := Label.new()
 		row.text = TITLES[i]
-		row.position = Vector2(16, 8 + i * 23 + (8 if i >= 5 else 0))
+		row.position = Vector2(16, 8 + i * 23 + (8 if i >= 6 else 0))
 		row.size = Vector2(380, 23)
 		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_settings.add_child(row)
@@ -319,7 +319,7 @@ func _build_settings() -> void:
 		row.add_child(value)
 		_values.append(value)
 	var rule := ColorRect.new()
-	rule.position = Vector2(18, 127)
+	rule.position = Vector2(18, 150)
 	rule.size = Vector2(376, 1)
 	rule.color = Color("#57596D")
 	_settings.add_child(rule)
@@ -356,7 +356,7 @@ func _draw_options() -> void:
 			"volume", "music", "ambience", "effects": caption = "%d%%" % roundi(value * 100)
 			"render_percent": caption = "%d%%" % value
 			"fps_limit": caption = "%d fps" % value if value else "Unlimited"
-			"vsync": caption = "On" if value else "Off"
+			"vsync", "turn_zoom": caption = "On" if value else "Off"
 			"resolution": caption = value
 			_: caption = value.capitalize()
 		var current := i == _opt_index

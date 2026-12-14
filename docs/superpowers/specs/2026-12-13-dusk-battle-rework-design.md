@@ -2,7 +2,7 @@
 
 13 December 2026. By Claude, reviewed by Neon, whose findings are built in. **Approved by Vic on 13 December and built the same day.** Vic's playtest is still to come.
 
-**What this covers.** This document owns how a fight plays: rounds, effort, guard, Rook, conditions, the six fights and the screen. The [battle bible](../../battle-bible.md), by Astra and Claude, owns everything around it: the type chart, levels, learning moves and traits. Where the bible's rehearsal notes describe an earlier draft of this one (stopping an enemy, Step in with Braced, Pike's Confront), this document is the newer.
+**What this covers.** This document owns how a fight plays: rounds, effort, guard, Rook, conditions, the six fights and the screen. The [battle bible](../../battle-bible.md), by Astra and Claude, owns everything around it: weaknesses, levels, learning moves and traits. Where the bible's rehearsal notes describe an earlier draft of this one (stopping an enemy, Step in with Braced, Pike's Confront), this document is the newer.
 
 ## What Vic has already decided
 
@@ -49,7 +49,7 @@ Enemies don't use effort. Their heavy moves take two rounds instead, with the wi
 
 Guard is the row of blue diamonds over an enemy.
 
-- A **damaging** hit it is weak to wears down 1. If both its types are weak to the hit, 2.
+- A **damaging** hit it is weak to wears down 1.
 - Guard doesn't reduce damage. It did at first, and Vic found the fights dragged.
 - At zero it loses its next move and is **open**: it takes half again as much damage until the end of the next round. It still acts in that next round. Then its guard is full again. Guard can't be worn down while it's open.
 - The weaknesses are hidden until Rook reads the enemy or a hit reveals one.
@@ -135,7 +135,7 @@ The nine later creatures aren't in Chapter 1. Their full move lists will come fr
 
 | | |
 |---|---|
-| Weak to a hit | 1.5 times, also when both types are weak (that costs it 2 guard instead) |
+| Weak to a hit | 1.5 times |
 | Resists a hit | 0.6 times |
 | Move matches the user's type | 1.25 times |
 | Guard broken | 1.5 times |

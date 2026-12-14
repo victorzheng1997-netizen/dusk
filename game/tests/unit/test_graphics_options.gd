@@ -192,14 +192,14 @@ func test_keyboard_display_settings_survive_restart():
 	tree.root.add_child(menu)
 	T.ok(menu.open())
 	menu._on_chosen("Options")
-	for i in 5:
+	for i in PauseMenu.SETTINGS.find("window"):
 		await _press("move_down")
 	await _press("move_right")
 	await _press("move_down")
 	for res in ["1440p", "4K", "Native", "720p", "1080p", "1440p"]:
 		await _press("move_right")
 		T.eq(Options.load_from(OPTS).resolution, res)
-		T.ok(menu._values[6].text.contains(res))
+		T.ok(menu._values[PauseMenu.SETTINGS.find("resolution")].text.contains(res))
 	for i in 3:
 		await _press("move_down")
 		await _press("move_left")

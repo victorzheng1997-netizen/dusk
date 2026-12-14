@@ -279,7 +279,7 @@ func test_every_weakness_shows_clear_of_the_guard():
 			b.hud.refresh(b.rules.now())
 			T.ok("Ice" not in b.hud.weaknesses(foe.id) and "Electric" not in b.hud.weaknesses(foe.id), id)
 			var p: BattleHud.Plate = b.hud._plates[foe.id]
-			T.eq(p.icons.filter(func(i): return i.texture != null).size(), b.hud.weaknesses(foe.id).size(), id)
+			T.eq(p.icons.filter(func(i): return i.texture != null).size(), b.hud.weaknesses(foe.id).size() + 1, id + ": and what it resists")
 			T.ok(p.weak.position.x >= p.guard.position.x + foe.full_guard * p.guard.gap - 3, "%s: Weak clears the guard" % id)
 		await _done(b)
 
@@ -289,10 +289,12 @@ func test_study_introduces_electric_then_ice():
 	b.hud._battle = b.hud._battle.duplicate()
 	b.rules.units.e0.c = Creature.create("gull", 11)
 	b.hud._battle.chapter = 4
-	T.eq(b.hud.weaknesses("e0"), ["Rock", "Dark", "Electric"])
-	T.eq(b.hud.weaknesses("e1"), ["Water", "Nature"])
+	b.rules.units.e1.c = Creature.create("cairnram", 11)
+	T.eq(b.hud.weaknesses("e0"), ["Rock", "Electric"])
+	T.eq(b.hud.weaknesses("e1"), ["Nature"])
+	T.eq(b.hud.resists("e1"), ["Rock"])
 	b.hud._battle.chapter = 5
-	T.eq(b.hud.weaknesses("e1"), ["Water", "Nature", "Ice"])
+	T.eq(b.hud.weaknesses("e1"), ["Ice", "Nature"])
 	for type in ["Ice", "Electric"]:
 		T.ok(UiArt.type_icon(type) != null, type)
 	await _done(b)

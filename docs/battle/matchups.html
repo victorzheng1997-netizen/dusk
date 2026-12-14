@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dusk | Type chart and damage calculator</title>
+<title>Dusk | Weaknesses and damage calculator</title>
 <style>
 :root{color-scheme:light dark;font-family:var(--font-sans,system-ui)}
 body{margin:0 auto;max-width:840px;font-size:14px;color:var(--foreground,CanvasText)}
@@ -15,18 +15,16 @@ label{min-width:0;font-size:12px}select,input{font:inherit;font-size:14px;box-si
 output{display:block;line-height:1.6;margin:12px 0 4px}small{opacity:.8}
 @media(max-width:505px){form{grid-template-columns:1fr 58px}table{border-spacing:1px}td,th{font-size:11px}}
 </style></head><body>
-<h2>Eight-type chart</h2>
-<p>Read from move to defender. Multiply both entries for a pair. Above 1× deals 1.5× damage and below 1× deals 0.6×.</p>
-<section><table aria-label="Raw matchup by move and defender" id="chart"></table></section>
+<h2>Weaknesses</h2>
+<p>Read from the creature to the type hitting it. A weakness does 1.5× and wears down one guard. A resisted hit does 0.6×.</p>
+<section><table aria-label="Damage each creature takes from each type" id="chart"></table></section>
 <h2>Try a matchup</h2>
 <form id="duel" onsubmit="return false">
 <label>Attacker<select id="att"></select></label><label>Level<input type="number" id="al" min="1" max="100" value="12"></label>
 <label>Defender<select id="def"></select></label><label>Level<input type="number" id="dl" min="1" max="100" value="15"></label>
-<label>Try a different defence<select id="pair"><option value="">Species default</option></select></label>
 </form>
 <output id="result" aria-live="polite"></output>
-<section><table id="incoming" aria-label="Raw incoming matchups"></table></section>
-<small>13 December 2026. Base stats and level moves, including speed and affinity. Assumes an unmarked enemy with intact guard, no conditions, combos or encounter bonuses. Changing defence types keeps the selected species’ stats.</small>
+<small>13 December 2026. Base stats and level moves, including speed and affinity. Assumes an unmarked enemy with intact guard, no conditions, combos or encounter bonuses.</small>
 <script>
 const data = {
  "types": [
@@ -39,88 +37,6 @@ const data = {
   "Ice",
   "Electric"
  ],
- "chart": {
-  "Water": [
-   0.5,
-   2,
-   2,
-   1,
-   0.5,
-   1,
-   2,
-   1
-  ],
-  "Fire": [
-   0.5,
-   0.5,
-   0.5,
-   1,
-   2,
-   2,
-   2,
-   1
-  ],
-  "Rock": [
-   1,
-   2,
-   1,
-   2,
-   0.5,
-   1,
-   1,
-   2
-  ],
-  "Wind": [
-   1,
-   1,
-   0.5,
-   1,
-   2,
-   2,
-   1,
-   0.5
-  ],
-  "Nature": [
-   2,
-   0.5,
-   2,
-   0.5,
-   1,
-   1,
-   0.5,
-   1
-  ],
-  "Dark": [
-   1,
-   0.5,
-   1,
-   2,
-   1,
-   2,
-   1,
-   2
-  ],
-  "Ice": [
-   0.5,
-   0.5,
-   2,
-   1,
-   2,
-   1,
-   0.5,
-   1
-  ],
-  "Electric": [
-   2,
-   1,
-   0.5,
-   2,
-   1,
-   0.5,
-   1,
-   0.5
-  ]
- },
  "species": {
   "wick": {
    "name": "Wick",
@@ -128,6 +44,8 @@ const data = {
     "Fire",
     "Dark"
    ],
+   "weak": ["Water", "Wind"],
+   "resists": ["Fire"],
    "base": {
     "hp": 55,
     "atk": 60,
@@ -160,6 +78,8 @@ const data = {
    "types": [
     "Rock"
    ],
+   "weak": ["Water", "Nature"],
+   "resists": ["Fire"],
    "base": {
     "hp": 60,
     "atk": 65,
@@ -189,6 +109,8 @@ const data = {
     "Water",
     "Dark"
    ],
+   "weak": ["Nature", "Wind", "Electric"],
+   "resists": ["Water"],
    "base": {
     "hp": 89,
     "atk": 68,
@@ -222,6 +144,8 @@ const data = {
     "Wind",
     "Dark"
    ],
+   "weak": ["Fire", "Wind", "Rock"],
+   "resists": ["Nature"],
    "base": {
     "hp": 59,
     "atk": 35,
@@ -250,6 +174,8 @@ const data = {
    "types": [
     "Wind"
    ],
+   "weak": ["Rock", "Electric"],
+   "resists": ["Nature"],
    "base": {
     "hp": 50,
     "atk": 55,
@@ -283,6 +209,8 @@ const data = {
     "Fire",
     "Rock"
    ],
+   "weak": ["Water", "Ice"],
+   "resists": ["Fire"],
    "base": {
     "hp": 84,
     "atk": 66,
@@ -316,6 +244,8 @@ const data = {
     "Nature",
     "Water"
    ],
+   "weak": ["Electric", "Wind"],
+   "resists": ["Water"],
    "base": {
     "hp": 66,
     "atk": 52,
@@ -349,6 +279,8 @@ const data = {
     "Nature",
     "Rock"
    ],
+   "weak": ["Ice", "Nature"],
+   "resists": ["Rock"],
    "base": {
     "hp": 76,
     "atk": 82,
@@ -382,6 +314,8 @@ const data = {
     "Nature",
     "Wind"
    ],
+   "weak": ["Fire", "Wind", "Ice"],
+   "resists": ["Nature"],
    "base": {
     "hp": 46,
     "atk": 57,
@@ -415,6 +349,8 @@ const data = {
     "Wind",
     "Rock"
    ],
+   "weak": ["Water", "Dark"],
+   "resists": ["Wind"],
    "base": {
     "hp": 48,
     "atk": 39,
@@ -448,6 +384,8 @@ const data = {
     "Nature",
     "Dark"
    ],
+   "weak": ["Fire", "Ice"],
+   "resists": ["Water"],
    "base": {
     "hp": 73,
     "atk": 79,
@@ -480,6 +418,8 @@ const data = {
    "types": [
     "Fire"
    ],
+   "weak": ["Water", "Rock"],
+   "resists": ["Fire"],
    "base": {
     "hp": 44,
     "atk": 39,
@@ -513,6 +453,8 @@ const data = {
     "Fire",
     "Nature"
    ],
+   "weak": ["Water", "Wind"],
+   "resists": ["Nature"],
    "base": {
     "hp": 65,
     "atk": 52,
@@ -546,6 +488,8 @@ const data = {
     "Water",
     "Fire"
    ],
+   "weak": ["Rock", "Electric"],
+   "resists": ["Fire"],
    "base": {
     "hp": 61,
     "atk": 32,
@@ -722,36 +666,28 @@ const data = {
   }
  }
 };
-const {chart,species,moves}=data;
+const {species,moves}=data;
+const against=(t,c)=>c.weak.includes(t)?1.5:c.resists.includes(t)?0.6:1;
 const types=data.types;
 const el=id=>document.getElementById(id), floor=Math.floor;
 function grid(id,rows,corner){
  const header='<tr><th>'+corner+'</th>'+types.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr>';
  el(id).innerHTML=header+rows.map(([label,values])=>'<tr><th scope="row">'+label+'</th>'+values.map(n=>'<td class="'+(n>1?'high':n<1?'low':'')+'">'+n+'×</td>').join('')+'</tr>').join('');
 }
-for(const [i,x] of data.types.entries()){
- for(const y of ['',...data.types.slice(i+1)]){
-  const pair=[x,y].filter(Boolean);
-  el('pair').add(new Option(pair.join(' / '),pair.join(',')));
- }
-}
 for(const id of ['att','def']) for(const [key,c] of Object.entries(species)) el(id).add(new Option(c.name,key));
 el('def').value='drownbell';
 const level=id=>Math.min(100,Math.max(1,floor(Number(el(id).value))));
 const stat=(c,l,k)=>floor(2*c.base[k]*l/100)+(k==='hp'?l+10:5);
 function update(){
- grid('chart',types.map(t=>[t,chart[t]]),'Move ↓');
+ grid('chart',Object.values(species).map(c=>[c.name,types.map(t=>against(t,c))]),'');
  const a=species[el('att').value],d=species[el('def').value],l=level('al'),r=level('dl');
- const defence=el('pair').value?el('pair').value.split(','):d.types;
- const mult=t=>defence.reduce((n,k)=>n*chart[t][types.indexOf(k)],1);
- grid('incoming',[['Raw',types.map(mult)]],'Move');
  const speed=stat(a,l,'spd')<stat(d,r,'spd')?0.85:1;
- let out='<b>'+a.name+'</b> ('+a.types.join(' / ')+') against <b>'+d.name+'</b> ('+defence.join(' / ')+'), '+stat(d,r,'hp')+' HP';
+ let out='<b>'+a.name+'</b> ('+a.types.join(' / ')+') against <b>'+d.name+'</b> ('+d.types.join(' / ')+'), '+stat(d,r,'hp')+' HP';
  for(const [,key] of a.learnset.filter(([n])=>n<=l).slice(-4)){
   const m=moves[key],p=m.category==='physical',bonus=a.types.includes(m.type)?1.25:1;
   const base=floor(floor(2*l/5+2)*m.power*stat(a,l,p?'atk':'foc')/stat(d,r,p?'def':'res')/50)+2;
-  const raw=mult(m.type),band=raw>1?1.5:raw<1?0.6:1;
-  const wear=raw>1?(raw===4?2:1)+(m.guard||0):0;
+  const band=against(m.type,d);
+  const wear=band>1?1+(m.guard||0):0;
   const hp=Math.max(1,Math.round(base*band*bonus*speed));
   out+='<br>'+m.name+' ('+m.type+') · '+(m.power?'<b>'+hp+' HP</b> · '+wear+' guard · '+band+'× type'+(bonus>1?' · 1.25× affinity':'')+(speed<1?' · 0.85× speed':''):'Support');
  }

@@ -23,7 +23,7 @@ const INK := Color("#0A0C14C0")
 const TYPE_COLORS := {"Water": Color("#6FA9D6"), "Fire": Color("#EE8A58"), "Rock": Color("#DDAA5E"),
 	"Wind": Color("#C2D2BC"), "Nature": Color("#A2BE58"), "Dark": Color("#B48BC9"),
 	"Ice": Color("#D6CDF2"), "Electric": Color("#EFE04A")}
-## Only Study waits for the first encounter chapter. Damage always uses the full chart.
+## Only Study waits for the first encounter chapter. Damage always counts every weakness.
 const STUDY_FROM := {"Electric": 4, "Ice": 5}
 const KINDNESS := {"offer": ["Offer food", "Hold out something to eat."], "wait": ["Sit still", "Let it come to you."],
 	"wick": ["Show Wick", "Let it meet Wick first."]}
@@ -234,23 +234,33 @@ func _show_plate(id: String, p: Plate, u: Dictionary) -> void:
 		p.hp.text = "%d/%d" % [u.hp, u.top]
 		return
 	p.guard.show_count(u.guard, u.full, COLD)
-	var types := weaknesses(id)
+	# What it shrugs off comes last, crossed out.
+	var types := weaknesses(id) + resists(id)
 	p.weak.text = "Weak" if u.known else "Weak  ?"
 	var edge := p.bar.position.x + p.bar.size.x + 1
 	var shown := types.size() if u.known else 2
-	p.weak.position.x = edge - shown * 15 - 26
+	p.weak.position.x = edge - shown * 15 - (30 if u.known else 26)
 	for i in p.icons.size():
 		p.icons[i].texture = UiArt.type_icon(types[i]) if u.known and i < types.size() else null
-		p.icons[i].position.x = edge - (shown - i) * 15
+		p.icons[i].position.x = edge - (shown - i) * 15 - (4 if i < weaknesses(id).size() else 0)
+		if p.icons[i].get_child_count() > 0:
+			p.icons[i].get_child(0).visible = u.known
 	for i in p.plans.size():
 		_show_plan(id, p.plans[i], p.strikes[i], u, i)
 
 
+## The types it's weak to that the player has met.
 func weaknesses(id: String) -> Array:
+	return _met(id, "weak")
+
+
+func resists(id: String) -> Array:
+	return _met(id, "resists")
+
+
+func _met(id: String, list: String) -> Array:
 	var chapter := int(_battle.get("chapter", 1))
-	var defending := rules.units[id].c.types() as Array
-	return TypeChart.TYPES.filter(func(t):
-		return chapter >= STUDY_FROM.get(t, 1) and TypeChart.multiplier_vs(t, defending) > 1.0)
+	return (rules.units[id].c.data().get(list, []) as Array).filter(func(t): return chapter >= STUDY_FROM.get(t, 1))
 
 
 func _state_of(id: String, u: Dictionary) -> String:
@@ -1042,7 +1052,7 @@ func _plate(u: BattleRules.Unit) -> Plate:
 	var gap := 10.0 if u.full_guard < 5 else 7.6
 	if u.foe:
 		# Guard and weaknesses share a line.
-		half = maxf(50.0, (u.full_guard * gap + weaknesses(u.id).size() * 15 + 32) * 0.5)
+		half = maxf(50.0, (u.full_guard * gap + (weaknesses(u.id) + resists(u.id)).size() * 15 + 36) * 0.5)
 	# An enemy with two moves shows two lines.
 	var y := -39.0 - 14.0 * (u.acts - 1) if u.foe else -20.0
 	p.who = _caps(p, 9)
@@ -1073,8 +1083,16 @@ func _plate(u: BattleRules.Unit) -> Plate:
 	p.add_child(p.guard)
 	p.weak = _label(p, 9, TAN, 520)
 	p.weak.position = Vector2(-4, y + 5)
-	for i in weaknesses(u.id).size():
-		p.icons.append(_picture(p, Rect2(22 + i * 15, y + 5, 14, 14)))
+	for i in weaknesses(u.id).size() + resists(u.id).size():
+		var icon := _picture(p, Rect2(22 + i * 15, y + 5, 14, 14))
+		p.icons.append(icon)
+		if i >= weaknesses(u.id).size():
+			icon.self_modulate = Color(1, 1, 1, 0.5)
+			var slash := Line2D.new()
+			slash.points = [Vector2(1, 13), Vector2(13, 1)]
+			slash.width = 1.5
+			slash.default_color = CREAM
+			icon.add_child(slash)
 	for i in u.acts:
 		var plan := _label(p, 12 if rules.foes().size() < 2 else 11, GOLD, 580)
 		plan.size = Vector2(170, 18)

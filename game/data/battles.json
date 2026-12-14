@@ -43,7 +43,7 @@
     "enemies": [
       {"species": "bellfry", "level": 11, "health": 1.5, "might": 1.0, "guard": 3, "plans": {"gust": 4, "climb": 3, "echo_chamber": 3}},
       {"species": "tinclaw", "level": 11, "health": 1.4, "might": 1.08, "guard": 3, "plans": {"pinch": 5, "brine_spray": 3, "shell_up": 2}}],
-    "helper": {"every": 2, "bonus": 1.45, "sign": "About to\nshout an order", "say": ["pike", "Keep them back!", "Hold the gate!", "Don't let them past!"]},
+    "helper": {"every": 2, "bonus": 1.6, "sign": "About to\nshout an order", "say": ["pike", "Keep them back!", "Hold the gate!", "Don't let them past!"]},
     "opponent": "pike", "bust": "pike_defensive", "win": "win_big",
     "remarks": [
       {"when": "start", "say": "Quietly! He'll hear us."},

@@ -4,7 +4,7 @@
 
 **Proposal for Vic, 13 December 2026.** This covers XP, levels, moves and passives. The combat rework owns all in-fight behaviour and the five Chapter 1 starter kits. The battle bible owns types and this progression plan.
 
-Team battles are live. See the [battle bible](../battle-bible.md) for current rules and the [eight-type chart](ice-electric.md) for later coverage. The progression changes below await approval.
+Team battles are live. See the [battle bible](../battle-bible.md) for current rules and the [weaknesses](weaknesses.md) for what each creature is open to. The progression changes below await approval.
 
 ## Summary
 

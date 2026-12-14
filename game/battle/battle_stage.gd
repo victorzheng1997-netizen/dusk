@@ -387,9 +387,9 @@ func hurt(who: String, source: String, lost := 0.17, mult := 1.0) -> void:
 		return
 	var burn := source == "burn"
 	var force := clampf(0.2 + lost * 1.5, 0.0, 1.0)
-	if mult >= 2.0:
+	if mult > 1.0:
 		force = maxf(force, 0.85)
-	elif mult <= 0.5:
+	elif mult < 1.0:
 		force = minf(force, 0.2)
 	# The heaviest thing anyone does. The camera always feels it.
 	if source == "dive":
@@ -504,7 +504,8 @@ func encourage(pose: String, who: String, tint: Color, sparks := false) -> void:
 
 
 ## Whoever is deciding, a creature or "rook", takes a step forward and the
-## camera leans in on them. With "" they step back and it shows everybody. The enemies' plans have to
+## camera leans in on them, unless the player has turned that off. With ""
+## they step back and it shows everybody. The enemies' plans have to
 ## stay on screen, so it never goes far.
 func attend(who: String) -> void:
 	if who == _attending:
@@ -516,6 +517,8 @@ func attend(who: String) -> void:
 		_rig.lean(0.0, 0.0)
 		return
 	_step(who, STEP)
+	if not Game.options.turn_zoom:
+		return
 	_rig.lean(clampf((body.global_position.x - _centre.x) * LEAN, -LEAN_MOST, LEAN_MOST), LEAN_CLOSE)
 
 

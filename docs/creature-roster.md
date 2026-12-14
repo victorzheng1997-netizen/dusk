@@ -38,7 +38,7 @@ Vic may expand to **40 battle species** later. The [12 expansion candidates](#op
 | 09 | Cairnram | Nature / Rock | 3 | [B approved](../art/reference/creatures/cairnram_ab.png) |
 | 10 | Fenlure | Nature / Water | 3 | [A approved](../art/reference/creatures/fenlure_ab.png) |
 
-The [eight-type chart](battle/ice-electric.md) is live. Gutterjack and Breakwater are the planned debuts for Electric and Ice. Neither is in the game yet.
+Each creature has its own [weaknesses](battle/weaknesses.md). Gutterjack and Breakwater are the planned debuts for Electric and Ice. Neither is in the game yet.
 
 Numbers preserve the original pitch order. They are not game IDs. Across all 28, counting both types, Nature appears 9 times, Dark 8, Rock, Water, Fire and Wind 7 each, and Ice and Electric once each.
 

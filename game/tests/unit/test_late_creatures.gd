@@ -43,12 +43,8 @@ func test_late_creature_matchups_and_marsh_snare():
 	var kiln := Creature.create("kilnback", 15)
 	var fen := Creature.create("fenlure", 15)
 	var ram := Creature.create("cairnram", 15)
-	# Kilnback: 4x weak to Water, 0.25x resistant to Fire
-	T.eq(TypeChart.multiplier_vs("Water", kiln.types()), 4.0)
-	T.eq(TypeChart.multiplier_vs("Fire", kiln.types()), 0.25)
-	# Cairnram: Water and Wind hit neutrally
-	T.eq(TypeChart.multiplier_vs("Water", ram.types()), 1.0)
-	T.eq(TypeChart.multiplier_vs("Wind", ram.types()), 1.0)
+	T.eq([TypeChart.against("Water", kiln), TypeChart.against("Fire", kiln)], [1.5, 0.6])
+	T.eq([TypeChart.against("Water", ram), TypeChart.against("Wind", ram)], [1.0, 1.0])
 	# Marsh Snare hurts, and leaves them open to more.
 	var foes := [{"species": "cairnram", "level": 15, "health": 2.0, "guard": 4, "plans": {"lunge": 1}}]
 	var r := BattleRules.create({"enemies": foes, "effort": 2}, [fen], 42)

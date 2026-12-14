@@ -1,44 +1,24 @@
 extends RefCounted
 
 
-func test_type_chart():
-	T.eq(TypeChart.multiplier("Water", "Fire"), 2.0)
-	T.eq(TypeChart.multiplier("Fire", "Rock"), 0.5)
-	T.eq(TypeChart.multiplier("Wind", "Water"), 1.0)
-	T.eq(TypeChart.multiplier("Dark", "Fire"), 0.5)
-	T.eq(TypeChart.multiplier("Nonsense", "Water"), 1.0)
-
-
-func test_eight_type_chart():
+func test_every_creature_lists_what_it_is_weak_to():
 	T.eq(TypeChart.TYPES, ["Water", "Fire", "Rock", "Wind", "Nature", "Dark", "Ice", "Electric"])
-	var rows := [
-		[0.5, 2, 2, 1, 0.5, 1, 2, 1],
-		[0.5, 0.5, 0.5, 1, 2, 2, 2, 1],
-		[1, 2, 1, 2, 0.5, 1, 1, 2],
-		[1, 1, 0.5, 1, 2, 2, 1, 0.5],
-		[2, 0.5, 2, 0.5, 1, 1, 0.5, 1],
-		[1, 0.5, 1, 2, 1, 2, 1, 2],
-		[0.5, 0.5, 2, 1, 2, 1, 0.5, 1],
-		[2, 1, 0.5, 2, 1, 0.5, 1, 0.5],
-	]
-	for i in rows.size():
-		var attack: String = TypeChart.TYPES[i]
-		for j in rows.size():
-			var target: String = TypeChart.TYPES[j]
-			T.eq(TypeChart.multiplier(attack, target), float(rows[i][j]), attack + " into " + target)
-			for k in range(j + 1, rows.size()):
-				var pair := [target, TypeChart.TYPES[k]]
-				T.eq(TypeChart.multiplier_vs(attack, pair), float(rows[i][j] * rows[i][k]), attack + " into " + str(pair))
+	for id: String in GameData._table("species"):
+		var c := Creature.create(id, 10)
+		var weak: Array = c.data().weak
+		var resists: Array = c.data().resists
+		T.ok(weak.size() in [2, 3] and resists.size() == 1, id)
+		for t: String in TypeChart.TYPES:
+			T.eq(TypeChart.against(t, c), 1.5 if t in weak else (0.6 if t in resists else 1.0), "%s into %s" % [t, id])
+		T.ok((weak + resists).all(func(t): return t in TypeChart.TYPES) and not resists[0] in weak, id)
+		# Study hides Electric and Ice until somebody uses them.
+		T.ok(weak.any(func(t): return not t in ["Electric", "Ice"]), id + " has a weakness to find in Chapter 1")
 
 
-func test_dual_type():
-	var wick := ["Fire", "Dark"]
-	for t in ["Rock", "Water", "Wind"]:
-		T.eq(TypeChart.multiplier_vs(t, wick), 2.0, t)
-	T.eq(TypeChart.multiplier_vs("Nature", wick), 0.5)
-	T.eq(TypeChart.multiplier_vs("Fire", wick), 1.0)
-	T.eq(TypeChart.multiplier_vs("Dark", wick), 1.0)
-	T.eq(Creature.create("wick", 12).types(), ["Fire", "Dark"])
+func test_two_types_no_longer_cancel_out():
+	var wick := Creature.create("wick", 12)
+	T.eq([TypeChart.against("Water", wick), TypeChart.against("Fire", wick), TypeChart.against("Rock", wick)], [1.5, 0.6, 1.0])
+	T.eq(wick.types(), ["Fire", "Dark"])
 	T.eq(Creature.create("tinclaw", 9).types(), ["Rock"])
 
 

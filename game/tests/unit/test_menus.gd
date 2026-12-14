@@ -44,6 +44,7 @@ func test_options_persist():
 	o.render_percent = 75
 	o.fps_limit = 120
 	o.vsync = false
+	o.turn_zoom = false
 	T.eq(o.save(OPTS), OK)
 	var back := Options.load_from(OPTS)
 	T.eq(back.text_speed, "fast")
@@ -56,6 +57,7 @@ func test_options_persist():
 	T.eq(back.render_percent, 75)
 	T.eq(back.fps_limit, 120)
 	T.ok(not back.vsync)
+	T.ok(not back.turn_zoom)
 	T.eq(back.text_cps(), Options.SPEEDS.fast)
 	_rm(OPTS)
 

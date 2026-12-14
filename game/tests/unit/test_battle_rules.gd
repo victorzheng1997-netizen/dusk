@@ -120,10 +120,10 @@ func test_only_hits_they_are_weak_to_wear_guard():
 	r.end_round()
 	r.act("p0", "low_growl", "all")     # Dark, but not a hit
 	T.eq(r.units.e1.guard, 4)
-	# Both its types are weak to Dark, and Black Flame adds one.
-	r = _rules([_foe("haarmoth", {"gust": 1}, {"guard": 6})], [], {"effort": 5})
+	# Black Flame takes one more than a weakness does.
+	r = _rules([_foe("bellfry", {"gust": 1}, {"guard": 6})], [], {"effort": 5})
 	r.act("p0", "black_flame", "e0")
-	T.eq(r.units.e0.guard, 3)
+	T.eq(r.units.e0.guard, 4)
 
 
 func test_weakness_shows_after_a_telling_hit_or_a_read():

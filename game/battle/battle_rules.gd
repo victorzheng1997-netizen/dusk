@@ -17,8 +17,6 @@ extends RefCounted
 ## "left".
 
 const MAX_EFFORT := 5
-const STRONG := 1.5
-const WEAK := 0.6
 const AFFINITY := 1.25
 const OPEN := 1.5
 const STEADY := 1.5
@@ -497,22 +495,18 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 		u.steady = false
 
 
-## Type advantage as it counts in a fight: 1.5, 1 or 0.6.
-static func strength(raw: float) -> float:
-	return STRONG if raw > 1.0 else (WEAK if raw < 1.0 else 1.0)
-
-
-## {amount, mult, guard, combo} of one hit as things stand. mult is the raw
-## chart number, guard what it would wear down.
+## {amount, mult, guard, combo} of one hit as things stand. mult is
+## above 1 on a weakness and below 1 if it resists, guard what it would wear
+## down.
 func hit(u: Unit, id: String, target: Unit) -> Dictionary:
 	var m := GameData.move(id)
 	var type: String = m.type
-	var raw := TypeChart.multiplier_vs(type, target.c.types())
+	var mult := TypeChart.against(type, target.c)
 	var physical: bool = m.category == "physical"
 	var atk := u.c.stat("atk" if physical else "foc")
 	var def := maxi(target.c.stat("def" if physical else "res"), 1)
 	var f := floorf(floorf(2.0 * u.c.level / 5.0 + 2.0) * float(m.power) * atk / def / 50.0) + 2.0
-	f *= strength(raw) * u.might
+	f *= mult * u.might
 	if type in u.c.types():
 		f *= AFFINITY
 	var combo := ""
@@ -542,9 +536,9 @@ func hit(u: Unit, id: String, target: Unit) -> Dictionary:
 		f *= float(helper.get("bonus", 1.0))
 	var wear := 0
 	if target.foe:
-		wear = (2 if raw >= 4.0 else 1) + int(m.get("guard", 0)) if raw > 1.0 else 0
+		wear = 1 + int(m.get("guard", 0)) if mult > 1.0 else 0
 		wear += int(target.marked) + int(combo != "")
-	return {"amount": maxi(roundi(f), 1), "mult": raw, "guard": wear, "combo": combo}
+	return {"amount": maxi(roundi(f), 1), "mult": mult, "guard": wear, "combo": combo}
 
 
 var _threats := {}          # what the plans do as things stand, for the screen
