@@ -316,7 +316,11 @@ func test_two_next_moves_share_one_row_and_a_stopped_one_steps_aside():
 func test_badges_only_show_while_choosing():
 	var b := await _open("pike", [Creature.create("gull", 12)])
 	b.hud._follow()
-	T.ok(b.hud._choosing and b.hud._plates.e0.coming.visible)
+	T.ok(b.hud._choosing and b.hud._plates.e0.coming.visible and b.hud.next_words("e1") != "")
+	Game.options.next_move = false
+	b.hud._follow()
+	T.ok(not b.hud._plates.e0.coming.visible and b.hud.next_words("e1") == "", "Options can turn it off")
+	Game.options.next_move = true
 	b.hud._choosing = false
 	b.hud._follow()
 	T.ok(not b.hud._plates.e0.coming.visible, "a move has the stage to itself")

@@ -9,7 +9,7 @@ const WINDOWS := ["windowed", "fullscreen"]
 const RESOLUTIONS := {"720p": 2, "1080p": 3, "1440p": 4, "4K": 6, "Native": 0}
 const SCALES := [50, 75, 100]
 const FPS_LIMITS := [30, 60, 120, 0]
-const IN_BATTLE := ["turn_zoom", "turn_arrow", "exp_bar"]
+const IN_BATTLE := ["turn_zoom", "turn_arrow", "next_move", "exp_bar"]
 const GRAPHICS := ["high", "balanced", "low"]
 const GraphicsQuality := preload("res://world/graphics_quality.gd")
 
@@ -18,6 +18,8 @@ var text_speed := "normal"
 var turn_zoom := true
 ## An arrow hangs over them too.
 var turn_arrow := true
+## What each enemy is about to do, over its head and in the panel.
+var next_move := true
 ## How close each friend is to the next level, under their health. A win always
 ## shows it.
 var exp_bar := true
@@ -40,7 +42,7 @@ static func choices(key: String) -> Array:
 		"resolution": return RESOLUTIONS.keys()
 		"render_percent": return SCALES
 		"fps_limit": return FPS_LIMITS
-		"vsync", "turn_zoom", "turn_arrow", "exp_bar": return [true, false]
+		"vsync", "turn_zoom", "turn_arrow", "next_move", "exp_bar": return [true, false]
 		"graphics": return GRAPHICS
 	return []
 

@@ -321,6 +321,8 @@ func _threat(id: String, amount: int) -> Dictionary:
 func next_words(id: String) -> String:
 	var u: Dictionary = now.units[id]
 	var said := PackedStringArray()
+	if not Game.options.next_move:
+		return ""
 	for i in u.plans.size():
 		var p: Dictionary = u.plans[i]
 		if p.get("stopped", "") != "" or p.get("done", false):
@@ -700,7 +702,7 @@ func _show_row(row: Dictionary, d: Dictionary, on: bool) -> void:
 	row.label.position.x = COLUMN + (30 if type != "" else 10)
 	row.label.add_theme_color_override("font_color", GOLD if on and usable else (CREAM if usable else MUTED))
 	# The owner is about to step in, and this is what stops them.
-	var urgent: bool = d.get("id", "") == "confront" and now.helping and usable
+	var urgent: bool = d.get("id", "") == "confront" and now.helping and usable and Game.options.next_move
 	row.side.text = "!" if urgent else d.get("side", "")
 	row.side.add_theme_color_override("font_color", RUST if urgent else TAN)
 	row.pips.show_count(cost, cost, GOLD if cost <= int(now.effort) else RUST)
@@ -979,7 +981,7 @@ func _follow() -> void:
 	for id: String in _plates:
 		var p: Plate = _plates[id]
 		# Only there to choose by. A move has the stage to itself.
-		p.coming.visible = _choosing and not _replacing
+		p.coming.visible = _choosing and not _replacing and Game.options.next_move
 		if p.visible and stage.fighters.has(id):
 			var at := stage.over(id, true)
 			var room := 71.0 if rules.units[id].foe else 46.0

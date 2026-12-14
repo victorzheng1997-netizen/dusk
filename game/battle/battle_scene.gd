@@ -170,7 +170,7 @@ func _hint(flag: String, wanted: bool, line: String) -> void:
 
 func _teach() -> void:
 	var known: bool = rules.units.e0.known
-	var ready := {"plans": true, "guard": known, "read": not known, "effort": rules.effort >= 3}
+	var ready := {"plans": Game.options.next_move, "guard": known, "read": not known, "effort": rules.effort >= 3}
 	for id in ["plans", "guard", "read", "effort"]:
 		if ready[id] and not _taught.has(id):
 			_taught[id] = true
