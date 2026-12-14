@@ -14,7 +14,9 @@ FF = ROOT / 'tools/.venv/bin/ffmpeg'
 RATE = 44100
 PPQ = 480
 TRACKS = dict(dusk='coast', harbour='coast', inquiry='coast', city='coast',
-              ada='ada', farewell='ada', wick='wick', battle='wick')
+              ada='ada', farewell='ada', wick='wick', battle='wick',
+              win='jingles', win_big='jingles', friend='jingles')
+ONCE = ('win', 'win_big', 'friend')  # These end. Everything else loops.
 
 
 class Score:
@@ -31,7 +33,7 @@ class Score:
     def write(self, name):
         midi = mido.MidiFile(ticks_per_beat=PPQ)
         header = midi.add_track(name)
-        meter = (6, 8) if name == 'harbour' else (3, 4) if name in ('city', 'wick', 'ada') else (4, 4)
+        meter = (6, 8) if name == 'harbour' else (3, 4) if name in ('city', 'wick', 'ada', 'friend') else (4, 4)
         header.append(mido.MetaMessage('time_signature', numerator=meter[0], denominator=meter[1]))
         header.append(mido.MetaMessage('key_signature', key='Bm' if name in ('battle', 'inquiry', 'farewell') else 'D'))
         header.append(mido.MetaMessage('set_tempo', tempo=mido.bpm2tempo(self.bpm)))
@@ -61,7 +63,7 @@ class Score:
         return mido.MidiFile(path)
 
 
-def render(midi, bank):
+def render(midi, bank, once=False):
     synth = tinysoundfont.Synth(samplerate=RATE)
     sf = synth.sfload(bank)
     t = 0
@@ -89,7 +91,11 @@ def render(midi, bank):
             synth.noteoff(msg.channel, msg.note)
     advance(len(audio))
     # Fold both the instrument releases and the room reflections around the loop.
-    audio[:len(audio)-end] += audio[end:]
+    # A piece that ends rings on for a moment instead.
+    if once:
+        end += RATE * 2
+    else:
+        audio[:len(audio)-end] += audio[end:]
     audio = audio[:end]
     rng = np.random.default_rng(124)
     mono = np.fft.rfft(audio.mean(axis=1))
@@ -98,6 +104,8 @@ def render(midi, bank):
         impulse[:int(RATE * .026)] = 0
         impulse *= .21 / np.linalg.norm(impulse)
         audio[:, side] += np.fft.irfft(mono * np.fft.rfft(impulse, n=end), n=end)
+    if once:
+        audio[-RATE:] *= np.linspace(1, 0, RATE, dtype=np.float32)[:, None] ** 2
     return audio
 
 
@@ -120,4 +128,4 @@ if __name__ == '__main__':
     for track in sys.argv[2:] or TRACKS:
         score = Score()
         getattr(importlib.import_module(TRACKS[track]), track)(score)
-        encode(track, render(score.write(track), sys.argv[1]))
+        encode(track, render(score.write(track), sys.argv[1], track in ONCE))

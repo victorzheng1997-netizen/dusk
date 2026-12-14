@@ -16,22 +16,22 @@ func _init(harbour: Harbour) -> void:
 func fight(battle_id: String) -> void:
 	var data := GameData.battle(battle_id)
 	var result := "lost"
-	for c: Creature in Game.state.party:
-		if not c.fainted() and not c.moves.is_empty():
-			room.place.before_battle(battle_id)
-			var sound := room.get_node("HarbourSound") as HarbourSound
-			sound.score.in_battle = true
-			# A creature standing in the yard becomes the fighter itself.
-			var animal := room.find_npc(battle_id) if battle_id == "ring" or data.get("wild", false) else null
-			if animal:
-				animal.hide()
-			await room.stage.enter(battle_id, c.species_id, data.get("enemy", {}).get("species", ""))
-			result = await room.battle.start(battle_id, room.stage)
-			sound.score.in_battle = false
-			await room.stage.exit()
-			if animal and (battle_id == "ring" or result in ["left", "lost"]):
-				animal.show()
-			break
+	if room.battle.prepare(battle_id):
+		room.place.before_battle(battle_id)
+		var sound := room.get_node("HarbourSound") as HarbourSound
+		sound.score.in_battle = true
+		room.battle.settled.connect(sound.score.settle, CONNECT_ONE_SHOT)
+		# A creature standing in the yard becomes the fighter itself.
+		var is_animal: bool = battle_id == "ring" or data.get("wild", false)
+		var npc := room.find_npc(battle_id if is_animal else data.get("opponent", ""))
+		if npc and is_animal:
+			npc.hide()
+		await room.stage.enter(battle_id, room.battle.lineup(false), room.battle.lineup(true), null if is_animal else npc)
+		result = await room.battle.start(room.stage)
+		sound.score.in_battle = false
+		await room.stage.exit()
+		if npc and is_animal and (battle_id == "ring" or result in ["left", "lost"]):
+			npc.show()
 	var label := Game.handle_battle_end(battle_id, result)
 	if result == "lost":
 		place_after_loss(battle_id)

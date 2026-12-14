@@ -25,7 +25,6 @@ func test_save_load_roundtrip():
 	var w := Creature.create("wick", 12)
 	w.hp = 17
 	w.gain_xp(100)
-	w.status = "Burned"
 	s.party.append(w)
 	s.map = "harbour"
 	s.position = Vector3(9, 0, 1)
@@ -39,7 +38,6 @@ func test_save_load_roundtrip():
 	T.eq(back.party[0].hp, 17)
 	T.eq(back.party[0].xp, w.xp)
 	T.eq(back.party[0].moves, w.moves)
-	T.eq(back.party[0].status, "Burned")
 	T.eq(back.map, "harbour")
 	T.eq(back.position, Vector3(9, 0, 1))
 	T.eq(back.facing, Vector2.RIGHT)
@@ -139,8 +137,8 @@ func test_busy_signal():
 
 func test_battle_data():
 	var b := GameData.battle("lad_quay")
-	T.eq(b.enemy.species, "tinclaw")
-	T.eq(int(b.enemy.level), 8)
+	T.eq(b.enemies[0].species, "tinclaw")
+	T.eq(int(b.enemies[0].level), 8)
 	T.ok(b.tutorial)
 	for id in ["rook", "wick", "gull", "keeper", "lad"]:
 		T.ok(GameData.speaker(id).has("name"), id)

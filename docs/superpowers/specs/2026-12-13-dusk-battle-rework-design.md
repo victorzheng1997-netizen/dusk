@@ -1,6 +1,6 @@
 # Dusk battle rework | design
 
-13 December 2026. By Claude, reviewed by Neon, whose findings are built in. **Waiting for Vic's approval.** Nothing here is built yet, apart from the throwaway Pike fight (`tools/play_battle_draft.sh`).
+13 December 2026. By Claude, reviewed by Neon, whose findings are built in. **Approved by Vic on 13 December and built the same day.** Vic's playtest is still to come.
 
 **What this covers.** This document owns how a fight plays: rounds, effort, guard, Rook, conditions, the six fights and the screen. The [battle bible](../../battle-bible.md), by Astra and Claude, owns everything around it: the type chart, levels, learning moves and traits. Where the bible's rehearsal notes describe an earlier draft of this one (stopping an enemy, Step in with Braced, Pike's Confront), this document is the newer.
 
@@ -28,7 +28,7 @@ The fight is won when every enemy is down and lost when every creature in the pa
 
 - Rook and **two creatures** on the field. The first two able to fight in party order step up. The rest wait in reserve.
 - With one creature, Rook and that creature fight alone. That is the first fight in the game.
-- **Switching** is a creature's action for the round. The newcomer arrives in time to take the hit but can't act until next round. Steady and any conditions stay with the creature that left. Whoever is stepping in can't switch out.
+- **Switching** is a creature's action for the round. The newcomer arrives in time to take the hit but can't act until next round. Encouraged and any conditions stay with the creature that left. Whoever is stepping in can't switch out.
 - When a creature faints, a reserve steps in free at the start of the next round and the player picks which. Patch up can still reach the one that fainted, which then waits in reserve.
 - Friends who didn't fight still share the reward, and a fight pays once however many enemies are in it. The amounts are in the [progression proposal](../../battle/progression.md).
 
@@ -50,7 +50,7 @@ Enemies don't use effort. Their heavy moves take two rounds instead, with the wi
 Guard is the row of blue diamonds over an enemy.
 
 - A **damaging** hit it is weak to wears down 1. If both its types are weak to the hit, 2.
-- While guard holds, the enemy takes about a third less damage.
+- Guard doesn't reduce damage. It did at first, and Vic found the fights dragged.
 - At zero it loses its next move and is **open**: it takes half again as much damage until the end of the next round. It still acts in that next round. Then its guard is full again. Guard can't be worn down while it's open.
 - The weaknesses are hidden until Rook reads the enemy or a hit reveals one.
 
@@ -64,15 +64,15 @@ Without this rule, Mourning Cry every round would mean a lone enemy never acts a
 
 | Action | Effort | What it does |
 |---|---|---|
-| Read | Free | Shows an enemy's weaknesses. The next damaging hit on it wears down 1 extra guard, whatever its type. |
-| Steady | 1 | A creature's next attack is half again as strong. Clears Shaken. |
-| Step in | 1 | One creature takes every hit meant for the other this round, and takes a third less from those hits. Doesn't stop moves that hit everyone. |
+| Study | Free | Shows an enemy's weaknesses. The next damaging hit on it wears down 1 extra guard, whatever its type. |
+| Encourage | 1 | A creature's next attack is 50% stronger. Clears Weakened. |
+| Cover | 1 | One creature takes every hit meant for the other this round, and takes a third less from those hits. Doesn't stop moves that hit everyone. |
 | Patch up | 2 | Heals just under half. Clears Burned and Soaked. Gets a fainted creature up with less. Twice a fight. |
 | Confront | Free | Uses something Rook has found out against whoever is behind the fight. Once a fight. |
 
 - **Rook has no level and no health.** Getting better at the case is how Rook gets stronger: something found out is a Confront earned.
-- Step in appears once there are two creatures.
-- Confront is always listed. Without the right clue it is greyed out and says "Rook has nothing that would shake him." That tells the player there is something to find.
+- Cover appears once there are two creatures.
+- Confront is always listed. Without the right clue it is greyed out and says "Rook has nothing that would rattle him." That tells the player there is something to find.
 - In a wild fight, Confront is replaced by **Befriend**.
 
 ### Confront and Befriend
@@ -82,7 +82,7 @@ Confront needs one thing found out earlier, set in the fight's data and always o
 Befriend keeps the three actions the game has now: offer food, sit still, show Wick. Two changes:
 
 - It works once the creature is at half health **or its guard is broken**, so a careful player can befriend without beating it down.
-- Reading a wild creature also gives a hint about which action it would like, such as "It keeps looking at Rook's pockets."
+- Studying a wild creature also gives a hint about which action it would like, such as "It keeps looking at Rook's pockets."
 
 The wrong action costs Rook's turn and nothing else.
 
@@ -91,15 +91,15 @@ The wrong action costs Rook's turn and nothing else.
 | | Effect | Lasts |
 |---|---|---|
 | Burned | Loses a little health each round | 3 rounds |
-| Soaked | Its Ember moves do half, and everyone counts as faster than it | 3 rounds |
-| Shaken | Its hits are a third weaker | 2 rounds |
+| Soaked | Its Fire moves do half, and everyone counts as faster than it | 3 rounds |
+| Weakened | Its hits do 35% less | 2 rounds |
 | Asleep | Stopped, as above. Being hit wakes it **and gives its move back**. | 1 round |
-| Braced | Takes half damage | Until the end of the round |
+| Braced | Takes half damage | Until its next turn |
 | Exposed | Takes a quarter more damage | 2 rounds |
 
-Braced and Exposed replace the hidden plus and minus stages on Attack, Defence and the rest, which the player could never see. A creature has one of the first four at a time and a new one replaces the old. The menu says so before you confirm. Braced and Step in don't add up: the better one counts.
+Braced and Exposed replace the hidden plus and minus stages on Attack, Defence and the rest, which the player could never see. A creature has one of the first four at a time and a new one replaces the old. The menu says so before you confirm. Braced and Cover don't add up: the better one counts.
 
-**Combinations.** A Gale hit on a Burned enemy flares and puts the fire out. A Wild hit on a sleeping one pounces and wakes it, so it is a real choice: the damage, or the quiet. Both do about double damage and wear down 1 extra guard. Two is enough for Chapter 1.
+**Combinations.** A Wind hit on a Burned enemy flares and puts the fire out. A Nature hit on a sleeping one pounces and wakes it, so it is a real choice: the damage, or the quiet. Both do 80% more damage and wear down 1 extra guard. Two is enough for Chapter 1.
 
 ## Moves
 
@@ -121,7 +121,7 @@ The nine later creatures aren't in Chapter 1. Their full move lists will come fr
 |---|---|---|
 | Banked Coal, Scalding Jet | 2 | Burns |
 | Marsh Snare, Echo Chamber, Thornbound | 2 | Exposed |
-| Cinder Scatter | 2 | Shaken |
+| Cinder Scatter | 2 | Weakened |
 | Springheel | 2 | The user is Braced |
 | Bramble Rush | 2 | |
 | Undertow | 3 | Soaks |
@@ -137,9 +137,9 @@ The nine later creatures aren't in Chapter 1. Their full move lists will come fr
 | Weak to a hit | 1.5 times, also when both types are weak (that costs it 2 guard instead) |
 | Resists a hit | 0.6 times |
 | Move matches the user's type | 1.25 times |
-| Guard holding, open | 0.65 times, 1.5 times |
-| Steady, Shaken | 1.5 times, 0.65 times |
-| Flare, Pounce | 2.2 times |
+| Guard broken | 1.5 times |
+| Encouraged, Weakened | 1.5 times, 0.65 times |
+| Flare, Pounce | 1.8 times |
 
 Everything else in the damage sum stays as it is today. These come from the rough fight and stage 1 tunes them.
 
@@ -147,14 +147,14 @@ Everything else in the damage sum stays as it is today. These come from the roug
 
 | Fight | Enemies | Guard | What it's about |
 |---|---|---|---|
-| Coyle's lad | Tinclaw | 4 | The lesson. Wick and Rook only. |
-| Wild Tinclaw | Tinclaw | 4 | Break its guard, then offer food. |
-| Wild Haarmoth | Haarmoth | 4 | It keeps you Shaken. Sit still to befriend it. |
-| Ferris | Haarmoth, two moves a round | 6 | Surviving two moves from one enemy. |
-| Pike | Mourngull and Tinclaw | 4 each | The fight Vic has played. Pike shouts an order every other round. |
-| Drownbell | Drownbell, two moves a round | 6 | The bell rings every other round and it hits harder. Rook can grab the rope. |
+| Coyle's lad | Tinclaw | 3 | The lesson. Wick and Rook only. |
+| Wild Tinclaw | Tinclaw | 3 | Break its guard, then offer food. |
+| Wild Haarmoth | Haarmoth | 3 | It keeps you Weakened. Sit still to befriend it. |
+| Ferris | Haarmoth, two moves a round | 5 | Surviving two moves from one enemy. |
+| Pike | Mourngull and Tinclaw | 3 each | The fight Vic has played. Pike shouts an order every other round. |
+| Drownbell | Drownbell, two moves a round | 5 | The bell rings every other round and it hits harder. Rook can grab the rope. |
 
-A lone enemy that matters gets **two moves a round**, otherwise three actions against one is no contest. Stopping it costs it one of the two, so it always does something. Enemies have more health than a befriended one of the same level: about 1.7 times in pairs, 2.2 times alone.
+A lone enemy that matters gets **two moves a round**, otherwise three actions against one is no contest. Stopping it costs it one of the two, so it always does something. Enemies have more health than a befriended one of the same level: about 1.5 times in pairs, up to 2.3 times alone, and the numbers are in `battles.json`.
 
 **Confront, fight by fight**
 
@@ -162,7 +162,7 @@ A lone enemy that matters gets **two moves a round**, otherwise three actions ag
 |---|---|---|
 | Coyle's lad | Nothing yet | Greyed out |
 | Ferris | "Working late", the kid's alibi | The kid says the whole crew was here all night. Were they? |
-| Pike | Something Pike let slip just before: that he interviewed nobody, or that he gave Coyle the page | Offers to repeat it louder. Coyle is next door. |
+| Pike | Something Pike let slip just before: that he interviewed nobody, or that he gave Coyle the page | Offers to say it louder. Coyle is next door. |
 | Drownbell | Having looked at the pulley | Holds the bell rope. It stops ringing until the fight ends. |
 
 None of these repeats a scene or contradicts what follows it. The ways round Ferris and Drownbell without fighting stay as they are. Pike's scene needs one new line for his Tinclaw.
@@ -172,10 +172,10 @@ None of these repeats a scene or contradicts what follows it. The ways round Fer
 Coyle's lad teaches one thing a round, only while it is true on screen:
 
 1. "It's going for Wick." The plan, and that it has a number.
-2. Read it, then hit the weakness. Guard.
+2. Study it, then hit the weakness. Guard.
 3. There is enough effort for Black Flame. This fight starts at 0 effort so that lands in round 3.
 
-Steady and Patch up unlock in this fight, Step in with Gull, Confront at the first clue that fits.
+Encourage and Patch up unlock in this fight, Cover with Gull, Confront at the first clue that fits.
 
 ## The screen
 
@@ -185,6 +185,14 @@ As in the rough fight: a large painting of whoever is acting, moves in a list, p
 - **Leave** sits beside End turn in wild fights.
 - Enemies with two moves show two lines, in the order they will happen. A stopped one is struck through.
 - Every condition is a word, never only a colour.
+- Names run in the order everyone is standing. End turn and Leave sit apart from them.
+- A hit shows its damage and the guard it leaves on their own lines.
+- K goes back, from a target to the moves and from the moves to whoever came before. A move plays the moment it's chosen, so it can't be taken back.
+- The people behind a fight say a few things in passing, over their heads, once each. These never hold the fight up. See `remarks` in `battles.json`.
+
+After a win everyone gets 30% of their health back, and a fainted friend gets up. A win has a short piece of music, Pike's is longer, and a new friend gets Wick's waltz. Drownbell's ends on its bell.
+
+In the code, Study is still `read`, Encourage `steady`, Cover `call` and Weakened `Shaken`.
 - The enemies' half of a round takes six seconds at most, and J skips ahead.
 
 The flat icons replace the old ones everywhere in the game.
@@ -195,11 +203,11 @@ Checked with `tools/balance.sh`, taught the new rules. First try, rested, requir
 
 | Player | Coyle's lad | Ferris, Pike, Drownbell |
 |---|---|---|
-| Always picks the strongest hit, ignores Rook and the plans | 70% or better | Under 35% |
+| Always picks the strongest hit, ignores Rook and the plans | 70% or better | About 40 to 50% against Pike and Drownbell. Ferris is gentler. |
 | Casual | 95% | About 80% |
 | Plans ahead | 100% | 95% or better |
 
-Four to seven rounds and under four minutes each. A loss still heals the party and lets Rook try again at once. Vic's playtest outranks the numbers.
+Three to five rounds each. A loss still heals the party and lets Rook try again at once. Vic's playtest outranks the numbers.
 
 ## How it gets built
 

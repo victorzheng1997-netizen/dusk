@@ -145,7 +145,7 @@ func test_every_choice_fits_beside_the_speaker():
 				T.ok(box._choices.position.y + box._choices.size.y <= DialogueLayout.FLOOR, label)
 			elif command.op == "reward":
 				var battle := GameData.battle(command.arg)
-				T.ok(battle.has("enemy") and not battle.get("wild", false), label)
+				T.ok(battle.has("enemies") and not battle.get("wild", false), label)
 	box.free()
 
 

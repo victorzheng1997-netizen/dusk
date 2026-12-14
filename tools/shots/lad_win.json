@@ -7,7 +7,7 @@
 		{"face": "lad"},
 		{"wait": 0.35},
 		{"talk": true, "stills": {"challenge": 1}},
-		{"battle": [1], "beat": 0.65, "text_time": 0.9, "stills": {"ready": "face_off", "menu": "moves", "player_attack": "lunge", "foe_hurt": "hit"}},
+		{"battle": ["rook read e0", "p0 lunge e0"], "beat": 0.65, "text_time": 0.9, "stills": {"ready": "face_off", "menu": "moves", "player_attack": "lunge", "foe_hurt": "hit"}},
 		{"talk": true, "stills": {"admission": 2}},
 		{"wait": 1.1},
 		{"walk_to": [19.2, 1.7]},

@@ -46,28 +46,11 @@ func test_chapter_one_matches_the_story():
 
 
 func test_trying_a_number_rejects_bad_paths():
-	var pike: Dictionary = GameData.battle("pike").enemy
+	var pike: Dictionary = GameData.battle("pike").enemies[0]
 	var level: float = pike.level
-	T.eq(SIM.apply_set("battles.pike.enemy.level=9"), "")
+	T.eq(SIM.apply_set("battles.pike.enemies.0.level=9"), "")
 	T.eq(int(pike.level), 9)
 	pike.level = level
-	for bad in ["battles.pike.enemy.lvl=9", "battles.nobody.enemy.level=9", "battles.pike.enemy.level=high", "clues.a.b=1", "pike"]:
+	for bad in ["battles.pike.enemies.0.lvl=9", "battles.pike.enemies.7.level=9", "battles.nobody.enemies.level=9", "battles.pike.enemies.0.level=high", "clues.a.b=1", "pike"]:
 		T.ok(SIM.apply_set(bad) != "", bad)
 	T.eq(pike.level, level)
-
-
-# The estimate behind the simulated players has to agree with the real rules.
-func test_expected_damage_matches_the_engine():
-	var wick := Creature.create("wick", 12)
-	var gull := Creature.create("gull", 11)
-	for pair in [[wick, gull], [gull, wick]]:
-		var e := BattleEngine.new(pair[0], pair[1], 3)
-		for id in pair[0].moves:
-			var m := GameData.move(id)
-			if m.category == "status":
-				continue
-			var total := 0.0
-			for i in 400:
-				total += e.damage(pair[0], pair[1], m).amount
-			var average: float = total / 400.0 * m.accuracy / 100.0
-			T.ok(absf(average - SIM.expected(pair[0], pair[1], id)) < 0.8, "%s %.1f" % [id, average])

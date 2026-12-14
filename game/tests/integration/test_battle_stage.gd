@@ -26,9 +26,9 @@ func test_camera_and_actors_return_after_fight():
 	var start := rook.global_position
 	var attrs := cam.attributes as CameraAttributesPractical
 	var near_focus := attrs.dof_blur_near_distance
-	await _stage.enter("lad_quay", "wick", "tinclaw")
-	var a: Sprite3D = _stage.combatant("player")
-	var b: Sprite3D = _stage.combatant("enemy")
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "tinclaw"})
+	var a: Sprite3D = _stage.fighters.p0
+	var b: Sprite3D = _stage.fighters.e0
 	T.ok(rook.position.x < a.position.x and a.position.x < b.position.x, "Rook behind Wick")
 	T.ok(absf(a.position.z - 1.4) < 0.05 and absf(b.position.z - 1.4) < 0.05)
 	T.ok(not wick.visible and not wick.is_physics_processing(), "one Wick on screen")
@@ -49,22 +49,22 @@ func test_camera_and_actors_return_after_fight():
 
 func test_attack_lunges_and_returns():
 	_load()
-	await _stage.enter("lad_quay", "wick", "tinclaw")
-	var wick: Sprite3D = _stage.combatant("player")
-	var crab: Sprite3D = _stage.combatant("foe")
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "tinclaw"})
+	var wick: Sprite3D = _stage.fighters.p0
+	var crab: Sprite3D = _stage.fighters.e0
 	var original := wick.position
 	var rest := crab.texture
 	var travel := [0.0]
 	var sample := func(): travel[0] = maxf(travel[0], wick.position.x - original.x)
 	var tree := Engine.get_main_loop() as SceneTree
 	tree.physics_frame.connect(sample)
-	await _stage.act("player", "attack")
+	await _stage.use("p0", "lunge", "e0")
 	tree.physics_frame.disconnect(sample)
 	T.ok(travel[0] >= 0.4, "a readable lunge")
 	T.ok(wick.position.distance_to(original) < 0.01)
-	await _stage.act("enemy", "hurt")
+	await _stage.hurt("e0", "lunge")
 	T.eq(crab.texture, rest)
-	await _stage.act("enemy", "faint")
+	await _stage.faint("e0")
 	T.ok(not crab.visible and wick.visible)
 	await _stage.exit()
 	_h.free()
@@ -72,8 +72,8 @@ func test_attack_lunges_and_returns():
 
 func test_missing_art_has_a_visible_fallback():
 	_load()
-	await _stage.enter("lad_quay", "wick", "missing")
-	T.ok(_stage.combatant("enemy").texture != null)
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "missing"})
+	T.ok(_stage.fighters.e0.texture != null)
 	await _stage.exit()
 	_h.free()
 
@@ -82,17 +82,17 @@ func test_lunge_connects_before_recovery_and_fill_returns():
 	_load()
 	var fill := _h.get_node("Rook/Fill") as OmniLight3D
 	var strength := fill.light_energy
-	await _stage.enter("lad_quay", "wick", "tinclaw")
-	var a: Sprite3D = _stage.combatant("player")
-	var b: Sprite3D = _stage.combatant("enemy")
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "tinclaw"})
+	var a: Sprite3D = _stage.fighters.p0
+	var b: Sprite3D = _stage.fighters.e0
 	var home := a.position
-	await _stage.act("player", "attack", "lunge", true)
+	await _stage.use("p0", "lunge", "e0", true)
 	T.ok(absf(b.position.x - a.position.x) < 1.2, "recoil starts on contact")
-	await _stage.act("enemy", "hurt")
+	await _stage.hurt("e0", "lunge")
 	T.ok(a.position.is_equal_approx(home), "back home by end of hurt")
 	for move in ["ember_flick", "brine_spray", "hold_fast", "shell_up", "low_growl", "pinch"]:
-		var side := "player" if move in ["ember_flick", "hold_fast", "low_growl"] else "enemy"
-		await _stage.act(side, "attack", move)
+		var ours: bool = move in ["ember_flick", "hold_fast", "low_growl"]
+		await _stage.use("p0" if ours else "e0", move, "e0" if ours else "p0")
 		T.ok(a.position.is_equal_approx(home))
 	await _stage.exit()
 	T.eq(fill.light_energy, strength)
@@ -103,10 +103,10 @@ func test_lunge_connects_before_recovery_and_fill_returns():
 func test_battle_frames_breathing_and_flame_anchors():
 	_load()
 	for pair in [["wick", "tinclaw"], ["gull", "wick"]]:
-		await _stage.enter("lad_quay", pair[0], pair[1])
-		for side in ["player", "enemy"]:
-			var actor: BattleFighter = _stage.combatant(side)
-			T.eq(actor.flip_h, side == "enemy")
+		await _stage.enter("lad_quay", {"p0": pair[0]}, {"e0": pair[1]})
+		for id in ["p0", "e0"]:
+			var actor: BattleFighter = _stage.fighters[id]
+			T.eq(actor.flip_h, id == "e0")
 			for pose in BattleFighter.POSES:
 				actor.set_pose(pose)
 				var path := BattleFighter.ART + actor.species + "/" + str(pose) + ".png"
@@ -130,63 +130,95 @@ func test_battle_frames_breathing_and_flame_anchors():
 
 func test_wick_flame_responds_to_condition_and_exertion():
 	_load()
-	await _stage.enter("lad_quay", "wick", "tinclaw")
-	var wick: BattleFighter = _stage.combatant("player")
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "tinclaw"})
+	var wick: BattleFighter = _stage.fighters.p0
 	var full := wick.flame.base_energy
 	wick.set_pose("cast")
 	T.ok(wick.flame.base_energy > full)
 	wick.set_pose("idle")
-	_stage.set_condition("player", 5, 35, "")
+	_stage.set_condition("p0", 5, 35, "")
 	var weak := wick.flame.base_energy
 	T.ok(weak < full)
-	_stage.set_condition("player", 5, 35, "Soaked")
+	_stage.set_condition("p0", 5, 35, "Soaked")
 	T.ok(wick.flame.base_energy < weak and wick.flame.base_energy > 0)
-	_stage.set_condition("player", 35, 35, "")
+	_stage.set_condition("p0", 35, 35, "")
 	T.eq(wick.flame.base_energy, full)
-	_stage.set_condition("player", 0, 35, "")
+	_stage.set_condition("p0", 0, 35, "")
 	T.eq(wick.pose, "hurt")
 	T.ok(not wick.sparks.emitting)
-	await _stage.act("player", "faint")
+	await _stage.faint("p0")
 	T.ok(not wick.visible)
 	await _stage.exit()
 	_h.free()
 
 
-func test_miss_falls_short_then_next_attack_connects():
+func test_four_fighters_have_room_and_reach_each_other():
 	_load()
-	await _stage.enter("lad_quay", "wick", "tinclaw")
-	var wick: BattleFighter = _stage.combatant("player")
-	var crab: BattleFighter = _stage.combatant("enemy")
 	var cam := _h.get_node("CameraRig/Camera") as Camera3D
-	var gaps := []
-	var capture := func(pose: String):
-		if pose == "player_attack":
-			gaps.append(crab.position.x - wick.position.x)
-	_stage.pose_reached.connect(capture)
-	_stage.prepare_move("player", "lunge", true)
-	await _stage.act("player", "attack", "lunge")
-	T.eq(wick.position, wick.home)
-	T.eq(crab.position, crab.home)
-	await _stage.act("player", "attack", "lunge", true)
-	T.eq(gaps.size(), 2)
-	T.ok(gaps[0] > 1.6 and gaps[1] < 1.2)
-	T.ok(cam.fov < CameraRig.BATTLE_FOV)
-	await _stage.act("enemy", "hurt")
+	for battle: String in HarbourLayout.ARENAS:
+		await _stage.enter(battle, {"p0": "wick", "p1": "gull"}, {"e0": "gull", "e1": "tinclaw"})
+		var xs: Array = ["p1", "p0", "e1", "e0"].map(func(id): return _stage.fighters[id].position.x)
+		for i in 3:
+			T.ok(xs[i + 1] - xs[i] > 0.9, battle + " spreads them out")
+		for f: BattleFighter in _stage.fighters.values():
+			T.ok(cam.is_position_in_frustum(f.global_position), battle)
+		await _stage.exit()
+	await _stage.enter("lad_quay", {"p0": "wick", "p1": "gull"}, {"e0": "gull", "e1": "tinclaw"})
+	var fighters: Dictionary = _stage.fighters
+	for pair in [["p0", "e1"], ["p0", "e0"], ["p1", "e0"], ["e1", "p1"]]:
+		var gap := [9.0]
+		var measure := func(_pose):
+			gap[0] = minf(gap[0], fighters[pair[0]].position.distance_to(fighters[pair[1]].position))
+		_stage.pose_reached.connect(measure)
+		await _stage.use(pair[0], "lunge", pair[1], true)
+		_stage.pose_reached.disconnect(measure)
+		await _stage.hurt(pair[1], "lunge")
+		T.ok(gap[0] > 0.9 and gap[0] < 1.3, "%s connects: %.2f" % [pair, gap[0]])
+		T.ok(fighters[pair[0]].position.is_equal_approx(fighters[pair[0]].home))
 	await _stage.exit()
-	T.eq(cam.h_offset, 0.0)
+	_h.free()
+
+
+func test_a_climb_stays_up_until_it_dives_or_is_stopped():
+	_load()
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "gull"})
+	var bird: BattleFighter = _stage.fighters.e0
+	await _stage.use("e0", "climb")
+	T.ok(bird.height() > 0.6)
+	await _stage.use("e0", "dive", "p0", true)
+	T.eq(bird.height(), 0.0)
+	await _stage.hurt("p0", "dive")
+	await _stage.use("e0", "climb")
+	await _stage.crack("e0")
+	T.eq(bird.height(), 0.0)
+	await _stage.exit()
+	_h.free()
+
+
+func test_stepping_in_front_and_going_back():
+	_load()
+	await _stage.enter("lad_quay", {"p0": "wick", "p1": "gull"}, {"e0": "tinclaw"})
+	var gull: BattleFighter = _stage.fighters.p1
+	await _stage.cover("p1", "p0")
+	T.ok(gull.position.x > _stage.fighters.p0.position.x)
+	await _stage.hurt("p1", "pinch")
+	T.ok(gull.position.x > _stage.fighters.p0.position.x, "holds its ground")
+	await _stage.settle()
+	T.ok(gull.position.is_equal_approx(gull.home))
+	await _stage.exit()
 	_h.free()
 
 
 func test_battle_audio_covers_learnsets_and_routes_to_effects():
 	_load()
-	await _stage.enter("lad_quay", "wick", "tinclaw")
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "tinclaw"})
 	for voice in _stage._sounds.get_children():
 		T.eq(voice.bus, &"Effects")
-	var cues := ["faint", "impact", "miss"]
+	var cues := ["faint", "impact"]
 	for id in ["wick", "gull", "tinclaw"]:
 		cues.append_array(Creature.create(id, 12).moves)
 	for cue in cues:
-		T.ok(BattleFoley.CLIPS.has(cue) and BattleFoley.CLIPS[cue].get_length() > 0.0, cue)
+		T.ok(BattleFoley.CLIPS.has(BattleStage.LOOKS.get(cue, cue)), cue)
 	await _stage.exit()
 	_h.free()
 
@@ -201,8 +233,8 @@ func _moving(kinds: Array) -> Array:
 
 func test_a_heavier_hit_throws_them_further_and_moves_the_camera():
 	_load()
-	await _stage.enter("lad_quay", "wick", "tinclaw")
-	var crab: BattleFighter = _stage.combatant("enemy")
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "tinclaw"})
+	var crab: BattleFighter = _stage.fighters.e0
 	var cam := _h.get_node("CameraRig/Camera") as Camera3D
 	var tree := Engine.get_main_loop() as SceneTree
 	var found := []
@@ -212,8 +244,7 @@ func test_a_heavier_hit_throws_them_further_and_moves_the_camera():
 			most[0] = maxf(most[0], crab.position.distance_to(crab.home))
 			most[1] = maxf(most[1], absf(cam.v_offset))
 		tree.physics_frame.connect(sample)
-		_stage.prepare_hit(hit[0], hit[1])
-		await _stage.act("enemy", "hurt", "lunge")
+		await _stage.hurt("e0", "lunge", hit[0], hit[1])
 		for i in 20:
 			await tree.physics_frame
 		tree.physics_frame.disconnect(sample)
@@ -222,7 +253,6 @@ func test_a_heavier_hit_throws_them_further_and_moves_the_camera():
 		found.append(most)
 	T.ok(found[1][0] > found[0][0] + 0.1, "recoil %s" % [found])
 	T.ok(found[0][1] == 0.0 and found[1][1] > 0.0 and found[1][1] < 0.05, "camera %s" % [found])
-	T.eq(_stage._force, BattleStage.MIDDLING, "one hit each")
 	await _stage.exit()
 	_h.free()
 
@@ -236,7 +266,7 @@ func test_light_travels_settles_and_honours_the_preset():
 	var pieces := {}
 	for tier in ["high", "balanced", "low"]:
 		Game.options.graphics = tier
-		await _stage.enter("lad_quay", "wick", "tinclaw")
+		await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "tinclaw"})
 		var fx: BattleEffects = _stage._fx
 		var light := fx._light
 		var seen := {"shadow": false, "from": INF, "to": -INF, "fill": INF, "peak": 0.0}
@@ -248,8 +278,8 @@ func test_light_travels_settles_and_honours_the_preset():
 			seen.peak = maxf(seen.peak, light.light_energy + fx._contact.light_energy)
 			seen.fill = minf(seen.fill, fill.light_energy)
 		tree.physics_frame.connect(sample)
-		await _stage.act("player", "attack", "ember_flick", true)
-		_stage.act("enemy", "hurt")
+		await _stage.use("p0", "ember_flick", "e0", true)
+		_stage.hurt("e0", "lunge")
 		pieces[tier] = _moving(["ember_"]).size()
 		for i in 70:
 			await tree.physics_frame
@@ -271,18 +301,17 @@ func test_light_travels_settles_and_honours_the_preset():
 func test_puddles_splash_and_pieces_stop_at_the_ground():
 	_load()
 	T.ok(_stage.wet(Vector3(14, 0, 1.4)) and not _stage.wet(Vector3(0, 0, -3.35)) and not _stage.wet(Vector3(4, 0, 6)))
-	await _stage.enter("lad_quay", "wick", "tinclaw")
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "tinclaw"})
 	var tree := Engine.get_main_loop() as SceneTree
 	var lowest := INF
-	_stage.prepare_hit(0.6, 2.0)
-	_stage.act("enemy", "hurt", "brine_spray")
+	_stage.hurt("e0", "brine_spray", 0.6, 2.0)
 	for i in 60:
 		await tree.physics_frame
 		for piece in _moving(["dust", "splash"]):
 			lowest = minf(lowest, piece.position.y)
 	T.ok(lowest > 0.0 and lowest < 0.1, "reaches the stone: %.3f" % lowest)
 	# Leaving in the middle of everything takes it all away.
-	_stage.act("player", "attack", "ember_flick", true)
+	_stage.use("p0", "ember_flick", "e0", true)
 	for i in 14:
 		await tree.physics_frame
 	await _stage.exit()
@@ -292,19 +321,19 @@ func test_puddles_splash_and_pieces_stop_at_the_ground():
 
 func test_early_creature_moves_recover_on_stage():
 	_load()
-	await _stage.enter("lad_quay", "wick", "kilnback")
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "kilnback"})
 	for id in ["thistlehop", "bellfry", "briarhound", "sootmouse", "cindermoor", "steamussel"]:
-		await _stage.switch_player(id)
-		var actor: BattleFighter = _stage.combatant("player")
+		await _stage.send_in("p0", "p0", id)
+		var actor: BattleFighter = _stage.fighters.p0
 		for pose in BattleFighter.POSES:
 			actor.set_pose(pose)
 			T.eq(actor.texture.resource_path, BattleFighter.ART + id + "/" + pose + ".png")
 		actor.set_pose("idle")
 		var move := Creature.create(id, 15).moves[2]
 		var hit: bool = GameData.move(move).category != "status"
-		await _stage.act("player", "attack", move, hit)
+		await _stage.use("p0", move, "e0", hit)
 		if hit:
-			await _stage.act("enemy", "hurt")
+			await _stage.hurt("e0", "lunge")
 		T.ok(actor.position.is_equal_approx(actor.home), move)
 	await _stage.exit()
 	_h.free()

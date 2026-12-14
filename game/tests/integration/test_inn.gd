@@ -36,7 +36,6 @@ func _route(id: String) -> void:
 	_start()
 	T.eq(Game.travel("harbour", Vector3.INF, Vector2.DOWN), OK)
 	Game.state.party[0].hp = 1
-	Game.state.party[0].status = "Burned"
 	await tree.scene_changed
 	var director := ShotDirector.new()
 	director.shot_data = data
@@ -57,7 +56,6 @@ func test_interviews_to_evidence_to_rest_and_continue():
 	for flag in ["met_bryony", "met_lettie", "lettie_truth", "lettie_trusted", "bryony_confided", "bed_claimed", "room_visited", "inn_visited"]:
 		T.ok(saved.has_flag(flag), flag)
 	T.eq(saved.party[0].hp, saved.party[0].max_hp())
-	T.eq(saved.party[0].status, "")
 	T.ok(not saved.has_flag("inn_rest_pending"))
 	var h := tree.current_scene as Harbour
 	T.eq(Game.state.map, "inn_room")
@@ -147,8 +145,6 @@ func test_decline_then_repeat_rest_with_gull_and_go_back_downstairs():
 	Game.state.party.append(Creature.create("gull", 10))
 	for member in Game.state.party:
 		member.hp = 1
-		member.status = "Asleep"
-		member.status_turns = 2
 	T.eq(Game.travel("inn_room", Vector3.INF, Vector2.UP), OK)
 	await tree.scene_changed
 	var h := tree.current_scene as Harbour
@@ -160,7 +156,6 @@ func test_decline_then_repeat_rest_with_gull_and_go_back_downstairs():
 	T.ok(Game.state.has_flag("bed_claimed"))
 	for member in SaveSystem.load_state(SAVE).party:
 		T.eq(member.hp, 1)
-		T.eq(member.status, "Asleep")
 	# Revisit by the front of the bed, using the real Rest interaction.
 	h.rook.position = Vector3(-2.85, 0, -0.42)
 	h.rook.face_toward(Vector3(-2.85, 0, -1.46))
@@ -171,8 +166,6 @@ func test_decline_then_repeat_rest_with_gull_and_go_back_downstairs():
 	T.eq(saved.party.size(), 2)
 	for member in saved.party:
 		T.eq(member.hp, member.max_hp())
-		T.eq(member.status, "")
-		T.eq(member.status_turns, 0)
 	h.rook.position = Vector3(3.3, 0, 2.1)
 	h.rook.face_toward(Vector3(3.3, 0, 3))
 	T.ok(h.interact())

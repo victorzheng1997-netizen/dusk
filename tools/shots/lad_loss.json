@@ -6,7 +6,7 @@
 		{"face": "lad"},
 		{"wait": 0.3},
 		{"talk": true},
-		{"battle": [2], "beat": 0.3, "text_time": 0.55, "stills": {"player_hurt": "wick_hurt", "foe_attack": "counter"}},
+		{"battle": ["p0 low_growl all", "end"], "then": "lose", "beat": 0.3, "text_time": 0.55, "stills": {"player_hurt": "wick_hurt", "foe_attack": "counter"}},
 		{"talk": true, "stills": {"reassure": 3}},
 		{"wait": 0.8},
 		{"still": "retry"}

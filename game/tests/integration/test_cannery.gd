@@ -104,8 +104,7 @@ func test_pike_requires_the_boards_and_stays_after_loss():
 	T.ok(not Game.state.has_flag("pike_tried"))
 	for c in Game.state.party:
 		c.hp = 1
-	h.battle.autoplay = true
-	h.battle.autoplay_move = 2
+	h.battle.autoplay = "lose"
 	h.battle.text_time = 0
 	h.battle.battle_seed = 4
 	T.ok(h.interact())
@@ -128,8 +127,7 @@ func test_ring_retry_and_quiet_route():
 	var h := await _enter("cannery", Vector3(4.95,0,-0.52), Vector2.RIGHT)
 	for c in Game.state.party:
 		c.hp = 1
-	h.battle.autoplay = true
-	h.battle.autoplay_move = 2
+	h.battle.autoplay = "lose"
 	h.battle.text_time = 0
 	h.battle.battle_seed = 7
 	T.ok(h.interact())
@@ -138,7 +136,7 @@ func test_ring_retry_and_quiet_route():
 	T.ok(h.find_npc("ring").visible and not MapPassage.available("office_door"))
 	for c in Game.state.party:
 		T.eq(c.hp,c.max_hp())
-	h.battle.autoplay_move = 1
+	h.battle.autoplay = "win"
 	T.ok(h.interact())
 	await _finish(h)
 	T.ok(Game.state.has_flag("ring_won") and MapPassage.available("office_door"))

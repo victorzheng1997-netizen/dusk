@@ -318,7 +318,7 @@ func test_director_can_choose_moves_and_resume_dialogue():
 		"name": "lad", "beat": 0.0,
 		"steps": [
 			{"teleport": [15.9, 1.7]}, {"face": "lad"}, {"talk": true},
-			{"battle": [1], "beat": 0.05, "text_time": 0.01,
+			{"battle": ["p0 lunge e0"], "beat": 0.05, "text_time": 0.01,
 				"stills": {"menu": "pick", "player_attack": "lunge", "foe_hurt": "hit"}},
 			{"talk": true}, {"walk_to": [18.5, 1.7]},
 		],
@@ -401,7 +401,7 @@ func test_battle_moves_rehearsal_leaves_party_and_story_alone():
 	var rep := await _run_shot(h, shot.shots[0])
 	T.eq(rep.timed_out, [])
 	T.eq(rep.stuck, [])
-	T.eq(rep.stills.size(), 10)
+	T.eq(rep.stills.size(), 11)
 	for step in shot.shots[0].steps:
 		for move in step.get("moves", []):
 			T.ok(rep.stills.has(move), move)

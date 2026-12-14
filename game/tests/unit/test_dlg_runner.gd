@@ -168,13 +168,11 @@ func test_heal_restores_the_whole_party():
 		s.party.append(Creature.create(id, 10))
 	s.party[0].hp = 0
 	s.party[1].hp = 3
-	s.party[1].status = "Burned"
 	var r := DlgRunner.new(DlgParser.parse("=== a\n@heal\n> Better.").nodes, s)
 	T.ok(r.start("a"))
 	T.eq(r.next(), {"t": "heal"})
 	for c in s.party:
 		T.eq(c.hp, c.max_hp())
-		T.eq(c.status, "")
 	T.eq(r.next().text, "Better.")
 	T.eq(DlgParser.parse("=== a\n@heal wick").errors.size(), 1)
 

@@ -1,0 +1,573 @@
+extends RefCounted
+## Every rule of a fight, with no screen. The design is in
+## docs/superpowers/specs/2026-12-13-dusk-battle-rework-design.md.
+
+const WICK := ["lunge", "ember_flick", "low_growl", "black_flame"]
+const GULL := ["peck", "gust", "mourning_cry", "squall"]
+
+
+func _friend(species: String, level: int, moves: Array) -> Creature:
+	var c := Creature.create(species, level)
+	c.moves.assign(moves)
+	return c
+
+
+func _team(extra := []) -> Array:
+	return [_friend("wick", 13, WICK), _friend("gull", 12, GULL)] + extra
+
+
+func _foe(species: String, plans: Dictionary, more := {}) -> Dictionary:
+	var d := {"species": species, "level": 11, "health": 1.7, "guard": 4, "plans": plans}
+	d.merge(more, true)
+	return d
+
+
+## Tinclaw and Mourngull unless told otherwise, so both types of weakness are
+## about.
+func _rules(foes := [], team := [], more := {}) -> BattleRules:
+	var b := {"enemies": foes if not foes.is_empty() else [_foe("tinclaw", {"pinch": 1}), _foe("gull", {"gust": 1})]}
+	b.merge(more)
+	return BattleRules.create(b, team if not team.is_empty() else _team(), 3)
+
+
+func _of(ev: Array, t: String) -> Array:
+	return ev.filter(func(e): return e.t == t)
+
+
+## Points every plan at one place, so a test doesn't hang on luck.
+func _aim(r: BattleRules, place: int) -> void:
+	for u in r.foes():
+		for p in u.plans:
+			p.place = place
+
+
+# Rounds and effort -----------------------------------------------------------
+
+func test_everyone_acts_once_in_any_order():
+	var r := _rules()
+	T.eq(r.left_to_act(), ["rook", "p0", "p1"])
+	T.ok(not r.act("p1", "peck", "e0").is_empty())
+	T.ok(r.act("p1", "peck", "e0").is_empty(), "twice in one round")
+	T.ok(not r.act("rook", "read", "e0").is_empty())
+	T.ok(not r.act("p0", "lunge", "e1").is_empty())
+	T.eq(r.left_to_act(), [])
+	r.end_round()
+	T.eq(r.left_to_act().size(), 3)
+
+
+func test_effort_builds_spends_and_stops_at_five():
+	var r := _rules()
+	T.eq(r.effort, 1)
+	r.act("p0", "lunge", "e0")
+	T.eq(r.effort, 2)
+	r.act("p1", "mourning_cry", "e1")
+	T.eq(r.effort, 0)
+	r.end_round()
+	T.eq(r.effort, 1)
+	T.eq(r.targets("p0", "black_flame"), [], "costs 3")
+	r.effort = 5
+	r.act("p0", "lunge", "e0")
+	T.eq(r.effort, 5)
+	T.eq(_rules([], [], {"effort": 0}).effort, 0)
+
+
+func test_nothing_misses_and_the_same_hit_always_does_the_same():
+	var seen := {}
+	for i in 20:
+		var r := BattleRules.create({"enemies": [_foe("tinclaw", {"pinch": 1})]}, _team(), i)
+		seen[_of(r.act("p0", "lunge", "e0"), "hit")[0].amount] = true
+	T.eq(seen.size(), 1)
+
+
+func test_winning_and_losing():
+	var r := _rules()
+	r.units.e0.hp = 1
+	r.units.e1.hp = 1
+	r.act("p0", "lunge", "e0")
+	T.eq(r.result, "")
+	T.eq(_of(r.act("p1", "peck", "e1"), "end").size(), 1)
+	T.eq(r.result, "won")
+	T.eq(r.left_to_act(), [])
+	r = _rules()
+	r.units.p0.hp = 1
+	r.units.p1.hp = 1
+	_aim(r, 0)
+	T.eq(_of(r.end_round(), "faint").size(), 2, "the second one turns on whoever's left")
+	T.eq(r.result, "lost")
+	T.eq(_rules([], [_friend("wick", 12, WICK)]).left_to_act(), ["rook", "p0"])
+
+
+func test_the_fight_is_written_back_to_the_party():
+	var team := _team()
+	var r := _rules([], team)
+	var full: int = team[0].hp
+	_aim(r, 0)
+	r.end_round()
+	T.eq(team[0].hp, full)
+	r.settle()
+	T.eq(team[0].hp, r.units.p0.hp)
+	T.ok(team[0].hp < full)
+
+
+# Guard, sleep and Alert ------------------------------------------------------
+
+func test_only_hits_they_are_weak_to_wear_guard():
+	var r := _rules()
+	r.act("p0", "lunge", "e0")          # Nature into Rock
+	T.eq(r.units.e0.guard, 3)
+	r.act("p1", "gust", "e0")           # Wind into Rock
+	T.eq(r.units.e0.guard, 3)
+	r.end_round()
+	r.act("p0", "low_growl", "all")     # Dark, but not a hit
+	T.eq(r.units.e1.guard, 4)
+	# Both its types are weak to Dark, and Black Flame adds one.
+	r = _rules([_foe("haarmoth", {"gust": 1}, {"guard": 6})], [], {"effort": 5})
+	r.act("p0", "black_flame", "e0")
+	T.eq(r.units.e0.guard, 3)
+
+
+func test_weakness_shows_after_a_telling_hit_or_a_read():
+	var r := _rules()
+	T.ok(not r.units.e0.known)
+	r.act("p0", "lunge", "e0")
+	T.ok(r.units.e0.known)
+	r.act("rook", "read", "e1")
+	T.ok(r.units.e1.known)
+	r.act("p1", "peck", "e1")           # resisted, but it was read
+	T.eq(r.units.e1.guard, 3)
+	T.ok(not r.units.e1.marked)
+
+
+func test_breaking_guard_costs_one_move_and_opens_it_until_the_end_of_next_round():
+	var r := _rules([_foe("tinclaw", {"pinch": 1})])
+	var shut: int = r.hit(r.units.p1, "peck", r.units.e0).amount
+	r.units.e0.guard = 1
+	var ev := r.act("p0", "lunge", "e0")
+	T.ok(_of(ev, "broken")[0].stopped)
+	T.ok(r.hit(r.units.p1, "peck", r.units.e0).amount >= floori(shut * 1.3))
+	ev = r.end_round()
+	T.eq(_of(ev, "lost").size(), 1)
+	T.eq(_of(ev, "hit").size(), 0)
+	T.eq(r.units.e0.open, 1)
+	r.act("p0", "lunge", "e0")
+	T.eq(r.units.e0.guard, 0, "nothing left to wear down")
+	ev = r.end_round()
+	T.eq(_of(ev, "hit").size(), 1, "it acts while open")
+	T.eq(r.units.e0.guard, r.units.e0.full_guard)
+
+
+func test_a_lone_boss_loses_one_of_its_two_moves():
+	var r := _rules([_foe("drownbell", {"lunge": 1}, {"acts": 2})])
+	T.eq(r.units.e0.plans.size(), 2)
+	r.units.e0.guard = 1
+	r.act("p0", "lunge", "e0")
+	var ev := r.end_round()
+	T.eq(_of(ev, "lost").size(), 1)
+	T.eq(_of(ev, "hit").size(), 1)
+
+
+func test_sleep_stops_a_move_and_a_hit_gives_it_back():
+	var r := _rules([], [], {"effort": 5})
+	r.act("p1", "mourning_cry", "e0")
+	T.eq(r.units.e0.plans[0].stopped, "asleep")
+	T.eq(r.forecast().e0, [[]])
+	var hit: Dictionary = _of(r.act("p0", "lunge", "e0"), "hit")[0]
+	T.eq(hit.combo, "pounce")
+	T.eq(r.units.e0.status, "")
+	T.eq(r.units.e0.plans[0].stopped, "")
+	T.eq(r.units.e0.guard, 2, "weak to it, and a combo")
+	T.eq(_of(r.end_round(), "lost").size(), 0)
+
+
+func test_nothing_is_stopped_two_rounds_running():
+	var r := _rules([_foe("tinclaw", {"pinch": 1})], [], {"effort": 5})
+	r.act("p1", "mourning_cry", "e0")
+	T.eq(_of(r.end_round(), "hit").size(), 0)
+	T.ok(r.units.e0.alert)
+	r.effort = 5
+	T.ok(not _of(r.act("p1", "mourning_cry", "e0"), "status")[0].stopped)
+	T.eq(r.units.e0.status, "Asleep", "it still dozes off, so it can be pounced on")
+	r.units.e0.guard = 1
+	r.act("p0", "lunge", "e0")
+	T.eq(r.units.e0.open, 2)
+	T.eq(_of(r.end_round(), "hit").size(), 1)
+	T.ok(not r.units.e0.alert)
+
+
+func test_waking_one_stops_counting_as_stopped():
+	var r := _rules([_foe("tinclaw", {"pinch": 1})], [], {"effort": 5})
+	r.act("p1", "mourning_cry", "e0")
+	r.act("p0", "lunge", "e0")
+	r.end_round()
+	T.ok(not r.units.e0.alert)
+
+
+func test_a_heavy_move_takes_two_rounds_and_can_be_stopped():
+	for stop in [false, true]:
+		var r := _rules([_foe("gull", {"climb": 1})], [], {"effort": 5})
+		T.eq(r.units.e0.plans[0].move, "climb")
+		r.end_round()
+		T.eq(r.units.e0.plans[0].move, "dive")
+		if stop:
+			r.act("p1", "mourning_cry", "e0")
+		T.eq(_of(r.end_round(), "hit").size(), 0 if stop else 1)
+		T.eq(r.units.e0.plans[0].move, "climb", "back to the start either way")
+
+
+# Rook ------------------------------------------------------------------------
+
+func test_steady_helps_the_next_attack_only():
+	var r := _rules()
+	var plain: int = r.hit(r.units.p0, "lunge", r.units.e0).amount
+	r.units.p0.status = "Shaken"
+	r.act("rook", "steady", "p0")
+	T.eq(r.units.p0.status, "")
+	T.ok(absi(r.hit(r.units.p0, "lunge", r.units.e0).amount - roundi(plain * 1.5)) <= 1)
+	r.act("p0", "lunge", "e0")
+	T.ok(not r.units.p0.steady)
+
+
+func test_stepping_in_takes_the_other_ones_hits():
+	var r := _rules([_foe("tinclaw", {"pinch": 1})])
+	_aim(r, 0)
+	var own: int = r.hit(r.units.e0, "pinch", r.units.p1).amount
+	r.act("rook", "call", "p1")
+	T.eq(r.lands_on(r.units.e0.plans[0]), "p1")
+	var hit: Dictionary = _of(r.end_round(), "hit")[0]
+	T.eq(hit.target, "p1")
+	T.ok(hit.amount < own)
+	T.eq(r.cover, "")
+	# A hit already coming their way isn't softened.
+	_aim(r, 1)
+	r.act("rook", "call", "p1")
+	r.effort = 5
+	T.eq(_of(r.end_round(), "hit")[0].amount, own)
+
+
+func test_stepping_in_and_bracing_do_not_add_up():
+	var tin := _friend("tinclaw", 11, ["pinch", "brine_spray", "shell_up"])
+	var r := _rules([_foe("gull", {"gust": 1})], [_friend("wick", 13, WICK), tin])
+	_aim(r, 0)
+	r.act("p1", "shell_up", "self")
+	var braced: int = r.hit(r.units.e0, "gust", r.units.p1).amount
+	r.act("rook", "call", "p1")
+	T.eq(_of(r.end_round(), "hit")[0].amount, braced)
+
+
+func test_stepping_in_does_not_stop_a_move_that_hits_everyone():
+	var r := _rules([_foe("drownbell", {"toll": 1})])
+	r.act("rook", "call", "p1")
+	T.eq(_of(r.end_round(), "hit").map(func(e): return e.target), ["p0", "p1"])
+
+
+func test_patching_up():
+	var r := _rules([], [], {"effort": 5})
+	T.eq(r.targets("rook", "patch"), [])
+	r.units.p0.hp = 5
+	r.units.p0.status = "Burned"
+	r.act("rook", "patch", "p0")
+	T.eq(r.units.p0.hp, 5 + roundi(r.units.p0.top * 0.45))
+	T.eq(r.units.p0.status, "")
+	r.end_round()
+	r.effort = 5
+	r.units.p1.hp = 0
+	T.ok(_of(r.act("rook", "patch", "p1"), "rook")[0].revived)
+	T.ok(not "p1" in r.left_to_act(), "up, but not in time to act")
+	r.end_round()
+	r.effort = 5
+	T.eq(r.targets("rook", "patch"), [], "twice a fight")
+
+
+func test_confront_needs_something_found_out():
+	var r := _rules([], [], {"helper": {"every": 1, "bonus": 1.5}})
+	T.ok(r.helping)
+	T.eq(r.targets("rook", "confront"), [])
+	var row: Dictionary = r.commands("rook").back()
+	T.eq([row.id, row.ok], ["confront", false])
+	var before: int = r.forecast().e0[0][0].amount
+	r.can_confront = true
+	r.act("rook", "confront", "none")
+	T.eq([r.units.e0.guard, r.units.e1.guard], [3, 3])
+	T.ok(r.forecast().e0[0][0].amount < before)
+	r.end_round()
+	T.ok(not r.helping)
+	T.eq(r.targets("rook", "confront"), [])
+
+
+func test_rook_alone_with_one_creature_is_not_offered_step_in():
+	var r := _rules([], [_friend("wick", 12, WICK)])
+	T.eq(r.commands("rook").map(func(d): return d.id), ["read", "steady", "patch", "confront"])
+
+
+# Conditions ------------------------------------------------------------------
+
+func test_burn_ticks_and_flares_once():
+	var r := _rules()
+	r.act("p0", "ember_flick", "e1")
+	T.eq(r.units.e1.status, "Burned")
+	var hit: Dictionary = _of(r.act("p1", "gust", "e1"), "hit")[0]
+	T.eq(hit.combo, "flare")
+	T.eq(r.units.e1.status, "", "the flare puts it out")
+	r.end_round()
+	r.act("p0", "ember_flick", "e1")
+	T.eq(_of(r.end_round(), "burn").size(), 1)
+
+
+func test_a_new_condition_replaces_the_old():
+	var r := _rules()
+	r.act("p0", "ember_flick", "e1")
+	r.end_round()
+	r.act("p0", "low_growl", "all")
+	T.eq(r.units.e1.status, "Shaken")
+
+
+func test_shaken_lasts_two_of_their_rounds_on_either_side():
+	var r := _rules([_foe("haarmoth", {"gust": 1})])
+	r.act("p0", "low_growl", "all")
+	r.end_round()
+	T.eq(r.units.e0.status, "Shaken")
+	r.end_round()
+	T.eq(r.units.e0.status, "")
+	r = _rules([_foe("haarmoth", {"low_growl": 1, "gust": 0.0001})])
+	r.end_round()
+	T.eq([r.units.p0.status, r.units.p1.status], ["Shaken", "Shaken"])
+	r.units.e0.kit = {"gust": 1}
+	r.units.e0.plans = BattlePlans.choose(r.units.e0, r)
+	r.end_round()
+	T.eq(r.units.p0.status, "Shaken")
+	r.end_round()
+	T.eq(r.units.p0.status, "")
+
+
+func test_bracing_halves_until_your_next_turn():
+	var tin := _friend("tinclaw", 11, ["pinch", "shell_up"])
+	var r := _rules([_foe("gull", {"gust": 1})], [tin])
+	var plain: int = r.hit(r.units.e0, "gust", r.units.p0).amount
+	r.act("p0", "shell_up", "self")
+	T.ok(absi(_of(r.end_round(), "hit")[0].amount - roundi(plain * 0.5)) <= 1)
+	T.ok(not r.units.p0.braced)
+	# An enemy's lasts through your turn, and gives back a guard.
+	r = _rules([_foe("tinclaw", {"shell_up": 1})])
+	r.units.e0.guard = 2
+	r.units.e0.plans = [{"move": "shell_up", "place": -1, "stopped": ""}]
+	r.end_round()
+	T.ok(r.units.e0.braced)
+	T.eq(r.units.e0.guard, 3)
+
+
+func test_soaked_halves_ember_and_makes_everyone_quicker():
+	var r := _rules([_foe("tinclaw", {"pinch": 1})])
+	var dry: int = r.hit(r.units.p0, "black_flame", r.units.e0).amount
+	var ember: int = r.hit(r.units.p0, "ember_flick", r.units.e0).amount
+	r.units.p0.status = "Soaked"
+	T.ok(r.hit(r.units.p0, "ember_flick", r.units.e0).amount < ember)
+	T.ok(r.hit(r.units.p0, "black_flame", r.units.e0).amount < dry)
+
+
+func test_exposed_takes_more():
+	var r := _rules([], [_friend("bellfry", 12, ["echo_chamber", "gust"]), _friend("gull", 12, GULL)], {"effort": 5})
+	var before: int = r.hit(r.units.p1, "peck", r.units.e0).amount
+	r.act("p0", "echo_chamber", "e0")
+	T.ok(r.hit(r.units.p1, "peck", r.units.e0).amount > before)
+	r.end_round()
+	T.ok(r.units.e0.exposed > 0)
+	r.end_round()
+	T.eq(r.units.e0.exposed, 0)
+
+
+func test_the_quicker_one_takes_less():
+	var r := _rules([_foe("tinclaw", {"pinch": 1})])
+	var quick: int = r.hit(r.units.e0, "pinch", r.units.p0).amount
+	r.units.p0.status = "Soaked"
+	T.ok(r.hit(r.units.e0, "pinch", r.units.p0).amount > quick)
+
+
+# Reserves --------------------------------------------------------------------
+
+func _reserve() -> Array:
+	return _team([_friend("tinclaw", 11, ["pinch", "brine_spray", "shell_up"]), _friend("haarmoth", 11, ["gust", "hold_fast"])])
+
+
+func test_switching_takes_the_turn_and_the_newcomer_takes_the_hit():
+	var r := _rules([_foe("gull", {"gust": 1})], _reserve())
+	_aim(r, 0)
+	T.eq(r.commands("p0").back().id, "switch")
+	T.eq(r.targets("p0", "switch"), ["p2", "p3"])
+	r.units.p0.steady = true
+	r.act("p0", "switch", "p2")
+	T.eq(r.field, ["p2", "p1"])
+	T.eq(r.left_to_act(), ["rook", "p1"])
+	T.ok(r.units.p0.steady and not r.units.p2.steady)
+	T.eq(_of(r.end_round(), "hit")[0].target, "p2")
+	T.eq(r.left_to_act(), ["rook", "p2", "p1"])
+
+
+func test_whoever_steps_in_cannot_switch_out():
+	var r := _rules([], _reserve())
+	r.act("rook", "call", "p0")
+	T.eq(r.targets("p0", "switch"), [])
+	T.eq(r.targets("p1", "switch"), ["p2", "p3"])
+
+
+func test_a_reserve_comes_in_free_after_a_faint():
+	var r := _rules([], _reserve())
+	r.units.p0.hp = 1
+	_aim(r, 0)
+	r.end_round()
+	T.eq(r.empty_places, [0])
+	T.eq(r.left_to_act(), [], "that comes first")
+	T.ok(r.end_round().is_empty())
+	T.ok(r.send_in("p1").is_empty(), "already out there")
+	T.eq(_of(r.send_in("p3"), "switch")[0].fainted, true)
+	T.eq(r.left_to_act(), ["rook", "p3", "p1"])
+	r.effort = 5
+	r.act("rook", "patch", "p0")
+	T.ok(r.units.p0.up() and not "p0" in r.field, "patched up, waiting in reserve")
+
+
+func test_both_down_at_once_is_not_the_end_with_friends_in_reserve():
+	var r := _rules([], _reserve())
+	r.units.p0.hp = 1
+	r.units.p1.hp = 1
+	r.end_round()
+	T.eq(r.result, "")
+	T.eq(r.empty_places, [0, 1])
+	r.send_in("p2")
+	r.send_in("p3")
+	T.eq(r.left_to_act(), ["rook", "p2", "p3"])
+
+
+func test_a_reserve_patched_up_mid_round_waits_for_the_next():
+	var r := _rules([], _team([_friend("tinclaw", 11, ["pinch"])]), {"effort": 5})
+	r.units.p2.hp = 0
+	r.units.p1.hp = 0
+	r.act("rook", "patch", "p2")
+	T.eq(r.empty_places, [])
+	T.ok(not r.act("p0", "lunge", "e0").is_empty())
+	_aim(r, 0)
+	T.ok(not r.end_round().is_empty())
+	T.eq(r.empty_places, [1])
+
+
+# Wild fights -----------------------------------------------------------------
+
+func test_befriending():
+	var wild := {"wild": true, "friend_action": "offer"}
+	var r := _rules([_foe("tinclaw", {"pinch": 1})], [], wild)
+	T.eq(r.commands("rook").back().id, "befriend")
+	T.eq(_of(r.act("rook", "befriend", "offer"), "rook")[0].reason, "wary")
+	r.end_round()
+	r.units.e0.open = 2
+	T.eq(_of(r.act("rook", "befriend", "wait"), "rook")[0].reason, "wrong")
+	T.eq(r.result, "")
+	r.units.e0.open = 2
+	r.end_round()
+	T.eq(_of(r.act("rook", "befriend", "offer"), "end")[0].result, "befriended", "a broken guard is enough")
+	r = _rules([_foe("tinclaw", {"pinch": 1})], [], wild)
+	r.units.e0.hp = r.units.e0.top / 2
+	r.owned = true
+	T.eq(_of(r.act("rook", "befriend", "offer"), "rook")[0].reason, "owned")
+	r.leave()
+	T.eq(r.result, "left")
+	T.ok(_rules().leave().is_empty(), "nobody walks out on a person")
+
+
+# Across the whole game -------------------------------------------------------
+
+func test_every_fight_names_real_things():
+	for id in GameData._table("battles"):
+		var b := GameData.battle(id)
+		T.ok(b.enemies.size() in [1, 2], id)
+		for d in b.enemies:
+			T.ok(not GameData.species(d.species).is_empty(), id)
+			T.ok(d.plans.keys().any(func(m): return GameData.move(m).get("category", "status") != "status"), "%s needs a hit" % id)
+			for move in d.plans:
+				T.ok(not GameData.move(move).is_empty(), "%s: %s" % [id, move])
+
+
+func test_every_move_a_friend_can_learn_says_what_it_does():
+	for species in GameData._table("species"):
+		for row in GameData.species(species).learnset:
+			var m := GameData.move(row[1])
+			T.ok(m.get("note", "") != "", row[1])
+			T.ok(int(m.get("cost", 0)) <= BattleRules.MAX_EFFORT, row[1])
+			T.ok(m.category != "status" or m.has("gives") or m.has("self"), row[1])
+			T.ok(m.get("gives", "Exposed") in BattleRules.LASTS.keys() + ["Exposed"], row[1])
+
+
+## Presses at random through every fight. Whatever happens: somebody can always
+## act or the round can end, the preview is what lands, the plans on screen are
+## what lands, and nobody is shut out two rounds running.
+func test_random_fights_never_stick_and_never_lie():
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for n in 240:
+		var id: String = GameData._table("battles").keys()[n % GameData._table("battles").size()]
+		var team := _reserve().slice(0, 1 + n % 4)
+		var r := BattleRules.create(GameData.battle(id), team, n)
+		r.events_on = false
+		r.can_confront = n % 2 == 0
+		var idle := {}
+		while r.result == "" and r.round_no < 60:
+			while not r.empty_places.is_empty():
+				var spare := r.reserves()
+				T.ok(not r.send_in(spare[rng.randi_range(0, spare.size() - 1)].id).is_empty(), id)
+			for who: String in r.left_to_act():
+				if not who in r.left_to_act():
+					continue  # the last one to act ended it
+				var open := r.commands(who).filter(func(d): return d.ok)
+				T.ok(who == "rook" or not open.is_empty(), "%s has nothing to do in %s" % [who, id])
+				if open.is_empty() or rng.randf() < 0.15:
+					continue
+				var d: Dictionary = open[rng.randi_range(0, open.size() - 1)]
+				var at := r.targets(who, d.id)
+				var target: String = at[rng.randi_range(0, at.size() - 1)]
+				var promised := r.preview(who, d.id, target)
+				var ev := r.act(who, d.id, target)
+				T.ok(ev == promised, "%s %s %s in %s: %s, not %s" % [who, d.id, target, id, JSON.stringify(ev), JSON.stringify(promised)])
+			if r.result != "":
+				break
+			var shown := r.forecast()
+			var ev := r.end_round()
+			for foe in shown:
+				for i in shown[foe].size():
+					var landed := _of(ev, "hit").filter(func(e): return e.who == foe and e.plan == i).map(
+						func(e): return {"target": e.target, "amount": e.amount})
+					T.ok(landed == shown[foe][i], "%s in %s: %s, not %s" % [foe, id, JSON.stringify(landed), JSON.stringify(shown[foe][i])])
+				var lost := _of(ev, "lost").filter(func(e): return e.who == foe).size()
+				var all_lost: bool = lost > 0 and lost == shown[foe].size()
+				T.ok(not (all_lost and idle.get(foe, false)), "%s shut out twice in %s" % [foe, id])
+				idle[foe] = all_lost
+		T.ok(r.round_no < 60 or r.result != "", id)
+
+
+## One thing over and over shouldn't beat anybody who matters.
+func test_no_single_move_wins_the_big_fights():
+	for id in ["marsh_gate", "pike", "ring"]:
+		for wick in WICK:
+			for gull in GULL:
+				var wins := 0
+				for n in 6:
+					var r := BattleRules.create(GameData.battle(id), _team(), n)
+					r.events_on = false
+					while r.result == "" and r.round_no < 40:
+						for pick in [["p0", wick], ["p1", gull]]:
+							var at := r.targets(pick[0], pick[1])
+							if not at.is_empty() and pick[0] in r.left_to_act():
+								r.act(pick[0], pick[1], at[0])
+						r.end_round()
+					wins += int(r.result == "won")
+				T.ok(wins < 6, "%s and %s every round beats %s" % [wick, gull, id])
+
+
+func test_a_win_gives_some_health_back_and_a_loss_does_not():
+	for won in [true, false]:
+		var r := _rules()
+		var c: Creature = r.units.p0.c
+		r.units.p0.hp = 0
+		r.result = "won" if won else "lost"
+		r.settle()
+		T.eq(c.hp, ceili(r.units.p0.top * BattleRules.BREATHER) if won else 0)
+		r.units.p0.hp = r.units.p0.top
+		r.settle()
+		T.eq(c.hp, c.max_hp())

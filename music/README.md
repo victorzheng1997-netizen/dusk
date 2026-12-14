@@ -1,7 +1,7 @@
 # Dusk score
 
 The MIDI files here are editable arrangements. The game plays stereo Vorbis
-loops in [game/audio/music](../game/audio/music). All twelve tracks share the
+loops in [game/audio/music](../game/audio/music). All twelve loops share the
 Music volume control. A short piano cue takes the foreground for the bus
 memory and skyline. The flat falls quiet before the late call.
 
@@ -15,6 +15,14 @@ memory and skyline. The flat falls quiet before the late call.
 | 1:00 | [Inquiry](inquiry.mid) | Marsh | Plucked strings and clarinet |
 | 1:12 | [Battle](battle.mid) | Encounters | Wick's melody in a faster arrangement |
 | 1:24 | [Farewell](farewell.mid) | Return, churchyard and chapel | Ada's theme in B minor |
+
+Three short pieces play once when a fight is settled:
+
+| MIDI | When | Built on |
+| --- | --- | --- |
+| [Win](win.mid) | Most fights | The family motif, F# A E D, at a trot |
+| [Big win](win_big.mid) | Pike | The same motif on the horn, slower, with the strings under it |
+| [New friend](friend.mid) | After befriending | The first two bars of Wick's waltz |
 
 ## Rebuilding
 

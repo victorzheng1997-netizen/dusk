@@ -9,6 +9,9 @@ const CITY := preload("res://audio/music/city.ogg")
 const HARBOUR := preload("res://audio/music/harbour.ogg")
 const INQUIRY := preload("res://audio/music/inquiry.ogg")
 const BATTLE := preload("res://audio/music/battle.ogg")
+## Played once when a fight is settled.
+const ENDINGS := {"win": preload("res://audio/music/win.ogg"), "win_big": preload("res://audio/music/win_big.ogg"),
+	"friend": preload("res://audio/music/friend.ogg")}
 # Recordings by other composers. See CREDITS.md.
 const HOME := preload("res://audio/music/home_was_you.ogg")
 const CANNERY := preload("res://audio/music/katabasis.ogg")
@@ -17,7 +20,12 @@ const TAPROOM := preload("res://audio/music/bards_tale.ogg")
 
 var bed := AudioStreamPlayer.new()
 var fight := AudioStreamPlayer.new()
-var in_battle := false
+var ending := AudioStreamPlayer.new()
+var in_battle := false:
+	set(value):
+		in_battle = value
+		_settled = false
+var _settled := false
 var leaving := false
 var _dialogue: DialogueBox
 var _phrase: AudioStreamPlayer
@@ -55,13 +63,22 @@ static func _house(state: GameStateData) -> AudioStreamOggVorbis:
 func bind(room: Harbour, phrase: AudioStreamPlayer) -> void:
 	_dialogue = room.dialogue
 	_phrase = phrase
-	for player in [bed, fight]:
+	for player in [bed, fight, ending]:
 		player.bus = &"Music"
 		add_child(player)
 	_dialogue.closed.connect(_after)
 	_next = theme(room.map_id, Game.state)
 	if _next:
 		_start(bed, _next)
+
+
+## The fight is over, though Rook is still in the arena. "" is a quiet end.
+func settle(piece: String) -> void:
+	_settled = true
+	if ENDINGS.has(piece):
+		ending.stream = ENDINGS[piece]
+		ending.volume_linear = 0.72
+		ending.play()
 
 
 func _after(label: String) -> void:
@@ -87,9 +104,16 @@ func _start(player: AudioStreamPlayer, piece: AudioStreamOggVorbis) -> void:
 func _process(delta: float) -> void:
 	# The last card keeps its silence after the phrase under it runs out.
 	var solo := _phrase.playing or leaving or _dialogue.ending.visible
-	if in_battle and not fight.playing:
+	if ending.playing:
+		# The story picks up again. Let it out from under the first lines.
+		if solo or (not in_battle and _dialogue.is_open()):
+			ending.volume_linear = move_toward(ending.volume_linear, 0.0, 0.24 * delta)
+		if ending.volume_linear < 0.0001:
+			ending.stop()
+		solo = true
+	if in_battle and not _settled and not fight.playing:
 		_start(fight, BATTLE)
-	var combat := in_battle and not solo
+	var combat := in_battle and not solo and not _settled
 	var gain := 0.0 if solo or in_battle or not _next else (0.29 if _dialogue.is_open() else 0.45)
 	if _current != _next:
 		gain = 0.0

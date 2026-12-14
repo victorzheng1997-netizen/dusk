@@ -129,6 +129,7 @@ rook(neutral): Okay. I'll go ask Coyle what's keeping you.
 pike(afraid): Rook, please. If Coyle sees me let you through...
 rook(angry): I'm going through that gate, Pike.
 > Rook reaches for the gate. A Mourngull drops between them.
+> A Tinclaw comes round from behind Pike and stands beside it.
 pike(defensive): Hold the gate!
 @set pike_tried
 @battle pike

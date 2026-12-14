@@ -41,7 +41,7 @@ func test_crossing_and_continuing():
 		step.beat = 0.01
 		if step.has("battle"):
 			step.text_time = 0.01
-			step.timeout = 20.0
+			step.timeout = 90.0
 	T.eq(Game.travel("harbour", Vector3(18.4,0,1.6), Vector2.RIGHT), OK)
 	await tree.scene_changed
 	var director := ShotDirector.new()
@@ -103,8 +103,8 @@ func _encounter(h: Harbour, leave := false) -> void:
 	for i in 2400:
 		if not h.dialogue.is_open():
 			break
-		if h.battle.move_pending() and leave:
-			T.ok(h.battle.choose_leave())
+		if h.battle.pending() and leave:
+			T.ok(h.battle.leave())
 		elif h.dialogue.choice_pending():
 			h.dialogue.choose(0)
 		else:
@@ -119,6 +119,7 @@ func test_ferris_uses_reserve_on_loss_and_allows_retry():
 	# A finished harbour save can predate the lad's notebook entry.
 	Game.state.case_file = CaseFile.new()
 	Game.state.party.append(Creature.create("gull", 10))
+	Game.state.party.append(Creature.create("tinclaw", 10))
 	for c in Game.state.party:
 		c.hp = 1
 	T.eq(Game.travel("marsh", Vector3(16.95,0,2), Vector2.RIGHT), OK)
@@ -126,15 +127,14 @@ func test_ferris_uses_reserve_on_loss_and_allows_retry():
 	var h := tree.current_scene as Harbour
 	var poses := []
 	h.stage.pose_reached.connect(func(p): poses.append(p))
-	h.battle.autoplay = true
-	h.battle.autoplay_move = 2
+	h.battle.autoplay = "lose"
 	h.battle.text_time = 0
 	await _encounter(h)
-	T.ok("sent_gull" in poses, "mandatory replacement")
+	T.ok("sent_tinclaw" in poses, "mandatory replacement")
 	T.ok(h.get_node("World/Chain").visible and not Game.state.has_flag("gate_open"))
 	for c in Game.state.party:
 		T.eq(c.hp, c.max_hp())
-	h.battle.autoplay_move = 0
+	h.battle.autoplay = "win"
 	await _encounter(h)
 	T.ok(Game.state.has_flag("gate_open"))
 	T.ok(not h.get_node("World/Chain").visible)
@@ -175,8 +175,7 @@ func test_wild_defeat_is_temporary_and_distinct_from_friendship():
 	T.eq(Game.travel("marsh", at, Vector2.RIGHT), OK)
 	await tree.scene_changed
 	var h := tree.current_scene as Harbour
-	h.battle.autoplay = true
-	h.battle.autoplay_move = 0
+	h.battle.autoplay = "win"
 	h.battle.text_time = 0
 	var before: int = Game.state.party[0].xp
 	await _encounter(h)

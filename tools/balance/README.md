@@ -7,9 +7,9 @@ the game. The options are listed at the top of the script.
 Use it when you add or change a fight, a move or a creature:
 
 1. Run `tools/balance.sh --only=pike` to see how the fight stands.
-2. Run `tools/balance.sh --why=pike` to see who moves first and how hard
-   each move hits.
-3. Try a fix with `--set=battles.pike.enemy.level=11`. Brackets show the
+2. Run `tools/balance.sh --why=pike` to see how hard each move hits,
+   against a full guard and an open one.
+3. Try a fix with `--set=battles.pike.enemies.0.level=12`. Brackets show the
    change from the game as it is. Check the fights after it too.
 4. Edit the file in `game/data` once Vic agrees, then run `tools/dev.sh`.
 
@@ -20,14 +20,13 @@ fight that player wins less than 60% of the time on the first try.
 
 | Player | How they play |
 |---|---|
-| masher | The first move every time |
-| casual | Usually the strongest hit, sometimes anything, never switches |
-| careful | Switches to good matchups and opens with status moves |
-| expert | Tries every option ahead of time (`--expert`, slow) |
+| masher | The strongest hit every time. Ignores Rook and the enemies' plans. |
+| casual | Usually the strongest hit, sometimes anything. Uses Rook when the need is plain. |
+| planner | Tries orders ahead of time against what the enemies have shown. Slow: `--quick` leaves it out. |
 
-Careful can score below casual, because switching and status moves cost
-turns. If expert also loses often, the fight is unfair rather than tricky.
-These are simulated players. Vic's playtests decide how a fight feels.
+Every player has the clue that Confront needs. If the planner also loses
+often, the fight is unfair rather than tricky. These are simulated players.
+Vic's playtests decide how a fight feels.
 
 ## Adding a chapter
 

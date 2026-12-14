@@ -28,7 +28,6 @@ const CLIPS := {
 	"smouldercoat": preload("res://audio/battle/shell_up.wav"),
 	"scalding_jet": preload("res://audio/battle/brine_spray.wav"),
 	"impact": preload("res://audio/battle/impact.wav"),
-	"miss": preload("res://audio/battle/miss.wav"),
 	"faint": preload("res://audio/battle/faint.wav"),
 }
 

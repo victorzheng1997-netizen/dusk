@@ -10,7 +10,7 @@
 		{"walk_to": [6.1, -2.1]}, {"walk_to": [8.5, -3.45]}, {"face": "ada_door"},
 		{"talk": true, "stills": {"lock": 2}},
 		{"walk_to": [10.6, 1.7]}, {"walk_to": "lad", "stop_distance": 1.14}, {"face": "lad"},
-		{"talk": true}, {"battle": [1], "beat": 0.6, "text_time": 0.88, "stills": {"menu": "duel"}},
+		{"talk": true}, {"battle": ["rook read e0", "p0 lunge e0"], "beat": 0.6, "text_time": 0.88, "stills": {"menu": "duel"}},
 		{"talk": true}, {"wait": 0.85},
 		{"walk_to": "gull", "stop_distance": 1.18}, {"face": "gull"}, {"wait": 0.33},
 		{"talk": true, "stills": {"perch": 1}}, {"still": "patience"},

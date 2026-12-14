@@ -3,8 +3,6 @@ extends RefCounted
 
 const HARBOUR := "res://maps/harbour.tscn"
 const SAVE := "user://test_harbour_battle.json"
-const LUNGE := 1
-const LOW_GROWL := 2
 
 var _old_save := ""
 var _old_state: GameStateData
@@ -16,7 +14,7 @@ func _tree() -> SceneTree:
 	return Engine.get_main_loop() as SceneTree
 
 
-func _spawn(move: int, args := PackedStringArray()) -> Harbour:
+func _spawn(autoplay: String, args := PackedStringArray()) -> Harbour:
 	_old_save = Game.save_path
 	_old_state = Game.state
 	_old_busy = Game.busy
@@ -28,8 +26,7 @@ func _spawn(move: int, args := PackedStringArray()) -> Harbour:
 	h.dev_args = args
 	h.dialogue_requested.connect(func(label): _asked.append(label))
 	_tree().root.add_child(h)
-	h.battle.autoplay = true
-	h.battle.autoplay_move = move
+	h.battle.autoplay = autoplay
 	h.battle.text_time = 0.0
 	if not args.is_empty():
 		return h
@@ -63,7 +60,7 @@ func _finish(h: Harbour) -> void:
 
 
 func test_win_runs_follow_up_and_opens_the_gate():
-	var h := _spawn(LUNGE)
+	var h := _spawn("win")
 	T.ok(h.interact())
 	T.eq(_asked, ["lad"])
 	await _finish(h)
@@ -81,7 +78,7 @@ func test_win_runs_follow_up_and_opens_the_gate():
 func test_dev_battle_skips_opening_but_runs_follow_up():
 	if not OS.is_debug_build():
 		return
-	var h := _spawn(LUNGE, PackedStringArray(["--dev-battle=lad_quay"]))
+	var h := _spawn("win", PackedStringArray(["--dev-battle=lad_quay"]))
 	T.ok(Game.busy and not h.dialogue.is_open())
 	for i in 2400:
 		if h.dialogue.is_open() or not Game.busy:
@@ -95,7 +92,7 @@ func test_dev_battle_skips_opening_but_runs_follow_up():
 
 
 func test_loss_puts_rook_in_front_of_lad():
-	var h := _spawn(LOW_GROWL)
+	var h := _spawn("lose")
 	var reserve := Creature.create("gull", 8)
 	reserve.hp = 1
 	Game.state.party.append(reserve)
@@ -108,7 +105,7 @@ func test_loss_puts_rook_in_front_of_lad():
 	T.ok(lad.visible)
 	T.ok(h.rook.global_position.distance_to(lad.global_position) <= Harbour.REACH)
 	T.ok(h.wick.visible and h.wick.global_position.distance_to(h.rook.global_position) <= 1.5)
-	h.battle.autoplay_move = LUNGE
+	h.battle.autoplay = "win"
 	T.ok(h.interact(), "retry without moving")
 	T.eq(_asked, ["lad", "lad"])
 	await _finish(h)
@@ -117,7 +114,7 @@ func test_loss_puts_rook_in_front_of_lad():
 
 
 func test_win_saves_only_after_follow_up():
-	var h := _spawn(LUNGE)
+	var h := _spawn("win")
 	T.eq(DirAccess.remove_absolute(SAVE), OK, "remove map entry save")
 	T.ok(h.interact())
 	for i in 2400:

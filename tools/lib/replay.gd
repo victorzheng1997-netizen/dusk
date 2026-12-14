@@ -85,7 +85,7 @@ class Watch extends Node:
 			now["note"] = box._toast.text if box._toast.visible else ""
 		var battle = map.get("battle")
 		if battle:
-			now["battle"] = battle._text.text if battle.visible_now() else "closed"
+			now["battle"] = battle.hud.words() if battle.visible_now() else "closed"
 		var cues = map.get("cues")
 		if cues:
 			now["prompt"] = cues.word.text if cues.plate.visible else ""

@@ -509,42 +509,44 @@ func _step_rehearse(step: Dictionary, shot_name: String, stills: Dictionary) -> 
 	var moves: Array = step.get("moves", [])
 	if Game.busy or lead not in ["wick", "gull"] or moves.is_empty():
 		return {"action": "rehearse", "timed_out": true, "detail": "invalid rehearsal"}
-	var player := Creature.create(lead, 12)
-	var enemy := Creature.create("tinclaw", 8)
+	var ours := Creature.create(lead, 12).moves
+	var theirs := Creature.create("tinclaw", 8).moves
 	for id in moves:
-		if id not in player.moves and id not in enemy.moves:
+		if id not in ours and id not in theirs:
 			return {"action": "rehearse", "timed_out": true, "detail": "unknown move " + str(id)}
 	Game.busy = true
 	var stage := _harbour.stage
-	await stage.enter("lad_quay", lead, "tinclaw")
+	await stage.enter("lad_quay", {"p0": lead}, {"e0": "tinclaw"})
 	await _wait_seconds(0.55)
 	for id in moves:
-		var side := "player" if id in player.moves else "enemy"
+		var who := "p0" if id in ours else "e0"
+		var at := "e0" if who == "p0" else "p0"
 		var hit: bool = GameData.move(id).power > 0
-		var mark := ("player_attack" if side == "player" else "foe_attack") if id in BattleStage.STRIKES else str(id) + "_cast"
+		var strike: bool = BattleStage.LOOKS.get(id, id) in BattleStage.STRIKES
+		var mark := ("player_attack" if who == "p0" else "foe_attack") if strike else str(id) + "_cast"
 		var capture := func(pose: String):
 			if pose == mark:
 				_capture_still(id, shot_name, stills)
 		stage.pose_reached.connect(capture)
-		stage.prepare_move(side, id, false)
-		await stage.act(side, "attack", id, hit)
+		await stage.use(who, id, at, hit)
 		stage.pose_reached.disconnect(capture)
 		if hit:
-			await stage.act("enemy" if side == "player" else "player", "hurt")
+			await stage.hurt(at, id)
 		await _wait_seconds(0.56)
 	await stage.exit()
 	Game.busy = false
 	return {"action": "rehearse"}
 
 
-## Pick moves from the live menu until the dialogue resumes. Repeat the
-## final choice so captures don't depend on a guessed turn count.
+## Makes each listed choice, then plays well until the dialogue resumes.
+## "then" can be "lose", or "befriend" to settle a wild fight that way. A choice is "p0 lunge e0", "end", "leave", or
+## just "p2" to send someone in.
 func _step_battle(step: Dictionary, shot_name: String, stills: Dictionary) -> Dictionary:
 	var battle := _harbour.battle
 	var dlg := _harbour.dialogue
-	var moves: Array = step.battle
-	if not dlg.waiting_for_battle() or moves.is_empty():
-		return {"action": "battle", "timed_out": true, "detail": "no encounter or moves"}
+	var choices: Array = step.battle
+	if not dlg.waiting_for_battle():
+		return {"action": "battle", "timed_out": true, "detail": "no encounter"}
 	var labels: Dictionary = step.get("stills", {}).duplicate()
 	var capture := func(pose: String):
 		if labels.has(pose):
@@ -556,33 +558,36 @@ func _step_battle(step: Dictionary, shot_name: String, stills: Dictionary) -> Di
 	var old_time := battle.text_time
 	battle.battle_seed = int(step.get("seed", 7))
 	battle.text_time = float(step.get("text_time", old_time))
+	var beat := float(step.get("beat", 0.45))
 	var turn := 0
-	var remaining := roundi(float(step.get("timeout", 90.0)) * FIXED_FPS)
+	var remaining := roundi(float(step.get("timeout", 120.0)) * FIXED_FPS)
 	var detail := ""
 	while dlg.waiting_for_battle() and remaining > 0:
-		if battle.move_pending() or battle.switch_pending():
-			var command = moves[mini(turn, moves.size() - 1)]
-			var page := "moves"
-			var index := 0
-			if command is Dictionary:
-				page = str(command.keys()[0])
-				index = int(command[page])
-			else:
-				index = int(command)
-			if page != "leave":
-				if not battle.open_page(page) or not battle.select_option(index):
-					detail = "invalid %s option %d on turn %d" % [page, index, turn]
-					break
-				capture.call("menu" if page == "moves" else page)
-			await _wait_seconds(float(step.get("beat", 0.45)))
+		if battle.replacing():
+			capture.call("replace")
+			await _wait_seconds(beat)
+			var id: String = str(choices[turn]) if turn < choices.size() else battle.rules.reserves()[0].id
+			turn += 1
+			if not battle.send_in(id):
+				detail = "can't send in %s" % id
+				break
+		elif battle.pending():
+			var c := _battle_choice(battle, choices, turn, str(step.get("then", "win")))
+			capture.call("menu")
+			await _wait_seconds(beat)
 			var accepted := false
-			match page:
-				"moves": accepted = battle.choose_move(index)
-				"party": accepted = battle.choose_switch(index)
-				"friend": accepted = battle.choose_friend(index)
-				"leave": accepted = battle.choose_leave()
+			if c[0] == "end":
+				accepted = battle.end_turn()
+			elif c[0] == "leave":
+				accepted = battle.leave()
+			elif c.size() == 3 and c[2] in battle.rules.targets(c[0], c[1]):
+				battle.hud.show_choice(c[0], c[1], c[2])
+				capture.call("aim")
+				capture.call(c[1])
+				await _wait_seconds(beat)
+				accepted = battle.choose(c[0], c[1], c[2])
 			if not accepted:
-				detail = "rejected %s option %d on turn %d" % [page, index, turn]
+				detail = "rejected %s on choice %d" % [" ".join(c), turn]
 				break
 			turn += 1
 		await get_tree().process_frame
@@ -595,6 +600,18 @@ func _step_battle(step: Dictionary, shot_name: String, stills: Dictionary) -> Di
 	elif detail == "" and not labels.is_empty():
 		detail = "missing poses " + str(labels.keys())
 	return {"action": "battle", "timed_out": detail != "", "detail": detail}
+
+
+func _battle_choice(battle: BattleScene, choices: Array, turn: int, then: String) -> PackedStringArray:
+	if turn < choices.size():
+		return str(choices[turn]).split(" ", false)
+	var r := battle.rules
+	var foe: BattleRules.Unit = r.units.e0
+	if then == "befriend" and (foe.hp * 2 <= foe.top or foe.open > 0):
+		var kind := ["rook", "befriend", r.friend_action]
+		return PackedStringArray(kind if "rook" in r.left_to_act() else ["end"])
+	var planned := BattlePilot.plan(r) if then != "lose" else []
+	return PackedStringArray(planned[0] if not planned.is_empty() else ["end"])
 
 
 func _step_choose(step: Dictionary) -> Dictionary:

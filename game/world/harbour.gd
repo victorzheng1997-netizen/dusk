@@ -113,6 +113,7 @@ func _add_screens() -> void:
 		battle = BattleSceneRes.instantiate()
 		add_child(battle)
 		dialogue.request_battle.connect(encounters.fight)
+		battle.cue.connect(func(id): acting.sound(id))
 	dialogue.request_befriend.connect(_on_befriend)
 	case_ui = CaseFileScene.instantiate()
 	add_child(case_ui)

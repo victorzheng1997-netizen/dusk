@@ -42,10 +42,9 @@ func _use(at: Vector3, look: Vector3) -> void:
 	await _ticks(55)
 
 
-func _fight(at: Vector3, seed_value: int, move: int) -> void:
+func _fight(at: Vector3, seed_value: int) -> void:
 	var h := current_scene
-	h.battle.autoplay = true
-	h.battle.autoplay_move = move
+	h.battle.autoplay = "win"
 	h.battle.battle_seed = seed_value
 	h.battle.text_time = 0
 	await _use(at, Vector3.RIGHT)
@@ -246,16 +245,16 @@ func _run() -> void:
 		h.battle.battle_seed = 7
 		h.battle.text_time = 0.01
 		await _use(Vector3(-12.55,0,3.3), Vector3.RIGHT)
-		var turn := 0
-		for i in 1000:
+		for i in 4000:
 			if not h.dialogue.is_open():
 				break
-			if h.battle.move_pending():
-				if turn < 2:
-					h.battle.choose_move(1)
-				else:
-					h.battle.choose_friend(0)
-				turn += 1
+			if h.battle.pending():
+				# Wear it down, then offer it food.
+				var foe = h.battle.rules.units.e0
+				if foe.hp * 2 <= foe.top or foe.open > 0:
+					h.battle.choose("rook", "befriend", "offer")
+				elif not h.battle.choose("p0", "lunge", "e0"):
+					h.battle.end_turn()
 			elif h.dialogue.choice_pending():
 				h.dialogue.choose(0)
 			else:
@@ -282,11 +281,11 @@ func _run() -> void:
 		wick.level = 30
 		wick.xp = 27000
 		wick.heal_full()
-		await _fight(Vector3(-1.65,0,1), 4, 0)
+		await _fight(Vector3(-1.65,0,1), 4)
 		if not game.state.case_file.has_clue("early_report") or not game.state.has_flag("pike_won"):
 			_failed("Pike and the carbon copy")
 			return
-		await _fight(Vector3(4.9,0,-0.52), 7, 1)
+		await _fight(Vector3(4.9,0,-0.52), 7)
 		if not game.state.has_flag("ring_won"):
 			_failed("Drownbell")
 			return

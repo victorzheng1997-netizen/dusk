@@ -1,0 +1,697 @@
+class_name BattleRules
+extends RefCounted
+## The rules of a fight, with no knowledge of the screen. Rook and up to two
+## creatures each act once a round in any order, against enemies that show what
+## they're about to do. Nothing misses and no damage is rolled. `rng` only picks
+## the enemies' plans.
+##
+##   act(who, command, target) -> events   who is "rook" or a friend's id
+##   end_round() -> events                 the enemies' half, then new plans
+##   send_in(id) -> events                 fill a fainted friend's place, free
+##   commands(who), targets(who, command)  what can be chosen now
+##   preview(...), forecast()              exactly what would happen
+##
+## Friends are "p0", "p1"... by party order, enemies "e0", "e1". `field` holds
+## the friends on the field by place. Every event carries `now`, the numbers to
+## show once it has played. `result` ends as "won", "lost", "befriended" or
+## "left".
+
+const MAX_EFFORT := 5
+const STRONG := 1.5
+const WEAK := 0.6
+const AFFINITY := 1.25
+const OPEN := 1.5
+const STEADY := 1.5
+const SHAKEN := 0.65
+const BRACED := 0.5
+const EXPOSED := 1.25
+const COVERED := 0.65       # for hits meant for the other one
+const NIMBLE := 0.85        # from anything slower
+const COMBO := 1.8
+const PATCHES := 2
+const PATCH_SHARE := 0.45
+const REVIVE_SHARE := 0.4
+const BURN_SHARE := 0.07
+const BREATHER := 0.3       # health everyone gets back after a win
+## Only one of these at a time. Braced and Exposed sit beside them.
+const LASTS := {"Burned": 3, "Soaked": 3, "Shaken": 2, "Asleep": 1}
+const EXPOSED_LASTS := 2
+
+## cost is effort, aim is who it can point at.
+const ROOK := {
+	"read": {"name": "Study", "note": "Learn what one enemy is weak to. The next hit on it takes 1 more guard."},
+	"steady": {"name": "Encourage", "cost": 1, "note": "Their next attack is 50% stronger. If they were weakened, that ends."},
+	"call": {"name": "Cover", "cost": 1, "note": "One takes the hits meant for the other this round. Those hits do 35% less."},
+	"patch": {"name": "Patch up", "cost": 2, "note": "Heals, and clears burns and soaking. Gets a fainted friend back up."},
+	"confront": {"name": "Confront", "note": "Takes 1 guard from every enemy."},
+	"befriend": {"name": "Befriend", "note": "Works at half health, or once its guard is broken."},
+}
+## Befriending: the right one is the fight's friend_action.
+const KINDNESS := ["offer", "wait", "wick"]
+
+
+class Unit:
+	var id := ""
+	var c: Creature
+	var foe := false
+	var hp := 1
+	var top := 1
+	var guard := 0
+	var full_guard := 0
+	var open := 0           # rounds left with a broken guard
+	var status := ""
+	var left := 0           # rounds of it left
+	var fresh := false      # came on in the enemies' half, so this round doesn't count
+	var steady := false
+	var marked := false
+	var known := false      # its weaknesses have been seen
+	var braced := false
+	var exposed := 0
+	var might := 1.0
+	var acts := 1           # moves it makes each round
+	var kit := {}           # an enemy's moves and how often it plans each
+	var charge := ""        # what it has wound up for
+	var plans: Array = []   # [{move, place, stopped}], stopped is "", "open" or "asleep"
+	var was_stopped := false
+	var alert := false      # stopped last round, so it keeps its moves this one
+
+	func up() -> bool:
+		return hp > 0
+
+	func copy() -> Unit:
+		var u := Unit.new()
+		for key in ["id", "c", "foe", "hp", "top", "guard", "full_guard", "open", "status", "left", "fresh",
+				"steady", "marked", "known", "braced", "exposed", "might", "acts", "kit", "charge", "was_stopped", "alert"]:
+			u.set(key, get(key))
+		u.plans = plans.map(func(p): return p.duplicate())
+		return u
+
+
+var units := {}
+var field: Array = []
+## Places to fill before anyone can act. Only ever at the start of a round, so
+## somebody patched up in reserve waits for the next one.
+var empty_places: Array = []
+var effort := 1
+var patches := PATCHES
+var round_no := 0
+var acted := {}
+var cover := ""             # whoever is stepping in this round
+var result := ""
+var wild := false
+var friend_action := ""
+var owned := false          # Rook already travels with one
+var can_confront := false
+var confronted := false
+var helper := {}            # {every, bonus}: what the enemies' owner does for them
+var helping := false        # this round
+var opens := {}             # {Rook's command: the round it first shows up}
+var events_on := true       # the balance tool turns the snapshots off
+var rng := RandomNumberGenerator.new()
+
+
+## `battle` is an entry of battles.json, `party` the creatures with Rook.
+static func create(battle: Dictionary, party: Array, rng_seed: int) -> BattleRules:
+	var r := BattleRules.new()
+	r.rng.seed = rng_seed
+	r.wild = battle.get("wild", false)
+	r.friend_action = battle.get("friend_action", "")
+	r.helper = battle.get("helper", {})
+	r.opens = battle.get("opens", {})
+	r.effort = int(battle.get("effort", 1))
+	for i in party.size():
+		var u := Unit.new()
+		u.id = "p%d" % i
+		u.c = party[i]
+		u.top = u.c.max_hp()
+		u.hp = clampi(u.c.hp, 0, u.top)
+		r.units[u.id] = u
+		if u.up() and r.field.size() < 2:
+			r.field.append(u.id)
+	var foes: Array = battle.get("enemies", [])
+	for i in foes.size():
+		var d: Dictionary = foes[i]
+		var u := Unit.new()
+		u.id = "e%d" % i
+		u.foe = true
+		u.c = Creature.create(d.species, int(d.level))
+		u.top = roundi(u.c.max_hp() * float(d.get("health", 1.0)))
+		u.hp = u.top
+		u.full_guard = int(d.get("guard", 3))
+		u.guard = u.full_guard
+		u.acts = int(d.get("acts", 1))
+		u.might = float(d.get("might", 1.0))
+		u.kit = d.get("plans", {})
+		r.units[u.id] = u
+	if r.field.is_empty():
+		r.result = "lost"
+	else:
+		r._new_round([])
+	return r
+
+
+## What a fight pays everyone travelling with Rook, however many were in it.
+static func reward(battle: Dictionary) -> int:
+	var best := 0
+	for d: Dictionary in battle.get("enemies", []):
+		var base := floori(int(GameData.species(d.species).get("xp_yield", 0)) * int(d.level) / 7.0)
+		best = maxi(best, base if battle.get("wild", false) else base * 3)
+	return best
+
+
+func copy() -> BattleRules:
+	var r := BattleRules.new()
+	for key in ["effort", "patches", "round_no", "cover", "result", "wild", "friend_action", "owned",
+			"can_confront", "confronted", "helper", "helping", "opens"]:
+		r.set(key, get(key))
+	r.field = field.duplicate()
+	r.acted = acted.duplicate()
+	r.empty_places = empty_places.duplicate()
+	r.events_on = false
+	r.rng.state = rng.state
+	for id in units:
+		r.units[id] = units[id].copy()
+	return r
+
+
+## Leaves the party as the fight left it. Conditions end with the fight.
+## Leaves everyone's health as the fight did, and a little better for a win.
+func settle() -> void:
+	for u: Unit in units.values():
+		if not u.foe:
+			u.c.hp = mini(u.hp + ceili(u.top * BREATHER), u.top) if result in ["won", "befriended"] else u.hp
+
+
+# Who is where ----------------------------------------------------------------
+
+func foes() -> Array:
+	return units.values().filter(func(u): return u.foe and u.up())
+
+
+## Friends on the field and standing.
+func friends() -> Array:
+	return field.map(func(id): return units[id]).filter(func(u): return u.up())
+
+
+func reserves() -> Array:
+	return units.values().filter(func(u): return not u.foe and u.up() and not u.id in field)
+
+
+## The other friend on the field, if it's standing.
+func partner(id: String) -> String:
+	for other: String in field:
+		if other != id and units[other].up():
+			return other
+	return ""
+
+
+func left_to_act() -> Array:
+	if result != "" or not empty_places.is_empty():
+		return []
+	var out := [] if acted.has("rook") else ["rook"]
+	for u: Unit in friends():
+		if not acted.has(u.id) and u.status != "Asleep":
+			out.append(u.id)
+	return out
+
+
+# Choosing --------------------------------------------------------------------
+
+## Everything on their menu, usable or not: the command's data plus id and ok.
+func commands(who: String) -> Array:
+	var ids: Array = []
+	if who == "rook":
+		ids = ["read", "steady", "call", "patch", "befriend" if wild else "confront"]
+		if field.size() < 2:
+			ids.erase("call")
+		ids = ids.filter(func(id): return round_no >= int(opens.get(id, 0)))
+	else:
+		ids = units[who].c.moves.duplicate()
+		if units.values().any(func(u): return not u.foe and not u.id in field):
+			ids.append("switch")
+	var out := []
+	var ready := who in left_to_act()
+	for id: String in ids:
+		var d := command(who, id).duplicate()
+		d.id = id
+		d.ok = ready and not targets(who, id).is_empty()
+		out.append(d)
+	return out
+
+
+func command(who: String, id: String) -> Dictionary:
+	if who == "rook":
+		return ROOK.get(id, {})
+	return {"name": "Switch", "note": "Uses the turn. Whoever comes in takes the hits meant for this one."} if id == "switch" else GameData.move(id)
+
+
+## Who it can point at. ["all"], ["self"] or ["none"] when there's no choice.
+func targets(who: String, id: String) -> Array:
+	var d := command(who, id)
+	if d.is_empty() or int(d.get("cost", 0)) > effort:
+		return []
+	if who == "rook" and round_no < int(opens.get(id, 0)):
+		return []
+	var ids := func(list: Array) -> Array: return list.map(func(u): return u.id)
+	if who != "rook":
+		if id == "switch":
+			return [] if cover == who else ids.call(reserves())
+		if d.get("self", "") != "" and d.get("category", "") == "status":
+			return ["self"]
+		return ["all"] if d.get("all", false) else ids.call(foes())
+	match id:
+		"read":
+			return ids.call(foes().filter(func(u): return not u.marked))
+		"steady":
+			return ids.call(friends().filter(func(u): return not u.steady and (not acted.has(u.id) or u.status == "Shaken")))
+		"call":
+			return ids.call(friends()) if friends().size() > 1 and cover == "" else []
+		"patch":
+			return [] if patches <= 0 else ids.call(units.values().filter(
+				func(u): return not u.foe and (u.hp < u.top or u.status in ["Burned", "Soaked"])))
+		"confront":
+			return ["none"] if can_confront and not confronted else []
+		"befriend":
+			return KINDNESS.duplicate()
+	return []
+
+
+## What a choice would do, as the events it would cause.
+func preview(who: String, id: String, target: String) -> Array:
+	var r := copy()
+	return r.act(who, id, target)
+
+
+## What the enemies' half would do as things stand:
+## {enemy id: [per plan: [{target, amount}]]}.
+func forecast() -> Dictionary:
+	var r := copy()
+	var ev := r._enemies_act()
+	var out := {}
+	for u: Unit in units.values():
+		if u.foe:
+			out[u.id] = u.plans.map(func(_p): return [])
+	for e in ev:
+		if e.t == "hit":
+			out[e.who][e.plan].append({"target": e.target, "amount": e.amount})
+	return out
+
+
+# Acting ----------------------------------------------------------------------
+
+func act(who: String, id: String, target := "") -> Array:
+	var ev := []
+	if not who in left_to_act() or not target in targets(who, id):
+		return ev
+	var d := command(who, id)
+	acted[who] = true
+	effort -= int(d.get("cost", 0))
+	if who == "rook":
+		_rook(id, target, ev)
+	elif id == "switch":
+		_swap(field.find(who), target, ev)
+		acted[target] = true
+	else:
+		_use(units[who], id, foes() if target == "all" else ([] if target == "self" else [units[target]]), ev)
+		effort = mini(effort + int(d.get("gain", 0)), MAX_EFFORT)
+	if events_on and not ev.is_empty():
+		ev[-1].now = now()
+	_check(ev)
+	return ev
+
+
+func leave() -> Array:
+	var ev := []
+	if wild and result == "":
+		result = "left"
+		_tell(ev, {"t": "end", "result": result})
+	return ev
+
+
+## Someone fresh takes a fainted friend's place and can act this round.
+func send_in(id: String) -> Array:
+	var ev := []
+	if not empty_places.is_empty() and reserves().any(func(u): return u.id == id):
+		_swap(empty_places.pop_front(), id, ev)
+	return ev
+
+
+func _swap(place: int, id: String, ev: Array) -> void:
+	var from: String = field[place]
+	field[place] = id
+	_tell(ev, {"t": "switch", "from": from, "who": id, "place": place, "fainted": not units[from].up()})
+
+
+func _rook(id: String, target: String, ev: Array) -> void:
+	var e := {"t": "rook", "id": id, "target": target}
+	match id:
+		"read":
+			units[target].known = true
+			units[target].marked = true
+		"steady":
+			units[target].steady = true
+			if units[target].status == "Shaken":
+				units[target].status = ""
+		"call":
+			cover = target
+		"patch":
+			var u: Unit = units[target]
+			patches -= 1
+			e.revived = not u.up()
+			if e.revived:
+				# Back on its feet, but not in time to act.
+				acted[u.id] = true
+			e.amount = mini(roundi(u.top * (REVIVE_SHARE if e.revived else PATCH_SHARE)), u.top - u.hp)
+			u.hp += e.amount
+			if u.status in ["Burned", "Soaked"]:
+				u.status = ""
+		"confront":
+			confronted = true
+			helping = false
+			_tell(ev, e)
+			for u: Unit in foes():
+				_wear(u, 1, ev)
+			return
+		"befriend":
+			var u: Unit = foes()[0]
+			e.reason = ""
+			if owned:
+				e.reason = "owned"
+			elif target != friend_action:
+				e.reason = "wrong"
+			elif u.hp * 2 > u.top and u.open == 0:
+				e.reason = "wary"
+			else:
+				result = "befriended"
+	_tell(ev, e)
+
+
+func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
+	var m := GameData.move(id)
+	var attack: bool = m.category != "status"
+	_tell(ev, {"t": "move", "who": u.id, "move": id, "plan": plan,
+		"target": at[0].id if at.size() == 1 else ("all" if at.size() > 1 else u.id)})
+	for target: Unit in at:
+		if not target.up():
+			continue
+		if not attack:
+			_afflict(u, target, m.get("gives", ""), ev)
+			continue
+		var h := hit(u, id, target)
+		target.hp = maxi(target.hp - h.amount, 0)
+		target.known = target.known or (target.foe and h.mult != 1.0)
+		_tell(ev, {"t": "hit", "who": u.id, "move": id, "target": target.id, "amount": h.amount,
+			"mult": h.mult, "combo": h.combo, "plan": plan})
+		target.marked = false
+		if not target.up():
+			_drop(target, ev)
+			continue
+		if target.status == "Asleep":
+			_wake(target, ev)
+		elif h.combo == "flare":
+			target.status = ""
+		_wear(target, h.guard, ev)
+		if h.combo == "":
+			_afflict(u, target, m.get("gives", ""), ev)
+	if m.get("self", "") == "Braced":
+		u.braced = true
+		if u.foe and m.get("guard_back", 0) > 0 and u.open == 0:
+			u.guard = mini(u.guard + int(m.guard_back), u.full_guard)
+		_tell(ev, {"t": "status", "who": u.id, "status": "Braced"})
+	if attack:
+		u.steady = false
+
+
+## Type advantage as it counts in a fight: 1.5, 1 or 0.6.
+static func strength(raw: float) -> float:
+	return STRONG if raw > 1.0 else (WEAK if raw < 1.0 else 1.0)
+
+
+## {amount, mult, guard, combo} of one hit as things stand. mult is the raw
+## chart number, guard what it would wear down.
+func hit(u: Unit, id: String, target: Unit) -> Dictionary:
+	var m := GameData.move(id)
+	var type: String = m.type
+	var raw := TypeChart.multiplier_vs(type, target.c.types())
+	var physical: bool = m.category == "physical"
+	var atk := u.c.stat("atk" if physical else "foc")
+	var def := maxi(target.c.stat("def" if physical else "res"), 1)
+	var f := floorf(floorf(2.0 * u.c.level / 5.0 + 2.0) * float(m.power) * atk / def / 50.0) + 2.0
+	f *= strength(raw) * u.might
+	if type in u.c.types():
+		f *= AFFINITY
+	var combo := ""
+	if target.status == "Burned" and type == "Wind":
+		combo = "flare"
+	elif target.status == "Asleep" and type == "Nature":
+		combo = "pounce"
+	if combo != "":
+		f *= COMBO
+	if target.foe and target.open > 0:
+		f *= OPEN
+	if target.exposed > 0:
+		f *= EXPOSED
+	if target.braced:
+		f *= BRACED
+	elif cover == target.id and _redirected:
+		f *= COVERED
+	if target.status != "Soaked" and (u.status == "Soaked" or u.c.stat("spd") < target.c.stat("spd")):
+		f *= NIMBLE
+	if u.steady:
+		f *= STEADY
+	if u.status == "Shaken":
+		f *= SHAKEN
+	if u.status == "Soaked" and type == "Fire":
+		f *= 0.5
+	if u.foe and helping:
+		f *= float(helper.get("bonus", 1.0))
+	var wear := 0
+	if target.foe:
+		wear = (2 if raw >= 4.0 else 1) + int(m.get("guard", 0)) if raw > 1.0 else 0
+		wear += int(target.marked) + int(combo != "")
+	return {"amount": maxi(roundi(f), 1), "mult": raw, "guard": wear, "combo": combo}
+
+
+var _threats := {}          # what the plans do as things stand, for the screen
+var _enemies_turn := false
+var _redirected := false    # the hit being worked out was meant for the other one
+
+
+func _wear(u: Unit, n: int, ev: Array) -> void:
+	if n <= 0 or u.open > 0 or not u.up():
+		return
+	u.guard = maxi(u.guard - n, 0)
+	if u.guard > 0:
+		_tell(ev, {"t": "guard", "who": u.id})
+		return
+	u.open = 2
+	u.braced = false
+	var stopped := _stop(u, "open")
+	_tell(ev, {"t": "broken", "who": u.id, "stopped": stopped})
+
+
+## It loses its next move, unless it lost one last round.
+func _stop(u: Unit, why: String) -> bool:
+	if u.alert:
+		return false
+	for p in u.plans:
+		if p.stopped == "":
+			p.stopped = why
+			u.was_stopped = true
+			return true
+	return false
+
+
+func _wake(u: Unit, ev: Array) -> void:
+	u.status = ""
+	for p in u.plans:
+		if p.stopped == "asleep":
+			p.stopped = ""
+	u.was_stopped = u.plans.any(func(p): return p.stopped != "")
+	_tell(ev, {"t": "wake", "who": u.id})
+
+
+func _afflict(from: Unit, u: Unit, what: String, ev: Array) -> void:
+	if what == "" or not u.up():
+		return
+	if what == "Exposed":
+		u.exposed = EXPOSED_LASTS + int(from.foe)
+	else:
+		if u.status == "Asleep" and what != "Asleep":
+			_wake(u, ev)
+		u.status = what
+		u.left = LASTS[what]
+		u.fresh = from.foe
+	var e := {"t": "status", "who": u.id, "status": what}
+	if what == "Asleep" and u.foe:
+		e.stopped = _stop(u, "asleep")
+	_tell(ev, e)
+
+
+func _drop(u: Unit, ev: Array) -> void:
+	u.status = ""
+	u.steady = false
+	u.braced = false
+	u.exposed = 0
+	u.charge = ""
+	u.plans = []
+	if cover == u.id:
+		cover = ""
+	_tell(ev, {"t": "faint", "who": u.id})
+
+
+# The enemies' half -----------------------------------------------------------
+
+func end_round() -> Array:
+	var ev := []
+	if result != "" or not empty_places.is_empty():
+		return ev
+	_enemies_turn = true
+	ev = _enemies_act()
+	if result == "":
+		_tick(ev)
+		_check(ev)
+	if result == "":
+		_new_round(ev)
+	return ev
+
+
+func _enemies_act() -> Array:
+	var ev := []
+	if friends().is_empty():
+		return ev
+	if helping and not foes().is_empty():
+		_tell(ev, {"t": "help"})
+	for u: Unit in foes():
+		u.braced = false
+		for i in u.plans.size():
+			var p: Dictionary = u.plans[i]
+			p.done = true
+			if p.stopped != "":
+				u.charge = "" if i == 0 else u.charge
+				_tell(ev, {"t": "lost", "who": u.id, "why": p.stopped, "plan": i})
+				if p.stopped == "asleep":
+					u.status = ""
+				continue
+			if u.status == "Asleep":
+				u.status = ""
+				_tell(ev, {"t": "wake", "who": u.id})
+			_carry_out(u, p, i, ev)
+			_check(ev)
+			# With nobody left standing on the field, whoever is in reserve gets
+			# to come in before anything else lands.
+			if result != "" or friends().is_empty():
+				return ev
+	return ev
+
+
+func _carry_out(u: Unit, p: Dictionary, i: int, ev: Array) -> void:
+	var m := GameData.move(p.move)
+	if u.charge == p.move:
+		u.charge = ""
+	if m.get("then", "") != "":
+		u.charge = m.then
+		_use(u, p.move, [], ev, i)
+		return
+	if m.get("self", "") != "" and m.category == "status":
+		_use(u, p.move, [], ev, i)
+		return
+	if m.get("all", false):
+		_use(u, p.move, friends(), ev, i)
+		return
+	var meant := _standing(int(p.place))
+	var at := meant
+	if cover != "" and cover != meant and units[cover].up():
+		at = cover
+		_redirected = true
+		_tell(ev, {"t": "cover", "who": at, "other": meant})
+	_use(u, p.move, [units[at]], ev, i)
+	_redirected = false
+
+
+## Whoever is in that place, or the other one if it's down.
+func _standing(place: int) -> String:
+	var id: String = field[mini(place, field.size() - 1)]
+	return id if units[id].up() else partner(id)
+
+
+## Who a plan will land on once somebody steps in. "" for the rest.
+func lands_on(p: Dictionary) -> String:
+	if int(p.place) < 0 or friends().is_empty():
+		return ""
+	return cover if cover != "" else _standing(int(p.place))
+
+
+func _tick(ev: Array) -> void:
+	for u: Unit in foes() + friends():
+		if u.status == "Burned":
+			var n := maxi(1, roundi(u.top * BURN_SHARE))
+			u.hp = maxi(u.hp - n, 0)
+			_tell(ev, {"t": "burn", "who": u.id, "amount": n})
+			if not u.up():
+				_drop(u, ev)
+				continue
+		if u.status != "":
+			u.left -= int(not u.fresh)
+			if u.left <= 0:
+				u.status = ""
+		u.fresh = false
+		u.exposed = maxi(u.exposed - 1, 0)
+		if u.open > 0:
+			u.open -= 1
+			if u.open == 0:
+				u.guard = u.full_guard
+				_tell(ev, {"t": "recover", "who": u.id})
+
+
+func _new_round(ev: Array) -> void:
+	_enemies_turn = false
+	round_no += 1
+	acted.clear()
+	cover = ""
+	if round_no > 1:
+		effort = mini(effort + 1, MAX_EFFORT)
+	var every := int(helper.get("every", 0))
+	helping = every > 0 and not confronted and round_no % every == 0
+	empty_places = range(field.size()).filter(func(i): return not units[field[i]].up()).slice(0, reserves().size())
+	for u: Unit in friends():
+		u.braced = false
+	for u: Unit in foes():
+		u.alert = u.was_stopped
+		u.was_stopped = false
+		u.plans = BattlePlans.choose(u, self)
+	_tell(ev, {"t": "round", "n": round_no})
+
+
+func _check(ev: Array) -> void:
+	if result == "befriended":
+		_tell(ev, {"t": "end", "result": result})
+	if result != "":
+		return
+	if foes().is_empty():
+		result = "won"
+	elif not units.values().any(func(u): return not u.foe and u.up()):
+		result = "lost"
+	if result != "":
+		_tell(ev, {"t": "end", "result": result})
+
+
+func _tell(ev: Array, e: Dictionary) -> void:
+	if events_on:
+		e.now = now()
+	ev.append(e)
+
+
+## Everything the screen shows. The numbers on the plans hold still while the
+## enemies carry them out.
+func now() -> Dictionary:
+	if not _enemies_turn:
+		_threats = forecast()
+	var out := {"effort": effort, "patches": patches, "round": round_no, "helping": helping,
+		"field": field.duplicate(), "cover": cover, "units": {}}
+	for u: Unit in units.values():
+		out.units[u.id] = {"hp": u.hp, "top": u.top, "guard": u.guard, "full": u.full_guard, "open": u.open,
+			"status": u.status, "steady": u.steady, "known": u.known, "braced": u.braced,
+			"exposed": u.exposed > 0, "alert": u.alert, "threats": _threats.get(u.id, []),
+			"plans": u.plans.map(func(p): return p.duplicate())}
+	return out

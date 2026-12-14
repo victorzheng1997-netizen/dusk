@@ -6,8 +6,6 @@ extends RefCounted
 
 const Nav := preload("res://tests/harbour_nav.gd")
 const SAVE := "user://test_bot_save.json"
-const LUNGE := 1
-const LOW_GROWL := 2
 const ALL_CLUES := ["changed_lock", "keepers_lamp", "new_boards", "sawn_planks", "working_late"]
 
 var h: Harbour
@@ -243,9 +241,9 @@ func _visit(target: Node3D, label: String) -> void:
 	T.eq(asked, [label], "confirm at %s" % label)
 
 
-func _fight(move: int) -> void:
+func _fight(then := "win") -> void:
 	T.ok(h.dialogue.waiting_for_battle(), "the lad picks a fight")
-	await _steps([{"battle": [move], "beat": 0.0, "text_time": 0.01}, {"talk": true}])
+	await _steps([{"battle": ["rook read e0"], "then": then, "beat": 0.0, "text_time": 0.01}, {"talk": true}])
 	T.ok(not Game.busy, "control back after the fight")
 
 
@@ -288,11 +286,11 @@ func test_thorough_player_finishes_the_slice():
 	await _relaunch()
 	await _visit(h.get_node("Triggers/AdaDoor"), "ada_door")
 	await _visit(h.find_npc("lad"), "lad")
-	await _fight(LOW_GROWL)
+	await _fight("lose")
 	T.ok(not Game.state.has_flag("lad_gone"), "lost")
 	await _relaunch()
 	await _visit(h.find_npc("lad"), "lad")
-	await _fight(LUNGE)
+	await _fight()
 	T.ok(Game.state.has_flag("lad_gone"), "won the retry")
 	await _relaunch()
 	await _visit(h.find_npc("gull"), "gull")
@@ -318,7 +316,7 @@ func test_thorough_player_finishes_the_slice():
 func test_hasty_player_finishes_out_of_order():
 	await _start(true)
 	await _visit(h.find_npc("lad"), "lad")
-	await _fight(LUNGE)
+	await _fight()
 	await _visit(h.find_npc("gull"), "gull")
 	await _steps([{"choose": 1, "beat": 0.0}, {"talk": true}, {"choose": 1, "beat": 0.0}, {"talk": true}])
 	await _visit(h.get_node("Triggers/QuaySteps"), "quay_steps")

@@ -1,45 +1,69 @@
 {
-  "pike": {
-    "enemy": {
-      "species": "gull",
-      "level": 11
-    },
-    "opponent": "pike",
-    "on_win": "pike_after",
-    "on_lose": "pike_loss"
-  },
-  "ring": {
-    "enemy": {
-      "species": "drownbell",
-      "level": 15
-    },
-    "opponent": "ring",
-    "on_win": "ring_after",
-    "on_lose": "ring_loss"
-  },
-  "marsh_gate": {
-    "enemy": {"species": "haarmoth", "level": 13},
-    "opponent": "ferris",
-    "on_win": "gate_win",
-    "on_lose": "gate_loss"
+  "lad_quay": {
+    "enemies": [{"species": "tinclaw", "level": 8, "health": 1.62, "might": 1.17, "guard": 3, "plans": {"pinch": 5, "brine_spray": 3, "shell_up": 2}}],
+    "effort": 0,
+    "tutorial": true,
+    "opens": {"steady": 2, "patch": 3, "confront": 3},
+    "opponent": "lad", "bust": "lad_sneer",
+    "remarks": [
+      {"when": "start", "say": "Mr Coyle's going to hear about this."},
+      {"when": "broken", "say": "Hey! Get up!"},
+      {"when": "wick_hurt", "say": "Told you to turn around."},
+      {"when": "losing", "say": "He never said the dog could fight."}],
+    "confront": {"nothing": "Rook has nothing that would rattle him.", "ways": []},
+    "on_win": "lad_after_win", "on_lose": "lad_after_lose"
   },
   "wild_tinclaw": {
-    "enemy": {"species": "tinclaw", "level": 10},
+    "enemies": [{"species": "tinclaw", "level": 10, "health": 1.44, "might": 1.3, "guard": 3, "plans": {"pinch": 4, "brine_spray": 4, "shell_up": 2}}],
     "wild": true, "friend_action": "offer",
+    "hint": "It keeps looking at Rook's pockets.",
     "on_win": "wild_win", "on_lose": "wild_loss",
     "on_friend": "tinclaw_join", "on_leave": "wild_leave"
   },
   "wild_haarmoth": {
-    "enemy": {"species": "haarmoth", "level": 10},
+    "enemies": [{"species": "haarmoth", "level": 10, "health": 1.44, "might": 1.3, "guard": 3, "plans": {"gust": 5, "low_growl": 3, "hold_fast": 2}}],
     "wild": true, "friend_action": "wait",
+    "hint": "It drifts closer whenever Rook stops moving.",
     "on_win": "wild_win", "on_lose": "wild_loss",
     "on_friend": "haarmoth_join", "on_leave": "wild_leave"
   },
-  "lad_quay": {
-    "enemy": {"species": "tinclaw", "level": 8},
-    "tutorial": true,
-    "opponent": "lad",
-    "on_win": "lad_after_win",
-    "on_lose": "lad_after_lose"
+  "marsh_gate": {
+    "enemies": [{"species": "haarmoth", "level": 13, "health": 2.3, "might": 1.28, "guard": 5, "acts": 2, "plans": {"gust": 5, "low_growl": 3, "hold_fast": 2}}],
+    "opponent": "ferris", "bust": "ferris_neutral",
+    "remarks": [
+      {"when": "start", "say": "I can't lose this job, Rook."},
+      {"when": "broken", "say": "Easy. Get your breath back."},
+      {"when": "wick_hurt", "say": "Is she all right? We can stop."},
+      {"when": "losing", "say": "I only had to get to six o'clock."}],
+    "confront": {"nothing": "Rook has nothing that would rattle him.", "ways": [
+      {"needs": "clue_working_late", "say": [["rook", "The kid on the steps says the whole crew was here all shift. Is that right?"], ["ferris", "He told you that?"]]}]},
+    "on_win": "gate_win", "on_lose": "gate_loss"
+  },
+  "pike": {
+    "enemies": [
+      {"species": "gull", "level": 11, "health": 1.53, "might": 1.1, "guard": 3, "plans": {"gust": 5, "climb": 3, "peck": 2}},
+      {"species": "tinclaw", "level": 11, "health": 1.4, "might": 1.08, "guard": 3, "plans": {"pinch": 5, "brine_spray": 3, "shell_up": 2}}],
+    "helper": {"every": 2, "bonus": 1.45, "sign": "About to\nshout an order", "say": ["pike", "Keep them back!", "Hold the gate!", "Don't let them past!"]},
+    "opponent": "pike", "bust": "pike_defensive", "win": "win_big",
+    "remarks": [
+      {"when": "start", "say": "Quietly! He'll hear us."},
+      {"when": "broken", "of": "tinclaw", "say": "Get up. Come on, get up."},
+      {"when": "broken", "of": "gull", "say": "Steady, now. Breathe."},
+      {"when": "down", "of": "gull", "say": "That's enough. Stay there."},
+      {"when": "down", "of": "tinclaw", "say": "All right. You've done enough."},
+      {"when": "wick_hurt", "say": "Take her home, Rook. Please."},
+      {"when": "losing", "say": "I'll have to write this up.", "reply": "Then put down why."}],
+    "confront": {"note": "Takes 1 guard from both, and stops Pike shouting orders.", "nothing": "Rook has nothing that would rattle him.", "ways": [
+      {"needs": "pike_shift_checked", "say": [["rook", "You never interviewed anybody. Do you want me to say that louder?"], ["pike", "Don't. Coyle's right through that wall."]]},
+      {"needs": "pike_page", "say": [["rook", "You gave that page back to Coyle. Do you want me to say that louder?"], ["pike", "Don't. He's right through that wall."]]}]},
+    "on_win": "pike_after", "on_lose": "pike_loss"
+  },
+  "ring": {
+    "enemies": [{"species": "drownbell", "level": 15, "health": 1.75, "might": 0.98, "guard": 5, "acts": 2, "plans": {"lunge": 4, "brine_spray": 3, "deep_breath": 3, "low_growl": 2}}],
+    "helper": {"every": 2, "bonus": 1.3, "sign": "The bell's\nabout to ring", "say": ["", "The bell rings. Drownbell throws itself forward."], "sound": "bell"},
+    "opponent": "ring", "win": "",
+    "confront": {"name": "Hold the rope", "note": "Keeps the bell quiet. Takes 1 guard.", "nothing": "Something keeps setting it off. Rook hasn't found out what.", "ways": [
+      {"needs": "saw_pulley", "say": [["", "Rook grabs the bell rope and holds it still. The ringing stops."]]}]},
+    "on_win": "ring_after", "on_lose": "ring_loss"
   }
 }

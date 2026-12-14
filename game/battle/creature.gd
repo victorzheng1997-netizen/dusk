@@ -1,8 +1,8 @@
 class_name Creature
 extends RefCounted
-## One creature: species, level, current HP, moves, status and battle stages.
+## One creature: species, level, current HP and moves. Conditions live and die
+## with the fight (BattleRules).
 
-const STAT_KEYS := ["atk", "def", "foc", "res", "spd"]
 const MAX_MOVES := 4
 
 var species_id := ""
@@ -10,9 +10,6 @@ var level := 1
 var xp := 0
 var hp := 0
 var moves: Array[String] = []
-var status := ""
-var status_turns := 0
-var stages := {"atk": 0, "def": 0, "foc": 0, "res": 0, "spd": 0}
 
 
 static func create(id: String, lvl: int) -> Creature:
@@ -43,15 +40,8 @@ func max_hp() -> int:
 	return int(floor(2.0 * _base("hp") * level / 100.0)) + level + 10
 
 
-## A stat with battle stages applied.
 func stat(key: String) -> int:
-	var raw := int(floor(2.0 * _base(key) * level / 100.0)) + 5
-	return int(raw * stage_multiplier(stages.get(key, 0)))
-
-
-static func stage_multiplier(s: int) -> float:
-	s = clampi(s, -6, 6)
-	return (2.0 + s) / 2.0 if s >= 0 else 2.0 / (2.0 - s)
+	return int(floor(2.0 * _base(key) * level / 100.0)) + 5
 
 
 func fainted() -> bool:
@@ -65,7 +55,8 @@ func gain_xp(n: int) -> Array[int]:
 	while level < 100 and xp >= (level + 1) * (level + 1) * (level + 1):
 		var old_max := max_hp()
 		level += 1
-		hp += max_hp() - old_max
+		if hp > 0:
+			hp += max_hp() - old_max
 		reached.append(level)
 		for entry in data().get("learnset", []):
 			if int(entry[0]) == level and not moves.has(entry[1]):
@@ -77,15 +68,11 @@ func gain_xp(n: int) -> Array[int]:
 
 func heal_full() -> void:
 	hp = max_hp()
-	status = ""
-	status_turns = 0
-	for k in STAT_KEYS:
-		stages[k] = 0
 
 
 func to_dict() -> Dictionary:
 	return {"species_id": species_id, "level": level, "xp": xp, "hp": hp,
-		"moves": moves.duplicate(), "status": status, "status_turns": status_turns}
+		"moves": moves.duplicate()}
 
 
 static func from_dict(d: Dictionary) -> Creature:
@@ -100,10 +87,19 @@ static func from_dict(d: Dictionary) -> Creature:
 		if m is String and not GameData.move(m).is_empty() and saved.size() < MAX_MOVES:
 			saved.append(m)
 	if not saved.is_empty():
-		c.moves = saved
-	c.status = str(d.get("status", ""))
-	c.status_turns = _int(d, "status_turns", 0)
+		c._catch_up(saved)
 	return c
+
+
+## Saves from before the battle rework: Wick swaps Hold Fast for Black Flame,
+## and anyone with room learns what their level now gives them.
+func _catch_up(saved: Array[String]) -> void:
+	if species_id == "wick" and "hold_fast" in saved:
+		saved[saved.find("hold_fast")] = "black_flame"
+	for id in moves:
+		if saved.size() < MAX_MOVES and not id in saved:
+			saved.append(id)
+	moves = saved
 
 
 ## A number from a save; anything else gives the fallback.

@@ -65,6 +65,20 @@ func swap(index: int, rested: int) -> bool:
 	return true
 
 
+## Experience for everyone travelling with Rook, and what to tell the player.
+func reward(amount: int) -> PackedStringArray:
+	var lines := PackedStringArray(["%s %d experience." % [party[0].display_name() + " gains" if party.size() == 1 else "Everyone gains", amount]])
+	for c: Creature in party:
+		var name: String = GameData.speaker(c.species_id).get("name", c.display_name())
+		var knew := c.moves.duplicate()
+		if not c.gain_xp(amount).is_empty():
+			lines.append("%s reaches level %d." % [name, c.level])
+		for id in c.moves:
+			if not id in knew:
+				lines.append("%s learns %s." % [name, GameData.move(id).name])
+	return lines
+
+
 func heal_everyone() -> void:
 	for c: Creature in party + resting:
 		c.heal_full()

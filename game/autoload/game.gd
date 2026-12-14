@@ -169,18 +169,14 @@ func make_deduction(a: String, b: String) -> String:
 ## Rook back in front of the opponent to try again.
 func handle_battle_end(battle_id: String, result: String) -> String:
 	var b := GameData.battle(battle_id)
-	# Temporary battle modifiers must never travel between encounters.
-	for member in state.party:
-		for stat in Creature.STAT_KEYS:
-			member.stages[stat] = 0
 	if b.get("wild", false):
 		if result == "left":
 			return b.on_leave
 		if result == "befriended":
-			var species: String = b.enemy.species
+			var species: String = b.enemies[0].species
 			if state.knows(species):
 				return b.on_leave
-			choose_who_rests = not state.welcome(Creature.create(species, int(b.enemy.level)))
+			choose_who_rests = not state.welcome(Creature.create(species, int(b.enemies[0].level)))
 			state.set_flag(species + "_befriended")
 			return b.on_friend
 	if result == "won":

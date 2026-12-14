@@ -75,14 +75,16 @@ Multi-shot batch object (runs all shots in one Godot process, reloading Harbour 
 | `{"add_clues": [...]}` | none | Adds clue IDs to `Game.state.case_file`. |
 | `{"teleport": [x, z]}` | `snap_camera` (`true`) | Moves Rook to `[x, z]` (or `[x, y, z]`), places Wick beside Rook with cleared trail, and optionally snaps `CameraRig`. |
 | `{"dialogue": "label"}` | none | Directly starts a dialogue label via `Harbour.dialogue_requested`. |
-| `{"battle": [1]}` | `beat` (0.45), `text_time`, `seed` (7), `timeout` (90), `stills` | Follows a `talk` step that reached a battle. Picks zero-based move indices in order and repeats the last until the follow-up dialogue. Continue with `talk`. |
+| `{"battle": ["rook read e0", "p0 lunge e0"]}` | `then` (`"win"`, `"lose"` or `"befriend"`), `beat` (0.45), `text_time` (1 is normal, 0 is instant), `seed` (7), `timeout` (120), `stills` | Follows a `talk` step that reached a battle. Makes each choice in order, then plays well until the follow-up dialogue. Continue with `talk`. |
 | `{"rehearse": "gull", "moves": ["gust", "pinch", "peck"]}` | Lead is `wick` or `gull` | Plays the requested moves on the quay against Tinclaw. Captures a still per move. Uses temporary actors and skips damage calculations, rewards and story flags. |
 
-In `marsh.json`, a battle array mixes move numbers and menu choices.
-Use `{"party":1}` to switch to the second companion, including after a
-faint. Use `{"friend":0}` for Offer food, 1 for Sit still or 2 for Show
-Wick. Use `{"leave":0}` to leave a wild fight. Still keys include
-`party`, `friend` and `sent_gull` (or another species id).
+A battle choice is who, what and at whom. Friends are `p0`, `p1` in party
+order and enemies `e0`, `e1`. Some have no one to aim at: `"p0 low_growl all"`,
+`"p0 shell_up self"`, `"rook confront none"`. Others are `"p0 switch p2"`,
+`"rook befriend offer"` (or `wait`, `wick`), `"end"`, `"leave"`, and plain
+`"p2"` to send someone in after a faint. Still keys include `menu`, `aim`,
+`replace`, `broken`, any command just before it's confirmed (`"lunge"`), and
+`sent_gull` (or another species id).
 
 For a full encounter, see `lad_win.json` and `lad_loss.json`. The battle
 step uses the live move menu. Its `stills` object maps events to filenames,
@@ -91,7 +93,7 @@ Each event is captured once. Missing events appear in the timeout report.
 
 Use `battle_quay.json` to record Low Growl, Ember Flick and Lunge in
 the live encounter. Use `battle_moves.json` for a separate rehearsal of
-all ten moves, including the three Gull knows when joining after the gate encounter.
+eleven moves, including the four Gull knows.
 
 The harbour ending shot starts the intro explicitly because dev launches
 skip it. From then on it walks the map and earns all five clues. The pair

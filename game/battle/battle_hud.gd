@@ -1,0 +1,1033 @@
+class_name BattleHud
+extends Control
+## A fight's screen, in the open look of the conversations. What an enemy has
+## and plans floats over it. Below is a large painting of whoever is acting,
+## with their moves in a list. It shows the `now` of the rules' events and
+## hands back what the player picks: {who, id, target}, {end}, {leave} or
+## {send}.
+
+signal picked(choice: Dictionary)
+signal _held
+
+const CREAM := Color("#F3E5CC")
+const GOLD := Color("#F8C786")
+const TAN := Color("#DBB795")
+const MUTED := Color("#8F8A93")
+const QUIET := Color("#A39A98")
+const COLD := Color("#A0CADA")
+const DIM := Color("#54566F")
+const RUST := Color("#EE9268")
+const INK := Color("#0A0C14C0")
+const TYPE_COLORS := {"Water": Color("#6FA9D6"), "Fire": Color("#EE8A58"), "Rock": Color("#DDAA5E"),
+	"Wind": Color("#C2D2BC"), "Nature": Color("#A2BE58"), "Dark": Color("#B48BC9")}
+const KINDNESS := {"offer": ["Offer food", "Hold out something to eat."], "wait": ["Sit still", "Let it come to you."],
+	"wick": ["Show Wick", "Let it meet Wick first."]}
+const COMBOS := {"flare": "Flare!", "pounce": "Pounce!"}
+## What the rules call a condition, where the player needs a plainer word.
+const SHOWN := {"Shaken": "Weakened", "steady": "Encouraged"}
+const BUST := 148.0
+const COLUMN := 152.0
+const NOTES := 356.0
+const ROW := 19.0
+const ROWS := 5
+const TAB := 20.0           # between names
+const LAST_TABS := 384.0    # End turn and Leave stand apart from them
+
+
+## A row of small lozenges: lit ones first.
+class Pips extends Control:
+	var lit := 0
+	var of := 0
+	var color := GOLD
+	var reach := 3.6
+	var gap := 10.0
+
+	func show_count(a: int, b: int, c: Color) -> void:
+		lit = a
+		of = b
+		color = c
+		queue_redraw()
+
+	func _draw() -> void:
+		for i in of:
+			var at := Vector2(reach + i * gap, 0)
+			draw_colored_polygon(_lozenge(at, reach + 1.6), INK)
+			draw_colored_polygon(_lozenge(at, reach), color if i < lit else DIM)
+
+	func _lozenge(at: Vector2, r: float) -> PackedVector2Array:
+		return PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)])
+
+
+class Bar extends ColorRect:
+	var fill := ColorRect.new()
+
+	func _init(width: float) -> void:
+		color = DIM
+		size = Vector2(width, 3.5)
+		fill.size = size
+		add_child(fill)
+		var rim := ReferenceRect.new()
+		rim.editor_only = false
+		rim.border_color = INK
+		rim.border_width = 1.0
+		rim.position = Vector2(-1, -1)
+		rim.size = size + Vector2(2, 2)
+		add_child(rim)
+
+	func show_share(share: float) -> void:
+		fill.size.x = size.x * share
+		fill.color = RUST if share <= 0.3 else GOLD
+
+
+## What floats over a fighter, growing upwards from its position.
+class Plate extends Control:
+	var who: Label
+	var level: Label
+	var state: Label
+	var hp: Label
+	var bar: Bar
+	var guard: Pips
+	var weak: Label
+	var icons: Array[TextureRect] = []
+	var plans: Array[Label] = []
+	var strikes: Array[ColorRect] = []
+
+
+## 1 reads at an ordinary pace, 0 doesn't wait at all.
+var text_time := 1.0
+var rules: BattleRules
+var stage: BattleStage
+var now := {}
+## Where the cursor was last, for each character.
+var last_row := {}
+
+var _battle := {}
+var _faces := {}            # true: friends, on the left. false: the others.
+var _plates := {}
+var _words := {}
+var _sign: Label
+var _menu: Control
+var _tabs: Array[Label] = []
+var _rows: Array[Dictionary] = []
+var _note: Label
+var _type: Label
+var _result: Control        # what a hit would do, line by line
+var _result_tag: Label
+var _result_damage: Label
+var _result_extra: Label
+var _result_guard_word: Label
+var _result_guard: Pips
+var _result_left: Label
+var _remark: Label
+var _remark_by := ""
+var _under: ColorRect
+var _effort: Pips
+var _effort_word: Label
+var _text: Label
+var _speaker: Label
+var _speaker_rule: TextureRect
+var _keys: HBoxContainer
+var _pointer: TextureRect
+var _choosing := false
+var _replacing := false
+var _aiming := false        # picking who to use it on
+var _who := "rook"
+var _list: Array = []
+var _cursor := 0
+var _targets: Array = []
+var _aim := 0
+var _opened := 0
+var _waiting := false
+var _left := 0.0
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build()
+	hide()
+
+
+func open(fight: BattleRules, battle: Dictionary, on: BattleStage) -> void:
+	rules = fight
+	stage = on
+	_battle = battle
+	last_row.clear()
+	_who = "rook"
+	for p: Plate in _plates.values():
+		p.free()
+	_plates.clear()
+	for u: BattleRules.Unit in rules.units.values():
+		_plates[u.id] = _plate(u)
+	_sign.text = str(rules.helper.get("sign", ""))
+	for label in _tabs + [_note, _type, _text, _speaker, _remark]:
+		label.text = ""
+	refresh(rules.now())
+	show()
+
+
+func close() -> void:
+	hide()
+	stage = null
+
+
+## Words on screen right now.
+func words() -> String:
+	return _text.text if _text.visible else ""
+
+
+# Names -----------------------------------------------------------------------
+
+## What Rook calls them.
+func name_of(id: String) -> String:
+	if not rules.units.has(id):
+		return "Rook"
+	var c := rules.units[id].c as Creature
+	return c.display_name() if rules.units[id].foe else GameData.speaker(c.species_id).get("name", c.display_name())
+
+
+## The same in a sentence, where an enemy might share a friend's name.
+func full_name(id: String) -> String:
+	if not rules.units.has(id) or not rules.units[id].foe:
+		return name_of(id)
+	var boss: String = GameData.speaker(_battle.get("opponent", "")).get("name", "")
+	if boss != "":
+		return "%s's %s" % [boss, name_of(id)]
+	return "The " + name_of(id) if rules.wild else name_of(id)
+
+
+func _bust(id: String) -> String:
+	if id in ["", "rook", "glad"]:
+		return {"rook": "rook_neutral", "glad": "wick_happy"}.get(id, "")
+	if id == "boss":
+		return _battle.get("bust", "")
+	var species: String = rules.units[id].c.species_id
+	if species == "gull":
+		return "gull_wary" if rules.units[id].foe else "gull_trusting"
+	return species + "_neutral"
+
+
+# The numbers -----------------------------------------------------------------
+
+func refresh(state: Dictionary) -> void:
+	now = state
+	_effort.show_count(now.effort, BattleRules.MAX_EFFORT, GOLD)
+	_sign.visible = now.helping and _sign.text != "" and not (_remark.text != "" and _remark_by == "owner")
+	for id: String in _plates:
+		_show_plate(id, _plates[id], now.units[id])
+
+
+func _show_plate(id: String, p: Plate, u: Dictionary) -> void:
+	var foe: bool = rules.units[id].foe
+	p.visible = u.hp > 0 and (foe or id in now.field)
+	p.who.text = name_of(id)
+	p.level.text = "Lv %d" % rules.units[id].c.level
+	p.bar.show_share(u.hp / float(u.top))
+	p.state.text = _state_of(id, u)
+	if not foe:
+		p.hp.text = "%d/%d" % [u.hp, u.top]
+		return
+	p.guard.show_count(u.guard, u.full, COLD)
+	var types := weaknesses(id)
+	p.weak.text = "Weak" if u.known else "Weak  ?"
+	var edge := p.bar.position.x + p.bar.size.x + 1
+	var shown := types.size() if u.known else 2
+	p.weak.position.x = edge - shown * 15 - 26
+	for i in p.icons.size():
+		p.icons[i].texture = UiArt.type_icon(types[i]) if u.known and i < types.size() else null
+		p.icons[i].position.x = edge - (shown - i) * 15
+	for i in p.plans.size():
+		_show_plan(id, p.plans[i], p.strikes[i], u, i)
+
+
+func weaknesses(id: String) -> Array:
+	return TypeChart.TYPES.filter(func(t): return TypeChart.multiplier_vs(t, rules.units[id].c.types()) > 1.0)
+
+
+func _state_of(id: String, u: Dictionary) -> String:
+	var out := PackedStringArray()
+	if u.open > 0:
+		out.append("Guard broken")
+	if now.cover == id:
+		out.append("Covering")
+	if u.status != "":
+		out.append(shown(u.status))
+	for key in ["braced", "exposed", "steady"]:
+		if u[key]:
+			out.append(shown(key))
+	return "  ".join(out)
+
+
+static func shown(condition: String) -> String:
+	return SHOWN.get(condition, condition.capitalize())
+
+
+func _show_plan(id: String, l: Label, strike: ColorRect, u: Dictionary, i: int) -> void:
+	var p: Dictionary = u.plans[i] if i < u.plans.size() else {}
+	var stopped: bool = p.get("stopped", "") != ""
+	l.text = "" if p.is_empty() or (p.get("done", false) and not stopped) else _plan_text(p, u.threats[i] if i < u.threats.size() else [])
+	strike.visible = stopped and l.text != ""
+	if strike.visible:
+		var wide := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+		strike.size = Vector2(wide + 6, 1.2)
+		strike.position = Vector2((l.size.x - wide) * 0.5 - 3, l.size.y * 0.56)
+	var bad := false
+	for h in (u.threats[i] if i < u.threats.size() else []):
+		bad = bad or h.amount * 5 >= now.units[h.target].top * 2 or h.amount >= now.units[h.target].hp
+	l.add_theme_color_override("font_color", MUTED if stopped else (RUST if bad else GOLD))
+
+
+func _plan_text(p: Dictionary, hits: Array) -> String:
+	var m := GameData.move(p.move)
+	var at: String = now.field[mini(maxi(int(p.place), 0), now.field.size() - 1)]
+	if m.has("plan"):
+		return m.plan % name_of(at) if "%s" in m.plan else m.plan
+	if hits.size() > 1:
+		return "%s on both  %s" % [m.name, ", ".join(hits.map(func(h): return str(h.amount)))]
+	if hits.size() == 1:
+		return "%s on %s  %d" % [m.name, name_of(hits[0].target), hits[0].amount]
+	return "%s on %s" % [m.name, "everyone" if m.get("all", false) else name_of(at)]
+
+
+## ---- words
+
+## `who` is a unit, "rook" or "boss", and shows beside it. `speaker` puts the
+## line in somebody's mouth.
+func line(t: String, who := "", speaker := "") -> void:
+	_stop_waiting()
+	_menu.hide()
+	_pointer.hide()
+	_effort.hide()
+	_effort_word.hide()
+	_speaker.text = speaker
+	_speaker_rule.visible = speaker != ""
+	_text.text = t
+	_text.position.y = 264 if speaker != "" else 256
+	_text.show()
+	var left: bool = who in ["rook", "glad"] or (rules.units.has(who) and not rules.units[who].foe)
+	_show_face(true, who if left else "")
+	_show_face(false, "" if left else who)
+	_text.size.x = 280 if _faces[false].visible else 336
+	_show_keys([["{confirm}", "Next"]])
+
+
+## Leaves the line up. Confirm moves on sooner.
+func hold(seconds := 1.1) -> void:
+	if seconds * text_time <= 0.0:
+		return
+	_waiting = true
+	_left = seconds * text_time
+	_opened = Engine.get_process_frames()
+	await _held
+
+
+func say(t: String, who := "", speaker := "", seconds := 1.1) -> void:
+	line(t, who, speaker)
+	await hold(seconds)
+
+
+func _stop_waiting() -> void:
+	if _waiting:
+		_waiting = false
+		_held.emit()
+
+
+## A short line over "owner" or "rook" while the fight carries on. False if
+## something is still being said.
+func remark(by: String, t: String) -> bool:
+	if _remark.text != "" or not stage or text_time <= 0.0:
+		return false
+	_remark.text = _in_two(t)
+	_remark_by = by
+	_remark.modulate.a = 0.0
+	_sign.hide()
+	var tween := _remark.create_tween()
+	tween.tween_property(_remark, "modulate:a", 1.0, 0.15)
+	tween.tween_interval((1.5 + t.length() * 0.045) * text_time)
+	tween.tween_property(_remark, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(func():
+		_remark.text = ""
+		_sign.visible = now.get("helping", false) and _sign.text != "")
+	return true
+
+
+## Breaks a line that needs two into halves, so no word is left on its own.
+func _in_two(t: String) -> String:
+	if _remark.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x < 118:
+		return t
+	var best := -1
+	var least := 999
+	for i in range(1, t.length()):
+		# Near the middle, and after a pause if there is one.
+		var cost := absi(i * 2 - t.length()) - (10 if t[i - 1] in ".,!?" else 0)
+		if t[i] == " " and cost < least:
+			best = i
+			least = cost
+	return t if best < 0 else t.left(best) + "\n" + t.substr(best + 1)
+
+
+## A number or a word that drifts up off a fighter.
+func pop(who: String, t: String, color := CREAM, lower := 0.0) -> void:
+	if not stage or text_time <= 0.0:
+		return
+	var l := _label(self, 22 if t.lstrip("+").is_valid_int() else 15, color, 640)
+	l.text = t
+	l.size = Vector2(160, 28)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var at := stage.over(who)
+	l.position = Vector2(at.x - 80, clampf(at.y + 20 + lower, 60, 190))
+	# One word at a time over each of them.
+	if not t.lstrip("+").is_valid_int():
+		if is_instance_valid(_words.get(who)):
+			_words[who].free()
+		_words[who] = l
+	var tween := l.create_tween()
+	tween.tween_property(l, "position:y", l.position.y - 18, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(l, "modulate:a", 0.0, 0.25)
+	tween.tween_callback(l.queue_free)
+
+
+func _show_face(left: bool, who: String) -> void:
+	var f: TextureRect = _faces[left]
+	var path := "res://art/busts/%s.png" % _bust(who)
+	f.visible = who != "" and ResourceLoader.exists(path)
+	if f.visible:
+		f.texture = load(path)
+		# The one bust painted facing the other way.
+		f.flip_h = left and path.contains("gull")
+
+
+# Choosing --------------------------------------------------------------------
+
+func choose() -> Dictionary:
+	_open_menu()
+	if not _who in ready_to_act():
+		_who = (ready_to_act() + ["end"])[0]
+	_enter(false)
+	return await picked
+
+
+## Someone has to come in for whoever just fainted.
+func choose_replacement() -> Dictionary:
+	_open_menu()
+	_replacing = true
+	_targets = rules.reserves().map(func(u): return u.id)
+	_aim = 0
+	_enter(true)
+	return await picked
+
+
+func _open_menu() -> void:
+	# A line still counting down would swallow every key under the menu.
+	_stop_waiting()
+	_choosing = true
+	_replacing = false
+	_text.hide()
+	_speaker.text = ""
+	_speaker_rule.hide()
+	_menu.show()
+	_effort.show()
+	_effort_word.show()
+
+
+func choosing() -> bool:
+	return _choosing and not _replacing
+
+
+func replacing() -> bool:
+	return _choosing and _replacing
+
+
+## Rook with nothing useful left doesn't hold up the round.
+func ready_to_act() -> Array:
+	return rules.left_to_act().filter(func(w): return rules.commands(w).any(func(c): return c.ok))
+
+
+## As they stand, from the left. Whoever is in front is nearest the enemy.
+func _people() -> Array:
+	var field := rules.field.duplicate()
+	field.reverse()
+	return ["rook"] + field + ["end"] + (["leave"] if rules.wild else [])
+
+
+func _enter(aiming: bool) -> void:
+	_aiming = aiming
+	_opened = Engine.get_process_frames()
+	if _replacing:
+		_draw_menu()
+		return
+	_list = rules.commands(_who) if _who == "rook" or rules.units.has(_who) else []
+	if aiming:
+		_targets = rules.targets(_who, _list[_cursor].id)
+		_aim = clampi(_aim, 0, _targets.size() - 1)
+	else:
+		_cursor = clampi(int(last_row.get(_who, 0)), 0, maxi(_list.size() - 1, 0))
+		_aim = 0
+	_draw_menu()
+
+
+## Targets that aren't standing in front of you are picked from a list.
+func _listed() -> bool:
+	return _aiming and _targets.any(func(t): return t in KINDNESS or (rules.units.has(t) and not rules.units[t].foe and not t in rules.field))
+
+
+func _draw_menu() -> void:
+	var todo := ready_to_act()
+	var people := _people()
+	var x := COLUMN
+	for i in _tabs.size():
+		var who: String = people[i] if i < people.size() and not _replacing else ""
+		_tabs[i].text = {"end": "End turn", "leave": "Leave", "": ""}.get(who, name_of(who) if who != "" else "")
+		if who == "end":
+			x = maxf(x, LAST_TABS)
+		_tabs[i].position.x = x
+		var wide := _tabs[i].get_minimum_size().x
+		x += wide + TAB
+		if who == _who:
+			_under.position = Vector2(_tabs[i].position.x, 249.5)
+			_under.size.x = wide
+		var done: bool = not who in ["end", "leave"] and not who in todo
+		_tabs[i].add_theme_color_override("font_color", GOLD if who == _who else (DIM if done else QUIET))
+	_show_face(true, _who if not _replacing and not _who in ["end", "leave"] else (_targets[_aim] if _replacing else ""))
+	_show_face(false, "")
+	var here := _replacing or _who in todo
+	var listed := _listed()
+	for i in _rows.size():
+		if listed:
+			_show_row(_rows[i], _target_row(_targets[i]) if i < _targets.size() else {}, i == _aim)
+		else:
+			_show_row(_rows[i], _list[i] if i < _list.size() else {}, i == _cursor and here)
+	var type: String = _list[_cursor].get("type", "") if here and not _list.is_empty() and not _replacing else ""
+	var hits := _hits() if _aiming and not listed and _who != "rook" and not _replacing else []
+	_result.visible = hits.size() == 1
+	_note.visible = not _result.visible
+	_type.visible = not _result.visible
+	if _result.visible:
+		_show_result(hits[0], type)
+	_type.text = type
+	_type.add_theme_color_override("font_color", TYPE_COLORS.get(type, CREAM))
+	_note.add_theme_color_override("font_color", CREAM if _aiming else TAN)
+	_note.position = Vector2(NOTES, 276 if type != "" else 257)
+	_note.size = Vector2(268, 58)
+	_note.text = _describe(here)
+	_pointer.visible = _aiming and not listed and _targets.size() > 1
+	for id: String in _plates:
+		var aimed: bool = not _aiming or listed or _targets[_aim] == id or not id in _targets
+		_plates[id].modulate.a = 1.0 if aimed else 0.35
+	if _replacing:
+		_show_keys([["{up_down}", "Choose"], ["{confirm}", "Send in"]])
+	elif _aiming:
+		_show_keys(([["{up_down}" if listed else "{left_right}", "Choose" if listed else "Change target"]] if _targets.size() > 1 else [])
+			+ [["{confirm}", _verb()], ["{cancel}", "Back"]])
+	else:
+		_show_keys([["{left_right}", "Change character"], ["{confirm}", {"end": "End turn", "leave": "Leave"}.get(_who, "Choose")], ["{cancel}", "Back"]])
+
+
+## What confirming does, by name.
+func _verb() -> String:
+	var d: Dictionary = _list[_cursor]
+	if d.id == "switch":
+		return "Send in " + name_of(_targets[_aim])
+	return _title(d) if _who == "rook" else "Use " + d.name
+
+
+func _target_row(t: String) -> Dictionary:
+	if t in KINDNESS:
+		return {"name": KINDNESS[t][0], "ok": true}
+	var u: BattleRules.Unit = rules.units[t]
+	return {"name": name_of(t), "type": u.c.types()[0], "ok": true, "side": "%d/%d" % [u.hp, u.top]}
+
+
+func _show_row(row: Dictionary, d: Dictionary, on: bool) -> void:
+	var usable: bool = d.get("ok", false)
+	var type: String = d.get("type", "")
+	var cost := int(d.get("cost", 0))
+	row.bar.visible = on and not d.is_empty()
+	row.label.text = _title(d)
+	row.label.position.x = COLUMN + (30 if type != "" else 10)
+	row.label.add_theme_color_override("font_color", GOLD if on and usable else (CREAM if usable else MUTED))
+	row.side.text = d.get("side", "")
+	row.pips.show_count(cost, cost, GOLD if cost <= int(now.effort) else RUST)
+	row.icon.texture = UiArt.type_icon(type) if type != "" else null
+	row.icon.modulate.a = 1.0 if usable else 0.45
+
+
+## A fight can give Confront a name of its own.
+func _title(d: Dictionary) -> String:
+	return _battle.get("confront", {}).get("name", d.name) if d.get("id", "") == "confront" else d.get("name", "")
+
+
+func _describe(here: bool) -> String:
+	if _replacing:
+		return _about(_targets[_aim])
+	if _who == "end":
+		return "Let the enemies act now."
+	if _who == "leave":
+		return "Back away and leave it be."
+	if not here:
+		return _idle()
+	var d: Dictionary = _list[_cursor]
+	if _aiming:
+		return _outlook(d.id, _targets[_aim])
+	if d.id == "patch":
+		return "%s %d left." % [d.note, now.patches]
+	return _battle.get("confront", {}).get("note", d.note) if d.id == "confront" else d.note + (" Builds 1 effort." if d.get("gain", 0) > 0 else "")
+
+
+func _idle() -> String:
+	if _who != "rook" and not rules.units[_who].up():
+		return "%s can't go on." % name_of(_who)
+	if _who != "rook" and rules.units[_who].status == "Asleep":
+		return "%s is asleep." % name_of(_who)
+	return "%s has already acted this round." % name_of(_who)
+
+
+func _about(id: String) -> String:
+	var c := rules.units[id].c as Creature
+	return "Level %d. Knows %s." % [c.level, ", ".join(c.moves.map(func(m): return GameData.move(m).name))]
+
+
+## What this choice would do to the one under the pointer.
+func _outlook(id: String, target: String) -> String:
+	if _who == "rook":
+		match id:
+			"read": return "Learn what %s is weak to. The next hit on it takes 1 more guard." % name_of(target)
+			"steady": return "%s's next attack is 50%% stronger." % name_of(target)
+			"call": return "%s takes the hits meant for %s. Those hits do 35%% less." % [name_of(target), name_of(rules.partner(target))]
+			"patch": return "Get %s back up." % name_of(target) if not rules.units[target].up() else "Patch %s up." % name_of(target)
+			"befriend": return KINDNESS[target][1]
+		return _battle.get("confront", {}).get("note", _list[_cursor].note)
+	if id == "switch":
+		return _about(target)
+	if target == "self":
+		return _list[_cursor].note
+	return "\n".join(_hits().map(_in_words))
+
+
+## What the move under the cursor would do, for each enemy it reaches.
+func _hits() -> Array:
+	var out := {}
+	for e in rules.preview(_who, _list[_cursor].id, _targets[_aim]):
+		var at: String = e.get("target", e.get("who", ""))
+		if not rules.units.has(at) or not rules.units[at].foe:
+			continue
+		if not out.has(at):
+			out[at] = {"who": at, "damage": 0, "mult": 1.0, "combo": "", "guard": rules.units[at].guard, "extra": PackedStringArray()}
+		var r: Dictionary = out[at]
+		match e.t:
+			"hit":
+				r.damage = e.amount
+				r.mult = e.mult
+				r.combo = e.combo
+			"guard":
+				r.guard = rules.units[at].guard - rules.hit(rules.units[_who], _list[_cursor].id, rules.units[at]).guard
+			"broken":
+				r.guard = 0
+				r.extra.append("It loses its move." if e.stopped else "It keeps its move this time.")
+			"faint":
+				r.extra = PackedStringArray(["Knocks it out."])
+			"wake":
+				r.extra.append("Wakes it up.")
+			"status" when e.status == "Asleep":
+				r.extra.append("Falls asleep and loses its move." if e.stopped else "Falls asleep, but keeps its move this time.")
+			"status":
+				var had: String = rules.units[at].status
+				var swaps: bool = had != "" and had != e.status and e.status in BattleRules.LASTS
+				r.extra.append(shown(e.status) + (" instead of %s." % shown(had).to_lower() if swaps else "."))
+	return out.values()
+
+
+func _in_words(r: Dictionary) -> String:
+	var u: BattleRules.Unit = rules.units[r.who]
+	var said := PackedStringArray()
+	if r.damage > 0:
+		said.append("%s%d damage" % [COMBOS[r.combo] + " " if r.combo != "" else "", r.damage])
+	if u.open == 0 and r.guard < u.guard:
+		said.append("%d guard left" % r.guard if r.guard > 0 else "guard breaks")
+	var extra := " ".join(r.extra)
+	return "%s: %s%s" % [name_of(r.who), ", ".join(said) + ("." if not said.is_empty() and extra != "" else ""), (" " if not said.is_empty() else "") + extra if extra != "" else ""]
+
+
+func _show_result(r: Dictionary, type: String) -> void:
+	var u: BattleRules.Unit = rules.units[r.who]
+	_result.get_child(0).text = name_of(r.who)
+	var x: float = _result.get_child(0).get_minimum_size().x + 10
+	_result_tag.position.x = NOTES + x
+	_result_tag.text = ""
+	if u.known and r.mult != 1.0 and r.damage > 0:
+		_result_tag.text = ("Weak to " if r.mult > 1.0 else "Resists ") + type
+	_result_tag.add_theme_color_override("font_color", TYPE_COLORS.get(type, CREAM) if r.mult > 1.0 else MUTED)
+	var row := 0.0
+	var hurts: bool = r.damage > 0
+	_result.get_child(1).visible = hurts
+	_result_damage.visible = hurts
+	if hurts:
+		_result_damage.text = str(r.damage) + ("   " + COMBOS[r.combo] if r.combo != "" else "")
+		row += 18
+	_result_guard_word.position.y = 275 + row
+	_result_guard.position.y = 284.5 + row
+	_result_left.position.y = 275 + row
+	var guarded: bool = hurts and u.open == 0
+	for part in [_result_guard_word, _result_guard, _result_left]:
+		part.visible = guarded
+	if guarded:
+		_result_guard.show_count(r.guard, u.full_guard, COLD)
+		_result_left.position.x = NOTES + 62 + u.full_guard * _result_guard.gap + 8
+		_result_left.text = "Breaks" if r.guard == 0 else ("%d left" % r.guard if r.guard < u.guard else "No change")
+		row += 18
+	_result_extra.position.y = 275 + row
+	_result_extra.text = " ".join(r.extra)
+
+
+## A press that can't work says why.
+func _refuse(why: String) -> void:
+	_note.text = why
+	_note.add_theme_color_override("font_color", RUST)
+
+
+func _why_not(d: Dictionary) -> String:
+	if int(d.get("cost", 0)) > int(now.effort):
+		return "Needs %d effort. You have %d. Plain moves build it." % [d.cost, now.effort]
+	match d.id:
+		"read": return "Rook has already studied it."
+		"patch": return "Nobody needs it." if now.patches > 0 else "Rook has nothing left to patch with."
+		"confront": return "Rook has already done that." if rules.confronted else str(_battle.get("confront", {}).get("nothing", ""))
+		"steady": return "Everyone has either acted already or been encouraged."
+		"call": return "Someone's already covering." if rules.cover != "" else "There's nobody to cover."
+		"switch": return "%s is covering this round." % name_of(_who) if rules.cover == _who else "Nobody else can fight."
+	return "Nothing to use it on."
+
+
+func _turn_to(who: String) -> void:
+	_who = who
+	_enter(false)
+
+
+## 1, 2 and 3 pick Rook and the creatures. Tab goes to the next one.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.is_pressed() or event.is_echo() or not choosing():
+		return
+	var key: int = event.physical_keycode
+	if key >= KEY_1 and key < KEY_1 + 1 + rules.field.size():
+		_turn_to(_people()[key - KEY_1])
+	elif key == KEY_TAB:
+		_turn_to(_people()[(_people().find(_who) + 1) % _people().size()])
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_follow()
+	if _waiting:
+		_left -= delta
+		if _left <= 0.0 or (Engine.get_process_frames() != _opened and Input.is_action_just_pressed("confirm")):
+			_stop_waiting()
+		return
+	if not _choosing or Engine.get_process_frames() == _opened:
+		return
+	var step := Vector2i(int(Input.is_action_just_pressed("move_right")) - int(Input.is_action_just_pressed("move_left")),
+		int(Input.is_action_just_pressed("move_down")) - int(Input.is_action_just_pressed("move_up")))
+	var yes := Input.is_action_just_pressed("confirm")
+	if _aiming:
+		if yes:
+			finish({"send": _targets[_aim]} if _replacing else {"who": _who, "id": _list[_cursor].id, "target": _targets[_aim]})
+		elif Input.is_action_just_pressed("cancel") and not _replacing:
+			_enter(false)
+		elif step != Vector2i.ZERO:
+			_aim = posmod(_aim + (step.x if step.x != 0 else step.y), _targets.size())
+			_draw_menu()
+	elif step.x != 0:
+		_turn_to(_people()[posmod(_people().find(_who) + step.x, _people().size())])
+	elif step.y != 0 and not _list.is_empty():
+		_cursor = posmod(_cursor + step.y, _list.size())
+		last_row[_who] = _cursor
+		_draw_menu()
+	elif yes:
+		_confirm()
+	elif Input.is_action_just_pressed("cancel"):
+		_back()
+
+
+## Back to whoever came before. What's been chosen has already happened.
+func _back() -> void:
+	var at := _people().find(_who)
+	if at > 0:
+		_turn_to(_people()[at - 1])
+	else:
+		_refuse("This is the first one. Moves can't be taken back once they're made.")
+
+
+func _confirm() -> void:
+	if _who in ["end", "leave"]:
+		finish({_who: true})
+	elif not _who in ready_to_act():
+		_refuse(_idle() + " Change character, or end the turn.")
+	elif not _list[_cursor].ok:
+		_refuse(_why_not(_list[_cursor]))
+	else:
+		last_row[_who] = _cursor
+		_enter(true)
+
+
+func finish(choice: Dictionary) -> void:
+	_choosing = false
+	_replacing = false
+	_menu.hide()
+	_pointer.hide()
+	for p: Plate in _plates.values():
+		p.modulate.a = 1.0
+	picked.emit(choice)
+
+
+## Puts the cursor where a player would to make this choice, for recordings.
+func show_choice(who: String, id: String, target: String) -> void:
+	_turn_to(who)
+	_cursor = maxi(_list.map(func(d): return d.id).find(id), 0)
+	last_row[who] = _cursor
+	_aim = maxi(rules.targets(who, id).find(target), 0)
+	_enter(true)
+
+
+## Keeps what floats over the fighters over them.
+func _follow() -> void:
+	if not stage:
+		return
+	for id: String in _plates:
+		var p: Plate = _plates[id]
+		if p.visible and stage.fighters.has(id):
+			var at := stage.over(id, true)
+			var room := 70.0 + 14.0 * (p.plans.size() - 1) if rules.units[id].foe else 46.0
+			# Two on a side need room next to each other.
+			if rules.units[id].foe and _plates.has("e1"):
+				at.x += 12 if id == "e0" else -12
+			elif now.field.size() > 1 and not rules.units[id].foe:
+				at.x += 14 if id == now.field[0] else -8
+			p.position = Vector2(clampf(at.x, 56, 584), maxf(at.y, room))
+			# Up in the air it would share the corner with whatever its owner says.
+			if rules.units[id].foe and stage.has_owner() and p.position.y < 118 and (_sign.visible or _remark.text != "" and _remark_by == "owner"):
+				p.position.x = minf(p.position.x, 508 - p.bar.size.x * 0.5)
+	if _sign.visible:
+		if stage.has_owner():
+			_sign.position = (stage.over("owner") - Vector2(55, 34)).clamp(Vector2(0, 4), Vector2(522, 400))
+		elif _plates.has("e0"):
+			_sign.position = _plates.e0.position + Vector2(54, -52)
+	if _remark.text != "":
+		var head := stage.over(_remark_by)
+		var tall := _remark.get_line_count() * 17.0
+		_remark.position = Vector2(clampf(head.x - 64, 6, 506), maxf(head.y - tall - 4, 5))
+	if _pointer.visible:
+		var id: String = _targets[_aim]
+		var top: float = _plates[id].position.y - (58 + 14 * (_plates[id].plans.size() - 1) if rules.units[id].foe else 40)
+		_pointer.position = Vector2(_plates[id].position.x + 6, top - 12 + 2 * sin(Time.get_ticks_msec() * 0.006))
+
+
+# Building --------------------------------------------------------------------
+
+func _build() -> void:
+	var wash := DialogueBox._fade(Color("#14172500"), Color("#141725F5"), true)
+	wash.gradient.add_point(0.2, Color("#14172570"))
+	wash.gradient.add_point(0.42, Color("#141725C8"))
+	wash.gradient.add_point(0.66, Color("#141725EE"))
+	var shade := _picture(self, Rect2(0, 196, 640, 164))
+	shade.texture = wash
+	for left in [true, false]:
+		_faces[left] = _picture(self, Rect2(-6.0 if left else 588.0 - BUST, 364 - BUST, BUST, BUST))
+	_sign = _label(self, 12, RUST, 560)
+	_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sign.size = Vector2(110, 32)
+	_menu = Control.new()
+	_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_menu)
+	for i in 5:
+		var tab := _label(_menu, 12, QUIET, 600)
+		tab.position.y = 230.5
+		_tabs.append(tab)
+	_rule(_menu, Rect2(COLUMN, 250, 476, 0.67))
+	_under = ColorRect.new()
+	_under.color = GOLD
+	_under.size = Vector2(20, 1.4)
+	_menu.add_child(_under)
+	for i in ROWS:
+		var y := 258.5 + i * ROW
+		var row := {"bar": _picture(_menu, Rect2(COLUMN, y, 186, 18)), "icon": _picture(_menu, Rect2(COLUMN + 7, y + 0.5, 17, 17)),
+			"label": _label(_menu, 15, CREAM), "side": _label(_menu, 12, TAN, 560), "pips": Pips.new()}
+		row.bar.texture = DialogueBox._choice_bar(true).texture
+		row.label.position.y = y - 3.5
+		row.side.position = Vector2(COLUMN + 126, y - 1)
+		row.side.size = Vector2(52, 16)
+		row.side.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.pips.position = Vector2(COLUMN + 142, y + 9)
+		_menu.add_child(row.pips)
+		_rows.append(row)
+	_type = _label(_menu, 13, CREAM, 600)
+	_type.position = Vector2(NOTES, 257)
+	_note = _label(_menu, 13, TAN)
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_build_result()
+	_remark = _label(self, 13, CREAM, 640)
+	_remark.add_theme_constant_override("line_spacing", -3)
+	_remark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_remark.size = Vector2(128, 18)
+	_remark.add_theme_color_override("font_outline_color", Color("#0A0C14D8"))
+	_remark.add_theme_constant_override("outline_size", 5)
+	_effort_word = _label(self, 12, GOLD, 600)
+	_effort_word.text = "Effort"
+	_effort_word.position = Vector2(518, 230.5)
+	_effort = Pips.new()
+	_effort.reach = 4.6
+	_effort.gap = 13.0
+	_effort.position = Vector2(564, 240.5)
+	add_child(_effort)
+	_speaker = _caps(self, 10)
+	_speaker.position = Vector2(COLUMN, 242)
+	_speaker_rule = _rule(self, Rect2(COLUMN, 259, 190, 0.67))
+	_text = _label(self, 15, CREAM)
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_text.position = Vector2(COLUMN, 264)
+	_text.size = Vector2(336, 60)
+	_keys = HBoxContainer.new()
+	_keys.alignment = BoxContainer.ALIGNMENT_END
+	_keys.add_theme_constant_override("separation", 5)
+	_keys.position = Vector2(328, 337)
+	_keys.size = Vector2(300, 16)
+	add_child(_keys)
+	_pointer = TextureRect.new()
+	_pointer.texture = load(UiArt.DIR + "cursor.png")
+	_pointer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_pointer.rotation = PI / 2
+	_pointer.scale = Vector2(1.5, 1.5)
+	add_child(_pointer)
+	_pointer.hide()
+	_menu.hide()
+
+
+func _plate(u: BattleRules.Unit) -> Plate:
+	var p := Plate.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(p)
+	move_child(p, 1)
+	var half := 42.0
+	var gap := 10.0 if u.full_guard < 5 else 7.6
+	if u.foe:
+		# Guard and weaknesses share a line.
+		half = maxf(50.0, (u.full_guard * gap + weaknesses(u.id).size() * 15 + 32) * 0.5)
+	# An enemy with two moves shows two lines.
+	var y := -39.0 - 14.0 * (u.acts - 1) if u.foe else -20.0
+	p.who = _caps(p, 9)
+	p.who.add_theme_color_override("font_color", CREAM)
+	p.who.position = Vector2(-half, y - 15)
+	p.level = _label(p, 10, TAN, 520)
+	p.bar = Bar.new(half * 2)
+	p.bar.position = Vector2(-half, y)
+	p.add_child(p.bar)
+	p.state = _label(p, 10, COLD, 560)
+	p.state.size = Vector2(160, 12)
+	p.state.position = Vector2(-80, y - 29)
+	p.state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if not u.foe:
+		p.level.position = Vector2(-half, y + 3)
+		p.hp = _label(p, 11, CREAM, 580)
+		p.hp.size = Vector2(40, 16)
+		p.hp.position = Vector2(half - 40, y - 17)
+		p.hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		return p
+	p.level.size = Vector2(40, 12)
+	p.level.position = Vector2(half - 40, y - 16)
+	p.level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	p.guard = Pips.new()
+	p.guard.position = Vector2(-half, y + 12)
+	p.guard.gap = gap
+	p.guard.reach = 3.6 if u.full_guard < 5 else 3.0
+	p.add_child(p.guard)
+	p.weak = _label(p, 9, TAN, 520)
+	p.weak.position = Vector2(-4, y + 5)
+	for i in weaknesses(u.id).size():
+		p.icons.append(_picture(p, Rect2(22 + i * 15, y + 5, 14, 14)))
+	for i in u.acts:
+		var plan := _label(p, 12 if rules.foes().size() < 2 else 11, GOLD, 580)
+		plan.size = Vector2(170, 18)
+		plan.position = Vector2(-85, y + 18 + 14 * i)
+		plan.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		p.plans.append(plan)
+		var strike := ColorRect.new()
+		strike.color = MUTED
+		plan.add_child(strike)
+		p.strikes.append(strike)
+	return p
+
+
+func _build_result() -> void:
+	_result = Control.new()
+	_result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu.add_child(_result)
+	_label(_result, 13, CREAM, 640).position = Vector2(NOTES, 256)
+	var word := _label(_result, 13, TAN)
+	word.text = "Damage"
+	word.position = Vector2(NOTES, 275)
+	_result_tag = _label(_result, 12, CREAM, 520)
+	_result_tag.position.y = 257
+	_result_damage = _label(_result, 16, CREAM, 700)
+	_result_damage.position = Vector2(NOTES + 60, 272)
+	_result_guard_word = _label(_result, 13, TAN)
+	_result_guard_word.text = "Guard"
+	_result_guard_word.position.x = NOTES
+	_result_guard = Pips.new()
+	_result_guard.position.x = NOTES + 60
+	_result.add_child(_result_guard)
+	_result_left = _label(_result, 13, TAN)
+	_result_extra = _label(_result, 13, CREAM)
+	_result_extra.position.x = NOTES
+	_result.hide()
+
+
+func _show_keys(pairs: Array) -> void:
+	for c in _keys.get_children():
+		c.free()
+	for i in pairs.size():
+		var cap := _label(_keys, 10, Color("#1B1E2F"), 640)
+		cap.add_theme_constant_override("shadow_outline_size", 0)
+		cap.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+		var face := StyleBoxFlat.new()
+		face.bg_color = TAN
+		face.set_corner_radius_all(3)
+		face.content_margin_left = 5
+		face.content_margin_right = 5
+		cap.add_theme_stylebox_override("normal", face)
+		Controls.prompt(cap, pairs[i][0])
+		_label(_keys, 11, CREAM).text = pairs[i][1] + ("   " if i + 1 < pairs.size() else "")
+
+
+func _picture(parent: Node, rect: Rect2) -> TextureRect:
+	var p := TextureRect.new()
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.position = rect.position
+	p.size = rect.size
+	parent.add_child(p)
+	return p
+
+
+func _rule(parent: Node, rect: Rect2) -> TextureRect:
+	var r := _picture(parent, rect)
+	r.texture = DialogueBox._fade(Color(GOLD, 0.8), Color(GOLD, 0.0), false)
+	return r
+
+
+func _label(parent: Node, font_size: float, color: Color, weight := 430) -> Label:
+	var l := Label.new()
+	DialogueBox.style_body(l)
+	l.add_theme_font_override("font", DialogueBox.type_face(DialogueBox.FONT, weight))
+	l.add_theme_font_size_override("font_size", roundi(font_size))
+	l.add_theme_color_override("font_color", color)
+	parent.add_child(l)
+	return l
+
+
+func _caps(parent: Node, font_size: int) -> Label:
+	var l := _label(parent, font_size, GOLD, 640)
+	l.uppercase = true
+	l.add_theme_font_override("font", DialogueBox.type_face(DialogueBox.FONT, 640, 1))
+	return l

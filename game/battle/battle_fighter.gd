@@ -6,6 +6,7 @@ const ART := "res://art/world/battle/"
 const POSES := ["idle", "breathe", "windup", "attack", "cast", "guard", "hurt", "faint"]
 ## Transparent rows below the feet on every battle canvas.
 const FOOT_INSET := 8
+const HOVER := 22
 ## Bright texel nearest the centre of Wick's flame on each battle frame.
 const FLAME_TEXELS := {
 	"idle": Vector2(23, 89), "breathe": Vector2(23, 89), "windup": Vector2(27, 70),
@@ -22,36 +23,42 @@ var health := 1.0
 var flame: FlickerLight
 var sparks: GPUParticles3D
 var ink: ShaderMaterial
+## Metres from the feet to the top of its head.
+var tall := 1.0
+var covering := false       # standing in front of its partner
 var _frames := {}
 var _breath := 0.0
 var _lift := 0
 
 
-func setup(side: String, id: String, at: Vector3, source: Follower) -> void:
-	name = side
-	species = id
+func setup(id: String, kind: String, foe: bool, at: Vector3, source: Follower) -> void:
+	name = id
+	species = kind
 	home = at
 	position = home
-	flip_h = side == "enemy"
+	flip_h = foe
 	forward = Vector3.LEFT if flip_h else Vector3.RIGHT
 	pixel_size = WorldScale.px(1.0)
 	layers = 1 | Walker.CHAR_LAYER
 	for key in POSES:
-		var path := ART + id + "/" + str(key) + ".png"
+		var path := ART + kind + "/" + str(key) + ".png"
 		if ResourceLoader.exists(path):
 			_frames[key] = load(path)
 	if not _frames.has("idle"):
 		_frames.idle = preload("res://art/world/chars/wick/idle_right_0.png")
-	ink = Walker.actor_material(_frames.idle, id == "wick")
+	ink = Walker.actor_material(_frames.idle, kind == "wick")
 	material_override = ink
 	add_child(source.get_node("Shadow").duplicate())
-	if id == "wick":
+	if kind == "wick":
 		flame = source.get_node("Flame").duplicate() as FlickerLight
 		sparks = source.get_node("Embers").duplicate() as GPUParticles3D
 		add_child(flame)
 		add_child(sparks)
 		# The origin follows Wick's tail. Already released sparks stay behind.
 		sparks.local_coords = false
+	tall = (_frames.idle.get_height() - FOOT_INSET - _frames.idle.get_image().get_used_rect().position.y) / WorldScale.TEXELS_PER_METRE
+	if species == "haarmoth":
+		tall += WorldScale.px(HOVER)
 	set_pose("idle")
 	_breath = 0.38 if flip_h else 0.0
 
@@ -71,10 +78,20 @@ func lift(metres: float) -> void:
 	_place()
 
 
+## How far off the ground it is, in metres.
+func height() -> float:
+	return WorldScale.px(_lift)
+
+
+## One of its side's poses, for whoever is recording or testing.
+func tag(kind: String) -> String:
+	return ("foe_" if flip_h else "player_") + kind
+
+
 func _place() -> void:
 	var hover := 0
 	if species == "haarmoth" and pose != "faint":
-		hover = 28 if pose == "breathe" else 22
+		hover = HOVER + (6 if pose == "breathe" else 0)
 	offset.y = texture.get_height() * 0.5 - FOOT_INSET + _lift + hover
 	if flame:
 		var anchor: Vector2 = FLAME_TEXELS[pose]

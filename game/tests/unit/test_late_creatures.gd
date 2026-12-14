@@ -4,17 +4,17 @@ extends RefCounted
 
 const NEW_SPECIES := {
 	"kilnback": {
-		"types": ["Ember", "Stone"],
+		"types": ["Fire", "Rock"],
 		"moves": ["ember_flick", "shell_up", "banked_coal", "kiln_heave"],
 		"world": ["idle_right_0", "pose_brace", "pose_rest"],
 	},
 	"fenlure": {
-		"types": ["Wild", "Tide"],
+		"types": ["Nature", "Water"],
 		"moves": ["brine_spray", "marsh_snare", "low_growl", "undertow"],
 		"world": ["idle_right_0", "pose_lure", "pose_coil"],
 	},
 	"cairnram": {
-		"types": ["Wild", "Stone"],
+		"types": ["Nature", "Rock"],
 		"moves": ["lunge", "hold_fast", "bramble_rush", "slate_charge"],
 		"world": ["idle_right_0", "pose_watch", "pose_graze"],
 	},
@@ -39,22 +39,19 @@ func test_late_species_have_data_moves_foley_and_art():
 			T.ok(ResourceLoader.exists(wpath), "world frame exists: " + wpath)
 
 
-func test_late_creature_matchups_and_marsh_snare_speed_drop():
+func test_late_creature_matchups_and_marsh_snare():
 	var kiln := Creature.create("kilnback", 15)
 	var fen := Creature.create("fenlure", 15)
 	var ram := Creature.create("cairnram", 15)
-	# Kilnback: 4x weak to Tide, 0.25x resistant to Ember
-	T.eq(TypeChart.multiplier_vs("Tide", kiln.types()), 4.0)
-	T.eq(TypeChart.multiplier_vs("Ember", kiln.types()), 0.25)
-	# Cairnram: Tide and Gale hit neutrally
-	T.eq(TypeChart.multiplier_vs("Tide", ram.types()), 1.0)
-	T.eq(TypeChart.multiplier_vs("Gale", ram.types()), 1.0)
-	# Marsh Snare deals Wild focus damage and drops foe speed by 1 stage
-	var eng := BattleEngine.new(fen, ram, 42, [fen])
-	var snare_idx := fen.moves.find("marsh_snare")
-	T.ok(snare_idx >= 0, "fenlure knows marsh_snare")
-	var hp_before := ram.hp
-	var ev := eng.take_turn({"kind": "move", "index": snare_idx})
-	T.ok(ram.hp < hp_before, "marsh_snare dealt damage")
-	T.eq(ram.stages["spd"], -1, "marsh_snare lowered speed by 1")
-	T.ok(ev.any(func(e): return e.get("t") == "stat" and e.get("key") == "spd" and e.get("stages") == -1), "emitted speed drop event")
+	# Kilnback: 4x weak to Water, 0.25x resistant to Fire
+	T.eq(TypeChart.multiplier_vs("Water", kiln.types()), 4.0)
+	T.eq(TypeChart.multiplier_vs("Fire", kiln.types()), 0.25)
+	# Cairnram: Water and Wind hit neutrally
+	T.eq(TypeChart.multiplier_vs("Water", ram.types()), 1.0)
+	T.eq(TypeChart.multiplier_vs("Wind", ram.types()), 1.0)
+	# Marsh Snare hurts, and leaves them open to more.
+	var foes := [{"species": "cairnram", "level": 15, "health": 2.0, "guard": 4, "plans": {"lunge": 1}}]
+	var r := BattleRules.create({"enemies": foes, "effort": 2}, [fen], 42)
+	var before: int = r.units.e0.hp
+	r.act("p0", "marsh_snare", "e0")
+	T.ok(r.units.e0.hp < before and r.units.e0.exposed > 0)

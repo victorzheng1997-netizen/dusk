@@ -2,24 +2,24 @@ class_name TypeChart
 extends RefCounted
 ## Dusk's six-type chart. Anything not listed is x1.
 
-const TYPES := ["Tide", "Ember", "Stone", "Gale", "Wild", "Gloom"]
+const TYPES := ["Water", "Fire", "Rock", "Wind", "Nature", "Dark"]
 
 const STRONG := {
-	"Tide": ["Ember", "Stone"],
-	"Ember": ["Wild", "Gloom"],
-	"Stone": ["Ember", "Gale"],
-	"Gale": ["Wild", "Gloom"],
-	"Wild": ["Tide", "Stone"],
-	"Gloom": ["Gloom", "Gale"],
+	"Water": ["Fire", "Rock"],
+	"Fire": ["Nature", "Dark"],
+	"Rock": ["Fire", "Wind"],
+	"Wind": ["Nature", "Dark"],
+	"Nature": ["Water", "Rock"],
+	"Dark": ["Dark", "Wind"],
 }
 
 const WEAK := {
-	"Tide": ["Tide", "Wild"],
-	"Ember": ["Tide", "Stone", "Ember"],
-	"Stone": ["Wild"],
-	"Gale": ["Stone"],
-	"Wild": ["Ember", "Gale"],
-	"Gloom": ["Ember"],
+	"Water": ["Water", "Nature"],
+	"Fire": ["Water", "Rock", "Fire"],
+	"Rock": ["Nature"],
+	"Wind": ["Rock"],
+	"Nature": ["Fire", "Wind"],
+	"Dark": ["Fire"],
 }
 
 

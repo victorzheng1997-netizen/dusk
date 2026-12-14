@@ -79,6 +79,18 @@ func test_music_follows_the_story_and_yields_to_cues():
 	T.ok(music.fight.playing and music.fight.stream.loop)
 	T.eq(music.fight.bus, &"Music")
 	T.ok(music.bed.volume_linear < 0.001)
+	music.settle("win")
+	music._process(1.0)
+	T.ok(music.ending.playing and not music.ending.stream.loop and not music.fight.playing, "a win has its own music")
+	T.ok(music.bed.volume_linear < 0.001)
+	music.in_battle = false
+	music.ending.stop()
+	music.in_battle = true
+	music._process(1.0)
+	T.ok(music.fight.playing, "the next fight starts as usual")
+	music.settle("")
+	music._process(1.0)
+	T.ok(not music.ending.playing and not music.fight.playing, "a quiet end")
 	music.in_battle = false
 	music._process(1.0)
 	T.eq(music.bed.stream, map_track)

@@ -76,13 +76,13 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			lettie = "Says she was in the city the night Ada died."
 		notes.append(_person("lettie", "Ada's cousin", lettie))
 	if "tinclaw" in party:
-		notes.append(_person("tinclaw", "Stone", "Keeps a biscuit in the tin. I can hear it rattle when we walk."))
+		notes.append(_person("tinclaw", "Rock", "Keeps a biscuit in the tin. I can hear it rattle when we walk."))
 	elif s.has_flag("saw_tinclaw"):
-		notes.append(_person("tinclaw", "Stone", "By the old skiff. Interested in Wick's biscuits."))
+		notes.append(_person("tinclaw", "Rock", "By the old skiff. Interested in Wick's biscuits."))
 	if "haarmoth" in party:
-		notes.append(_person("haarmoth", "Gale / Gloom", "Feels like rain on the brim of my hat. I keep checking the sky."))
+		notes.append(_person("haarmoth", "Wind / Dark", "Feels like rain on the brim of my hat. I keep checking the sky."))
 	elif s.has_flag("saw_haarmoth"):
-		notes.append(_person("haarmoth", "Gale / Gloom", "Flies off when I move."))
+		notes.append(_person("haarmoth", "Wind / Dark", "Flies off when I move."))
 	if file.has_clue("punch_cards"):
 		var note := "Punched every card at six. Last saw half the crew at supper."
 		if s.has_flag("ded_shift"):
@@ -117,7 +117,7 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			seal = "Wick lay down beside the seal. For once nobody was ringing the bell."
 		if s.has_flag("ring_spared"):
 			seal = "My scarf muffled the bell. We got past without a fight."
-		notes.append(_person("drownbell", "Tide / Gloom", seal))
+		notes.append(_person("drownbell", "Water / Dark", seal))
 	return notes
 
 

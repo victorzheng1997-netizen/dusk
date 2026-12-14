@@ -111,9 +111,8 @@ prologue. Ada's clock ticks once Rook winds it. [Design](superpowers/specs/2026-
 
 - Use Vic's experience to decide where Chapter 1 still needs work. Watch
   for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct.
-  Pike's Mourngull is level 11 and the party recovers after him, because
-  simulated players with only Wick and Gull won about half those fights and
-  then met Drownbell hurt. Ask Vic how both fights feel.
+  Every fight uses the new battle rules as of 13 December. Ask Vic how
+  Pike, Ferris and Drownbell feel.
 - Read the [eight-chapter storyboard](story/storyboard.md) before planning
   Chapter 2, *The Paper Trail*. **Vic is open to changing who the villain is.**
   Harrow's role, Ada's responsibility, the motives and the ending are all
@@ -193,13 +192,15 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   restores the lad's statement for old saves missing that clue. Haarmoth A has
   seafoam wings and trailing ribbons. Ferris A wears a yellow watch cap.
   See [marsh ambience and footsteps](audio/marsh.md).
-- Both wild fights are optional. Use Up from the top row of moves to
-  reach Switch, Befriend and Leave. At half health or less, offer food
-  to Tinclaw or sit still for Haarmoth. A wrong approach costs a turn.
+- Both wild fights are optional. Befriend is one of Rook's actions and
+  Leave sits beside End turn. At half health or less, or with its guard
+  broken, offer food to Tinclaw or sit still for Haarmoth. Reading one
+  gives a hint. A wrong approach costs Rook's action.
   Leaving keeps existing damage. A defeated wild creature returns on
   reload or reentry. A friend joins once, at full health.
 - Wick keeps her party slot. Switching costs a turn, with free replacement
-  after a faint. The finisher gains XP. A loss restores the whole party.
+  after a faint. Everyone in the party gains the same XP. A loss restores
+  the whole party.
   Deduce the midnight meeting to question Ferris instead of battling.
   Compare the time cards with the lad's statement, then
   inspect the tide gauge. The path east leads to the cannery.
@@ -210,7 +211,7 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   `early_report`. The teapot heals the party, and `@heal` does the same at
   the end of Pike's scene. Drownbell guards the office.
   Examine the muffled marsh bell and the pulley to calm Drownbell without
-  a fight. Peaceful resolutions grant the lead partner the same XP once.
+  a fight. Peaceful resolutions pay everyone the same XP once.
   See [cannery audio](audio/cannery.md).
 - Pair the report and ledger to earn `ded_payoff`. Away from the desk,
   return to the ledger for the reveal. Dismissing the painting saves
@@ -289,11 +290,11 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   `game/art/world/battle/<species>/`. Keep eight clear rows below the feet.
   `BattleFighter.FLAME_TEXELS` follows Wick's tail. Her light also responds
   to health, status and exertion. See the [battle sound notes](audio/battle.md).
-  `BattleScene` displays the state at each event because the engine resolves
-  the whole turn before playback. A burn has its own hurt cue with no shove.
+  `BattleRules` settles a choice before anything plays, so every event
+  carries the numbers to show at that moment. See [how fights work](#how-fights-work).
   Record the live encounter with
   `tools/shoot.sh tools/shots/battle_quay.json build/battle/quay`.
-  The separate `tools/shots/battle_moves.json` rehearses all ten moves,
+  The separate `tools/shots/battle_moves.json` rehearses eleven moves,
   including Gull's, without changing campaign progress.
 - **Milestone 2, chunk 3.** Gull waits on the upturned boat past the gate.
   Sit down and let Wick approach. Gull joins at level 10 and leads Rook
@@ -342,6 +343,23 @@ into it only with Vic's OK, such as after Vic plays the finished prologue. The c
   the 3D pass only. Keep world art at 64 texels per metre.
   Window size and audio levels are independent. The pause menu shows
   controls, and standing still near a target shows the current J action.
+
+## How fights work
+
+[The design](superpowers/specs/2026-12-13-dusk-battle-rework-design.md), approved by Vic on 13 December, owns the rules, the six fights and the screen. The [battle bible](battle-bible.md) owns types, levels, learning moves and traits.
+
+| File in `game/battle` | Job |
+|---|---|
+| `battle_rules.gd` | Every rule, with no knowledge of the screen |
+| `battle_plans.gd` | Picks what the enemies mean to do |
+| `battle_pilot.gd` | Plays the player's side well, for tools and tests |
+| `battle_scene.gd` | Runs a fight: asks the player, asks the rules, plays the answer |
+| `battle_hud.gd` | The screen |
+| `battle_stage.gd` | The fighters on the real map |
+
+Fights are in `game/data/battles.json`. `confront.ways` lists what Rook can use against whoever is behind one, `remarks` what they say in passing and `win` the music afterwards. Moves without art of their own borrow another's: see `LOOKS` in `battle_stage.gd`. Black Flame, Squall, Dive and Toll still need theirs.
+
+For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_fight.json` shows the Pike fight.
 
 ## Vic's decisions (don't reopen without asking)
 

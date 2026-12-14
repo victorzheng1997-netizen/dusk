@@ -5,7 +5,7 @@ extends RefCounted
 ## Categories:
 ##   maps      Cold ResourceLoader.load + instantiate + node/mesh/light/memory stats
 ##   physics   Active Walker + Follower + CameraRig 60 Hz tick cost on outdoor maps
-##   battle    BattleEngine + BattleAI throughput across all six encounters
+##   battle    BattleRules + BattlePilot throughput across all six encounters
 ##   story     DlgParser throughput on all .dlg scripts and GameData JSON decoding
 ##   save_case SaveSystem JSON round-trip and CasePages / CaseFile rebuild cost
 
@@ -216,46 +216,29 @@ func _bench_battles() -> Array:
 		var spec := GameData.battle(id)
 		if spec.is_empty():
 			continue
-		var enemy_spec: Dictionary = spec.get("enemy", {})
-		var foe_species: String = enemy_spec.get("species", "tinclaw")
-		var foe_level := int(enemy_spec.get("level", 8))
-		var use_duo: bool = id in ["marsh_gate", "pike", "ring"]
 		var turns := 0
 		var wins := 0
-		var ai_rng := RandomNumberGenerator.new()
 		var t0 := Time.get_ticks_usec()
 		for r in maxi(battle_runs, 1):
-			var wick := Creature.create("wick", 12)
-			var party: Array = [wick]
-			if use_duo:
+			var party: Array = [Creature.create("wick", 12)]
+			if id in ["marsh_gate", "pike", "ring"]:
 				party.append(Creature.create("gull", 10))
-			var foe := Creature.create(foe_species, foe_level)
-			var eng := BattleEngine.new(wick, foe, 1000 + r, party)
-			eng.wild = bool(spec.get("wild", false))
-			eng.friend_action = String(spec.get("friend_action", ""))
-			ai_rng.seed = 2000 + r
-			var guard := 0
-			while eng.result == "" and guard < 60:
-				guard += 1
-				var action: Dictionary
-				if eng.must_switch:
-					var slot := eng.first_reserve()
-					if slot < 0:
-						break
-					action = {"kind": "switch", "index": slot}
-				else:
-					var idx := BattleAI.choose(eng.player, eng.enemy, ai_rng)
-					action = {"kind": "move", "index": idx}
-				eng.take_turn(action)
-				turns += 1
-			if eng.result == "won":
-				wins += 1
+			var fight := BattleRules.create(spec, party, 1000 + r)
+			fight.events_on = false
+			while fight.result == "" and fight.round_no < 60:
+				while not fight.empty_places.is_empty():
+					fight.send_in(fight.reserves()[0].id)
+				for c in BattlePilot.plan(fight):
+					fight.act(c[0], c[1], c[2])
+				fight.end_round()
+			turns += fight.round_no
+			wins += int(fight.result == "won")
 		var elapsed_ms := (Time.get_ticks_usec() - t0) / 1000.0
 		var us_per_turn := (elapsed_ms * 1000.0) / float(maxi(turns, 1))
 		var turns_per_sec := float(turns) / maxf(elapsed_ms / 1000.0, 0.000001)
 		rows.append({
 			"battle": id,
-			"foe": "%s lv%d" % [foe_species, foe_level],
+			"foe": ", ".join(spec.enemies.map(func(d): return "%s lv%d" % [d.species, d.level])),
 			"runs": battle_runs,
 			"turns": turns,
 			"avg_turns": float(turns) / float(maxi(battle_runs, 1)),

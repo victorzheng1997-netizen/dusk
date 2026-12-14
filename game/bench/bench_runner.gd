@@ -360,8 +360,8 @@ func _load_battle_view(spec: Dictionary) -> void:
 	_wick.hide()
 	var fx := BattleEffects.new()
 	stage.add_child(fx)
-	var player := stage._spawn("player", spec.player, left)
-	var foe := stage._spawn("enemy", spec.foe, right)
+	var player := stage._spawn("p0", spec.player, false, left)
+	var foe := stage._spawn("e0", spec.foe, true, right)
 	player.set_physics_process(true)
 	foe.set_physics_process(true)
 	var fill := _rook.get_node("Fill") as OmniLight3D

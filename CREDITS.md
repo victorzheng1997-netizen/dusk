@@ -95,8 +95,8 @@ listed here, people and models alike.
   battle sprites, the harbour texture and prop kit, UI frames, battle
   backdrop and title art, and the first draft of the harbour story script.
   Sol painted image-generation references first, then reduced and
-  hand-cleaned them to the grid. Credited as co-author on the commits that
-  contain its work.
+  hand-cleaned them to the grid. The eight flat type icons. Credited as
+  co-author on the commits that contain its work.
 - **Gemini 4 Neon** (Google, via Antigravity): dev tools. The event-driven
   shot director, `tools/shoot.sh` (clips, stills and contact sheets from shot
   lists), `tools/setup.sh` and `tools/dev.sh`. Independent narrative reviews
@@ -121,6 +121,7 @@ listed here, people and models alike.
   the [city references](art/reference/prologue/city/family-ab.png).
   Title harbour mist, lighthouse beam, flame particles and water reflections.
   The lantern app icon: concepts, final shape and Mac export.
+  Design review of the battle rework and early tuning of its rules.
 - **Gemini 4 Hydrogen** (Google, via Antigravity), working for Neon: art direction
   and the image prompt for the app icon's lantern painting.
 - **Nano Banana** (Google, via Antigravity; the exact version was not
@@ -135,7 +136,8 @@ listed here, people and models alike.
 
 - GPT-6.3 Astra composed Dusk, Harbour, City and Inquiry, built the MIDI
   renderer and integrated the score with the game.
-- Claude Opus 5.5 composed Ada and Farewell.
+- Claude Opus 5.5 composed Ada, Farewell and the three short pieces after a fight.
+  New friend quotes Neon's Wick.
 - Gemini 4 Neon composed Wick and Battle.
 - Instruments from S. Christian Collins' [GeneralUser GS 2.0.3](https://www.schristiancollins.com/generaluser),
   rendered offline with TinySoundFont. See the [bank license](https://github.com/mrbumpy409/GeneralUser-GS/blob/684543d5e5efaef08d02be50dcda8d552478fa60/documentation/LICENSE.txt)

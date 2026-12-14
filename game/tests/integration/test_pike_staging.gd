@@ -77,8 +77,7 @@ func test_pike_gives_ground_and_looks_at_window():
 		cues.append("%s:%s" % [actor, pose])
 	)
 
-	h.battle.autoplay = true
-	h.battle.autoplay_move = 2
+	h.battle.autoplay = "lose"
 	h.battle.text_time = 0
 	h.battle.battle_seed = 4
 	for c in Game.state.party:
@@ -132,8 +131,7 @@ func test_pike_leaves_before_private_wick_exchange():
 		cues.append("%s:%s" % [actor, pose])
 	)
 
-	h.battle.autoplay = true
-	h.battle.autoplay_move = 0
+	h.battle.autoplay = "win"
 	h.battle.text_time = 0
 	h.battle.battle_seed = 4
 	# Ensure a clean victory.
@@ -199,8 +197,7 @@ func test_pike_staging_retries_fast_skips_and_saved_state():
 	# 2. Fast-skip through confrontation + loss, then retry and walk away.
 	for c in Game.state.party:
 		c.hp = 1
-	h.battle.autoplay = true
-	h.battle.autoplay_move = 2
+	h.battle.autoplay = "lose"
 	h.battle.text_time = 0
 	h.battle.battle_seed = 4
 	T.ok(h.interact())
@@ -220,7 +217,7 @@ func test_pike_staging_retries_fast_skips_and_saved_state():
 	for c in Game.state.party:
 		c.level = 20
 		c.hp = c.max_hp()
-	h.battle.autoplay_move = 0
+	h.battle.autoplay = "win"
 	T.ok(h.interact())
 	T.ok(await _advance_until(h, func(): return not h.dialogue.is_open(), 0, 2600), "fast-skip win aftermath")
 	await _step_physics(40)

@@ -43,7 +43,7 @@ Start with what the person is doing, what they want from the listener and what t
 | Lettie | Protects her dignity. Thinks about who can see her talking to Rook. | Her debt is hard to admit. Give her a chance to push back or change the subject. |
 | The lad | Tries to sound like Coyle. Volunteers an alibi when rattled. | He works with Ferris's brother. Keep them distinct. |
 | Ferris | Thinks in shifts, wages and what his younger brother stands to lose. | Work details should explain his decision to risk his job. |
-| Pike | Falls back on procedure. Gets specific when a fact might protect him. | Track who can hear him and whose name is on the paperwork. |
+| Pike | Falls back on procedure. Gets specific when a fact might protect him. Scared, not evil. Kinder to animals than to people. | Track who can hear him and whose name is on the paperwork. He begs or stalls before he threatens. |
 
 For a new speaker, try having them get Rook out of the rain. Who fetches a towel? Who complains about the floor? Who quietly opens the door? Cover the names and see if the difference survives.
 

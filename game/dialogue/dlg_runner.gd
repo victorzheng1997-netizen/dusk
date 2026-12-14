@@ -70,10 +70,10 @@ func next() -> Dictionary:
 			"goto":
 				_jump(c.arg)
 			"if":
-				if _holds(c.arg):
+				if holds(_state, c.arg):
 					_jump(c.label)
 			"ifnot":
-				if not _holds(c.arg):
+				if not holds(_state, c.arg):
 					_jump(c.label)
 			"sound":
 				return {"t": "sound", "id": c.arg}
@@ -82,17 +82,8 @@ func next() -> Dictionary:
 				var flag := "reward_" + str(c.arg)
 				if _state.has_flag(flag):
 					continue
-				var foe: Dictionary = GameData.battle(c.arg).enemy
-				var amount := BattleEngine.xp_reward(foe.species, int(foe.level), false)
-				for member: Creature in _state.party:
-					if member.fainted():
-						continue
-					_state.set_flag(flag)
-					var levels := member.gain_xp(amount)
-					var line := "%s gains %d experience." % [member.display_name(), amount]
-					if not levels.is_empty():
-						line += " Level %d reached." % member.level
-					return {"t": "narr", "text": line}
+				_state.set_flag(flag)
+				return {"t": "narr", "text": " ".join(_state.reward(BattleRules.reward(GameData.battle(c.arg))))}
 			"heal":
 				_state.heal_everyone()
 				return {"t": "heal"}
@@ -128,7 +119,7 @@ func choices_ahead() -> Array:
 			"line", "narr", "card", "beat", "battle", "reward", "end":
 				return []
 			"goto", "if", "ifnot":
-				if c.op == "goto" or _holds(c.arg) == (c.op == "if"):
+				if c.op == "goto" or holds(_state, c.arg) == (c.op == "if"):
 					cmds = _nodes.get(c.arg if c.op == "goto" else c.label, [])
 					pc = 0
 	return []
@@ -169,12 +160,13 @@ func choose(i: int) -> void:
 	_jump(opts[i].label)
 
 
-func _holds(condition: String) -> bool:
+## True for a flag, "clue_<id>" for a clue, or "party_full".
+static func holds(state: GameStateData, condition: String) -> bool:
 	if condition.begins_with("clue_"):
-		return _state.case_file.has_clue(condition.trim_prefix("clue_"))
+		return state.case_file.has_clue(condition.trim_prefix("clue_"))
 	if condition == PARTY_FULL:
-		return _state.party.size() >= PARTY_MAX
-	return _state.has_flag(condition)
+		return state.party.size() >= PARTY_MAX
+	return state.has_flag(condition)
 
 
 func _jump(label: String) -> void:

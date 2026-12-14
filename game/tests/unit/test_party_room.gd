@@ -92,13 +92,10 @@ func test_a_rest_heals_everyone():
 
 func test_befriending_with_a_full_party_works_and_asks_who_rests():
 	_full()
-	var wild := Creature.create("drownbell", 10)
-	wild.hp = 1
-	var e := BattleEngine.new(Game.state.party[0], wild, 1, Game.state.party)
-	e.wild = true
-	e.friend_action = "wait"
-	e.take_turn({"kind": "friend", "choice": "wait"})
-	T.eq(e.result, "befriended")
+	var r := BattleRules.create(GameData.battle("wild_haarmoth"), Game.state.party, 1)
+	r.units.e0.hp = 1
+	r.act("rook", "befriend", "wait")
+	T.eq(r.result, "befriended")
 	# Someone already resting can't join twice.
 	Game.state.party.pop_back()
 	Game.state.resting.append(Creature.create("haarmoth", 12))

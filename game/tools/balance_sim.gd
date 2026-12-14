@@ -1,18 +1,16 @@
 extends SceneTree
-## Plays a chapter's fights many times with the real BattleEngine and prints
+## Plays a chapter's fights many times with the real BattleRules and prints
 ## how hard each one is. Run it with tools/balance.sh, which lists the options.
 
-const MAX_TURNS := 100
+const MAX_ROUNDS := 40
 const MAX_TRIES := 40
-const ROLLOUTS := 14
-const EXPERT_RUNS := 100
+const PLANNER_RUNS := 100
 const TABLES := ["battles", "species", "moves"]
-## Simulated players, worst to best informed.
-##   masher   the first move every time
-##   casual   usually the strongest hit, sometimes anything, never switches
-##   careful  switches to good matchups and opens with status moves
-##   expert   tries every option ahead of time and takes the best
-const PLAYERS := ["masher", "casual", "careful"]
+## Simulated players, worst to best.
+##   masher   the strongest hit every time, never uses Rook or reads a plan
+##   casual   usually the strongest hit, uses Rook when the need is obvious
+##   planner  tries orders ahead of time against what the enemies have shown
+const PLAYERS := ["masher", "casual", "planner"]
 const TOO_HARD := 60.0
 
 var rng := RandomNumberGenerator.new()
@@ -45,7 +43,7 @@ func _report() -> int:
 			"--only": only = value.split(",", false)
 			"--set": sets.append_array(value.split(",", false))
 			"--why": why = value
-			"--expert": players.append("expert")
+			"--quick": players.erase("planner")
 			"--runs", "--seed":
 				if not value.is_valid_int() or int(value) < 1:
 					return _fail("%s needs a whole number above 0" % key)
@@ -114,21 +112,27 @@ static func check_route(r: Dictionary) -> String:
 
 
 ## Changes one number in the loaded data, never the file. The path is the
-## table, then the keys: battles.pike.enemy.level=11.
+## table, then the keys: battles.pike.enemies.0.level=11.
 static func apply_set(change: String) -> String:
 	var keys := change.get_slice("=", 0).split(".")
 	var value := change.substr(change.get_slice("=", 0).length() + 1)
 	if not value.is_valid_float() or keys.size() < 3 or not keys[0] in TABLES:
-		return "--set needs a table, a path and a number, like battles.pike.enemy.level=11"
-	var at: Dictionary = GameData._table(keys[0])
+		return "--set needs a table, a path and a number, like battles.pike.enemies.0.level=11"
+	var at = GameData._table(keys[0])
 	for i in range(1, keys.size() - 1):
-		if not at.get(keys[i]) is Dictionary:
+		at = _inside(at, keys[i])
+		if not (at is Dictionary or at is Array):
 			return "nothing at '%s'" % ".".join(keys.slice(0, i + 1))
-		at = at[keys[i]]
-	if not at.get(keys[-1]) is float:
+	if not at is Dictionary or not at.get(keys[-1]) is float:
 		return "no number at '%s'" % ".".join(keys)
 	at[keys[-1]] = float(value)
 	return ""
+
+
+static func _inside(at: Variant, key: String) -> Variant:
+	if at is Array:
+		return at[int(key)] if key.is_valid_int() and int(key) < at.size() else null
+	return at.get(key)
 
 
 # Playing through -----------------------------------------------------------
@@ -140,7 +144,7 @@ func _simulate(players: Array, rng_seed: int) -> Dictionary:
 	for path in route.paths:
 		for habit in ["rests", "rushes"]:
 			for player in players:
-				for i in (mini(runs, EXPERT_RUNS) if player == "expert" else runs):
+				for i in (mini(runs, PLANNER_RUNS) if player == "planner" else runs):
 					_play(path, habit, player, out)
 	return out
 
@@ -157,10 +161,7 @@ func _play(path: String, habit: String, player: String, out: Dictionary) -> void
 				if habit == "rests":
 					_heal(party)
 			"reward":
-				var foe: Dictionary = GameData.battle(step.reward).enemy
-				var up := party.filter(func(c): return not c.fainted())
-				if not up.is_empty():
-					up[0].gain_xp(BattleEngine.xp_reward(foe.species, int(foe.level), false))
+				_pay(party, step.reward)
 			"fight", "befriend":
 				var id: String = step.values()[0]
 				var first := {}
@@ -169,9 +170,11 @@ func _play(path: String, habit: String, player: String, out: Dictionary) -> void
 					if attempt == 0:
 						first = r
 					first.tries = attempt + 1
+					if r.result != "lost":
+						_pay(party, id)
 					if r.result == "befriended":
-						var b := GameData.battle(id)
-						party.append(Creature.create(b.enemy.species, int(b.enemy.level)))
+						var d: Dictionary = GameData.battle(id).enemies[0]
+						party.append(Creature.create(d.species, int(d.level)))
 					if r.result != "lost":
 						break
 					_heal(party)
@@ -189,138 +192,121 @@ func _heal(party: Array) -> void:
 		c.heal_full()
 
 
+func _pay(party: Array, id: String) -> void:
+	for c: Creature in party:
+		c.gain_xp(BattleRules.reward(GameData.battle(id)))
+
+
 func _fight(id: String, party: Array, player: String, friend: bool) -> Dictionary:
 	var b := GameData.battle(id)
-	var lead: Creature = null
-	for c: Creature in party:
-		for key in Creature.STAT_KEYS:
-			c.stages[key] = 0
-		if lead == null and not c.fainted():
-			lead = c
-	var e := BattleEngine.new(lead, Creature.create(b.enemy.species, int(b.enemy.level)), rng.randi(), party)
-	e.wild = b.get("wild", false)
-	e.friend_action = b.get("friend_action", "")
-	var memory := {}
-	while e.result == "" and e.turn < MAX_TURNS:
-		e.take_turn(_action(player, e, memory, friend))
+	var r := BattleRules.create(b, party, rng.randi())
+	r.events_on = false
+	r.can_confront = not b.get("confront", {}).get("ways", []).is_empty()
+	while r.result == "" and r.round_no < MAX_ROUNDS:
+		while not r.empty_places.is_empty():
+			r.send_in(r.reserves()[0].id)
+		var foe: BattleRules.Unit = r.foes()[0]
+		if friend and (foe.hp * 2 <= foe.top or foe.open > 0):
+			r.act("rook", "befriend", r.friend_action)
+		else:
+			match player:
+				"masher": _mash(r, friend)
+				"casual": _casual(r, friend)
+				"planner":
+					for c in BattlePilot.plan(r):
+						r.act(c[0], c[1], c[2])
+		if r.result == "":
+			r.end_round()
+	r.settle()
 	var hp := 0.0
 	for c: Creature in party:
 		hp += c.hp / float(c.max_hp()) / party.size()
-	return {"result": e.result if e.result != "" else "lost", "turns": e.turn, "hp": hp,
+	return {"result": r.result if r.result != "" else "lost", "turns": r.round_no, "hp": hp,
 		"down": party.filter(func(c): return c.fainted()).size()}
 
 
 # Players -------------------------------------------------------------------
 
-func _action(player: String, e: BattleEngine, memory: Dictionary, friend := false) -> Dictionary:
-	if friend and not e.must_switch and e.enemy.hp * 2 <= e.enemy.max_hp():
-		return {"kind": "friend", "choice": e.friend_action}
-	if player == "expert" and not friend:
-		return _look_ahead(e)
-	var bench := range(e.party.size()).filter(func(i): return e.can_switch(i))
-	if e.must_switch:
-		if player in ["masher", "casual"]:
-			return {"kind": "switch", "index": bench[0]}
-		bench.sort_custom(func(a, b): return _matchup(e.party[a], e.enemy) > _matchup(e.party[b], e.enemy))
-		return {"kind": "switch", "index": bench[0]}
-	if player == "masher":
-		return {"kind": "move", "index": 0}
-	if player == "casual":
+## [command, target, damage] of their strongest hit. `gentle` avoids knocking
+## out something Rook wants to befriend.
+func _strongest(r: BattleRules, who: String, gentle := false) -> Array:
+	var best := ["", "", -1]
+	for d in r.commands(who):
+		if not d.ok or d.get("category", "status") == "status":
+			continue
+		for target: String in r.targets(who, d.id):
+			var total := 0
+			for foe in (r.foes() if target == "all" else [r.units[target]]):
+				var amount: int = r.hit(r.units[who], d.id, foe).amount
+				total += -50 if gentle and amount >= foe.hp else mini(amount, foe.hp)
+			if total > best[2]:
+				best = [d.id, target, total]
+	return best
+
+
+func _mash(r: BattleRules, friend: bool) -> void:
+	for u in r.friends():
+		var pick := _strongest(r, u.id, friend)
+		if pick[0] != "" and r.result == "":
+			r.act(u.id, pick[0], pick[1])
+
+
+func _casual(r: BattleRules, friend: bool) -> void:
+	var late := rng.randf() < 0.3
+	if not late:
+		_casual_rook(r)
+	var team := r.friends().map(func(u): return u.id)
+	if rng.randf() < 0.5:
+		team.reverse()
+	for who: String in team:
+		if r.result != "" or not who in r.left_to_act():
+			continue
+		var pick := _strongest(r, who, friend)
 		if rng.randf() < 0.3:
-			return {"kind": "move", "index": rng.randi_range(0, e.player.moves.size() - 1)}
-		return {"kind": "move", "index": _strongest(e)}
-	if e.turn - int(memory.get("switched", -9)) > 2:
-		var best := -1
-		var best_score := _matchup(e.player, e.enemy) + 0.12
-		for i in bench:
-			var score := _matchup(e.party[i], e.enemy)
-			if score > best_score:
-				best_score = score
-				best = i
-		if best >= 0:
-			memory.switched = e.turn
-			return {"kind": "switch", "index": best}
-	if e.enemy.status == "" and e.enemy.hp * 2 > e.enemy.max_hp() and rng.randf() < 0.5:
-		for i in e.player.moves.size():
-			var m := GameData.move(e.player.moves[i])
-			if m.category == "status" and m.get("effect", {}).get("kind", "") == "status":
-				return {"kind": "move", "index": i}
-	return {"kind": "move", "index": _strongest(e)}
+			var all := r.commands(who).filter(func(d): return d.ok and d.id != "switch")
+			var d: Dictionary = all[rng.randi_range(0, all.size() - 1)]
+			var at := r.targets(who, d.id)
+			pick = [d.id, at[rng.randi_range(0, at.size() - 1)]]
+		if pick[0] != "":
+			r.act(who, pick[0], pick[1])
+	if late:
+		_casual_rook(r)
 
 
-## Plays every option to the end several times and keeps the best.
-func _look_ahead(e: BattleEngine) -> Dictionary:
-	var options := []
-	if not e.must_switch:
-		for i in e.player.moves.size():
-			options.append({"kind": "move", "index": i})
-	for i in e.party.size():
-		if e.can_switch(i):
-			options.append({"kind": "switch", "index": i})
-	var best: Dictionary = options[0]
-	var best_score := -1.0
-	for option in options:
-		var score := 0.0
-		for n in ROLLOUTS:
-			var party := e.party.map(_copy)
-			var trial := BattleEngine.new(party[e.party.find(e.player)], _copy(e.enemy), rng.randi(), party)
-			trial.must_switch = e.must_switch
-			trial.turn = e.turn
-			trial.take_turn(option)
-			var memory := {"switched": trial.turn}
-			while trial.result == "" and trial.turn < MAX_TURNS:
-				trial.take_turn(_action("careful", trial, memory))
-			if trial.result == "won":
-				score += 1.0
-				for c: Creature in party:
-					score += 0.3 * c.hp / c.max_hp() / party.size()
-		if score > best_score:
-			best_score = score
-			best = option
-	return best
-
-
-func _copy(c: Creature) -> Creature:
-	var n := Creature.new()
-	for key in ["species_id", "level", "xp", "hp", "status", "status_turns"]:
-		n.set(key, c.get(key))
-	n.moves = c.moves.duplicate()
-	n.stages = c.stages.duplicate()
-	return n
-
-
-## Average damage of one move, misses included.
-static func expected(a: Creature, d: Creature, id: String) -> float:
-	var m := GameData.move(id)
-	if m.category == "status":
-		return 0.0
-	var physical: bool = m.category == "physical"
-	var f := floorf(floorf(2.0 * a.level / 5.0 + 2.0) * m.power * a.stat("atk" if physical else "foc")
-		/ maxi(d.stat("def" if physical else "res"), 1) / 50.0) + 2.0
-	if a.types().has(m.type):
-		f *= 1.25
-	if (physical and a.status == "Burned") or (m.type == "Ember" and a.status == "Soaked"):
-		f *= 0.5
-	return f * TypeChart.multiplier_vs(m.type, d.types()) * 0.925 * m.accuracy / 100.0
-
-
-static func _best_hit(a: Creature, d: Creature) -> float:
-	var best := 0.0
-	for id in a.moves:
-		best = maxf(best, expected(a, d, id))
-	return best
-
-
-func _matchup(c: Creature, foe: Creature) -> float:
-	return _best_hit(c, foe) / maxf(foe.hp, 1) - _best_hit(foe, c) / maxf(c.hp, 1)
-
-
-func _strongest(e: BattleEngine) -> int:
-	var best := 0
-	for i in e.player.moves.size():
-		if expected(e.player, e.enemy, e.player.moves[i]) > expected(e.player, e.enemy, e.player.moves[best]):
-			best = i
-	return best
+## What most people would do: help whoever is badly hurt, use a clue, step in
+## for somebody in danger, otherwise read or encourage. Sometimes forgets.
+func _casual_rook(r: BattleRules) -> void:
+	if r.result != "" or rng.randf() < 0.12:
+		return
+	var coming := {}
+	var plans := r.forecast()
+	for id in plans:
+		for hits in plans[id]:
+			for h in hits:
+				coming[h.target] = coming.get(h.target, 0) + h.amount
+	var worst := ""
+	for id: String in r.targets("rook", "patch"):
+		if id in r.field and (worst == "" or r.units[id].hp * r.units[worst].top < r.units[worst].hp * r.units[id].top):
+			worst = id
+	if worst != "" and r.units[worst].hp * 2 < r.units[worst].top:
+		r.act("rook", "patch", worst)
+		return
+	if not r.targets("rook", "confront").is_empty() and rng.randf() < 0.5:
+		r.act("rook", "confront", "none")
+		return
+	for u in r.friends():
+		var other := r.partner(u.id)
+		if other != "" and r.units[other].hp <= coming.get(other, 0) and u.hp > coming.get(other, 0) and rng.randf() < 0.6:
+			if not r.act("rook", "call", u.id).is_empty():
+				return
+	var unread := r.foes().filter(func(u): return not u.known)
+	if not unread.is_empty() or rng.randf() < 0.5:
+		var at: Array = r.targets("rook", "read")
+		r.act("rook", "read", unread[0].id if not unread.is_empty() else (at[0] if not at.is_empty() else ""))
+		return
+	var ready := r.targets("rook", "steady")
+	if not ready.is_empty():
+		r.act("rook", "steady", ready[rng.randi_range(0, ready.size() - 1)])
 
 
 # Reports -------------------------------------------------------------------
@@ -369,12 +355,10 @@ static func summary(results: Array) -> Dictionary:
 		"hp": 100.0 * hp / w, "down": down / w}
 
 
-## Speed and average damage both ways, for everyone who could be in the fight.
+## What every hit does both ways, for everyone who could be in the fight.
 func _explain(id: String) -> void:
-	var enemy: Dictionary = GameData.battle(id).enemy
-	var foe := Creature.create(enemy.species, int(enemy.level))
-	print("%s: %s level %d, %d HP, speed %d" % [id, foe.display_name(), foe.level, foe.hp, foe.stat("spd")])
-	print("Average damage, misses included. Joining levels, full health, no status.")
+	var b := GameData.battle(id)
+	print("Damage to a full guard, then to an open one. Joining levels, nothing else going on.")
 	var party := [Creature.create(route.start.species, int(route.start.level))]
 	for path in route.paths:
 		for step: Dictionary in route.paths[path]:
@@ -382,15 +366,23 @@ func _explain(id: String) -> void:
 			if step.has("join"):
 				c = Creature.create(step.join, int(step.level))
 			elif step.has("befriend"):
-				var b: Dictionary = GameData.battle(step.befriend).enemy
-				c = Creature.create(b.species, int(b.level))
+				var d: Dictionary = GameData.battle(step.befriend).enemies[0]
+				c = Creature.create(d.species, int(d.level))
 			if c and not party.any(func(p): return p.species_id == c.species_id):
 				party.append(c)
 	for c: Creature in party:
-		var faster := "moves first" if c.stat("spd") > foe.stat("spd") else ("a coin toss" if c.stat("spd") == foe.stat("spd") else "moves second")
-		print("\n%s level %d, %d HP, speed %d, %s" % [c.display_name(), c.level, c.hp, c.stat("spd"), faster])
-		for side in [[c, foe, "deals"], [foe, c, "takes"]]:
-			for move in side[0].moves:
+		var r := BattleRules.create(b, [c], 1)
+		print("\n%s level %d, %d HP, speed %d" % [c.display_name(), c.level, c.hp, c.stat("spd")])
+		for foe in r.foes():
+			print("  against %s level %d, %d HP, speed %d, guard %d" % [foe.c.display_name(), foe.c.level, foe.hp, foe.c.stat("spd"), foe.guard])
+			for move in c.moves:
 				if GameData.move(move).category != "status":
-					var hit := expected(side[0], side[1], move)
-					print("  %s %-13s%5.1f   %d to knock out" % [side[2], GameData.move(move).name, hit, ceili(side[1].hp / hit)])
+					var shut := r.hit(r.units.p0, move, foe)
+					foe.open = 1
+					var wide := r.hit(r.units.p0, move, foe)
+					foe.open = 0
+					print("    deals %-13s%3d %3d   guard %d" % [GameData.move(move).name, shut.amount, wide.amount, shut.guard])
+			for move in foe.kit:
+				for part in [move, GameData.move(move).get("then", "")]:
+					if part != "" and GameData.move(part).category != "status":
+						print("    takes %-13s%3d" % [GameData.move(part).name, r.hit(foe, part, r.units.p0).amount])

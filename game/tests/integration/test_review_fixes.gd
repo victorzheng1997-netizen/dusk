@@ -144,11 +144,3 @@ func test_run_returns_when_dialogue_ends_immediately():
 	T.ok(not Game.busy)
 	b.free()
 	Game.load_story()
-
-
-# HP bars follow the hit being shown, not the end of the turn.
-func test_damage_events_carry_hp_after_hit():
-	var b := BattleEngine.new(Creature.create("wick", 12), Creature.create("tinclaw", 8), 3)
-	for e in b.take_turn({"kind": "move", "index": 1}):
-		if e.t == "damage":
-			T.ok(e.has("hp"), "damage event has hp")

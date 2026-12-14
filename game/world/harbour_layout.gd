@@ -11,12 +11,13 @@ const PIER_END_Z := 14.0
 const GULL_PERCH := Vector3(20.5, 0, 1.6)
 const LANDING := Vector3(22.5, 0, 2.0)
 const SPAWN := Vector3(0, 0, 1)
+## Fights in the world. `owner` moves whoever is behind one out of the way.
 const ARENAS := {
-	"pike": {"centre": Vector3(-4.4,0,1.13), "spread": 1.68, "rook_back": 1.5},
+	"pike": {"centre": Vector3(-4.4,0,1.13), "spread": 1.68, "rook_back": 1.5, "owner": Vector3(4.05, 0, -0.25)},
 	"ring": {"centre": Vector3(4.72,0,1.25), "spread": 1.84, "rook_back": 1.56},
 	"wild_tinclaw": {"centre": Vector3(-13.5, 0, 2.35), "spread": 1.65, "rook_back": 1.5},
 	"wild_haarmoth": {"centre": Vector3(0, 0, -3.35), "spread": 1.65, "rook_back": 1.5},
-	"marsh_gate": {"centre": Vector3(13.5, 0, 2.0), "spread": 1.65, "rook_back": 1.5},
+	"marsh_gate": {"centre": Vector3(13.5, 0, 2.0), "spread": 1.65, "rook_back": 1.5, "owner": Vector3(4.05, 0, 0)},
 	"lad_quay": {"centre": Vector3(14.0, 0, 1.4), "spread": 1.6, "rook_back": 1.6},
 }
 

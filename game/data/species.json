@@ -3,8 +3,8 @@
     "id": "wick",
     "name": "Wick",
     "types": [
-      "Ember",
-      "Gloom"
+      "Fire",
+      "Dark"
     ],
     "base": {
       "hp": 55,
@@ -18,11 +18,11 @@
     "learnset": [
       [
         1,
-        "ember_flick"
+        "lunge"
       ],
       [
         1,
-        "lunge"
+        "ember_flick"
       ],
       [
         8,
@@ -30,7 +30,7 @@
       ],
       [
         11,
-        "hold_fast"
+        "black_flame"
       ]
     ]
   },
@@ -38,7 +38,7 @@
     "id": "tinclaw",
     "name": "Tinclaw",
     "types": [
-      "Stone"
+      "Rock"
     ],
     "base": {
       "hp": 60,
@@ -67,7 +67,7 @@
   "drownbell": {
     "id": "drownbell",
     "name": "Drownbell",
-    "types": ["Tide", "Gloom"],
+    "types": ["Water", "Dark"],
     "base": {"hp": 89, "atk": 68, "def": 63, "foc": 52, "res": 60, "spd": 34},
     "xp_yield": 110,
     "learnset": [[1, "lunge"], [1, "brine_spray"], [6, "low_growl"], [11, "hold_fast"]]
@@ -75,7 +75,7 @@
   "haarmoth": {
     "id": "haarmoth",
     "name": "Haarmoth",
-    "types": ["Gale", "Gloom"],
+    "types": ["Wind", "Dark"],
     "base": {"hp": 59, "atk": 35, "def": 52, "foc": 56, "res": 74, "spd": 64},
     "xp_yield": 68,
     "learnset": [[1, "gust"], [1, "hold_fast"], [7, "low_growl"]]
@@ -84,7 +84,7 @@
     "id": "gull",
     "name": "Mourngull",
     "types": [
-      "Gale"
+      "Wind"
     ],
     "base": {
       "hp": 50,
@@ -107,13 +107,17 @@
       [
         9,
         "mourning_cry"
+      ],
+      [
+        10,
+        "squall"
       ]
     ]
   },
   "kilnback": {
     "id": "kilnback",
     "name": "Kilnback",
-    "types": ["Ember", "Stone"],
+    "types": ["Fire", "Rock"],
     "base": {"hp": 84, "atk": 66, "def": 86, "foc": 72, "res": 62, "spd": 28},
     "xp_yield": 92,
     "learnset": [[1, "ember_flick"], [1, "shell_up"], [8, "banked_coal"], [13, "kiln_heave"]]
@@ -121,7 +125,7 @@
   "fenlure": {
     "id": "fenlure",
     "name": "Fenlure",
-    "types": ["Wild", "Tide"],
+    "types": ["Nature", "Water"],
     "base": {"hp": 66, "atk": 52, "def": 54, "foc": 78, "res": 70, "spd": 74},
     "xp_yield": 94,
     "learnset": [[1, "brine_spray"], [1, "marsh_snare"], [9, "low_growl"], [14, "undertow"]]
@@ -129,7 +133,7 @@
   "cairnram": {
     "id": "cairnram",
     "name": "Cairnram",
-    "types": ["Wild", "Stone"],
+    "types": ["Nature", "Rock"],
     "base": {"hp": 76, "atk": 82, "def": 78, "foc": 38, "res": 54, "spd": 52},
     "xp_yield": 96,
     "learnset": [[1, "lunge"], [1, "hold_fast"], [9, "bramble_rush"], [14, "slate_charge"]]
@@ -137,7 +141,7 @@
   "thistlehop": {
     "id": "thistlehop",
     "name": "Thistlehop",
-    "types": ["Wild", "Gale"],
+    "types": ["Nature", "Wind"],
     "base": {"hp": 46, "atk": 57, "def": 38, "foc": 39, "res": 48, "spd": 88},
     "xp_yield": 55,
     "learnset": [[1, "lunge"], [1, "gust"], [7, "springheel"], [11, "hold_fast"]]
@@ -145,7 +149,7 @@
   "bellfry": {
     "id": "bellfry",
     "name": "Bellfry",
-    "types": ["Gale", "Stone"],
+    "types": ["Wind", "Rock"],
     "base": {"hp": 48, "atk": 39, "def": 58, "foc": 57, "res": 61, "spd": 69},
     "xp_yield": 62,
     "learnset": [[1, "gust"], [1, "hold_fast"], [8, "echo_chamber"], [12, "low_growl"]]
@@ -153,7 +157,7 @@
   "briarhound": {
     "id": "briarhound",
     "name": "Briarhound",
-    "types": ["Wild", "Gloom"],
+    "types": ["Nature", "Dark"],
     "base": {"hp": 73, "atk": 79, "def": 56, "foc": 40, "res": 60, "spd": 67},
     "xp_yield": 86,
     "learnset": [[1, "lunge"], [1, "low_growl"], [10, "thornbound"], [14, "hold_fast"]]
@@ -161,7 +165,7 @@
   "sootmouse": {
     "id": "sootmouse",
     "name": "Sootmouse",
-    "types": ["Ember"],
+    "types": ["Fire"],
     "base": {"hp": 44, "atk": 39, "def": 38, "foc": 65, "res": 52, "spd": 85},
     "xp_yield": 55,
     "learnset": [[1, "ember_flick"], [1, "lunge"], [8, "cinder_scatter"], [12, "hold_fast"]]
@@ -169,7 +173,7 @@
   "cindermoor": {
     "id": "cindermoor",
     "name": "Cindermoor",
-    "types": ["Ember", "Wild"],
+    "types": ["Fire", "Nature"],
     "base": {"hp": 65, "atk": 52, "def": 76, "foc": 53, "res": 58, "spd": 36},
     "xp_yield": 71,
     "learnset": [[1, "ember_flick"], [1, "lunge"], [9, "smouldercoat"], [13, "bramble_rush"]]
@@ -177,7 +181,7 @@
   "steamussel": {
     "id": "steamussel",
     "name": "Steamussel",
-    "types": ["Tide", "Ember"],
+    "types": ["Water", "Fire"],
     "base": {"hp": 61, "atk": 32, "def": 64, "foc": 62, "res": 82, "spd": 24},
     "xp_yield": 68,
     "learnset": [[1, "brine_spray"], [1, "shell_up"], [9, "scalding_jet"], [13, "ember_flick"]]

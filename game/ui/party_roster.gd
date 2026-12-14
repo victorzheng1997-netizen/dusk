@@ -61,7 +61,7 @@ func refresh(party: Array, descriptions: Array[String]) -> void:
 		bar.size = Vector2(roundf(166 * fraction), 8)
 		bar.color = LOW if fraction <= 0.25 else GOLD
 		health.add_child(bar)
-		var condition := "Fainted" if c.fainted() else c.status
+		var condition := "Fainted" if c.fainted() else ""
 		_text(row, " / ".join(c.types()) if condition.is_empty() else condition,
 			Rect2(230, 26, 150, 24), CREAM if condition.is_empty() else LOW, true)
 

@@ -2,9 +2,9 @@
 	"name": "battle_moves",
 	"steps": [
 		{"teleport": [15.9, 1.7]}, {"face": "lad"}, {"wait": 0.6},
-		{"rehearse": "wick", "moves": ["ember_flick", "shell_up", "low_growl", "brine_spray", "hold_fast", "pinch", "lunge"]},
+		{"rehearse": "wick", "moves": ["ember_flick", "shell_up", "low_growl", "brine_spray", "black_flame", "pinch", "lunge"]},
 		{"wait": 0.55},
-		{"rehearse": "gull", "moves": ["gust", "mourning_cry", "peck"]},
+		{"rehearse": "gull", "moves": ["gust", "mourning_cry", "squall", "peck"]},
 		{"wait": 0.65}
 	]
 }

@@ -192,12 +192,10 @@ func _mouth(s: BattleFighter) -> Vector3:
 	return s.position + s.forward * reach + Vector3.UP * height + FRONT
 
 
-func launch(s: BattleFighter, target: BattleFighter, move: String, missed: bool, flight: float) -> void:
+func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float) -> void:
 	var d := s.forward
 	var start := _mouth(s)
 	var end := target.position - d * 0.24 + Vector3.UP * 0.59 + FRONT
-	if missed:
-		end += Vector3.UP * 1.06 + d * 0.45
 	match move:
 		"hold_fast", "shell_up", "smouldercoat":
 			var foot := s.position + FRONT + Vector3.UP * 0.05

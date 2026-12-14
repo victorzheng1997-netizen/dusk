@@ -1,6 +1,6 @@
 # Battle Foley
 
-Call `play_cue` on the battle's `BattleFoley` node with the move ID at the start of windup. The launch is about 160 ms into the gesture. Play `impact` separately at contact so that the timing can follow the animation and a miss can end with air alone. Use `miss` for a failed move and `faint` when the creature falls. Four players share the Effects bus and let the sounds overlap. Freeing the node stops them all.
+Call `play_cue` on the battle's `BattleFoley` node with the move ID at the start of windup. The launch is about 160 ms into the gesture. Play `impact` separately at contact so that the timing can follow the animation. Use `faint` when the creature falls. Four players share the Effects bus and let the sounds overlap. Freeing the node stops them all.
 
 ## Recordings
 
@@ -26,7 +26,6 @@ All four OpenGameArt listings specify [CC0 1.0](https://creativecommons.org/publ
 | `gust` | 550 ms | K `cloth2`, `bookFlip2` and `cloth1` make the wing beats. R `air_01` at 32% speed swells underneath, with a higher tail from R `air_03`. |
 | `mourning_cry` | 825 ms | K `cloth3` under the gull call from 102 to 666 ms at 74% speed. A quieter repeat of its falling end enters at 305 ms at 60% speed. Both layers have the shrill upper frequencies rolled off. |
 | `impact` | 258 ms | R `hit_01` and `hit_03` start together with K `bookPlace3` just behind. K `dropLeather` softens the landing. |
-| `miss` | 316 ms | A reversed cut of R `air_03` turns into a slower forward pass across K `cloth4`. There is no knock. |
 | `faint` | 762 ms | K `cloth1` gives way to slowed `dropLeather` and `bookPlace1` around 260 ms. A quieter fold of K `cloth3` settles last. |
 
-FFmpeg and Python were used offline to cut, resample, filter, fade, layer and soft limit the recordings. The finished files in `game/audio/battle/` are mono 44.1 kHz 16-bit PCM. The loudest 50 ms of each move measures between -32.0 and -28.5 dBFS RMS before playback. Impact reaches -26.6 dBFS RMS and a miss reaches -32.3. Sample peaks across all cues range from -22.9 to -15.0 dBFS. The players add 8 dB, matching [Harbour Foley](foley.md).
+FFmpeg and Python were used offline to cut, resample, filter, fade, layer and soft limit the recordings. The finished files in `game/audio/battle/` are mono 44.1 kHz 16-bit PCM. The loudest 50 ms of each move measures between -32.0 and -28.5 dBFS RMS before playback. Impact reaches -26.6 dBFS RMS. Sample peaks across all cues range from -22.9 to -15.0 dBFS. The players add 8 dB, matching [Harbour Foley](foley.md).

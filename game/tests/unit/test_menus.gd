@@ -112,13 +112,12 @@ func test_party_lines():
 	p.free()
 
 
-func test_full_party_health_status_and_back():
+func test_full_party_health_and_back():
 	Game.new_game()
 	Game.busy = false
 	for id in ["gull", "tinclaw", "haarmoth"]:
 		Game.state.party.append(Creature.create(id, 100))
 	Game.state.party[1].hp = 0
-	Game.state.party[2].status = "Burned"
 	var p: PauseMenu = _add(load("res://ui/pause_menu.tscn").instantiate())
 	T.ok(p.open())
 	p._on_chosen("Party")
@@ -130,7 +129,6 @@ func test_full_party_health_status_and_back():
 		for item in row.get_children():
 			T.ok(Rect2(Vector2.ZERO, row.size).encloses(item.get_rect()))
 	T.eq(p._roster.get_child(1).get_child(-1).text, "Fainted")
-	T.eq(p._roster.get_child(2).get_child(-1).text, "Burned")
 	p._on_chosen("Options")
 	T.ok(not p._roster.visible and p._settings.visible)
 	p.close()

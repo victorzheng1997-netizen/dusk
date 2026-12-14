@@ -1,15 +1,15 @@
 #!/bin/sh
 # Plays a chapter's fights thousands of times with the game's real battle
 # rules and reports how hard each one is. Changes nothing in the game.
-#   tools/balance.sh                        every fight in Chapter 1 (about 25 s)
+#   tools/balance.sh                        every fight in Chapter 1 (a few minutes)
 #   tools/balance.sh --only=pike,ring       report just these fights
-#   tools/balance.sh --set=battles.pike.enemy.level=12
+#   tools/balance.sh --set=battles.pike.enemies.0.level=12
 #                                           try a change and compare with the
 #                                           game as it is. Repeat or separate
 #                                           with commas. Tables: battles,
 #                                           species, moves.
-#   tools/balance.sh --why=pike             who is faster and what each move does
-#   tools/balance.sh --expert               add a near-perfect player (minutes)
+#   tools/balance.sh --why=pike             what each move does, both ways
+#   tools/balance.sh --quick                leave out the player who plans ahead
 #   tools/balance.sh --runs=300             playthroughs per row (default 1000)
 #   tools/balance.sh --seed=5               different luck (default 2026)
 #   tools/balance.sh --route=chapter2       read tools/balance/chapter2.json

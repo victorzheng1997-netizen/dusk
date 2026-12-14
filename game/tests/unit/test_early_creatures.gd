@@ -1,12 +1,12 @@
 extends RefCounted
 
 const ROSTER := {
-	"thistlehop": [7, "springheel", "self", "spd", 1],
-	"bellfry": [8, "echo_chamber", "foe", "res", -1],
-	"briarhound": [10, "thornbound", "foe", "spd", -1],
-	"sootmouse": [8, "cinder_scatter", "foe", "atk", -1],
-	"cindermoor": [9, "smouldercoat", "self", "def", 2],
-	"steamussel": [9, "scalding_jet", "foe", "Burned", 20],
+	"thistlehop": [7, "springheel", "p0", "Braced"],
+	"bellfry": [8, "echo_chamber", "e0", "Exposed"],
+	"briarhound": [10, "thornbound", "e0", "Exposed"],
+	"sootmouse": [8, "cinder_scatter", "e0", "Shaken"],
+	"cindermoor": [9, "smouldercoat", "p0", "Braced"],
+	"steamussel": [9, "scalding_jet", "e0", "Burned"],
 }
 
 
@@ -29,28 +29,13 @@ func test_early_creatures_learn_signatures_and_have_cues():
 func test_early_creatures_signature_turns():
 	for id: String in ROSTER:
 		var row: Array = ROSTER[id]
-		var c := Creature.create(id, 15)
-		var foe := Creature.create("drownbell", 15)
-		foe.moves.assign(["lunge"])
-		var battle := BattleEngine.new(c, foe, 42)
-		var events := battle.take_turn({"kind": "move", "index": c.moves.find(row[1])})
-		T.ok(not events.is_empty(), id)
-		T.eq(foe.hp < foe.max_hp(), id != "cindermoor", id)
-		if id == "steamussel":
-			T.eq(GameData.move(row[1]).effect.chance, row[4])
-			continue
-		var target := c if row[2] == "self" else foe
-		T.eq(target.stages[row[3]], row[4], id)
-
-
-func test_scalding_jet_can_burn_but_does_not_always_burn():
-	var burns := 0
-	for seed_value in 50:
-		var c := Creature.create("steamussel", 12)
-		var foe := Creature.create("tinclaw", 12)
-		foe.moves.assign(["pinch"])
-		var battle := BattleEngine.new(c, foe, seed_value)
-		battle.take_turn({"kind": "move", "index": c.moves.find("scalding_jet")})
-		if foe.status == "Burned":
-			burns += 1
-	T.ok(burns > 0 and burns < 50)
+		var foes := [{"species": "drownbell", "level": 15, "health": 3.0, "guard": 4, "plans": {"lunge": 1}}]
+		var r := BattleRules.create({"enemies": foes, "effort": 5}, [Creature.create(id, 15)], 42)
+		var before: int = r.units.e0.hp
+		T.ok(not r.act("p0", row[1], r.targets("p0", row[1])[0]).is_empty(), id)
+		T.eq(r.units.e0.hp < before, id != "cindermoor", id)
+		var on: BattleRules.Unit = r.units[row[2]]
+		match row[3]:
+			"Braced": T.ok(on.braced, id)
+			"Exposed": T.ok(on.exposed > 0, id)
+			_: T.eq(on.status, row[3], id)
