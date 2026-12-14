@@ -17,7 +17,7 @@
 | Who travels? | Wick plus up to three others. Up to two fight alongside Rook. | Keep solo encounters viable. |
 | What is strong? | Each creature has two or three weaknesses and one resistance. The move determines the attacking type. | Keep Study useful as new types appear. Keep the original six visible in Chapter 1. |
 | How do I level? | All travelling friends earn XP. Level thresholds are cubes. | 100 points per level, shared by all friends, with catch-up and one payment per encounter. |
-| How do I learn? | Level moves arrive automatically. Only the latest four survive. | Permanent known moves from levels, lessons and story moments. Equip four freely between fights. |
+| How do I learn? | Nothing is forgotten. Four go into a fight, changed freely on the Party page. | Add lessons and story moments as ways to learn. |
 | What about abilities? | There are no passive abilities in the campaign. | Call them traits. After baseline testing, try choices at recruitment, 20 and 30. Equip one. No random rolls. |
 | Do I have to fight? | Some confrontations are required. The marsh gate and ring each have another solution. | Protect those alternatives. No mandatory grinding, optional recruits or combat-only evidence for a peaceful route. |
 
@@ -68,7 +68,7 @@ damage = max(1, round(base × type band × affinity × other applicable modifier
 
 [Victory and friendship](../game/battle/battle_scene.gd) pay every [travelling friend](../game/core/game_state_data.gd) the largest individual enemy award. Each enemy is worth floor(yield × level / 7), tripled after flooring outside wild encounters. [Peaceful rewards](../game/dialogue/dlg_runner.gd) use the same encounter calculation. Resting friends currently miss out.
 
-Wick starts at 12. Level thresholds are cubic up to 100. A fifth move removes the oldest. No implemented species currently needs a fifth slot. The [progression proposal](battle/progression.md) replaces this with permanent learning, four equipped moves, 100 points per level and catch-up for all friends. Target level 38 near the ending.
+Wick starts at 12. Level thresholds are cubic up to 100. A fifth move waits until the player [brings it](superpowers/specs/2026-12-14-dusk-choose-your-moves-design.md). The [progression proposal](battle/progression.md) adds 100 points per level and catch-up for all friends. Target level 38 near the ending.
 
 **Settlement proposal.** One payment per resolution ID, regardless of enemy count. Calculate from a single pre-recruitment snapshot. Store the paid ID with party and story changes. Compare peaceful routes with victories. A loss, leave or preview never marks an encounter paid. Use [the proposed migration](battle/progression.md#save-migration-from-version-2-to-3) only after approval.
 

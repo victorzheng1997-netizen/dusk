@@ -74,13 +74,20 @@ func _land(at: Vector3, tint: Color, energy: float, fade: float) -> void:
 	_landed.tween_callback(_contact.hide)
 
 
+## A name ending in "^" is the same picture stood on end, so a fireball's tail
+## becomes a flame.
 func _material(key: String, flat := false) -> ShaderMaterial:
 	var id := key + ("_flat" if flat else "")
 	if not _materials.has(id):
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://world/shaders/fx.gdshader")
-		var path := (FX if not key.begins_with("@") else "res://art/world/fx/") + key.trim_prefix("@") + ".png"
-		mat.set_shader_parameter("f0", load(path))
+		var path := (FX if not key.begins_with("@") else "res://art/world/fx/") + key.trim_prefix("@").trim_suffix("^") + ".png"
+		var picture: Texture2D = load(path)
+		if key.ends_with("^"):
+			var turned := picture.get_image()
+			turned.rotate_90(CLOCKWISE)
+			picture = ImageTexture.create_from_image(turned)
+		mat.set_shader_parameter("f0", picture)
 		mat.set_shader_parameter("energy", 1.55)
 		if flat:
 			mat.set_shader_parameter("billboard", 0)
@@ -197,13 +204,13 @@ func gather(s: BattleFighter, move: String, time: float) -> void:
 	if BoldMoves.has(move):
 		bold.gather(s, move, time)
 		return
-	if move not in ["ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow", "cinder_scatter", "scalding_jet"]:
+	if move not in ["ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow", "cinder_scatter", "scalding_jet", "kindle", "tailwind"]:
 		return
 	var at := mouth(s)
-	var fire := move in ["ember_flick", "banked_coal", "cinder_scatter"]
+	var fire := move in ["ember_flick", "banked_coal", "cinder_scatter", "kindle"]
 	var marsh := move == "marsh_snare"
 	var tint := WARM if fire else (MOSS if marsh else SEA)
-	var card := "@ember_a" if fire else ("@leaf_0" if marsh else "@dust")
+	var card := "@ember_a" if fire else ("@leaf_0" if marsh or move == "tailwind" else "@dust")
 	for i in some(7):
 		var ray := Vector3(cos(i * 2.4), sin(i * 2.4) * 0.8, 0) * (0.34 + 0.05 * (i % 3))
 		_fly(card, at + ray, at, time * (0.7 + 0.1 * (i % 3)), 0, 0, tint)
@@ -240,7 +247,9 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float
 	var start := mouth(s)
 	var end := target.position - d * 0.24 + Vector3.UP * 0.59 + FRONT
 	match move:
-		"hold_fast", "shell_up", "smouldercoat":
+		"tailwind":
+			_lift(s, crowd, flight)
+		"hold_fast", "shell_up", "smouldercoat", "behind_me":
 			var foot := s.position + FRONT + Vector3.UP * 0.05
 			var shell := move == "shell_up"
 			var tint := SEA if shell else WARM
@@ -261,14 +270,14 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float
 			if bird:
 				_fly("feather", start, end + Vector3.DOWN * 0.47, 0.59, 0.35)
 			_glow(start, end, tint, 0.85, flight)
-		"ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow", "cinder_scatter", "scalding_jet":
-			var fire := move in ["ember_flick", "banked_coal", "cinder_scatter"]
+		"ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow", "cinder_scatter", "scalding_jet", "kindle":
+			var fire := move in ["ember_flick", "banked_coal", "cinder_scatter", "kindle"]
 			var gust := move == "gust"
 			var marsh := move == "marsh_snare"
 			var tint := WARM if fire else (MOSS if marsh else SEA)
 			var arc := 0.32 if move == "banked_coal" else (0.27 if fire else (0.06 if gust else (0.12 if marsh else 0.18)))
 			var key := "fire" if fire else ("wind" if (gust or marsh) else "brine")
-			_fly(key, start, end, flight, arc, 0.0, MOSS if marsh else Color.WHITE, s.flip_h, 1.15 if move in ["banked_coal", "undertow"] else 1.0)
+			_fly(key, start, end, flight, arc, 0.0, MOSS if marsh else Color.WHITE, s.flip_h, {"banked_coal": 1.15, "undertow": 1.15, "kindle": 1.45}.get(move, 1.0))
 			for i in some(8):
 				var tex := "@ember_b" if fire else ("@leaf_%d" % (i % 2) if marsh else ("@dust" if gust else "@splash_%d" % (i % 3)))
 				var spread := Vector3.UP * (i % 4 - 1.5) * 0.085
@@ -281,6 +290,21 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float
 					var along := start.lerp(end, u) + Vector3.UP * (4.0 * arc * u * (1.0 - u))
 					create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_callback(
 							_shed.bind(["@ember_a"], along, d, 2, WARM, 0.35)).set_delay(flight * u)
+
+
+## A wind at everyone's back, low through their legs and up past the last.
+func _lift(s: BattleFighter, crowd: Array, flight: float) -> void:
+	var d := s.forward
+	for i in crowd.size():
+		var f: BattleFighter = crowd[i]
+		var from := f.home - d * 0.75 + Vector3.UP * 0.22 + FRONT
+		for j in 2:
+			_fly("wind", from + Vector3.UP * 0.34 * j, from + d * 1.7 + Vector3.UP * (0.34 * j + 0.3), flight, 0.1, 0.07 * i + 0.1 * j, SEA, s.flip_h, 1.0 - 0.25 * j)
+		for j in some(8):
+			var p := from + Vector3(-d.x * 0.1 * (j % 3), 0.15 * (j % 5), 0.04 * (j % 2))
+			_fly("@leaf_%d" % (j % 2) if j % 3 else "@dust", p, p + d * (1.5 + 0.14 * (j % 4)) + Vector3.UP * (0.35 + 0.1 * (j % 3)), flight * (0.9 + 0.1 * (j % 3)), 0.12 * (j % 3), 0.03 * j, SEA if j % 3 == 0 else Color.WHITE)
+	var middle := s.home
+	_glow(middle - d * 0.4 + Vector3.UP * 0.3, middle + d * 0.8 + Vector3.UP * 0.6, SEA, 1.3, flight)
 
 
 ## How right it was to hit them with that, readable without the words: a burst
@@ -303,7 +327,7 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 		return
 	var p := s.position + s.forward * 0.39 + Vector3.UP * 0.52 + FRONT
 	var away := -s.forward
-	var cool := move in ["gust", "brine_spray", "pinch", "undertow", "springheel", "echo_chamber", "scalding_jet"]
+	var cool := move in ["gust", "brine_spray", "pinch", "undertow", "springheel", "echo_chamber", "scalding_jet", "swoop"]
 	var marsh := move in ["marsh_snare", "bramble_rush", "thornbound"]
 	var tint := MOSS if marsh else (SEA if cool else WARM)
 	if move == "burn":
@@ -315,15 +339,21 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 		_land(p, WARM, 0.8, 0.42)
 		return
 	_fly("hit", p, p + Vector3.UP * 0.08, 0.13, 0, 0, tint, false, 0.75)
-	if move in ["pinch", "lunge", "bramble_rush", "slate_charge", "thornbound"]:
+	if move in ["pinch", "lunge", "bramble_rush", "slate_charge", "thornbound", "swoop"]:
 		_fly("cut", p + Vector3.DOWN * 0.13, p + Vector3.UP * 0.27, 0.17, 0, 0, tint, not s.flip_h)
-	elif move in ["peck", "gust"]:
+	if move in ["peck", "gust", "swoop"]:
 		_fly("feather", p, p + away * 0.48 + Vector3.DOWN * 0.37, 0.46, 0.32)
 	if move in ["kiln_heave", "slate_charge", "echo_chamber"]:
 		_fly("shards", p, p + away * 0.35 + Vector3.UP * 0.35, 0.32, 0.18)
 	var count := roundi(lerpf(6, 15, force))
 	var power := lerpf(0.65, 1.15, force)
 	match move:
+		"kindle":
+			# It stands up around them. Bigger the more it costs them.
+			for i in 3:
+				var up := s.position + FRONT + Vector3([0.0, -0.36, 0.34][i], [0.5, 0.36, 0.4][i], [0.06, -0.2, 0.0][i])
+				_fly("fire^", up, up + Vector3.UP * (0.2 + 0.25 * force), 0.46, 0, 0.06 * i, Color.WHITE, i == 1, lerpf(0.9, 1.5, force) * [1.0, 0.75, 0.85][i])
+			_shed(["@ember_a", "@ember_b"], p, away, count + 5, WARM, power * 1.2)
 		"ember_flick", "banked_coal", "cinder_scatter":
 			_shed(["@ember_a", "@ember_b"], p, away, count, WARM, power)
 		"brine_spray", "undertow":
@@ -340,4 +370,4 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 			_shed(["@dust", "@ember_a", "@dust"], p, away, count + 2, WARM, power)
 		_:
 			_shed(["@dust", "@ember_a"] if not cool else ["@dust"], p, away, count, tint, power)
-	_land(p, tint, lerpf(0.8, 1.5, force), 0.46 if move in ["ember_flick", "banked_coal", "cinder_scatter"] else 0.26)
+	_land(p, tint, lerpf(0.8, 1.5, force), 0.46 if move in ["ember_flick", "banked_coal", "cinder_scatter", "kindle"] else 0.26)

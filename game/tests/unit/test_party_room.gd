@@ -111,16 +111,34 @@ func test_befriending_with_a_full_party_works_and_asks_who_rests():
 	_done()
 
 
-func test_party_page_stays_a_plain_list_with_nobody_resting():
+func test_with_nobody_resting_there_is_nothing_to_trade():
 	_full()
 	var p := _menu()
 	p.open()
 	p._on_chosen("Party")
 	T.ok(not p._resting.get_parent().visible)
-	T.eq(p._roster.selected, -1)
+	T.eq(p._roster.selected, 0)
+	T.ok(not "Trade" in p._keys.text)
 	await tree.process_frame
-	await _press("confirm")
+	await _press("case_file")
+	T.eq([p._resting.selected, p._sub], [-1, "party"])
+	await _press("cancel")
 	T.eq(p._sub, "")
+	_done(p)
+
+
+func test_trading_waits_for_somewhere_to_rest():
+	var s := _full()
+	s.resting.append(Creature.create("drownbell", 14))
+	s.map = "marsh"
+	var p := _menu()
+	p.open()
+	p._on_chosen("Party")
+	await tree.process_frame
+	await _press("move_down")
+	T.ok(not "Trade" in p._keys.text and "rest" in p._resting_note.text)
+	await _press("case_file")
+	T.eq(p._resting.selected, -1)
 	_done(p)
 
 
@@ -133,17 +151,21 @@ func test_swap_from_the_party_page():
 	p._on_chosen("Party")
 	await tree.process_frame
 	T.ok(p._resting.get_parent().visible)
-	T.eq(p._roster.selected, 1, "Wick is passed over")
+	T.eq(p._roster.selected, 0)
+	T.ok(not "Trade" in p._keys.text)
+	await _press("case_file")
+	T.eq(p._resting.selected, -1, "Wick always comes along")
 	await _press("move_up")
 	T.eq(p._roster.selected, 3)
 	await _press("move_down")
-	T.eq(p._roster.selected, 1)
 	await _press("move_down")
-	await _press("confirm")
+	await _press("move_down")
+	T.ok("Trade" in p._keys.text)
+	await _press("case_file")
 	T.eq(p._resting.selected, 0)
 	await _press("cancel")
 	T.eq([p._resting.selected, p._roster.selected, p._sub], [-1, 2, "party"], "one step back")
-	await _press("confirm")
+	await _press("case_file")
 	await _press("move_down")
 	await _press("confirm")
 	T.eq(_species(s.party), ["wick", "gull", "gull", "haarmoth"])
@@ -176,6 +198,7 @@ func test_everything_on_the_swap_page_fits():
 	var p := _menu()
 	p.open()
 	p._on_chosen("Party")
+	p._show_party(1)
 	await tree.process_frame
 	for device in [Controls.PLAYSTATION, Controls.KEYS]:
 		Controls.use(device)

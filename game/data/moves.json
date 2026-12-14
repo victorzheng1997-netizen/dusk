@@ -28,5 +28,9 @@
   "deep_breath": {"id": "deep_breath", "name": "Deep Breath", "type": "Dark", "category": "status", "power": 0, "then": "toll"},
   "toll": {"id": "toll", "name": "Toll", "type": "Dark", "category": "focus", "power": 80, "all": true},
   "shelter": {"id": "shelter", "name": "Shelter", "type": "Rock", "category": "status", "power": 0, "team": "Braced", "note": "Everyone on your side takes half damage this round."},
-  "thick_fog": {"id": "thick_fog", "name": "Thick Fog", "type": "Wind", "category": "status", "power": 0, "all": true, "gives": "Shaken", "note": "Weakens every enemy for two rounds, so their hits do 35% less."}
+  "thick_fog": {"id": "thick_fog", "name": "Thick Fog", "type": "Wind", "category": "status", "power": 0, "all": true, "gives": "Shaken", "note": "Weakens every enemy for two rounds, so their hits do 35% less."},
+  "tailwind": {"id": "tailwind", "name": "Tailwind", "type": "Wind", "category": "status", "power": 0, "gain": 2, "note": "Gets the team to a big move sooner."},
+  "behind_me": {"id": "behind_me", "name": "Behind Me", "type": "Nature", "category": "status", "power": 0, "cost": 1, "self": "Braced", "covers": true, "note": "Takes the hits meant for her partner this round, at half damage."},
+  "swoop": {"id": "swoop", "name": "Swoop", "type": "Wind", "category": "physical", "power": 65, "cost": 2, "unbraces": true, "note": "A hard hit. Ends Braced before it lands."},
+  "kindle": {"id": "kindle", "name": "Kindle", "type": "Fire", "category": "focus", "power": 42, "cost": 2, "spends": "Burned", "note": "Far stronger on anything burned, and puts the burn out."}
 }

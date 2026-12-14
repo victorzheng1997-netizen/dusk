@@ -367,3 +367,34 @@ func test_bold_moves_have_their_own_art_and_clear_up_after_themselves():
 	await _stage.exit()
 	T.eq(_stage.get_child_count(), 0)
 	_h.free()
+
+
+func test_new_moves_play_clear_up_and_end_where_they_started():
+	_load()
+	var tree := Engine.get_main_loop() as SceneTree
+	await _stage.enter("lad_quay", {"p0": "wick", "p1": "gull"}, {"e0": "bellfry", "e1": "tinclaw"})
+	var wick: BattleFighter = _stage.fighters.p0
+	var gull: BattleFighter = _stage.fighters.p1
+	for turn in [["p1", "tailwind", "p1", "wind"], ["p0", "behind_me", "p0", "ward"], ["p0", "kindle", "e1", "fire"], ["p1", "swoop", "e1", "dive_streak"]]:
+		var most := [0, 0.0, 9.0]
+		var sample := func():
+			most[0] = maxi(most[0], _moving([turn[3]]).size())
+			most[1] = maxf(most[1], gull.height())
+			most[2] = minf(most[2], wick.position.distance_to(gull.home))
+		tree.physics_frame.connect(sample)
+		var hits: bool = GameData.move(turn[1]).power > 0
+		await _stage.use(turn[0], turn[1], turn[2], hits)
+		if hits:
+			await _stage.hurt(turn[2], turn[1])
+		tree.physics_frame.disconnect(sample)
+		T.ok(most[0] > 0, turn[1] + " can be seen")
+		T.eq(most[1] > 0.5, turn[1] == "swoop", turn[1] + " comes from above")
+		T.eq(most[2] < 0.6, turn[1] == "behind_me", turn[1] + " steps in front of Gull")
+		for i in 80:
+			await tree.physics_frame
+		T.eq(_moving([""]).size(), 0, turn[1] + " leaves nothing lying about")
+		for f: BattleFighter in [wick, gull]:
+			T.ok(f.position.is_equal_approx(f.home) and f.height() == 0.0 and not f.covering, turn[1])
+	await _stage.exit()
+	T.eq(_stage.get_child_count(), 0)
+	_h.free()

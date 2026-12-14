@@ -1,14 +1,13 @@
 class_name PartyRoster
 extends Control
-## The party, in the same order as the Switch panel. Read-only unless
-## `selected` puts a cursor on someone.
+## The party, in the same order as the Switch panel.
 
 const CREAM := Color("#F3E5CC")
 const GOLD := Color("#F8C786")
 const LOW := Color("#EE9276")
 
-## The row the cursor is on, or -1 for a plain list.
-var selected := -1
+## The row the cursor is on.
+var selected := 0
 
 
 ## A soft gold bar behind the chosen row, beside the portrait.
@@ -41,15 +40,22 @@ func refresh(party: Array, descriptions: Array[String]) -> void:
 		row.accessibility_name = "%s  Weak to %s. Resists %s." % [descriptions[i],
 			", ".join(TypeChart.met(c, "weak", Game.state.chapter())), ", ".join(TypeChart.met(c, "resists", Game.state.chapter()))]
 		add_child(row)
-		if i == selected:
-			row.add_child(highlight(Rect2(54, 0, row.size.x - 54, 52)))
 		var portrait := TextureRect.new()
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		portrait.size = Vector2(52, 52)
 		portrait.texture = portrait_of(c)
 		row.add_child(portrait)
+		if i == selected:
+			row.add_child(highlight(Rect2(54, 0, row.size.x - 54, 52)))
 		_text(row, c.own_name(), Rect2(60, 0, 142, 24), CREAM)
+		if not c.unseen.is_empty():
+			var fresh := ColorRect.new()
+			fresh.name = "New"
+			fresh.color = GOLD
+			fresh.position = Vector2(66 + row.get_child(-1).get_minimum_size().x, 9)
+			fresh.size = Vector2(5, 5)
+			row.add_child(fresh)
 		_text(row, "Lv %d" % c.level, Rect2(204, 0, 68, 24), GOLD)
 		_text(row, "HP %d/%d" % [c.hp, c.max_hp()], Rect2(268, 0, 112, 24), CREAM, true)
 		var fraction := float(c.hp) / c.max_hp()

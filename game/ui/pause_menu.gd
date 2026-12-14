@@ -95,7 +95,9 @@ var _opened_frame := -1
 
 
 var _guide := preload("res://ui/field_guide_view.gd").new()
+var _moves := preload("res://ui/moves_view.gd").new()
 var _updated: ColorRect
+var _learned: ColorRect
 var _nav: Panel
 var _place: Label
 var _shade: ColorRect
@@ -131,8 +133,10 @@ func _ready() -> void:
 	_menu.add_theme_constant_override("separation", 2)
 	_nav.add_child(_menu)
 	_updated = Style.rule(_nav, Rect2(146, 75, 5, 5), Style.GOLD)
-	_root.add_child(_guide)
-	_guide.hide()
+	_learned = Style.rule(_nav, Rect2(146, 48, 5, 5), Style.GOLD)
+	for page in [_guide, _moves]:
+		_root.add_child(page)
+		page.hide()
 	_menu.chosen.connect(_on_chosen)
 	_menu.focused.connect(_focus_item)
 	var panel := Style.panel(_root, Rect2(16, 16, 412, 278))
@@ -198,6 +202,7 @@ func open() -> bool:
 	_resting.get_parent().hide()
 	_newcomer = false
 	_guide.hide()
+	_moves.hide()
 	Controls.prompt(_keys, _controls)
 	_root.visible = true
 	return true
@@ -231,6 +236,7 @@ func open_newcomer() -> bool:
 func open_party() -> void:
 	if not Game.state.resting.is_empty() and open():
 		_on_chosen("Party")
+		_show_party(_first_to_rest())
 
 
 func _first_to_rest() -> int:
@@ -240,33 +246,36 @@ func _first_to_rest() -> int:
 	return -1
 
 
+func _trading() -> bool:
+	return not Game.state.resting.is_empty() and Game.state.can_trade()
+
+
 ## The party with the cursor on `member`, and the resting friends beside it
-## with theirs on `rested`. -1 leaves a list without a cursor.
+## with theirs on `rested`, or -1 while nobody is trading places.
 func _show_party(member: int, rested := -1) -> void:
 	var s := Game.state
 	if _newcomer:
 		rested = s.resting.size() - 1
 	_roster.selected = member
 	_roster.refresh(s.party, party_lines())
-	var swapping := member >= 0
 	_resting.get_parent().visible = not s.resting.is_empty()
 	_root.get_node("Detail").position.x = 114 if s.resting.is_empty() else 16
-	if not swapping:
-		_resting.refresh(s.resting, -1)
-		_resting_note.text = "Trade places there, or anywhere Rook can rest."
-		return
 	_resting.refresh(s.resting, rested)
 	if _newcomer:
 		var friend: String = s.resting[-1].own_name()
 		_resting_note.text = "Who goes home to Ada's so %s can come along?" % friend
 		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Send home        {cancel}   Send %s home" % friend)
-	else:
-		_resting_note.text = "Wick always comes along." if rested < 0 else "Who takes %s's place?" % s.party[member].own_name()
+	elif rested >= 0:
+		_resting_note.text = "Who takes %s's place?" % s.party[member].own_name()
 		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Swap        {cancel}   Back")
+	else:
+		_resting_note.text = "Wick always comes along." if _trading() else "Trade places there, or anywhere Rook can rest."
+		var trade := "{case_file}   Trade places        " if _trading() and s.can_rest(member) else ""
+		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Moves        " + trade + "{cancel}   Back")
 
 
-## The party page while someone is resting: pick a member, then who replaces
-## them. A newcomer is already picked.
+## The party page: pick a friend to see their moves, or to trade for one who is
+## resting. A newcomer is already picked, so it only asks who makes room.
 func _run_party() -> void:
 	var s := Game.state
 	var choosing := _resting.selected >= 0 and not _newcomer
@@ -277,7 +286,7 @@ func _run_party() -> void:
 		var i := _roster.selected
 		for n in s.party.size():
 			i = posmod(i + way, s.party.size())
-			if s.can_rest(i):
+			if not _newcomer or s.can_rest(i):
 				break
 		_show_party(i)
 	elif Input.is_action_just_pressed("confirm"):
@@ -290,7 +299,11 @@ func _run_party() -> void:
 				_show_party(_roster.selected)
 			party_changed.emit()
 		else:
-			_show_party(_roster.selected, 0)
+			_moves.open(s.party[_roster.selected], _keys)
+			for other: Control in [_root.get_node("Detail"), _nav, _resting.get_parent()]:
+				other.hide()
+	elif Input.is_action_just_pressed("case_file") and not choosing and not _newcomer and _trading() and s.can_rest(_roster.selected):
+		_show_party(_roster.selected, 0)
 	elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
 		if _newcomer:
 			close()
@@ -302,6 +315,7 @@ func _run_party() -> void:
 
 func _refresh_marker() -> void:
 	_updated.visible = "Field Guide" in _menu.items and Game.state.guide.pages(Game.state).any(func(e): return e.unread)
+	_learned.visible = "Party" in _menu.items and Game.state.party.any(func(c): return not c.unseen.is_empty())
 
 
 func _leave_detail() -> void:
@@ -367,7 +381,7 @@ func _on_chosen(item: String) -> void:
 	match item:
 		"Party":
 			_show_detail("party", "")
-			_show_party(_first_to_rest() if not Game.state.resting.is_empty() and (_newcomer or Game.state.can_trade()) else -1)
+			_show_party(_first_to_rest() if _newcomer else 0)
 		"Field Guide":
 			var entries := Game.state.guide.pages(Game.state)
 			if entries.is_empty():
@@ -529,7 +543,15 @@ func _process(_d: float) -> void:
 		elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
 			_leave_detail()
 		return
-	if _sub == "party" and _roster.selected >= 0:
+	if _sub == "party" and _moves.visible:
+		if not (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause")):
+			_moves.navigate()
+		elif not _moves.back():
+			_root.get_node("Detail").show()
+			_refresh_marker()
+			_show_party(_roster.selected)
+		return
+	if _sub == "party":
 		_run_party()
 		return
 	if _sub != "" and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("pause")):

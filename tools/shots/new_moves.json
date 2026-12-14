@@ -1,0 +1,9 @@
+{
+	"name": "new_moves",
+	"steps": [
+		{"teleport": [15.9, 1.7]}, {"wait": 0.4},
+		{"rehearse": "", "friends": ["wick", "gull"], "foes": ["bellfry", "tinclaw"],
+			"moves": ["p1 tailwind p1", "p0 behind_me p0", "p0 ember_flick e1", "p0 kindle e1", "p1 swoop e1", "p1 swoop e0"]},
+		{"wait": 0.4}
+	]
+}

@@ -17,7 +17,7 @@ Team battles are live. See the [battle bible](../battle-bible.md) for current ru
 
 ## What exists now
 
-The [current reward](../../game/battle/battle_rules.gd) goes to the travelling party on victory or friendship. A scripted peaceful solution can pay the same amount. Friends at Ada's earn the same amount (Vic, 13 December). [Creatures](../../game/battle/creature.gd) use cubic XP thresholds and forget the oldest move on learning a fifth. Implement permanent learning before expanding the kits.
+The [current reward](../../game/battle/battle_rules.gd) goes to the travelling party on victory or friendship. A scripted peaceful solution can pay the same amount. Friends at Ada's earn the same amount (Vic, 13 December). [Creatures](../../game/battle/creature.gd) use cubic XP thresholds. Permanent learning and choosing four moves are [in the game](../superpowers/specs/2026-12-14-dusk-choose-your-moves-design.md) as of 14 December, with two new moves each for Wick and Gull. Those replace their first rows in the example learnsets below.
 
 ## Proposed levels and points
 

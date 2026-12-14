@@ -10,7 +10,7 @@ signal pose_reached(pose: String)
 const WINDUP := 0.16
 const FLIGHT := 0.4
 const LUNGE := 0.22
-const STRIKES := ["lunge", "pinch", "peck", "kiln_heave", "bramble_rush", "slate_charge", "springheel", "thornbound", "dive"]
+const STRIKES := ["lunge", "pinch", "peck", "kiln_heave", "bramble_rush", "slate_charge", "springheel", "thornbound", "dive", "swoop"]
 const BRACES := ["hold_fast", "shell_up", "smouldercoat", "shelter"]
 const FILL := 4.4
 ## Where two on a side stand, from the centre of the arena. The first friend
@@ -22,6 +22,9 @@ const HELPER := Vector3(-1.1, 0, 1.25)
 ## Aim low, so the fight stands clear of the words.
 const AIM := Vector3(0, -0.42, 0)
 const CLIMB := 0.75
+## Down from above: how high it goes first. The rest strike along the ground.
+const DROPS := {"dive": CLIMB + BoldMoves.RISE, "swoop": 0.62}
+const PACE := {"swoop": [0.28, 0.19], "kindle": [0.24, 0.34], "tailwind": [0.2, 0.5]}
 ## How much of the way over to them the camera goes, the furthest it may, and
 ## how many degrees the lens closes in.
 const LEAN := 0.22
@@ -277,6 +280,8 @@ func use(who: String, move: String, target := "", hit := false) -> void:
 		_steps[who].kill()
 	if GameData.move(move).get("then", "") != "":
 		await _wind_up(s, move)
+	elif GameData.move(move).get("covers", false):
+		await _get_in_front(who, move)
 	else:
 		await _attack(s, fighters.get(target, s), move, hit)
 
@@ -291,22 +296,23 @@ func _side(s: BattleFighter, ours := false) -> Array:
 func _attack(s: BattleFighter, target: BattleFighter, move: String, hit: bool) -> void:
 	var strike := move in STRIKES
 	var brace := move in BRACES
-	var pace: Array = BoldMoves.PACE.get(move, [WINDUP, LUNGE if strike else FLIGHT])
+	var pace: Array = BoldMoves.PACE.get(move, PACE.get(move, [WINDUP, LUNGE if strike else FLIGHT]))
 	var windup: float = pace[0]
 	var travel: float = pace[1]
 	var reach := 0.0 if brace else 0.095
 	var height := s.height()
 	var about := GameData.move(move)
 	var crowd := [target]
-	if about.get("all", false) or about.has("team"):
-		crowd = _side(s, about.has("team"))
+	var ours := about.has("team") or move == "tailwind"
+	if about.get("all", false) or ours:
+		crowd = _side(s, ours)
 	# Aim along the line to them, so a strike lands on the right row.
 	var line := target.home - s.home
 	if absf(line.x) > 0.01:
 		s.forward = Vector3(line.x, 0, line.z) / absf(line.x)
 	if strike:
-		reach = absf(line.x) - (1.1 if move not in ["peck", "dive"] else 1.0)
-	if not brace and move not in ["low_growl", "mourning_cry", "thick_fog"]:
+		reach = absf(line.x) - (1.1 if move not in ["peck", "dive", "swoop"] else 1.0)
+	if not brace and move not in ["low_growl", "mourning_cry", "thick_fog", "tailwind"]:
 		_rig.track_strike(s.forward.x, windup + travel, 1.0 if strike else 0.58)
 	_sounds.play_cue(move)
 	if not strike:
@@ -316,9 +322,9 @@ func _attack(s: BattleFighter, target: BattleFighter, move: String, hit: bool) -
 	pose_reached.emit(s.tag("windup"))
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_property(s, "position", s.home - s.forward * (0.13 if strike else 0.045), windup).set_trans(Tween.TRANS_SINE)
-	if move == "dive":
-		# One more beat upwards, then everything at once.
-		var top := maxf(height, CLIMB) + BoldMoves.RISE
+	if DROPS.has(move):
+		# A beat upwards, then everything at once.
+		var top := maxf(height + BoldMoves.RISE, DROPS[move])
 		t.parallel().tween_method(s.lift, height, top, windup).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		t.tween_callback(_fx.bold.plunge.bind(s, top, reach, travel))
 		height = top
@@ -329,11 +335,11 @@ func _attack(s: BattleFighter, target: BattleFighter, move: String, hit: bool) -
 		t.tween_callback(pose_reached.emit.bind(move + "_cast"))
 		t.tween_interval(travel * 0.5)
 	else:
-		if move != "dive":
+		if not DROPS.has(move):
 			t.tween_callback(_scuff.bind(s, -s.forward, 5, 0.6))
 		t.tween_property(s, "position", s.home + s.forward * reach, travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		var hop := 0.0
-		if move not in ["pinch", "kiln_heave", "dive"]:
+		if move not in ["pinch", "kiln_heave"] and not DROPS.has(move):
 			hop = 0.42 if move in ["peck", "springheel"] else (0.12 if move == "slate_charge" else 0.15)
 		t.parallel().tween_method(func(u: float): s.lift(hop * 4.0 * u * (1.0 - u) + height * (1.0 - u * u)), 0.0, 1.0, travel)
 		t.tween_callback(_scuff.bind(s, s.forward, 4))
@@ -352,6 +358,22 @@ func _attack(s: BattleFighter, target: BattleFighter, move: String, hit: bool) -
 	recovery.tween_callback(s.set_pose.bind("idle"))
 	if not hit:
 		await recovery.finished
+
+
+## Across to whoever is beside them, braced, and back.
+func _get_in_front(who: String, move: String) -> void:
+	var s: BattleFighter = fighters[who]
+	_sounds.play_cue(move)
+	for other: String in fighters:
+		if other != who and fighters[other] in _side(s, true):
+			await cover(who, other)
+			break
+	_fx.launch(s, s, move, FLIGHT)
+	pose_reached.emit(move + "_cast")
+	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	t.tween_interval(0.42)
+	await t.finished
+	await settle()
 
 
 ## Half of a two-round move. A climb stays up there until it comes down.

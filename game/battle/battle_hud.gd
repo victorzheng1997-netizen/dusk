@@ -731,7 +731,11 @@ func _describe(here: bool) -> String:
 		return "%s %d left." % [d.note, now.patches]
 	if d.id == "confront":
 		return (rules.helper.get("sign", "") + " " if now.helping else "") + _battle.get("confront", {}).get("note", d.note)
-	return d.note + (" Builds 1 effort." if d.get("gain", 0) > 0 else "")
+	return _about_move(d)
+
+
+static func _about_move(d: Dictionary) -> String:
+	return d.note + (" Builds %d effort." % d.gain if d.get("gain", 0) > 0 else "")
 
 
 func _idle() -> String:
@@ -763,7 +767,7 @@ func _outlook(id: String, target: String) -> String:
 	if id == "switch":
 		return _about(target)
 	if target == "self":
-		return _list[_cursor].note
+		return _about_move(_list[_cursor])
 	return "\n".join(_hits().map(_in_words))
 
 
@@ -877,7 +881,7 @@ func _why_not(d: Dictionary) -> String:
 		"patch": return "Nobody needs it." if now.patches > 0 else "Rook has nothing left to patch with."
 		"confront": return "Rook has already done that." if rules.confronted else str(_battle.get("confront", {}).get("nothing", ""))
 		"steady": return "Everyone has either acted already or been encouraged."
-		"call": return "Someone's already covering." if rules.cover != "" else "There's nobody to cover."
+		"call", "behind_me": return "Someone's already covering." if rules.cover != "" else "There's nobody to cover."
 		"switch": return "%s is covering this round." % name_of(_who) if rules.cover == _who else "Nobody else can fight."
 	return "Nothing to use it on."
 

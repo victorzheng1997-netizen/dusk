@@ -17,6 +17,8 @@ var rng := RandomNumberGenerator.new()
 var route := {}
 var runs := 1000
 var only: PackedStringArray = []
+## {species: the moves to bring}, once they know them.
+var bring := {}
 
 
 func _init() -> void:
@@ -34,6 +36,7 @@ func _report() -> int:
 	var name := "chapter1"
 	var why := ""
 	var rng_seed := 2026
+	var sets_of_moves := {}
 	for arg in OS.get_cmdline_user_args():
 		var key := arg.get_slice("=", 0)
 		var value := arg.substr(key.length() + 1)
@@ -43,6 +46,15 @@ func _report() -> int:
 			"--only": only = value.split(",", false)
 			"--set": sets.append_array(value.split(",", false))
 			"--why": why = value
+			"--moves":
+				for part in value.split(",", false):
+					var ids := part.get_slice(":", 1).split("+", false)
+					var can: Array = GameData.species(part.get_slice(":", 0)).get("learnset", []).map(func(row): return row[1])
+					if ids.is_empty() or ids.size() > Creature.MAX_MOVES or Array(ids).any(func(id): return not id in can):
+						return _fail("--moves needs up to four moves they learn, like wick:lunge+ember_flick+kindle+black_flame")
+					if not Array(ids).any(Creature.builds):
+						return _fail("%s needs one attack that builds effort" % part.get_slice(":", 0))
+					sets_of_moves[part.get_slice(":", 0)] = ids
 			"--quick": players.erase("planner")
 			"--runs", "--seed":
 				if not value.is_valid_int() or int(value) < 1:
@@ -60,9 +72,12 @@ func _report() -> int:
 		if GameData.battle(id).is_empty():
 			return _fail("no fight called '%s' in game/data/battles.json" % id)
 	var before := {}
-	if not sets.is_empty() and why == "":
+	if not (sets.is_empty() and sets_of_moves.is_empty()) and why == "":
 		before = _simulate(players, rng_seed)
-	for change in sets:
+	bring = sets_of_moves
+	for species: String in bring:
+		sets.append("%s brings %s" % [species, ", ".join(bring[species])])
+	for change in sets.slice(0, sets.size() - bring.size()):
 		problem = apply_set(change)
 		if problem != "":
 			return _fail(problem)
@@ -197,7 +212,20 @@ func _pay(party: Array, id: String) -> void:
 		c.gain_xp(BattleRules.reward(GameData.battle(id)))
 
 
+## As many of the chosen moves as it has learned, then what it had.
+func _choose_moves(c: Creature) -> void:
+	if not bring.has(c.species_id):
+		return
+	var picked: Array[String] = []
+	for id: String in Array(bring[c.species_id]) + c.moves + c.known:
+		if id in c.known and not id in picked and picked.size() < Creature.MAX_MOVES:
+			picked.append(id)
+	c.moves = picked
+
+
 func _fight(id: String, party: Array, player: String, friend: bool) -> Dictionary:
+	for c: Creature in party:
+		_choose_moves(c)
 	var b := GameData.battle(id)
 	var r := BattleRules.create(b, party, rng.randi())
 	r.events_on = false
@@ -261,6 +289,14 @@ func _casual(r: BattleRules, friend: bool) -> void:
 	for who: String in team:
 		if r.result != "" or not who in r.left_to_act():
 			continue
+		# Anyone would get in front of a friend about to go down.
+		var guards := r.commands(who).filter(func(d): return d.ok and d.get("covers", false))
+		if not guards.is_empty():
+			var mate := r.partner(who)
+			var coming := _coming(r).get(mate, 0) as int
+			if coming >= r.units[mate].hp and r.units[who].hp * 2 > coming:
+				r.act(who, guards[0].id, "self")
+				continue
 		var pick := _strongest(r, who, friend)
 		if rng.randf() < 0.3:
 			var all := r.commands(who).filter(func(d): return d.ok and d.id != "switch")
@@ -273,17 +309,23 @@ func _casual(r: BattleRules, friend: bool) -> void:
 		_casual_rook(r)
 
 
-## What most people would do: help whoever is badly hurt, use a clue, step in
-## for somebody in danger, otherwise read or encourage. Sometimes forgets.
-func _casual_rook(r: BattleRules) -> void:
-	if r.result != "" or rng.randf() < 0.12:
-		return
+## {friend: the damage on its way to them}
+func _coming(r: BattleRules) -> Dictionary:
 	var coming := {}
 	var plans := r.forecast()
 	for id in plans:
 		for hits in plans[id]:
 			for h in hits:
 				coming[h.target] = coming.get(h.target, 0) + h.amount
+	return coming
+
+
+## What most people would do: help whoever is badly hurt, use a clue, step in
+## for somebody in danger, otherwise read or encourage. Sometimes forgets.
+func _casual_rook(r: BattleRules) -> void:
+	if r.result != "" or rng.randf() < 0.12:
+		return
+	var coming := _coming(r)
 	var worst := ""
 	for id: String in r.targets("rook", "patch"):
 		if id in r.field and (worst == "" or r.units[id].hp * r.units[worst].top < r.units[worst].hp * r.units[id].top):

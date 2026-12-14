@@ -80,7 +80,7 @@ func test_trading_places_needs_a_roof_or_a_rest():
 	tree.root.add_child(p)
 	p.open()
 	p._on_chosen("Party")
-	T.ok(p._resting.get_parent().visible and p._roster.selected == -1, "shown, but not to be moved from here")
+	T.ok(p._resting.get_parent().visible and not "Trade" in p._keys.text, "shown, but not to be moved from here")
 	p.free()
 	_done()
 

@@ -11,6 +11,8 @@ Use it when you add or change a fight, a move or a creature:
    against a full guard and an open one.
 3. Try a fix with `--set=battles.pike.enemies.0.level=12`. Brackets show the
    change from the game as it is. Check the fights after it too.
+   `--moves=wick:lunge+ember_flick+kindle+black_flame` tries a set of moves
+   instead. Anything not learned yet is filled from the usual four.
 4. Edit the file in `game/data` once Vic agrees, then run `tools/dev.sh`.
 
 ## Reading it

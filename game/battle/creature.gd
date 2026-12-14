@@ -1,7 +1,7 @@
 class_name Creature
 extends RefCounted
-## One creature: species, level, current HP and moves. Conditions live and die
-## with the fight (BattleRules).
+## One creature: species, level, current HP and moves. It never forgets one, and
+## brings up to four. Conditions live and die with the fight (BattleRules).
 
 const MAX_MOVES := 4
 
@@ -9,7 +9,11 @@ var species_id := ""
 var level := 1
 var xp := 0
 var hp := 0
+## The ones it brings to a fight, everything it knows, and any the player
+## hasn't looked at yet.
 var moves: Array[String] = []
+var known: Array[String] = []
+var unseen: Array[String] = []
 
 
 static func create(id: String, lvl: int) -> Creature:
@@ -19,7 +23,8 @@ static func create(id: String, lvl: int) -> Creature:
 	c.species_id = id
 	c.level = clampi(lvl, 1, 100)
 	c.xp = c.level * c.level * c.level
-	c.moves = c._moves_up_to(c.level)
+	for move in c._moves_up_to(c.level):
+		c._learn(move)
 	c.hp = c.max_hp()
 	return c
 
@@ -73,11 +78,44 @@ func gain_xp(n: int) -> Array[int]:
 			hp += max_hp() - old_max
 		reached.append(level)
 		for entry in data().get("learnset", []):
-			if int(entry[0]) == level and not moves.has(entry[1]):
-				moves.append(entry[1])
-				if moves.size() > MAX_MOVES:
-					moves.pop_front()
+			if int(entry[0]) == level:
+				_learn(entry[1])
 	return reached
+
+
+## A free place is filled. Otherwise it waits for the player to choose.
+func _learn(id: String) -> void:
+	if id in known:
+		return
+	known.append(id)
+	if moves.size() < MAX_MOVES:
+		moves.append(id)
+	else:
+		unseen.append(id)
+
+
+## What it knows and isn't bringing.
+func spare() -> Array:
+	return known.filter(func(id): return not id in moves)
+
+
+## An attack that builds effort. Everyone keeps one, so nobody gets stuck.
+static func builds(id: String) -> bool:
+	var m := GameData.move(id)
+	return int(m.get("power", 0)) > 0 and int(m.get("gain", 0)) > 0
+
+
+## Brings `into` in place of `out`. Says why not, or "" once it's done.
+func swap_move(out: String, into: String) -> String:
+	var at := moves.find(out)
+	if at < 0 or into in moves or not into in known:
+		return "That can't be swapped."
+	var after := moves.duplicate()
+	after[at] = into
+	if not after.any(builds):
+		return "%s needs one attack that builds effort." % own_name()
+	moves = after
+	return ""
 
 
 func heal_full() -> void:
@@ -86,7 +124,7 @@ func heal_full() -> void:
 
 func to_dict() -> Dictionary:
 	return {"species_id": species_id, "level": level, "xp": xp, "hp": hp,
-		"moves": moves.duplicate()}
+		"moves": moves.duplicate(), "known": known.duplicate(), "unseen": unseen.duplicate()}
 
 
 static func from_dict(d: Dictionary) -> Creature:
@@ -95,25 +133,41 @@ static func from_dict(d: Dictionary) -> Creature:
 		return null
 	c.xp = maxi(_int(d, "xp", c.xp), c.xp)
 	c.hp = clampi(_int(d, "hp", c.max_hp()), 0, c.max_hp())
-	var saved: Array[String] = []
-	var known = d.get("moves")
-	for m in (known if known is Array else []):
-		if m is String and not GameData.move(m).is_empty() and saved.size() < MAX_MOVES:
-			saved.append(m)
+	var saved := _ids(d, "moves")
+	saved.resize(mini(saved.size(), MAX_MOVES))
 	if not saved.is_empty():
-		c._catch_up(saved)
+		c._catch_up(saved, _ids(d, "known"), _ids(d, "unseen"))
 	return c
 
 
 ## Saves from before the battle rework: Wick swaps Hold Fast for Black Flame,
-## and anyone with room learns what their level now gives them.
-func _catch_up(saved: Array[String]) -> void:
+## and anyone with room learns what their level now gives them. Anything their
+## level has earned since is theirs, and new to the player.
+func _catch_up(saved: Array[String], knew: Array[String], fresh: Array[String]) -> void:
 	if species_id == "wick" and "hold_fast" in saved:
+		saved.erase("black_flame")
 		saved[saved.find("hold_fast")] = "black_flame"
-	for id in moves:
+	for id in known:
 		if saved.size() < MAX_MOVES and not id in saved:
 			saved.append(id)
+	if not saved.any(builds) and known.any(builds):
+		saved[-1] = known.filter(builds)[0]
+	for id in saved + knew:
+		if not id in known:
+			known.append(id)
 	moves = saved
+	unseen.assign(spare().filter(func(id): return id in fresh))
+	unseen.append_array(spare().filter(func(id): return not id in fresh and not id in knew))
+
+
+## The real moves in a list from a save, once each.
+static func _ids(d: Dictionary, key: String) -> Array[String]:
+	var out: Array[String] = []
+	var list = d.get(key)
+	for m in (list if list is Array else []):
+		if m is String and not m in out and not GameData.move(m).is_empty():
+			out.append(m)
+	return out
 
 
 ## A number from a save; anything else gives the fallback.
@@ -131,6 +185,4 @@ func _moves_up_to(lvl: int) -> Array[String]:
 	for entry in data().get("learnset", []):
 		if int(entry[0]) <= lvl and not out.has(entry[1]):
 			out.append(entry[1])
-			if out.size() > MAX_MOVES:
-				out.pop_front()
 	return out

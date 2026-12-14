@@ -5,8 +5,7 @@
 		{"dialogue": "intro"}, {"talk": true}, {"wait": 0.3},
 		{"party": ["wick", "gull", "tinclaw", "haarmoth"], "resting": ["drownbell"]},
 		{"press": "pause"}, {"wait": 0.4}, {"press": "confirm"}, {"wait": 0.8}, {"still": "party"},
-		{"press": "move_down"}, {"wait": 0.4}, {"press": "confirm"}, {"wait": 0.8}, {"still": "who_takes_the_place"},
-		{"press": "confirm"}, {"wait": 1.0}, {"still": "swapped"},
+		{"press": "move_down"}, {"wait": 0.4}, {"press": "confirm"}, {"wait": 0.8}, {"still": "moves"}, {"press": "cancel"}, {"wait": 0.4},
 		{"press": "cancel"}, {"press": "cancel"}, {"wait": 0.4},
 		{"party": ["wick", "gull", "tinclaw", "haarmoth"], "resting": ["drownbell"], "ask": true},
 		{"wait": 0.8}, {"still": "newcomer"}, {"press": "confirm"}, {"wait": 0.6}

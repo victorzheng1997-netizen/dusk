@@ -292,7 +292,9 @@ func targets(who: String, id: String) -> Array:
 	if who != "rook":
 		if id == "switch":
 			return [] if cover == who else ids.call(reserves())
-		if d.get("self", "") != "" and d.get("category", "") == "status":
+		if d.get("covers", false) and (cover != "" or partner(who) == ""):
+			return []
+		if d.get("category", "") == "status" and (d.has("self") or d.has("gain")):
 			return ["self"]
 		return ["all"] if d.get("all", false) else ids.call(foes())
 	match id:
@@ -472,6 +474,10 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 		_tell(ev, {"t": "hit", "who": u.id, "move": id, "target": target.id, "amount": h.amount,
 			"mult": h.mult, "combo": h.combo, "plan": plan})
 		target.marked = false
+		if m.get("unbraces", false):
+			target.braced = false
+		if target.status == m.get("spends", "none"):
+			target.status = ""
 		if not target.up():
 			_drop(target, ev)
 			continue
@@ -482,6 +488,8 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 		_wear(target, h.guard, ev)
 		if h.combo == "":
 			_afflict(u, target, m.get("gives", ""), ev)
+	if m.get("covers", false):
+		cover = u.id
 	if m.get("self", "") == "Braced":
 		u.braced = true
 		if u.foe and m.get("guard_back", 0) > 0 and u.open == 0:
@@ -514,13 +522,13 @@ func hit(u: Unit, id: String, target: Unit) -> Dictionary:
 		combo = "flare"
 	elif target.status == "Asleep" and type == "Nature":
 		combo = "pounce"
-	if combo != "":
+	if combo != "" or target.status == m.get("spends", "none"):
 		f *= COMBO
 	if target.foe and target.open > 0:
 		f *= OPEN
 	if target.exposed > 0:
 		f *= EXPOSED
-	if target.braced:
+	if target.braced and not m.get("unbraces", false):
 		f *= BRACED
 	elif cover == target.id and _redirected:
 		f *= COVERED

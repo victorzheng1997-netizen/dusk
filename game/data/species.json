@@ -33,7 +33,9 @@
       [
         11,
         "black_flame"
-      ]
+      ],
+      [13, "behind_me"],
+      [14, "kindle"]
     ]
   },
   "tinclaw": {
@@ -124,7 +126,9 @@
       [
         10,
         "squall"
-      ]
+      ],
+      [11, "tailwind"],
+      [13, "swoop"]
     ]
   },
   "kilnback": {

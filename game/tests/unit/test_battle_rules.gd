@@ -491,7 +491,7 @@ func test_every_move_a_friend_can_learn_says_what_it_does():
 			var m := GameData.move(row[1])
 			T.ok(m.get("note", "") != "", row[1])
 			T.ok(int(m.get("cost", 0)) <= BattleRules.MAX_EFFORT, row[1])
-			T.ok(m.category != "status" or m.has("gives") or m.has("self"), row[1])
+			T.ok(m.category != "status" or m.has("gives") or m.has("self") or m.has("gain"), row[1])
 			T.ok(m.get("gives", "Exposed") in BattleRules.LASTS.keys() + ["Exposed"], row[1])
 
 
@@ -504,6 +504,12 @@ func test_random_fights_never_stick_and_never_lie():
 	for n in 240:
 		var id: String = GameData._table("battles").keys()[n % GameData._table("battles").size()]
 		var team := _reserve().slice(0, 1 + n % 4)
+		# Any four of what they know at level 16, in any order.
+		for c: Creature in team:
+			c.gain_xp(maxi(16 ** 3 - c.xp, 0))
+			var known := c.known.duplicate()
+			for i in c.moves.size():
+				c.moves[i] = known.pop_at(rng.randi_range(0, known.size() - 1))
 		var r := BattleRules.create(GameData.battle(id), team, n)
 		r.events_on = false
 		r.can_confront = n % 2 == 0
@@ -583,3 +589,93 @@ func test_story_enemies_brace_for_a_full_team():
 	T.eq(BattleRules.create(pike, _team([tired]), 3).units.e0.top, two.units.e0.top, "only those who can fight count")
 	var wild := GameData.battle("wild_tinclaw")
 	T.eq(BattleRules.create(wild, _team([_friend("haarmoth", 12, ["gust"])]), 3).units.e0.top, BattleRules.create(wild, _team(), 3).units.e0.top)
+
+
+# Moves friends learn later ---------------------------------------------------
+
+func test_tailwind_builds_two_and_stops_at_five():
+	var r := _rules([], [_friend("wick", 13, WICK), _friend("gull", 12, ["gust", "tailwind"])])
+	T.eq(r.targets("p1", "tailwind"), ["self"])
+	T.ok(not r.act("p1", "tailwind", "self").is_empty())
+	T.eq(r.effort, 3)
+	T.eq([r.units.e0.hp, r.units.e1.hp], [r.units.e0.top, r.units.e1.top], "it isn't an attack")
+	r.end_round()
+	T.eq(r.effort, 4)
+	r.act("p1", "tailwind", "self")
+	T.eq(r.effort, 5)
+
+
+func test_behind_me_takes_the_other_ones_hits_at_half():
+	var team := [_friend("wick", 13, ["lunge", "behind_me"]), _friend("gull", 12, GULL)]
+	var foes := [_foe("tinclaw", {"pinch": 1}), _foe("gull", {"gust": 1})]
+	var r := _rules(foes, team)
+	_aim(r, 1)
+	var full: int = r.forecast().e0[0][0].amount
+	T.ok(not r.act("p0", "behind_me", "self").is_empty())
+	T.eq([r.effort, r.cover, r.units.p0.braced], [0, "p0", true])
+	var shown := r.forecast()
+	T.eq([shown.e0[0][0].target, shown.e1[0][0].target], ["p0", "p0"])
+	# Wick is sturdier than Gull, so compare with her own hit, uncovered.
+	var plain := _rules(foes, team)
+	_aim(plain, 0)
+	T.ok(absi(shown.e0[0][0].amount * 2 - plain.forecast().e0[0][0].amount) <= 1 and full > 0)
+	var ev := r.end_round()
+	T.eq(_of(ev, "hit").map(func(e): return e.target), ["p0", "p0"])
+	T.eq(r.units.p1.hp, r.units.p1.top)
+	T.eq([r.cover, r.units.p0.braced], ["", false], "only this round")
+
+
+func test_behind_me_needs_somebody_to_cover_and_nobody_covering():
+	var alone := _rules([], [_friend("wick", 13, ["lunge", "behind_me"])])
+	T.eq(alone.targets("p0", "behind_me"), [])
+	var team := [_friend("wick", 13, ["lunge", "behind_me"]), _friend("gull", 12, GULL)]
+	var r := _rules([], team, {"effort": 3})
+	r.act("rook", "call", "p1")
+	T.eq(r.targets("p0", "behind_me"), [], "Gull is in front already")
+	r = _rules([], team, {"effort": 3})
+	r.act("p0", "behind_me", "self")
+	T.eq(r.targets("rook", "call"), [])
+	r = _rules([], team, {"effort": 3})
+	r.units.p1.hp = 0
+	T.eq(r.targets("p0", "behind_me"), [], "she's the only one standing")
+
+
+func test_behind_me_does_not_stop_a_move_that_hits_everyone():
+	var r := _rules([_foe("drownbell", {"toll": 1})], [_friend("wick", 13, ["lunge", "behind_me"]), _friend("gull", 12, GULL)])
+	var before: Array = r.forecast().e0[0]
+	r.act("p0", "behind_me", "self")
+	var after: Array = r.forecast().e0[0]
+	T.eq(after.map(func(h): return h.target), ["p0", "p1"])
+	T.eq(after[1].amount, before[1].amount, "Gull still takes all of it")
+	T.ok(after[0].amount < before[0].amount)
+
+
+func test_swoop_ends_a_brace_before_it_lands():
+	var swoop := func(braced: bool) -> Array:
+		var r := _rules([], [_friend("wick", 13, WICK), _friend("gull", 13, ["gust", "swoop"])], {"effort": 3})
+		r.units.e0.braced = braced
+		var told := _of(r.preview("p1", "swoop", "e0"), "hit")
+		var ev := r.act("p1", "swoop", "e0")
+		T.eq(_of(ev, "hit")[0].amount, told[0].amount, "what it showed")
+		T.ok(not r.units.e0.braced)
+		return [_of(ev, "hit")[0].amount, r.effort]
+	T.eq(swoop.call(true), swoop.call(false))
+	T.eq(swoop.call(true)[1], 1)
+
+
+func test_kindle_is_far_stronger_on_a_burn_and_puts_it_out():
+	var hit := func(status: String) -> Dictionary:
+		var r := _rules([], [_friend("wick", 14, ["ember_flick", "kindle"])], {"effort": 3})
+		r.units.e1.status = status
+		r.units.e1.left = 2
+		var guard: int = r.units.e1.guard
+		var told: int = _of(r.preview("p0", "kindle", "e1"), "hit")[0].amount
+		var ev := r.act("p0", "kindle", "e1")
+		T.eq(_of(ev, "hit")[0].amount, told)
+		T.eq(r.units.e1.guard, guard, "not one of the combinations")
+		return {"amount": told, "status": r.units.e1.status}
+	var burned: Dictionary = hit.call("Burned")
+	var dry: Dictionary = hit.call("")
+	T.ok(absf(float(burned.amount) / dry.amount - 1.8) < 0.1, "%d against %d" % [burned.amount, dry.amount])
+	T.eq(burned.status, "")
+	T.eq(hit.call("Shaken").status, "Shaken", "only burns go out")

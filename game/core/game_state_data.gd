@@ -80,14 +80,19 @@ func chapter() -> int:
 ## player.
 func reward(amount: int) -> PackedStringArray:
 	var lines := PackedStringArray(["%s %d experience." % [party[0].own_name() + " gains" if party.size() == 1 else "Everyone gains", amount]])
+	var choose := false
 	for c: Creature in party:
 		var name: String = c.own_name()
-		var knew := c.moves.duplicate()
+		var knew := c.known.duplicate()
 		if not c.gain_xp(amount).is_empty():
 			lines.append("%s reaches level %d." % [name, c.level])
-		for id in c.moves:
+		for id in c.known:
 			if not id in knew:
 				lines.append("%s learns %s." % [name, GameData.move(id).name])
+				choose = choose or id in c.unseen
+	if choose and not has_flag("moves_lesson"):
+		set_flag("moves_lesson")
+		lines.append("Choose which moves to bring on the Party page.")
 	var grew := false
 	for c: Creature in resting:
 		grew = not c.gain_xp(amount).is_empty() or grew

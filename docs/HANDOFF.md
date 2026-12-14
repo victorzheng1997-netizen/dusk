@@ -2,6 +2,16 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
+## Choosing moves | 14 December 2026
+
+Friends never forget a move and bring four to a fight. [The design](superpowers/specs/2026-12-14-dusk-choose-your-moves-design.md) has the rules and win rates.
+
+- [Creature](../game/battle/creature.gd) keeps `moves` (the four), `known` and `unseen` (marked gold until looked at). Change the four only through `swap_move`, which refuses to leave somebody without an attack that builds effort. Saves stay at version 2.
+- Pause > Party > a friend opens [their moves](../game/ui/moves_view.gd). Triangle or I now trades places, where that's possible.
+- To add a move: `moves.json` with a `note`, the level in `species.json`, a cue in `battle_foley.gd` and staging in `battle_stage.gd` and `battle_effects.gd`. Four keys are new: `covers`, `unbraces`, `spends` (far stronger on that condition, then ends it) and `gain` on a move that isn't an attack.
+- Crumb and Brim know three each, so they have nothing to choose yet. They're next.
+- `tools/shoot.sh tools/shots/choose_moves.json build/choose-moves` films the page and a fight with all four. `new_moves.json` rehearses the moves alone. `tools/balance.sh --moves=` tries a set.
+
 ## Field Guide | 14 December 2026
 
 - Open Pause > Field Guide after the prologue. Up and down select a species. Left and right switch between Habitat, Notes, Study and Moves. Confirm cycles through multiple notes or moves. Gold squares mark updated entries until viewed.
@@ -13,7 +23,7 @@ For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
 - **Three saves.** `user://save.json` is slot 1, with `save_2.json` and `save_3.json` beside it. Continue opens the one played last, Load picks one and New Game asks which slot to use. [SaveSlots](../game/core/save_slots.gd) only reads. `Game.save_path` is the game being played. The preview slot, rehearsals and tests set a path of their own and keep the old single-save title.
 - Finishing the prologue in any slot offers the skip to the funeral in the others.
-- **A fifth friend.** Four travel and the rest go in `GameStateData.resting`. Use `state.welcome()` to add anyone. If the party was full, set `Game.choose_who_rests` and the map asks after the scene. The Party page swaps friends once somebody is resting, so Chapter 1 never shows it. Wick can't be swapped out. Healing reaches everyone. Where they rest is a story decision still to make, so the screen only says "Resting". `tools/shoot.sh tools/shots/party_room.json build/party` films it.
+- **A fifth friend.** Four travel and the rest go in `GameStateData.resting`. Use `state.welcome()` to add anyone. If the party was full, set `Game.choose_who_rests` and the map asks after the scene. The Party page trades friends once somebody is resting. Wick can't be swapped out. Healing reaches everyone. Where they rest is a story decision still to make, so the screen only says "Resting". `tools/shoot.sh tools/shots/party_room.json build/party` films it.
 - The `party_full` check in Gull's quay scene is unchanged. New recruits don't need one.
 - **Tests** run in eight copies of Godot at once, each with a throwaway home folder, in about 15 seconds. `tools/test.sh --times` lists the slowest and `--jobs=1` runs them in a single copy. Tests never touch the player's saves.
 
