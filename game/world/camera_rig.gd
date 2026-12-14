@@ -20,6 +20,7 @@ var _swing_tween: Tween
 var _battle_tween: Tween
 const BATTLE_FOV := 22.5
 const SWING_TIME := 0.8
+const LEAN_TIME := 0.28
 
 
 func _ready() -> void:
@@ -67,6 +68,17 @@ func _physics_process(delta: float) -> void:
 func frame_battle(centre: Vector3) -> void:
 	_framing = true
 	await _swing(centre + Vector3.UP * 0.47, 14.0, 16.0, BATTLE_FOV)
+
+
+## Lean towards `x`, metres to the side of the fight's middle, while somebody
+## there decides what to do. 0 and no `close` goes back to the whole fight.
+func lean(x: float, close: float) -> void:
+	if _battle_tween:
+		_battle_tween.kill()
+	_battle_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_battle_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_battle_tween.tween_property(_cam, "fov", BATTLE_FOV - close, LEAN_TIME)
+	_battle_tween.parallel().tween_property(_cam, "h_offset", x, LEAN_TIME)
 
 
 ## Track the strike into contact, then ease back to the menu framing.

@@ -503,6 +503,9 @@ func _people() -> Array:
 func _enter(aiming: bool) -> void:
 	_aiming = aiming
 	_opened = Engine.get_process_frames()
+	if stage:
+		# Choosing who to hit takes a look at everybody.
+		stage.attend("" if aiming or _replacing else _who)
 	if _replacing:
 		_draw_menu()
 		return
@@ -841,6 +844,8 @@ func _confirm() -> void:
 func finish(choice: Dictionary) -> void:
 	_choosing = false
 	_replacing = false
+	if stage:
+		stage.attend("")
 	_menu.hide()
 	_pointer.hide()
 	for p: Plate in _plates.values():

@@ -432,3 +432,30 @@ func test_strong_and_weak_hits_read_differently():
 	var clips := ["impact", "impact_strong", "impact_weak"].map(func(c): return BattleFoley.CLIPS[c].resource_path)
 	T.ok(clips[0] != clips[1] and clips[1] != clips[2] and clips[0] != clips[2])
 	await _done(b)
+
+
+func test_whoever_decides_steps_forward_and_the_camera_leans_in():
+	var b := await _open("pike", [Creature.create("gull", 12)])
+	var cam := _h.get_node("CameraRig/Camera") as Camera3D
+	var bodies := {"rook": _h.rook, "p0": _h.stage.fighters.p0, "p1": _h.stage.fighters.p1}
+	b.hud._turn_to("end")
+	for i in 30:
+		await _tree().physics_frame
+	var still := bodies.values().map(func(n): return n.global_position.x)
+	T.ok(is_equal_approx(cam.fov, CameraRig.BATTLE_FOV) and is_zero_approx(cam.h_offset), "End turn shows everybody")
+	for i in 3:
+		var who: String = bodies.keys()[i]
+		b.hud._turn_to(who)
+		for j in 30:
+			await _tree().physics_frame
+		for j in 3:
+			T.ok(is_equal_approx(bodies.values()[j].global_position.x - still[j], BattleStage.STEP if i == j else 0.0), "%s steps forward alone" % who)
+		T.ok(cam.fov < CameraRig.BATTLE_FOV - 1.0 and cam.h_offset < 0.0, who)
+		for foe in ["e0", "e1"]:
+			T.ok(Rect2(0, 0, 640, 360).encloses(b.hud.plate_rect(foe)), "%s: %s's plan stays on screen" % [who, foe])
+	b.hud._enter(true)
+	for i in 30:
+		await _tree().physics_frame
+	T.ok(is_equal_approx(cam.fov, CameraRig.BATTLE_FOV), "it stands back to aim")
+	await _done(b)
+

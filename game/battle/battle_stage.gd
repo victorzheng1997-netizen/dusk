@@ -22,6 +22,12 @@ const HELPER := Vector3(-1.1, 0, 1.25)
 ## Aim low, so the fight stands clear of the words.
 const AIM := Vector3(0, -0.42, 0)
 const CLIMB := 0.75
+## How much of the way over to them the camera goes, the furthest it may, and
+## how many degrees the lens closes in.
+const LEAN := 0.22
+const LEAN_MOST := 0.5
+const LEAN_CLOSE := 2.6
+const STEP := 0.3
 
 var fighters := {}
 var _fx: BattleEffects
@@ -38,6 +44,9 @@ var _owner_pos: Vector3
 var _return_pos: Vector3
 var _return_facing: Vector2
 var _rook_does := ""
+var _attending := ""
+var _steps := {}
+var _rook_home: Vector3
 var _centre: Vector3
 var _rook_moves: Tween
 var _fill_pos: Vector3
@@ -72,7 +81,8 @@ func enter(battle_id: String, friends: Dictionary, foes: Dictionary, boss: Node3
 	# The same soft fill reaches everyone while the camera is low.
 	var back := float(arena.spread) + float(arena.rook_back)
 	fill.position.x = back
-	_walk_to(_rook, centre - Vector3(back, 0, 0.1))
+	_rook_home = centre - Vector3(back, 0, 0.1)
+	_walk_to(_rook, _rook_home)
 	_owner = boss
 	if _owner:
 		_owner_pos = _owner.global_position
@@ -100,6 +110,10 @@ func exit() -> void:
 		if t:
 			t.kill()
 	_rig._cam.v_offset = 0.0
+	_attending = ""
+	for t: Tween in _steps.values():
+		t.kill()
+	_steps = {}
 	for child in get_children():
 		child.free()
 	fighters.clear()
@@ -258,6 +272,9 @@ func use(who: String, move: String, target := "", hit := false) -> void:
 	var s: BattleFighter = fighters.get(who)
 	if not s or not s.visible:
 		return
+	# It goes from wherever it had stepped to.
+	if _steps.has(who):
+		_steps[who].kill()
 	if GameData.move(move).get("then", "") != "":
 		await _wind_up(s, move)
 	else:
@@ -484,6 +501,34 @@ func encourage(pose: String, who: String, tint: Color, sparks := false) -> void:
 		_fx._fly("@ember_a" if sparks else "@dust", p, p + Vector3.UP * (0.8 + 0.1 * (i % 3)), 0.6, 0, 0.03 * (i % 4), tint)
 	_fx._glow(foot, foot + Vector3.UP * 0.5, tint, 1.2, 0.4)
 	_sounds.play_cue("hold_fast")
+
+
+## Whoever is deciding, a creature or "rook", takes a step forward and the
+## camera leans in on them. With "" they step back and it shows everybody. The enemies' plans have to
+## stay on screen, so it never goes far.
+func attend(who: String) -> void:
+	if who == _attending:
+		return
+	_step(_attending, 0.0)
+	_attending = who
+	var body: Node3D = _rook if who == "rook" else fighters.get(who)
+	if not body:
+		_rig.lean(0.0, 0.0)
+		return
+	_step(who, STEP)
+	_rig.lean(clampf((body.global_position.x - _centre.x) * LEAN, -LEAN_MOST, LEAN_MOST), LEAN_CLOSE)
+
+
+func _step(who: String, out: float) -> void:
+	if _steps.has(who):
+		_steps[who].kill()
+	var body: Node3D = _rook if who == "rook" else fighters.get(who)
+	if not body:
+		return
+	var place: Vector3 = _rook_home if who == "rook" else to_global(fighters[who].home)
+	var t := body.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	t.tween_property(body, "global_position", place + Vector3.RIGHT * out, 0.18).set_trans(Tween.TRANS_SINE)
+	_steps[who] = t
 
 
 ## Steps across to stand in front. settle() sends it back.
