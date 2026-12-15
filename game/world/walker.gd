@@ -130,6 +130,31 @@ func _read_input() -> Vector2:
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down").limit_length(1.0)
 
 
+## Where to stand to something at x on a table: a little to the side of it,
+## off whichever long edge `from` is on, just past the capsule so no corner
+## can hold the walker there.
+static func beside_table(table: CollisionShape3D, x: float, from: Vector3) -> Vector3:
+	const SIDE := 0.38
+	const GAP := 0.32
+	var centre := table.global_position.z
+	var half := (table.shape as BoxShape3D).size.z / 2.0 + GAP
+	var z := centre + half if from.z >= centre else centre - half
+	return Vector3(x + (SIDE if from.x > x else -SIDE), from.y, z)
+
+
+## Walk to `mark` on the tween, then stand exactly there. Finishing the tween
+## early (a skipped line) puts the walker straight on the mark.
+func step_to(t: Tween, mark: Vector3) -> void:
+	var walk := Vector2(mark.x - position.x, mark.z - position.z)
+	if walk.length() > 0.05:
+		t.tween_callback(func(): input_override = walk.normalized())
+		t.tween_interval(walk.length() / walk_speed)
+	t.tween_callback(func():
+		input_override = null
+		velocity = Vector3.ZERO
+		position = Vector3(mark.x, position.y, mark.z))
+
+
 ## Standing on the floor with a box's vertical edge inside the capsule by its
 ## safe margin, the physics reports an overlap with no contact to push from and
 ## refuses every move. Rook was stuck like that at the end of Ada's kitchen

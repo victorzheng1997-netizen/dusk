@@ -21,6 +21,8 @@ var _original := {}
 var _framed := false
 var _paired := false
 var _low := false
+## Rook is leaning over Ada's desk. Wick sniffs the drawer, not Rook's hand.
+var _leaning := false
 var _approach: Tween
 var _rise: Tween
 var _pike: Npc
@@ -474,6 +476,14 @@ func _rook_cue(action: String) -> void:
 		_rook.velocity = Vector3.ZERO
 		_face(_rook, "up")
 	var t := _track(_rook)
+	var desk_top := get_node_or_null("../World/DeskBody/Body/Shape") as CollisionShape3D
+	if action == "inspect" and desk_top and get_node_or_null("../Triggers/AdaNote"):
+		# The drawers and the paper are at table height. Step up to the desk
+		# and lean in with a hand out, the way young Rook does.
+		_leaning = true
+		_rook.step_to(t, Walker.beside_table(desk_top, desk_top.global_position.x, _rook.position))
+		t.tween_callback(_rook.set_pose.bind("reach"))
+		return
 	match action:
 		"unlock":
 			_frames(t, _rook, ["lock", "key", "insert", "handle", "insert"], 0.18)
@@ -581,7 +591,7 @@ func _wick_cue(action: String) -> void:
 			_frames(t, _wick, ["paws"])
 			_frames(_track(_rook), _rook, _kneel_from_here() + ["lift"])
 		"sniff", "other_pocket":
-			if not _low:
+			if not _low and not _leaning:
 				_hold(_rook, "ready")
 			_frames(t, _wick, ["listen" if action == "sniff" else "lower", "sniff", "listen", "sniff"], 0.21)
 		"uneasy":
@@ -660,6 +670,9 @@ func finish() -> void:
 			actor.set_pose("")
 	_original.clear()
 	_low = false
+	if _leaning:
+		_rook.input_override = null
+		_leaning = false
 
 
 func _end_rise() -> void:

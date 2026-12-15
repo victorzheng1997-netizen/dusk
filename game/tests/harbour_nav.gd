@@ -129,6 +129,17 @@ func pockets() -> Array:
 ## is none. `from` is any place in the flood, the start when left out.
 func path_to(goals: Array, from := Vector3.INF) -> Array[Vector3]:
 	var begin := cell_of(from) if from.is_finite() else start
+	# Standing flush against furniture, the nearest cell can overlap it.
+	# Start from the closest open cell next to it instead.
+	if from.is_finite() and not ways.has(begin):
+		var best := INF
+		for dx in range(-2, 3):
+			for dz in range(-2, 3):
+				var c := begin + Vector2i(dx, dz)
+				var d := Vector2(point(c).x - from.x, point(c).z - from.z).length()
+				if ways.has(c) and d < best:
+					best = d
+					begin = c
 	var wanted := {}
 	for g in goals:
 		wanted[g] = true

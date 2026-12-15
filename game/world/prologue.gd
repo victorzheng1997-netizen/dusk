@@ -7,10 +7,6 @@ extends Node
 ## the actors always start from the place the words expect.
 
 const YOUNG := "res://art/world/chars/young_rook"
-## Where Rook stands to something on a table: this far to one side of it, and
-## this far out from the edge, just past the capsule so no corner can hold Rook.
-const TABLE_SIDE := 0.38
-const TABLE_GAP := 0.32
 const ADA := "res://art/world/chars/ada"
 const PUP := "res://art/world/chars/puppy_wick"
 const DAY_WINDOW := "res://art/world/props/day_window.png"
@@ -374,32 +370,16 @@ func _kitchen_beat(t: Tween, next: String) -> void:
 			# Both are on a table top. Rook steps up to the edge beside the
 			# paper or the teapot, then stands to it with both hands.
 			var item := room.get_node("World/" + ("Letter" if next == "read" else "Tea")) as Node3D
-			var table := room.get_node("World/" + ("DeskBody" if next == "read" else "KitchenTableBody")) as Node3D
+			var table := room.get_node("World/%s/Body/Shape" % ("DeskBody" if next == "read" else "KitchenTableBody")) as CollisionShape3D
 			var left := rook.position.x > item.position.x
-			var mark := Vector3(item.position.x + (TABLE_SIDE if left else -TABLE_SIDE), 0, _edge(table, rook.position.z))
-			var walk := Vector2(mark.x - rook.position.x, mark.z - rook.position.z)
-			if walk.length() > 0.05:
-				t.tween_callback(func(): rook.input_override = walk.normalized())
-				t.tween_interval(walk.length() / rook.walk_speed)
-			t.tween_callback(func():
-				rook.input_override = null
-				rook.velocity = Vector3.ZERO
-				rook.position = Vector3(mark.x, rook.position.y, mark.z)
-				_rook("table", left))
+			rook.step_to(t, Walker.beside_table(table, item.position.x, rook.position))
+			t.tween_callback(_rook.bind("table", left))
 			if next == "found":
 				t.tween_interval(0.42)
 				t.tween_callback(_rook.bind("ticket", left))
 		"pocket":
 			rook.pose_facing = ""
 			rook.set_pose("")
-
-
-## Where to stand along z: off whichever long edge of the table Rook is on.
-func _edge(table: Node3D, z: float) -> float:
-	var shape := table.get_node("Body/Shape") as CollisionShape3D
-	var centre := shape.global_position.z
-	var half := (shape.shape as BoxShape3D).size.z / 2.0 + TABLE_GAP
-	return centre + half if z >= centre else centre - half
 
 
 func _stop_beat(t: Tween, next: String) -> void:

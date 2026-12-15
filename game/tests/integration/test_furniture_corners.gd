@@ -41,3 +41,29 @@ func test_rook_walks_off_the_kitchen_table_corner():
 		T.ok(await _walk(h.rook, action, 20) > 0.5, action)
 	_close()
 
+
+
+func test_rook_leans_over_adas_desk_instead_of_kneeling():
+	Game.save_path = "user://test_furniture_corners.json"
+	Game.busy = false
+	Game.new_game()
+	for f in ["intro_done", "service_done", "homecoming"]:
+		Game.state.set_flag(f)
+	T.eq(Game.travel("cottage", Vector3(-1.2, 0, -1.2), Vector2.UP), OK)
+	await tree.scene_changed
+	var h := tree.current_scene as Harbour
+	for i in 4:
+		await tree.physics_frame
+	h.dialogue_requested.emit("ada_note")
+	h.dialogue.advance()
+	h.dialogue.advance()
+	for i in 90:
+		await tree.physics_frame
+		if h.rook.pose == "reach":
+			break
+	T.eq(h.rook.pose, "reach", "a hand out at the height of the drawers")
+	var desk := h.get_node("World/DeskBody/Body/Shape") as CollisionShape3D
+	var front := desk.global_position.z + (desk.shape as BoxShape3D).size.z / 2.0
+	T.ok(absf(h.rook.position.z - (front + 0.32)) < 0.01, "at the desk's edge: %s" % h.rook.position)
+	T.eq(h.rook.input_override, null)
+	_close()
