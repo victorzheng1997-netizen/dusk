@@ -109,7 +109,8 @@ listed here, people and models alike.
   what players can learn on different routes. Research into how similar
   games present dialogue. Chapter 1 staging for Pike and the quiet
   moment with Wick after the confrontation. Ada's back view and
-  walk for the cottage stairs, and Wick's portraits as a puppy.
+  walk for the cottage stairs, Wick's portraits as a puppy, and young
+  Rook's standing reach for things on a table.
   Prologue map generation and checks for stale maps before export.
   Visual review of the feed, first night and portrait changes on fast advance.
   PhotoCraft adaptations of the key, report and eulogy poses for Kit,

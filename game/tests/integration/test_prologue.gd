@@ -190,7 +190,18 @@ func test_ticket_acting_lets_go_before_rook_walks():
 	_read(h.dialogue)
 	T.eq([memory.beat, h.rook.pose, h.rook.pose_facing], ["receipt", "", ""])
 	h.dialogue_requested.emit("morning_ada_tea")
-	T.eq([memory.beat, h.rook.pose], ["found", "reach"])
+	T.eq(memory.beat, "found")
+	await tree.physics_frame
+	await tree.physics_frame
+	T.ok(h.rook.input_override != null, "Rook steps up to the table first")
+	for i in 90:
+		await tree.physics_frame
+		if h.rook.pose == "table":
+			break
+	T.eq(h.rook.pose, "table", "then stands to it with both hands")
+	var tea := h.get_node("World/Tea") as Node3D
+	T.ok(absf(h.rook.position.x - tea.position.x) < 0.5 and h.rook.position.z < 2.1, "beside the teapot at the edge: %s" % h.rook.position)
+	T.eq(h.rook.input_override, null)
 	memory.land()
 	T.eq(h.rook.pose, "ticket")
 	_read(h.dialogue)

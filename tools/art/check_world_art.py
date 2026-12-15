@@ -162,7 +162,7 @@ CONTRACT["chars/wick_city"] = {
 
 # Nine years earlier. These actors have their own costumes and gestures.
 CONTRACT["chars/young_rook"] = dict.fromkeys(
-    char_names() + ["pose_" + n for n in "ticket reach lift hold tap offer phone phone_sit sleep".split()], (128, 128))
+    char_names() + ["pose_" + n for n in "ticket reach table lift hold tap offer phone phone_sit sleep".split()], (128, 128))
 CONTRACT["chars/young_rook_sock"] = dict.fromkeys(char_names() + ["pose_tap"], (128, 128))
 CONTRACT["chars/ada"] = dict.fromkeys(
     "idle_down_0 idle_up_0 idle_right_0 walk_up_0 walk_up_1 walk_up_2 walk_up_3 pose_bend pose_tie pose_camera pose_wave".split(), (128, 128))
