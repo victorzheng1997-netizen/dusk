@@ -87,7 +87,7 @@ func test_no_dashes():
 			files.append("res://data/" + f)
 	for p in files:
 		var t := FileAccess.get_file_as_string(p)
-		T.ok(not t.contains("—") and not t.contains("–"), p)
+		T.ok(not t.contains(char(0x2014)) and not t.contains(char(0x2013)), p)
 
 
 func test_line_fits_box():

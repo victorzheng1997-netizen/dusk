@@ -19,7 +19,7 @@
 
 - The engine is Godot 4.7.x and the code is GDScript. Fully custom: no Pokémon or Emerald code or assets.
 - **Original content only.** The CC0 tiles in `spike/godot-demo` must not ship. Placeholders are fine in early builds, but every one is replaced before anything is shared.
-- **No em or en dashes** (`—` `–`) in any game text, drafts or briefs.
+- **No em or en dashes** (U+2014 and U+2013) in any game text, drafts or briefs.
 - Dialogue: Sol drafts, Claude edits. It needs warmth and personality, with distinct voices. Rook is gender-neutral in all text.
 - **Pixel sizes:**
   - Game resolution 320×180, whole-number scaling (×4 = 1280×720, ×6 = 1920×1080), nearest-neighbour filtering.
@@ -616,7 +616,7 @@ Everything else is ×1.
 
 **The text rules test:**
 - `test_story_parses`: `DlgParser.parse` on every `.dlg` gives zero errors.
-- `test_no_dashes`: no `—` or `–` in any `.dlg` or `data/*.json` text.
+- `test_no_dashes`: no U+2014 or U+2013 in any `.dlg` or `data/*.json` text.
 - `test_line_fits_box`: every line or narration is 180 characters or fewer, which is three box lines at Pixelify Sans 8px. Claude tunes the number once Task 9's box exists.
 - `test_required_labels_exist`: every label in the table above exists.
 - `test_rook_gender_neutral`: no "he", "she", "him", "her", "his" or "hers" in any line spoken by others about Rook. Approximate this by checking lines that contain "detective" or "Rook".

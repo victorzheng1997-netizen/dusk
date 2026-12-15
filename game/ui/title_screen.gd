@@ -6,7 +6,9 @@ const HARBOUR := "res://maps/harbour.tscn"  # rebuilt in 2.5D on branch hd2d
 const MAIN_ITEMS := ["New Game", "Continue", "Load", "Options", "Quit"]
 const Style := preload("res://ui/menu_style.gd")
 var _settings: PauseMenu
-var _front := Control.new()
+## Made in _ready, not here: a node made by a member line is left behind
+## when the script is swapped (the save slot tests do) or never shown.
+var _front: Control
 var _resume_note := ""
 const SLOT := "Slot "
 
@@ -95,6 +97,7 @@ func _ready() -> void:
 	_pier = TitleHarbour.new()
 	_pier.name = "TitleHarbour"
 	add_child(_pier)
+	_front = Control.new()
 	add_child(_front)
 	_front.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var shade := TextureRect.new()

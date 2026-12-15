@@ -1,6 +1,21 @@
-# Handoff: Dusk, 2026-12-12
+# Handoff: Dusk
 
-For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
+Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` first, then start here. The newest work is at the top. Older sections keep their dates and may describe things that have since changed, so trust the code and `git log` where they disagree.
+
+## Now | 15 December 2026
+
+- `main` has everything. The Desktop app was built from it on the night of 14 December. Rebuild it after `tools/dev.sh` and `tools/playthrough.sh` pass.
+- All 703 tests pass, both bots finish Chapter 1, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
+- Waiting on Vic: the Chapter 1 playtest, the seven-part prologue, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel, and whether Rook's small slide when a conversation opens matters.
+- The test suite's leaks at exit are gone except the three dummy shaders (see [Open items](#open-items)). A node made in a member line (`var x := Control.new()`) leaks if it never joins the tree, so make nodes in `_ready` when a script might be swapped or a node might go unused.
+
+## Small fixes | 14 December 2026
+
+- **Furniture.** A walker that presses a direction and doesn't move now steps off the nearest box, so a table corner can't hold Rook (`walker.gd`, `test_furniture_corners`).
+- **Reaching tables.** Young Rook stands to read the lease and lift the teapot, with a table-height reach Neon painted. Adult Rook leans over Ada's desk while Wick sniffs beside them. Both step to the table edge first (`Walker.beside_table` and `step_to`). The squat and the kneel stay for things on the floor.
+- **Room corners.** Each indoor front corner is one solid post that covers the wall, beam and floor ends, so wide cutscene shots no longer show gaps (`test_interior_corners`).
+- **Quay fight.** The lad stands as far behind Tinclaw as Rook stands behind Wick.
+- **Long recordings.** `tools/shoot.sh` gives each shot 240 real seconds, and a shot list can ask for more with `max_seconds`. The marsh and cannery lists ask for 480.
 
 ## Sound mix | 14 December 2026
 
@@ -482,7 +497,8 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
   by `game/tools/build_harbour.gd`. Never hand-edit it.
 - `tools/shoot.sh shots/x.json out/`: clip and stills from a shot list
   (teleport, walk_to, wait, still, weather, dialogue). Use teleport between
-  areas: walk_to stalls on blocked routes. A watchdog stops runs at 240 s.
+  areas: walk_to stalls on blocked routes. A watchdog stops each shot
+  after 240 s unless its list sets `max_seconds`.
 - `tools/bench.sh --app` tests the exported build on ten 1080p views,
   including the marsh willow, gate, cannery and office.
   Pass `--graphics=balanced` or `--graphics=low` for the cheaper presets.
@@ -501,7 +517,10 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
 
 - Godot 4.7.2 reports three dummy shader allocations at headless shutdown.
   This also reproduces when loading the harbour without any actors.
-  The Metal capture logs were clean.
+  The Metal capture logs were clean. On 15 December it showed up for the
+  harbour and the title, which shows the harbour, but not the cottage.
+  None of the four harbour-only shaders (backdrop, sway, water, wet stone)
+  leaks when loaded on its own. Nothing else leaks at exit in the tests.
 
 - Verify 60 fps at 1080p on an M1 Pro MacBook Pro. The M5 Max quick
   benchmark measures view cost and cannot establish this target.
