@@ -4,7 +4,8 @@
 Each copy gets its own throwaway home folder, so tests never share a save and
 never touch the player's. Tests are dealt out by how long they took last time
 (game/.godot/test_times.json). Prints the failures, then one PASS / FAIL line.
-Usage: run_tests.py [--only=substring] [--jobs=N] [--times]
+Usage: run_tests.py [--only=substring] [--jobs=N] [--times] [--playthrough]
+--playthrough runs only the long bot playthroughs in game/tests/playthrough.
 """
 import json
 import os
@@ -36,7 +37,7 @@ def light_project(at: Path, threads: int) -> Path:
 
 
 def main() -> int:
-    only, jobs, show_times = "", 0, False
+    only, jobs, show_times, extra = "", 0, False, []
     for arg in sys.argv[1:]:
         if arg.startswith("--only="):
             only = arg[7:]
@@ -44,6 +45,8 @@ def main() -> int:
             jobs = int(arg[7:])
         elif arg == "--times":
             show_times = True
+        elif arg == "--playthrough":
+            extra.append(arg)
         else:
             print(f"run_tests: unknown option {arg}", file=sys.stderr)
             return 2
@@ -65,7 +68,7 @@ def main() -> int:
             log = open(tmp / f"log{i}", "w+", encoding="utf-8", errors="replace")
             args = ["godot", "--headless", "--fixed-fps", "60", "--path", str(project),
                     "--script", "res://tests/run_tests.gd", "--",
-                    f"--only={only}", f"--shard={i}/{jobs}", f"--dealt={dealt}"]
+                    f"--only={only}", f"--shard={i}/{jobs}", f"--dealt={dealt}", *extra]
             runs.append((subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT,
                                           env={**os.environ, "HOME": str(home)}), log))
         passed = failed = 0
@@ -76,7 +79,7 @@ def main() -> int:
             text = log.read()
             log.close()
             for line in text.splitlines():
-                if line.startswith("FAIL "):
+                if line.startswith("FAIL ") or (extra and line.startswith(("SECTION ", "STUCK "))):
                     print(line)
                 elif line.startswith("TIME "):
                     _, ms, name = line.split(" ", 2)

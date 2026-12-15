@@ -4,6 +4,10 @@ extends SceneTree
 ## (--shard=i/n, dealt out by the times in --dealt).
 
 const DIRS := ["res://tests/unit", "res://tests/integration"]
+## Long bot playthroughs, only with --playthrough (tools/playthrough.sh).
+const PLAYTHROUGH := "res://tests/playthrough"
+
+var dirs: Array = DIRS.duplicate()
 const SAVE := "user://test_run_save.json"
 
 
@@ -29,6 +33,8 @@ func _run() -> void:
 			only = a.substr(7)
 		elif a.begins_with("--shard="):
 			shard = a.substr(8).split("/")
+		elif a == "--playthrough":
+			dirs = [PLAYTHROUGH]
 		elif a.begins_with("--dealt=") and FileAccess.file_exists(a.substr(8)):
 			times = JSON.parse_string(FileAccess.get_file_as_string(a.substr(8)))
 	var mine := _share(only, times, int(shard[0]), int(shard[1]))
@@ -37,7 +43,7 @@ func _run() -> void:
 		await process_frame
 	var passed := 0
 	var failed := 0
-	for dir in DIRS:
+	for dir in dirs:
 		for file in _test_files(dir):
 			if not mine.has(file):
 				continue
@@ -88,7 +94,7 @@ func _run() -> void:
 ## as one test, so it can't go missing.
 func _share(only: String, times: Dictionary, me: int, copies: int) -> Dictionary:
 	var all := []
-	for dir in DIRS:
+	for dir in dirs:
 		for file in _test_files(dir):
 			var names := []
 			for line in FileAccess.get_file_as_string(dir + "/" + file).split("\n"):
