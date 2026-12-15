@@ -1,6 +1,7 @@
 extends Control
-## Which four moves a friend brings to a fight. Pick one to leave out, then one
-## to bring in. The panel beside the lists says what both of them do.
+## Which four moves a friend brings to a fight, and which trait. Pick a move to
+## leave out, then one to bring in. Under the four, the trait switches to the
+## other one. The panel beside the lists says what they do.
 
 const Style := preload("res://ui/menu_style.gd")
 const RUST := Color("#EE9276")
@@ -49,7 +50,10 @@ func navigate() -> void:
 		if bringing >= 0:
 			bringing = posmod(bringing + way, friend.spare().size())
 		else:
-			leaving = posmod(leaving + way, friend.moves.size())
+			leaving = posmod(leaving + way, friend.moves.size() + int(_has_traits()))
+	elif _on_trait() and (Input.is_action_just_pressed("confirm") or across != 0):
+		friend.choose_trait(_other_trait())
+		_note = "%s will bring %s." % [friend.own_name(), GameData.trait_of(friend.trait_id).name]
 	elif Input.is_action_just_pressed("confirm") or (across > 0 and bringing < 0):
 		if bringing >= 0:
 			_note = friend.swap_move(friend.moves[leaving], friend.spare()[bringing])
@@ -64,6 +68,20 @@ func navigate() -> void:
 	else:
 		return
 	_draw_page()
+
+
+func _has_traits() -> bool:
+	return friend.traits().size() > 1
+
+
+## The row under the four moves.
+func _on_trait() -> bool:
+	return bringing < 0 and leaving == friend.moves.size()
+
+
+func _other_trait() -> String:
+	var all := friend.traits()
+	return all[(all.find(friend.trait_id) + 1) % all.size()]
 
 
 func _draw_page() -> void:
@@ -89,13 +107,27 @@ func _draw_page() -> void:
 	var first := clampi(bringing - 3, 0, maxi(0, spare.size() - ROWS))
 	for i in range(first, mini(first + ROWS, spare.size())):
 		_row(panel, spare[i], Vector2(210, 68 + (i - first) * ROW), i == bringing, false)
+	if _has_traits():
+		var at := Vector2(12, 68 + 4 * ROW + 8)
+		Style.label(panel, "Trait", Rect2(16, at.y - 4, 120, 18), 13, Style.MUTED)
+		at.y += 15
+		if _on_trait():
+			var bar := Style.label(panel, "", Rect2(at, Vector2(188, ROW - 1)))
+			Style.row(bar, true, false, Vector2(188, ROW - 1))
+		Style.label(panel, GameData.trait_of(friend.trait_id).name, Rect2(at + Vector2(22, 0), Vector2(160, ROW - 2)), 15, Style.GOLD if _on_trait() else Style.PAPER)
 	if spare.is_empty():
 		Style.label(panel, "Nothing else yet.", Rect2(214, 70, 180, 26), 14, Style.MUTED)
 	if spare.size() > ROWS:
 		Style.label(panel, "%d/%d" % [maxi(bringing, 0) + 1, spare.size()], Rect2(330, 44, 64, 22), 13, Style.MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var says := Style.label(panel, _note if _note != "" else "Four go into a fight. The rest are never forgotten.", Rect2(16, 250, 380, 24), 13, RUST if _note != "" else Style.MUTED)
+	var says := Style.label(panel, _note if _note != "" else "Four go into a fight. The rest are never forgotten.", Rect2(16, 250, 380, 24), 13, (Style.GOLD if _note.ends_with("will bring %s." % GameData.trait_of(friend.trait_id).get("name", "")) else RUST) if _note != "" else Style.MUTED)
 	says.name = "Note"
 	var side := Style.panel(self, Rect2(440, 16, 184, 278))
+	if _on_trait():
+		_about_trait(side, friend.trait_id, "Brings", 6, Style.GOLD)
+		Style.rule(side, Rect2(12, 140, 160, 1))
+		_about_trait(side, _other_trait(), "Or", 143, Style.PAPER)
+		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Switch trait        {cancel}   Back")
+		return
 	_about(side, friend.moves[leaving], "Leave out" if bringing >= 0 else "In fights", 6, Style.PAPER if bringing >= 0 else Style.GOLD)
 	if bringing >= 0:
 		Style.rule(side, Rect2(12, 140, 160, 1))
@@ -131,6 +163,17 @@ func _about(side: Panel, id: String, tag: String, y: float, ink: Color) -> void:
 	says.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	says.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	says.text = m.note
+
+
+func _about_trait(side: Panel, id: String, tag: String, y: float, ink: Color) -> void:
+	var t := GameData.trait_of(id)
+	Style.label(side, tag, Rect2(13, y, 158, 22), 13, Style.MUTED)
+	Style.label(side, t.name, Rect2(13, y + 21, 158, 27), 17, ink)
+	Style.label(side, "Trait   Always on", Rect2(13, y + 46, 160, 20), 13, Style.MUTED)
+	var says := Style.label(side, "", Rect2(13, y + 67, 160, 64), 13)
+	says.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	says.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	says.text = t.note
 
 
 func _icon(parent: Node, type: String, area: Rect2) -> void:

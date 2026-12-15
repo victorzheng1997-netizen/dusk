@@ -19,6 +19,8 @@ var runs := 1000
 var only: PackedStringArray = []
 ## {species: the moves to bring}, once they know them.
 var bring := {}
+## {species: its trait}, or "none" for none at all.
+var habits := {}
 
 
 func _init() -> void:
@@ -37,6 +39,7 @@ func _report() -> int:
 	var why := ""
 	var rng_seed := 2026
 	var sets_of_moves := {}
+	var wanted := {}
 	for arg in OS.get_cmdline_user_args():
 		var key := arg.get_slice("=", 0)
 		var value := arg.substr(key.length() + 1)
@@ -55,6 +58,13 @@ func _report() -> int:
 					if not Array(ids).any(Creature.builds):
 						return _fail("%s needs one attack that builds effort" % part.get_slice(":", 0))
 					sets_of_moves[part.get_slice(":", 0)] = ids
+			"--traits":
+				for part in value.split(",", false):
+					var who := part.get_slice(":", 0)
+					var t := part.get_slice(":", 1)
+					if not (t == "none" or t in GameData.species(who).get("traits", [])):
+						return _fail("--traits needs one of their own, or none, like gull:sea_legs")
+					wanted[who] = t
 			"--quick": players.erase("planner")
 			"--runs", "--seed":
 				if not value.is_valid_int() or int(value) < 1:
@@ -72,12 +82,15 @@ func _report() -> int:
 		if GameData.battle(id).is_empty():
 			return _fail("no fight called '%s' in game/data/battles.json" % id)
 	var before := {}
-	if not (sets.is_empty() and sets_of_moves.is_empty()) and why == "":
+	if not (sets.is_empty() and sets_of_moves.is_empty() and wanted.is_empty()) and why == "":
 		before = _simulate(players, rng_seed)
 	bring = sets_of_moves
+	habits = wanted
+	for species: String in habits:
+		sets.append("%s has %s" % [species, habits[species]])
 	for species: String in bring:
 		sets.append("%s brings %s" % [species, ", ".join(bring[species])])
-	for change in sets.slice(0, sets.size() - bring.size()):
+	for change in sets.slice(0, sets.size() - bring.size() - habits.size()):
 		problem = apply_set(change)
 		if problem != "":
 			return _fail(problem)
@@ -214,6 +227,8 @@ func _pay(party: Array, id: String) -> void:
 
 ## As many of the chosen moves as it has learned, then what it had.
 func _choose_moves(c: Creature) -> void:
+	if habits.has(c.species_id):
+		c.trait_id = "" if habits[c.species_id] == "none" else habits[c.species_id]
 	if not bring.has(c.species_id):
 		return
 	var picked: Array[String] = []

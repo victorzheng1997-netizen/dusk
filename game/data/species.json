@@ -17,6 +17,7 @@
       "spd": 70
     },
     "xp_yield": 64,
+    "traits": ["low_light", "faithful"],
     "learnset": [
       [
         1,
@@ -56,6 +57,7 @@
       "spd": 40
     },
     "xp_yield": 60,
+    "traits": ["hard_shell", "salvager"],
     "learnset": [
       [
         1,
@@ -92,6 +94,7 @@
     "resists": ["Nature"],
     "base": {"hp": 59, "atk": 35, "def": 52, "foc": 56, "res": 74, "spd": 64},
     "xp_yield": 68,
+    "traits": ["soft_wings", "dust"],
     "learnset": [[1, "gust"], [1, "hold_fast"], [7, "low_growl"], [11, "downdraft"], [13, "drowse"]]
   },
   "gull": {
@@ -112,6 +115,7 @@
       "spd": 80
     },
     "xp_yield": 58,
+    "traits": ["lookout", "sea_legs"],
     "learnset": [
       [
         1,

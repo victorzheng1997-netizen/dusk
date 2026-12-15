@@ -36,6 +36,11 @@ const CROWD_HEALTH := 0.05
 const CROWD_MIGHT := 0.25
 const SPAR_HEALTH := 1.45
 const SPAR_MIGHT := 1.3
+const LOW_LIGHT := 1.15
+const LOOKOUT := 1.2
+const FAITHFUL := 0.85
+const SOFT_WINGS := 0.85
+const HARD_SHELL := 0.8
 const BREATHER := 0.3       # health everyone gets back after a win
 ## Only one of these at a time. Braced and Exposed sit beside them.
 const LASTS := {"Burned": 3, "Soaked": 3, "Shaken": 2, "Asleep": 1}
@@ -79,6 +84,8 @@ class Unit:
 	var plans: Array = []   # [{move, place, stopped}], stopped is "", "open" or "asleep"
 	var was_stopped := false
 	var alert := false      # stopped last round, so it keeps its moves this one
+	var trait_id := ""      # a friend's trait
+	var spent := {}         # traits that have gone off as often as they may
 
 	func up() -> bool:
 		return hp > 0
@@ -86,9 +93,10 @@ class Unit:
 	func copy() -> Unit:
 		var u := Unit.new()
 		for key in ["id", "c", "foe", "hp", "top", "guard", "full_guard", "open", "status", "left", "fresh",
-				"steady", "marked", "known", "braced", "exposed", "might", "acts", "kit", "charge", "was_stopped", "alert"]:
+				"steady", "marked", "known", "braced", "exposed", "might", "acts", "kit", "charge", "was_stopped", "alert", "trait_id"]:
 			u.set(key, get(key))
 		u.plans = plans.map(func(p): return p.duplicate())
+		u.spent = spent.duplicate()
 		return u
 
 
@@ -135,6 +143,7 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 		u.c = party[i]
 		u.top = u.c.max_hp()
 		u.hp = clampi(u.c.hp, 0, u.top)
+		u.trait_id = u.c.trait_id
 		r.units[u.id] = u
 		if u.up() and r.field.size() < 2:
 			r.field.append(u.id)
@@ -203,6 +212,7 @@ func copy() -> BattleRules:
 		r.units[id] = units[id].copy()
 	r.at_home = at_home
 	r.called = called.duplicate()
+	r._uses = _uses
 	return r
 
 
@@ -481,6 +491,7 @@ func _best_for(u: Unit, move: String) -> Array:
 
 
 func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
+	_uses += 1
 	var m := GameData.move(id)
 	var attack: bool = m.category != "status"
 	_tell(ev, {"t": "move", "who": u.id, "move": id, "plan": plan,
@@ -492,6 +503,8 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 			_afflict(u, target, m.get("gives", ""), ev)
 			continue
 		var h := hit(u, id, target)
+		for t: Array in h.traits:
+			_spend(units[t[0]], t[1], ev)
 		target.hp = maxi(target.hp - h.amount, 0)
 		target.known = target.known or (target.foe and h.mult != 1.0)
 		_tell(ev, {"t": "hit", "who": u.id, "move": id, "target": target.id, "amount": h.amount,
@@ -565,16 +578,43 @@ func hit(u: Unit, id: String, target: Unit) -> Dictionary:
 		f *= 0.5
 	if u.foe and helping:
 		f *= float(helper.get("bonus", 1.0))
+	var fired := []
+	if _has(u, "low_light") and u.hp * 2 <= u.top:
+		f *= LOW_LIGHT
+	if _has(target, "faithful") and cover == target.id and _redirected:
+		f *= FAITHFUL
+	if _has(target, "soft_wings") and physical and target.hp * 2 > target.top:
+		f *= SOFT_WINGS
+	# Something winding up has its mind on what it's about to do.
+	if _has(u, "lookout") and target.charge != "":
+		f *= LOOKOUT
+	if _has(target, "hard_shell") and not target.spent.has("hard_shell"):
+		f *= HARD_SHELL
+		fired.append([target.id, "hard_shell"])
 	var wear := 0
 	if target.foe:
 		wear = 1 + int(m.get("guard", 0)) if mult > 1.0 else 0
 		wear += int(target.marked) + int(combo != "")
-	return {"amount": maxi(roundi(f), 1), "mult": mult, "guard": wear, "combo": combo}
+	return {"amount": maxi(roundi(f), 1), "mult": mult, "guard": wear, "combo": combo, "traits": fired}
+
+
+# Traits ----------------------------------------------------------------------
+
+## True while `u` is on the field with that trait. Friends at Ada's don't bring theirs.
+func _has(u: Unit, id: String) -> bool:
+	return u.trait_id == id and (u.foe or u.id in field) and u.up()
+
+
+## Marks a trait as used and says so.
+func _spend(u: Unit, key: String, ev: Array) -> void:
+	u.spent[key] = true
+	_tell(ev, {"t": "trait", "who": u.id, "trait": key})
 
 
 var _threats := {}          # what the plans do as things stand, for the screen
 var _enemies_turn := false
-var _redirected := false    # the hit being worked out was meant for the other one
+var _redirected := false
+var _uses := 0              # moves made so far, so a trait knows which one it went off on    # the hit being worked out was meant for the other one
 
 
 func _wear(u: Unit, n: int, ev: Array) -> void:
@@ -588,6 +628,12 @@ func _wear(u: Unit, n: int, ev: Array) -> void:
 	u.braced = false
 	var stopped := _stop(u, "open")
 	_tell(ev, {"t": "broken", "who": u.id, "stopped": stopped})
+	if u.foe:
+		for f: Unit in friends():
+			if _has(f, "salvager") and not f.spent.has("salvager") and effort < MAX_EFFORT:
+				effort = mini(effort + 1, MAX_EFFORT)
+				_spend(f, "salvager", ev)
+				break
 
 
 ## It loses its next move, unless it lost one last round.
@@ -614,6 +660,9 @@ func _wake(u: Unit, ev: Array) -> void:
 func _afflict(from: Unit, u: Unit, what: String, ev: Array) -> void:
 	if what == "" or not u.up():
 		return
+	if _has(u, "sea_legs") and not u.spent.has("sea_legs"):
+		_spend(u, "sea_legs", ev)
+		return
 	if what == "Exposed":
 		u.exposed = EXPOSED_LASTS + int(from.foe)
 	else:
@@ -622,6 +671,12 @@ func _afflict(from: Unit, u: Unit, what: String, ev: Array) -> void:
 		u.status = what
 		u.left = LASTS[what]
 		u.fresh = from.foe
+		# Everyone the same move weakens, not only the first.
+		if what == "Shaken" and _has(from, "dust") and from.spent.get("dust", _uses) == _uses:
+			u.left += 1
+			if not from.spent.has("dust"):
+				_spend(from, "dust", ev)
+				from.spent.dust = _uses
 	var e := {"t": "status", "who": u.id, "status": what}
 	if what == "Asleep" and u.foe:
 		e.stopped = _stop(u, "asleep")

@@ -159,3 +159,22 @@ func test_a_win_names_the_new_move_and_says_where_to_choose_once():
 	T.ok("Wick learns Kindle." in lines)
 	T.ok(not "Choose which moves to bring on the Party page." in lines, "once is enough")
 	Game.new_game()
+
+
+func test_the_trait_under_the_four_switches_to_the_other():
+	var p := await _open(12)
+	var wick: Creature = Game.state.party[0]
+	await _press("confirm")
+	for i in wick.moves.size():
+		await _press("move_down")
+	T.ok(p._moves._on_trait())
+	T.ok(p._keys.text.contains("Switch trait"))
+	await _press("confirm")
+	T.eq(wick.trait_id, "faithful")
+	T.eq(_note(p), "Wick will bring Faithful.")
+	await _press("move_right")
+	T.eq(wick.trait_id, "low_light", "left and right switch too")
+	await _press("move_down")
+	T.eq(p._moves.leaving, 0, "round to the first move")
+	T.eq(wick.moves, Creature.create("wick", 12).moves, "the moves are untouched")
+	_done(p)

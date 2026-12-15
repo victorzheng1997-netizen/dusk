@@ -19,6 +19,10 @@ static func is_second_half(id: String) -> bool:
 	return _table("moves").values().any(func(m): return m.get("then", "") == id)
 
 
+static func trait_of(id: String) -> Dictionary:
+	return _table("traits").get(id, {})
+
+
 static func clue(id: String) -> Dictionary:
 	return _table("clues").get(id, {})
 

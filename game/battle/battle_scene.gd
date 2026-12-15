@@ -292,6 +292,12 @@ func _play(e: Dictionary, rest: Array) -> void:
 		"guard":
 			hud.refresh(e.now)
 			await hud.hold(0.2)
+		"trait":
+			hud.refresh(e.now)
+			hud.pop(who, GameData.trait_of(e.trait).get("name", ""), BattleHud.GOLD, 22.0)
+			await hud.hold(0.3)
+			stage.pose_reached.emit("trait_" + e.trait)
+			await hud.hold(0.15)
 		"broken":
 			hud.refresh(e.now)
 			_remark("broken", rules.units[who].c.species_id)

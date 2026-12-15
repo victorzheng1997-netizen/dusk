@@ -2,6 +2,14 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
+## Traits | 14 December 2026
+
+Every friend has two traits to choose between, on the moves page under the four moves. [The design](superpowers/specs/2026-12-14-dusk-traits-design.md) has the eight, Astra's review and win rates.
+
+- `traits.json` says what each does. A species lists its two under `traits`, and the first is the default. `Creature.trait_id` is saved as `trait`; older saves get the first.
+- The effects live in `battle_rules.gd`: damage ones inside `hit()`, so previews match, and once-a-fight ones through `_spend()`, which tells the screen to pop the name in gold. Friends at Ada's don't bring theirs.
+- `tools/balance.sh --traits=wick:faithful` tries a trait, or `none`. `tools/shoot.sh tools/shots/traits.json build/traits` films the page and Salvager going off.
+
 ## Crumb and Brim's moves | 14 December 2026
 
 Crumb learns Shelter at 11 and Pry at 13. Brim learns Downdraft at 11 and Drowse at 13. All four borrow staging and sounds that were already in the game. [The design](superpowers/specs/2026-12-14-dusk-crumb-and-brim-moves-design.md). `tools/shoot.sh tools/shots/crumb_and_brim.json build/crumb-brim` plays them.

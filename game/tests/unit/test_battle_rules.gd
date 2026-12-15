@@ -734,3 +734,134 @@ func test_crumb_and_brim_choose_from_five_by_thirteen():
 		T.eq(c.moves, row[1].slice(0, 4), row[0] + " fills its empty slot and keeps the rest waiting")
 		for move in row[1]:
 			T.ok(BattleFoley.CLIPS.has(move) and GameData.move(move).has("note"), move)
+
+
+# Traits ----------------------------------------------------------------------
+
+func _with(c: Creature, t: String) -> Creature:
+	T.ok(c.choose_trait(t), t)
+	return c
+
+
+func _told(ev: Array) -> Array:
+	return _of(ev, "trait").map(func(e): return e.trait)
+
+
+func test_every_friend_has_two_traits_and_starts_with_the_first():
+	for row in [["wick", "low_light"], ["gull", "lookout"], ["tinclaw", "hard_shell"], ["haarmoth", "soft_wings"]]:
+		var c := Creature.create(row[0], 12)
+		T.eq(c.traits().size(), 2, row[0])
+		T.eq(c.trait_id, row[1])
+		for t in c.traits():
+			T.ok(GameData.trait_of(t).get("note", "") != "", t)
+		T.ok(not c.choose_trait("salvager" if row[0] != "tinclaw" else "dust"), "only its own")
+	var saved := _with(Creature.create("gull", 12), "sea_legs").to_dict()
+	T.eq(Creature.from_dict(saved).trait_id, "sea_legs")
+	saved.erase("trait")
+	T.eq(Creature.from_dict(saved).trait_id, "lookout", "older saves get the first")
+	saved.trait = "made_up"
+	T.eq(Creature.from_dict(saved).trait_id, "lookout")
+
+
+func test_low_light_hits_harder_at_half_health():
+	var hit := func(hp_share: float, t: String) -> int:
+		var r := _rules([], [_with(_friend("wick", 13, WICK), t)])
+		r.units.p0.hp = roundi(r.units.p0.top * hp_share)
+		return _of(r.preview("p0", "lunge", "e0"), "hit")[0].amount
+	T.ok(hit.call(0.45, "low_light") > hit.call(0.45, "faithful"))
+	T.eq(hit.call(0.9, "low_light"), hit.call(0.9, "faithful"))
+
+
+func test_faithful_only_cuts_hits_meant_for_her_partner():
+	var taken := func(t: String, covering: bool) -> int:
+		var team := [_with(_friend("wick", 13, ["lunge", "behind_me"]), t), _friend("gull", 12, GULL)]
+		var r := _rules([_foe("tinclaw", {"pinch": 1})], team)
+		_aim(r, 1 if covering else 0)
+		if covering:
+			r.act("p0", "behind_me", "self")
+		return r.forecast().e0[0][0].amount
+	T.ok(taken.call("faithful", true) < taken.call("low_light", true))
+	T.eq(taken.call("faithful", false), taken.call("low_light", false), "not a hit aimed at her")
+
+
+func test_lookout_hits_something_winding_up_harder():
+	var hit := func(t: String, winding: bool) -> int:
+		var team := [_friend("wick", 13, WICK), _with(_friend("gull", 12, GULL), t)]
+		var r := _rules([_foe("tinclaw", {"pinch": 1}), _foe("gull", {"climb": 1})], team)
+		r.units.e1.charge = "dive" if winding else ""
+		var told: int = _of(r.preview("p1", "peck", "e1"), "hit")[0].amount
+		T.eq(_of(r.act("p1", "peck", "e1"), "hit")[0].amount, told)
+		return told
+	T.ok(hit.call("lookout", true) > hit.call("sea_legs", true))
+	T.eq(hit.call("lookout", false), hit.call("sea_legs", false), "nothing winding up")
+
+
+func test_sea_legs_shakes_off_the_first_condition():
+	var team := [_friend("wick", 13, WICK), _with(_friend("gull", 12, GULL), "sea_legs")]
+	var r := _rules([_foe("tinclaw", {"brine_spray": 1}), _foe("gull", {"gust": 1})], team)
+	_aim(r, 1)
+	var ev := r.end_round()
+	T.eq(_told(ev), ["sea_legs"])
+	T.eq(r.units.p1.status, "")
+	_aim(r, 1)
+	r.end_round()
+	T.eq(r.units.p1.status, "Soaked", "only the first")
+
+
+func test_hard_shell_takes_the_edge_off_the_first_hit():
+	var first := func(t: String) -> Array:
+		var r := _rules([_foe("tinclaw", {"pinch": 1})], [_with(_friend("tinclaw", 12, ["pinch", "shell_up"]), t)])
+		var shown: int = r.forecast().e0[0][0].amount
+		var ev := r.end_round()
+		T.eq(_of(ev, "hit")[0].amount, shown, "the forecast knows")
+		var second: int = r.forecast().e0[0][0].amount
+		return [shown, second, _told(ev)]
+	var shell: Array = first.call("hard_shell")
+	var plain: Array = first.call("salvager")
+	T.ok(shell[0] < plain[0] and shell[1] == plain[1])
+	T.eq(shell[2], ["hard_shell"])
+
+
+func test_salvager_finds_one_effort_when_a_guard_breaks():
+	var team := [_friend("wick", 13, WICK), _with(_friend("tinclaw", 12, ["pinch", "shell_up"]), "salvager")]
+	var r := _rules([_foe("tinclaw", {"pinch": 1}, {"guard": 1}), _foe("gull", {"gust": 1}, {"guard": 1})], team)
+	var ev := r.act("p0", "lunge", "e0")
+	T.eq(_told(ev), ["salvager"])
+	T.eq(r.effort, 3, "1, 1 for Lunge and 1 found")
+	ev = r.act("rook", "read", "e1")
+	ev = r.act("p1", "pinch", "e1")
+	T.eq(_told(ev), [], "once a fight")
+	var full := _rules([_foe("tinclaw", {"pinch": 1}, {"guard": 1})], team, {"effort": 5})
+	T.eq(_told(full.act("p0", "lunge", "e0")), [], "no room for it")
+	T.eq(_told(_rules([_foe("tinclaw", {"pinch": 1}, {"guard": 1})], team, {"effort": 5}).preview("p0", "lunge", "e0")), [], "the preview agrees")
+
+
+func test_soft_wings_turns_physical_hits_while_healthy():
+	var taken := func(t: String, move: String, share: float) -> int:
+		var r := _rules([_foe("tinclaw", {move: 1})], [_with(_friend("haarmoth", 12, ["gust", "low_growl"]), t)])
+		r.units.p0.hp = roundi(r.units.p0.top * share)
+		return r.forecast().e0[0][0].amount
+	T.ok(taken.call("soft_wings", "pinch", 1.0) < taken.call("dust", "pinch", 1.0))
+	T.eq(taken.call("soft_wings", "brine_spray", 1.0), taken.call("dust", "brine_spray", 1.0), "not focus")
+	T.eq(taken.call("soft_wings", "pinch", 0.4), taken.call("dust", "pinch", 0.4), "not when hurt")
+
+
+func test_dust_makes_its_first_weakening_last_longer_on_everyone():
+	var team := [_friend("wick", 13, WICK), _with(_friend("haarmoth", 12, ["gust", "low_growl"]), "dust")]
+	var r := _rules([], team)
+	var ev := r.act("p1", "low_growl", "all")
+	T.eq(_told(ev), ["dust"])
+	T.eq([r.units.e0.left, r.units.e1.left], [3, 3])
+	r.end_round()
+	r.units.e0.status = ""
+	r.act("p1", "low_growl", "all")
+	T.eq(r.units.e0.left, 2, "only its first")
+	var plain := _rules([], [_friend("wick", 13, WICK), _friend("haarmoth", 12, ["gust", "low_growl"])])
+	plain.act("p1", "low_growl", "all")
+	T.eq(plain.units.e0.left, 2)
+
+
+func test_traits_only_work_on_the_field():
+	var team := [_friend("wick", 13, WICK), _friend("gull", 12, GULL), _with(_friend("tinclaw", 12, ["pinch", "shell_up"]), "salvager")]
+	var r := _rules([_foe("tinclaw", {"pinch": 1}, {"guard": 1})], team)
+	T.eq(_told(r.act("p0", "lunge", "e0")), [], "Crumb is in reserve")

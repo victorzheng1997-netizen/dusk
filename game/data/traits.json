@@ -1,0 +1,10 @@
+{
+  "faithful": {"id": "faithful", "name": "Faithful", "note": "Hits taken for a friend do 15% less."},
+  "low_light": {"id": "low_light", "name": "Low Light", "note": "Hits 15% harder at half health or below."},
+  "lookout": {"id": "lookout", "name": "Lookout", "note": "Hits 20% harder on an enemy that's winding up."},
+  "sea_legs": {"id": "sea_legs", "name": "Sea Legs", "note": "Shakes off the first condition each fight."},
+  "hard_shell": {"id": "hard_shell", "name": "Hard Shell", "note": "Takes 20% less from the first hit each fight."},
+  "salvager": {"id": "salvager", "name": "Salvager", "note": "The first broken guard each fight gives the team 1 effort."},
+  "soft_wings": {"id": "soft_wings", "name": "Soft Wings", "note": "Takes 15% less from physical hits above half health."},
+  "dust": {"id": "dust", "name": "Dust", "note": "Its first weakening move each fight lasts a round longer."}
+}

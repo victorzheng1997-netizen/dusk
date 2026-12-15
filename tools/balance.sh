@@ -12,6 +12,9 @@
 #                                           bring these once they're learned,
 #                                           and compare with the usual four.
 #                                           Commas between friends.
+#   tools/balance.sh --traits=gull:sea_legs,wick:none
+#                                           give friends this trait, or none,
+#                                           and compare with their first.
 #   tools/balance.sh --why=pike             what each move does, both ways
 #   tools/balance.sh --quick                leave out the player who plans ahead
 #   tools/balance.sh --runs=300             playthroughs per row (default 1000)

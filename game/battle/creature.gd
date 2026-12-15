@@ -14,6 +14,8 @@ var hp := 0
 var moves: Array[String] = []
 var known: Array[String] = []
 var unseen: Array[String] = []
+## The habit it brings to a fight, one of the two its kind can have.
+var trait_id := ""
 
 
 static func create(id: String, lvl: int) -> Creature:
@@ -26,6 +28,7 @@ static func create(id: String, lvl: int) -> Creature:
 	for move in c._moves_up_to(c.level):
 		c._learn(move)
 	c.hp = c.max_hp()
+	c.trait_id = (c.traits() + [""])[0]
 	return c
 
 
@@ -118,13 +121,25 @@ func swap_move(out: String, into: String) -> String:
 	return ""
 
 
+## The traits it can choose between.
+func traits() -> Array:
+	return data().get("traits", []).duplicate()
+
+
+func choose_trait(id: String) -> bool:
+	if not id in traits():
+		return false
+	trait_id = id
+	return true
+
+
 func heal_full() -> void:
 	hp = max_hp()
 
 
 func to_dict() -> Dictionary:
 	return {"species_id": species_id, "level": level, "xp": xp, "hp": hp,
-		"moves": moves.duplicate(), "known": known.duplicate(), "unseen": unseen.duplicate()}
+		"moves": moves.duplicate(), "known": known.duplicate(), "unseen": unseen.duplicate(), "trait": trait_id}
 
 
 static func from_dict(d: Dictionary) -> Creature:
@@ -137,6 +152,7 @@ static func from_dict(d: Dictionary) -> Creature:
 	saved.resize(mini(saved.size(), MAX_MOVES))
 	if not saved.is_empty():
 		c._catch_up(saved, _ids(d, "known"), _ids(d, "unseen"))
+	c.choose_trait(str(d.get("trait", "")))
 	return c
 
 
