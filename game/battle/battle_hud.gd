@@ -887,6 +887,7 @@ func _why_not(d: Dictionary) -> String:
 	match d.id:
 		"whistle": return "Everyone at Ada's has already been."
 		"read": return "Rook has already studied it."
+		"taps": return "Rook has already done that this fight." if rules.tapped else "Wick has to be up and fighting."
 		"patch": return "Nobody needs it." if now.patches > 0 else "Rook has nothing left to patch with."
 		"confront": return "Rook has already done that." if rules.confronted else str(_battle.get("confront", {}).get("nothing", ""))
 		"steady": return "Everyone has either acted already or been encouraged."

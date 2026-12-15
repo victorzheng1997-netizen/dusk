@@ -50,6 +50,12 @@ func test_two_taps_plays_out():
 	b.text_time = 0.0
 	await _until(func(): return b.pending())
 	T.ok("p0" in b.hud.ready_to_act(), "her turn again")
+	var taps := {"id": "taps"}
+	T.eq(b.hud._why_not(taps), "Rook has already done that this fight.")
+	b.rules.tapped = false
+	b.rules.units.p0.hp = 0
+	T.eq(b.hud._why_not(taps), "Wick has to be up and fighting.")
+	b.rules.units.p0.hp = 1
 	b.autoplay = "lose"
 	b.end_turn()
 	await _until(func(): return _result[0] != "")
