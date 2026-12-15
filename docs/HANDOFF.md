@@ -9,6 +9,16 @@ Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 - Waiting on Vic: the Chapter 1 playtest, the seven-part prologue, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel, and whether Rook's small slide when a conversation opens matters.
 - The test suite's leaks at exit are gone except the three dummy shaders (see [Open items](#open-items)). A node made in a member line (`var x := Control.new()`) leaks if it never joins the tree, so make nodes in `_ready` when a script might be swapped or a node might go unused.
 
+## Wick in fights | 15 December 2026
+
+Vic wants Wick to feel like Rook's partner in fights and in how she grows ([design](superpowers/specs/2026-12-15-dusk-wick-in-fights-design.md), [plan](superpowers/plans/2026-12-15-dusk-wick-in-fights.md)). Built on the `wick-in-fights` branch.
+
+- **Two Taps.** A Rook command from round two, once a fight, no effort, only while Wick stands on the field. Rook kneels and taps twice, Wick's flame flares and she answers "I'm here." Whatever condition she has ends, and she acts again this round (`BattleRules` "taps", `tapped`, `again`). The balance tool's casual player uses it. `test_two_taps` and `test_two_taps_stage` cover it, and `tools/shots/two_taps_fight.json` films it. The single-frame `tap` pose is a stand-in; a two-frame kneel would read better.
+- **Her voice.** At most two short lines a fight (`BattleScene.WICK_MOST`) in the remark bubble over her own head, kept above her plate. Moments: round one, an enemy winding up, a broken guard, a weakness Study shows, a friend at a third of their health or less, the win. Lines live in `data/wick_lines.json`, and a fight can give her its own with `"by": "wick"` in its remarks. An opponent's line already showing wins. Nothing is said while she is down or resting. `test_wick_lines` covers it.
+- **Story moves.** Wick learns Behind Me when she steps in front of Rook in `pike_press`, not at level 13. The `@learn species move` story command teaches every friend of that kind, travelling or resting, and shows "Wick learns Behind Me.". A species' `"taught"` list of `[flag, move]` lets older saves catch up on load (`GameStateData.catch_up_story_moves`). Loading now keeps moves in the order they were learned. `test_story_moves` covers it. The balance routes have a `learn` step.
+- **Balance.** The casual player who rests, Wick and Gull fighting Ferris, first try before and after Two Taps: lad 100 to 100, Ferris 92 to 96, Pike 100 to 99, ring 94 to 95. Fewer go down at Ferris (34% to 24%) and the ring (22% to 17%).
+- **Later.** Two Taps' later steps and Wick's later story moves come with each chapter. Astra should review the growth part.
+
 ## Stats on the Party page | 15 December 2026
 
 Vic chose numbers with a plain sentence on top, after A and B mockups.
