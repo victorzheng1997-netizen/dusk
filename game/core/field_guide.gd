@@ -8,6 +8,9 @@ const HABITAT := {
 	"tinclaw": "Searches the shallows for scraps. A bait pot makes a good shelter once the bait is gone.",
 	"haarmoth": "Rests among reed heads. In a breeze the wings sway at exactly the same pace as the reeds.",
 	"bellfry": "Roosts under roofs and bridges. With its wings folded it's easy to mistake for a piece of slate.",
+	"sootmouse": "Sleeps in warm flues and behind bread ovens. Follow the black pawprints and you'll find where the crusts went.",
+	"cindermoor": "Beds down in heather and in gaps in old walls. Always check a bonfire before you light it.",
+	"steamussel": "Clings to rocks around the low tide mark. If one of them is steaming, put your foot somewhere else.",
 	"drownbell": "Hauls out on low steps by the water. Watch the rim of the shell rise and fall with each breath.",
 }
 const TRAITS := {
@@ -16,6 +19,9 @@ const TRAITS := {
 	"tinclaw": "Pulls inside its shell to halve incoming damage. An opposing Tinclaw can also recover guard.",
 	"haarmoth": "A beat of its wings can fan a burn. Wind hits harder when the target is burning.",
 	"bellfry": "Gains height before a heavy strike. Breaking its guard can stop the follow-up.",
+	"sootmouse": "Small and very quick. A faceful of its cinders takes the strength out of the next hit.",
+	"cindermoor": "In no hurry. It heats its coat and sits out the worst of a round.",
+	"steamussel": "Shuts its shell to halve a hit and recover guard. The jet of hot water comes after.",
 	"drownbell": "A deep breath gives away a coming attack that reaches the whole party.",
 }
 const FRIEND := {
@@ -58,7 +64,7 @@ func _record(id: String) -> Dictionary:
 
 func encounter(id: String, place: String) -> void:
 	var entry := _record(id)
-	if place in SaveSlots.PLACES and place not in entry.places:
+	if place in PlaceNames.ALL and place not in entry.places:
 		entry.places.append(place)
 
 
@@ -89,7 +95,7 @@ func restore(data: Variant) -> void:
 				study(id)
 			if row.get("places") is Array:
 				for place in row.places:
-					if place is String and place in SaveSlots.PLACES:
+					if place is String and place in PlaceNames.ALL:
 						encounter(id, place)
 			if row.get("moves") is Array:
 				for move in row.moves:
@@ -176,6 +182,15 @@ static func _notes(s: GameStateData, id: String, friend: bool) -> Array[String]:
 		"bellfry":
 			if s.has_flag("pike_tried"):
 				notes.append("I checked the gate, the yard and both windows. Next time, look up.")
+		"sootmouse":
+			if s.has_flag("sparred_sootmouse"):
+				notes.append("It sat on my boot to eat the toast. I've got two black pawprints on the leather now.")
+		"cindermoor":
+			if s.has_flag("sparred_cindermoor"):
+				notes.append("I put the apple down. What I'd taken for a gorse bush got up and came over.")
+		"steamussel":
+			if s.has_flag("sparred_steamussel"):
+				notes.append("I thought somebody had left a kettle on the step.")
 		"drownbell":
 			if s.has_flag("saw_drownbell"):
 				notes.append("I thought it was a broken bell. Then it blinked. There's a scar just under the eye.")

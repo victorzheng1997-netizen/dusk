@@ -3,14 +3,7 @@ extends RefCounted
 ## The saved games side by side: where they are, which was played last and
 ## how far each has got. Only reads. Game.save_path is the one being played.
 
-const PLACES := {
-	"cottage": "Ada's cottage", "bedroom": "Rook's old room",
-	"laundry_row": "Laundry Row", "city_walk": "The city",
-	"city_flat": "The flat", "last_bus": "The last bus",
-	"churchyard": "Churchyard", "chapel": "Chapel", "harbour": "Greyhallow quay",
-	"inn": "The Drowned Lantern", "inn_room": "Room Three", "marsh": "Salt marsh",
-	"cannery": "Coyle's cannery", "office": "Weigh office",
-}
+const PLACES := PlaceNames.ALL
 const MONTHS := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 

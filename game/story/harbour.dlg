@@ -172,6 +172,88 @@ rook(wry): That used to get me in after curfew.
 @set tried_lock
 > A little click. Kit's tapping a brass key against a coat button by the corner of the cottage.
 
+# Ada fed whoever turned up. Filling her bowl gets Rook a practice fight.
+=== ada_bowl
+@if fed_strays -> bowl_empty
+> Ada's bowl, still by the step. Somebody's been keeping it full.
+@ifnot lad_gone -> bowl_leave
+wick(curious): Who's it for?
+rook(warm): Anybody who turns up. They eat, and then they want a game.
+wick(hopeful): What sort of game?
+rook(wry): A rough one. Ada always called it off if anybody yelped.
+@set fed_strays
+@goto bowl_fill
+
+=== bowl_empty
+> Ada's bowl. What goes in this time?
+@goto bowl_fill
+
+=== bowl_fill
+* Burnt toast, for a Sootmouse -> spar_sootmouse
+* An apple, for a Cindermoor -> spar_cindermoor
+* Fish scraps, for a Steamussel -> spar_steamussel
+* Something else -> bowl_others
+* [gull_befriended] Enough for two -> bowl_two
+* Leave it for now -> bowl_leave
+
+=== bowl_others
+* Biscuit crumbs, for a Tinclaw -> spar_tinclaw
+* [seen_haarmoth] Honey, for a Haarmoth -> spar_haarmoth
+* [seen_bellfry] Bacon rind, for a Bellfry -> spar_bellfry
+* Back -> bowl_fill
+
+=== bowl_two
+* Cindermoor and Sootmouse -> spar_hearth
+* Steamussel and Tinclaw -> spar_tide
+* [seen_bellfry] Bellfry and Haarmoth -> spar_rafters
+* Back -> bowl_fill
+
+=== bowl_leave
+@end
+
+=== spar_sootmouse
+@battle spar_sootmouse
+
+=== spar_cindermoor
+@battle spar_cindermoor
+
+=== spar_steamussel
+@battle spar_steamussel
+
+=== spar_tinclaw
+@battle spar_tinclaw
+
+=== spar_haarmoth
+@battle spar_haarmoth
+
+=== spar_bellfry
+@battle spar_bellfry
+
+=== spar_hearth
+@battle spar_hearth
+
+=== spar_tide
+@battle spar_tide
+
+=== spar_rafters
+@battle spar_rafters
+
+=== spar_win
+> They all eat out of the one bowl. Everyone's had a rest.
+@goto spar_again
+
+=== spar_loss
+> Wick flops down and lets them have the bowl. Everyone's had a rest.
+@goto spar_again
+
+=== spar_stop
+> Everyone's had a rest.
+@goto spar_again
+
+=== spar_again
+* Put some more out -> bowl_fill
+* That'll do -> bowl_leave
+
 === lad
 # A save taken after the win but before the follow-up lands here.
 @if lad_quay_won -> lad_after_win

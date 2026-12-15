@@ -200,7 +200,7 @@ func full_name(id: String) -> String:
 	var boss: String = GameData.speaker(_battle.get("opponent", "")).get("name", "")
 	if boss != "":
 		return "%s's %s" % [boss, name_of(id)]
-	return "The " + name_of(id) if rules.wild else name_of(id)
+	return "The " + name_of(id) if rules.can_leave() else name_of(id)
 
 
 func _bust(id: String) -> String:
@@ -581,7 +581,7 @@ func ready_to_act() -> Array:
 func _people() -> Array:
 	var field := rules.field.duplicate()
 	field.reverse()
-	return ["rook"] + field + ["end"] + (["leave"] if rules.wild else [])
+	return ["rook"] + field + ["end"] + (["leave"] if rules.can_leave() else [])
 
 
 func _enter(aiming: bool) -> void:
@@ -614,7 +614,7 @@ func _draw_menu() -> void:
 	var x := COLUMN
 	for i in _tabs.size():
 		var who: String = people[i] if i < people.size() and not _replacing else ""
-		_tabs[i].text = {"end": "End turn", "leave": "Leave", "": ""}.get(who, name_of(who) if who != "" else "")
+		_tabs[i].text = {"end": "End turn", "leave": _way_out(), "": ""}.get(who, name_of(who) if who != "" else "")
 		if who == "end":
 			x = maxf(x, LAST_TABS)
 		_tabs[i].position.x = x
@@ -663,7 +663,7 @@ func _draw_menu() -> void:
 		_show_keys(([["{up_down}" if listed else "{left_right}", "Choose" if listed else "Change target"]] if _targets.size() > 1 else [])
 			+ [["{confirm}", _verb()], ["{cancel}", "Back"]])
 	else:
-		_show_keys([["{left_right}", "Change character"], ["{confirm}", {"end": "End turn", "leave": "Leave"}.get(_who, "Choose")], ["{cancel}", "Back"]])
+		_show_keys([["{left_right}", "Change character"], ["{confirm}", {"end": "End turn", "leave": _way_out()}.get(_who, "Choose")], ["{cancel}", "Back"]])
 
 
 ## What confirming does, by name.
@@ -715,13 +715,17 @@ func _title(d: Dictionary) -> String:
 	return _battle.get("confront", {}).get("name", d.name) if d.get("id", "") == "confront" else d.get("name", "")
 
 
+func _way_out() -> String:
+	return "Stop" if rules.spar else "Leave"
+
+
 func _describe(here: bool) -> String:
 	if _replacing:
 		return _about(_targets[_aim])
 	if _who == "end":
 		return "Let the enemies act now."
 	if _who == "leave":
-		return "Back away and leave it be."
+		return "Call it off. Everyone gets a rest either way." if rules.spar else "Back away and leave it be."
 	if not here:
 		return _idle()
 	var d: Dictionary = _list[_cursor]

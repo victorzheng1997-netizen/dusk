@@ -8,6 +8,8 @@ extends Node
 
 ## The player picked up something else.
 signal changed
+## The controller was asked to shake.
+signal rumbled(kind: String)
 
 enum {KEYS, PLAYSTATION, GAMEPAD}
 
@@ -34,11 +36,20 @@ const STEPS := {
 const FLICK := 0.6
 const LET_GO := 0.4
 
+## How a controller shakes: the light motor, the heavy one, and for how long.
+const RUMBLES := {
+	"tap": [0.3, 0.0, 0.08],
+	"strong": [0.5, 0.45, 0.15],
+	"heavy": [0.6, 0.9, 0.24],
+	"bell": [0.5, 0.0, 0.36],
+}
+
 var device := KEYS
 
 ## The game's fonts have no ✕ or ○. Menlo's shapes are one size and sit level
 ## with the words. Without it the system picks a font that has them.
 var _shapes := FontVariation.new()
+var _pad := -1
 ## The move_* action the stick is holding down, or "".
 var _step := ""
 
@@ -99,6 +110,16 @@ func _write(label: Label) -> void:
 		label.remove_meta(OWN_FONT)
 
 
+## Only for whoever is holding one, and only if they want it.
+func rumble(kind: String) -> void:
+	if device == KEYS or not Game.options.rumble:
+		return
+	rumbled.emit(kind)
+	var how: Array = RUMBLES[kind]
+	if _pad >= 0:
+		Input.start_joy_vibration(_pad, how[0], how[1], how[2])
+
+
 static func is_playstation(pad_name: String, info: Dictionary) -> bool:
 	var n := pad_name.to_lower()
 	for word in ["dualsense", "dualshock", "playstation", "sony", "ps3", "ps4", "ps5"]:
@@ -108,13 +129,17 @@ static func is_playstation(pad_name: String, info: Dictionary) -> bool:
 
 
 func _use_pad(pad: int) -> void:
+	_pad = pad
 	use(PLAYSTATION if is_playstation(Input.get_joy_name(pad), Input.get_joy_info(pad)) else GAMEPAD)
 
 
 func _on_connection(pad: int, connected: bool) -> void:
 	if connected:
 		_use_pad(pad)
-	elif Input.get_connected_joypads().is_empty():
+		return
+	if pad == _pad:
+		_pad = -1
+	if Input.get_connected_joypads().is_empty():
 		use(KEYS)
 
 

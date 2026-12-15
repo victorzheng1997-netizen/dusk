@@ -18,6 +18,8 @@ const ARENAS := {
 	"wild_tinclaw": {"centre": Vector3(-13.5, 0, 2.35), "spread": 2.20, "rook_back": 1.7},
 	"wild_haarmoth": {"centre": Vector3(0, 0, -3.35), "spread": 2.20, "rook_back": 1.7},
 	"marsh_gate": {"centre": Vector3(13.5, 0, 2.0), "spread": 2.20, "rook_back": 1.7, "owner": Vector3(4.8, 0, 0)},
+	# Past Tobias and in front of the barrels.
+	"spar": {"centre": Vector3(13.25, 0, 1.2), "spread": 2.15, "rook_back": 1.7},
 	"lad_quay": {"centre": Vector3(14.0, 0, 1.4), "spread": 2.15, "rook_back": 1.75},
 }
 
@@ -97,6 +99,7 @@ const PROPS := [
 	{"name": "LandingLamp", "tex": "lamp_post", "pos": LANDING + Vector3(1.55, 0, 0.14)},
 	{"name": "LandingPots", "tex": "lobster_pots", "pos": Vector3(23.4, 0, -2.6)},
 	{"name": "LandingNet", "tex": "net", "pos": Vector3(24.4, 0, -2.7)},
+	{"name": "AdaBowl", "tex": "inn_bowl", "pos": Vector3(7.1, 0, -3.75)},
 	{"name": "Fence", "tex": "fence", "pos": Vector3(13.4, 0, -4.7)},
 	{"name": "BushPath", "tex": "bush", "pos": Vector3(2.4, 0, -5.2)},
 	{"name": "BushHill", "tex": "bush", "pos": Vector3(-3.4, 2.0, -11.0)},
@@ -140,6 +143,7 @@ const TRIGGERS := [
 	{"name": "HillRoad", "id": "hill_road", "label": "hill_road", "kind": "examine", "pos": Vector3(0, 4, -19.91), "size": Vector3(3, 1.5, 0.92)},
 	{"name": "PierEnd", "id": "pier_end", "label": "pier_end", "kind": "examine", "pos": Vector3(4.0, 0, 13.5), "size": Vector3(2, 1.5, 1), "required": true},
 	{"name": "AdaDoor", "id": "ada_door", "label": "ada_door", "kind": "examine", "pos": Vector3(8.5, 0, -4.4), "size": Vector3(1.4, 2, 0.6), "required": true},
+	{"name": "AdaBowl", "id": "ada_bowl", "label": "ada_bowl", "kind": "examine", "pos": Vector3(7.1, 0, -3.75), "size": Vector3(0.6, 1, 0.5)},
 	{"name": "InnDoor", "id": "inn_door", "label": "inn_door", "kind": "examine", "pos": Vector3(-9.0, 0, -3.9), "size": Vector3(1.4, 2, 0.6)},
 	{"name": "QuaySteps", "id": "quay_steps", "label": "quay_steps", "kind": "step", "pos": LANDING, "size": Vector3(2, 1, 1.2), "requires": "gull_befriended", "hidden_if": "quay_steps_searched", "required": true},
 ]

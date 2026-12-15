@@ -1,0 +1,60 @@
+{
+	"name": "Sparring at Ada's",
+	"start": {"species": "wick", "level": 12},
+	"paths": {
+		"Wick alone": [
+			{"heal": "a rest"},
+			{"fight": "spar_sootmouse"},
+			{"heal": "a rest"},
+			{"fight": "spar_cindermoor"},
+			{"heal": "a rest"},
+			{"fight": "spar_steamussel"},
+			{"heal": "a rest"},
+			{"fight": "spar_tinclaw"}
+		],
+		"Wick and Gull": [
+			{"join": "gull", "level": 12},
+			{"heal": "a rest"},
+			{"fight": "spar_sootmouse"},
+			{"heal": "a rest"},
+			{"fight": "spar_cindermoor"},
+			{"heal": "a rest"},
+			{"fight": "spar_steamussel"},
+			{"heal": "a rest"},
+			{"fight": "spar_tinclaw"},
+			{"heal": "a rest"},
+			{"fight": "spar_haarmoth"},
+			{"heal": "a rest"},
+			{"fight": "spar_bellfry"},
+			{"heal": "a rest"},
+			{"fight": "spar_hearth"},
+			{"heal": "a rest"},
+			{"fight": "spar_tide"},
+			{"heal": "a rest"},
+			{"fight": "spar_rafters"}
+		],
+		"All four companions": [
+			{"join": "gull", "level": 12},
+			{"join": "tinclaw", "level": 12},
+			{"join": "haarmoth", "level": 12},
+			{"heal": "a rest"},
+			{"fight": "spar_sootmouse"},
+			{"heal": "a rest"},
+			{"fight": "spar_cindermoor"},
+			{"heal": "a rest"},
+			{"fight": "spar_steamussel"},
+			{"heal": "a rest"},
+			{"fight": "spar_tinclaw"},
+			{"heal": "a rest"},
+			{"fight": "spar_haarmoth"},
+			{"heal": "a rest"},
+			{"fight": "spar_bellfry"},
+			{"heal": "a rest"},
+			{"fight": "spar_hearth"},
+			{"heal": "a rest"},
+			{"fight": "spar_tide"},
+			{"heal": "a rest"},
+			{"fight": "spar_rafters"}
+		]
+	}
+}

@@ -34,6 +34,8 @@ const BURN_SHARE := 0.07
 ## its enemies this much healthier and hit this much harder.
 const CROWD_HEALTH := 0.05
 const CROWD_MIGHT := 0.25
+const SPAR_HEALTH := 1.45
+const SPAR_MIGHT := 1.3
 const BREATHER := 0.3       # health everyone gets back after a win
 ## Only one of these at a time. Braced and Exposed sit beside them.
 const LASTS := {"Burned": 3, "Soaked": 3, "Shaken": 2, "Asleep": 1}
@@ -102,6 +104,7 @@ var acted := {}
 var cover := ""             # whoever is stepping in this round
 var result := ""
 var wild := false
+var spar := false           # a game with nothing at stake
 var friend_action := ""
 var owned := false          # Rook already travels with one
 var can_confront := false
@@ -121,6 +124,7 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 	var r := BattleRules.new()
 	r.rng.seed = rng_seed
 	r.wild = battle.get("wild", false)
+	r.spar = battle.get("spar", false)
 	r.friend_action = battle.get("friend_action", "")
 	r.helper = battle.get("helper", {})
 	r.opens = battle.get("opens", {})
@@ -143,18 +147,20 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 		r.at_home[u.id] = u
 	var crowd := r.reserves().size() if battle.has("opponent") else 0
 	var foes: Array = battle.get("enemies", [])
+	# A visitor on its own puts up more of a fight against two.
+	var outnumbered := r.spar and r.field.size() > foes.size()
 	for i in foes.size():
 		var d: Dictionary = foes[i]
 		var u := Unit.new()
 		u.id = "e%d" % i
 		u.foe = true
-		u.c = Creature.create(d.species, int(d.level))
-		u.top = roundi(u.c.max_hp() * float(d.get("health", 1.0)) * (1.0 + CROWD_HEALTH * crowd))
+		u.c = Creature.create(d.species, _wicks_level(party) if r.spar else int(d.level))
+		u.top = roundi(u.c.max_hp() * float(d.get("health", 1.0)) * (1.0 + CROWD_HEALTH * crowd) * (SPAR_HEALTH if outnumbered else 1.0))
 		u.hp = u.top
 		u.full_guard = int(d.get("guard", 3))
 		u.guard = u.full_guard
 		u.acts = int(d.get("acts", 1))
-		u.might = float(d.get("might", 1.0)) * (1.0 + CROWD_MIGHT * crowd)
+		u.might = float(d.get("might", 1.0)) * (1.0 + CROWD_MIGHT * crowd) * (SPAR_MIGHT if outnumbered else 1.0)
 		u.kit = d.get("plans", {})
 		r.units[u.id] = u
 	if r.field.is_empty():
@@ -164,8 +170,18 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 	return r
 
 
+## Whoever comes for a game is about as strong as she is.
+static func _wicks_level(party: Array) -> int:
+	for c: Creature in party:
+		if c.species_id == "wick":
+			return c.level
+	return party[0].level
+
+
 ## What a fight pays everyone travelling with Rook, however many were in it.
 static func reward(battle: Dictionary) -> int:
+	if battle.get("spar", false):
+		return 0
 	var best := 0
 	for d: Dictionary in battle.get("enemies", []):
 		var base := floori(int(GameData.species(d.species).get("xp_yield", 0)) * int(d.level) / 7.0)
@@ -175,7 +191,7 @@ static func reward(battle: Dictionary) -> int:
 
 func copy() -> BattleRules:
 	var r := BattleRules.new()
-	for key in ["effort", "patches", "round_no", "cover", "result", "wild", "friend_action", "owned",
+	for key in ["effort", "patches", "round_no", "cover", "result", "wild", "spar", "friend_action", "owned",
 			"can_confront", "confronted", "helper", "helping", "opens"]:
 		r.set(key, get(key))
 	r.field = field.duplicate()
@@ -256,6 +272,8 @@ func commands(who: String) -> Array:
 	var ids: Array = []
 	if who == "rook":
 		ids = ["read", "steady", "call", "patch", "befriend" if wild else "confront"]
+		if spar:
+			ids.erase("confront")
 		if field.size() < 2:
 			ids.erase("call")
 		if not at_home.is_empty():
@@ -362,9 +380,14 @@ func act(who: String, id: String, target := "") -> Array:
 	return ev
 
 
+## Nobody walks out of a story fight.
+func can_leave() -> bool:
+	return wild or spar
+
+
 func leave() -> Array:
 	var ev := []
-	if wild and result == "":
+	if can_leave() and result == "":
 		result = "left"
 		_tell(ev, {"t": "end", "result": result})
 	return ev

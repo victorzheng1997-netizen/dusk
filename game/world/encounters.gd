@@ -16,6 +16,8 @@ func _init(harbour: Harbour) -> void:
 func fight(battle_id: String) -> void:
 	var data := GameData.battle(battle_id)
 	var result := "lost"
+	if data.get("spar", false):
+		Game.state.heal_everyone()
 	if room.battle.prepare(battle_id):
 		room.place.before_battle(battle_id)
 		var sound := room.get_node("HarbourSound") as HarbourSound
@@ -26,7 +28,7 @@ func fight(battle_id: String) -> void:
 		var npc := room.find_npc(battle_id if is_animal else data.get("opponent", ""))
 		if npc and is_animal:
 			npc.hide()
-		await room.stage.enter(battle_id, room.battle.lineup(false), room.battle.lineup(true), null if is_animal else npc)
+		await room.stage.enter(data.get("arena", battle_id), room.battle.lineup(false), room.battle.lineup(true), null if is_animal else npc)
 		result = await room.battle.start(room.stage)
 		sound.score.in_battle = false
 		await room.stage.exit()

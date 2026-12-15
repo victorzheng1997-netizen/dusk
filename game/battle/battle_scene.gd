@@ -91,7 +91,8 @@ func start(on: BattleStage) -> String:
 	_planned_round = 0
 	_orders = 0
 	_remarks = _battle.get("remarks", []).duplicate()
-	_remarks.append({"when": "wick_down", "by": "rook", "say": "Stay down, love. I've got you."})
+	if not rules.spar:
+		_remarks.append({"when": "wick_down", "by": "rook", "say": "Stay down, love. I've got you."})
 	for foe in rules.foes():
 		Game.state.guide.encounter(foe.c.species_id, Game.state.map)
 	hud.open(rules, _battle, stage)
@@ -106,7 +107,7 @@ func start(on: BattleStage) -> String:
 			var c: Dictionary = await _choice()
 			if c.has("leave"):
 				rules.leave()
-				await hud.say("Rook backs away and leaves it be.", "rook")
+				await hud.say("Rook claps twice and the game stops." if rules.spar else "Rook backs away and leaves it be.", "rook")
 			if c.has("leave") or c.has("end"):
 				break
 			await _show(rules.act(c.who, c.id, c.target))
@@ -129,6 +130,9 @@ func _win() -> void:
 	# The bell that started the fight has the last word.
 	if rules.helper.has("sound") and not rules.confronted:
 		cue.emit(rules.helper.sound)
+	if rules.spar:
+		await hud.say("That's the game.", "glad", "", 1.4)
+		return
 	var before := Game.state.party.map(func(c): return [c.level, c.progress()])
 	var lines := Game.state.reward(BattleRules.reward(_battle))
 	if rules.units.values().any(func(u): return not u.foe and u.hp < u.top):
@@ -154,7 +158,9 @@ func _remark(moment: String, species := "") -> void:
 func _introduce() -> void:
 	var names := rules.foes().map(func(u): return hud.name_of(u.id))
 	var boss: String = GameData.speaker(_battle.get("opponent", "")).get("name", "")
-	if boss != "":
+	if rules.spar:
+		await hud.say("%s want%s a game." % [" and ".join(names), "s" if names.size() == 1 else ""], "e0")
+	elif boss != "":
 		await hud.say("%s sends out %s." % [boss, " and ".join(names.map(func(n): return "a " + n))], "boss")
 	else:
 		await hud.say("%s blocks the way." % names[0], "e0")
@@ -227,7 +233,7 @@ func end_turn() -> bool:
 
 
 func leave() -> bool:
-	if pending() and rules.wild:
+	if pending() and rules.can_leave():
 		hud.finish({"leave": true})
 		return true
 	return false
@@ -314,7 +320,7 @@ func _play(e: Dictionary, rest: Array) -> void:
 			elif not rules.foes().is_empty():
 				_remark("down", species)
 			await stage.faint(who)
-			await hud.say("%s can't go on." % hud.full_name(who), who, "", 0.9)
+			await hud.say(("%s has had enough." if rules.spar else "%s can't go on.") % hud.full_name(who), who, "", 0.9)
 		"help":
 			var words: Array = rules.helper.say
 			if rules.helper.has("sound"):

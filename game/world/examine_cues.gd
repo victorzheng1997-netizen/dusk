@@ -20,6 +20,7 @@ const POINTS := {
 	"inn_fire": Vector3(0.4, 3.4, -3.7),
 	"inn_bed": Vector3(-2.1, 0.8, -1.4),
 	"inn_books": Vector3(3.05, 1.25, -1.87),
+	"ada_bowl": Vector3(7.1, 0.5, -3.7),
 	"pier_end": Vector3(4.4, 0.1, 13.3),
 	"old_skiff": Vector3(-14.2, 0.75, -1.3),
 	"tide_staff": Vector3(26.6, 1.9, 1.08),

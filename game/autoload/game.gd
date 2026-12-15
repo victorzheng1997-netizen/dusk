@@ -169,6 +169,11 @@ func make_deduction(a: String, b: String) -> String:
 ## Rook back in front of the opponent to try again.
 func handle_battle_end(battle_id: String, result: String) -> String:
 	var b := GameData.battle(battle_id)
+	if b.get("spar", false):
+		for d: Dictionary in b.enemies:
+			state.set_flag("sparred_" + d.species)
+		state.heal_everyone()
+		return {"won": "spar_win", "left": "spar_stop"}.get(result, "spar_loss")
 	if b.get("wild", false):
 		if result == "left":
 			return b.on_leave

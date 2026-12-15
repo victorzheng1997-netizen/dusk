@@ -2,6 +2,18 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
+## Sparring and rumble | 14 December 2026
+
+Filling the bowl by Ada's door gets Rook a practice fight once the lad has gone. [The design](superpowers/specs/2026-12-14-dusk-sparring-and-rumble-design.md) says who comes and why four species are kept back.
+
+- A fight with `"spar": true` in `battles.json` gives its enemies Wick's level, pays nothing, rests everyone before and after and can be stopped. It drops Confront and Befriend. A single visitor gets more health and hits harder against two friends (`SPAR_HEALTH`, `SPAR_MIGHT`). `arena` names the ground when several fights share it.
+- To add a visitor: the fight, an option under `bowl_fill` in `harbour.dlg`, Field Guide text, a bust and a step in `tools/balance/sparring.json`. Run `tools/balance.sh --route=sparring`.
+- In `.dlg` files, `* [flag] text -> label` only offers a choice while the flag holds. Conditions also take `seen_<species>`, read from the Field Guide.
+- `Controls.rumble("tap" | "strong" | "heavy" | "bell")` shakes the controller if one is being played with and Options allows it. The strengths are in `RUMBLES`. **Still to check on a real DualSense.**
+- The map builder can't load anything that uses an autoload. The Field Guide had broken it through `SaveSlots`, so map names now live in `place_names.gd`.
+- Anything between the camera and a fighter, Rook or an opponent goes faint for the length of a fight ([SeeThrough](../game/battle/see_through.gd), Vic's idea). It works on any `Sprite3D` in any arena. Meshes such as walls and rails stay solid, so keep those out of the way.
+- `tools/shoot.sh tools/shots/sparring.json build/sparring` films it.
+
 ## Choosing moves | 14 December 2026
 
 Friends never forget a move and bring four to a fight. [The design](superpowers/specs/2026-12-14-dusk-choose-your-moves-design.md) has the rules and win rates.

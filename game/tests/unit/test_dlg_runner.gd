@@ -197,3 +197,23 @@ func test_the_party_recovers_after_pike():
 		T.ok(not r.is_active())
 		for c in s.party:
 			T.eq(c.hp, c.max_hp())
+
+
+func test_some_options_wait_for_a_flag():
+	var parsed := DlgParser.parse("=== a\n* One -> b\n* [met] Two -> c\n* [seen_bellfry] Three -> b\n=== b\n> B.\n=== c\n> C.\n=== none\n* [met] Two -> c\n> On.")
+	T.eq(parsed.errors, [])
+	var state := GameStateData.new()
+	var r := DlgRunner.new(parsed.nodes, state)
+	r.start("a")
+	T.eq(r.next().options.map(func(o): return o.text), ["One"])
+	T.eq(r.next().options.size(), 1, "asking again changes nothing")
+	state.set_flag("met")
+	state.guide.encounter("bellfry", "cannery")
+	r = DlgRunner.new(parsed.nodes, state)
+	r.start("a")
+	T.eq(r.next().options.map(func(o): return o.text), ["One", "Two", "Three"])
+	r.choose(1)
+	T.eq(r.next().text, "C.")
+	r = DlgRunner.new(parsed.nodes, GameStateData.new())
+	r.start("none")
+	T.eq(r.next().text, "On.", "nothing to choose, so it carries on")

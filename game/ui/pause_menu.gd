@@ -7,21 +7,22 @@ signal open_log
 signal party_changed
 
 const LEVELS := ["volume", "music", "ambience", "effects"]
-const SETTINGS := ["text_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects",
+const SETTINGS := ["text_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble", "volume", "music", "ambience", "effects",
 	"window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]
-const TITLES := ["Text speed", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects",
+const TITLES := ["Text speed", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Controller rumble", "Master", "Music", "Ambience", "Effects",
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Graphics"]
 
 const Style := preload("res://ui/menu_style.gd")
 const Journal := preload("res://ui/journal.gd")
 const GROUPS := ["Gameplay", "Audio", "Display"]
-const STARTS := [0, 5, 9]
+const STARTS := [0, 6, 10]
 const HELP := [
 	"How quickly dialogue appears on screen.",
 	"Move the camera closer to whoever is taking a turn.",
 	"Mark the fighter whose turn it is with an arrow.",
 	"Show what each opponent plans to do next.",
 	"Show progress toward the next level below HP.",
+	"Shake the controller when hits land.",
 	"Adjust all sounds together.",
 	"Adjust the score and songs.",
 	"Adjust background sounds like wind and waves.",
@@ -483,7 +484,7 @@ func _draw_options() -> void:
 			"volume", "music", "ambience", "effects": caption = "%d%%" % roundi(value * 100)
 			"render_percent": caption = "%d%%" % value
 			"fps_limit": caption = "%d fps" % value if value else "Unlimited"
-			"vsync", "turn_zoom", "turn_arrow", "next_move", "exp_bar": caption = "On" if value else "Off"
+			"vsync", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": caption = "On" if value else "Off"
 			"resolution": caption = value
 			_: caption = value.capitalize()
 		var current := i == _opt_index
@@ -508,6 +509,7 @@ func _change_option(d: int) -> void:
 			"window", "resolution": o.apply_display(get_window())
 			"render_percent": o.sync_render_size(get_window())
 			"fps_limit", "vsync": o.apply_pacing()
+			"rumble": Controls.rumble("strong")
 			"graphics":
 				if _title_only:
 					title_graphics_changed.emit()

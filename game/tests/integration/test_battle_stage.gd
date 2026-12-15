@@ -398,3 +398,49 @@ func test_new_moves_play_clear_up_and_end_where_they_started():
 	await _stage.exit()
 	T.eq(_stage.get_child_count(), 0)
 	_h.free()
+
+
+func test_hits_shake_the_controller():
+	_load()
+	var felt := []
+	var note := func(kind): felt.append(kind)
+	Controls.use(Controls.PLAYSTATION)
+	Controls.rumbled.connect(note)
+	await _stage.enter("spar", {"p0": "wick"}, {"e0": "sootmouse"})
+	await _stage.hurt("e0", "lunge", 0.1, 1.0)
+	await _stage.hurt("e0", "lunge", 0.1, 1.5)
+	await _stage.hurt("e0", "burn")
+	await _stage.crack("e0")
+	await _stage.faint("e0")
+	T.eq(felt, ["tap", "strong", "heavy", "heavy"])
+	Controls.rumbled.disconnect(note)
+	Controls.use(Controls.KEYS)
+	await _stage.exit()
+	_h.free()
+
+
+func test_things_in_front_of_a_fight_go_faint_and_come_back():
+	_load()
+	var post := _h.get_node("Props/BollardC") as Sprite3D
+	var behind := _h.get_node("Props/Boat") as Sprite3D
+	var keeper := _h.find_npc("keeper") as Npc
+	var cut := post.alpha_cut
+	var ink: ShaderMaterial = keeper._sprite.material_override
+	var shader := ink.shader
+	await _stage.enter("spar", {"p0": "wick", "p1": "gull"}, {"e0": "cindermoor", "e1": "sootmouse"})
+	for who in [[post, _stage.fighters.p1], [keeper, _stage.fighters.p0]]:
+		who[0].global_position = _stage.to_global(who[1].home) + Vector3(0, 0, 0.6)
+	_stage._clear_the_view()
+	for i in 30:
+		await (Engine.get_main_loop() as SceneTree).physics_frame
+	T.ok(post in _stage.see_through.hidden() and keeper._sprite in _stage.see_through.hidden())
+	T.ok(post.modulate.a < 0.3 and keeper._sprite.modulate.a < 0.3)
+	T.ok(not ink.shader.code.contains("ALPHA_SCISSOR_THRESHOLD = 0.5"), "able to blend")
+	T.eq(behind.modulate.a, 1.0, "only what's in front")
+	for f: BattleFighter in _stage.fighters.values():
+		T.eq(f.modulate.a, 1.0)
+	await _stage.exit()
+	T.eq([post.modulate.a, keeper._sprite.modulate.a, post.alpha_cut], [1.0, 1.0, cut])
+	T.eq(ink.shader, shader)
+	T.eq(_stage.see_through.hidden(), [])
+	_h.free()

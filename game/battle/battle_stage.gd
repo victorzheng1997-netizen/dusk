@@ -33,6 +33,7 @@ const LEAN_CLOSE := 2.6
 const STEP := 0.3
 
 var fighters := {}
+var see_through := SeeThrough.new()
 var _fx: BattleEffects
 var _sounds: BattleFoley
 var _hush: Tween
@@ -51,6 +52,7 @@ var _attending := ""
 var _steps := {}
 var _rook_home: Vector3
 var _centre: Vector3
+var _arena := ""
 var _rook_moves: Tween
 var _fill_pos: Vector3
 var _fill_range: float
@@ -63,6 +65,7 @@ func enter(battle_id: String, friends: Dictionary, foes: Dictionary, boss: Node3
 	var arena: Dictionary = HarbourLayout.ARENAS[battle_id]
 	var centre: Vector3 = arena.centre
 	_centre = centre
+	_arena = battle_id
 	_return_pos = _rook.global_position
 	_return_facing = _rook.facing_vec
 	for actor in [_rook, _wick]:
@@ -92,11 +95,26 @@ func enter(battle_id: String, friends: Dictionary, foes: Dictionary, boss: Node3
 		if arena.has("owner"):
 			_slide(_owner, centre + arena.owner)
 	await _rig.frame_battle(centre + AIM)
+	_clear_the_view()
 	_rook.face_toward(centre)
 	pose_rook("fight")
 	for f: BattleFighter in fighters.values():
 		f.set_physics_process(true)
 	pose_reached.emit("ready")
+
+
+## Nothing in front of anybody. Whoever comes in later may be taller, so this
+## runs again for them.
+func _clear_the_view() -> void:
+	var cast: Array = [_rook._sprite]
+	var at: Array = [_rook_home]
+	if _owner is Walker:
+		cast.append(_owner._sprite)
+		at.append(_centre + HarbourLayout.ARENAS[_arena].owner if HarbourLayout.ARENAS[_arena].has("owner") else _owner.global_position)
+	for f: BattleFighter in fighters.values():
+		cast.append(f)
+		at.append(to_global(f.home))
+	see_through.clear(get_parent(), _rig._cam, cast, at)
 
 
 func _line_up(group: Dictionary, centre: Vector3, spots: Array, alone: float) -> void:
@@ -136,7 +154,9 @@ func exit() -> void:
 	_wick.reset_physics_interpolation()
 	_walk_to(_wick, _return_pos - Vector3.RIGHT * _wick.idle_gap)
 	_walk_to(_rook, _return_pos)
+	see_through.restore()
 	await _rig.release(_return_pos)
+	see_through.finish()
 	_rook.face_toward(_return_pos + Vector3(_return_facing.x, 0, _return_facing.y))
 	_wick.face_toward(_wick.global_position + Vector3(_return_facing.x, 0, _return_facing.y))
 	_rook.set_physics_process(true)
@@ -173,6 +193,7 @@ func _spawn(id: String, species: String, foe: bool, at: Vector3) -> BattleFighte
 func arrive(id: String, species: String) -> void:
 	var mark := to_local(_centre + HELPER)
 	var f := _spawn(id, species, false, to_global(mark))
+	_clear_the_view()
 	f.position = mark - Vector3.RIGHT * 2.6
 	f.reset_physics_interpolation()
 	f.ink.set_shader_parameter("dissolve", 1.0)
@@ -223,6 +244,7 @@ func send_in(from: String, id: String, species: String) -> void:
 	await step.finished
 	_scuff(arriving, arriving.forward, 3)
 	arriving.set_physics_process(true)
+	_clear_the_view()
 	pose_reached.emit("sent_" + species)
 
 
@@ -422,6 +444,7 @@ func hurt(who: String, source: String, lost := 0.17, mult := 1.0) -> void:
 		_fx.verdict(s, mult)
 		_sounds.play_cue("impact_strong" if mult > 1.0 else ("impact_weak" if mult < 1.0 else "impact"))
 		_knock(force)
+		Controls.rumble("strong" if mult > 1.0 else ("heavy" if force >= 0.7 else "tap"))
 	s.ink.set_shader_parameter("hit_flash", 0.12 if burn else (0.42 if mult > 1.0 else (0.04 if mult < 1.0 else 0.19)))
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	var rest := s.position if s.covering else s.home
@@ -443,6 +466,7 @@ func faint(who: String) -> void:
 	if not s or not s.visible:
 		return
 	_sounds.play_cue("faint")
+	Controls.rumble("heavy")
 	come_down(who)
 	s.ink.set_shader_parameter("dissolve", 0.0)
 	s.set_pose("hurt")
@@ -475,6 +499,7 @@ func crack(who: String) -> void:
 	var s: BattleFighter = fighters[who]
 	come_down(who)
 	_knock(1.0)
+	Controls.rumble("heavy")
 	_sounds.play_cue("pinch")
 	s.set_pose("hurt")
 	pose_reached.emit("broken")

@@ -11,11 +11,13 @@ extends RefCounted
 ##   @beat 900                     hide dialogue for 900 ms, confirm skips
 ##   @card text                     full-screen ending narration
 ##   * option text -> label         choice option; consecutive * lines form one menu
+##   * [flag] option text -> label  only offered while the flag holds
 ##   @set f  @clear f  @clue id  @goto label  @if f -> label  @ifnot f -> label
 ##   @battle id  @reward id  @befriend species level  @pose actor pose  @icon actor icon  @end
 ##   @heal                         the whole party recovers
 ##
-## @if and @ifnot also take party_full, which DlgRunner reads from the party.
+## Conditions also take party_full and seen_<species>, which DlgRunner reads from
+## the party and the Field Guide.
 
 const ID := "[a-z_][a-z0-9_]*"
 
@@ -61,7 +63,9 @@ static func parse(text: String) -> Dictionary:
 				errors.append("line %d: choice needs '* text -> label'" % line_no)
 				prev_choice = false
 				continue
-			var opt := {"text": m.get_string(1).strip_edges(), "label": m.get_string(2)}
+			var opt := {"text": m.get_string(2).strip_edges(), "label": m.get_string(3)}
+			if m.get_string(1) != "":
+				opt.needs = m.get_string(1)
 			jumps.append([line_no, opt.label])
 			if prev_choice:
 				current.back().options.append(opt)
@@ -149,4 +153,4 @@ static func _compile() -> void:
 	if _re_line == null:
 		_re_line = RegEx.create_from_string("^(" + ID + ")(?:\\((" + ID + ")\\))?:\\s*(.*)$")
 		_re_id = RegEx.create_from_string("^" + ID + "$")
-		_re_choice = RegEx.create_from_string("^\\*\\s*(.+?)\\s*->\\s*(" + ID + ")\\s*$")
+		_re_choice = RegEx.create_from_string("^\\*\\s*(?:\\[(" + ID + ")\\]\\s*)?(.+?)\\s*->\\s*(" + ID + ")\\s*$")

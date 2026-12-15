@@ -127,12 +127,13 @@ listed here, people and models alike.
   Title harbour mist, lighthouse beam, flame particles and water reflections.
   The lantern app icon: concepts, final shape and Mac export.
   Design review of the battle rework and early tuning of its rules.
+  Portraits of Sootmouse, Cindermoor and Steamussel.
 - **Gemini 4 Hydrogen** (Google, via Antigravity), working for Neon: art direction
   and the image prompt for the app icon's lantern painting.
 - **Nano Banana** (Google, via Antigravity; the exact version was not
   reported): the reference paintings for Ada's back view
-  and Wick's puppy portraits, the blanket, both telephones, Jean, Mr Dunmore and the coat change,
-  and the app icon's lantern.
+  and Wick's puppy portraits, the blanket, both telephones, Jean, Mr Dunmore, the coat change,
+  the app icon's lantern, and the portraits of Sootmouse, Cindermoor and Steamussel.
 - **Codex built-in image generation** (OpenAI; the exact model was not
   reported): the high-resolution reference paintings Sol and Astra worked from. They
   are kept under `art/reference/` and the `work/` folders.

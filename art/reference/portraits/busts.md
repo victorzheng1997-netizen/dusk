@@ -70,6 +70,14 @@ Check Wick's ribbon and the lettering on her tag at both dialogue sizes.
 | Ferris, Haarmoth, Tinclaw | `art/reference/marsh/`. Ferris neutral is bottom left on `cast/choices.png` |
 | Pike, Drownbell | `art/reference/cannery/` |
 
+## Creatures
+
+Vic, 14 December: the first Sootmouse, Cindermoor and Steamussel looked "too AI, too detailed". They copied the finish of the [design sheets](../creatures/), which are glossy and paint every hair. Take only the shape from those.
+
+- Match Wick, Tinclaw and Cindermoor. Give the generator those busts as its only style references.
+- A few big shapes, matte, three or four tones a surface. Fur and spines in large clumps. Detail only around the face.
+- No single hairs, gloss, veins, speckle, outlines or sparkly eyes. Muted colour, with one clear glow if the creature has fire.
+
 ## Adding one
 
 1. Paint a square bust facing screen right on a flat dark background, 1024 px

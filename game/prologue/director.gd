@@ -1561,6 +1561,15 @@ func bell_shaking() -> bool:
 	return _ringing and CallSounds.ringing_at(_clock - (_next_ring - CallSounds.PERIOD))
 
 
+## The controller goes with the bell until somebody answers.
+func _buzz() -> void:
+	for start: float in CallSounds.STRIKES:
+		if start > 0.0:
+			await get_tree().create_timer(start).timeout
+		if _ringing:
+			Controls.rumble("bell")
+
+
 func _sound(cue: String) -> void:
 	match cue:
 		"whistle":
@@ -1615,6 +1624,7 @@ func _physics_process(delta: float) -> void:
 	if _ringing and _clock > _next_ring and room and is_instance_valid(room):
 		_next_ring = _clock + CallSounds.PERIOD
 		_sound("ring")
+		_buzz()
 	if is_instance_valid(star) and star:
 		star.modulate.a = 0.55 + 0.45 * sin(_clock * 5.0)
 		star.visible = not Game.busy and not room.cues.showing_for(goal)

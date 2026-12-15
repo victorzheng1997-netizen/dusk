@@ -193,3 +193,28 @@ func test_button_shapes_come_and_go_with_the_controller():
 	Controls.use(Controls.KEYS)
 	T.eq(label.get_theme_font("font"), own)
 	label.free()
+
+
+func test_rumble_is_for_whoever_holds_a_controller_and_wants_it():
+	var felt := []
+	var note := func(kind): felt.append(kind)
+	var old := Game.options
+	Game.options = Options.new()
+	Controls.rumbled.connect(note)
+	Controls.use(Controls.KEYS)
+	Controls.rumble("heavy")
+	T.eq(felt, [], "nothing to shake on a keyboard")
+	Controls.use(Controls.PLAYSTATION)
+	for kind in Controls.RUMBLES:
+		Controls.rumble(kind)
+	T.eq(felt, Controls.RUMBLES.keys())
+	Game.options.rumble = false
+	Controls.rumble("heavy")
+	T.eq(felt.size(), Controls.RUMBLES.size(), "switched off")
+	var path := "user://test_rumble.cfg"
+	T.eq(Game.options.save(path), OK)
+	T.ok(not Options.load_from(path).rumble, "and stays off")
+	DirAccess.remove_absolute(path)
+	Controls.rumbled.disconnect(note)
+	Controls.use(Controls.KEYS)
+	Game.options = old

@@ -46,6 +46,8 @@ Numbers preserve the original pitch order. They are not game IDs. Across all 28,
 
 Vic approved the six designs below. Each has eight battle frames, two overworld idle frames, a gesture, prototype battle data, move effects and borrowed sound cues. Campaign encounters and story decisions remain open. Kilnback already has an approved design and battle frames.
 
+Vic chose on 14 December to let Sootmouse, Cindermoor and Steamussel visit Ada's bowl for practice fights in Chapter 1. Their story debuts stay in Chapter 2.
+
 [Review all 66 frames](../art/reference/creatures/chapters_1_2_poses.png) in table order. Each row shows idle, breathe, windup, attack, cast, guard, hurt, faint, two overworld idles and a gesture.
 
 | Chapter | Reference | Approved design | Signature move |

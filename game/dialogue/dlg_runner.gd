@@ -58,8 +58,11 @@ func next() -> Dictionary:
 			"narr":
 				return {"t": "narr", "text": c.text}
 			"choice":
-				_pending_choice = c
-				return {"t": "choice", "options": c.options}
+				var open := _open_options(c)
+				if open.is_empty():
+					continue
+				_pending_choice = {"options": open}
+				return {"t": "choice", "options": open}
 			"set":
 				_state.set_flag(c.arg)
 			"clear":
@@ -115,7 +118,7 @@ func choices_ahead() -> Array:
 		pc += 1
 		match c.op:
 			"choice":
-				return c.options
+				return _open_options(c)
 			"line", "narr", "card", "beat", "battle", "reward", "end":
 				return []
 			"goto", "if", "ifnot":
@@ -160,10 +163,18 @@ func choose(i: int) -> void:
 	_jump(opts[i].label)
 
 
-## True for a flag, "clue_<id>" for a clue, or "party_full".
+## The options on offer as things stand.
+func _open_options(c: Dictionary) -> Array:
+	return c.options.filter(func(o): return not o.has("needs") or holds(_state, o.needs))
+
+
+## True for a flag, "clue_<id>" for a clue, "seen_<species>" for a creature in
+## the Field Guide, or "party_full".
 static func holds(state: GameStateData, condition: String) -> bool:
 	if condition.begins_with("clue_"):
 		return state.case_file.has_clue(condition.trim_prefix("clue_"))
+	if condition.begins_with("seen_"):
+		return state.guide.pages(state).any(func(e): return e.id == condition.trim_prefix("seen_"))
 	if condition == PARTY_FULL:
 		return state.party.size() >= PARTY_MAX
 	return state.has_flag(condition)
