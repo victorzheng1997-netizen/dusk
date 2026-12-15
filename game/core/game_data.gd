@@ -40,6 +40,11 @@ static func deductions() -> Array:
 	return d if d is Array else []
 
 
+## What Wick might say at a moment in a fight (data/wick_lines.json).
+static func wick_lines(moment: String) -> Array:
+	return _table("wick_lines").get(moment, [])
+
+
 static func _table(name: String) -> Dictionary:
 	var d = _load(name)
 	return d if d is Dictionary else {}

@@ -38,6 +38,13 @@ const FRIEND_REPLIES := {
 var battle_seed := -1
 ## Plays by itself: "win" plays well, "lose" lets every turn go by.
 var autoplay := ""
+## Wick says at most this many lines a fight, besides answering Two Taps.
+const WICK_MOST := 2
+## What she has said this fight.
+var wick_said: Array[String] = []
+var _voiced_round := 0
+## The line each moment used last, so the next time picks another.
+static var _last_line := {}
 ## How long words stay up. 0 doesn't wait.
 var text_time := 1.0:
 	set(value):
@@ -109,6 +116,8 @@ func start(on: BattleStage) -> String:
 	_planned_round = 0
 	_orders = 0
 	_remarks = _battle.get("remarks", []).duplicate()
+	wick_said = []
+	_voiced_round = 0
 	if not rules.spar:
 		_remarks.append({"when": "wick_down", "by": "rook", "say": "Stay down, love. I've got you."})
 	for foe in rules.foes():
@@ -119,6 +128,9 @@ func start(on: BattleStage) -> String:
 	while rules.result == "":
 		while not rules.empty_places.is_empty():
 			await _show(rules.send_in((await _replacement()).send))
+		if _voiced_round != rules.round_no:
+			_voiced_round = rules.round_no
+			_on_round()
 		if _battle.get("tutorial", false):
 			await _teach()
 		while rules.result == "" and not hud.ready_to_act().is_empty():
@@ -146,6 +158,7 @@ func _win() -> void:
 	var piece: String = "friend" if rules.result == "befriended" else _battle.get("win", "win")
 	settled.emit(piece)
 	stage.pose_rook("win")
+	_wick("won")
 	# The bell that started the fight has the last word.
 	if rules.helper.has("sound") and not rules.confronted:
 		cue.emit(rules.helper.sound)
@@ -166,12 +179,47 @@ func _remark(moment: String, species := "") -> void:
 	for r: Dictionary in _remarks:
 		if r.when != moment or r.get("of", species) != species:
 			continue
-		if hud.remark(r.get("by", "owner"), r.say):
+		if (_wick_line(r.say) if r.get("by", "") == "wick" else hud.remark(r.get("by", "owner"), r.say)):
 			_remarks.erase(r)
 			if r.has("reply"):
 				_remarks.append({"when": "reply", "by": "rook", "say": r.reply})
 				get_tree().create_timer(2.6 + r.say.length() * 0.045).timeout.connect(func(): if stage: _remark("reply"))
 		return
+
+
+## A new round: Wick notices an enemy winding up, or sizes up the first one.
+func _on_round() -> void:
+	for u: BattleRules.Unit in rules.foes():
+		for p: Dictionary in u.plans:
+			if GameData.move(p.move).has("then"):
+				_wick("windup")
+				return
+	if rules.round_no == 1:
+		_wick("start")
+
+
+## One of her lines for `moment`, a different one from last time. `name` fills
+## in {name}.
+func _wick(moment: String, name := "") -> void:
+	var lines := GameData.wick_lines(moment)
+	if lines.is_empty():
+		return
+	var i := (int(_last_line.get(moment, -1)) + 1) % lines.size()
+	if _wick_line(str(lines[i]).replace("{name}", name)):
+		_last_line[moment] = i
+
+
+## Over her head, if she's fighting, the bubble is free and she has a line left.
+func _wick_line(t: String) -> bool:
+	if wick_said.size() >= WICK_MOST or not _wick_says(t):
+		return false
+	wick_said.append(t)
+	return true
+
+
+## Over her head whatever the count, as when she answers Two Taps.
+func _wick_says(t: String) -> bool:
+	return rules.wick() != "" and hud.remark(rules.wick(), t)
 
 
 func _introduce() -> void:
@@ -324,6 +372,7 @@ func _play(e: Dictionary, rest: Array) -> void:
 		"broken":
 			hud.refresh(e.now)
 			_remark("broken", rules.units[who].c.species_id)
+			_wick("broken")
 			await stage.crack(who)
 			await hud.say("%s is wide open.%s" % [hud.full_name(who), " It loses its move." if e.stopped else " It's ready this time, and keeps its move."], who)
 		"status":
@@ -403,6 +452,8 @@ func _remark_on_hit(e: Dictionary) -> void:
 			_remark("losing")
 	elif rules.units[e.target].c.species_id == "wick" and on.hp * 3 <= on.top:
 		_remark("wick_hurt")
+	elif on.hp * 3 <= on.top:
+		_wick("friend_low", hud.name_of(e.target))
 
 
 func _word(e: Dictionary, t: String, color: Color, time := 0.35) -> void:
@@ -425,6 +476,8 @@ func _rook(e: Dictionary) -> void:
 			Game.state.guide.study(rules.units[on].c.species_id)
 			tint = BattleEffects.VOICE
 			hud.line("Rook watches how %s moves." % hud.full_name(on), "rook")
+			if not hud.weaknesses(on).is_empty():
+				_wick("weak")
 		"steady":
 			hud.line("Easy, %s. Wait for it." % name, "rook", "Rook")
 		"call":
@@ -439,6 +492,7 @@ func _rook(e: Dictionary) -> void:
 			hud.line("Rook taps their knee twice.", "rook")
 			stage.pose_rook(ROOK_POSE.taps)
 			stage.flare(on)
+			_wick_says("I'm here.")
 			hud.refresh(e.now)
 			await hud.hold(0.6)
 			return

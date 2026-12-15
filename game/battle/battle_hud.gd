@@ -1022,6 +1022,9 @@ func _follow() -> void:
 		_remark.position = Vector2(clampf(head.x - 64, 6, 506), maxf(head.y - tall - 4, 5))
 		if _remark_by == "owner":
 			_remark.position.y = _clear_of_plate(_remark.position, tall)
+		elif _plates.has(_remark_by) and not rules.units[_remark_by].foe:
+			# A friend speaks from above their own plate, "Level up!" and all.
+			_remark.position.y = maxf(minf(_remark.position.y, _plates[_remark_by].position.y - 51.0 - tall), 2.0)
 	_place_arrow()
 
 
