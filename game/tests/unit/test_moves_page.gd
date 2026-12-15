@@ -19,6 +19,10 @@ func _open(level: int) -> PauseMenu:
 	Game.state.party.append(Creature.create("gull", 10))
 	for c: Creature in Game.state.party:
 		c.gain_xp(maxi(level ** 3 - c.xp, 0))
+	if level >= 14:
+		# Past Pike's scene, where Wick learns Behind Me.
+		Game.state.set_flag("pike_tried")
+		Game.state.catch_up_story_moves()
 	var p: PauseMenu = load("res://ui/pause_menu.tscn").instantiate()
 	tree.root.add_child(p)
 	p.open()
@@ -49,7 +53,7 @@ func test_swapping_one_for_another():
 	T.eq([p._moves.leaving, p._moves.bringing], [2, 0])
 	await _press("move_down")
 	await _press("confirm")
-	T.eq(wick.moves, ["lunge", "ember_flick", "kindle", "black_flame"])
+	T.eq(wick.moves, ["lunge", "ember_flick", "behind_me", "black_flame"])
 	T.eq([p._moves.leaving, p._moves.bringing], [2, -1], "ready for another")
 	await _press("cancel")
 	T.ok(not p._moves.visible and p._roster.is_visible_in_tree())
@@ -111,10 +115,10 @@ func test_new_moves_are_marked_until_looked_at():
 	T.ok(p._learned.visible and p._roster.get_child(0).has_node("New"))
 	await _press("confirm")
 	await _press("confirm")
-	T.eq(wick.unseen, ["behind_me", "kindle"], "the marker stays while the page is open")
+	T.eq(wick.unseen, ["kindle", "behind_me"], "the marker stays while the page is open")
 	await _press("cancel")
 	await _press("cancel")
-	T.eq(wick.unseen, ["kindle"], "only the one under the cursor was read")
+	T.eq(wick.unseen, ["behind_me"], "only the one under the cursor was read")
 	await _press("confirm")
 	await _press("confirm")
 	await _press("move_down")
@@ -152,11 +156,14 @@ func test_everything_fits():
 func test_a_win_names_the_new_move_and_says_where_to_choose_once():
 	Game.new_game()
 	var s := Game.state
-	var lines := s.reward(13 ** 3 - s.party[0].xp)
-	T.ok("Wick learns Behind Me." in lines, str(lines))
+	var lines := s.reward(14 ** 3 - s.party[0].xp)
+	T.ok("Wick learns Kindle." in lines, str(lines))
 	T.ok("Choose which moves to bring on the Party page." in lines)
-	lines = s.reward(14 ** 3 - s.party[0].xp)
-	T.ok("Wick learns Kindle." in lines)
+	s.party.append(Creature.create("gull", 12))
+	s.party[1].moves.resize(2)
+	s.party[1].moves.append_array(["squall", "tailwind"])
+	lines = s.reward(13 ** 3 - s.party[1].xp)
+	T.ok("Gull learns Swoop." in lines, str(lines))
 	T.ok(not "Choose which moves to bring on the Party page." in lines, "once is enough")
 	Game.new_game()
 

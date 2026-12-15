@@ -117,19 +117,21 @@ func _wick_at(level: int) -> Creature:
 
 
 func test_a_fifth_move_waits_and_nothing_is_forgotten():
-	var w := _wick_at(13)
+	var w := _wick_at(14)
 	T.eq(w.moves, WICK)
-	T.eq(w.known, WICK + ["behind_me"])
-	T.eq(w.spare(), ["behind_me"])
-	T.eq(w.unseen, ["behind_me"])
-	w = _wick_at(14)
-	T.eq(w.spare(), ["behind_me", "kindle"])
+	T.eq(w.known, WICK + ["kindle"])
+	T.eq(w.spare(), ["kindle"])
+	T.eq(w.unseen, ["kindle"])
+	T.ok(w.teach("behind_me"), "Pike's scene")
+	T.eq(w.spare(), ["kindle", "behind_me"])
+	T.eq(w.unseen, ["kindle", "behind_me"])
 	var made := Creature.create("gull", 13)
 	T.eq([made.moves, made.spare()], [["peck", "gust", "mourning_cry", "squall"], ["tailwind", "swoop"]])
 
 
 func test_swapping_moves():
 	var w := _wick_at(14)
+	w.teach("behind_me")
 	T.eq(w.swap_move("low_growl", "kindle"), "")
 	T.eq(w.moves, ["lunge", "ember_flick", "kindle", "black_flame"], "it takes the same place")
 	T.eq(w.spare(), ["low_growl", "behind_me"])
@@ -141,6 +143,7 @@ func test_swapping_moves():
 
 func test_somebody_always_keeps_an_attack_that_builds_effort():
 	var w := _wick_at(14)
+	w.teach("behind_me")
 	T.eq(w.swap_move("lunge", "kindle"), "")
 	T.eq(w.swap_move("ember_flick", "behind_me"), "Wick needs one attack that builds effort.")
 	T.eq(w.swap_move("ember_flick", "lunge"), "", "one for another is fine")
@@ -152,6 +155,7 @@ func test_somebody_always_keeps_an_attack_that_builds_effort():
 
 func test_known_moves_are_saved():
 	var w := _wick_at(14)
+	w.teach("behind_me")
 	w.swap_move("low_growl", "kindle")
 	w.unseen.erase("kindle")
 	var back := Creature.from_dict(JSON.parse_string(JSON.stringify(w.to_dict())))
@@ -162,14 +166,14 @@ func test_old_saves_know_what_their_level_has_earned():
 	var old := {"species_id": "wick", "level": 14, "moves": ["ember_flick", "lunge", "low_growl", "hold_fast"]}
 	var w := Creature.from_dict(old)
 	T.eq(w.moves, ["ember_flick", "lunge", "low_growl", "black_flame"], "the same four")
-	T.eq(w.spare(), ["behind_me", "kindle"])
-	T.eq(w.unseen, ["behind_me", "kindle"])
+	T.eq(w.spare(), ["kindle"])
+	T.eq(w.unseen, ["kindle"])
 	T.ok(not "hold_fast" in w.known)
 
 
 func test_bad_move_lists_in_a_save_do_no_harm():
 	var w := Creature.from_dict({"species_id": "wick", "level": 14, "moves": ["lunge", "lunge", "low_growl", "nope"], "known": [3, "nope", "lunge"], "unseen": ["nope", 4, "lunge", "kindle"]})
 	T.eq(w.moves, ["lunge", "low_growl", "ember_flick", "black_flame"])
-	T.eq(w.unseen, ["kindle", "behind_me"])
+	T.eq(w.unseen, ["kindle"])
 	w = Creature.from_dict({"species_id": "wick", "level": 14, "moves": ["low_growl", "black_flame", "behind_me", "kindle"]})
 	T.ok(w.moves.any(Creature.builds), "never left without a way to build effort")

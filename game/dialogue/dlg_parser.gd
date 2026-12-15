@@ -15,6 +15,7 @@ extends RefCounted
 ##   @set f  @clear f  @clue id  @goto label  @if f -> label  @ifnot f -> label
 ##   @battle id  @reward id  @befriend species level  @pose actor pose  @icon actor icon  @end
 ##   @heal                         the whole party recovers
+##   @learn species move            every friend of that kind learns the move
 ##
 ## Conditions also take party_full and seen_<species>, which DlgRunner reads from
 ## the party and the Field Guide.
@@ -135,6 +136,11 @@ static func _command(body: String, line_no: int, errors: Array[String], jumps: A
 				errors.append("line %d: @befriend needs 'species level'" % line_no)
 				return {}
 			return {"op": op, "arg": args[0], "level": int(args[1])}
+		"learn":
+			if args.size() != 2 or not _is_id(args[0]) or GameData.move(args[1]).is_empty():
+				errors.append("line %d: @learn needs 'species move'" % line_no)
+				return {}
+			return {"op": op, "arg": args[0], "value": args[1]}
 		"pose", "icon":
 			if args.size() != 2 or not _is_id(args[0]) or not _is_id(args[1]):
 				errors.append("line %d: @%s needs 'actor %s'" % [line_no, op, op])

@@ -92,6 +92,10 @@ func next() -> Dictionary:
 				return {"t": "heal"}
 			"battle":
 				return {"t": "battle", "id": c.arg}
+			"learn":
+				var learned := _state.teach(c.arg, c.value)
+				if not learned.is_empty():
+					return {"t": "narr", "text": " ".join(learned)}
 			"befriend":
 				return {"t": "befriend", "species": c.arg, "level": c.level}
 			"beat":

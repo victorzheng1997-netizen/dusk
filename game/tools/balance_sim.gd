@@ -55,7 +55,8 @@ func _report() -> int:
 			"--moves":
 				for part in value.split(",", false):
 					var ids := part.get_slice(":", 1).split("+", false)
-					var can: Array = GameData.species(part.get_slice(":", 0)).get("learnset", []).map(func(row): return row[1])
+					var kind := GameData.species(part.get_slice(":", 0))
+					var can: Array = (kind.get("learnset", []) + kind.get("taught", [])).map(func(row): return row[1])
 					if ids.is_empty() or ids.size() > Creature.MAX_MOVES or Array(ids).any(func(id): return not id in can):
 						return _fail("--moves needs up to four moves they learn, like wick:lunge+ember_flick+kindle+black_flame")
 					if not Array(ids).any(Creature.builds):
@@ -137,6 +138,9 @@ static func check_route(r: Dictionary) -> String:
 						return "bad companion '%s' in '%s'" % [step.join, path]
 				"rest", "heal":
 					pass
+				"learn":
+					if GameData.move(step.learn).is_empty() or GameData.species(str(step.get("by", ""))).is_empty():
+						return "bad move '%s' in '%s'" % [step.learn, path]
 				_:
 					return "unknown step '%s' in '%s'" % [kind, path]
 	return ""
@@ -193,6 +197,10 @@ func _play(path: String, habit: String, player: String, out: Dictionary) -> void
 					_heal(party)
 			"reward":
 				_pay(party, step.reward)
+			"learn":
+				for c: Creature in party:
+					if c.species_id == step.by:
+						c.teach(step.learn)
 			"fight", "befriend":
 				var id: String = step.values()[0]
 				var first := {}

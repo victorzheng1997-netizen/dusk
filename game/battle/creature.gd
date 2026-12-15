@@ -107,6 +107,14 @@ func gain_xp(n: int) -> Array[int]:
 	return reached
 
 
+## A move the story gives. True if it was new.
+func teach(id: String) -> bool:
+	if id in known:
+		return false
+	_learn(id)
+	return true
+
+
 ## A free place is filled. Otherwise it waits for the player to choose.
 func _learn(id: String) -> void:
 	if id in known:
@@ -189,11 +197,14 @@ func _catch_up(saved: Array[String], knew: Array[String], fresh: Array[String]) 
 			saved.append(id)
 	if not saved.any(builds) and known.any(builds):
 		saved[-1] = known.filter(builds)[0]
-	for id in saved + knew:
+	# In the order the save knew them, so moves the story taught keep their place.
+	var earned := known.duplicate()
+	known.clear()
+	for id in knew + earned + saved:
 		if not id in known:
 			known.append(id)
 	moves = saved
-	unseen.assign(spare().filter(func(id): return id in fresh))
+	unseen.assign(fresh.filter(func(id): return id in spare()))
 	unseen.append_array(spare().filter(func(id): return not id in fresh and not id in knew))
 
 

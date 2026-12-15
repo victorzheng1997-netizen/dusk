@@ -104,6 +104,24 @@ func reward(amount: int) -> PackedStringArray:
 	return lines
 
 
+## Every friend of `species`, travelling or resting, learns `move`. What to
+## tell the player, nothing if they all knew it.
+func teach(species: String, move: String) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for c: Creature in party + resting:
+		if c.species_id == species and c.teach(move):
+			lines.append("%s learns %s." % [c.own_name(), GameData.move(move).name])
+	return lines
+
+
+## Saves made after a scene that teaches a move, from before it did.
+func catch_up_story_moves() -> void:
+	for c: Creature in party + resting:
+		for row in GameData.species(c.species_id).get("taught", []):
+			if has_flag(str(row[0])):
+				c.teach(str(row[1]))
+
+
 func heal_everyone() -> void:
 	for c: Creature in party + resting:
 		c.heal_full()
@@ -168,6 +186,7 @@ static func from_dict(d: Dictionary) -> GameStateData:
 	for e in (said if said is Array else []):
 		if e is Dictionary and e.get("kind") in LOG_KINDS and e.get("text", "") is String and e.get("who", "") is String:
 			s.remember(e.kind, e.get("text", ""), e.get("who", ""))
+	s.catch_up_story_moves()
 	return s
 
 
