@@ -20,7 +20,7 @@ const ARENAS := {
 	"marsh_gate": {"centre": Vector3(13.5, 0, 2.0), "spread": 2.20, "rook_back": 1.7, "owner": Vector3(4.8, 0, 0)},
 	# Past Tobias and in front of the barrels.
 	"spar": {"centre": Vector3(13.25, 0, 1.2), "spread": 2.15, "rook_back": 1.7},
-	"lad_quay": {"centre": Vector3(14.0, 0, 1.4), "spread": 2.15, "rook_back": 1.75},
+	"lad_quay": {"centre": Vector3(14.0, 0, 1.4), "spread": 2.15, "rook_back": 1.75, "owner": Vector3(3.9, 0, -0.1)},
 }
 
 ## {name, min, max, tex, rough, solid}. tex is relative to res://art/world/textures.
