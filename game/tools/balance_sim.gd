@@ -28,6 +28,9 @@ func _init() -> void:
 
 
 func _main() -> void:
+	# Only when run as the tool. A test makes one to play single fights.
+	if Engine.get_main_loop() != self:
+		return
 	quit(_report())
 
 
@@ -270,7 +273,7 @@ func _fight(id: String, party: Array, player: String, friend: bool) -> Dictionar
 	var end := _health(r)
 	r.settle()
 	return {"result": r.result if r.result != "" else "lost", "turns": r.round_no,
-		"hp": end.hp, "low": low, "down": went_down}
+		"hp": end.hp, "low": low, "down": went_down, "tapped": r.tapped}
 
 
 ## The friends' health together, 0 to 1, and whether any of them is down.
@@ -365,6 +368,14 @@ func _casual_rook(r: BattleRules) -> void:
 			worst = id
 	if worst != "" and r.units[worst].hp * 2 < r.units[worst].top:
 		r.act("rook", "patch", worst)
+		return
+	# Two Taps when something's wrong with Wick, and now and then anyway.
+	var wick := r.wick()
+	if not r.targets("rook", "taps").is_empty() and rng.randf() < (0.7 if r.units[wick].status != "" else 0.3):
+		r.act("rook", "taps", wick)
+		var pick := _strongest(r, wick)
+		if pick[0] != "" and wick in r.left_to_act():
+			r.act(wick, pick[0], pick[1])
 		return
 	if not r.targets("rook", "confront").is_empty() and rng.randf() < 0.5:
 		r.act("rook", "confront", "none")

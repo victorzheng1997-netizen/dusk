@@ -54,3 +54,14 @@ func test_trying_a_number_rejects_bad_paths():
 	for bad in ["battles.pike.enemies.0.lvl=9", "battles.pike.enemies.7.level=9", "battles.nobody.enemies.level=9", "battles.pike.enemies.0.level=high", "clues.a.b=1", "pike"]:
 		T.ok(SIM.apply_set(bad) != "", bad)
 	T.eq(pike.level, level)
+
+
+func test_the_casual_player_taps_sometimes():
+	var sim = SIM.new()
+	sim.rng.seed = 11
+	var tapped := 0
+	for i in 50:
+		var party := [Creature.create("wick", 14), Creature.create("gull", 12)]
+		tapped += int(sim._fight("pike", party, "casual", false).tapped)
+	sim.free()
+	T.ok(tapped > 10 and tapped < 50, "tapped in %d of 50" % tapped)
