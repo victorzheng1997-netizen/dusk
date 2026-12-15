@@ -112,3 +112,21 @@ func test_every_line_fits():
 				var wide := b.hud._remark.get_theme_font("font").get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 				T.ok(wide <= 128.0, "%s: %s" % [moment, row])
 	await _done(b)
+
+
+## Her bubble never covers the arrow that shows whose turn it is.
+func test_clear_of_the_turn_arrow():
+	var b := await _open("ring")
+	await _quiet(b)
+	b.hud._turn_to(b.rules.wick())
+	for t in ["I'm here.", "It's breathing in. Here it comes."]:
+		await _quiet(b)
+		T.ok(b._wick_says(t))
+		for i in 10:
+			await _tree().process_frame
+		T.ok(b.hud._pointer.visible, "the arrow is up")
+		var tall := b.hud._remark.get_line_count() * 17.0
+		var words := Rect2(b.hud._remark.position + Vector2(64 - 60, 0), Vector2(120, tall))
+		var arrow := Rect2(b.hud._pointer.position - Vector2(0, 4), b.hud._pointer.size + Vector2(0, 4))
+		T.ok(not words.intersects(arrow), "%s: %s over %s" % [t, words, arrow])
+	await _done(b)

@@ -1024,8 +1024,14 @@ func _follow() -> void:
 		if _remark_by == "owner":
 			_remark.position.y = _clear_of_plate(_remark.position, tall)
 		elif _plates.has(_remark_by) and not rules.units[_remark_by].foe:
-			# A friend speaks from above their own plate, "Level up!" and all.
-			_remark.position.y = maxf(minf(_remark.position.y, _plates[_remark_by].position.y - 51.0 - tall), 2.0)
+			# A friend speaks from above their plate and the arrow that shows
+			# their turn. With no room up there, beside the arrow instead.
+			var mark := _over_head(_remark_by)
+			var top := mark.y - _pointer.size.y - 10.0 - tall
+			if top < 2.0:
+				_remark.position.x = clampf(mark.x + 12.0, 6, 506)
+				top = minf(_remark.position.y, _plates[_remark_by].position.y - 51.0 - tall)
+			_remark.position.y = maxf(minf(_remark.position.y, top), 2.0)
 	_place_arrow()
 
 
