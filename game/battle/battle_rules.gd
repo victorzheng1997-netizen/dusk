@@ -312,7 +312,7 @@ func targets(who: String, id: String) -> Array:
 			return [] if cover == who else ids.call(reserves())
 		if d.get("covers", false) and (cover != "" or partner(who) == ""):
 			return []
-		if d.get("category", "") == "status" and (d.has("self") or d.has("gain")):
+		if d.get("category", "") == "status" and (d.has("self") or d.has("gain") or d.has("team")):
 			return ["self"]
 		return ["all"] if d.get("all", false) else ids.call(foes())
 	match id:

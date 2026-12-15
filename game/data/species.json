@@ -68,7 +68,9 @@
       [
         7,
         "shell_up"
-      ]
+      ],
+      [11, "shelter"],
+      [13, "pry"]
     ]
   },
   "drownbell": {
@@ -90,7 +92,7 @@
     "resists": ["Nature"],
     "base": {"hp": 59, "atk": 35, "def": 52, "foc": 56, "res": 74, "spd": 64},
     "xp_yield": 68,
-    "learnset": [[1, "gust"], [1, "hold_fast"], [7, "low_growl"]]
+    "learnset": [[1, "gust"], [1, "hold_fast"], [7, "low_growl"], [11, "downdraft"], [13, "drowse"]]
   },
   "gull": {
     "favour": "mourning_cry",

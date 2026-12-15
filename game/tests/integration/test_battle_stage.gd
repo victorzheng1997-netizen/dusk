@@ -342,12 +342,12 @@ func test_early_creature_moves_recover_on_stage():
 func test_bold_moves_have_their_own_art_and_clear_up_after_themselves():
 	_load()
 	var tree := Engine.get_main_loop() as SceneTree
-	var own := {"black_flame": "black_flame_", "squall": "squall_", "dive": "dive_streak", "toll": "toll_", "shelter": "slab_", "thick_fog": "fog_bank_"}
+	var own := {"black_flame": "black_flame_", "squall": "squall_", "dive": "dive_streak", "toll": "toll_", "shelter": "slab_", "thick_fog": "fog_bank_", "drowse": "fog_bank_"}
 	T.eq(own.keys(), BoldMoves.PACE.keys())
 	await _stage.enter("lad_quay", {"p0": "wick", "p1": "gull"}, {"e0": "bellfry", "e1": "tinclaw"})
 	var wick: BattleFighter = _stage.fighters.p0
 	for move: String in own:
-		T.ok(BattleFoley.CLIPS[move].resource_path.ends_with(move + ".wav"), move)
+		T.ok(BattleFoley.CLIPS[move].resource_path.ends_with({"drowse": "thick_fog"}.get(move, move) + ".wav"), move)
 		var most := [0, 1.0]
 		var sample := func():
 			most[0] = maxi(most[0], _moving([own[move]]).size())
@@ -443,4 +443,27 @@ func test_things_in_front_of_a_fight_go_faint_and_come_back():
 	T.eq([post.modulate.a, keeper._sprite.modulate.a, post.alpha_cut], [1.0, 1.0, cut])
 	T.eq(ink.shader, shader)
 	T.eq(_stage.see_through.hidden(), [])
+	_h.free()
+
+
+func test_crumb_and_brims_moves_play_and_clear_up():
+	_load()
+	var tree := Engine.get_main_loop() as SceneTree
+	await _stage.enter("lad_quay", {"p0": "tinclaw", "p1": "haarmoth"}, {"e0": "bellfry", "e1": "tinclaw"})
+	for turn in [["p0", "shelter", "p0", "slab"], ["p0", "pry", "e1", "cut"], ["p1", "downdraft", "e1", "wind"], ["p1", "drowse", "e0", "fog_bank"]]:
+		var most := [0]
+		var sample := func(): most[0] = maxi(most[0], _moving([turn[3]]).size())
+		tree.physics_frame.connect(sample)
+		var hits: bool = GameData.move(turn[1]).power > 0
+		await _stage.use(turn[0], turn[1], turn[2], hits)
+		if hits:
+			await _stage.hurt(turn[2], turn[1])
+		tree.physics_frame.disconnect(sample)
+		T.ok(most[0] > 0, turn[1] + " can be seen")
+		for i in 120:
+			await tree.physics_frame
+		T.eq(_moving([""]).size(), 0, turn[1] + " leaves nothing lying about")
+		for f: BattleFighter in _stage.fighters.values():
+			T.ok(f.position.is_equal_approx(f.home), turn[1])
+	await _stage.exit()
 	_h.free()

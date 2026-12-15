@@ -7,7 +7,7 @@ extends RefCounted
 ## Seconds of wind-up, then seconds until it lands.
 const PACE := {
 	"black_flame": [0.34, 0.56], "squall": [0.24, 0.5], "dive": [0.26, 0.18],
-	"toll": [0.24, 0.6], "shelter": [0.16, 0.3], "thick_fog": [0.24, 0.56],
+	"toll": [0.24, 0.6], "shelter": [0.16, 0.3], "thick_fog": [0.24, 0.56], "drowse": [0.24, 0.56],
 }
 ## How long the first half of a two-round move takes.
 const WIND_UP := {"climb": 0.45, "deep_breath": 0.6}
@@ -52,7 +52,7 @@ func gather(s: BattleFighter, move: String, time: float) -> void:
 		"climb":
 			_fx.scuff(s.position, -s.forward, 5, false, 0.6)
 			_fx.scuff(s.position, s.forward, 5, false, 0.6)
-		"thick_fog":
+		"thick_fog", "drowse":
 			_draw_in(["@dust"], s.position + Vector3.UP * 0.5 + FRONT, 8, 0.6, time)
 
 
@@ -89,7 +89,7 @@ func launch(s: BattleFighter, at: Array, move: String, flight: float) -> void:
 				_raise(key, f.home + d * 0.52 + Vector3(0, 0, 0.2), 0.05 * i, s.flip_h)
 				_fx.scuff(f.home + d * 0.5, d, 6, false, 0.7)
 			_fx._glow(middle + d * 0.5, middle + d * 0.5 + Vector3.UP * 0.5, BattleEffects.SEA, 1.0, flight)
-		"thick_fog":
+		"thick_fog", "drowse":
 			_roll_in(s, at, flight)
 
 

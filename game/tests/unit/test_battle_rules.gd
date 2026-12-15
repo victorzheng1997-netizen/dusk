@@ -491,7 +491,7 @@ func test_every_move_a_friend_can_learn_says_what_it_does():
 			var m := GameData.move(row[1])
 			T.ok(m.get("note", "") != "", row[1])
 			T.ok(int(m.get("cost", 0)) <= BattleRules.MAX_EFFORT, row[1])
-			T.ok(m.category != "status" or m.has("gives") or m.has("self") or m.has("gain"), row[1])
+			T.ok(m.category != "status" or m.has("gives") or m.has("self") or m.has("gain") or m.has("team"), row[1])
 			T.ok(m.get("gives", "Exposed") in BattleRules.LASTS.keys() + ["Exposed"], row[1])
 
 
@@ -679,3 +679,58 @@ func test_kindle_is_far_stronger_on_a_burn_and_puts_it_out():
 	T.ok(absf(float(burned.amount) / dry.amount - 1.8) < 0.1, "%d against %d" % [burned.amount, dry.amount])
 	T.eq(burned.status, "")
 	T.eq(hit.call("Shaken").status, "Shaken", "only burns go out")
+
+
+func test_shelter_braces_the_whole_side_for_two():
+	var r := _rules([_foe("tinclaw", {"pinch": 1})], [_friend("tinclaw", 11, ["pinch", "shelter"]), _friend("wick", 13, WICK)], {"effort": 3})
+	T.eq(r.targets("p0", "shelter"), ["self"])
+	T.ok(not r.act("p0", "shelter", "self").is_empty())
+	T.eq([r.effort, r.units.p0.braced, r.units.p1.braced], [1, true, true])
+	r.end_round()
+	T.eq([r.units.p0.braced, r.units.p1.braced], [false, false], "only this round")
+	T.eq(_rules([], [_friend("tinclaw", 11, ["pinch", "shelter"])]).targets("p0", "shelter"), [], "it costs 2")
+
+
+func test_pry_hits_and_leaves_it_exposed():
+	var r := _rules([], [_friend("tinclaw", 13, ["pinch", "pry"])], {"effort": 3})
+	var told: int = _of(r.preview("p0", "pry", "e0"), "hit")[0].amount
+	var ev := r.act("p0", "pry", "e0")
+	T.eq(_of(ev, "hit")[0].amount, told)
+	T.ok(r.units.e0.exposed > 0 and r.effort == 1)
+
+
+func test_downdraft_is_far_stronger_on_a_weakened_enemy_and_ends_it():
+	var hit := func(status: String) -> Dictionary:
+		var r := _rules([], [_friend("haarmoth", 11, ["gust", "downdraft"])], {"effort": 3})
+		r.units.e1.status = status
+		r.units.e1.left = 2
+		var told: int = _of(r.preview("p0", "downdraft", "e1"), "hit")[0].amount
+		T.eq(_of(r.act("p0", "downdraft", "e1"), "hit")[0].amount, told)
+		return {"amount": told, "status": r.units.e1.status}
+	var weak: Dictionary = hit.call("Shaken")
+	var plain: Dictionary = hit.call("")
+	T.ok(absf(float(weak.amount) / plain.amount - 1.8) < 0.15, "%d against %d" % [weak.amount, plain.amount])
+	T.eq(weak.status, "")
+	T.eq(hit.call("Soaked").status, "Soaked", "only a weakness ends")
+
+
+func test_drowse_puts_one_to_sleep_and_a_hit_wakes_it():
+	var r := _rules([_foe("tinclaw", {"pinch": 1}), _foe("gull", {"gust": 1})], [_friend("haarmoth", 13, ["gust", "drowse"]), _friend("wick", 13, WICK)], {"effort": 3})
+	T.eq(r.targets("p0", "drowse"), ["e0", "e1"])
+	r.act("p0", "drowse", "e0")
+	T.eq(r.units.e0.status, "Asleep")
+	T.eq(r.units.e0.plans[0].stopped, "asleep")
+	r.act("p1", "lunge", "e0")
+	T.eq(r.units.e0.status, "", "a hit wakes it")
+	T.eq(r.units.e0.plans[0].stopped, "")
+
+
+func test_crumb_and_brim_choose_from_five_by_thirteen():
+	for row in [["tinclaw", ["pinch", "brine_spray", "shell_up", "shelter", "pry"]], ["haarmoth", ["gust", "hold_fast", "low_growl", "downdraft", "drowse"]]]:
+		var c := Creature.create(row[0], 10)
+		T.eq(c.moves.size(), 3, row[0])
+		c.gain_xp(13 ** 3 - c.xp)
+		T.eq(c.known, row[1], row[0])
+		T.eq(c.moves, row[1].slice(0, 4), row[0] + " fills its empty slot and keeps the rest waiting")
+		for move in row[1]:
+			T.ok(BattleFoley.CLIPS.has(move) and GameData.move(move).has("note"), move)

@@ -2,6 +2,10 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
+## Crumb and Brim's moves | 14 December 2026
+
+Crumb learns Shelter at 11 and Pry at 13. Brim learns Downdraft at 11 and Drowse at 13. All four borrow staging and sounds that were already in the game. [The design](superpowers/specs/2026-12-14-dusk-crumb-and-brim-moves-design.md). `tools/shoot.sh tools/shots/crumb_and_brim.json build/crumb-brim` plays them.
+
 ## Sparring and rumble | 14 December 2026
 
 Filling the bowl by Ada's door gets Rook a practice fight once the lad has gone. [The design](superpowers/specs/2026-12-14-dusk-sparring-and-rumble-design.md) says who comes and why four species are kept back.
@@ -21,7 +25,7 @@ Friends never forget a move and bring four to a fight. [The design](superpowers/
 - [Creature](../game/battle/creature.gd) keeps `moves` (the four), `known` and `unseen` (marked gold until looked at). Change the four only through `swap_move`, which refuses to leave somebody without an attack that builds effort. Saves stay at version 2.
 - Pause > Party > a friend opens [their moves](../game/ui/moves_view.gd). Triangle or I now trades places, where that's possible.
 - To add a move: `moves.json` with a `note`, the level in `species.json`, a cue in `battle_foley.gd` and staging in `battle_stage.gd` and `battle_effects.gd`. Four keys are new: `covers`, `unbraces`, `spends` (far stronger on that condition, then ends it) and `gain` on a move that isn't an attack.
-- Crumb and Brim know three each, so they have nothing to choose yet. They're next.
+- Crumb and Brim learn two more each at 11 and 13 (see below).
 - `tools/shoot.sh tools/shots/choose_moves.json build/choose-moves` films the page and a fight with all four. `new_moves.json` rehearses the moves alone. `tools/balance.sh --moves=` tries a set.
 
 ## Field Guide | 14 December 2026

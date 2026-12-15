@@ -46,7 +46,7 @@ Each creature's weaknesses are picked by hand and shown on its health bar once f
 
 ## 3. Team battles
 
-Enemies show plans. Rook and up to two companions act in any order before the surviving plans resolve. Shared effort normally starts at one and caps at five. See [moves](../game/data/moves.json) for costs and gains. Wick learns Black Flame at 11 and Greywing learns Squall at 10. [Pike](../game/data/battles.json) fields Bellfry and Tinclaw.
+Enemies show plans. Rook and up to two companions act in any order before the surviving plans resolve. Shared effort normally starts at one and caps at five. See [moves](../game/data/moves.json) for costs and gains. Wick learns Black Flame at 11 and Greywing learns Squall at 10. Crumb learns Shelter at 11 and Pry at 13, Brim Downdraft at 11 and Drowse at 13. [Pike](../game/data/battles.json) fields Bellfry and Tinclaw.
 
 - **Study** reveals weaknesses and marks the next hit for one extra guard. **Encourage** strengthens the next attack and clears Weakened. **Cover** redirects hits meant for a partner. Braced takes precedence over Cover's reduction and ends with the round. Patch up can revive. Confront uses evidence.
 - **Guard** usually starts at three, or five for the two lone bosses. Intact guard does not reduce damage. A weakness takes one guard, plus any effective move bonus. Mark and combo each add one. Breaking guard clears Braced and opens the enemy to 1.5× damage on subsequent hits through the following round.

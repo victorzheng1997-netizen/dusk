@@ -1,0 +1,9 @@
+{
+	"name": "crumb_and_brim",
+	"steps": [
+		{"teleport": [15.9, 1.7]}, {"wait": 0.4},
+		{"rehearse": "", "friends": ["tinclaw", "haarmoth"], "foes": ["bellfry", "steamussel"],
+			"moves": ["p0 shelter p0", "p0 pry e1", "p1 low_growl e0", "p1 downdraft e1", "p1 drowse e0"]},
+		{"wait": 0.4}
+	]
+}
