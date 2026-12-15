@@ -10,7 +10,7 @@
 rook(neutral): Pike? I thought you'd be at the station.
 @pose pike report
 pike(neutral): If it's about Ada, I already sent a copy of my report to the city.
-pike(neutral): A board broke under her at the end of the pier. The wood was rotten.
+pike(dismissive): A board broke under her at the end of the pier. The wood was rotten.
 rook(neutral): Can I see the original?
 @goto pike_request
 

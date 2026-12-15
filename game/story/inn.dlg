@@ -2,16 +2,16 @@
 === bryony
 @if met_bryony -> bryony_again
 @pose bryony polish
-bryony(neutral): There you are, Wick! I've still got that mixing bowl you used to sleep in.
+bryony(warm): There you are, Wick! I've still got that mixing bowl you used to sleep in.
 rook(wry): Don't show her. She'll try to get in.
 @sound glass
 @pose bryony key
 bryony(neutral): Room three, upstairs on the right. You've got a week paid for.
 rook(wary): But I've still got my room at Ada's.
-bryony(neutral): I know. Ada booked you a room here every Christmas. Said you might want some peace.
+bryony(warm): I know. Ada booked you a room here every Christmas. Said you might want some peace.
 rook(neutral): You took her money every Christmas?
 @pose bryony polish
-bryony(neutral): I tried giving it back once. Found it in the tip jar.
+bryony(warm): I tried giving it back once. Found it in the tip jar.
 bryony(neutral): Anyway, you always stayed with Ada. Take the room. I owe you.
 @set met_bryony
 @pose bryony reset
@@ -40,7 +40,7 @@ rook(neutral): What time did you serve her?
 @goto bryony_drink
 
 === bryony_supper
-bryony(neutral): Stew. I'll put some aside for Wick. No carrots, right?
+bryony(warm): Stew. I'll put some aside for Wick. No carrots, right?
 rook(wry): You remembered.
 bryony(neutral): I wish I knew what to make for Ada's cousin. Lettie Morrow. Three bowls sent back this week.
 rook(concerned): Has she been like that since Ada died?

@@ -101,7 +101,7 @@ wick(neutral): Can we wait here a minute?
 @pose rook sit
 rook(neutral): Yeah, of course.
 @pose wick sit
-wick(neutral): That's where I used to wait for Ada.
+wick(sad): That's where I used to wait for Ada.
 @set homecoming
 @if miss_pups -> home_pups
 @if miss_ada -> home_ada

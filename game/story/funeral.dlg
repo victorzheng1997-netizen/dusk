@@ -22,7 +22,7 @@ harrow(solemn): I was fifteen the winter my father lost his boat.
 harrow(fond): Ada offered me a few coins and a hot dinner if I'd help out in the garden.
 @pose harrow open
 harrow(neutral): Every Tuesday I'd haul a pile of seaweed from the gate to the vegetable patch.
-harrow(neutral): By the next Tuesday there'd be another pile waiting for me.
+harrow(fond): By the next Tuesday there'd be another pile waiting for me.
 harrow(fond): Years later I told my brother about that job.
 @pose harrow notes
 harrow(fond): He said, "Oh, I worked Wednesdays."

@@ -138,7 +138,7 @@ young_rook(touched): Okay.
 ada(soft): You'll have to teach her to sleep on her own.
 young_rook(touched): I know.
 @pose memory tried
-ada: I tried.
+ada(warm): I tried.
 @sound bus_memory
 @beat 4500
 young_rook: Want up?

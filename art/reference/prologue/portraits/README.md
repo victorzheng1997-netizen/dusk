@@ -143,6 +143,8 @@ paintings in PhotoCraft. The neutral poses face Rook. Check Jean at the
 first mention of the café and Mr Dunmore with both ticket choices visible.
 These are their costumes before the coat changes hands.
 
+[Jean, worried and relieved](jean-moods-source.png) came from one 16:9 image-generator edit of [jean-source.png](jean-source.png), cut out, aligned to `jean_neutral.png` (completing the bottom-right cardigan edge from neutral and easing the brow furrow on `jean_relieved.png`), and resized to 640 x 640 RGBA in PhotoCraft. Prompt: "Edit this exact portrait into a wide 2:1 expression sheet of two equal square portraits side by side on flat #A8B2B3 grey, facing screen left, locking framing, head size, hair bun, plum-burgundy cardigan, lighting, and matte opaque gouache finish to the input; left square worried close to panic (inner brows pulled high and pinched, eyes wide and urgent, mouth open mid-word); right square relieved (brows eased, eyes bright and faintly misty, tired heartfelt half-smile)."
+
 ## The borrowed coat and Wick at three
 
 Use [Rook in shirtsleeves](rook-shirt-source.png) for the reunion and the

@@ -16,3 +16,5 @@ table in the engine. Wick's bed frames use the wider 80 by 48 canvas.
 Source cells were reduced and assembled at world scale, sharpened in
 PhotoCraft and mapped to the master palette with hard alpha. Portraits
 and character frames use the warm subset without the verge greens.
+
+Bryony's warm bust (`game/art/busts/bryony_warm.png`) comes from one 1:1 image-generator edit of `game/art/busts/bryony_neutral.png` saved as [bryony-warm-source.png](bryony/bryony-warm-source.png), masked and resized to 640 x 640 RGBA in PhotoCraft. Prompt: "Edit this exact square dialogue portrait of Bryony on flat cool light-grey #C8D2D8, locking framing, head position, curly hair with silver temple streak, gold hoop earring, slate-indigo shirt, russet apron, brass keys, and matte opaque gouache finish to the input; warm open hearty innkeeper's smile showing warm ivory upper teeth, lifted cheeks, and happily creased eyes."

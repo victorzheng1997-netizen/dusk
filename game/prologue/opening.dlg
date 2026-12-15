@@ -264,11 +264,11 @@ wick(city_neutral): He never gives me the end.
 === d5_jean
 @pose draft meet_jean
 @beat 750
-jean: Rook! Have you seen my dad?
+jean(worried): Rook! Have you seen my dad?
 rook(concerned): No. What's happened?
-jean: The front door was wide open. He went out in his slippers.
+jean(worried): The front door was wide open. He went out in his slippers.
 rook(neutral): Is there anywhere he likes to go?
-jean: The café. He goes every day. I'm going there now.
+jean(worried): The café. He goes every day. I'm going there now.
 rook(neutral): Are those his shoes? Can I borrow one?
 @pose draft sniff
 @beat 1500
@@ -283,7 +283,7 @@ rook(neutral): Wick, the café's this way.
 wick(city_alert): He went this way.
 
 === d5_cafe
-jean: It's shut. He isn't here.
+jean(worried): It's shut. He isn't here.
 
 === d5_bench
 rook(neutral): There's nobody on the bench.
@@ -330,10 +330,10 @@ dunmore: Oh. I wondered where they were.
 @beat 1500
 @pose draft jean_comes
 @beat 2200
-jean: Dad!
+jean(relieved): Dad!
 dunmore(coat): There's a dog on my feet.
 jean: That's Wick, Dad. She lives upstairs.
-jean: How did you find him?
+jean(relieved): How did you find him?
 @if d_walked_away -> d5_admit
 rook(shirt_warm): Wick did. She wouldn't budge till I looked.
 @goto d5_bus
