@@ -50,12 +50,15 @@ const EXPOSED_LASTS := 2
 const ROOK := {
 	"read": {"name": "Study", "note": "Learn what one enemy is weak to. The next hit on it takes 1 more guard."},
 	"steady": {"name": "Encourage", "cost": 1, "note": "Their next attack is 50% stronger. If they were weakened, that ends."},
+	"taps": {"name": "Two Taps", "note": "Wick comes back to Rook's side. Anything wrong with her ends, and she acts again this round. Once a fight."},
 	"call": {"name": "Cover", "cost": 1, "note": "One takes the hits meant for the other this round. Those hits do 35% less."},
 	"patch": {"name": "Patch up", "cost": 2, "note": "Heals, and clears burns and soaking. Gets a fainted friend back up."},
 	"whistle": {"name": "Call", "cost": 2, "note": "Whistle for a friend who's staying at Ada's. They help once, then run home."},
 	"confront": {"name": "Confront", "note": "Takes 1 guard from every enemy."},
 	"befriend": {"name": "Befriend", "note": "Works at half health, or once its guard is broken."},
 }
+## Two Taps first shows up in this round.
+const TAPS_OPENS := 2
 ## Befriending: the right one is the fight's friend_action.
 const KINDNESS := ["offer", "wait", "wick"]
 
@@ -122,6 +125,8 @@ var helping := false        # this round
 var at_home := {}           # id -> Unit: friends staying at Ada's
 var called := {}            # those who have already been
 var opens := {}             # {Rook's command: the round it first shows up}
+var tapped := false         # Two Taps, once a fight
+var again := {}             # friends with another turn coming this round
 var events_on := true       # the balance tool turns the snapshots off
 var rng := RandomNumberGenerator.new()
 
@@ -201,10 +206,11 @@ static func reward(battle: Dictionary) -> int:
 func copy() -> BattleRules:
 	var r := BattleRules.new()
 	for key in ["effort", "patches", "round_no", "cover", "result", "wild", "spar", "friend_action", "owned",
-			"can_confront", "confronted", "helper", "helping", "opens"]:
+			"can_confront", "confronted", "helper", "helping", "opens", "tapped"]:
 		r.set(key, get(key))
 	r.field = field.duplicate()
 	r.acted = acted.duplicate()
+	r.again = again.duplicate()
 	r.empty_places = empty_places.duplicate()
 	r.events_on = false
 	r.rng.state = rng.state
@@ -265,6 +271,14 @@ func partner(id: String) -> String:
 	return ""
 
 
+## Wick, if she's on the field and standing, or "".
+func wick() -> String:
+	for id: String in field:
+		if units[id].c.species_id == "wick" and units[id].up():
+			return id
+	return ""
+
+
 func left_to_act() -> Array:
 	if result != "" or not empty_places.is_empty():
 		return []
@@ -281,7 +295,7 @@ func left_to_act() -> Array:
 func commands(who: String) -> Array:
 	var ids: Array = []
 	if who == "rook":
-		ids = ["read", "steady", "call", "patch", "befriend" if wild else "confront"]
+		ids = ["read", "steady", "taps", "call", "patch", "befriend" if wild else "confront"]
 		if spar:
 			ids.erase("confront")
 		if field.size() < 2:
@@ -330,6 +344,8 @@ func targets(who: String, id: String) -> Array:
 			return at_home.keys().filter(func(h): return not called.has(h))
 		"read":
 			return ids.call(foes().filter(func(u): return not u.marked))
+		"taps":
+			return [wick()] if not tapped and round_no >= TAPS_OPENS and wick() != "" else []
 		"steady":
 			return ids.call(friends().filter(func(u): return not u.steady and (not acted.has(u.id) or u.status == "Shaken")))
 		"call":
@@ -384,6 +400,9 @@ func act(who: String, id: String, target := "") -> Array:
 	else:
 		_use(units[who], id, foes() if target == "all" else ([] if target == "self" else [units[target]]), ev)
 		effort = mini(effort + int(d.get("gain", 0)), MAX_EFFORT)
+		if again.has(who):
+			again.erase(who)
+			acted.erase(who)
 	if events_on and not ev.is_empty():
 		ev[-1].now = now()
 	_check(ev)
@@ -429,6 +448,14 @@ func _rook(id: String, target: String, ev: Array) -> void:
 				units[target].status = ""
 		"call":
 			cover = target
+		"taps":
+			tapped = true
+			e.cleared = units[target].status
+			units[target].status = ""
+			if acted.has(target):
+				acted.erase(target)
+			else:
+				again[target] = true
 		"patch":
 			var u: Unit = units[target]
 			patches -= 1
@@ -803,6 +830,7 @@ func _new_round(ev: Array) -> void:
 	_enemies_turn = false
 	round_no += 1
 	acted.clear()
+	again.clear()
 	cover = ""
 	if round_no > 1:
 		effort = mini(effort + 1, MAX_EFFORT)

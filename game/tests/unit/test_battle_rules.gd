@@ -296,7 +296,7 @@ func test_confront_needs_something_found_out():
 
 func test_rook_alone_with_one_creature_is_not_offered_step_in():
 	var r := _rules([], [_friend("wick", 12, WICK)])
-	T.eq(r.commands("rook").map(func(d): return d.id), ["read", "steady", "patch", "confront"])
+	T.eq(r.commands("rook").map(func(d): return d.id), ["read", "steady", "taps", "patch", "confront"])
 
 
 # Conditions ------------------------------------------------------------------
