@@ -2,6 +2,26 @@ extends RefCounted
 ## THROWAWAY. A street with two bakeries and a cafe, a lane down to the main
 ## road, and a bus shelter. Rook's door is at x 0.
 
+const LAMPS := [Vector3(-4.2, 0, 3.6), Vector3(10.2, 0, 3.6), Vector3(-12.6, 0, 3.6), Vector3(-3.2, 0, 10.1), Vector3(11.5, 0, 10.1)]
+## Steam, gutter mist and leaves, in HarbourLayout.FX's shape.
+const AIR := [
+	{"name": "LaundrySteam", "frames": ["mist_wisp"], "pos": Vector3(-6.4, 0.6, -1.7), "box": Vector3(0.6, 0.1, 0.3),
+		"amount": 5, "life": 6.0, "dir": Vector3(0.15, 1, 0), "spread": 8.0, "speed": Vector2(0.18, 0.28),
+		"energy": 1.6, "turb": 0.4, "fade": true},
+	{"name": "BakerySteam", "frames": ["mist_wisp"], "pos": Vector3(15, 2.2, -0.45), "box": Vector3(1.2, 0.05, 0.1),
+		"amount": 4, "life": 5.0, "dir": Vector3(0.1, 1, 0.2), "spread": 10.0, "speed": Vector2(0.15, 0.25),
+		"energy": 1.6, "turb": 0.4, "fade": true},
+	{"name": "GutterMist", "frames": ["mist_wisp"], "pos": Vector3(0, 0.08, 3.5), "box": Vector3(18, 0.04, 0.5),
+		"amount": 12, "life": 30.0, "dir": Vector3.RIGHT, "spread": 4.0, "speed": Vector2(0.1, 0.2),
+		"energy": 1.4, "billboard": 2, "fade": true},
+	{"name": "StreetMist", "frames": ["mist_wisp"], "pos": Vector3(0, 0.06, 1.2), "box": Vector3(18, 0.03, 1.4),
+		"amount": 8, "life": 34.0, "dir": Vector3.LEFT, "spread": 4.0, "speed": Vector2(0.08, 0.16),
+		"energy": 1.2, "billboard": 2, "fade": true},
+	{"name": "Leaves", "frames": ["leaf_0", "leaf_1"], "pos": Vector3(-4, 4.5, 2), "box": Vector3(14, 1, 2),
+		"amount": 4, "life": 9.0, "dir": Vector3(1, -0.2, 0.4), "spread": 20.0, "speed": Vector2(0.6, 1.0),
+		"gravity": Vector3(0, -0.15, 0), "fps": 6.0, "energy": 0.8, "turb": 1.0, "fade": true},
+]
+
 var b
 var world: Node3D
 var lights: Node3D
@@ -92,7 +112,7 @@ func build(builder, root: Node3D) -> void:
 		_box("Verge%d" % int(mid), Vector3(mid, 0.3, 9.3), Vector3(span, 0.6, 0.3), stone, true)
 	for at in [Vector3(-12, 0, 6.4), Vector3(-15.5, 0, 7.6), Vector3(-2.5, 0, 6.2), Vector3(1.5, 0, 7.7), Vector3(6, 0, 6.5), Vector3(11, 0, 7.4), Vector3(15, 0, 6.2)]:
 		_prop("bush", at)
-	for at in [Vector3(-4.2, 0, 3.6), Vector3(10.2, 0, 3.6), Vector3(-12.6, 0, 3.6), Vector3(-3.2, 0, 10.1), Vector3(11.5, 0, 10.1)]:
+	for at in LAMPS:
 		_prop("lamp_post", at)
 		_lamp(at + Vector3(0, 2.9, 0.2))
 
@@ -119,6 +139,23 @@ func build(builder, root: Node3D) -> void:
 	slipper.offset.y -= 8
 	slipper.position = Vector3(5.0, 0, 10.5)
 	b._add(world, slipper, "Slipper")
+	_air(root)
+
+
+## Moths and dust at the lamps, steam from the laundry yard and the open
+## bakery, mist along the gutter and a few leaves down the street.
+func _air(root: Node3D) -> void:
+	var air: Node3D = b._add(root, Node3D.new(), "Air")
+	for at in LAMPS:
+		var head: Vector3 = at + Vector3(0, 2.9, 0.2)
+		var moths: Dictionary = HarbourLayout.LAMP_FX.moths.duplicate()
+		moths.pos = head
+		b._add(air, b._particles(moths), "Moths%d%d" % [int(at.x * 10), int(at.z)])
+		var dust: Dictionary = HarbourLayout.LAMP_FX.dust.duplicate()
+		dust.pos = head + Vector3(0, -1.4, 0.3)
+		b._add(air, b._particles(dust), "Dust%d%d" % [int(at.x * 10), int(at.z)])
+	for d in AIR:
+		b._add(air, b._particles(d), d.name)
 
 
 func _box(id: String, centre: Vector3, size: Vector3, mat: Material, solid := false) -> void:

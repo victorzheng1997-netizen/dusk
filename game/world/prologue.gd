@@ -199,7 +199,10 @@ func _bus_stop(air: Environment) -> void:
 	air.ambient_light_energy = 1.05
 	air.fog_enabled = false
 	air.volumetric_fog_enabled = false
-	room.get_node("World/Mist").hide()
+	# A clear morning: only the leaves still move. No mist, and nine years
+	# before the funeral no candle or lamp to draw embers and moths.
+	for drift: Node3D in room.get_node("Air").get_children():
+		drift.visible = drift.name.ends_with("Leaves")
 	# Nine years before the funeral nobody has lit a candle here.
 	for light: Light3D in room.get_node("Lights").get_children():
 		light.visible = light.name == "Moon"

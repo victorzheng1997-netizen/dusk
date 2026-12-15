@@ -124,6 +124,41 @@ func _light(id: String, pos: Vector3, power: float, radius: float, shadow := fal
 	b._add(lights, source, id)
 
 
+## Mist low between the graves, leaves from the yews, embers off the
+## votives and moths at the lamps.
+const YARD_AIR := [
+	{"name": "Mist", "frames": ["mist_wisp"], "pos": Vector3(-2, 0.22, -4.7), "box": Vector3(26, 0.1, 4.5),
+		"amount": 10, "life": 40.0, "dir": Vector3.RIGHT, "spread": 4.0, "speed": Vector2(0.15, 0.3),
+		"energy": 1.1, "billboard": 2, "fade": true},
+	{"name": "GraveMist", "frames": ["mist_wisp"], "pos": Vector3(0, 0.1, -1.5), "box": Vector3(12, 0.04, 1.4),
+		"amount": 12, "life": 32.0, "dir": Vector3.LEFT, "spread": 4.0, "speed": Vector2(0.08, 0.16),
+		"energy": 1.4, "billboard": 2, "fade": true},
+	{"name": "Leaves", "frames": ["leaf_0", "leaf_1"], "pos": Vector3(-3, 6.5, -3), "box": Vector3(20, 1, 1.5),
+		"amount": 5, "life": 9.0, "dir": Vector3(1, -0.2, 0.4), "spread": 20.0, "speed": Vector2(0.6, 1.0),
+		"gravity": Vector3(0, -0.15, 0), "fps": 6.0, "energy": 0.8, "turb": 1.0, "fade": true},
+	{"name": "YewLeaves", "frames": ["leaf_0", "leaf_1"], "pos": Vector3(0, 3.6, -5.9), "box": Vector3(9, 0.6, 0.6),
+		"amount": 3, "life": 6.0, "dir": Vector3(0.3, -1, 0.5), "spread": 25.0, "speed": Vector2(0.3, 0.5),
+		"gravity": Vector3(0, -0.1, 0), "fps": 6.0, "energy": 0.8, "turb": 0.8, "fade": true},
+]
+const VOTIVES := [Vector3(5.53, 0, -1.65), Vector3(10.91, 0, -2.15), Vector3(-8.04, 0, -3.13)]
+const YARD_LAMPS := [Vector3(-2.5, 2.84, 6.71), Vector3(2.5, 2.84, 6.71), Vector3(-8.07, 2.65, 4.85)]
+
+
+func _air(root: Node3D) -> void:
+	var air: Node3D = b._add(root, Node3D.new(), "Air")
+	for d in YARD_AIR:
+		b._add(air, b._particles(d), d.name)
+	for i in VOTIVES.size():
+		var embers: Dictionary = HarbourLayout.EMBERS.duplicate()
+		embers.pos = VOTIVES[i] + Vector3(0, 0.42, 0.05)
+		embers.box = Vector3(0.18, 0.02, 0.05)
+		b._add(air, b._particles(embers), "Embers%d" % i)
+	for i in YARD_LAMPS.size():
+		var moths: Dictionary = HarbourLayout.LAMP_FX.moths.duplicate()
+		moths.pos = YARD_LAMPS[i]
+		b._add(air, b._particles(moths), "Moths%d" % i)
+
+
 func _votive(id: String, pos: Vector3, strength := 1.25) -> void:
 	_prop(id, "chapel_candles", pos)
 	_light(id, pos + Vector3(0, 0.48, 0.2), strength, 3.6)
@@ -229,10 +264,7 @@ func _yard(root: Node3D) -> void:
 		var z := rng.randf_range(4.2,8.6) if i%3 == 0 else rng.randf_range(-6.2,-1.23 if x>0 else 0.66)
 		var key: String = ["tuft_a","tuft_b","tuft_c","flowers_b","tuft_b","flowers_a"][i%6]
 		_prop("Grass%d" % i,key,Vector3(x,0,z),1.8)
-	for i in 2:
-		var fx: Dictionary = HarbourLayout.FX[i].duplicate()
-		fx.pos = Vector3(-2,0.22,-4.7) if i == 0 else Vector3(-3,6.5,-3)
-		b._add(world,b._particles(fx),fx.name)
+	_air(root)
 	b._build_npcs(root.get_node("Npcs"), [
 		{"name":"Harrow","frames":"harrow","label":"mayor_yard","pos":Vector3(-2.4,0,-2.92),"facing":"right"},
 		{"name":"Grace","frames":"grace","label":"grace_yard","pos":Vector3(3,0,-1.86),"facing":"left"},

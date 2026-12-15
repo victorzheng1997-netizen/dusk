@@ -7,6 +7,7 @@ const WATER := -0.36
 var b
 var world: Node3D
 var lights: Node3D
+var air: Node3D
 var plants: Node3D
 var rng := RandomNumberGenerator.new()
 var timber: Material
@@ -20,6 +21,7 @@ func build(builder, root: Node3D) -> void:
 	world = b._add(root, Node3D.new(), "World")
 	plants = b._add(world, Node3D.new(), "Reeds")
 	lights = b._add(root, Node3D.new(), "Lights")
+	air = b._add(root, Node3D.new(), "Air")
 	b._build_moon(lights)
 	lights.get_node("Moon").light_energy = 0.76
 	timber = b._block_mat("planks", 0.91, Color("#D8B192"))
@@ -228,12 +230,41 @@ func _reed_beds() -> void:
 		var mist: GPUParticles3D = b._particles(HarbourLayout.FX[0])
 		mist.position = Vector3(x,0.05,-7.5)
 		mist.process_material.emission_box_extents = Vector3(6,0.14,4)
-		b._add(world, mist, "Haar")
+		b._add(air, mist, "Haar")
+	# Lower and thinner over the near water, under the camera.
+	for x in [-8, 14]:
+		var near: Dictionary = HarbourLayout.FX[0].duplicate()
+		near.pos = Vector3(x, WATER + 0.22, 7.2)
+		near.box = Vector3(11, 0.06, 1.6)
+		near.amount = 8
+		near.energy = 1.2
+		b._add(air, b._particles(near), "WaterMist")
+	# Sparks of light wandering low over the reed beds.
+	for bed in [Vector2(-13,-3.2), Vector2(1,4.0), Vector2(16,-3.9), Vector2(22,7.5)]:
+		var flies: Dictionary = HarbourLayout.EMBERS.duplicate()
+		flies.pos = Vector3(bed.x, 0.5, bed.y)
+		flies.box = Vector3(2.2, 0.35, 1.2)
+		flies.amount = 4
+		flies.life = 4.0
+		flies.spread = 180.0
+		flies.speed = Vector2(0.05, 0.15)
+		flies.gravity = Vector3.ZERO
+		flies.turb = 0.6
+		flies.fps = 2.0
+		flies.energy = 1.4
+		b._add(air, b._particles(flies), "Fireflies")
 
 
 func _details() -> void:
 	for p in [Vector2(-17.26,-1.21), Vector2(-2.8,-7.55), Vector2(14.25,-1.72),Vector2(27.4,-1.58)]:
 		_sprite("marsh_willow", p.x,WATER,p.y)
+		var leaves: Dictionary = HarbourLayout.FX[1].duplicate()
+		leaves.pos = Vector3(p.x, 3.2, p.y + 0.3)
+		leaves.box = Vector3(1.4, 0.5, 0.5)
+		leaves.amount = 2
+		leaves.dir = Vector3(0.3, -1, 0.4)
+		leaves.speed = Vector2(0.25, 0.45)
+		b._add(air, b._particles(leaves), "WillowLeaves")
 	_sprite("marsh_skiff",-14.75,WATER,-1.32)
 	_sprite("lobster_pots",-10.1,0,-0.45)
 	_sprite("marsh_marker",-8.54,WATER,2.54)
