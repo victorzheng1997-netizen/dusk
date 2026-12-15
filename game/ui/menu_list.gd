@@ -65,8 +65,11 @@ func _process(_d: float) -> void:
 	if not active or not is_visible_in_tree() or Engine.get_process_frames() == _built_frame:
 		return
 	if Input.is_action_just_pressed("move_up"):
+		Controls.click("move")
 		move(-1)
 	elif Input.is_action_just_pressed("move_down"):
+		Controls.click("move")
 		move(1)
 	elif Input.is_action_just_pressed("confirm") and not is_disabled(index):
+		Controls.click("choose")
 		chosen.emit(selected())

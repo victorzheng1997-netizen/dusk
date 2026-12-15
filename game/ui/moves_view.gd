@@ -46,12 +46,14 @@ func navigate() -> void:
 	var way := int(Input.is_action_just_pressed("move_down")) - int(Input.is_action_just_pressed("move_up"))
 	var across := int(Input.is_action_just_pressed("move_right")) - int(Input.is_action_just_pressed("move_left"))
 	if way:
+		Controls.click("move")
 		_note = ""
 		if bringing >= 0:
 			bringing = posmod(bringing + way, friend.spare().size())
 		else:
 			leaving = posmod(leaving + way, friend.moves.size() + int(_has_traits()))
 	elif _on_trait() and (Input.is_action_just_pressed("confirm") or across != 0):
+		Controls.click("choose")
 		friend.choose_trait(_other_trait())
 		_note = "%s will bring %s." % [friend.own_name(), GameData.trait_of(friend.trait_id).name]
 	elif Input.is_action_just_pressed("confirm") or (across > 0 and bringing < 0):
@@ -62,7 +64,9 @@ func navigate() -> void:
 			_note = "%s doesn't know any others yet." % friend.own_name()
 		else:
 			bringing = 0
+		Controls.click("refuse" if _note != "" else "choose")
 	elif across < 0 and bringing >= 0:
+		Controls.click("back")
 		bringing = -1
 		_note = ""
 	else:

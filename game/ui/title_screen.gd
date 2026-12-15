@@ -155,6 +155,7 @@ func _label(text: String, y: float, points: int, tint: Color) -> Label:
 
 func _process(_delta: float) -> void:
 	if (_confirming or _picking != "") and not _departing and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause")):
+		Controls.click("back")
 		_back()
 
 

@@ -10,6 +10,8 @@ extends Node
 signal changed
 ## The controller was asked to shake.
 signal rumbled(kind: String)
+## A menu answered a press with a sound.
+signal clicked(kind: String)
 
 enum {KEYS, PLAYSTATION, GAMEPAD}
 
@@ -52,6 +54,15 @@ var _shapes := FontVariation.new()
 var _pad := -1
 ## The move_* action the stick is holding down, or "".
 var _step := ""
+var _clicks := {}
+
+## What a menu sounds like. Levels are baked into the files (docs/audio/menus.md).
+const CLICKS := {
+	"move": preload("res://audio/ui/ui_move.wav"),
+	"choose": preload("res://audio/ui/ui_choose.wav"),
+	"back": preload("res://audio/ui/ui_back.wav"),
+	"refuse": preload("res://audio/ui/ui_refuse.wav"),
+}
 
 
 func _ready() -> void:
@@ -62,6 +73,14 @@ func _ready() -> void:
 	menlo.font_weight = 700
 	_shapes.base_font = menlo
 	_shapes.variation_embolden = 0.6
+	# One player each, so a choice doesn't cut off the tick before it.
+	for kind: String in CLICKS:
+		var player := AudioStreamPlayer.new()
+		player.stream = CLICKS[kind]
+		player.bus = &"Effects"
+		player.max_polyphony = 2
+		add_child(player)
+		_clicks[kind] = player
 	# Tests and recordings show the keys, whatever is plugged in.
 	if DisplayServer.get_name() == "headless" or Engine.get_write_movie_path() != "":
 		return
@@ -108,6 +127,12 @@ func _write(label: Label) -> void:
 	elif device != PLAYSTATION and label.has_meta(OWN_FONT):
 		label.add_theme_font_override("font", label.get_meta(OWN_FONT))
 		label.remove_meta(OWN_FONT)
+
+
+## A menu's answer to a press: "move", "choose", "back" or "refuse".
+func click(kind: String) -> void:
+	clicked.emit(kind)
+	(_clicks[kind] as AudioStreamPlayer).play()
 
 
 ## Only for whoever is holding one, and only if they want it.

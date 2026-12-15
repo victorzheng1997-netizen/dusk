@@ -872,6 +872,7 @@ func _show_result(r: Dictionary) -> void:
 
 ## A press that can't work says why.
 func _refuse(why: String) -> void:
+	Controls.click("refuse")
 	_note.text = why
 	_note.add_theme_color_override("font_color", RUST)
 
@@ -922,15 +923,20 @@ func _process(delta: float) -> void:
 	var yes := Input.is_action_just_pressed("confirm")
 	if _aiming:
 		if yes:
+			Controls.click("choose")
 			finish({"send": _targets[_aim]} if _replacing else {"who": _who, "id": _list[_cursor].id, "target": _targets[_aim]})
 		elif Input.is_action_just_pressed("cancel") and not _replacing:
+			Controls.click("back")
 			_enter(false)
 		elif step != Vector2i.ZERO:
+			Controls.click("move")
 			_aim = posmod(_aim + (step.x if step.x != 0 else step.y), _targets.size())
 			_draw_menu()
 	elif step.x != 0:
+		Controls.click("move")
 		_turn_to(_people()[posmod(_people().find(_who) + step.x, _people().size())])
 	elif step.y != 0 and not _list.is_empty():
+		Controls.click("move")
 		_cursor = posmod(_cursor + step.y, _list.size())
 		last_row[_who] = _cursor
 		_draw_menu()
@@ -944,6 +950,7 @@ func _process(delta: float) -> void:
 func _back() -> void:
 	var at := _people().find(_who)
 	if at > 0:
+		Controls.click("back")
 		_turn_to(_people()[at - 1])
 	else:
 		_refuse("This is the first one. Moves can't be taken back once they're made.")
@@ -951,12 +958,14 @@ func _back() -> void:
 
 func _confirm() -> void:
 	if _who in ["end", "leave"]:
+		Controls.click("choose")
 		finish({_who: true})
 	elif not _who in ready_to_act():
 		_refuse(_idle() + " Change character, or end the turn.")
 	elif not _list[_cursor].ok:
 		_refuse(_why_not(_list[_cursor]))
 	else:
+		Controls.click("choose")
 		last_row[_who] = _cursor
 		_enter(true)
 

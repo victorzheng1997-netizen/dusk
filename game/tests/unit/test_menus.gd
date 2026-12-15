@@ -39,6 +39,7 @@ func test_options_persist():
 	o.music = 0.0
 	o.ambience = 0.6
 	o.effects = 0.9
+	o.voices = 0.3
 	o.window = "fullscreen"
 	o.resolution = "4K"
 	o.render_percent = 75
@@ -53,6 +54,7 @@ func test_options_persist():
 	T.eq(back.music, 0.0)
 	T.eq(back.ambience, 0.6)
 	T.eq(back.effects, 0.9)
+	T.eq(back.voices, 0.3)
 	T.eq(back.window, "fullscreen")
 	T.eq(back.resolution, "4K")
 	T.eq(back.render_percent, 75)
@@ -85,9 +87,10 @@ func test_legacy_volume_and_independent_mutes():
 	T.eq(o.music, 1.0)
 	T.eq(o.effects, 1.0)
 	T.eq(o.ambience, 1.0)
+	T.eq(o.voices, 1.0, "older options files have no Voices level")
 	o.music = 0.0
 	o.apply(null)
-	for bus in ["Music", "Effects", "Ambience", "Master"]:
+	for bus in ["Music", "Effects", "Ambience", "Voices", "Master"]:
 		var index := AudioServer.get_bus_index(bus)
 		T.ok(index >= 0, bus)
 		if index >= 0:

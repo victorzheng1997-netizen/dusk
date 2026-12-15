@@ -245,7 +245,7 @@ func test_people_have_voices_and_narration_does_not():
 	b.begin("two")
 	b._type(10.0)
 	T.ok(b._voiced > 0, "Wick is heard")
-	T.eq(b._voice.bus, &"Effects", "the Effects level controls voices")
+	T.eq(b._voice.bus, &"Voices", "the Voices level controls voices")
 	var heard: int = b._voiced
 	b._close()
 	b.begin("bye")

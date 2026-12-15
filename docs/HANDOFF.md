@@ -2,6 +2,16 @@
 
 For the incoming head dev (Astra). Read `AGENTS.md` first, then start here.
 
+## Sound mix | 14 December 2026
+
+Measured before changing anything: scenes sit between -25 and -27 LUFS with peaks no higher than -5 dBFS, so the balance between places was left alone.
+
+- **Menu sounds.** Cursor, choose, back and refuse clicks in every menu, through `Controls.click(kind)`. [Sources and levels](audio/menus.md).
+- **Voices level.** Options > Audio has a Voices slider for the dialogue blips, on its own `Voices` bus. Older options files start it at 100%.
+- **Faster fights.** Above normal speed, a new move fades the last move's tail in a tenth of a real second. Hits and faints always play to the end, and when all six voices are busy the oldest sound gives way instead of the new one being dropped (`battle_foley.gd`).
+- **Harbour.** The water dips 4 dB while Rook talks or fights, as the marsh, cannery and inn already did.
+- `tools/test.sh --only=menu_sounds` covers the first three. `test_harbour_audio` checks the dip.
+
 ## Traits | 14 December 2026
 
 Every friend has two traits to choose between, on the moves page under the four moves. [The design](superpowers/specs/2026-12-14-dusk-traits-design.md) has the eight, Astra's review and win rates.

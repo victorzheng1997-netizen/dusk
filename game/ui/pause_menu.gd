@@ -6,16 +6,16 @@ signal open_case_file
 signal open_log
 signal party_changed
 
-const LEVELS := ["volume", "music", "ambience", "effects"]
-const SETTINGS := ["text_speed", "rumble", "battle_speed", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects",
+const LEVELS := ["volume", "music", "ambience", "effects", "voices"]
+const SETTINGS := ["text_speed", "rumble", "battle_speed", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects", "voices",
 	"window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]
-const TITLES := ["Text speed", "Controller rumble", "Battle speed", "Hold to speed up", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects",
+const TITLES := ["Text speed", "Controller rumble", "Battle speed", "Hold to speed up", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects", "Voices",
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Graphics"]
 
 const Style := preload("res://ui/menu_style.gd")
 const Journal := preload("res://ui/journal.gd")
 const GROUPS := ["Gameplay", "Battle", "Audio", "Display"]
-const STARTS := [0, 2, 8, 12]
+const STARTS := [0, 2, 8, 13]
 const HELP := [
 	"How quickly dialogue appears on screen.",
 	"Shake the controller when hits land.",
@@ -29,6 +29,7 @@ const HELP := [
 	"Adjust the score and songs.",
 	"Adjust background sounds like wind and waves.",
 	"Adjust action and interface sounds.",
+	"Adjust the voice sounds that play with dialogue.",
 	"Play in a window or fill the screen.",
 	"Choose the output size. Native fits your screen.",
 	"Lower the 3D resolution while keeping text sharp.",
@@ -45,6 +46,7 @@ class Navigation extends MenuList:
 		if not active or not is_visible_in_tree() or Engine.get_process_frames() == _built_frame:
 			return
 		if Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
+			Controls.click("move")
 			var rows := ceili(items.size() / 2.0)
 			move(-rows if index >= rows else mini(rows, items.size() - index - 1))
 		else:
@@ -283,6 +285,8 @@ func _run_party() -> void:
 	var s := Game.state
 	var choosing := _resting.selected >= 0 and not _newcomer
 	var way := int(Input.is_action_just_pressed("move_down")) - int(Input.is_action_just_pressed("move_up"))
+	if way:
+		Controls.click("move")
 	if way and choosing:
 		_resting.move(way)
 	elif way:
@@ -293,6 +297,7 @@ func _run_party() -> void:
 				break
 		_show_party(i)
 	elif Input.is_action_just_pressed("confirm"):
+		Controls.click("choose")
 		if choosing or _newcomer:
 			s.swap(_roster.selected, _resting.selected)
 			var done := _newcomer
@@ -306,8 +311,10 @@ func _run_party() -> void:
 			for other: Control in [_root.get_node("Detail"), _nav, _resting.get_parent()]:
 				other.hide()
 	elif Input.is_action_just_pressed("case_file") and not choosing and not _newcomer and _trading() and s.can_rest(_roster.selected):
+		Controls.click("choose")
 		_show_party(_roster.selected, 0)
 	elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
+		Controls.click("back")
 		if _newcomer:
 			close()
 		elif choosing:
@@ -483,7 +490,7 @@ func _draw_options() -> void:
 		var value = o.get(key)
 		var caption: String
 		match key:
-			"volume", "music", "ambience", "effects": caption = "%d%%" % roundi(value * 100)
+			"volume", "music", "ambience", "effects", "voices": caption = "%d%%" % roundi(value * 100)
 			"render_percent": caption = "%d%%" % value
 			"fps_limit": caption = "%d fps" % value if value else "Unlimited"
 			"vsync", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": caption = "On" if value else "Off"
@@ -526,31 +533,40 @@ func _process(_d: float) -> void:
 		return
 	if _sub == "guide" and _guide.visible:
 		if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
+			Controls.click("back")
 			_leave_detail()
 		else:
 			_guide.navigate()
 		return
 	if _sub == "options":
 		if Input.is_action_just_pressed("case_file"):
+			Controls.click("move")
 			_opt_index = STARTS[STARTS.bsearch(_opt_index, false) % STARTS.size()]
 			_draw_options()
 		elif Input.is_action_just_pressed("move_up"):
+			Controls.click("move")
 			_opt_index = posmod(_opt_index - 1, SETTINGS.size())
 			_draw_options()
 		elif Input.is_action_just_pressed("move_down"):
+			Controls.click("move")
 			_opt_index = posmod(_opt_index + 1, SETTINGS.size())
 			_draw_options()
 		elif Input.is_action_just_pressed("move_left"):
 			_change_option(-1)
+			Controls.click("move")
 		elif Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("confirm"):
 			_change_option(1)
+			Controls.click("move")
 		elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
+			Controls.click("back")
 			_leave_detail()
 		return
 	if _sub == "party" and _moves.visible:
 		if not (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause")):
 			_moves.navigate()
-		elif not _moves.back():
+			return
+		Controls.click("back")
+		if not _moves.back():
 			_root.get_node("Detail").show()
 			_refresh_marker()
 			_show_party(_roster.selected)
@@ -559,14 +575,18 @@ func _process(_d: float) -> void:
 		_run_party()
 		return
 	if _sub != "" and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("pause")):
+		Controls.click("back")
 		_leave_detail()
 		return
 	if _sub != "":
 		return
 	if Input.is_action_just_pressed("log"):
+		Controls.click("choose")
 		_on_chosen("Conversation log")
 	elif Input.is_action_just_pressed("case_file") and "Case File" in _menu.items:
+		Controls.click("choose")
 		_on_chosen("Case File")
 	elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
+		Controls.click("back")
 		close()
 

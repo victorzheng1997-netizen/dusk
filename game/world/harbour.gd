@@ -360,4 +360,5 @@ func _process(_delta: float) -> void:
 	elif Input.is_action_just_pressed("log"):
 		dialogue.open_log()
 	elif Input.is_action_just_pressed("pause"):
-		pause_menu.open()
+		if pause_menu.open():
+			Controls.click("choose")

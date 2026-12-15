@@ -41,6 +41,12 @@ func test_local_mix_and_ending():
 	T.eq(sound.piano.bus, &"Music")
 	for voice in sound.foley.get_children():
 		T.eq(voice.bus, &"Effects")
+	sound._process(4.0)
+	var open_air := sound.water.volume_db
+	Game.busy = true
+	sound._process(4.0)
+	T.ok(absf(sound.water.volume_db - (open_air - 4.0)) < 0.01, "the quay draws back while Rook talks")
+	Game.busy = false
 	scene.dialogue_requested.emit("doorway")
 	for i in 16:
 		if scene.dialogue.ending.visible:

@@ -2,7 +2,7 @@ class_name BattleFoley
 extends Node
 ## Start a move at windup. Contact, misses and faints have independent tails.
 
-const VOICES := 4
+const VOICES := 6
 const CLIPS := {
 	"ember_flick": preload("res://audio/battle/ember_flick.wav"),
 	"lunge": preload("res://audio/battle/lunge.wav"),
@@ -48,14 +48,23 @@ const CLIPS := {
 	"faint": preload("res://audio/battle/faint.wav"),
 }
 
+## Hits and faints land on top of a move and always play to the end.
+const CONTACT := ["impact", "impact_strong", "impact_weak", "faint"]
+const LEVEL := 8.0
+## How long a move's tail takes to clear when a faster fight moves on, in
+## real seconds. Sounds keep their pitch at any speed, so their tails don't fit.
+const CLEAR := 0.1
+
 var _players: Array[AudioStreamPlayer] = []
+var _cue := {}
+var _clearing := {}
 
 
 func _ready() -> void:
 	for i in VOICES:
 		var player := AudioStreamPlayer.new()
 		player.bus = &"Effects"
-		player.volume_db = 8.0
+		player.volume_db = LEVEL
 		add_child(player)
 		_players.append(player)
 
@@ -63,8 +72,36 @@ func _ready() -> void:
 func play_cue(id: String) -> void:
 	if not CLIPS.has(id):
 		return
+	# Above normal speed the next move starts before the last one's tail ends.
+	if Engine.time_scale > 1.0 and not id in CONTACT:
+		for player in _players:
+			if player.playing and not _cue.get(player, "") in CONTACT:
+				_clearing[player] = true
+	var player := _free_player()
+	_clearing.erase(player)
+	player.volume_db = LEVEL
+	player.stream = CLIPS[id]
+	_cue[player] = id
+	player.play()
+
+
+## A silent player, or else the one furthest into its sound. Nothing is dropped.
+func _free_player() -> AudioStreamPlayer:
+	var oldest := _players[0]
 	for player in _players:
 		if not player.playing:
-			player.stream = CLIPS[id]
-			player.play()
-			return
+			return player
+		if player.get_playback_position() > oldest.get_playback_position():
+			oldest = player
+	return oldest
+
+
+func _process(delta: float) -> void:
+	# Fade in real time. The fight's clock runs faster than the sounds.
+	var step := 60.0 / CLEAR * delta / maxf(Engine.time_scale, 0.0001)
+	for player: AudioStreamPlayer in _clearing.keys():
+		player.volume_db -= step
+		if player.volume_db <= LEVEL - 60.0 or not player.playing:
+			player.stop()
+			player.volume_db = LEVEL
+			_clearing.erase(player)

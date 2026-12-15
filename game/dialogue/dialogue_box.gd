@@ -557,12 +557,15 @@ func _process(delta: float) -> void:
 		open_log()
 	elif choice_pending():
 		if Input.is_action_just_pressed("move_up"):
+			Controls.click("move")
 			_choice_index = posmod(_choice_index - 1, _choice_options.size())
 			_highlight()
 		elif Input.is_action_just_pressed("move_down"):
+			Controls.click("move")
 			_choice_index = posmod(_choice_index + 1, _choice_options.size())
 			_highlight()
 		elif Input.is_action_just_pressed("confirm") and Time.get_ticks_msec() / 1000.0 - _choice_shown_at >= CHOICE_DELAY:
+			Controls.click("choose")
 			choose(_choice_index)
 	elif Input.is_action_just_pressed("confirm"):
 		advance()
@@ -672,7 +675,7 @@ func _build() -> void:
 	_root.add_child(_choices)
 	_voice = AudioStreamPlayer.new()
 	_voice.stream = preload("res://audio/voice.wav")
-	_voice.bus = &"Effects"
+	_voice.bus = &"Voices"
 	_voice.max_polyphony = 3
 	_voice.volume_db = -9.0
 	add_child(_voice)

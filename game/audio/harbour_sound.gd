@@ -92,7 +92,10 @@ func _process(delta: float) -> void:
 		db = -12.0 if Game.busy else -7.0
 	elif hilltop or city_street:
 		db = -21.0
-	if piano.playing and Game.options.music > 0.0:
+	# The quay draws back under talk and fights, as the places above do, and
+	# leaves the same space for the piano. Never both at once.
+	var quay := not (indoors or works or marsh or tavern or hilltop or city_street)
+	if (piano.playing and Game.options.music > 0.0) or (quay and Game.busy):
 		db -= 4.0
 	water.volume_db = move_toward(water.volume_db, db, 25.0 * delta)
 

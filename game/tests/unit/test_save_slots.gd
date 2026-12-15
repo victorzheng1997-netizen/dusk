@@ -264,7 +264,7 @@ func test_title_options_return_to_same_row_without_touching_save():
 	T.eq(t.selected_item(), "Options")
 	await _press("confirm")
 	T.ok(t._settings.is_open() and not t._menu.active)
-	for first in [2, 8, 12, 0]:
+	for first in PauseMenu.STARTS.slice(1) + [0]:
 		await _press("case_file")
 		T.eq(t._settings._opt_index, first)
 		T.ok(t._settings._rows[first].is_visible_in_tree())

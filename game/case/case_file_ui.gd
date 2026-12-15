@@ -239,15 +239,18 @@ func _process(delta: float) -> void:
 		return
 	if _card.visible:
 		if Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("cancel"):
+			Controls.click("back")
 			dismiss_card()
 		return
 	if Input.is_action_just_pressed("cancel"):
+		Controls.click("back")
 		if _marked.is_empty():
 			close()
 		else:
 			_marked.pop_back()
 			_refresh()
 	elif Input.is_action_just_pressed("case_file") or Input.is_action_just_pressed("pause"):
+		Controls.click("back")
 		close()
 	elif Input.is_action_just_pressed("move_left"):
 		Journal.rustle(_root, true)
@@ -258,16 +261,21 @@ func _process(delta: float) -> void:
 	elif _entries.is_empty():
 		return
 	elif Input.is_action_just_pressed("move_up"):
+		Controls.click("move")
 		select(posmod(_index - 1, _entries.size()))
 	elif Input.is_action_just_pressed("move_down"):
+		Controls.click("move")
 		select(posmod(_index + 1, _entries.size()))
 	elif Input.is_action_just_pressed("confirm"):
 		if _page == Page.DEDUCTIONS:
+			Controls.click("choose")
 			_read_card(_entries[_index])
 		elif _page == Page.EVIDENCE:
 			if _marked.size() == 2:
-				confirm_marked()
+				# A pair that leads nowhere knocks, under the words that say so.
+				Controls.click("choose" if confirm_marked() != "" else "refuse")
 			else:
+				Controls.click("choose")
 				mark()
 
 

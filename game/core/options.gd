@@ -36,6 +36,7 @@ var volume := 0.8
 var music := 1.0
 var ambience := 1.0
 var effects := 1.0
+var voices := 1.0
 var window := "windowed"
 var resolution := "1080p"
 var render_percent := 100
@@ -77,6 +78,7 @@ func save(path := PATH) -> Error:
 	c.set_value("audio", "music", music)
 	c.set_value("audio", "ambience", ambience)
 	c.set_value("audio", "effects", effects)
+	c.set_value("audio", "voices", voices)
 	for key in ["window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]:
 		c.set_value("display", key, get(key))
 	return c.save(path)
@@ -100,7 +102,7 @@ static func load_from(path := PATH) -> Options:
 	var shakes = c.get_value("controls", "rumble", o.rumble)
 	if shakes is bool:
 		o.rumble = shakes
-	for key in ["volume", "music", "ambience", "effects"]:
+	for key in ["volume", "music", "ambience", "effects", "voices"]:
 		var v = c.get_value("audio", key, o.get(key))
 		if (v is float or v is int) and is_finite(float(v)):
 			o.set(key, clampf(float(v), 0.0, 1.0))
@@ -201,5 +203,6 @@ func apply(tree: SceneTree) -> void:
 	_gain(&"Music", music)
 	_gain(&"Ambience", ambience)
 	_gain(&"Effects", effects)
+	_gain(&"Voices", voices)
 	if tree:
 		apply_display(tree.root)
