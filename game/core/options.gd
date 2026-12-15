@@ -9,11 +9,18 @@ const WINDOWS := ["windowed", "fullscreen"]
 const RESOLUTIONS := {"720p": 2, "1080p": 3, "1440p": 4, "4K": 6, "Native": 0}
 const SCALES := [50, 75, 100]
 const FPS_LIMITS := [30, 60, 120, 0]
-const IN_BATTLE := ["turn_zoom", "turn_arrow", "next_move", "exp_bar"]
+const IN_BATTLE := ["hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar"]
+## How fast a round plays out. Choosing always runs at 1.
+const BATTLE_SPEEDS := {"normal": 1.0, "fast": 1.5}
+## Holding Run during a round.
+const HOLD_SPEED := 3.0
 const GRAPHICS := ["high", "balanced", "low"]
 const GraphicsQuality := preload("res://world/graphics_quality.gd")
 
 var text_speed := "normal"
+var battle_speed := "normal"
+## Holding Run plays a round faster still.
+var hold_speed := true
 ## The camera leans in on whoever is deciding in a fight.
 var turn_zoom := true
 ## An arrow hangs over them too.
@@ -44,9 +51,15 @@ static func choices(key: String) -> Array:
 		"resolution": return RESOLUTIONS.keys()
 		"render_percent": return SCALES
 		"fps_limit": return FPS_LIMITS
-		"vsync", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": return [true, false]
+		"battle_speed": return BATTLE_SPEEDS.keys()
+		"vsync", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": return [true, false]
 		"graphics": return GRAPHICS
 	return []
+
+
+## How fast a fight should play right now, with Run held or not.
+func battle_scale(holding: bool) -> float:
+	return HOLD_SPEED if holding and hold_speed else BATTLE_SPEEDS.get(battle_speed, 1.0)
 
 
 func text_cps() -> float:
@@ -56,6 +69,7 @@ func text_cps() -> float:
 func save(path := PATH) -> Error:
 	var c := ConfigFile.new()
 	c.set_value("text", "speed", text_speed)
+	c.set_value("battle", "battle_speed", battle_speed)
 	for key in IN_BATTLE:
 		c.set_value("battle", key, get(key))
 	c.set_value("controls", "rumble", rumble)
@@ -76,6 +90,9 @@ static func load_from(path := PATH) -> Options:
 	var s = c.get_value("text", "speed", o.text_speed)
 	if s is String and SPEEDS.has(s):
 		o.text_speed = s
+	var pace = c.get_value("battle", "battle_speed", o.battle_speed)
+	if pace is String and BATTLE_SPEEDS.has(pace):
+		o.battle_speed = pace
 	for key in IN_BATTLE:
 		var on = c.get_value("battle", key, o.get(key))
 		if on is bool:

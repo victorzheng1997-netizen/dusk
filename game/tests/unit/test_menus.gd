@@ -175,3 +175,24 @@ func test_pause_previews_fit_and_only_show_known_information():
 	p.close()
 	p.free()
 	Game.state = old
+
+
+func test_battle_speed_and_holding_run():
+	var o := Options.new()
+	T.eq(o.battle_speed, "normal")
+	T.ok(o.hold_speed, "holding Run speeds fights up unless turned off")
+	T.eq(o.battle_scale(false), 1.0)
+	T.eq(o.battle_scale(true), 3.0)
+	o.battle_speed = "fast"
+	T.eq(o.battle_scale(false), 1.5)
+	o.hold_speed = false
+	T.eq(o.battle_scale(true), 1.5, "turned off, Run changes nothing")
+	T.eq(o.save(OPTS), OK)
+	var back := Options.load_from(OPTS)
+	T.eq(back.battle_speed, "fast")
+	T.ok(not back.hold_speed)
+	var f := FileAccess.open(OPTS, FileAccess.WRITE)
+	f.store_string("[battle]\nbattle_speed=\"ludicrous\"\n")
+	f.close()
+	T.eq(Options.load_from(OPTS).battle_speed, "normal")
+	_rm(OPTS)

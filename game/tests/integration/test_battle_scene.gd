@@ -601,3 +601,35 @@ func test_field_guide_only_records_what_played():
 	T.eq(entries.bellfry.moves, [])
 	T.eq(entries.tinclaw.moves, ["shell_up"])
 	await _done(b)
+
+
+func test_rounds_play_faster_but_choosing_never_does():
+	var old := Game.options
+	Game.options = Options.new()
+	Game.options.battle_speed = "fast"
+	var b := await _open("pike", [Creature.create("gull", 10)])
+	await _tree().process_frame
+	T.eq(Engine.time_scale, 1.0, "choosing runs at normal speed")
+	var seen := {}
+	_h.stage.pose_reached.connect(func(_pose): seen[Engine.time_scale] = true)
+	T.ok(b.choose("p0", "lunge", "e1"))
+	await _until(func(): return not b.pending())
+	await _until(func(): return seen.has(1.5) or b.pending())
+	T.ok(seen.has(1.5), "Fast plays the round at 1.5")
+	Input.action_press("run")
+	await _tree().process_frame
+	await _tree().process_frame
+	T.eq(Engine.time_scale, 3.0 if not b.pending() else 1.0, "holding Run")
+	Game.options.hold_speed = false
+	await _tree().process_frame
+	T.eq(Engine.time_scale, 1.5 if not b.pending() else 1.0, "Run does nothing once turned off")
+	Input.action_release("run")
+	await _until(func(): return b.pending())
+	await _tree().process_frame
+	T.eq(Engine.time_scale, 1.0)
+	b.autoplay = "lose"
+	b.end_turn()
+	await _until(func(): return _result[0] != "")
+	T.eq(Engine.time_scale, 1.0, "back to normal once the fight is over")
+	Game.options = old
+	await _done(b)

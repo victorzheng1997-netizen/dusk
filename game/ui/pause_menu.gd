@@ -7,22 +7,24 @@ signal open_log
 signal party_changed
 
 const LEVELS := ["volume", "music", "ambience", "effects"]
-const SETTINGS := ["text_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble", "volume", "music", "ambience", "effects",
+const SETTINGS := ["text_speed", "rumble", "battle_speed", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects",
 	"window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]
-const TITLES := ["Text speed", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Controller rumble", "Master", "Music", "Ambience", "Effects",
+const TITLES := ["Text speed", "Controller rumble", "Battle speed", "Hold to speed up", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects",
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Graphics"]
 
 const Style := preload("res://ui/menu_style.gd")
 const Journal := preload("res://ui/journal.gd")
-const GROUPS := ["Gameplay", "Audio", "Display"]
-const STARTS := [0, 6, 10]
+const GROUPS := ["Gameplay", "Battle", "Audio", "Display"]
+const STARTS := [0, 2, 8, 12]
 const HELP := [
 	"How quickly dialogue appears on screen.",
+	"Shake the controller when hits land.",
+	"How quickly fights play out. Choosing is never rushed.",
+	"Hold Run during a fight to play it three times as fast.",
 	"Move the camera closer to whoever is taking a turn.",
 	"Mark the fighter whose turn it is with an arrow.",
 	"Show what each opponent plans to do next.",
 	"Show progress toward the next level below HP.",
-	"Shake the controller when hits land.",
 	"Adjust all sounds together.",
 	"Adjust the score and songs.",
 	"Adjust background sounds like wind and waves.",
@@ -453,7 +455,7 @@ func _build_settings() -> void:
 	Style.label(_sections, "SECTIONS", Rect2(16, 4, 152, 34), 14, Style.GOLD)
 	Style.rule(_sections, Rect2(12, 38, 160, 1))
 	for i in GROUPS.size():
-		_groups.append(Style.label(_sections, GROUPS[i], Rect2(16, 45 + 35 * i, 152, 30), 16))
+		_groups.append(Style.label(_sections, GROUPS[i], Rect2(16, 43 + 30 * i, 152, 30), 16))
 	var info := Style.panel(_root, Rect2(440, 190, 184, 104))
 	_readout = Style.label(info, "", Rect2(8, 4, 168, 96), 15, Style.MUTED)
 	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -484,7 +486,7 @@ func _draw_options() -> void:
 			"volume", "music", "ambience", "effects": caption = "%d%%" % roundi(value * 100)
 			"render_percent": caption = "%d%%" % value
 			"fps_limit": caption = "%d fps" % value if value else "Unlimited"
-			"vsync", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": caption = "On" if value else "Off"
+			"vsync", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": caption = "On" if value else "Off"
 			"resolution": caption = value
 			_: caption = value.capitalize()
 		var current := i == _opt_index

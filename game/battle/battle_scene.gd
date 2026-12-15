@@ -55,6 +55,7 @@ var _planned_round := 0
 var _remarks: Array = []    # what's left to be said in passing
 var _orders := 0
 var _caught: Array = []     # thrown back already by the blow being told
+var _reading := false       # a lesson is up and waits to be read
 
 
 func _ready() -> void:
@@ -62,6 +63,23 @@ func _ready() -> void:
 	hud = BattleHud.new()
 	add_child(hud)
 	hud.text_time = text_time
+
+
+## Rounds play out at the speed in Options, faster while Run is held.
+## Choosing, and anything waiting to be read, runs at normal speed.
+func pace() -> float:
+	if not stage or _reading or hud.choosing() or hud.replacing():
+		return 1.0
+	return Game.options.battle_scale(Input.is_action_pressed("run"))
+
+
+func _process(_delta: float) -> void:
+	if stage:
+		Engine.time_scale = pace()
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 func visible_now() -> bool:
@@ -120,6 +138,7 @@ func start(on: BattleStage) -> String:
 		settled.emit("")
 	hud.close()
 	stage = null
+	Engine.time_scale = 1.0
 	return rules.result
 
 
@@ -173,7 +192,9 @@ func _introduce() -> void:
 func _hint(flag: String, wanted: bool, line: String) -> void:
 	if wanted and not Game.state.has_flag(flag):
 		Game.state.set_flag(flag)
+		_reading = true
 		await hud.say(line, "", "", 12.0)
+		_reading = false
 
 
 func _teach() -> void:
@@ -182,8 +203,10 @@ func _teach() -> void:
 	for id in ["plans", "guard", "read", "effort"]:
 		if ready[id] and not _taught.has(id):
 			_taught[id] = true
+			_reading = true
 			for line in LESSONS[id]:
 				await hud.say(line, "", "", 12.0)
+			_reading = false
 			return
 
 

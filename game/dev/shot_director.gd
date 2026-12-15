@@ -350,6 +350,18 @@ func _run_step(step: Dictionary, _idx: int, shot_name: String, default_beat: flo
 		# Recordings show the keys unless a list asks for "playstation" or "gamepad".
 		Controls.use({"playstation": Controls.PLAYSTATION, "gamepad": Controls.GAMEPAD}.get(str(step.controls), Controls.KEYS))
 		return {"action": "controls"}
+	if step.has("options"):
+		# {"options": {"battle_speed": "fast"}} for this recording only. Not saved.
+		for key in step.options:
+			Game.options.set(key, step.options[key])
+		return {"action": "options"}
+	if step.has("hold"):
+		# {"hold": "run"} keeps an action down until {"release": "run"}.
+		Input.action_press(str(step.hold))
+		return {"action": "hold"}
+	if step.has("release"):
+		Input.action_release(str(step.release))
+		return {"action": "release"}
 	if step.has("weather"):
 		var w := _harbour.get_node_or_null("CameraRig/Weather") as Weather
 		if w:
