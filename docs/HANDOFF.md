@@ -5,9 +5,10 @@ Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 ## Now | 15 December 2026
 
 - `main` has everything. The Desktop app was built from it on the morning of 15 December, with Wick in fights. Rebuild it after `tools/dev.sh` and `tools/playthrough.sh` pass.
-- All 729 tests pass, both bots finish Chapter 1, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
-- Waiting on Vic: the Chapter 1 playtest, the seven-part prologue, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel, and whether Rook's small slide when a conversation opens matters.
-- The test suite's leaks at exit are gone except the three dummy shaders (see [Open items](#open-items)). A node made in a member line (`var x := Control.new()`) leaks if it never joins the tree, so make nodes in `_ready` when a script might be swapped or a node might go unused.
+- All 731 tests pass, both bots finish Chapter 1, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
+- Waiting on Vic: the Chapter 1 playtest, the seven-part prologue, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel.
+- Rook now stops where they stand when a conversation or menu opens, instead of sliding up to 0.4 m (`Walker`, `test_stops_dead_when_a_dialogue_opens`). Letting go of a key still eases to a stop.
+- The test suite's leaks at exit are gone except three dummy shaders, which are a Godot headless bug (see [Open items](#open-items)). A node made in a member line (`var x := Control.new()`) leaks if it never joins the tree, so make nodes in `_ready` when a script might be swapped or a node might go unused.
 
 ## Wick in fights | 15 December 2026
 
@@ -535,12 +536,15 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
 ## Open items
 
 - Godot 4.7.2 reports three dummy shader allocations at headless shutdown.
-  This also reproduces when loading the harbour without any actors.
-  The Metal capture logs were clean. On 15 December it showed up for the
-  harbour and the title, which shows the harbour, but not the cottage.
-  None of the four harbour-only shaders (backdrop, sway, water, wet stone)
-  leaks when loaded on its own. Nothing else leaks at exit in the tests.
+  It is an engine bug in the headless (dummy) renderer, not Dusk code, and
+  the game itself is unaffected (the Metal capture logs are clean). Each
+  ParticleProcessMaterial shader that a GPUParticles3D with a draw pass
+  uses is never freed. The harbour's `Fx` particles make three. This
+  reproduces it with nothing from Dusk loaded:
+  `var p := GPUParticles3D.new(); p.draw_pass_1 = QuadMesh.new();
+  p.process_material = ParticleProcessMaterial.new(); p.free()` in a
+  `SceneTree` script run with `godot --headless`. A fix needs a Godot
+  patch or a newer release. Nothing else leaks at exit in the tests.
 
 - Verify 60 fps at 1080p on an M1 Pro MacBook Pro. The M5 Max quick
   benchmark measures view cost and cannot establish this target.
-- Rook slides 0.1 to 0.4 m when a dialogue opens (Vic's call).

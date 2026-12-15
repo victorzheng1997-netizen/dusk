@@ -44,6 +44,8 @@ var _walk_frame := -1  # Idle or a held pose.
 var _script_steps := []
 ## Walking on a controller's stick, at any angle.
 var _on_stick := false
+## Whether a dialogue or menu held the player last tick.
+var _was_held := false
 
 
 func _ready() -> void:
@@ -88,6 +90,13 @@ func _physics_process(delta: float) -> void:
 	var input := _read_input()
 	var speed := run_speed if running else walk_speed
 	var flat := Vector2(velocity.x, velocity.z)
+	# A dialogue or menu opening stops the player where they stand. Easing
+	# off would carry a running Rook almost half a metre on. Walks a scene
+	# scripts afterwards still ease to a stop.
+	var held := player_controlled and _game_busy()
+	if held and not _was_held:
+		flat = Vector2.ZERO
+	_was_held = held
 	if input.length() > 0.0:
 		flat = flat.move_toward(input * speed, accel * delta)
 	else:

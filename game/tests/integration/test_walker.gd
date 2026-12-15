@@ -202,3 +202,32 @@ func test_face_toward():
 	r.face_toward(r.global_position + Vector3(-2, 0, 0.5))
 	T.eq(r.facing, "left")
 	_done()
+
+
+# A conversation or menu stops Rook where they stand. Easing off would carry
+# a running Rook almost half a metre into whoever they spoke to.
+func test_stops_dead_when_a_dialogue_opens():
+	var r := _rook()
+	Input.action_press("move_right")
+	Input.action_press("run")
+	await _ticks(40)
+	Game.busy = true
+	var x0 := r.global_position.x
+	await _ticks(30)
+	var slid := r.global_position.x - x0
+	Input.action_release("move_right")
+	Input.action_release("run")
+	Game.busy = false
+	T.ok(slid < 0.02, "slid %.2f m" % slid)
+	_done()
+
+
+func test_still_eases_to_a_stop_when_the_key_is_let_go():
+	var r := _rook()
+	Input.action_press("move_right")
+	await _ticks(40)
+	Input.action_release("move_right")
+	var x0 := r.global_position.x
+	await _ticks(30)
+	T.ok(r.global_position.x - x0 > 0.05, "eased %.2f m" % (r.global_position.x - x0))
+	_done()
