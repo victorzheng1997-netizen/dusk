@@ -102,6 +102,8 @@ func _physics_process(delta: float) -> void:
 			_face(input)
 	var before := global_position
 	move_and_slide()
+	if input.length() > 0.0 and global_position.distance_squared_to(before) <= 0.000001:
+		_ease_off_corner()
 	if global_position.distance_squared_to(before) > 0.000001:
 		moved.emit(global_position)
 	# Speed after sliding, so pushing into a wall shows the idle frame.
@@ -126,6 +128,41 @@ func _read_input() -> Vector2:
 	if _on_stick:
 		return stick
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down").limit_length(1.0)
+
+
+## Standing on the floor with a box's vertical edge inside the capsule by its
+## safe margin, the physics reports an overlap with no contact to push from and
+## refuses every move. Rook was stuck like that at the end of Ada's kitchen
+## table. Step level off the nearest box until the capsule is clear.
+func _ease_off_corner() -> void:
+	var shape := get_node_or_null("Shape") as CollisionShape3D
+	if shape == null or not shape.shape is CapsuleShape3D:
+		return
+	var radius := (shape.shape as CapsuleShape3D).radius
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape.shape
+	# Lift clear of the floor so only walls and furniture answer.
+	var middle := global_position + shape.position
+	q.transform.origin = middle + Vector3.UP * 0.05
+	q.collision_mask = collision_mask
+	q.exclude = [get_rid()]
+	var away := Vector3.ZERO
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 4):
+		var rid: RID = hit.rid
+		var index: int = hit.shape
+		var box := PhysicsServer3D.body_get_shape(rid, index)
+		if PhysicsServer3D.shape_get_type(box) != PhysicsServer3D.SHAPE_BOX:
+			continue
+		var half: Vector3 = PhysicsServer3D.shape_get_data(box)
+		var to_world: Transform3D = PhysicsServer3D.body_get_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM) * PhysicsServer3D.body_get_shape_transform(rid, index)
+		var nearest := to_world * (to_world.affine_inverse() * middle).clamp(-half, half)
+		var flat := Vector3(middle.x - nearest.x, 0.0, middle.z - nearest.z)
+		if away == Vector3.ZERO or flat.length() < away.length():
+			away = flat
+	var gap := away.length()
+	if gap < 0.0001 or gap >= radius:
+		return
+	global_position += away / gap * (radius - gap + 0.005)
 
 
 ## Game.busy (a dialogue or menu is open). Looked up by path, because the
