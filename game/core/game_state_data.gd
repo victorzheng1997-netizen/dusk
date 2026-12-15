@@ -84,8 +84,11 @@ func reward(amount: int) -> PackedStringArray:
 	for c: Creature in party:
 		var name: String = c.own_name()
 		var knew := c.known.duplicate()
+		var was := c.stats()
 		if not c.gain_xp(amount).is_empty():
 			lines.append("%s reaches level %d." % [name, c.level])
+			if c.gains_since(was) != "":
+				lines.append(c.gains_since(was))
 		for id in c.known:
 			if not id in knew:
 				lines.append("%s learns %s." % [name, GameData.move(id).name])

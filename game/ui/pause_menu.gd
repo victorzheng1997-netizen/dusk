@@ -90,6 +90,7 @@ var _readout: Label
 var _keys: Label
 var _controls: String
 var _roster := PartyRoster.new()
+var _card: StatsCard
 var _resting := preload("res://ui/resting_list.gd").new()
 var _resting_note: Label
 ## Asking who makes room for the friend who just joined.
@@ -156,6 +157,9 @@ func _ready() -> void:
 	_roster.size = _detail.size
 	panel.add_child(_roster)
 	_build_resting()
+	_card = StatsCard.new()
+	_root.add_child(_card)
+	_card.hide()
 	var controls := Style.panel(_root, Rect2(0, 318, 640, 42))
 	controls.name = "Controls"
 	_keys = Style.label(controls, "", Rect2(28, 4, 584, 34), 19, Style.PAPER, "")
@@ -205,6 +209,7 @@ func open() -> bool:
 	_readout.get_parent().hide()
 	_sections.hide()
 	_resting.get_parent().hide()
+	_card.hide()
 	_newcomer = false
 	_guide.hide()
 	_moves.hide()
@@ -263,8 +268,12 @@ func _show_party(member: int, rested := -1) -> void:
 		rested = s.resting.size() - 1
 	_roster.selected = member
 	_roster.refresh(s.party, party_lines())
-	_resting.get_parent().visible = not s.resting.is_empty()
-	_root.get_node("Detail").position.x = 114 if s.resting.is_empty() else 16
+	# The friend's card, or the list at Ada's while trading places with it.
+	var trading := _newcomer or rested >= 0
+	_resting.get_parent().visible = trading
+	_card.visible = not trading
+	_card.show_friend(s.party[member], s.resting)
+	_root.get_node("Detail").position.x = 16
 	_resting.refresh(s.resting, rested)
 	if _newcomer:
 		var friend: String = s.resting[-1].own_name()
@@ -308,7 +317,7 @@ func _run_party() -> void:
 			party_changed.emit()
 		else:
 			_moves.open(s.party[_roster.selected], _keys)
-			for other: Control in [_root.get_node("Detail"), _nav, _resting.get_parent()]:
+			for other: Control in [_root.get_node("Detail"), _nav, _resting.get_parent(), _card]:
 				other.hide()
 	elif Input.is_action_just_pressed("case_file") and not choosing and not _newcomer and _trading() and s.can_rest(_roster.selected):
 		Controls.click("choose")
@@ -348,6 +357,7 @@ func _leave_detail() -> void:
 	_shade.color.a = 0.16
 	_nav.show()
 	_resting.get_parent().hide()
+	_card.hide()
 	_focus_item(_menu.selected())
 	Controls.prompt(_keys, _controls)
 
@@ -379,6 +389,7 @@ func open_title_options() -> void:
 	_opened_frame = Engine.get_process_frames()
 	_root.show()
 	_resting.get_parent().hide()
+	_card.hide()
 	_on_chosen("Options")
 
 

@@ -20,10 +20,13 @@ static func type_icon(type: String) -> Texture2D:
 	return load(p) if ResourceLoader.exists(p) else null
 
 
-## What a move does, in words. Physical moves say so first, because some
-## traits only work against them.
+## What a move does, in words. A hit says first whether it's physical or
+## elemental, which decides the stats it uses (and some traits).
+const KINDS := {"physical": "Physical. ", "focus": "Elemental. "}
+
+
 static func about(m: Dictionary, note := "") -> String:
-	return ("Physical. " if m.get("category", "") == "physical" else "") + (note if note != "" else str(m.get("note", "")))
+	return (KINDS.get(m.get("category", ""), "") + (note if note != "" else str(m.get("note", "")))).strip_edges()
 
 
 ## What an enemy's next move looks like: its type if it's a hit, or what it does.

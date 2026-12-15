@@ -9,6 +9,15 @@ Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 - Waiting on Vic: the Chapter 1 playtest, the seven-part prologue, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel, and whether Rook's small slide when a conversation opens matters.
 - The test suite's leaks at exit are gone except the three dummy shaders (see [Open items](#open-items)). A node made in a member line (`var x := Control.new()`) leaks if it never joins the tree, so make nodes in `_ready` when a script might be swapped or a node might go unused.
 
+## Stats on the Party page | 15 December 2026
+
+Vic chose numbers with a plain sentence on top, after A and B mockups.
+
+- Pause > Party shows a card beside the list for whoever the cursor is on: a sentence from the species (`StatsCard.sentence`), then Attack, Defence, Elemental attack, Elemental defence and Speed at the current level. Who is resting at Ada's is named at the foot. The full list at Ada's takes the card's place only while trading places.
+- Focus and Resolve are now Elemental attack and Elemental defence for players. The keys in the data (`foc`, `res`, category `focus`) are unchanged. Move notes start with Physical or Elemental. The names live in `Creature.STAT_NAMES`.
+- A level now adds a line after "Wick reaches level 13." such as "HP +2, Attack +1, Elemental attack +2, Speed +2." (`Creature.gains_since`). Growth stays fixed by species and level.
+- `tools/test.sh --only=stats_card` covers it.
+
 ## Small fixes | 14 December 2026
 
 - **Furniture.** A walker that presses a direction and doesn't move now steps off the nearest box, so a table corner can't hold Rook (`walker.gd`, `test_furniture_corners`).

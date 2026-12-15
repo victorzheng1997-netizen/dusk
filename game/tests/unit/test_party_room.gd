@@ -150,7 +150,7 @@ func test_swap_from_the_party_page():
 	p.open()
 	p._on_chosen("Party")
 	await tree.process_frame
-	T.ok(p._resting.get_parent().visible)
+	T.ok(p._card.visible and "Drownbell" in p._card.find_child("Resting", true, false).text, "the card names who's at Ada's")
 	T.eq(p._roster.selected, 0)
 	T.ok(not "Trade" in p._keys.text)
 	await _press("case_file")
@@ -163,6 +163,7 @@ func test_swap_from_the_party_page():
 	T.ok("Trade" in p._keys.text)
 	await _press("case_file")
 	T.eq(p._resting.selected, 0)
+	T.ok(p._resting.get_parent().visible and not p._card.visible, "the list replaces the card while trading")
 	await _press("cancel")
 	T.eq([p._resting.selected, p._roster.selected, p._sub], [-1, 2, "party"], "one step back")
 	await _press("case_file")

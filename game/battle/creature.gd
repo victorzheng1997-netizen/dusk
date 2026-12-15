@@ -4,6 +4,8 @@ extends RefCounted
 ## brings up to four. Conditions live and die with the fight (BattleRules).
 
 const MAX_MOVES := 4
+## Stat keys in species.json, and the names players see.
+const STAT_NAMES := {"atk": "Attack", "def": "Defence", "foc": "Elemental attack", "res": "Elemental defence", "spd": "Speed"}
 
 var species_id := ""
 var level := 1
@@ -56,6 +58,25 @@ func max_hp() -> int:
 
 func stat(key: String) -> int:
 	return int(floor(2.0 * _base(key) * level / 100.0)) + 5
+
+
+## Every stat as it stands, with HP, to compare after a level.
+func stats() -> Dictionary:
+	var out := {"hp": max_hp()}
+	for key in STAT_NAMES:
+		out[key] = stat(key)
+	return out
+
+
+## What went up since `before`, for example "HP +2, Attack +1, Speed +2."
+## Each name keeps its number on the same line.
+func gains_since(before: Dictionary) -> String:
+	var now := stats()
+	var out := []
+	for key in now:
+		if now[key] > before.get(key, now[key]):
+			out.append(("%s +%d" % ["HP" if key == "hp" else STAT_NAMES[key], now[key] - before[key]]).replace(" ", "\u00a0"))
+	return ", ".join(out) + "." if not out.is_empty() else ""
 
 
 func fainted() -> bool:

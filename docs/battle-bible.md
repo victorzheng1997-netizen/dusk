@@ -55,7 +55,7 @@ Enemies show plans. Rook and up to two companions act in any order before the su
 
 ### Damage
 
-Use [creature stats](../game/battle/creature.gd). Physical compares Attack to Defence and focus compares Focus to Resolve. Speed affects damage, not action order. A slower attacker deals 0.85×. Soaked makes the user slower than a dry opponent and halves outgoing Fire damage. Two soaked creatures skip the speed penalty.
+Use [creature stats](../game/battle/creature.gd). Physical moves compare Attack to Defence. Elemental moves (`"category": "focus"` in `moves.json`) compare Elemental attack to Elemental defence (`foc` and `res`). Players see these names on the Party page card and in move notes. Each level raises every stat by the species formula, and the line after "reaches level" says what went up. Growth is fixed (Vic, 15 December). Speed affects damage, not action order. A slower attacker deals 0.85×. Soaked makes the user slower than a dry opponent and halves outgoing Fire damage. Two soaked creatures skip the speed penalty.
 
 ```text
 maxHP = floor(2 × baseHP × level / 100) + level + 10

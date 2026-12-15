@@ -513,6 +513,10 @@ func _show_growth(p: Plate) -> void:
 func _level_up(id: String, level: int) -> void:
 	var p: Plate = _plates[id]
 	p.level.text = "Lv %d" % level
+	# The level's extra health, as the line after the fight says.
+	var u: BattleRules.Unit = rules.units[id]
+	var top := u.c.max_hp()
+	p.hp.text = "%d/%d" % [maxi(u.hp, 0) + top - u.top, top]
 	p.state.text = "Level up!"
 	p.state.add_theme_font_size_override("font_size", 13)
 	p.state.add_theme_color_override("font_color", GOLD)

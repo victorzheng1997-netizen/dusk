@@ -180,9 +180,9 @@ func test_the_trait_under_the_four_switches_to_the_other():
 	_done(p)
 
 
-func test_physical_moves_say_so_wherever_their_note_is_shown():
+func test_hits_say_physical_or_elemental_wherever_their_note_is_shown():
 	T.eq(UiArt.about(GameData.move("pinch")), "Physical. A hard nip.")
-	T.eq(UiArt.about(GameData.move("ember_flick")), "Burns for three rounds.", "focus moves are unmarked")
+	T.eq(UiArt.about(GameData.move("ember_flick")), "Elemental. Burns for three rounds.")
 	T.eq(UiArt.about(GameData.move("hold_fast")), "Takes half damage this round.")
 	T.ok(BattleHud._about_move(GameData.move("lunge")).begins_with("Physical. A solid hit."))
 	var p := await _open(12)
