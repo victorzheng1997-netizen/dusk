@@ -1,5 +1,5 @@
 {
-	"name":"cannery", "beat":0.5,
+	"name":"cannery", "beat":0.5, "max_seconds":480,
 	"steps":[
 		{"set_flags":["intro_done","lad_gone","service_done","gate_open","marsh_arrived","ded_sabotage"]},
 		{"teleport":[19.38,1.6]},{"face":"gull"},{"talk":true},{"choose":1},{"talk":true},{"choose":1},{"talk":true},

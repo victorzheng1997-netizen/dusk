@@ -1,5 +1,5 @@
 {
-	"name":"marsh", "beat":0.58,
+	"name":"marsh", "beat":0.58, "max_seconds":480,
 	"steps":[
 		{"set_flags":["lad_gone","intro_done","lad_quay_won","homecoming"]},{"add_clues":["working_late","ada_note"]},{"teleport":[18.4,1.6]},
 		{"walk_to":"gull","stop_distance":1.14},{"face":"gull"},{"talk":true},{"choose":1},{"talk":true},{"choose":1},{"talk":true},{"wait":0.85},

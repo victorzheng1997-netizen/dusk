@@ -46,6 +46,17 @@ ff="$(dusk_find_ffmpeg "$repo")"
 [ -n "$py" ] || { echo "shoot.sh: no python (run tools/setup.sh)" >&2; exit 1; }
 [ -n "$ff" ] || { echo "shoot.sh: no ffmpeg (run tools/setup.sh or set FFMPEG=...)" >&2; exit 1; }
 
+# A stalled shot records forever (~1 GB a minute of raw movie). Stop it
+# after 240 seconds a shot (a shot list's "max_seconds" for a long one), or
+# SHOOT_MAX_SECONDS if set, or 6 GB, whichever comes first.
+max_s="${SHOOT_MAX_SECONDS:-$("$py" -c '
+import json, sys
+total = 0
+for path in sys.argv[1:-1]:
+    total += int(json.load(open(path)).get("max_seconds", 240))
+print(total)
+' "$@")}"
+
 mkdir -p "$out_dir"
 out_abs="$(cd "$out_dir" && pwd)"
 
@@ -89,9 +100,7 @@ godot --path game --resolution "$res" --disable-vsync \
 	"--dev-shot-stills=$stills" \
 	>"$tmp/godot.log" 2>&1 &
 gpid=$!
-# A stalled shot records forever (~1 GB a minute of raw movie). Stop it
-# after SHOOT_MAX_SECONDS (default 240) or 6 GB, whichever comes first.
-max_s="${SHOOT_MAX_SECONDS:-240}"
+
 waited=0
 while kill -0 "$gpid" 2>/dev/null; do
 	sleep 1

@@ -44,6 +44,7 @@ Single shot object:
 - `name` (optional string): output clip filename stem (defaults to the JSON filename).
 - `beat` (optional float, default `1.2`): seconds to hold each fully typed dialogue line before advancing.
 - `timeout` (optional float, default `15.0`): default timeout in seconds for `walk_to`.
+- `max_seconds` (optional int, default `240`): how long `tools/shoot.sh` lets Godot record this shot, in real seconds, before it stops a stall. A batch adds up its shots. `marsh.json` and `cannery.json` run about four and a half minutes, so they ask for 480. The 6 GB limit on the raw movie still applies, so record long shots on their own.
 - `steps` (array): ordered list of step objects. A bare JSON array `[ ... ]` is also accepted.
 
 Multi-shot batch object (runs all shots in one Godot process, reloading Harbour cleanly between shots):
