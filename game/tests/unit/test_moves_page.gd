@@ -178,3 +178,18 @@ func test_the_trait_under_the_four_switches_to_the_other():
 	T.eq(p._moves.leaving, 0, "round to the first move")
 	T.eq(wick.moves, Creature.create("wick", 12).moves, "the moves are untouched")
 	_done(p)
+
+
+func test_physical_moves_say_so_wherever_their_note_is_shown():
+	T.eq(UiArt.about(GameData.move("pinch")), "Physical. A hard nip.")
+	T.eq(UiArt.about(GameData.move("ember_flick")), "Burns for three rounds.", "focus moves are unmarked")
+	T.eq(UiArt.about(GameData.move("hold_fast")), "Takes half damage this round.")
+	T.ok(BattleHud._about_move(GameData.move("lunge")).begins_with("Physical. A solid hit."))
+	var p := await _open(12)
+	await _press("confirm")
+	T.ok(_texts(p._moves).has("Physical. A solid hit."), "Lunge, first in Wick's four")
+	_done(p)
+
+
+func _texts(n: Node) -> Array:
+	return n.find_children("*", "Label", true, false).map(func(l): return l.text)

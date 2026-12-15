@@ -739,7 +739,7 @@ func _describe(here: bool) -> String:
 
 
 static func _about_move(d: Dictionary) -> String:
-	return d.note + (" Builds %d effort." % d.gain if d.get("gain", 0) > 0 else "")
+	return UiArt.about(d) + (" Builds %d effort." % d.gain if d.get("gain", 0) > 0 else "")
 
 
 func _idle() -> String:

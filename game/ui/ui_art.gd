@@ -20,6 +20,12 @@ static func type_icon(type: String) -> Texture2D:
 	return load(p) if ResourceLoader.exists(p) else null
 
 
+## What a move does, in words. Physical moves say so first, because some
+## traits only work against them.
+static func about(m: Dictionary, note := "") -> String:
+	return ("Physical. " if m.get("category", "") == "physical" else "") + (note if note != "" else str(m.get("note", "")))
+
+
 ## What an enemy's next move looks like: its type if it's a hit, or what it does.
 static func plan_icon(m: Dictionary) -> Texture2D:
 	if m.get("then", "") != "":

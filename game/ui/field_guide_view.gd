@@ -120,7 +120,7 @@ func _draw_page() -> void:
 			if count:
 				var move := GameData.move(e.moves[part])
 				book.text(move.name + "   /   " + move.type, 87, 151, 194, 18, Journal.WINE)
-				_body(panel, move.get("note", Guide.MOVE_NOTES.get(move.id, "")), 178)
+				_body(panel, UiArt.about(move, move.get("note", Guide.MOVE_NOTES.get(move.id, ""))), 178)
 			else:
 				_body(panel, "Moves appear here after you see this creature use them in battle.", 158)
 

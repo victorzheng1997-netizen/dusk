@@ -162,7 +162,7 @@ func _about(side: Panel, id: String, tag: String, y: float, ink: Color) -> void:
 	var says := Style.label(side, "", Rect2(13, y + 67, 160, 64), 13)
 	says.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	says.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	says.text = m.note
+	says.text = UiArt.about(m)
 
 
 func _about_trait(side: Panel, id: String, tag: String, y: float, ink: Color) -> void:
