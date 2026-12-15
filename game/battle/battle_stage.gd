@@ -520,6 +520,9 @@ func pose_rook(action: String) -> void:
 	_rook_does = action
 	if _rook_moves:
 		_rook_moves.kill()
+	# The world kneels and taps twice itself, in time with the two_taps sound.
+	if action == "tap":
+		return
 	if not _rook._has_frame("pose_%s_0" % action):
 		_rook.set_pose(action)
 		return

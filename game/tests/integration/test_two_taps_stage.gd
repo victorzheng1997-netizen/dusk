@@ -46,6 +46,14 @@ func test_two_taps_plays_out():
 	await _until(func(): return b.hud._text.text == "Rook taps their knee twice.")
 	T.ok(_h.stage.fighters.p0.boost > 1.0, "her flame flares")
 	T.eq(_h.stage._rook_does, "tap")
+	var seen := [_h.stage._rook.pose]
+	for i in 120:
+		await _tree().process_frame
+		if _h.stage._rook.pose != seen[-1]:
+			seen.append(_h.stage._rook.pose)
+	var at := seen.find("kneel")
+	T.ok(at > 0 and seen.slice(at, at + 6) == ["kneel", "lift", "tap", "lift", "tap", "kneel"], str(seen))
+	T.ok(seen.slice(1, at).all(func(p): return p in ["ready", "bend", "lower", "crouch"]), "straight down, no stand in between: %s" % [seen])
 	T.eq(cues, ["two_taps"])
 	b.text_time = 0.0
 	await _until(func(): return b.pending())

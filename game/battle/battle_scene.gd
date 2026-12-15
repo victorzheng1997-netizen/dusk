@@ -494,7 +494,8 @@ func _rook(e: Dictionary) -> void:
 			stage.flare(on)
 			_wick_says("I'm here.")
 			hud.refresh(e.now)
-			await hud.hold(0.6)
+			# Long enough for the kneel and both taps (HarbourActing.sound).
+			await hud.hold(1.1)
 			return
 		"whistle":
 			cue.emit("ada_whistle")
