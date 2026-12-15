@@ -28,7 +28,7 @@
     "on_friend": "haarmoth_join", "on_leave": "wild_leave"
   },
   "marsh_gate": {
-    "enemies": [{"species": "haarmoth", "level": 13, "health": 2.5, "might": 1.28, "guard": 5, "acts": 2, "plans": {"gust": 5, "low_growl": 3, "hold_fast": 2}}],
+    "enemies": [{"species": "haarmoth", "level": 13, "health": 2.5, "might": 1.15, "guard": 5, "acts": 2, "plans": {"gust": 5, "low_growl": 3, "hold_fast": 2}}],
     "opponent": "ferris", "bust": "ferris_neutral",
     "remarks": [
       {"when": "start", "say": "I can't lose this job, Rook."},
