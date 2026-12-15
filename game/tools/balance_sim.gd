@@ -245,6 +245,10 @@ func _fight(id: String, party: Array, player: String, friend: bool) -> Dictionar
 	var r := BattleRules.create(b, party, rng.randi())
 	r.events_on = false
 	r.can_confront = not b.get("confront", {}).get("ways", []).is_empty()
+	# How close it came, read at the end of every round, before the breather
+	# a win gives (which also stands up anyone who fainted).
+	var low := 1.0
+	var went_down := false
 	while r.result == "" and r.round_no < MAX_ROUNDS:
 		while not r.empty_places.is_empty():
 			r.send_in(r.reserves()[0].id)
@@ -260,12 +264,26 @@ func _fight(id: String, party: Array, player: String, friend: bool) -> Dictionar
 						r.act(c[0], c[1], c[2])
 		if r.result == "":
 			r.end_round()
+		var now := _health(r)
+		low = minf(low, now.hp)
+		went_down = went_down or now.down
+	var end := _health(r)
 	r.settle()
-	var hp := 0.0
-	for c: Creature in party:
-		hp += c.hp / float(c.max_hp()) / party.size()
-	return {"result": r.result if r.result != "" else "lost", "turns": r.round_no, "hp": hp,
-		"down": party.filter(func(c): return c.fainted()).size()}
+	return {"result": r.result if r.result != "" else "lost", "turns": r.round_no,
+		"hp": end.hp, "low": low, "down": went_down}
+
+
+## The friends' health together, 0 to 1, and whether any of them is down.
+static func _health(r: BattleRules) -> Dictionary:
+	var hp := 0
+	var top := 0
+	var down := false
+	for u: BattleRules.Unit in r.units.values():
+		if not u.foe:
+			hp += maxi(u.hp, 0)
+			top += u.top
+			down = down or not u.up()
+	return {"hp": hp / float(maxi(top, 1)), "down": down}
 
 
 # Players -------------------------------------------------------------------
@@ -372,7 +390,9 @@ func _print_table(now: Dictionary, before: Dictionary, sets: PackedStringArray) 
 	print("%s, %d playthroughs per row" % [route.get("name", "Route"), runs])
 	if not before.is_empty():
 		print("Trying %s. Brackets show the change from the game as it is." % ", ".join(sets))
-	print("First try: fights won (or befriended) the first time. HP and down: the party after a win.")
+	print("First try: fights won (or befriended) the first time. The rest describe wins, before the")
+	print("breather a win gives: HP the party's health at the end, low its lowest at the end of a round,")
+	print("down how often a friend fainted along the way.")
 	var heading := ""
 	var hard := []
 	for key: String in now:
@@ -382,13 +402,14 @@ func _print_table(now: Dictionary, before: Dictionary, sets: PackedStringArray) 
 		if heading != part[0] + part[1]:
 			heading = part[0] + part[1]
 			print("\n%s, %s" % [part[0], "uses every rest" if part[1] == "rests" else "skips optional rests"])
-			print("  %-9s%-15s%-19s%-7s%-7s%-5s%s" % ["player", "fight", "first try", "tries", "turns", "HP", "down"])
+			print("  %-9s%-18s%-19s%-7s%-7s%-6s%-6s%s" % ["player", "fight", "first try", "tries", "turns", "HP", "low", "down"])
 		var s := summary(now[key])
 		var first := "%3.0f%%" % s.first
 		if before.has(key):
 			first += " (%+.0f)" % (s.first - summary(before[key]).first)
-		print("  %-9s%-15s%-19s%-7s%-7d%-5s%.1f" % [part[2], part[3], first, "%.1f" % s.tries, s.turns,
-			"%.0f%%" % s.hp if s.first > 0 else "-", s.down])
+		var won: bool = s.first > 0
+		print("  %-9s%-18s%-19s%-7s%-7d%-6s%-6s%s" % [part[2], part[3], first, "%.1f" % s.tries, s.turns,
+			"%.0f%%" % s.hp if won else "-", "%.0f%%" % s.low if won else "-", "%.0f%%" % s.down if won else "-"])
 		if part[1] == "rests" and part[2] == "casual" and s.first < TOO_HARD:
 			hard.append("%s on '%s' (%.0f%%)" % [part[3], part[0], s.first])
 	print("\nBelow %.0f%% for a casual player who rests: %s" % [TOO_HARD, ", ".join(hard) if not hard.is_empty() else "none"])
@@ -400,16 +421,18 @@ static func summary(results: Array) -> Dictionary:
 	turns.sort()
 	var tries := 0.0
 	var hp := 0.0
+	var low := 0.0
 	var down := 0.0
 	for r in results:
 		tries += r.tries
 	for r in won:
 		hp += r.hp
-		down += r.down
+		low += r.low
+		down += 1.0 if r.down else 0.0
 	var n := float(results.size())
 	var w := maxf(won.size(), 1.0)
 	return {"first": 100.0 * won.size() / n, "tries": tries / n, "turns": turns[turns.size() / 2],
-		"hp": 100.0 * hp / w, "down": down / w}
+		"hp": 100.0 * hp / w, "low": 100.0 * low / w, "down": 100.0 * down / w}
 
 
 ## What every hit does both ways, for everyone who could be in the fight.

@@ -26,6 +26,20 @@ fight that player wins less than 60% of the time on the first try.
 | casual | Usually the strongest hit, sometimes anything. Uses Rook when the need is plain. |
 | planner | Tries orders ahead of time against what the enemies have shown. Slow: `--quick` leaves it out. |
 
+The columns after **first try** describe the wins only, read before the
+breather a win gives back (which also stands up anyone who fainted):
+
+| Column | Meaning |
+|---|---|
+| tries | Attempts until a win, a loss healing the party each time |
+| turns | Rounds the first try lasted, the middle value |
+| HP | The friends' health together at the end of the fight |
+| low | Their lowest at the end of any round: how close it came |
+| down | How often a friend fainted along the way |
+
+A low near the HP means the fight never swung. A big down with a high first
+try means friends in reserve are carrying it.
+
 Every player has the clue that Confront needs. If the planner also loses
 often, the fight is unfair rather than tricky. These are simulated players.
 Vic's playtests decide how a fight feels.
