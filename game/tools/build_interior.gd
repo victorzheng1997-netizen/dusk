@@ -123,7 +123,10 @@ func _shell(w: float, d: float, door: float) -> void:
 	for s in [-1, 1]:
 		_box("Return%d" % s, Vector3(s*(w+0.13), 1.65, 0), Vector3(0.26, 3.3, 2*d+0.44), wall, true)
 		_box("Beam%d" % s, Vector3(s*(w+0.1), 3.38, 0), Vector3(0.43, 0.3, 2*d+0.5), timber)
-		_box("Post%d" % s, Vector3(s*w, 1.8, d), Vector3(0.37, 3.6, 0.44), ink)
+		# One solid corner post from under the floor to the beam's top. It covers
+		# the ends of the side wall, the beam and the floor, so a low or wide
+		# cutscene shot sees one clean edge instead of loose slabs.
+		_box("Post%d" % s, Vector3(s*(w+0.07), 1.62, d+0.02), Vector3(0.52, 3.94, 0.5), ink)
 		var span: float = w-1-s*door
 		_box("Cut%d" % s, Vector3(door+s*(1+span*0.5), 0.11, d), Vector3(span, 0.22, 0.22), timber)
 
