@@ -537,6 +537,12 @@ func pose_rook(action: String) -> void:
 		_rook_moves.set_loops()
 
 
+## Wick's flame jumps when she comes back to Rook's side.
+func flare(who: String) -> void:
+	if fighters.has(who):
+		fighters[who].flare()
+
+
 func encourage(pose: String, who: String, tint: Color, sparks := false) -> void:
 	pose_rook(pose)
 	if not fighters.has(who):

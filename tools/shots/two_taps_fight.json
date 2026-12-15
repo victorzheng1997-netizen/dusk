@@ -1,0 +1,16 @@
+{
+	"name": "two_taps_fight",
+	"beat": 0.8,
+	"steps": [
+		{"controls": "playstation"},
+		{"teleport": [13.0, 1.65]},
+		{"walk_to": "lad", "stop_distance": 1.16},
+		{"face": "lad"},
+		{"wait": 0.35},
+		{"talk": true},
+		{"battle": ["rook read e0", "p0 ember_flick e0", "rook taps p0", "p0 lunge e0", "p0 lunge e0"], "beat": 0.7, "text_time": 1.0,
+			"stills": {"taps": "taps_menu"}},
+		{"talk": true},
+		{"wait": 0.5}
+	]
+}

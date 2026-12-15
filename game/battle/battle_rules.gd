@@ -302,7 +302,7 @@ func commands(who: String) -> Array:
 			ids.erase("call")
 		if not at_home.is_empty():
 			ids.append("whistle")
-		ids = ids.filter(func(id): return round_no >= int(opens.get(id, 0)))
+		ids = ids.filter(func(id): return round_no >= int(opens.get(id, TAPS_OPENS if id == "taps" else 0)))
 	else:
 		ids = units[who].c.moves.duplicate()
 		if units.values().any(func(u): return not u.foe and not u.id in field):

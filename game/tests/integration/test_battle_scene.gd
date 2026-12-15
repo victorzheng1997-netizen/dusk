@@ -414,8 +414,9 @@ func test_rook_stands_and_acts_with_poses_of_their_own():
 		_h.stage.pose_rook(BattleScene.ROOK_POSE[id])
 		var kind: String = BattleScene.ROOK_POSE[id]
 		T.ok(_h.rook._has_frame("pose_" + _h.rook.pose), kind)
-		# Kneeling is for winning over an animal. Everything else needs its own.
-		T.ok(id == "befriend" or _h.rook._has_frame("pose_%s_1" % kind), kind)
+		# Kneeling is for winning over an animal, and Two Taps borrows the
+		# knee tap from the quay. Everything else needs its own.
+		T.ok(id in ["befriend", "taps"] or _h.rook._has_frame("pose_%s_1" % kind), kind)
 	b.text_time = 1.0
 	T.ok(b.choose("rook", "steady", "p0"))
 	T.ok(_h.rook.pose.begins_with("encourage_"), _h.rook.pose)

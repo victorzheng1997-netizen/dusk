@@ -21,7 +21,7 @@ const PAIR_HINT := "Two can fight at once now. With Cover, one of them takes the
 const SWITCH_HINT := "The rest wait in reserve. Switch takes a turn. After a faint, the next one comes in for free."
 const WILD_HINT := "Get it to half its health, or break its guard, and Rook can try to Befriend it."
 
-const ROOK_POSE := {"read": "study", "steady": "encourage", "call": "cover", "patch": "patch", "whistle": "whistle", "confront": "confront", "befriend": "offer"}
+const ROOK_POSE := {"read": "study", "steady": "encourage", "taps": "tap", "call": "cover", "patch": "patch", "whistle": "whistle", "confront": "confront", "befriend": "offer"}
 const FRIEND_LINES := {
 	"offer": "Rook holds out some food.",
 	"wait": "Rook sits very still.",
@@ -434,6 +434,14 @@ func _rook(e: Dictionary) -> void:
 			if e.revived:
 				stage.rise(on)
 			hud.line("Rook gets %s back up." % name if e.revived else "Rook patches %s up." % name, "rook")
+		"taps":
+			cue.emit("two_taps")
+			hud.line("Rook taps their knee twice.", "rook")
+			stage.pose_rook(ROOK_POSE.taps)
+			stage.flare(on)
+			hud.refresh(e.now)
+			await hud.hold(0.6)
+			return
 		"whistle":
 			cue.emit("ada_whistle")
 			hud.line("Rook whistles for %s." % name, "rook")

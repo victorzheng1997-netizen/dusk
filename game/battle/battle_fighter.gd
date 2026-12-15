@@ -31,6 +31,11 @@ var banked := 1.0:
 	set(to):
 		banked = to
 		_update_flame()
+## Above 1 for a moment when Rook taps their knee and she comes back to them.
+var boost := 1.0:
+	set(to):
+		boost = to
+		_update_flame()
 var covering := false       # standing in front of its partner
 var _frames := {}
 var _breath := 0.0
@@ -110,6 +115,12 @@ func _place() -> void:
 		sparks.position = flame.position
 
 
+## Her candle flares, then settles back over most of a second.
+func flare() -> void:
+	boost = 1.8
+	create_tween().tween_property(self, "boost", 1.0, 0.8).set_ease(Tween.EASE_OUT)
+
+
 func set_condition(hp: int, maximum: int, status: String) -> void:
 	health = clampf(float(hp) / maxi(maximum, 1), 0.0, 1.0)
 	condition = status
@@ -134,7 +145,7 @@ func _update_flame() -> void:
 		heat *= 0.6
 	elif pose == "faint":
 		heat = 0.12
-	heat *= banked
+	heat *= banked * boost
 	flame.flicker = 0.21 if condition == "Shaken" or health < 0.3 else 0.075
 	flame.base_energy = heat * 0.78
 	flame.light_energy = flame.base_energy

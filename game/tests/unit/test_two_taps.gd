@@ -28,9 +28,10 @@ func _taps(ev: Array) -> Dictionary:
 
 func test_not_in_round_one_then_once():
 	var r := _rules()
-	T.ok("taps" in _ids(r), "on Rook's list")
-	T.eq(r.targets("rook", "taps"), [], "not in round one")
+	T.ok(not "taps" in _ids(r), "not on the list in round one")
+	T.eq(r.targets("rook", "taps"), [])
 	r.end_round()
+	T.ok("taps" in _ids(r), "on Rook's list from round two")
 	T.eq(r.targets("rook", "taps"), ["p0"])
 	T.ok(not _taps(r.act("rook", "taps", "p0")).is_empty())
 	r.end_round()
