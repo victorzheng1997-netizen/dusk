@@ -14,7 +14,7 @@ func build(builder, root: Node3D, upstairs: bool) -> void:
 
 func _kitchen() -> void:
 	_window("WestWindow", -1.95, -3.6)
-	_window("EastWindow", 1.75, -3.6)
+	_window("EastWindow", 1.75, -3.6, "horizon")
 	_prop("Hutch", "dresser", -5.03, 0, -2.96)
 	_solid("HutchBody", Vector3(-5, 1, -3.18), Vector3(2.48, 2, 0.86))
 	_spot("ada_cups", -5, -2.83, 2.0)
@@ -46,8 +46,8 @@ func _kitchen() -> void:
 
 
 func _bedroom() -> void:
-	_window("Dormer", -1.36, -2.95)
-	_window("NorthWindow", 3.87, -2.95)
+	_window("Dormer", -1.36, -2.95, "clouds")
+	_window("NorthWindow", 3.87, -2.95, "roofs")
 	_prop("Quilt", "bed", -3.77, 0, -1.55)
 	_solid("BedBody", Vector3(-3.77, 0.48, -1.99), Vector3(2.52, 0.96, 1.46))
 	_spot("rook_bed", -3.77, -1.6, 2.37, 0.84)

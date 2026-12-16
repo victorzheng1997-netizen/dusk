@@ -1124,6 +1124,8 @@ func _before_dawn() -> void:
 		# The same panes as later this morning, before the light gets there.
 		var pane := room.get_node("World/" + id) as Sprite3D
 		pane.texture = load(PROPS + "day_window.png")
+		# The night view is a shader on the pane; daylight is the texture alone.
+		pane.material_override = null
 		pane.modulate = Color(0.2, 0.27, 0.5)
 		var light := room.get_node("Lights/" + id) as OmniLight3D
 		light.light_color = Color("#6488D8")

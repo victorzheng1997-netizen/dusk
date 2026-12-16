@@ -142,8 +142,40 @@ func _lamp(id: String, x: float, y: float, z: float, energy := 3.0) -> void:
 	b._add(lights, light, id)
 
 
-func _window(id: String, x: float, back: float) -> void:
+## What each window looks out on, so no two in a room match. "sea" keeps
+## the painted moonlit sea, "sea_mirrored" flips it; the rest swap the painted view for backdrop
+## art at true pixel size (shaders/window_view.gdshader). sky_at and
+## roofs_at are the texels shown at the top-left of the glass.
+const VIEWS := {
+	"sea": {},
+	# The same sea from the other side of the bay: lighthouse right, moon left.
+	"sea_mirrored": {"mirror": true},
+	# From the hill: the town's roofs below and the sea horizon behind.
+	"horizon": {"sky": "sky_a", "sky_at": Vector2(420, 690), "roofs_at": Vector2(180, 50)},
+	"clouds": {"sky": "sky_b", "sky_at": Vector2(1100, 300)},
+	"high_cloud": {"sky": "sky_b", "sky_at": Vector2(2410, 250)},
+	"roofs": {"sky": "sky_a", "sky_at": Vector2(900, 300), "roofs_at": Vector2(418, 96)},
+	"roofs_cloud": {"sky": "sky_b", "sky_at": Vector2(620, 220), "roofs_at": Vector2(266, 74)},
+}
+
+
+func _window(id: String, x: float, back: float, view := "sea") -> void:
 	_prop(id, "window", x, 0.99, back + 0.11)
+	var look: Dictionary = VIEWS[view]
+	if look.get("mirror", false):
+		(room.get_node(id) as Sprite3D).flip_h = true
+	elif not look.is_empty():
+		var pane := room.get_node(id) as Sprite3D
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://world/shaders/window_view.gdshader")
+		mat.set_shader_parameter("tex", pane.texture)
+		mat.set_shader_parameter("sky", load("res://art/world/backdrops/%s.png" % look.sky))
+		mat.set_shader_parameter("sky_at", look.sky_at)
+		if look.has("roofs_at"):
+			mat.set_shader_parameter("roofs", load("res://art/world/backdrops/hill_roofs.png"))
+			mat.set_shader_parameter("roofs_at", look.roofs_at)
+			mat.set_shader_parameter("use_roofs", true)
+		pane.material_override = mat
 	_box(id + "Sill", Vector3(x, 0.94, back + 0.16), Vector3(1.94, 0.1, 0.33), oak)
 	var light := OmniLight3D.new()
 	light.light_color = Color("#82B3FD")

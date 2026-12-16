@@ -218,7 +218,7 @@ func _air(root: Node3D) -> void:
 
 func _office() -> void:
 	_window("BackWindow",-3.96,-3.3)
-	_window("EastWindow",3.92,-3.3)
+	_window("EastWindow",3.92,-3.3,"high_cloud")
 	_picture("Files","cannery_cabinet",-1.46,0,-2.73)
 	_picture("TallFiles","cannery_cabinet",1.54,0,-2.73)
 	_picture("Clock","cottage_clock",0,1.48,-3.11)

@@ -132,6 +132,8 @@ func _kitchen(air: Environment) -> void:
 	for window in ["WestWindow", "EastWindow"]:
 		var pane := room.get_node("World/" + window) as Sprite3D
 		pane.texture = load(DAY_WINDOW)
+		# The night view is a shader on the pane; daylight is the texture alone.
+		pane.material_override = null
 		pane.modulate = Color(1.3, 1.26, 1.16)
 		var light := room.get_node("Lights/" + window) as OmniLight3D
 		light.light_color = Color("#FFE9BE")

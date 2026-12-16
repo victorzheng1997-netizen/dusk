@@ -48,3 +48,30 @@ func test_laundry_row_rain_falls_in_front_of_the_bricks():
 	if splash:
 		T.ok(absf(splash.position.y - 1.30) <= 0.15, "at the foot of the opening: %s" % splash.position)
 	room.free()
+
+
+## Vic 12-15: most windows looked out on the same moonlit sea. No two
+## windows in one room may show the same view.
+func test_windows_in_a_room_look_out_on_different_views():
+	var rooms := {"cottage": ["WestWindow", "EastWindow"], "bedroom": ["Dormer", "NorthWindow"],
+		"office": ["BackWindow", "EastWindow"]}
+	for map_id in rooms:
+		var room: Node3D = load("res://maps/%s.tscn" % map_id).instantiate()
+		var seen := []
+		for id in rooms[map_id]:
+			var pane := room.get_node("World/" + id) as Sprite3D
+			var mat := pane.material_override as ShaderMaterial
+			var look := "painted, mirrored" if pane.flip_h else "painted"
+			if mat:
+				look = "%s %s" % [mat.get_shader_parameter("sky").resource_path, mat.get_shader_parameter("sky_at")]
+			T.ok(look not in seen, "%s %s has its own view (%s)" % [map_id, id, look])
+			seen.append(look)
+		room.free()
+	# The inn's two rooms face different ways, and the taproom looks across at the town.
+	var inn: Node3D = load("res://maps/inn.tscn").instantiate()
+	var tap := (inn.get_node("World/Rain") as Sprite3D).material_override as ShaderMaterial
+	T.ok(tap != null and tap.get_shader_parameter("use_roofs"), "the taproom looks out on roofs")
+	inn.free()
+	var upstairs: Node3D = load("res://maps/inn_room.tscn").instantiate()
+	T.ok((upstairs.get_node("World/Sea") as Sprite3D).flip_h, "the inn room sees the bay from the other side")
+	upstairs.free()

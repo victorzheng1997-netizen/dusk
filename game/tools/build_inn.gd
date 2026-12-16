@@ -50,7 +50,7 @@ func _taproom() -> void:
 	_cloth("mat", 0, 3.94)
 	_spot("inn_out", 0, 4.6, 2.15)
 	_stairs(6.4, "inn_up")
-	_window("Rain", 3.07, -4.6)
+	_window("Rain", 3.07, -4.6, "roofs_cloud")
 	_cloth("rug", 0, -1.7)
 	_fire()
 	_bar()
@@ -114,7 +114,7 @@ func _fire() -> void:
 
 
 func _lodging() -> void:
-	_window("Sea", -0.88, -2.95)
+	_window("Sea", -0.88, -2.95, "sea_mirrored")
 	_prop("Clock", "clock", 1.12, 1.45, -2.7)
 	_item("Bed", "bed", -2.9, 0, -1.46)
 	_solid("Mattress", Vector3(-2.9, 0.54, -1.95), Vector3(3.5, 1.08, 1.24))
