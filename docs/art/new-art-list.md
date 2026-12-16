@@ -167,3 +167,27 @@ at gameplay distance, with a lamp pool and a dark corner in frame.
   to match the chapel. These go on the existing pew blocks, since a pew is
   about Rook's size.
 - **Goes:** `game/art/world/textures/pew_end.png` and `pew_back.png`.
+
+## 13. Soft edges for the marsh banks (texture and props)
+
+- **Why:** each grassy bank in the marsh is a flat slab with a straight,
+  square side, so from the camera it reads as a raised tile, not ground
+  that runs into the water. Octopath breaks those edges with mud, roots
+  and turf that hangs over the waterline. The lamp pools (23b8611) now
+  light the banks, which makes the hard edge easier to see.
+- **Spec:** one sheet with:
+  - a seamless bank side, 128 by 14 px (the banks stand 0.21 m high at
+    64 texels per metre): wet mud and roots under a thin lip of turf,
+    darker towards the water
+  - four edge pieces to sit over the straight sides, each about 96 by
+    40 px: a turf lip hanging over the water, a mud shelf with stones, a
+    tangle of roots, and a slumped bit of bank
+  - two outside corners, about 64 by 48 px, that round off a bank's
+    square corners
+  Mid values with no night shading, light from the upper left, matched to
+  the existing marsh reeds and sedge.
+- **Goes:** `game/art/world/textures/marsh_bank_side.png` (with a height map
+  in `game/art/world/heights/`), and `game/art/world/props/bank_lip.png`,
+  `bank_shelf.png`, `bank_roots.png`, `bank_slump.png` and
+  `bank_corner_a.png` and `_b`. Claude puts them along the banks in
+  `build_marsh.gd` (`_edge`), where the reeds already go.
