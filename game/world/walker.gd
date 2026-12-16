@@ -65,7 +65,7 @@ func _ready() -> void:
 
 static func actor_material(tex: Texture2D, candle: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://world/shaders/sway.gdshader")
+	mat.shader = preload("res://world/shaders/actor.gdshader")
 	mat.set_shader_parameter("amp_px", 0.0)
 	mat.set_shader_parameter("actor", true)
 	mat.set_shader_parameter("candle", candle)

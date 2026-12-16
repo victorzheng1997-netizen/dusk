@@ -42,6 +42,13 @@ var _target: Walker
 var _side := -1.0
 var _lateral := 0.0
 var _still_time := 0.0
+## Lamp posts that could stand between the camera and us. Our sprite is about
+## a metre wide, so its centre keeps POST_CLEAR from a post's; never more than
+## POST_REACH from the leader.
+const POST_CLEAR := 0.75
+const POST_REACH := 1.7
+var _post_cache: Array[Vector3] = []
+var _posts_found := false
 ## A temporary mark on the floor during a conversation in tight quarters.
 var story_mark := Vector3.INF
 @onready var _embers := get_node_or_null("Embers") as GPUParticles3D
@@ -86,8 +93,61 @@ func goal() -> Vector3:
 	if _target == null:
 		return global_position
 	if _still_time >= idle_delay:
-		return _target.global_position + Vector3(_side * idle_gap, 0, 0)
+		return beside_spot()
 	return trail_point() + Vector3(_side * _lateral, 0, 0)
+
+
+## Where to stand beside the stopped leader: idle_gap to our side, unless a
+## lamp post nearer the camera would hide us there. Then step past the post,
+## or try the other side, never more than POST_REACH from the leader.
+func beside_spot() -> Vector3:
+	var at := _target.global_position
+	var first := at + Vector3(_side * idle_gap, 0, 0)
+	var post = _hiding_post(first)
+	if post == null:
+		return first
+	for side in [_side, -_side]:
+		var spot := at + Vector3(side * idle_gap, 0, 0)
+		post = _hiding_post(spot)
+		if post == null:
+			if _free(spot):
+				return spot
+			continue
+		for x in [post.x + side * POST_CLEAR, post.x - side * POST_CLEAR]:
+			var reach: float = (x - at.x) * side
+			var c := Vector3(x, at.y, at.z)
+			if reach >= 0.8 and reach <= POST_REACH and _hiding_post(c) == null and _free(c):
+				return c
+	return first
+
+
+## Nobody else (Tobias, say) stands where we would.
+func _free(spot: Vector3) -> bool:
+	for n in get_parent().get_children() + (get_parent().get_node("Npcs").get_children() if get_parent().has_node("Npcs") else []):
+		if n is Walker and n != self and n != _target and (n as Walker).visible:
+			var d := (n as Walker).global_position - spot
+			if Vector2(d.x, d.z).length() < 0.8:
+				return false
+	return true
+
+
+## A post between the camera and spot that would cover us, or null.
+func _hiding_post(spot: Vector3) -> Variant:
+	for p in _posts():
+		if p.z > spot.z + 0.2 and p.z - spot.z < 3.5 and absf(p.x - spot.x) < POST_CLEAR:
+			return p
+	return null
+
+
+## Lamp posts on this map, found once (they never move).
+func _posts() -> Array[Vector3]:
+	if not _posts_found and is_inside_tree() and get_parent():
+		_posts_found = true
+		for n in get_parent().find_children("*", "Sprite3D", true, false):
+			var t := (n as Sprite3D).texture
+			if t and t.resource_path.ends_with("/lamp_post.png"):
+				_post_cache.append((n as Sprite3D).global_position)
+	return _post_cache
 
 
 ## The point follow_distance back along the trail from the leader, or our own

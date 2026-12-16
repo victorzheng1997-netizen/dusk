@@ -6,6 +6,9 @@ extends Node
 const DOWN := ["ready", "bend", "lower", "crouch", "kneel"]
 const UP := ["crouch", "lower", "bend", "ready", ""]
 const BEAT := 0.095
+const POST_GHOST := 0.3
+## How much of a lamp's light shaft stays in that close-up.
+const SHAFT_GHOST := 0.15
 const PIKE_STEP := 0.18
 const PIKE_PRESS_STEP := 0.08
 const PIKE_MAX_BACK := 0.28
@@ -20,6 +23,8 @@ var _tracks := {}
 var _original := {}
 var _framed := false
 var _paired := false
+## Lamp posts faded out of a close-up (see _ghost_posts).
+var _ghosts: Array[Node3D] = []
 var _low := false
 ## Rook is leaning over Ada's desk. Wick sniffs the drawer, not Rook's hand.
 var _leaning := false
@@ -155,6 +160,39 @@ func _pair(comfort := false, frame_pair := true, lens := 14.0, pitch := 19.0, ga
 	_approach.tween_property(_wick, "global_position", goal, 0.32).set_trans(Tween.TRANS_SINE)
 	if frame_pair:
 		_close_up(at.lerp(goal, 0.5) + Vector3.UP * 0.12, pitch, lens)
+		_ghost_posts(minf(at.x, goal.x), maxf(at.x, goal.x), at.z)
+
+
+## A lamp post nearer the camera than the pair would cut through them in the
+## close-up, so it fades to a ghost until the scene ends. So does its light
+## shaft, which would wash out a face standing in it.
+func _ghost_posts(x0: float, x1: float, z: float) -> void:
+	for n in get_parent().find_children("*", "Sprite3D", true, false):
+		var post := n as Sprite3D
+		if post.texture == null or not post.texture.resource_path.ends_with("/lamp_post.png"):
+			continue
+		var p := post.global_position
+		if p.z > z + 0.2 and p.z - z < 3.5 and p.x > x0 - Follower.POST_CLEAR and p.x < x1 + Follower.POST_CLEAR:
+			post.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+			create_tween().tween_property(post, "modulate:a", POST_GHOST, 0.25)
+			_ghosts.append(post)
+			for air in get_parent().find_children("LightAir", "", true, false):
+				var at: Vector3 = air.lamp.global_position
+				if Vector2(at.x - p.x, at.z - p.z).length() < 0.4:
+					create_tween().tween_property(air, "dim", SHAFT_GHOST, 0.25)
+					_ghosts.append(air)
+
+
+func _unghost_posts() -> void:
+	for n in _ghosts:
+		if not is_instance_valid(n):
+			continue
+		if n is Sprite3D:
+			n.modulate.a = 1.0
+			n.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		else:
+			n.dim = 1.0
+	_ghosts.clear()
 
 
 func _interrupt(actor: Walker) -> void:
@@ -635,6 +673,7 @@ func finish() -> void:
 	if get_parent().pip:
 		get_parent().pip.reset()
 	_wick.story_mark = Vector3.INF
+	_unghost_posts()
 	for t in _tracks.values():
 		t.kill()
 	_tracks.clear()

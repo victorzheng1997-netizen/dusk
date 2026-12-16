@@ -2,6 +2,15 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Lighting checked with dialogue up | 15 December 2026
+
+Filmed the harbour talk with Tobias and Wick and the whole inn visit with the text up (`dialogue.json`, `inn.json`). The inn and the wide shots read well. The close-up by the east lamp did not: Rook's face and Wick's head burned out white, and the post cut through Wick.
+
+- **No burned-out faces.** People and creatures now use `actor.gdshader` (`sway.gdshaderinc` with `ACTOR_LIGHT`). Its `light()` rolls the total light on a sprite off softly above 1.0 towards 1.6, so a lamp, its pool, Wick's flame and the face fill together cannot push a face to white. Ordinary light is untouched. Props still use `sway.gdshader`.
+- **Lamp pools light the ground, not heads.** The pool spot under each street lamp now grows brighter with distance (`spot_attenuation` -1.5, energy 1.8), so the ground looks as before and a head close to the lamp gets far less.
+- **Tobias's lantern still glows.** Its glass used to glow only from its own light, which the cap now limits. Its amber glass pixels glow instead (`lantern_glow`, set by `Npc` when it carries a `Lantern`).
+- **Posts get out of the way.** In a close-up of Rook and Wick (`HarbourActing._pair`), a lamp post nearer the camera fades to a ghost with its light shaft until the scene ends. When Rook stops, Wick picks a spot beside them that no post hides (`Follower.beside_spot`).
+
 ## Octopath lighting, inside and out | 15 December 2026
 
 Vic asked how the rooms compare with Octopath Traveler. The answer was flat light, so every room and every outdoor map got pools of light. Needs-art gaps went to the [new art list](art/new-art-list.md) (items 9 to 13).

@@ -12,6 +12,10 @@ extends Walker
 @export var placeholder_scale := 1.0
 
 
+## How brightly a carried lantern's glass glows, per unit of its light.
+const LANTERN_GLOW := 1.5
+
+
 func _ready() -> void:
 	player_controlled = false
 	super._ready()
@@ -19,6 +23,10 @@ func _ready() -> void:
 	facing = start_facing
 	facing_vec = DIRS.get(start_facing, Vector2(0, 1))
 	_animate(0.0, 0.0)
+	# The painted glass glows with the lantern's own light.
+	var lantern := get_node_or_null("Lantern") as OmniLight3D
+	if lantern:
+		_lighting.set_shader_parameter("lantern_glow", LANTERN_GLOW * lantern.light_energy)
 	# NPCs never walk; their bodies only block.
 	set_physics_process(false)
 	set_process(_uses_battle_art())

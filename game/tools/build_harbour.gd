@@ -1007,15 +1007,17 @@ func _night_pools(lights: Node, map_id: String) -> void:
 			var lamp := l as FlickerLight
 			# The lamp's own light stays as it was: brighter, it burns out a
 			# window behind the post (the cannery). The pool is a cone
-			# straight down from the same lamp head.
+			# straight down from the same lamp head. It grows brighter with
+			# distance (negative attenuation), so the ground gets the light and
+			# a head standing under the lamp does not burn out white.
 			var pool := SpotLight3D.new()
 			pool.rotation_degrees = Vector3(-90, 0, 0)
 			pool.light_color = lamp.light_color
-			pool.light_energy = 16.0
+			pool.light_energy = 1.8
 			pool.spot_range = lamp.position.y + 1.5
 			pool.spot_angle = 48.0
 			pool.spot_angle_attenuation = 2.2
-			pool.spot_attenuation = 0.6
+			pool.spot_attenuation = -1.5
 			pool.light_specular = 0.0
 			_add(lamp, pool, "Pool")
 	var grade := _root.get_node("Grade/Rect").material as ShaderMaterial

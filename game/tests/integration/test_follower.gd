@@ -69,6 +69,27 @@ func test_stands_beside_when_stopped_walking_down():
 	_h.free()
 
 
+# Talking to Tobias from the west put Wick right behind the east lamp post,
+# which stands nearer the camera. She now stands clear of it.
+func test_stands_clear_of_a_lamp_post():
+	_load()
+	var rook: Walker = _h.get_node("Rook")
+	var wick: Follower = _h.get_node("Wick")
+	rook.global_position = Vector3(5.0, 0, 1.0)
+	wick.global_position = Vector3(4.0, 0, 1.0)
+	await _ticks(2)
+	rook.input_override = Vector2(1, 0)
+	while rook.global_position.x < HarbourLayout.EAST_LAMP_X + 0.6:
+		await _ticks(1)
+	rook.input_override = Vector2.ZERO
+	await _ticks(120)
+	var gap := absf(wick.global_position.x - HarbourLayout.EAST_LAMP_X)
+	T.ok(gap >= Follower.POST_CLEAR - 0.1, "wick clear of the post: %.2f" % gap)
+	var reach := absf(wick.global_position.x - rook.global_position.x)
+	T.ok(reach >= 0.7 and reach <= Follower.POST_REACH + 0.1, "still near Rook: %.2f" % reach)
+	_h.free()
+
+
 func _assert_beside(rook: Walker, wick: Follower) -> void:
 	var dx := absf(wick.global_position.x - rook.global_position.x)
 	var dz := absf(wick.global_position.z - rook.global_position.z)

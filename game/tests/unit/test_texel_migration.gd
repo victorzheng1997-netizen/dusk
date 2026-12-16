@@ -71,7 +71,7 @@ func test_motion_and_sky_keep_their_reach():
 
 
 func test_shaders_share_the_texel_grid():
-	T.ok(_shader("sway.gdshader").contains("TEXEL = 1.0 / %.1f" % WorldScale.TEXELS_PER_METRE))
+	T.ok(_shader("sway.gdshaderinc").contains("TEXEL = 1.0 / %.1f" % WorldScale.TEXELS_PER_METRE))
 	T.ok(_shader("water.gdshaderinc").contains("texel_density = %.1f" % WorldScale.TEXELS_PER_METRE))
 	T.ok(_shader("marsh_bank.gdshader").contains("density = %.1f" % WorldScale.TEXELS_PER_METRE))
 	T.ok(_shader("backdrop.gdshader").contains("texel_m = %.3f" % HarbourLayout.SKY.texel_m))

@@ -276,3 +276,23 @@ func test_a_new_gesture_replaces_the_one_before_it():
 	T.eq(h.wick.pose, "")
 	T.eq(h.wick.input_override, null)
 	_done()
+
+
+## The lamp post by Tobias stands nearer the camera than Rook and Wick. In a
+## close-up of the two it fades, with its light shaft, until the scene ends.
+func test_close_up_fades_the_lamp_post_in_front():
+	var h := await _enter("harbour", Vector3(HarbourLayout.EAST_LAMP_X + 0.6, 0, 1.0), Vector2.RIGHT, ["intro_done"])
+	var post := h.get_node("Props/LampEast") as Sprite3D
+	var far := h.get_node("Props/LampWest") as Sprite3D
+	var air = h.get_node("Lights/LampEastLight/LightAir")
+	h.wick.global_position = Vector3(HarbourLayout.EAST_LAMP_X - 0.3, 0, 1.0)
+	h.acting._pair()
+	await _ticks(30)
+	T.ok(post.modulate.a < 0.5, "post faded: %.2f" % post.modulate.a)
+	T.ok(air.dim < 0.5, "shaft faded: %.2f" % air.dim)
+	T.eq(far.modulate.a, 1.0)
+	h.acting.finish()
+	T.eq(post.modulate.a, 1.0)
+	T.eq(post.alpha_cut, SpriteBase3D.ALPHA_CUT_DISCARD)
+	T.eq(air.dim, 1.0)
+	_done()

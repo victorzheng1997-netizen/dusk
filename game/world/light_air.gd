@@ -9,6 +9,11 @@ var lamp: OmniLight3D
 var material := ShaderMaterial.new()
 var window := false
 var dust: GPUParticles3D
+## 0 to 1. A close-up fades the shaft so a face inside it is not washed out.
+var dim := 1.0:
+	set(v):
+		dim = v
+		_last_energy = -1.0
 var _last_color := Color.BLACK
 var _last_energy := -1.0
 
@@ -78,7 +83,7 @@ func _process(_delta: float) -> void:
 	_last_energy = lamp.light_energy
 	_last_color = lamp.light_color
 	var c := lamp.light_color.srgb_to_linear()
-	var power := lamp.light_energy * (0.023 if window else 0.049)
+	var power := lamp.light_energy * (0.023 if window else 0.049) * dim
 	material.set_shader_parameter("radiance", Vector3(c.r, c.g, c.b) * power)
 
 	if dust:
