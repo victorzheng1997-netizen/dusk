@@ -2,6 +2,12 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Party and Moves journal | 16 December 2026
+
+Vic chose A, the Open Journal, from two Godot concepts in `tools/preview_party.command`. The other concept put the friend's big portrait over the world beside the pause panel. Party and Moves now open as the same bound book as the Field Guide and Case File, with Party and Moves as its tabs. The pause menu keeps the navy panel, and anything opened from it is the book. Options stays navy.
+
+The left page lists the party with painted portraits, health, experience and weaknesses. A ribbon out of the cover marks the chosen friend. The right page shows that friend's portrait, types, trait, plain sentence and stats, and who is resting at Ada's. While trading places, or when a newcomer joins a full party, the friends at Ada's take the right page. On Moves the left page holds the four and the trait. The right page explains the one under the cursor, then lists what could come in for it. New moves carry a NEW label instead of a gold square. Controls, trading and `Creature.swap_move` are unchanged. `test_party_book` checks that every word stays on its own page with level 100 friends, six at Ada's and fifteen known moves.
+
 ## Childhood artwork | 16 December 2026
 
 Vic chose [Rook A and Kit B](../art/reference/prologue/childhood/rook-kit-ab.png). Rook at six has a listening portrait, a walk cycle and poses for playing with the wool, reaching for Ada and falling asleep. Kit at twelve has five expressions, a pose for cueing the puppy and a separate stance at supper. The older portraits return after each memory.
