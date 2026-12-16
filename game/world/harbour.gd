@@ -28,6 +28,8 @@ const PLACES := {
 	"last_bus": preload("res://world/places/city_years.gd"),
 	"laundry_row": preload("res://world/places/laundry_row.gd"),
 }
+## Notices stay up longer than a clue's toast: they matter more.
+const NOTICE_TIME := 6.0
 ## How far Rook can reach (feet to feet, or feet to a trigger box), metres.
 const REACH := 1.3
 ## Half-angle off Rook's facing that still counts as "in front".
@@ -87,6 +89,8 @@ func _ready() -> void:
 	if not run_dialogue:
 		return
 	_add_screens()
+	Game.notice_posted.connect(_show_notice)
+	_show_notice()
 	place.begin()
 	if Game.state.has_flag("prologue_pending") and map_id in ["cottage", "churchyard"]:
 		var memory := preload("res://world/prologue.gd").new()
@@ -98,6 +102,13 @@ func _ready() -> void:
 	if not dev.play(self) and (not dev.active or map_id == "churchyard" or has_node("Prologue")):
 		place.start()
 	dev.record(self)
+
+
+## Something the player should hear about once: a damaged save, a full disk.
+func _show_notice() -> void:
+	var text := Game.take_notice()
+	if text != "":
+		dialogue.show_toast(text, NOTICE_TIME)
 
 
 ## The dialogue box, menus, sound and acting, wired to each other.

@@ -421,7 +421,7 @@ func _on_chosen(item: String) -> void:
 			open_log.emit()
 		"Save":
 			var err := Game.save_now()
-			_show_detail("saved", _saved() if err == OK else "Couldn't save: %s" % error_string(err))
+			_show_detail("saved", _saved() if err == OK else Game.SAVE_FAILED)
 		"Options":
 			_opt_index = 0
 			_sub = "options"

@@ -4,12 +4,29 @@ Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 ## Now | 15 December 2026
 
-- `main` has everything. The Desktop app was built from 95a57d1 on the evening of 15 December, with the outdoor air and the lived-in dressing. Rebuild it after `tools/dev.sh` and `tools/playthrough.sh` pass.
-- All 739 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
+- `main` has everything. The Desktop app was built from 13e94d8 on the evening of 15 December, with the outdoor air, the lived-in dressing, the masher fixes and puppy Wick as a listener. The rain, dawn and sound pass below is newer. Rebuild it after `tools/dev.sh` and `tools/playthrough.sh` pass.
+- All 759 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
 - Waiting on Vic: the Chapter 1 playtest, the seven-part prologue, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel.
 - Waiting on image quota (Google resets around 19 December): everything in the [new art list](art/new-art-list.md), in priority order. Lettie's two faces come first, then stone cottage fronts for the harbour terraces.
 - Rook now stops where they stand when a conversation or menu opens, instead of sliding up to 0.4 m (`Walker`, `test_stops_dead_when_a_dialogue_opens`). Letting go of a key still eases to a stop.
 - The test suite's leaks at exit are gone except three dummy shaders, which are a Godot headless bug (see [Open items](#open-items)). A node made in a member line (`var x := Control.new()`) leaks if it never joins the tree, so make nodes in `_ready` when a script might be swapped or a node might go unused.
+
+## Save hardening | 15 December 2026
+
+[Design](superpowers/specs/2026-12-15-dusk-save-hardening-design.md). A probe of 138 real saves from a thorough playthrough, each damaged 13 ways, found nothing that breaks the game, so this closes the remaining gaps.
+
+- **One earlier copy.** Each save copies the previous good one to `save.json.prev` before swapping in the new file (`SaveSystem.save`). If the save is there but can't be opened, `load_state` opens the earlier copy and Continue says once: "Your last save was damaged, so this is the one before it." A save the player deleted stays deleted, and a broken file never replaces a good earlier copy. Tests that delete a save must delete its `.prev` too.
+- **Failed saves are said out loud.** A failed autosave posts "Couldn't save. Your disk may be full." once, and again only after a save has worked. The pause menu's Save shows the same words. `Game.post_notice` and `take_notice` carry these; the map shows them as a six second toast (`_show_notice` in `harbour.gd`).
+- **Damaged parties are tidied on load** (`SaveSystem._tidy`): each friend once, Wick at the front of the party (back from Ada's, or rejoining at the party's level, at least 12), and at most four travelling.
+
+## Rain, dawn and sound | 15 December 2026
+
+Vic chose rain for Laundry Row. [Design](superpowers/specs/2026-12-15-dusk-rain-dawn-sound-design.md), [sound notes](audio/weather.md). Indoor light beams were already there (`LightAir`), so that idea was dropped.
+
+- **Rain on Laundry Row.** It rains all through the first night, between the bricks and the window frame, with splashes at the foot of the opening (`_rain` in `build_laundry.gd`, `test_laundry_row_rain_falls_in_front_of_the_bricks`). The window light is a little colder. The brick wall line stays true.
+- **Dawn on the city walk.** Part 5 is half past five (Dunmore is early for the ten to six, the café is shut). `CityDawn.apply` gives it a low gold sun from the south east, a pale sky, fading lamps, no moths and drier glints. The director applies it when part 5 opens, so the rehearsal and the game match (`test_city_dawn`, and a check in `test_long_opening`).
+- **Sound.** `HarbourSound.dress_streams()` picks the bed and the weather from the place's flags (`rain`, `windy`, `gulls`, `city_street`). The city walk plays a CC0 early morning street instead of the sea. Laundry Row plays rain on the glass instead of the sea. The quay and the churchyard hill add wind and a distant gull now and then, never over a line. Every mixer player now joins the mixer when it is made, so a mixer that never binds leaks nothing.
+- The harbour also has a separate rain mode (`Weather`, `--dev-weather=rain`) that only the benchmark and dev flags use. It could carry a rainy quay scene later.
 
 ## Outdoor air and lived-in dressing | 15 December 2026
 

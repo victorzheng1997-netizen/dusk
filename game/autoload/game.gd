@@ -6,6 +6,11 @@ signal clue_added(id: String)
 signal deduction_made(id: String)
 ## Just before a save is written: the map records where Rook stands.
 signal saving
+## Something the player should hear about once, shown by the map as a toast.
+signal notice_posted
+
+const RECOVERED := "Your last save was damaged, so this is the one before it."
+const SAVE_FAILED := "Couldn't save. Your disk may be full."
 
 const STORY_DIR := "res://story"
 const START_MAP := "harbour"
@@ -23,6 +28,9 @@ const MAPS := {
 	"bedroom": "res://maps/bedroom.tscn",
 }
 
+var notice := ""
+## Saving has failed since the last save that worked: say so only once.
+var _save_failing := false
 var state := GameStateData.new()
 var story := {}
 var story_errors: Array[String] = []
@@ -105,7 +113,21 @@ func continue_game() -> bool:
 		s.position = Vector3.INF
 		s.facing = Vector2.DOWN
 	state = s
+	if SaveSystem.recovered(save_path):
+		post_notice(RECOVERED)
 	return true
+
+
+func post_notice(text: String) -> void:
+	notice = text
+	notice_posted.emit()
+
+
+## The waiting notice, once.
+func take_notice() -> String:
+	var text := notice
+	notice = ""
+	return text
 
 
 func has_map(id: String) -> bool:
@@ -139,7 +161,10 @@ func travel(id: String, at: Vector3, facing: Vector2) -> Error:
 
 func save_now() -> Error:
 	saving.emit()
-	return SaveSystem.save(state, save_path)
+	var err := SaveSystem.save(state, save_path)
+	if err == OK:
+		_save_failing = false
+	return err
 
 
 ## Skips a state with no party: SaveSystem won't load one, so writing it
@@ -151,6 +176,9 @@ func autosave() -> void:
 	var err := save_now()
 	if err != OK:
 		push_warning("autosave failed: %s" % error_string(err))
+		if not _save_failing:
+			post_notice(SAVE_FAILED)
+		_save_failing = true
 
 
 func make_deduction(a: String, b: String) -> String:

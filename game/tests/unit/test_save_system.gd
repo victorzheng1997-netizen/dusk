@@ -5,7 +5,7 @@ const GameScript := preload("res://autoload/game.gd")
 
 
 func _cleanup() -> void:
-	for p in [PATH, PATH + ".tmp", PATH + ".unreadable"]:
+	for p in [PATH, PATH + ".tmp", PATH + ".unreadable", PATH + SaveSystem.PREV]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 
@@ -157,3 +157,87 @@ func test_autosave_skips_a_state_with_no_party():
 	T.ok(not FileAccess.file_exists(Game.save_path), "no save with an empty party")
 	Game.state = old_state
 	Game.save_path = old
+
+
+func _state(flag: String) -> GameStateData:
+	var s := GameStateData.new()
+	s.party.append(Creature.create("wick", 12))
+	s.set_flag(flag)
+	return s
+
+
+## Each save keeps the one before it, so one damaged file never costs the game.
+func test_saving_keeps_the_previous_good_save():
+	_cleanup()
+	SaveSystem.save(_state("first"), PATH)
+	T.ok(not FileAccess.file_exists(PATH + SaveSystem.PREV), "nothing to keep on the first save")
+	SaveSystem.save(_state("second"), PATH)
+	var prev := SaveSystem.load_state(PATH + SaveSystem.PREV)
+	T.ok(prev != null and prev.has_flag("first"), "the first save waits beside the second")
+	T.ok(SaveSystem.load_state(PATH).has_flag("second"))
+	_cleanup()
+
+
+func test_a_damaged_save_falls_back_to_the_one_before():
+	_cleanup()
+	SaveSystem.save(_state("first"), PATH)
+	SaveSystem.save(_state("second"), PATH)
+	_write("{damaged")
+	var back := SaveSystem.load_state(PATH)
+	T.ok(back != null and back.has_flag("first"), "the earlier copy opens instead")
+	T.ok(SaveSystem.recovered(PATH), "and the game knows it did")
+	_cleanup()
+	T.eq(SaveSystem.load_state(PATH), null, "a save the player deleted stays deleted")
+
+
+func test_a_damaged_save_never_replaces_the_earlier_copy():
+	_cleanup()
+	SaveSystem.save(_state("first"), PATH)
+	SaveSystem.save(_state("second"), PATH)
+	_write("{damaged")
+	SaveSystem.save(_state("third"), PATH)
+	T.ok(SaveSystem.load_state(PATH + SaveSystem.PREV).has_flag("first"), "the good copy survives")
+	T.ok(SaveSystem.load_state(PATH).has_flag("third"))
+	T.ok(not SaveSystem.recovered(PATH))
+	_cleanup()
+
+
+func test_continue_from_the_earlier_copy_says_so_once():
+	var old_path := Game.save_path
+	var old_state := Game.state
+	Game.save_path = PATH
+	_cleanup()
+	SaveSystem.save(_state("first"), PATH)
+	SaveSystem.save(_state("second"), PATH)
+	_write("{damaged")
+	Game.take_notice()
+	T.ok(Game.continue_game())
+	T.ok(Game.state.has_flag("first"))
+	T.eq(Game.take_notice(), "Your last save was damaged, so this is the one before it.")
+	T.eq(Game.take_notice(), "", "said once")
+	_cleanup()
+	Game.save_path = old_path
+	Game.state = old_state
+
+
+## A full disk mustn't let the player think they're saved. Said once, not at
+## every autosave, and again only after a save has worked.
+func test_a_failed_autosave_says_so_once():
+	var old_path := Game.save_path
+	var old_state := Game.state
+	var bad := "user://no_such_folder/test_save.json"
+	Game.state = _state("x")
+	Game.take_notice()
+	Game.save_path = bad
+	Game.autosave()
+	T.eq(Game.take_notice(), Game.SAVE_FAILED)
+	Game.autosave()
+	T.eq(Game.take_notice(), "", "not again while it keeps failing")
+	Game.save_path = PATH
+	Game.autosave()
+	Game.save_path = bad
+	Game.autosave()
+	T.eq(Game.take_notice(), Game.SAVE_FAILED, "a new failure after a save worked")
+	_cleanup()
+	Game.save_path = old_path
+	Game.state = old_state

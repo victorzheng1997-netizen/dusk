@@ -234,3 +234,29 @@ func test_title_stays_usable_when_the_save_vanishes():
 	T.eq(title.selected_item(), "New Game")
 	title.free()
 	_done(null)
+
+
+func test_pause_save_failure_reads_plainly():
+	_begin()
+	var h := _load_map()
+	Game.save_path = "user://no_such_folder/test_continue.json"
+	T.ok(h.pause_menu.open())
+	h.pause_menu._on_chosen("Save")
+	T.eq(h.pause_menu._detail.text, Game.SAVE_FAILED)
+	h.pause_menu.close()
+	Game.save_path = SAVE
+	Game.take_notice()
+	_done(h)
+
+
+## A notice waiting when the map opens, or posted while it's open, shows once.
+func test_the_map_shows_notices_as_a_toast():
+	_begin()
+	Game.post_notice(Game.RECOVERED)
+	var h := _load_map()
+	T.ok(h.dialogue._toast.visible and h.dialogue._toast.text.contains("damaged"), "shown on arrival")
+	T.eq(Game.take_notice(), "", "and taken")
+	Game.post_notice(Game.SAVE_FAILED)
+	T.ok(h.dialogue._toast.text.contains("disk"), "shown while playing")
+	T.eq(Game.take_notice(), "")
+	_done(h)

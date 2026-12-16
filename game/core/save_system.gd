@@ -2,6 +2,10 @@ class_name SaveSystem
 extends RefCounted
 ## One save slot as JSON. Loading never crashes: any missing, corrupt or
 ## newer-version file gives null. Version 1 still loads (see _upgrade).
+## Each save keeps the previous good one beside it (save.json.prev), and a
+## damaged save opens that instead.
+
+const PREV := ".prev"
 
 
 static func save(state: GameStateData, path := "user://save.json") -> Error:
@@ -15,10 +19,27 @@ static func save(state: GameStateData, path := "user://save.json") -> Error:
 		DirAccess.remove_absolute(tmp)
 		return ERR_FILE_CANT_WRITE
 	_keep_old_copy(path)
+	# Copy, not move, so the save itself is never missing for a moment.
+	if _load_one(path) != null and DirAccess.copy_absolute(path, path + PREV) != OK:
+		push_warning("couldn't keep the previous save")
 	return DirAccess.rename_absolute(tmp, path)
 
 
+## The saved game, or the one before it if the save is there but damaged.
+## A save the player deleted stays deleted.
 static func load_state(path := "user://save.json") -> GameStateData:
+	var s := _load_one(path)
+	if s == null and FileAccess.file_exists(path):
+		s = _load_one(path + PREV)
+	return s
+
+
+## True when the save is damaged and load_state would open the one before.
+static func recovered(path: String) -> bool:
+	return FileAccess.file_exists(path) and _load_one(path) == null and _load_one(path + PREV) != null
+
+
+static func _load_one(path: String) -> GameStateData:
 	var data := _read(path)
 	var version := _version(data)
 	if version < 1 or version > GameStateData.SAVE_VERSION:
@@ -30,7 +51,37 @@ static func load_state(path := "user://save.json") -> GameStateData:
 	var s := GameStateData.from_dict(data)
 	if s.party.is_empty():
 		return null
+	_tidy(s)
 	return s
+
+
+## A damaged save can hold a party the game never makes. Each friend once,
+## Wick travelling at the front, and no more than four on the road; the rest
+## stay at Ada's.
+static func _tidy(s: GameStateData) -> void:
+	var seen := {}
+	for list: Array in [s.party, s.resting]:
+		for c: Creature in list.duplicate():
+			if seen.has(c.species_id):
+				list.erase(c)
+			seen[c.species_id] = true
+	var wick := -1
+	for i in s.resting.size():
+		if s.resting[i].species_id == "wick":
+			wick = i
+	if wick >= 0:
+		s.party.push_front(s.resting.pop_at(wick))
+	elif not seen.has("wick"):
+		var level := 12
+		for c: Creature in s.party:
+			level = maxi(level, c.level)
+		s.party.push_front(Creature.create("wick", level))
+	while s.party.size() > DlgRunner.PARTY_MAX:
+		var extra: Creature = s.party.pop_back()
+		if extra.species_id == "wick":
+			s.party.push_front(extra)
+		else:
+			s.resting.push_front(extra)
 
 
 ## The file as a Dictionary, or an empty one if it isn't a save.

@@ -9,7 +9,7 @@ const GameScript := preload("res://autoload/game.gd")
 
 
 func _cleanup() -> void:
-	for tail in ["", ".tmp", ".v1", ".v3", ".unreadable"]:
+	for tail in ["", ".tmp", ".v1", ".v3", ".unreadable", SaveSystem.PREV]:
 		if FileAccess.file_exists(PATH + tail):
 			DirAccess.remove_absolute(PATH + tail)
 
@@ -150,3 +150,41 @@ func test_saving_signal_lets_the_map_record_rook():
 
 func test_suite_never_points_at_the_players_save():
 	T.ok(Game.save_path != "user://save.json", Game.save_path)
+
+
+func _friend(id: String, level := 10) -> Dictionary:
+	return Creature.create(id, level).to_dict()
+
+
+## Wick goes where Rook goes, even in a save that lost track of her.
+func test_wick_always_travels():
+	var s := _saved({"party": [_friend("gull")], "resting": [_friend("wick", 15)]})
+	T.eq(s.party[0].species_id, "wick", "back from Ada's, at the front")
+	T.eq(s.party[0].level, 15, "as she was")
+	T.ok(not s.resting.any(func(c): return c.species_id == "wick"))
+	s = _saved({"party": [_friend("gull", 18)], "resting": []})
+	T.eq(s.party[0].species_id, "wick", "rejoins when missing")
+	T.eq(s.party[0].level, 18, "at the party's level")
+	s = _saved({"party": [_friend("gull", 5)], "resting": []})
+	T.eq(s.party[0].level, 12, "never below where she starts")
+	_cleanup()
+
+
+func test_a_friend_appears_once():
+	var s := _saved({"party": [_friend("wick", 12), _friend("gull"), _friend("gull")], "resting": [_friend("gull"), _friend("tinclaw")]})
+	var ids: Array = (s.party + s.resting).map(func(c): return c.species_id)
+	T.eq(ids.count("gull"), 1)
+	T.eq(ids.count("wick"), 1)
+	T.ok("tinclaw" in ids)
+	_cleanup()
+
+
+func test_the_party_never_exceeds_four():
+	var many := [_friend("wick", 12)]
+	for id in ["gull", "tinclaw", "haarmoth", "kilnback", "fenlure"]:
+		many.append(_friend(id))
+	var s := _saved({"party": many, "resting": []})
+	T.eq(s.party.size(), DlgRunner.PARTY_MAX)
+	T.eq(s.party[0].species_id, "wick")
+	T.eq(s.resting.map(func(c): return c.species_id), ["kilnback", "fenlure"], "the extras rest at Ada's")
+	_cleanup()
