@@ -505,7 +505,7 @@ func _build_facades(world: Node) -> void:
 			mat.emission = Color("#FFA352")
 			mat.emission_energy_multiplier = 2.55
 		mi.material_override = mat
-		mi.position = Vector3(f.centre.x, size.y / 2.0, f.centre.y)
+		mi.position = Vector3(f.centre.x, f.get("base_y", 0.0) + size.y / 2.0, f.centre.y)
 		mi.rotation = Vector3(0, Vector3.BACK.signed_angle_to(f.facing, Vector3.UP), 0)
 		_add(world, mi, f.name)
 

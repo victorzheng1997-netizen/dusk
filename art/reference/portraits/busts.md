@@ -34,7 +34,7 @@ what he does and have no voice or nameplate.
 The original [cast sheets](cast-c/) include Kit's earlier design. Each
 sheet is named after its left portrait. In PhotoCraft, crop the left
 and right squares separately and resize each to 640 x 640 with Lanczos.
-Keep the alpha and the painted orientation. Haarmoth is a single square.
+Keep the alpha and the painted orientation. Haarmoth, shy puppy Wick, stern Ferris, confused Dunmore, troubled Grace and fond Tobias are single squares.
 Check Wick's ribbon and the lettering on her tag at both dialogue sizes.
 
 | Left | Right |
@@ -49,11 +49,14 @@ Check Wick's ribbon and the lettering on her tag at both dialogue sizes.
 | kit_neutral | kit_worried |
 | lad_sneer | lad_rattled |
 | lettie_neutral | lettie_shaken |
+| lettie_defensive | lettie_fond |
 | pike_neutral | pike_afraid |
 | puppy_wick_neutral | puppy_wick_happy |
 | wick_alert | wick_growl |
 | wick_neutral | wick_happy |
 | wick_sad | wick_uneasy |
+
+For Lettie’s defensive and fond expressions, split the sheet into 887 px squares in PhotoCraft. Crop each half to 936 by 887 at (-29, 0) and resample to 640 square with Lanczos.
 
 ## Rook, Ada and earlier painting references
 

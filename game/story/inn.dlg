@@ -97,7 +97,7 @@ bryony(neutral): Three, top of the stairs. Extra blanket in the drawer.
 @if ded_alibi -> lettie_question
 @if met_lettie -> lettie_repeat
 @pose lettie brooch
-lettie(neutral): If this is about Ada's will, talk to my lawyer.
+lettie(defensive): If this is about Ada's will, talk to my lawyer.
 rook(neutral): I was going to ask if I could sit down.
 lettie(neutral): Oh.
 lettie(neutral): Look, if anyone asks, I had a headache. That's why I missed the service.
@@ -112,7 +112,7 @@ lettie(neutral): I couldn't face all those people.
 @set lettie_kind
 lettie(shaken): Ada had one twice this size. We'd swap them at school and see how long it took our mothers to notice.
 rook(warm): I bet Ada could keep a straight face.
-lettie(neutral): Ada? She'd start laughing before we even got home.
+lettie(fond): Ada? She'd start laughing before we even got home.
 rook(neutral): Did you get to see her that last night?
 @goto lettie_date
 
@@ -151,7 +151,7 @@ lettie(neutral): First train. I remember the sun on the water.
 
 === lettie_question
 @pose lettie brooch
-lettie(neutral): What? You're looking at me the way Ada used to.
+lettie(defensive): What? You're looking at me the way Ada used to.
 * What were you afraid to tell me? -> lettie_mercy
 * Bryony served you that night. -> lettie_denial
 * Port and hot water? -> lettie_offer
@@ -164,7 +164,7 @@ lettie(shaken): No. If we get up together they'll all start asking.
 @goto lettie_debt
 
 === lettie_denial
-lettie(neutral): Oh, she remembers every drink she pours, does she?
+lettie(defensive): Oh, she remembers every drink she pours, does she?
 rook(neutral): I can ask her to come over.
 lettie(shaken): Don't. Please. She's been very good to me.
 rook(neutral): Then tell me where you were before that drink.

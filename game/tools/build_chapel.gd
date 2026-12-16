@@ -290,6 +290,24 @@ func _yard(root: Node3D) -> void:
 	])
 
 
+## Face the existing joinery, leaving the aisle and seat collisions alone.
+func _carving(id: String, at: Vector3, side: int) -> void:
+	var back := side == 0
+	var tex: Texture2D = b._tex("textures/pew_back" if back else "textures/pew_end")
+	var face := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(3.5, WorldScale.px(34)) if back else Vector2(0.72, 1.04)
+	face.mesh = quad
+	var mat := WorldScale.facade_material(tex)
+	if back:
+		mat.texture_repeat = true
+		mat.uv1_scale.x = quad.size.x / WorldScale.px(tex.get_width())
+	face.material_override = mat
+	face.position = at
+	face.rotation.y = side * PI / 2
+	b._add(world, face, id)
+
+
 func _nave(root: Node3D) -> void:
 	_bounds(root,6.4,5.8)
 	_box("Floor",Vector3(0,-0.34,0),Vector3(13,0.68,11.74),oak,true)
@@ -324,8 +342,10 @@ func _nave(root: Node3D) -> void:
 			_box(pew,Vector3(mid,0.23,z),Vector3(3.42,0.46,0.64),walnut,true)
 			_box(pew+"Seat",Vector3(mid,0.47,z),Vector3(3.5,0.12,0.72),oak)
 			_box(pew+"Back",Vector3(mid,0.76,z+0.28),Vector3(3.5,0.53,0.13),walnut)
+			_carving(pew+"Rail", Vector3(mid,0.76,z+0.351), 0)
 			_box(pew+"Top",Vector3(mid,1.04,z+0.28),Vector3(3.52,0.09,0.17),oak)
 			for end in [-1,1]:
+				_carving(pew+"Carving"+str(end), Vector3(mid+1.776*end,0.52,z), end)
 				_box(pew+str(end),Vector3(mid+1.7*end,0.52,z),Vector3(0.14,1.04,0.72),oak)
 			_box(pew+"Stand",Vector3(side*6.05,0.57,z),Vector3(0.56,1.14,0.58),walnut,true)
 			_votive(pew+"Wax",Vector3(side*6.05,1.14,z),2.3)

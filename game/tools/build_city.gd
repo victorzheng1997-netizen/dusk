@@ -119,9 +119,9 @@ func build(builder, root: Node3D) -> void:
 		_city_prop("Pot%d" % int(px * 10), "city_daffodils", Vector3(px, 0.02, -0.68))
 	# Painted fascia boards, each in its shop's own colour. Wick's "good
 	# bakery" is twenty minutes away, so the near shop is a newsagent.
-	_sign("Cafe", "CAFÉ", -17.8, Color("#4C847C"))
-	_sign("Near", "NEWSAGENT", 7.0, Color("#4A5A92"))
-	_sign("Good", "ALDER'S BREAD", 15.0, Color("#A2483C"))
+	_sign("Cafe", "sign_cafe", "CAFÉ", -17.8, Color("#4C847C"))
+	_sign("Near", "sign_news", "NEWSAGENT", 7.0, Color("#4A5A92"))
+	_sign("Good", "sign_alder", "ALDER'S BREAD", 15.0, Color("#A2483C"))
 	_plaque("Home", "6", 1.35, 2.0)
 
 	_wall("Back", Vector3(0, 1, -1.0), Vector3(44, 2, 0.2))
@@ -254,7 +254,9 @@ func _shopfront(id: String, x: float, tint: Color, open: bool) -> void:
 
 ## A shop's fascia: a painted board in a gilt moulding, lettered in gold
 ## with a dark shadow, at the world's own pixel size.
-func _sign(id: String, words: String, x: float, paint: Color, y := 3.05) -> void:
+func _sign(id: String, icon: String, words: String, x: float, paint: Color, y := 3.05) -> void:
+	# Mount the bracket on the right corner, clear of the lettering and awning.
+	_city_prop(id + "HangingSign", icon, Vector3(x + 2.54, y - 0.54, -0.89))
 	var wide := 0.5 + words.length() * 0.2
 	var gilt: Material = b._block_mat("plaster_wall", 0.6, Color("#E0B463"))
 	_box(id + "Moulding", Vector3(x, y, -1.01), Vector3(wide + 0.16, 0.6, 0.08), gilt)

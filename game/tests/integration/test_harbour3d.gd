@@ -590,7 +590,7 @@ func test_actor_lighting_tracks_each_frame():
 
 # The terraces read as the back gardens of the houses above, not bare lawn.
 # Anything hard you could bump into has a wall round it.
-const HARD := ["crates", "barrels", "barrel", "rock_small", "fence", "lobster_pots", "wicker_basket"]
+const HARD := ["bench", "shed", "veg_patch", "crates", "barrels", "barrel", "rock_small", "fence", "lobster_pots", "wicker_basket"]
 
 
 func test_terraces_are_dressed():
@@ -611,4 +611,24 @@ func test_terraces_are_dressed():
 	var h := _scene()
 	var rock := h.get_node_or_null("Props/RockHill/Body") as StaticBody3D
 	T.ok(rock != null, "a solid prop gets a body in the scene")
+	h.free()
+
+
+func test_quay_animals_move_without_blocking_the_player():
+	var h := _scene()
+	var animals := h.get_node("QuayAnimals")
+	T.ok(animals.find_children("*", "CollisionObject3D", true, false).is_empty())
+	var cat := animals.get_node("Tabby") as Sprite3D
+	var bird := animals.get_node("Seagull0") as Sprite3D
+	var other := animals.get_node("Seagull1") as Sprite3D
+	var poses := {}
+	var closest := INF
+	for i in 420:
+		animals._process(0.05)
+		closest = minf(closest, bird.position.distance_to(other.position))
+		poses[cat.texture.resource_path.get_file()] = true
+		poses[bird.texture.resource_path.get_file()] = true
+	for frame in ["walk_right_0.png", "pose_sleep.png", "peck_1.png", "fly_2.png"]:
+		T.ok(poses.has(frame), frame)
+	T.ok(closest > 0.5, "the gulls land apart")
 	h.free()

@@ -17,4 +17,10 @@ func _process(_delta: float) -> void:
 	var shade := Color(sky.r * SHADE, sky.g * SHADE, sky.b * SHADE)
 	for child in get_children():
 		if child is Sprite3D:
-			(child as Sprite3D).modulate = shade
+			if child.name == &"Moon":
+				# The night sky turns blue, then grey as Wick fetches the slippers.
+				var light := 1.0 - smoothstep(0.15, 0.58, sky.g)
+				child.visible = light > 0.0
+				child.modulate = sky.lerp(Color.WHITE, light)
+			else:
+				child.modulate = shade

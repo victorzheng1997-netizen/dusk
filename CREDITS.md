@@ -65,6 +65,8 @@ listed here, people and models alike.
   Lead writer of the [four leads’ character bible](docs/story/character-bible.md).
   Title and pause menu redesign, grouped settings, and the Field Guide,
   including Rook's notes, battle observations and save compatibility tests.
+  Additional portrait expressions, harbour cottages, shop signs, cat and gull
+  animations, room finishes and furnishings, chapel pews and marsh banks.
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
   T3 Code: original lead developer. Design docs and plans, initial game code and tests
   (Godot/GDScript), the art tools and checkers, cleanup of art to the pixel

@@ -1,11 +1,12 @@
 # Handoff: Dusk
 
-Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` first, then this page. It holds the current state only. What each piece of work added, and how, is in the [history](history.md), newest first. Add a dated section there when work lands and keep this page short. Trust the code and `git log` where either page disagrees with them.
+Updated 16 December 2026, for any agent picking up the work. Read `AGENTS.md` first, then this page. It holds the current state only. What each piece of work added, and how, is in the [history](history.md), newest first. Add a dated section there when work lands and keep this page short. Trust the code and `git log` where either page disagrees with them.
 
-## Now | 15 December 2026
+## Now | 16 December 2026
 
-- `main` has everything. The Desktop app was rebuilt on 15 December from ad69699 plus the refreshed prologue scenes, with Wick's prologue lines and readable faces under street lamps. Rebuild it after `tools/dev.sh` and `tools/playthrough.sh` pass.
-- All 769 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
+- The Desktop app was rebuilt on 16 December from ebf255e plus all 13 local art updates. All 12 pack checks and the installed signature passed. The headless startup check reported eight objects and two resources still in use on forced exit.
+- All 772 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
+- All 13 items on the [new art list](art/new-art-list.md) are complete, including the furnished rooms, carved pews and marsh banks.
 - Newest work, each with a dated section in the history: Wick answers "Talk to Wick" at every free-walk stage of the prologue, lighting checked with dialogue up (no burned-out faces, posts fade in close-ups), Octopath lighting inside and out (pools of light in every room, a view of its own for each window, lamp pools on the ground outdoors), save hardening (an earlier copy of each save, failed saves said out loud, damaged parties tidied), rain, dawn and weather sound, outdoor air and lived-in dressing, Wick in fights, stats on the Party page.
 - The long opening's room builders now live with the others in `game/tools` (`build_laundry.gd`, `build_city.gd`, `build_flat.gd`, run by `build_prologue_maps.gd`). They are part of the game, not a throwaway draft.
 - The rehearsal's automatic runs each save to `user://prologue_auto_<process>.json`. A run deletes its save when it ends, and a new run sweeps up any left by runs that were killed. `test_rehearsal_cleanup` covers both.
@@ -13,7 +14,6 @@ Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 ## Waiting
 
 - **On Vic:** the Chapter 1 playtest, the seven-part prologue played start to finish, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel. Give Vic the playtest before starting Chapter 2.
-- **On image quota** (Google resets around 19 December): everything in the [new art list](art/new-art-list.md), in priority order. Lettie's two faces come first, then shy puppy Wick, then stone cottage fronts for the harbour terraces.
 - **After the playtest:** use what Vic found to decide where Chapter 1 needs work. Watch for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct. Read the [eight-chapter storyboard](story/storyboard.md) before planning Chapter 2, *The Paper Trail*. **Vic is open to changing who the villain is**: Harrow's role, Ada's responsibility, the motives and the ending can all change if it makes the story stronger. Ask Vic what they think happened and which clues led there. If the solution changes, revisit earlier clues so they still play fair. The [Chapter 2 options](story/chapter-2-options.md) have Astra's review and a possible alternate route; keep them out of the playtest.
 
 ## What Dusk is

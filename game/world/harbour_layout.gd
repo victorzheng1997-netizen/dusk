@@ -36,6 +36,10 @@ const BLOCKS := [
 	{"name": "LawnWest", "min": Vector3(-40, -0.2, -9), "max": Vector3(-1.5, 0, -4), "tex": "grass_v2"},
 	{"name": "LawnEast", "min": Vector3(1.5, -0.2, -9), "max": Vector3(40, 0, -4), "tex": "grass_v2"},
 	{"name": "PathFoot", "min": Vector3(-1.5, -0.2, -9), "max": Vector3(1.5, 0, -4), "tex": "cobbles"},
+	# Backed against the crest, clear of the hill road and the chapel view.
+	{"name": "WestHouse", "min": Vector3(-20.1, 4, -21), "max": Vector3(-13.1, 8.5, -18.6), "tex": "stone_wall"},
+	{"name": "EastHouse", "min": Vector3(2.3, 4, -21), "max": Vector3(9.3, 8.5, -18.6), "tex": "stone_wall"},
+	{"name": "EndHouse", "min": Vector3(9.3, 4, -21), "max": Vector3(16.3, 8.5, -18.6), "tex": "stone_wall"},
 ]
 
 ## The hill as stone-walled terraces (Octopath reads: big things are blocks,
@@ -67,15 +71,21 @@ const STEPS := [
 const ROOFS := [
 	{"name": "InnRoof", "min": Vector3(-14.4, 6, -8.4), "max": Vector3(-3.6, 9, -3.6)},
 	{"name": "CottageRoof", "min": Vector3(4.6, 4.5, -8.4), "max": Vector3(12.4, 7, -4.1)},
+	{"name": "WestHouseRoof", "min": Vector3(-20.35, 8.5, -21.25), "max": Vector3(-12.85, 9.85, -18.35)},
+	# One slate ridge over the two adjoining cottages.
+	{"name": "EastRowRoof", "min": Vector3(2.05, 8.5, -21.25), "max": Vector3(16.55, 9.85, -18.35)},
 ]
 
 ## Wall faces: {name, tex, glow, size_px, centre_x, centre_z, facing}. facing is
-## the outward normal. Bottom edge sits on y 0.
+## the outward normal. Bottom edge sits at base_y (default 0).
 const FACADES := [
 	{"name": "InnFront", "tex": "inn_front", "glow": "inn_front_glow", "size_px": Vector2(640, 384), "centre": Vector2(-9, -3.99), "facing": Vector3.BACK},
 	{"name": "InnSide", "tex": "inn_side", "glow": "inn_side_glow", "size_px": Vector2(256, 384), "centre": Vector2(-3.99, -6), "facing": Vector3.RIGHT},
 	{"name": "CottageFront", "tex": "cottage_front", "glow": "cottage_front_glow", "size_px": Vector2(448, 288), "centre": Vector2(8.5, -4.49), "facing": Vector3.BACK},
 	{"name": "CottageSide", "tex": "cottage_side", "glow": "", "size_px": Vector2(224, 288), "centre": Vector2(4.99, -6.25), "facing": Vector3.LEFT},
+	{"name": "WestHouseFront", "tex": "harbour_cottage_a", "glow": "harbour_cottage_a_glow", "size_px": Vector2(448, 288), "centre": Vector2(-16.6, -18.59), "base_y": 4.0, "facing": Vector3.BACK},
+	{"name": "EastHouseFront", "tex": "harbour_cottage_b", "glow": "harbour_cottage_b_glow", "size_px": Vector2(448, 288), "centre": Vector2(5.8, -18.59), "base_y": 4.0, "facing": Vector3.BACK},
+	{"name": "EndHouseFront", "tex": "harbour_cottage_c", "glow": "harbour_cottage_c_glow", "size_px": Vector2(448, 288), "centre": Vector2(12.8, -18.59), "base_y": 4.0, "facing": Vector3.BACK},
 ]
 
 # Keep the post clear of Rook when facing Tobias from the west.
@@ -110,6 +120,9 @@ const PROPS := [
 	{"name": "LampPath", "tex": "lamp_post", "pos": Vector3(2.1, 2.0, -9.6)},
 	# The terraces are the back gardens of the houses on the hill: a fence at
 	# the drop, crates by the stairs, pots and baskets left out.
+	{"name": "GardenBench", "tex": "bench", "pos": Vector3(-3.2, 4, -19.5), "solid": Vector2(1.85, 0.5)},
+	{"name": "GardenShed", "tex": "shed", "pos": Vector3(13.65, 2, -14.4), "solid": Vector2(2.18, 1.2)},
+	{"name": "Vegetables", "tex": "veg_patch", "pos": Vector3(-12.9, 4, -18.0), "solid": Vector2(2.4, 0.7)},
 	{"name": "FenceT1a", "tex": "fence", "pos": Vector3(-12.5, 2.0, -9.5), "solid": Vector2(1.9, 0.3)},
 	{"name": "FenceT1b", "tex": "fence", "pos": Vector3(-10.5, 2.0, -9.5), "solid": Vector2(1.9, 0.3), "flip": true},
 	{"name": "CratesLineT1", "tex": "crates", "pos": Vector3(-12.6, 2.0, -14.2), "solid": Vector2(1.7, 0.9)},
@@ -125,9 +138,9 @@ const PROPS := [
 	{"name": "CratesLineT2", "tex": "crates", "pos": Vector3(-5.7, 4.0, -19.9), "solid": Vector2(1.7, 0.9)},
 	{"name": "BasketT2", "tex": "wicker_basket", "pos": Vector3(-9.6, 4.0, -19.2), "solid": Vector2(1.0, 0.6)},
 	{"name": "RockT2Stair", "tex": "rock_small", "pos": Vector3(-3.9, 4.0, -15.9), "solid": Vector2(0.8, 0.6)},
-	{"name": "RockT2East", "tex": "rock_small", "pos": Vector3(10.2, 4.0, -18.8), "solid": Vector2(0.8, 0.6)},
+	{"name": "RockT2East", "tex": "rock_small", "pos": Vector3(10.2, 4.0, -15.7), "solid": Vector2(0.8, 0.6)},
 	{"name": "RockT2West", "tex": "rock_small", "pos": Vector3(-22.6, 4.0, -18.2), "solid": Vector2(0.8, 0.6)},
-	{"name": "BarrelsT2", "tex": "barrels", "pos": Vector3(14.4, 4.0, -19.6), "solid": Vector2(1.8, 0.8)},
+	{"name": "BarrelsT2", "tex": "barrels", "pos": Vector3(14.4, 4.0, -18.1), "solid": Vector2(1.8, 0.8)},
 	{"name": "LampGate", "tex": "lamp_post", "pos": Vector3(18.6, 0, 0.3)},
 	# The east barricade, front to back.
 	{"name": "BarricadeBarrels", "tex": "barrels", "pos": Vector3(17.0, 0, 0.3)},
@@ -187,6 +200,10 @@ const LIGHTS := [
 	# budget is spent on the two main lamps.
 	{"name": "LandingLight", "pos": LANDING + Vector3(1.55, LAMP_HEAD, 0.24), "color": Color("#EEA964"), "energy": 3.3, "radius": 7.0, "shadow": false, "flicker": 0.05, "source": "LandingLamp", "reflect": true},
 	{"name": "LampGateLight", "pos": Vector3(18.6, LAMP_HEAD, 0.4), "color": Color("#EEA964"), "energy": 2.6, "radius": 9.0, "shadow": false, "flicker": 0.06, "source": "LampGate", "reflect": true},
+	{"name": "WestHouseLeft", "pos": Vector3(-18.65, 6.45, -18.05), "color": Color("#F8C786"), "energy": 1.45, "radius": 4.4, "shadow": false, "flicker": 0.04, "source": "WestHouseFront"},
+	{"name": "WestHouseRight", "pos": Vector3(-14.55, 6.45, -18.05), "color": Color("#F8C786"), "energy": 1.45, "radius": 4.4, "shadow": false, "flicker": 0.04, "source": "WestHouseFront"},
+	{"name": "EastHouseLeft", "pos": Vector3(3.75, 6.45, -18.05), "color": Color("#F8C786"), "energy": 1.45, "radius": 4.4, "shadow": false, "flicker": 0.04, "source": "EastHouseFront"},
+	{"name": "EastHouseRight", "pos": Vector3(7.85, 6.45, -18.05), "color": Color("#F8C786"), "energy": 1.45, "radius": 4.4, "shadow": false, "flicker": 0.04, "source": "EastHouseFront"},
 ]
 
 ## The lights on each outdoor map that hang from a street lamp, not a
@@ -330,20 +347,20 @@ const DRESSING := [
 	{"name": "FlowersT1e", "tex": "flowers_a", "pos": Vector3(5.6, 2, -11.6), "sway": 2.0},
 	{"name": "FlowersT1f", "tex": "flowers_b", "pos": Vector3(6.05, 2, -11.85), "sway": 2.0},
 	{"name": "FlowersT1g", "tex": "flowers_a", "pos": Vector3(9.8, 2, -12.6), "sway": 2.0},
-	{"name": "FlowersT1h", "tex": "flowers_b", "pos": Vector3(14.6, 2, -14.0), "sway": 2.0},
+	{"name": "FlowersT1h", "tex": "flowers_b", "pos": Vector3(14.85, 2, -13.55), "sway": 2.0},
 	{"name": "TreeT2West", "dir": "backdrops", "tex": "tree_a", "pos": Vector3(-10.9, 4, -20.3), "sway": 4.0},
 	{"name": "LineT2", "tex": "washing_line", "pos": Vector3(-8.7, 4.0, -19.8), "sway": 4.0, "hang": true},
-	{"name": "TreeT2East", "dir": "backdrops", "tex": "tree_b", "pos": Vector3(12.4, 4, -20.2), "sway": 4.0, "flip": true},
+	{"name": "TreeT2East", "dir": "backdrops", "tex": "tree_b", "pos": Vector3(1.95, 4, -18.5), "sway": 4.0, "flip": true},
 	{"name": "GorseT2West", "tex": "gorse", "pos": Vector3(-20.6, 4, -20.0), "sway": 2.0},
 	{"name": "GorseT2East", "tex": "gorse", "pos": Vector3(8.8, 4, -15.7), "sway": 2.0, "flip": true},
 	{"name": "BushT2a", "tex": "bush", "pos": Vector3(-17.0, 4, -16.0), "sway": 1.0},
-	{"name": "BushT2b", "tex": "bush", "pos": Vector3(-12.6, 4, -17.4), "sway": 1.0},
+	{"name": "BushT2b", "tex": "bush", "pos": Vector3(-11.2, 4, -17.6), "sway": 1.0},
 	{"name": "BushT2c", "tex": "bush", "pos": Vector3(15.6, 4, -16.6), "sway": 1.0},
-	{"name": "FlowersT2a", "tex": "flowers_a", "pos": Vector3(-15.2, 4, -18.6), "sway": 2.0},
-	{"name": "FlowersT2b", "tex": "flowers_b", "pos": Vector3(-14.75, 4, -18.85), "sway": 2.0},
+	{"name": "FlowersT2a", "tex": "flowers_a", "pos": Vector3(-15.2, 4, -18.1), "sway": 2.0},
+	{"name": "FlowersT2b", "tex": "flowers_b", "pos": Vector3(-14.75, 4, -18.35), "sway": 2.0},
 	{"name": "FlowersT2c", "tex": "flowers_a", "pos": Vector3(-7.8, 4, -16.0), "sway": 2.0},
-	{"name": "FlowersT2d", "tex": "flowers_b", "pos": Vector3(6.5, 4, -18.2), "sway": 2.0},
-	{"name": "FlowersT2e", "tex": "flowers_a", "pos": Vector3(6.95, 4, -17.95), "sway": 2.0},
+	{"name": "FlowersT2d", "tex": "flowers_b", "pos": Vector3(7.5, 4, -18.2), "sway": 2.0},
+	{"name": "FlowersT2e", "tex": "flowers_a", "pos": Vector3(7.95, 4, -17.95), "sway": 2.0},
 	{"name": "FlowersT2f", "tex": "flowers_b", "pos": Vector3(13.4, 4, -15.8), "sway": 2.0},
 	{"name": "MooredBoat", "tex": "moored_boat", "pos": Vector3(-2.0, WATER_Y - 24.0 / WorldScale.TEXELS_PER_METRE, 6.0), "bob": 2.0},
 	{"name": "StringLanterns", "tex": "string_lanterns", "pos": Vector3(-9.0, 4.4, -3.85), "glow": 10.0},

@@ -16,6 +16,15 @@ func build(builder, root: Node3D) -> void:
 	_box("Pane", Vector3(-0.3, 1.95, -2.66), Vector3(1.7, 1.4, 0.06), sky)
 	# Across the street: a chimney and the ridges of the roofs opposite.
 	_view_through(Vector3(-0.3, 1.95, -2.63), Rect2(200, 50, 108, 87))
+	# Above the roofline in the left pane, behind the chimney and crossbar.
+	var moon := WorldScale.sprite(b._tex("backdrops/moon_small"))
+	moon.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	moon.shaded = false
+	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	moon.offset = Vector2.ZERO
+	moon.position = Vector3(-0.72, 2.26, -2.628)
+	moon.visible = false
+	b._add(room.get_node("View"), moon, "Moon")
 	for s in [-1, 1]:
 		_box("Frame%d" % s, Vector3(-0.3 + s * 0.9, 1.95, -2.62), Vector3(0.12, 1.6, 0.14), oak)
 		_box("Cross%d" % s, Vector3(-0.3, 1.95 + s * 0.74, -2.62), Vector3(1.92, 0.12, 0.14), oak)

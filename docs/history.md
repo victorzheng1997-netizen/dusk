@@ -2,6 +2,46 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Room props, chapel pews and marsh banks | 16 December 2026
+
+The [room props](../art/reference/interiors/clutter.png) and [furniture](../art/reference/interiors/furniture.png) dress five interiors. The inn keeps its keys in view below the jars. Ada's chair and clock keep their interactions. The hanging lantern and wall candle each have a flame tied to their own light.
+
+The [oak carvings](../art/reference/interiors/pews.png) fit the six original pews without narrowing the aisle. The [marsh banks](../art/reference/interiors/banks.png) have a wet soil texture with relief, turf, stones and roots along the waterline. The reeds keep their original positions. All seven maps were checked at gameplay scale.
+
+## Room finishes | 16 December 2026
+
+The inn and its guest room have dark vertical panelling. Ada's cottage and bedroom have worn whitewash. The weigh office has horizontal painted boards over its existing dado rail. Each building tints the quieter floorboards differently. The prologue rooms keep their earlier finishes.
+
+The [four surfaces](../art/reference/interiors/room-surfaces.png) were cropped in PhotoCraft to repeat whole board widths, reduced to 128 px and mapped to the master palette. The height maps use desaturated versions of the same crops with output levels 67 and 189. The normal maps use strength 2. The room finish test checks the floors, back walls and returns in all five maps.
+
+## Tabby, quay gulls and four expressions | 16 December 2026
+
+Vic picked the ginger tabby and white-headed gull from the [left column](../art/reference/quay/animals-ab.png). The [tabby](../art/reference/quay/cat.png) sits, flicks its tail, walks past the inn and curls up. Two [gulls](../art/reference/quay/gull_bird.png) blink, peck and fly over the water to separate landing spots. All three are scenery. Gull's boat encounter is unchanged.
+
+Ferris goes stern at the gate. Mr Dunmore looks confused when Rook tells him Jean's looking for him. Grace looks troubled when she tries to remember Nell's hair clip. Tobias smiles at the hymn and his window box.
+
+## Terrace gardens and the flat window | 15 December 2026
+
+The bench stands by the hill road, the vegetable bed beside the west cottage and the shed on the lower east terrace. All three are solid. The bus stop keeps its original bench for the seated poses. In the flat, a small moon shows above the left roofline at night and fades with the sky as Wick fetches the slippers. All four pieces came from [one sheet](../art/reference/quay/garden-and-moon.png).
+
+## Hanging signs on the city street | 15 December 2026
+
+A loaf, a steaming cup and a folded paper hang from the right corners of Alder's Bread, the café and the newsagent. The painted names stay above the windows. The [sign sheet](../art/reference/prologue/city/shop-signs.png) splits into three 724 px squares in PhotoCraft, each reduced to 96 by 80 before palette mapping.
+
+## Stone cottages above the quay | 15 December 2026
+
+Three cottages back onto the upper terrace wall. The west cottage and the red door cottage have warm windows. The blue door cottage shares the eastern roof and stays dark. The hill road and the view towards the chapel stay open. The doors are scenery.
+
+The [source sheet](../art/reference/quay/harbour_cottages.png) splits at rows 562 and 1120 in PhotoCraft. Each front is 448 by 288 pixels. The glow maps isolate the amber panes before palette reduction. The harbour builder now accepts a base height for facades.
+
+## Puppy Wick looks up at Rook | 15 December 2026
+
+Wick tucks her chin against her collar when Rook reaches under the table. The same shy listening portrait returns when the laundry machines start and when she leans against Rook in the flat.
+
+## Lettie at the inn | 15 December 2026
+
+Lettie gets defensive when Rook arrives and twice when questioned about her alibi. She smiles when she remembers Ada laughing on the way home. The four lines in `inn.dlg` keep their wording.
+
 ## Lighting checked with dialogue up | 15 December 2026
 
 Filmed the harbour talk with Tobias and Wick and the whole inn visit with the text up (`dialogue.json`, `inn.json`). The inn and the wide shots read well. The close-up by the east lamp did not: Rook's face and Wick's head burned out white, and the post cut through Wick.

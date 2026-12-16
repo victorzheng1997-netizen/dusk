@@ -118,7 +118,7 @@ rook(warm): You can stay there if you like, Brim.
 @if marsh_gate_won -> gate_win
 @if gate_tried -> gate_retry
 @pose ferris stop
-ferris(neutral): I'm on night watch till six. Mr Coyle says nobody gets through.
+ferris(stern): I'm on night watch till six. Mr Coyle says nobody gets through.
 rook(wary): I need to talk to the night crew. They were working when Ada Morrow went off the pier.
 @pose ferris downcast
 ferris(weary): Ada. Right. I'm sorry.
@@ -128,7 +128,7 @@ ferris(neutral): Look, the last guy who let someone through lost his job.
 @goto gate_offer
 
 === gate_retry
-ferris(neutral): Still on watch, Rook. Still can't let you through.
+ferris(stern): Still on watch, Rook. Still can't let you through.
 @goto gate_offer
 
 === gate_offer
@@ -171,7 +171,7 @@ ferris(weary): It's about my little brother.
 
 === gate_fight
 @pose ferris reset
-ferris(neutral): Back up. I'm serious.
+ferris(stern): Back up. I'm serious.
 > A Haarmoth spreads its wings across the path.
 @battle marsh_gate
 

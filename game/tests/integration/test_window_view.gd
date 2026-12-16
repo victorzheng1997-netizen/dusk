@@ -17,6 +17,11 @@ func test_flat_window_shows_roofs_tinted_by_the_pane():
 		if roofs:
 			var want := Color(night.r * WindowView.SHADE, night.g * WindowView.SHADE, night.b * WindowView.SHADE)
 			T.ok(roofs.modulate.is_equal_approx(want), "the rooftops are a silhouette against the night pane: %s" % roofs.modulate)
+		var moon := view.get_node_or_null("Moon") as Sprite3D
+		T.ok(moon != null and moon.visible and moon.texture.get_size() == Vector2(32, 32), "the small moon shows at night")
+		(pane.material_override as StandardMaterial3D).albedo_color = Color("#A9AFC4")
+		view._process(0.0)
+		T.ok(moon != null and not moon.visible, "the moon fades by grey morning")
 	flat.free()
 
 

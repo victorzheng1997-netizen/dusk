@@ -80,10 +80,10 @@ grace(soft): You drew a little star where I was standing.
 rook(neutral): That was just so you'd know which way up to hold it.
 grace(soft): I know what it was for, Rook. Everybody else kept telling me to go home.
 @pose grace fold
-grace(neutral): Did Ada ever ask you about Nell's hair?
+grace(troubled): Did Ada ever ask you about Nell's hair?
 rook(wary): No. Why?
-grace(neutral): Last week she asked if Nell had anything in her hair the night she went missing.
-grace(soft): I remember the fight we had about brushing it. Can't remember if I put a clip in.
+grace(troubled): Last week she asked if Nell had anything in her hair the night she went missing.
+grace(troubled): I remember the fight we had about brushing it. Can't remember if I put a clip in.
 rook(concerned): Do you think Ada found something?
 grace(neutral): I asked her three times.
 grace(soft): "Let me be sure first, Grace."
@@ -98,7 +98,7 @@ grace(soft): Ada always took two pairs of gloves out on the marsh. I was slow to
 === keeper_pew
 @if spoke_keeper_pew -> keeper_hymn
 @set spoke_keeper_pew
-keeper(neutral): We all used to lose the tune here. Ada just sang louder.
+keeper(fond): We all used to lose the tune here. Ada just sang louder.
 @end
 
 === keeper_hymn
@@ -109,7 +109,7 @@ keeper(neutral): We all used to lose the tune here. Ada just sang louder.
 @pose tobias dip
 keeper(grim): Is there room by the candles? I brought Ada some flowers.
 rook(neutral): Off the headland?
-keeper(neutral): My window box. Ada dug them up for me years ago.
+keeper(fond): My window box. Ada dug them up for me years ago.
 @set spoke_keeper
 
 === keeper_flowers

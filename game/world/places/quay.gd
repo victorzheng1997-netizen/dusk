@@ -18,6 +18,9 @@ func tune(sound: HarbourSound) -> void:
 
 
 func furnish() -> void:
+	var animals := preload("res://world/quay_animals.gd").new()
+	animals.name = "QuayAnimals"
+	room.add_child(animals)
 	room.pip = Pip.new()
 	room.pip.name = "Pip"
 	room.get_node("Npcs/Kit").add_child(room.pip)

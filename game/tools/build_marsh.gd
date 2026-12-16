@@ -74,6 +74,8 @@ func approach(builder, quay: Node3D) -> void:
 func _bank(rect: Rect2i) -> Material:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://world/shaders/marsh_bank.gdshader")
+	mat.set_shader_parameter("bank_side", b._tex("textures/marsh_bank_side"))
+	mat.set_shader_parameter("bank_normal", b._tex("normals/marsh_bank_side"))
 	mat.set_shader_parameter("turf", b._tex("textures/grass_v2"))
 	mat.set_shader_parameter("soil", b._tex("textures/rock"))
 	mat.set_shader_parameter("density", WorldScale.TEXELS_PER_METRE)
@@ -92,6 +94,10 @@ func _surface() -> void:
 		_box("Bank" if bank else "Deck", Vector3(middle.x, -0.105, middle.y),
 			Vector3(rect.size.x, 0.21, rect.size.y), _bank(rect) if bank else boards, true)
 		if bank:
+			for x in [rect.position.x, rect.end.x]:
+				var left: bool = x == rect.position.x
+				var corner := Vector2(x + (0.24 if left else -0.24), rect.end.y + 0.08)
+				_shore("bank_corner_a" if left else "bank_corner_b", corner, -0.35)
 			_box("Peat", Vector3(middle.x,-0.46,middle.y), Vector3(rect.size.x,0.5,rect.size.y),
 				b._block_mat("rock", 1.0, Color("#776065")))
 		for x in range(rect.position.x, rect.end.x):
@@ -115,6 +121,17 @@ func _surface() -> void:
 			_edge(start, Vector2(along), Vector2(normal), length, edges[cell])
 
 
+## Place the painted lips outside collision. Use the grid coordinates for
+## variation so the existing reed beds and flower seeds stay unchanged.
+const LIPS := ["bank_lip", "bank_roots", "bank_shelf", "bank_slump"]
+
+
+func _shore(key: String, point: Vector2, y: float) -> void:
+	var piece := _sprite(key, point.x, y, point.y)
+	piece.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	piece.modulate = Color("#B5BEAC")
+
+
 func _edge(from: Vector2, along: Vector2, normal: Vector2, length: int, bank: bool) -> void:
 	var mid := from + along * length * 0.5 + normal * 0.065
 	var size := along * length + normal.abs() * 0.13
@@ -134,6 +151,9 @@ func _edge(from: Vector2, along: Vector2, normal: Vector2, length: int, bank: bo
 		if from.x == 30 and normal.x > 0 and from.y+i in [1.0,2.0]:
 			continue
 		var pt := from + along * (i + rng.randf_range(0.28,0.72))
+		if normal.x != 0 or (i + int(from.x + from.y)) % 2 == 0:
+			var choice := posmod(int(pt.x * 5 + pt.y * 7), LIPS.size())
+			_shore(LIPS[choice], pt + normal * 0.19, -0.26)
 		var outer := pt + normal * rng.randf_range(0.18,0.5)
 		if rng.randf() < 0.92:
 			var fringe := outer + normal * rng.randf_range(0.32,0.93) - along * 0.42

@@ -25,6 +25,8 @@ func test_art_keeps_its_size_in_metres():
 
 func test_facades_match_their_paintings_and_walls():
 	var metres := {"InnFront": Vector2(10, 6), "InnSide": Vector2(4, 6), "CottageFront": Vector2(7, 4.5), "CottageSide": Vector2(3.5, 4.5)}
+	for house in ["WestHouseFront", "EastHouseFront", "EndHouseFront"]:
+		metres[house] = Vector2(7, 4.5)
 	for f in HarbourLayout.FACADES:
 		T.eq(load("res://art/world/facades/%s.png" % f.tex).get_size(), f.size_px, f.name)
 		T.eq(f.size_px / WorldScale.TEXELS_PER_METRE, metres[f.name], f.name)
@@ -101,3 +103,32 @@ func test_wick_breathes_without_moving_the_flame():
 	for pair in [["sleep", "sleep_breathe"], ["sit", "sit_breathe"]]:
 		T.eq(Follower.POSE_FLAMES[pair[0]], Follower.POSE_FLAMES[pair[1]])
 	T.eq(BattleFighter.FLAME_TEXELS.idle, BattleFighter.FLAME_TEXELS.breathe)
+
+
+func test_room_finishes_match_the_building():
+	var walls := {
+		"inn": "inn_panelling", "inn_room": "inn_panelling",
+		"cottage": "whitewash", "bedroom": "whitewash", "office": "office_boards",
+	}
+	for id in walls:
+		var room: Node = load("res://maps/%s.tscn" % id).instantiate()
+		for part in ["Floor", "Plaster", "Return-1", "Return1"]:
+			var finish: String = "planks_quiet" if part == "Floor" else walls[id]
+			var mesh := room.get_node("World/" + part) as MeshInstance3D
+			var mat := mesh.material_override as StandardMaterial3D
+			T.eq(mat.albedo_texture, load("res://art/world/textures/%s.png" % finish), id + "/" + part)
+			T.ok(mat.normal_enabled and mat.normal_texture == load("res://art/world/normals/%s.png" % finish), id + "/" + part + " relief")
+			T.eq(mat.uv1_scale, Vector3.ONE * 0.5, id + "/" + part + " texel density")
+		room.free()
+
+
+func test_inn_fixtures_follow_their_own_lights():
+	for pair in [["inn", "StoresLight"], ["inn_room", "WallCandle"]]:
+		var room: Node = load("res://maps/%s.tscn" % pair[0]).instantiate()
+		var glass := room.get_node("World/%s/Glass" % pair[1]) as LampGlass
+		var light := room.get_node("Lights/" + pair[1]) as FlickerLight
+		T.eq(glass.get_node(glass.light_path), light)
+		var centre: Vector3 = glass.get_parent().position + glass.position
+		T.ok(is_equal_approx(light.position.x, centre.x))
+		T.ok(is_equal_approx(light.position.y, centre.y))
+		room.free()

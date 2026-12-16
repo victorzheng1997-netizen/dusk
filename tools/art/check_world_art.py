@@ -31,6 +31,8 @@ CONTRACT = {
         "inn_front": (640, 384), "inn_front_glow": (640, 384),
         "inn_side": (256, 384), "inn_side_glow": (256, 384),
         "cottage_front": (448, 288), "cottage_front_glow": (448, 288),
+        **{f"harbour_cottage_{letter}{suffix}": (448, 288)
+           for letter in "abc" for suffix in ("", "_glow")},
         "cottage_side": (224, 288),
     },
     "props": {
@@ -59,6 +61,8 @@ CONTRACT = {
         "cottage_window": (112, 112), "cottage_bed": (160, 96),
         "gorse": (192, 96), "ivy": (240, 80),
         "barrel": (64, 64), "barrels": (128, 80), "crates": (128, 96), "net": (96, 80),
+        "bench": (128, 64), "shed": (160, 160), "veg_patch": (160, 64),
+        "sign_alder": (96, 80), "sign_cafe": (96, 80), "sign_news": (96, 80),
         "inn_sign": (96, 160), "lamp_post": (48, 224), "bollard": (32, 48), "boat": (224, 96),
         "fence": (128, 64), "rock_small": (64, 48), "bush": (96, 64),
         # Ground kit: small things are sprites, not geometry.
@@ -73,7 +77,7 @@ CONTRACT = {
     },
     # Look pass 3: the sky flat behind the hill and the skyline on it.
     "backdrops": {
-        "sky_a": (3200, 960), "sky_b": (3200, 960), "clouds": (2048, 320), "moon": (96, 96),
+        "sky_a": (3200, 960), "sky_b": (3200, 960), "clouds": (2048, 320), "moon": (96, 96), "moon_small": (32, 32),
         "lighthouse": (192, 576), "lighthouse_glow": (192, 576), "chapel": (384, 384), "chapel_glow": (384, 384),
         "tree_a": (192, 256), "tree_b": (160, 224), "hill_roofs": (512, 192),
     },
@@ -90,6 +94,36 @@ CONTRACT = {
     "heights": {n: TEX for n in ["cobbles", "cobbles_wet", "quay_wall", "planks", "plaster_wall", "stone_wall",
                                  "slate_roof_v2", "terrace_wall", "step_tread", "step_riser", "grass_v2"]},
 }
+for finish in ("planks_quiet", "whitewash", "inn_panelling", "office_boards"):
+    CONTRACT["textures"][finish] = CONTRACT["heights"][finish] = TEX
+CONTRACT["props"].update({
+    "room_barrel": (108, 84),
+    "room_sack": (48, 50),
+    "room_crates": (116, 104),
+    "room_pans": (96, 70),
+    "room_herbs": (46, 56),
+    "room_plant": (54, 54),
+    "room_stool": (40, 40),
+    "room_jars": (112, 61),
+    "rug_rag": (208, 128),
+    "settle": (140, 74),
+    "chair_ladder": (47, 84),
+    "sconce": (32, 54),
+    "lantern_hanging": (40, 90),
+    "clock_mantel": (52, 37),
+    "bank_lip": (96, 40),
+    "bank_shelf": (96, 40),
+    "bank_roots": (96, 40),
+    "bank_slump": (96, 40),
+    "bank_corner_a": (64, 48),
+    "bank_corner_b": (64, 48),
+})
+CONTRACT["textures"].update({
+    "pew_end": (72, 66),
+    "pew_back": (128, 34),
+    "marsh_bank_side": (128, 14),
+})
+CONTRACT["heights"]["marsh_bank_side"] = (128, 14)
 CONTRACT["normals"] = CONTRACT["heights"].copy()
 CONTRACT["textures"].update(slate_roof_v2=TEX, decking=TEX, repairs=(128, 96))
 CONTRACT["battle/placeholder/tinclaw"] = {pose: (96, 96) for pose in ["idle", "attack", "hurt"]}
@@ -147,6 +181,10 @@ for who, size in CHAR_CANVAS.items():
     CONTRACT[f"chars/{who}"] = {n: size for n in names}
 
 
+CONTRACT["chars/cat"] = dict.fromkeys(
+    ["idle_right_0", "idle_right_1", "pose_sleep"] + [f"walk_right_{i}" for i in range(4)], (64, 64))
+CONTRACT["chars/gull_bird"] = dict.fromkeys(
+    ["idle_right_0", "idle_right_1", "peck_0", "peck_1"] + [f"fly_{i}" for i in range(4)], (64, 64))
 CONTRACT["chars/pip"] = dict.fromkeys(("idle_right_0", "pose_show", "pose_hide"), (96, 96))
 CONTRACT["chars/kilnback"] = dict.fromkeys(("idle_right_0", "pose_brace", "pose_rest"), (128, 128))
 CONTRACT["chars/fenlure"] = dict.fromkeys(("idle_right_0", "pose_lure", "pose_coil"), (128, 128))

@@ -32,7 +32,7 @@ ada(warm): She's been under the table since you brought that suitcase down.
 @set d_reached
 @pose draft shy
 @beat 700
-@listen puppy_wick neutral
+@listen puppy_wick shy
 young_rook(nervous): Okay. Sorry.
 ada(soft): Sit down with her a minute. She doesn't like being grabbed.
 @if d_offered_milk -> d1_wait
@@ -155,7 +155,7 @@ young_rook(neutral): Well, it's got a window.
 > Room for about four books.
 
 === d4_machines
-@listen puppy_wick neutral
+@listen puppy_wick shy
 young_rook(nervous): Hey, it's all right. It's only the laundry.
 
 === d4_bed
@@ -166,7 +166,7 @@ young_rook(nervous): Hey, it's all right. It's only the laundry.
 === d4_lean
 @pose draft lean
 @beat 1500
-@listen puppy_wick neutral
+@listen puppy_wick shy
 young_rook(touched): I don't like it much either.
 
 === d4_lift
@@ -337,9 +337,9 @@ dunmore: That'll do.
 @goto d5_jean_comes
 
 === d5_tell
-dunmore: Is she? What have I done?
+dunmore(confused): Is she? What have I done?
 rook(warm): Nothing. She's got your shoes.
-dunmore: Oh. I wondered where they were.
+dunmore(confused): Oh. I wondered where they were.
 @goto d5_jean_comes
 
 === d5_jean_comes

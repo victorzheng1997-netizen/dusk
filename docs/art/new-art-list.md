@@ -1,9 +1,7 @@
 # New art list | 15 December 2026
 
-Art Dusk needs next, for Neon or Astra when their image limits reset
-(Google's resets around 19 December). Google's limits are low, so each
-numbered item is one image: put several pieces on one sheet and make one
-attempt. The list is in priority order. Take the top item that is still open.
+All 13 items were completed on 16 December 2026. See the
+[history](../history.md) for the art sheets and in-game checks.
 
 Before drawing, read `AGENTS.md` (Art) and `docs/art/hd2d-style-guide.md`.
 World art follows the usual method: an image-generation reference first,
@@ -15,7 +13,7 @@ references: the Wick and Tinclaw busts, less detail rather than more).
 
 Mark an item done here when it is in the game.
 
-## 1. Lettie: defensive and fond (busts)
+## 1. Lettie: defensive and fond (busts) | Done
 
 - **Why:** her snapping and her one warm memory are carried by a neutral face.
 - **Lines:** `inn.dlg` 100, 154 and 167 become `lettie(defensive)`, and 115
@@ -24,7 +22,7 @@ Mark an item done here when it is in the game.
   Same crop, size and lighting. Save as `game/art/busts/lettie_defensive.png`
   and `lettie_fond.png`, then run `tools/dev.sh` so Godot imports them.
 
-## 2. Puppy Wick: shy (bust)
+## 2. Puppy Wick: shy (bust) | Done
 
 - **Why:** in the opening, young Rook talks to the puppy while she hides
   under Ada's table and while the laundry machines frighten her. Her
@@ -37,7 +35,7 @@ Mark an item done here when it is in the game.
   not sad: she is about to trust Rook. Save as
   `game/art/busts/puppy_wick_shy.png`, then run `tools/dev.sh`.
 
-## 3. Stone cottage fronts for the harbour terraces (facades)
+## 3. Stone cottage fronts for the harbour terraces (facades) | Done
 
 - **Why:** the terraces above the quay read as empty lawn. Vic wants houses
   there, and the only house fronts we have are the city's timber house and
@@ -49,10 +47,9 @@ Mark an item done here when it is in the game.
   windows warm and leave one cottage dark. Keep them low, so the chapel stays
   in view from the quay.
 - **Goes:** `game/art/world/facades/harbour_cottage_a.png` (and `_b`, `_c`),
-  each with its `_glow`. Claude blocks out the houses with stand-in fronts
-  first, then swaps these in.
+  each with its `_glow`. The three fronts are on the upper terrace.
 
-## 4. Hanging shop signs for the prologue street (props)
+## 4. Hanging shop signs for the prologue street (props) | Done
 
 - **Why:** the painted fascia boards read better now, but a real street hangs
   signs out on brackets, like the Drowned Lantern's.
@@ -62,7 +59,7 @@ Mark an item done here when it is in the game.
 - **Goes:** `game/art/world/props/sign_alder.png`, `sign_cafe.png` and
   `sign_news.png`.
 
-## 5. Lived-in pieces (props)
+## 5. Lived-in pieces (props) | Done
 
 - **Why:** to give the terrace yards and the street signs of the people who
   live there.
@@ -75,7 +72,7 @@ Mark an item done here when it is in the game.
 - **Goes:** `game/art/world/props/bench.png`, `shed.png`, `veg_patch.png`,
   and `game/art/world/backdrops/moon_small.png`.
 
-## 6. A harbour cat (world sprite)
+## 6. A harbour cat (world sprite) | Done
 
 - **Why:** Vic asked for small animals. A cat on a wall or a doorstep makes
   the quay feel lived in.
@@ -84,7 +81,7 @@ Mark an item done here when it is in the game.
   cat is smaller. Use frame sizes like `world/chars/puppy_wick`.
 - **Goes:** `game/art/world/chars/cat/`.
 
-## 7. Gulls (world sprites)
+## 7. Gulls (world sprites) | Done
 
 - **Why:** the terns fly overhead, but nothing lives on the quay itself.
 - **Spec:** one sheet with a standing idle (2 frames), a peck (2 frames), and
@@ -92,7 +89,7 @@ Mark an item done here when it is in the game.
 - **Goes:** `game/art/world/chars/gull_bird/`. Our friend `gull` is a
   creature, and this is the ordinary bird.
 
-## 8. More faces (busts, later)
+## 8. More faces (busts, later) | Done
 
 Each speaker below has only one or two faces for a range of lines. Paint them
 one sheet per person, aligned to their neutral, when there is spare quota.
@@ -102,7 +99,7 @@ one sheet per person, aligned to their neutral, when there is spare quota.
 - **Grace:** troubled.
 - **The keeper:** fond.
 
-Claude retags the lines once each face is in.
+The new expressions are in the marsh, prologue and funeral dialogue.
 
 ## Interiors (after everything above)
 
@@ -112,7 +109,7 @@ The lighting and window views are done (4429a78, f5b99d1), so check new
 pieces in the darker rooms, not against the old stills. Compare every room
 at gameplay distance, with a lamp pool and a dark corner in frame.
 
-## 9. Each building its own walls and floor (textures)
+## 9. Each building its own walls and floor (textures) | Done
 
 - **Why:** the inn, cottage, bedroom, inn room and office all use the same
   wallpaper and the same plank floor, so they read as one room with the
@@ -128,10 +125,9 @@ at gameplay distance, with a lamp pool and a dark corner in frame.
   - plain painted boards with a dado line, for the weigh office
 - **Goes:** `game/art/world/textures/planks_quiet.png`, `whitewash.png`,
   `inn_panelling.png` and `office_boards.png`, each with a height map in
-  `game/art/world/heights/` for the normals. Claude points each room's
-  builder at its own set.
+  `game/art/world/heights/` for the normals. The shared room builder selects the finishes by map.
 
-## 10. Clutter for the room edges (props)
+## 10. Clutter for the room edges (props) | Done
 
 - **Why:** the rooms are sparse. The bottom right half of the inn is bare
   floor. Octopath fills the edges of a room with the things people keep, so
@@ -146,7 +142,7 @@ at gameplay distance, with a lamp pool and a dark corner in frame.
   `room_crates.png`, `room_pans.png`, `room_herbs.png`, `room_plant.png`,
   `room_stool.png` and `room_jars.png`.
 
-## 11. A different kit for each room (props)
+## 11. A different kit for each room (props) | Done
 
 - **Why:** every room has the same rug, armchair, oil lamp and wall clock.
 - **Spec:** one sheet with a second version of each, so no two rooms
@@ -158,7 +154,7 @@ at gameplay distance, with a lamp pool and a dark corner in frame.
   `chair_ladder.png`, `sconce.png`, `lantern_hanging.png` and
   `clock_mantel.png`.
 
-## 12. Chapel pews (textures)
+## 12. Chapel pews (textures) | Done
 
 - **Why:** the pews are plain boxes, and from the camera they read as wooden
   steps.
@@ -168,7 +164,7 @@ at gameplay distance, with a lamp pool and a dark corner in frame.
   about Rook's size.
 - **Goes:** `game/art/world/textures/pew_end.png` and `pew_back.png`.
 
-## 13. Soft edges for the marsh banks (texture and props)
+## 13. Soft edges for the marsh banks (texture and props) | Done
 
 - **Why:** each grassy bank in the marsh is a flat slab with a straight,
   square side, so from the camera it reads as a raised tile, not ground
@@ -189,5 +185,5 @@ at gameplay distance, with a lamp pool and a dark corner in frame.
 - **Goes:** `game/art/world/textures/marsh_bank_side.png` (with a height map
   in `game/art/world/heights/`), and `game/art/world/props/bank_lip.png`,
   `bank_shelf.png`, `bank_roots.png`, `bank_slump.png` and
-  `bank_corner_a.png` and `_b`. Claude puts them along the banks in
-  `build_marsh.gd` (`_edge`), where the reeds already go.
+  `bank_corner_a.png` and `_b`. `build_marsh.gd` places the corners in
+  `_surface` and the other pieces among the reeds in `_edge`.
