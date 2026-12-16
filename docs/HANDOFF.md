@@ -4,8 +4,8 @@ Updated 16 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 ## Now | 16 December 2026
 
-- New Game starts in a storm when Rook is six. The [expanded opening](story/prologue-expanded.md) includes the quay errand, Nell's search, two evenings with Ada and the postponed visit. The Desktop build predates these scenes. Vic picked the striped jumper for Rook at six and the yellow oilskin and braid for Kit at twelve. Both are in game. Check pacing with Vic.
-- The Desktop app was rebuilt on 16 December from ebf255e plus all 13 local art updates. All 12 pack checks and the installed signature passed. The headless startup check reported eight objects and two resources still in use on forced exit.
+- New Game starts in a storm when Rook is six. The [expanded opening](story/prologue-expanded.md) includes the quay errand, Nell's search, two evenings with Ada and the postponed visit. Vic picked the striped jumper for Rook at six and the yellow oilskin and braid for Kit at twelve. Both are in game. Check pacing with Vic.
+- The Desktop app was rebuilt on 16 December from 9a5bfba, with the expanded prologue and the Party and Moves journal. The pack check and the installed signature passed. The headless startup check reported two resources still in use on forced exit.
 - Party and Moves now open as the bound journal, like the Field Guide and Case File. Vic chose it from the two concepts in `tools/preview_party.command`.
 - All 775 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
 - All 13 items on the [new art list](art/new-art-list.md) are complete, including the furnished rooms, carved pews and marsh banks.
