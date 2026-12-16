@@ -90,6 +90,9 @@ var _readout: Label
 var _keys: Label
 var _controls: String
 var _roster := PartyRoster.new()
+## The party book: its spread and the roster on the left page.
+var _book: Control
+var _party_count: Label
 var _card: StatsCard
 var _resting := preload("res://ui/resting_list.gd").new()
 var _resting_note: Label
@@ -153,13 +156,8 @@ func _ready() -> void:
 	Style.rule(panel, Rect2(16, 38, 380, 1))
 	_detail = Style.label(panel, "", Rect2(16, 44, 380, 226))
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_roster.position = _detail.position
-	_roster.size = _detail.size
-	panel.add_child(_roster)
+	_build_book()
 	_build_resting()
-	_card = StatsCard.new()
-	_root.add_child(_card)
-	_card.hide()
 	var controls := Style.panel(_root, Rect2(0, 318, 640, 42))
 	controls.name = "Controls"
 	_keys = Style.label(controls, "", Rect2(28, 4, 584, 34), 19, Style.PAPER, "")
@@ -210,6 +208,7 @@ func open() -> bool:
 	_sections.hide()
 	_resting.get_parent().hide()
 	_card.hide()
+	_book.hide()
 	_newcomer = false
 	_guide.hide()
 	_moves.hide()
@@ -268,12 +267,12 @@ func _show_party(member: int, rested := -1) -> void:
 		rested = s.resting.size() - 1
 	_roster.selected = member
 	_roster.refresh(s.party, party_lines())
+	_party_count.text = "%d of %d travelling" % [s.party.size(), DlgRunner.PARTY_MAX]
 	# The friend's card, or the list at Ada's while trading places with it.
 	var trading := _newcomer or rested >= 0
 	_resting.get_parent().visible = trading
 	_card.visible = not trading
 	_card.show_friend(s.party[member], s.resting)
-	_root.get_node("Detail").position.x = 16
 	_resting.refresh(s.resting, rested)
 	if _newcomer:
 		var friend: String = s.resting[-1].own_name()
@@ -317,7 +316,8 @@ func _run_party() -> void:
 			party_changed.emit()
 		else:
 			_moves.open(s.party[_roster.selected], _keys)
-			for other: Control in [_root.get_node("Detail"), _nav, _resting.get_parent(), _card]:
+			Journal.rustle(_root, true)
+			for other: Control in [_book, _nav, _resting.get_parent(), _card]:
 				other.hide()
 	elif Input.is_action_just_pressed("case_file") and not choosing and not _newcomer and _trading() and s.can_rest(_roster.selected):
 		Controls.click("choose")
@@ -356,31 +356,50 @@ func _leave_detail() -> void:
 	_root.get_node("Detail").hide()
 	_shade.color.a = 0.16
 	_nav.show()
+	_book.hide()
 	_resting.get_parent().hide()
 	_card.hide()
 	_focus_item(_menu.selected())
 	Controls.prompt(_keys, _controls)
 
 
+## The spread, then the roster on its left page and the friend's card on its
+## right. The list at Ada's takes the card's place while trading.
+func _build_book() -> void:
+	_book = Control.new()
+	_book.name = "PartyBook"
+	_book.size = Vector2(640, 360)
+	_root.add_child(_book)
+	var book := Journal.new(_book)
+	book.party_book(0)
+	_party_count = book.heading("THE PARTY", "", 80, 218)
+	var left := Control.new()
+	left.name = "LeftPage"
+	left.position = Vector2(63, 57)
+	left.size = Vector2(Journal.SPINE - 63, 234)
+	_book.add_child(left)
+	_roster.position = Vector2(11, 37)
+	_roster.size = Vector2(PartyRoster.WIDTH, PartyRoster.ROW * DlgRunner.PARTY_MAX)
+	left.add_child(_roster)
+	_card = StatsCard.new()
+	_book.add_child(_card)
+
+
 func _build_resting() -> void:
-	var panel := Style.panel(_root, Rect2(440, 16, 184, 278))
-	var title := Label.new()
-	title.text = "At Ada's"
-	Style.print_type(title, 18, "Baskerville")
-	title.position = Vector2(12, 8)
-	title.modulate = Color("#DBB795")
-	panel.add_child(title)
-	_resting.position = Vector2(10, 32)
-	_resting.size = Vector2(164, 190)
+	var panel := Control.new()
+	panel.name = "AtAdas"
+	panel.position = Vector2(Journal.SPINE + 4, 57)
+	panel.size = Vector2(246, 234)
+	_book.add_child(panel)
+	var page := Journal.new(panel)
+	page.heading("AT ADA'S", "Resting", 16, 216)
+	for child in panel.get_children():
+		child.position.y -= 57
+	_resting.position = Vector2(12, 37)
+	_resting.size = Vector2(224, _resting.ROWS * _resting.ROW + 14)
 	panel.add_child(_resting)
-	_resting_note = Label.new()
-	_resting_note.position = Vector2(12, 222)
-	_resting_note.size = Vector2(160, 50)
-	_resting_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_resting_note = page.words("", 16, 196, 216, 34, 13, Journal.INK, "hand")
 	_resting_note.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	Style.print_type(_resting_note, 13)
-	_resting_note.modulate = Color("#F3E5CC")
-	panel.add_child(_resting_note)
 
 
 func open_title_options() -> void:
@@ -394,14 +413,19 @@ func open_title_options() -> void:
 
 
 func _on_chosen(item: String) -> void:
-	_shade.color.a = 0.37 if item == "Field Guide" else 0.62
+	_shade.color.a = 0.37 if item in ["Field Guide", "Party"] else 0.62
 	_preview.hide()
 	_heading.text = item
 	_roster.visible = item == "Party"
+	_book.visible = item == "Party"
 	_detail.visible = not _roster.visible
 	match item:
 		"Party":
-			_show_detail("party", "")
+			_nav.hide()
+			_root.get_node("Detail").hide()
+			_sub = "party"
+			_menu.active = false
+			Journal.rustle(_root)
 			_show_party(_first_to_rest() if _newcomer else 0)
 		"Field Guide":
 			var entries := Game.state.guide.pages(Game.state)
@@ -578,7 +602,8 @@ func _process(_d: float) -> void:
 			return
 		Controls.click("back")
 		if not _moves.back():
-			_root.get_node("Detail").show()
+			Journal.rustle(_root, true)
+			_book.show()
 			_refresh_marker()
 			_show_party(_roster.selected)
 		return

@@ -1,37 +1,57 @@
 class_name StatsCard
 extends Control
-## The highlighted friend beside the party list: a plain sentence about what
-## they're good at, then their stats. Who is resting at Ada's goes underneath.
+## The right page of the party book: the friend under the ribbon, a plain
+## sentence about what they're good at, then their stats. Who is resting at
+## Ada's is named at its foot.
 
 const Style := preload("res://ui/menu_style.gd")
-const ROW := 26
+const Journal := preload("res://ui/journal.gd")
+const ROW := 13
+const X := Journal.SPINE + 20
+const W := 216
 
 
 func _init() -> void:
-	position = Vector2(440, 16)
-	size = Vector2(184, 278)
+	size = Vector2(640, 360)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func show_friend(c: Creature, resting: Array = []) -> void:
 	for child in get_children():
 		child.free()
-	var panel := Style.panel(self, Rect2(Vector2.ZERO, size))
-	Style.label(panel, c.own_name(), Rect2(12, 4, 110, 34), 21, Style.GOLD, "Baskerville")
-	Style.label(panel, "Lv %d" % c.level, Rect2(110, 8, 62, 30), 15, Style.GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	Style.rule(panel, Rect2(12, 38, 160, 1))
-	_wrapped(panel, sentence(c), Rect2(12, 44, 160, 56), 14, Style.PAPER).name = "Sentence"
-	Style.rule(panel, Rect2(12, 102, 160, 1))
-	var y := 106.0
+	var page := Journal.new(self)
+	var face := page.image(Journal.bust(c.species_id, true), X + 116, 54, 100)
+	face.texture_filter = TEXTURE_FILTER_LINEAR
+	face.flip_h = c.species_id == "tinclaw"
+	if c.fainted():
+		face.modulate = Color(1, 1, 1, 0.5)
+	var who := page.text(c.own_name(), X, 62, 120, 32, Journal.INK)
+	Style.print_type(who, 30, "Baskerville")
+	who.name = "Name"
+	var kind := c.display_name() + "    " if c.display_name() != c.own_name() else ""
+	Style.print_type(page.text(kind + "Level %d" % c.level, X + 1, 96, 120, 14, Journal.WINE), 12)
+	page.types(c.types(), X + 1, 114, Journal.INK)
+	var t := page.text("Trait   " + GameData.trait_of(c.trait_id).get("name", ""), X + 1, 132, 106, 14, Journal.WINE)
+	Style.print_type(t, 12)
+	t.name = "Trait"
+	page.rect(X, 155, W, 1, Color("#9E8078"))
+	var said := page.words(sentence(c), X, 157, W, 34, 13, Journal.INK, "hand")
+	said.name = "Sentence"
+	var y := 163 + mini(int(said.get_line_count() * said.get_line_height()), 34)
 	for key in Creature.STAT_NAMES:
-		Style.label(panel, Creature.STAT_NAMES[key], Rect2(12, y, 124, 22), 14, Style.MUTED)
-		var number := Style.label(panel, str(c.stat(key)), Rect2(136, y, 36, 22), 15, Style.GOLD)
+		var l := page.text(Creature.STAT_NAMES[key], X, y, 150, ROW - 4, Journal.INK)
+		Style.print_type(l, 12)
+		page.dots(X + 4 + l.get_minimum_size().x, X + 192, y + 10)
+		var number := page.text(str(c.stat(key)), X + W - 40, y, 40, ROW - 4, Journal.WINE)
+		Style.print_type(number, 13)
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		number.name = key
 		y += ROW
-	if not resting.is_empty():
-		Style.rule(panel, Rect2(12, 240, 160, 1))
-		var names := ", ".join(resting.map(func(r: Creature): return r.own_name()))
-		_wrapped(panel, "At Ada's: " + names, Rect2(12, 244, 160, 32), 13, Style.MUTED).name = "Resting"
+	var names := ", ".join(resting.map(func(r: Creature): return r.own_name()))
+	var at_adas := page.words("At Ada's: " + names if names != "" else "", X, 272, W, 17, 12, Journal.WINE, "hand")
+	at_adas.name = "Resting"
+	at_adas.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	at_adas.autowrap_mode = TextServer.AUTOWRAP_OFF
 
 
 ## What the numbers mean, in plain words. Reads the species, so it never
@@ -51,17 +71,3 @@ static func sentence(c: Creature) -> String:
 	elif b.spd <= 40:
 		out.append("Slow.")
 	return " ".join(out)
-
-
-## A label that wraps inside its box. The text goes in last, so the box
-## doesn't stretch to one long line first.
-func _wrapped(parent: Node, words: String, box: Rect2, points: int, ink: Color) -> Label:
-	var l := Label.new()
-	l.position = box.position
-	l.size = box.size
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Style.print_type(l, points)
-	l.add_theme_color_override("font_color", ink)
-	parent.add_child(l)
-	l.text = words
-	return l

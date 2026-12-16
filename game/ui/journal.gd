@@ -8,6 +8,11 @@ const NAVY := Color("#141725")
 const INK := Color("#312933")
 const WINE := Color("#592D41")
 const DUST := Color("#DBB795")
+const ROSE := Color("#91465A")
+const RULE := Color("#C79E84")
+const HAND := preload("res://ui/fonts/Literata-Italic.ttf")
+## The party book's pages: the left from x 63, the right from the spine.
+const SPINE := 316
 
 static var paper: ShaderMaterial
 var page: Control
@@ -175,3 +180,59 @@ func spread(x: int, y: int, w: int, h: int, spine: int, binding_height: int) -> 
 	sheet(spine, y + 8, x + w - spine - 10, h - 20)
 	binding(spine - 1, y + 9, binding_height)
 	ribbon(spine - 17, y + h - 17, 29)
+
+
+## The party book: Party and Moves tabs over a spread with a central spine.
+func party_book(active: int) -> void:
+	select_tab(tabs(["Party", "Moves"], 76, 24, 68), active, 24)
+	spread(54, 49, 532, 254, SPINE, 233)
+
+
+## A small heading in tracked capitals with a rule under it, and a note on the
+## right of the same line.
+func heading(words: String, right: String, x: int, w: int) -> Label:
+	Style.print_type(text(words, x, 62, w, 19, WINE), 12, "Baskerville", 1)
+	var r := text(right, x, 62, w, 19, WINE)
+	Style.print_type(r, 13)
+	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rect(x, 88, w, 1, RULE)
+	return r
+
+
+## Wrapped words that shrink until they fit `h`.
+func words(said: String, x: int, y: int, w: int, h: int, points: int, ink: Color, family := "Baskerville") -> Label:
+	var l := text("", x, y, w, h - 4, ink)
+	l.size.y = h
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_constant_override("line_spacing", 0)
+	if family == "hand":
+		l.add_theme_font_override("font", HAND)
+	else:
+		l.add_theme_font_override("font", Style.face(family))
+	l.add_theme_font_size_override("font_size", points)
+	l.text = said
+	while points > 10 and l.get_line_count() * l.get_line_height() > h:
+		points -= 1
+		l.add_theme_font_size_override("font_size", points)
+	return l
+
+
+## A dotted leader from x0 to x1, for ledgers.
+func dots(x0: float, x1: float, y: int, ink := Color("#9E8078")) -> void:
+	var x := int(ceilf(x0 / 4.0) * 4.0)
+	while x < x1:
+		rect(x, y, 1, 1, ink)
+		x += 4
+
+
+## Type icons with their names, from x. Returns where they end.
+func types(kinds: Array, x: int, y: int, ink: Color, side := 14) -> int:
+	for kind: String in kinds:
+		var icon := image(UiArt.type_icon(kind), x, y + 2, side)
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		var l := text(kind, x + side + 4, y, 60, side, ink)
+		Style.print_type(l, 13)
+		l.size.x = ceilf(l.get_minimum_size().x) + 1
+		x += side + 14 + int(l.size.x)
+	return x
