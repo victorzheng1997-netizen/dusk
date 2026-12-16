@@ -580,6 +580,10 @@ func test_actor_lighting_tracks_each_frame():
 			actor.facing = dir
 			actor._animate(0.1, actor.walk_speed)
 			T.eq(mat.get_shader_parameter("tex"), sprite.texture)
+			if who == "Wick":
+				# The warm glow round her flame follows it from frame to frame.
+				var at = mat.get_shader_parameter("flame_texel")
+				T.ok(at is Vector2 and Rect2(Vector2.ZERO, sprite.texture.get_size()).has_point(at), "flame glow on the sprite: %s" % [at])
 			T.eq(sprite.flip_h, dir == "left")
 	h.free()
 

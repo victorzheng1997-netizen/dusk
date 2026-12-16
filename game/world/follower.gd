@@ -73,6 +73,7 @@ func _place_embers() -> void:
 		return
 	var dir := "right" if facing == "left" else facing
 	var texel: Vector2 = POSE_FLAMES.get(pose, FLAME_TEXELS[dir][_walk_frame + 1])
+	_lighting.set_shader_parameter("flame_texel", texel + Vector2(0.5, 0.5))
 	var x := texel.x + 0.5 - _sprite.texture.get_width() * 0.5
 	var y := _sprite.texture.get_height() - foot_inset_px - texel.y - 0.5
 	_embers.position = Vector3(WorldScale.px(-x if _sprite.flip_h else x), WorldScale.px(y), 0.02)

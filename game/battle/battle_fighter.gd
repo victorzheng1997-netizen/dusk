@@ -109,6 +109,7 @@ func _place() -> void:
 	offset.y = texture.get_height() * 0.5 - FOOT_INSET + _lift + hover
 	if flame:
 		var anchor: Vector2 = FLAME_TEXELS[pose]
+		ink.set_shader_parameter("flame_texel", anchor + Vector2(0.5, 0.5))
 		var x := anchor.x + 0.5 - texture.get_width() * 0.5
 		var y := texture.get_height() - FOOT_INSET + _lift - anchor.y - 0.5
 		flame.position = Vector3(WorldScale.px(-x if flip_h else x), WorldScale.px(y), 0.05)

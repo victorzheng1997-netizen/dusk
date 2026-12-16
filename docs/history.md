@@ -8,6 +8,7 @@ Filmed the harbour talk with Tobias and Wick and the whole inn visit with the te
 
 - **No burned-out faces.** People and creatures now use `actor.gdshader` (`sway.gdshaderinc` with `ACTOR_LIGHT`). Its `light()` rolls the total light on a sprite off softly above 1.0 towards 1.6, so a lamp, its pool, Wick's flame and the face fill together cannot push a face to white. Ordinary light is untouched. Props still use `sway.gdshader`.
 - **Lamp pools light the ground, not heads.** The pool spot under each street lamp now grows brighter with distance (`spot_attenuation` -1.5, energy 1.8), so the ground looks as before and a head close to the lamp gets far less.
+- **Wick's flame keeps its warm glow.** Her flame light used to burn a warm orb into the fur round it from a few centimetres away. The cap stopped that, so the shader now paints the orb round `flame_texel`, which `Follower` and `BattleFighter` move with the flame. The fights' staged moves were filmed before and after (`bold_moves.json`): Black Flame matches; in Squall the flame lights the bird beside Wick a little less than before.
 - **Tobias's lantern still glows.** Its glass used to glow only from its own light, which the cap now limits. Its amber glass pixels glow instead (`lantern_glow`, set by `Npc` when it carries a `Lantern`).
 - **Posts get out of the way.** In a close-up of Rook and Wick (`HarbourActing._pair`), a lamp post nearer the camera fades to a ghost with its light shaft until the scene ends. When Rook stops, Wick picks a spot beside them that no post hides (`Follower.beside_spot`).
 

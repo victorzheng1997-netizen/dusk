@@ -27,6 +27,12 @@ uniform float candle_energy = 1.0;
 uniform float hit_flash = 0.0;
 uniform float dissolve = 0.0;
 uniform float lantern_glow = 0.0;
+// Wick's flame, in texels from the texture's top left. The fur round it
+// glows warm. Her flame light used to burn this orb in from a few
+// centimetres away; the light cap now stops that, so it is painted here.
+uniform vec2 flame_texel = vec2(-1000.0);
+uniform float flame_orb = 2.2;
+const float FLAME_ORB_TEXELS = 7.0;
 // The glass colour in a carried lantern (Tobias), in linear light.
 const vec3 LANTERN_GLASS = vec3(0.939, 0.571, 0.238);
 // Hung from the top (washing): the bottom edge swings, not the top.
@@ -95,6 +101,9 @@ void fragment() {
 		// Wick's hot golds, excluding the cream on the muzzle and chest.
 		float hot = step(0.8, c.r) * step(c.b, 0.26);
 		EMISSION += vec3(4.0, 1.3, 0.16) * hot * candle_energy;
+		float d = distance(UV * vec2(textureSize(tex, 0)), flame_texel);
+		float orb = 1.0 - smoothstep(1.0, FLAME_ORB_TEXELS, d);
+		EMISSION += c.rgb * vec3(1.0, 0.62, 0.3) * orb * orb * flame_orb * candle_energy;
 	}
 }
 
