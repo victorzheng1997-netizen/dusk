@@ -22,6 +22,15 @@ const AIR := [
 		"gravity": Vector3(0, -0.15, 0), "fps": 6.0, "energy": 0.8, "turb": 1.0, "fade": true},
 ]
 
+## Wind lean of each swaying prop, in texels, and whether it hangs from its top.
+const SWAY := {"tuft_b": [3.0, false], "flowers_a": [2.0, false], "bush": [1.0, false],
+	"weeds_wall": [2.0, false], "ivy": [2.0, true], "washing_line": [2.0, true]}
+## Lit windows and lamps the wet cobbles catch: x, z, energy, spread.
+const STREET_GLINTS := [Vector4(15, -0.72, 1.6, 1.6), Vector4(-1.8, -1.1, 1.0, 1.2), Vector4(2.1, -1.1, 1.0, 1.2),
+	Vector4(7.0, -1.1, 0.8, 1.1), Vector4(-9.8, -1.1, 0.8, 1.1), Vector4(-4.2, 3.6, 1.4, 1.3),
+	Vector4(10.2, 3.6, 1.4, 1.3), Vector4(-12.6, 3.6, 1.4, 1.3)]
+const ROAD_GLINTS := [Vector4(-3.2, 10.1, 1.5, 1.3), Vector4(11.5, 10.1, 1.5, 1.3)]
+
 var b
 var world: Node3D
 var lights: Node3D
@@ -140,6 +149,10 @@ func build(builder, root: Node3D) -> void:
 	slipper.position = Vector3(5.0, 0, 10.5)
 	b._add(world, slipper, "Slipper")
 	_air(root)
+	# The night has been damp. The cobbles catch the lamps and the lit windows.
+	for id in ["Street", "Lane"]:
+		b._wet_stone(world.get_node(id), PackedVector4Array(STREET_GLINTS))
+	b._wet_stone(world.get_node("Road"), PackedVector4Array(ROAD_GLINTS))
 
 
 ## Moths and dust at the lamps, steam from the laundry yard and the open
@@ -210,10 +223,12 @@ func _shopfront(id: String, x: float, tint: Color, open: bool) -> void:
 	for side in [-1, 1]:
 		_box(id + "Bracket" + str(side), Vector3(x + side * 1.72, 2.24, -0.96), Vector3(0.11, 0.64, 0.15), canvas)
 	if open:
-		var oven := OmniLight3D.new()
+		var oven := FlickerLight.new()
 		oven.position = Vector3(x, 1.32, -0.72)
 		oven.light_color = Color("#FFB365")
 		oven.light_energy = 1.6
+		oven.base_energy = 1.6
+		oven.flicker = 0.12
 		oven.omni_range = 3.6
 		oven.light_specular = 0.0
 		b._add(lights, oven, "BakeryWindow")
@@ -240,14 +255,22 @@ func _label(id: String, words: String, at: Vector3, points: int, tint: Color) ->
 func _prop(key: String, at: Vector3) -> void:
 	var sprite := WorldScale.sprite(b._tex("props/" + key))
 	sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	if SWAY.has(key):
+		var m: ShaderMaterial = b._sway_mat(sprite.texture, false, SWAY[key][0])
+		if SWAY[key][1]:
+			m = m.duplicate()
+			m.set_shader_parameter("hang", true)
+		sprite.material_override = m
 	sprite.position = at
 	b._add(world, sprite, "%s%d%d" % [key, int(at.x * 10), int(at.z)])
 
 
 func _lamp(at: Vector3) -> void:
-	var light := OmniLight3D.new()
+	var light := FlickerLight.new()
 	light.light_color = Color("#FFB66C")
 	light.light_energy = 1.8
+	light.base_energy = 1.8
+	light.flicker = 0.06
 	light.omni_range = 5.0
 	light.light_specular = 0.0
 	light.position = at

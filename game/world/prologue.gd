@@ -203,6 +203,11 @@ func _bus_stop(air: Environment) -> void:
 	# before the funeral no candle or lamp to draw embers and moths.
 	for drift: Node3D in room.get_node("Air").get_children():
 		drift.visible = drift.name.ends_with("Leaves")
+	# Damp stone stays, but nothing lit is there to shine in it.
+	for id in ["Lane", "Walk", "Path"]:
+		var wet := room.get_node("World/" + id) as MeshInstance3D
+		wet.material_override = wet.material_override.duplicate()
+		wet.material_override.set_shader_parameter("strength", 0.0)
 	# Nine years before the funeral nobody has lit a candle here.
 	for light: Light3D in room.get_node("Lights").get_children():
 		light.visible = light.name == "Moon"

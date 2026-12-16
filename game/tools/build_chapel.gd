@@ -140,6 +140,9 @@ const YARD_AIR := [
 		"amount": 3, "life": 6.0, "dir": Vector3(0.3, -1, 0.5), "spread": 25.0, "speed": Vector2(0.3, 0.5),
 		"gravity": Vector3(0, -0.1, 0), "fps": 6.0, "energy": 0.8, "turb": 0.8, "fade": true},
 ]
+const YARD_GLINTS := [Vector4(-3.36, -5.01, 1.4, 1.3), Vector4(3.36, -5.01, 1.4, 1.3), Vector4(0, -4.95, 1.1, 1.0),
+	Vector4(-2.5, 6.71, 1.6, 1.2), Vector4(2.5, 6.71, 1.6, 1.2), Vector4(-8.07, 4.85, 1.3, 1.2),
+	Vector4(5.53, -1.45, 0.9, 0.7), Vector4(10.91, -1.95, 0.7, 0.7)]
 const VOTIVES := [Vector3(5.53, 0, -1.65), Vector3(10.91, 0, -2.15), Vector3(-8.04, 0, -3.13)]
 const YARD_LAMPS := [Vector3(-2.5, 2.84, 6.71), Vector3(2.5, 2.84, 6.71), Vector3(-8.07, 2.65, 4.85)]
 
@@ -162,6 +165,8 @@ func _air(root: Node3D) -> void:
 func _votive(id: String, pos: Vector3, strength := 1.25) -> void:
 	_prop(id, "chapel_candles", pos)
 	_light(id, pos + Vector3(0, 0.48, 0.2), strength, 3.6)
+	# Candle flames gutter more than lamps.
+	(lights.get_node(id) as FlickerLight).flicker = 0.16
 
 
 func _roof(id: String, pos: Vector3, size: Vector3, material: Material) -> void:
@@ -265,6 +270,9 @@ func _yard(root: Node3D) -> void:
 		var key: String = ["tuft_a","tuft_b","tuft_c","flowers_b","tuft_b","flowers_a"][i%6]
 		_prop("Grass%d" % i,key,Vector3(x,0,z),1.8)
 	_air(root)
+	# Damp paths catch the chapel windows, the lamps and Ada's candles.
+	for id in ["Lane", "Walk", "Path"]:
+		b._wet_stone(world.get_node(id), PackedVector4Array(YARD_GLINTS))
 	b._build_npcs(root.get_node("Npcs"), [
 		{"name":"Harrow","frames":"harrow","label":"mayor_yard","pos":Vector3(-2.4,0,-2.92),"facing":"right"},
 		{"name":"Grace","frames":"grace","label":"grace_yard","pos":Vector3(3,0,-1.86),"facing":"left"},
