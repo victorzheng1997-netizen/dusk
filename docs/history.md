@@ -2,6 +2,15 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Octopath lighting, inside and out | 15 December 2026
+
+Vic asked how the rooms compare with Octopath Traveler. The answer was flat light, so every room and every outdoor map got pools of light. Needs-art gaps went to the [new art list](art/new-art-list.md) (items 9 to 13).
+
+- **Pools of light in every room.** `BuildInterior.pools_of_light` gives each room a cool, low ambient (#6E7CA8 at 0.42), stronger warm lamps and fires that fall off faster, a faint fill on characters only (`CharFill`, the character layer) and a deeper vignette. The inn, cottage, cannery, office and chapel all use it. The chapel keeps its rose window and service light and lets only its candles glow.
+- **A view of its own for each window.** `window_view.gdshader` swaps the painted view inside a window pane for a crop of the existing sky and roof art, so the kitchen, dormer, north window, inn, inn room and office each look out on something different (sea, horizon, clouds, roofs). No new art. The story's day windows clear the shader before swapping in.
+- **Lamp glass goes dark with its light.** `LampGlass` hides a lamp's glowing glass whenever its light is off, so lights out, before dawn and the prologue mornings no longer leave a glowing lamp in a dark room.
+- **Lamp pools outdoors.** `_night_pools` in `build_harbour.gd` hangs a downward spot under every street lamp (`HarbourLayout.street_lamp`) on the harbour, marsh, cannery yard, churchyard and city walk, lowers the ambient, caps the moon at 0.5 and adds a little contrast and vignette. Dawn on the city walk fades the pools with the lamps. The cannery post by the bell moved between two windows so its pool no longer blows one out.
+
 ## Check this Mac and newer saves | 15 December 2026
 
 - **Check this Mac.** The friend zip now has `Check this Mac.command` beside the app, so anyone can measure their Mac without the tools. It runs the game's own benchmark (`BenchRunner`) on all 26 views at 1080p, once on Vulkan and once on Metal, each in a throwaway home folder, and leaves `Dusk check <date>.txt` on the Desktop. The report starts with the Mac's model, chip, cores, memory, macOS, power source and Low Power Mode (never the serial number), then a summary and both full tables. A full run took 3.6 minutes on the M5 Max. `tools/export_mac.sh` copies it in and checks that it unzips ready to run.

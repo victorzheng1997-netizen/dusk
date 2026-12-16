@@ -5,8 +5,8 @@ Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 ## Now | 15 December 2026
 
 - `main` has everything. The Desktop app was built from b61ec61 on 15 December, with rain on Laundry Row, dawn on the city walk, the weather sound and save hardening. Rebuild it after `tools/dev.sh` and `tools/playthrough.sh` pass.
-- All 761 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
-- Newest work, each with a dated section in the history: save hardening (an earlier copy of each save, failed saves said out loud, damaged parties tidied), rain, dawn and weather sound, outdoor air and lived-in dressing, Wick in fights, stats on the Party page.
+- All 766 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
+- Newest work, each with a dated section in the history: Octopath lighting inside and out (pools of light in every room, a view of its own for each window, lamp pools on the ground outdoors), save hardening (an earlier copy of each save, failed saves said out loud, damaged parties tidied), rain, dawn and weather sound, outdoor air and lived-in dressing, Wick in fights, stats on the Party page.
 - The long opening's room builders now live with the others in `game/tools` (`build_laundry.gd`, `build_city.gd`, `build_flat.gd`, run by `build_prologue_maps.gd`). They are part of the game, not a throwaway draft.
 - The rehearsal's automatic runs each save to `user://prologue_auto_<process>.json`. A run deletes its save when it ends, and a new run sweeps up any left by runs that were killed. `test_rehearsal_cleanup` covers both.
 
