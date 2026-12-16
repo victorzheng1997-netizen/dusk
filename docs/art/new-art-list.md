@@ -1,7 +1,8 @@
 # New art list | 15 December 2026
 
-All 13 items were completed on 16 December 2026. See the
-[history](../history.md) for the art sheets and in-game checks.
+Items 1 to 13 were completed on 16 December 2026. See the
+[history](../history.md) for the art sheets and in-game checks. Item 14
+is open.
 
 Before drawing, read `AGENTS.md` (Art) and `docs/art/hd2d-style-guide.md`.
 World art follows the usual method: an image-generation reference first,
@@ -187,3 +188,26 @@ at gameplay distance, with a lamp pool and a dark corner in frame.
   `bank_shelf.png`, `bank_roots.png`, `bank_slump.png` and
   `bank_corner_a.png` and `_b`. `build_marsh.gd` places the corners in
   `_surface` and the other pieces among the reeds in `_edge`.
+
+## 14. Rook kneeling with the notebook (world sprite) | Open
+
+- **Why:** at Grace's star on the marsh, Wick nudges the hand holding
+  Rook's notebook and Rook moves it to the other hand so the free one can
+  rest on her head. It sets up a later scene with Kit, where Rook closes
+  the notebook. `pose_kneel` has no notebook, so for now the line reads
+  "Wick leans into Rook's hand." (`marsh.dlg`, `staff_stay`).
+- **Spec:** two frames that match `rook/pose_kneel.png` exactly (canvas,
+  feet, hat, coat and the knee Wick rests against), with a small dark
+  notebook, about 6 by 8 px at gameplay scale:
+  - `pose_kneel_book`: the notebook open in the near hand, held low over
+    the knee, other hand on the far knee
+  - `pose_kneel_book_pass`: the notebook now in the far hand, the near hand
+    resting where Wick's head goes in `pose_kneel`
+  Compare beside `pose_kneel` and Wick's `pose_chin` in game. Image limits
+  on Google are tight, so brief Neon tightly: one attempt.
+- **Goes:** `game/art/world/chars/rook/pose_kneel_book.png` and
+  `pose_kneel_book_pass.png`. Then in `staff_stay` use `@pose rook
+  kneel_book` in place of `@pose rook kneel`, add `@pose rook kneel_book_pass`
+  and a short `@beat` before the narration, and restore "Wick nudges Rook's
+  wrist. The notebook changes hands." Check it with `tools/shoot.sh
+  tools/shots/marsh.json` (the `pocket` still).

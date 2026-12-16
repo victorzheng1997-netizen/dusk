@@ -280,7 +280,7 @@ rook(neutral): You'd have loved Nell. Always had something in her pockets.
 rook(warm): Acorns, marbles. She had a crab in there once.
 wick(curious): Alive?
 rook(neutral): Yeah. It got me on the nose.
-> Wick nudges Rook's wrist. The notebook changes hands.
+> Wick leans into Rook's hand.
 wick(curious): Tell me about the crab.
 @set stayed_at_star
 @goto staff_done
