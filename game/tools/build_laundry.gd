@@ -1,5 +1,5 @@
 extends "res://tools/build_interior.gd"
-## THROWAWAY. The room at 6 Laundry Row.
+## The room at 6 Laundry Row.
 
 
 func build(builder, root: Node3D) -> void:

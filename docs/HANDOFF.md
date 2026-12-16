@@ -1,243 +1,20 @@
 # Handoff: Dusk
 
-Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` first, then start here. The newest work is at the top. Older sections keep their dates and may describe things that have since changed, so trust the code and `git log` where they disagree.
+Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` first, then this page. It holds the current state only. What each piece of work added, and how, is in the [history](history.md), newest first. Add a dated section there when work lands and keep this page short. Trust the code and `git log` where either page disagrees with them.
 
 ## Now | 15 December 2026
 
-- `main` has everything. The Desktop app was built from 13e94d8 on the evening of 15 December, with the outdoor air, the lived-in dressing, the masher fixes and puppy Wick as a listener. The rain, dawn and sound pass below is newer. Rebuild it after `tools/dev.sh` and `tools/playthrough.sh` pass.
-- All 759 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
-- Waiting on Vic: the Chapter 1 playtest, the seven-part prologue, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel.
-- Waiting on image quota (Google resets around 19 December): everything in the [new art list](art/new-art-list.md), in priority order. Lettie's two faces come first, then stone cottage fronts for the harbour terraces.
-- Rook now stops where they stand when a conversation or menu opens, instead of sliding up to 0.4 m (`Walker`, `test_stops_dead_when_a_dialogue_opens`). Letting go of a key still eases to a stop.
-- The test suite's leaks at exit are gone except three dummy shaders, which are a Godot headless bug (see [Open items](#open-items)). A node made in a member line (`var x := Control.new()`) leaks if it never joins the tree, so make nodes in `_ready` when a script might be swapped or a node might go unused.
-
-## Save hardening | 15 December 2026
-
-[Design](superpowers/specs/2026-12-15-dusk-save-hardening-design.md). A probe of 138 real saves from a thorough playthrough, each damaged 13 ways, found nothing that breaks the game, so this closes the remaining gaps.
-
-- **One earlier copy.** Each save copies the previous good one to `save.json.prev` before swapping in the new file (`SaveSystem.save`). If the save is there but can't be opened, `load_state` opens the earlier copy and Continue says once: "Your last save was damaged, so this is the one before it." A save the player deleted stays deleted, and a broken file never replaces a good earlier copy. Tests that delete a save must delete its `.prev` too.
-- **Failed saves are said out loud.** A failed autosave posts "Couldn't save. Your disk may be full." once, and again only after a save has worked. The pause menu's Save shows the same words. `Game.post_notice` and `take_notice` carry these; the map shows them as a six second toast (`_show_notice` in `harbour.gd`).
-- **Damaged parties are tidied on load** (`SaveSystem._tidy`): each friend once, Wick at the front of the party (back from Ada's, or rejoining at the party's level, at least 12), and at most four travelling.
-
-## Rain, dawn and sound | 15 December 2026
-
-Vic chose rain for Laundry Row. [Design](superpowers/specs/2026-12-15-dusk-rain-dawn-sound-design.md), [sound notes](audio/weather.md). Indoor light beams were already there (`LightAir`), so that idea was dropped.
-
-- **Rain on Laundry Row.** It rains all through the first night, between the bricks and the window frame, with splashes at the foot of the opening (`_rain` in `build_laundry.gd`, `test_laundry_row_rain_falls_in_front_of_the_bricks`). The window light is a little colder. The brick wall line stays true.
-- **Dawn on the city walk.** Part 5 is half past five (Dunmore is early for the ten to six, the café is shut). `CityDawn.apply` gives it a low gold sun from the south east, a pale sky, fading lamps, no moths and drier glints. The director applies it when part 5 opens, so the rehearsal and the game match (`test_city_dawn`, and a check in `test_long_opening`).
-- **Sound.** `HarbourSound.dress_streams()` picks the bed and the weather from the place's flags (`rain`, `windy`, `gulls`, `city_street`). The city walk plays a CC0 early morning street instead of the sea. Laundry Row plays rain on the glass instead of the sea. The quay and the churchyard hill add wind and a distant gull now and then, never over a line. Every mixer player now joins the mixer when it is made, so a mixer that never binds leaks nothing.
-- The harbour also has a separate rain mode (`Weather`, `--dev-weather=rain`) that only the benchmark and dev flags use. It could carry a rainy quay scene later.
-
-## Outdoor air and lived-in dressing | 15 December 2026
-
-Vic found the outdoor maps plain, then parts of the game still empty. Both passes use existing art only. [Air design](superpowers/specs/2026-12-15-dusk-outdoor-atmosphere-design.md), [dressing design](superpowers/specs/2026-12-15-dusk-lived-in-dressing-design.md).
-
-- **Moving air.** Every outdoor map has an `Air` node of pixel particles: moths and dust at the lamps, low mist, steam and leaves (`_air` in `build_city.gd`, `build_chapel.gd`, `build_marsh.gd` and `build_cannery.gd`; `QuayMist` in `HarbourLayout.FX`). Vic asked for it "louder but crisp", so `mist_wisp` runs at energy above 1 and nothing hazes the frame. `test_outdoor_air` checks each map has at least four emitters and stays within the harbour's particle budget.
-- **Flicker, wind and wet stone.** Street lamps, Alder's oven and the churchyard candles are `FlickerLight`s. The street's plants and washing sway (`SWAY` in `build_city.gd`). Wet stone catches the lit windows and lamps on the street, the churchyard paths and the cannery apron (`STREET_GLINTS`, `YARD_GLINTS`, `WINDOW_GLINTS`; at most eight sources each). The daylight memory turns the street's reflections off (`_bus_stop` in `prologue.gd`).
-- **Harbour terraces.** They read as back gardens: trees, gorse, bushes, flowers, a washing line each tied between a tree and crates, fences, crates, barrels and rocks. `PROPS` entries may carry `solid` (a collider's width and depth) and `flip`. `test_terraces_are_dressed` checks the count and that hard props are solid, and `test_harbour_reachability` caught a pocket by the stairs. Vic wants houses here in the end; they wait for Neon's cottage fronts (art list item 3), and the props stay until then.
-- **Street gardens and signs.** The gardens are planted from a fixed seed (`_plant_gardens`): clumps, flower beds, stones, bushes, and gorse kept back from the street so nothing hides Rook (`test_street_gardens_are_dressed`). Shop signs are painted boards in a gilt moulding with Jersey10 lettering on a two-texel grid (`_sign`, `_plaque`, `_label`). The near shop is a NEWSAGENT: in part 5 Wick wants "the good bakery" and Rook says it's twenty minutes away, so a second bakery next to Alder's broke the joke.
-- **Windows.** Rook's flat looks out on the roofs opposite, cropped to the opening at true pixel size and shaded from the pane's hour colour every frame (`WindowView`, `_view_through` in `build_interior.gd`). Laundry Row keeps the brick wall the script describes ("A brick wall, close enough to touch."), with a strip of night above it and washing across the gap. The two views differ on purpose: six years and a move apart. `test_window_view` covers both.
-- **Frame cost.** `tools/bench.sh --suite=world` passes with the slowest view at 2.01 ms on the M5 Max (32-core GPU). Public 3DMark Steel Nomad Light scores put this GPU about 4 to 4.5 times an M1 Pro's, so the heaviest view should take about 8 to 9 ms there, inside the 16.7 ms budget. This is an estimate, not a measurement.
-
-## Wick in fights | 15 December 2026
-
-Vic wants Wick to feel like Rook's partner in fights and in how she grows ([design](superpowers/specs/2026-12-15-dusk-wick-in-fights-design.md), [plan](superpowers/plans/2026-12-15-dusk-wick-in-fights.md)). Merged and pushed on 15 December. Vic approved the lines and the clips.
-
-- **Two Taps.** A Rook command from round two, once a fight, no effort, only while Wick stands on the field. Rook kneels and taps twice, Wick's flame flares and she answers "I'm here." Whatever condition she has ends, and she acts again this round (`BattleRules` "taps", `tapped`, `again`). The balance tool's casual player uses it. `test_two_taps` and `test_two_taps_stage` cover it, and `tools/shots/two_taps_fight.json` films it. Rook's kneel and two taps are the harbour's own animation (`HarbourActing.sound` on the `two_taps` cue, using `pose_lift` and `pose_tap`); the battle waits 1.1 s for it and never poses Rook over it.
-- **Her voice.** At most two short lines a fight (`BattleScene.WICK_MOST`) in the remark bubble over her own head, kept above her plate. Moments: round one, an enemy winding up, a broken guard, a weakness Study shows, a friend at a third of their health or less, the win. Lines live in `data/wick_lines.json`, and a fight can give her its own with `"by": "wick"` in its remarks. An opponent's line already showing wins. Nothing is said while she is down or resting. `test_wick_lines` covers it.
-- **Story moves.** Wick learns Behind Me when she steps in front of Rook in `pike_press`, not at level 13. The `@learn species move` story command teaches every friend of that kind, travelling or resting, and shows "Wick learns Behind Me.". A species' `"taught"` list of `[flag, move]` lets older saves catch up on load (`GameStateData.catch_up_story_moves`). Loading now keeps moves in the order they were learned. `test_story_moves` covers it. The balance routes have a `learn` step.
-- **Balance.** The casual player who rests, Wick and Gull fighting Ferris, first try before and after Two Taps: lad 100 to 100, Ferris 92 to 96, Pike 100 to 99, ring 94 to 95. Fewer go down at Ferris (34% to 24%) and the ring (22% to 17%).
-- **Later.** Two Taps' later steps and Wick's later story moves come with each chapter. Astra should review the growth part.
-
-## Stats on the Party page | 15 December 2026
-
-Vic chose numbers with a plain sentence on top, after A and B mockups.
-
-- Pause > Party shows a card beside the list for whoever the cursor is on: a sentence from the species (`StatsCard.sentence`), then Attack, Defence, Elemental attack, Elemental defence and Speed at the current level. Who is resting at Ada's is named at the foot. The full list at Ada's takes the card's place only while trading places.
-- Focus and Resolve are now Elemental attack and Elemental defence for players. The keys in the data (`foc`, `res`, category `focus`) are unchanged. Move notes start with Physical or Elemental. The names live in `Creature.STAT_NAMES`.
-- A level now adds a line after "Wick reaches level 13." such as "HP +2, Attack +1, Elemental attack +2, Speed +2." (`Creature.gains_since`). Growth stays fixed by species and level.
-- `tools/test.sh --only=stats_card` covers it.
-
-## Small fixes | 14 December 2026
-
-- **Furniture.** A walker that presses a direction and doesn't move now steps off the nearest box, so a table corner can't hold Rook (`walker.gd`, `test_furniture_corners`).
-- **Reaching tables.** Young Rook stands to read the lease and lift the teapot, with a table-height reach Neon painted. Adult Rook leans over Ada's desk while Wick sniffs beside them. Both step to the table edge first (`Walker.beside_table` and `step_to`). The squat and the kneel stay for things on the floor.
-- **Room corners.** Each indoor front corner is one solid post that covers the wall, beam and floor ends, so wide cutscene shots no longer show gaps (`test_interior_corners`).
-- **Quay fight.** The lad stands as far behind Tinclaw as Rook stands behind Wick.
-- **Long recordings.** `tools/shoot.sh` gives each shot 240 real seconds, and a shot list can ask for more with `max_seconds`. The marsh and cannery lists ask for 480.
-
-## Sound mix | 14 December 2026
-
-Measured before changing anything: scenes sit between -25 and -27 LUFS with peaks no higher than -5 dBFS, so the balance between places was left alone.
-
-- **Menu sounds.** Cursor, choose, back and refuse clicks in every menu, through `Controls.click(kind)`. [Sources and levels](audio/menus.md).
-- **Voices level.** Options > Audio has a Voices slider for the dialogue blips, on its own `Voices` bus. Older options files start it at 100%.
-- **Faster fights.** Above normal speed, a new move fades the last move's tail in a tenth of a real second. Hits and faints always play to the end, and when all six voices are busy the oldest sound gives way instead of the new one being dropped (`battle_foley.gd`).
-- **Harbour.** The water dips 4 dB while Rook talks or fights, as the marsh, cannery and inn already did.
-- `tools/test.sh --only=menu_sounds` covers the first three. `test_harbour_audio` checks the dip.
-
-## Traits | 14 December 2026
-
-Every friend has two traits to choose between, on the moves page under the four moves. [The design](superpowers/specs/2026-12-14-dusk-traits-design.md) has the eight, Astra's review and win rates.
-
-- `traits.json` says what each does. A species lists its two under `traits`, and the first is the default. `Creature.trait_id` is saved as `trait`; older saves get the first.
-- The effects live in `battle_rules.gd`: damage ones inside `hit()`, so previews match, and once-a-fight ones through `_spend()`, which tells the screen to pop the name in gold. Friends at Ada's don't bring theirs.
-- `tools/balance.sh --traits=wick:faithful` tries a trait, or `none`. `tools/shoot.sh tools/shots/traits.json build/traits` films the page and Salvager going off.
-
-## Crumb and Brim's moves | 14 December 2026
-
-Crumb learns Shelter at 11 and Pry at 13. Brim learns Downdraft at 11 and Drowse at 13. All four borrow staging and sounds that were already in the game. [The design](superpowers/specs/2026-12-14-dusk-crumb-and-brim-moves-design.md). `tools/shoot.sh tools/shots/crumb_and_brim.json build/crumb-brim` plays them.
-
-## Sparring and rumble | 14 December 2026
-
-Filling the bowl by Ada's door gets Rook a practice fight once the lad has gone. [The design](superpowers/specs/2026-12-14-dusk-sparring-and-rumble-design.md) says who comes and why four species are kept back.
-
-- A fight with `"spar": true` in `battles.json` gives its enemies Wick's level, pays nothing, rests everyone before and after and can be stopped. It drops Confront and Befriend. A single visitor gets more health and hits harder against two friends (`SPAR_HEALTH`, `SPAR_MIGHT`). `arena` names the ground when several fights share it.
-- To add a visitor: the fight, an option under `bowl_fill` in `harbour.dlg`, Field Guide text, a bust and a step in `tools/balance/sparring.json`. Run `tools/balance.sh --route=sparring`.
-- In `.dlg` files, `* [flag] text -> label` only offers a choice while the flag holds. Conditions also take `seen_<species>`, read from the Field Guide.
-- `Controls.rumble("tap" | "strong" | "heavy" | "bell")` shakes the controller if one is being played with and Options allows it. The strengths are in `RUMBLES`. **Still to check on a real DualSense.**
-- The map builder can't load anything that uses an autoload. The Field Guide had broken it through `SaveSlots`, so map names now live in `place_names.gd`.
-- Anything between the camera and a fighter, Rook or an opponent goes faint for the length of a fight ([SeeThrough](../game/battle/see_through.gd), Vic's idea). It works on any `Sprite3D` in any arena. Meshes such as walls and rails stay solid, so keep those out of the way.
-- `tools/shoot.sh tools/shots/sparring.json build/sparring` films it.
-
-## Choosing moves | 14 December 2026
-
-Friends never forget a move and bring four to a fight. [The design](superpowers/specs/2026-12-14-dusk-choose-your-moves-design.md) has the rules and win rates.
-
-- [Creature](../game/battle/creature.gd) keeps `moves` (the four), `known` and `unseen` (marked gold until looked at). Change the four only through `swap_move`, which refuses to leave somebody without an attack that builds effort. Saves stay at version 2.
-- Pause > Party > a friend opens [their moves](../game/ui/moves_view.gd). Triangle or I now trades places, where that's possible.
-- To add a move: `moves.json` with a `note`, the level in `species.json`, a cue in `battle_foley.gd` and staging in `battle_stage.gd` and `battle_effects.gd`. Four keys are new: `covers`, `unbraces`, `spends` (far stronger on that condition, then ends it) and `gain` on a move that isn't an attack.
-- Crumb and Brim learn two more each at 11 and 13 (see below).
-- `tools/shoot.sh tools/shots/choose_moves.json build/choose-moves` films the page and a fight with all four. `new_moves.json` rehearses the moves alone. `tools/balance.sh --moves=` tries a set.
-
-## Field Guide | 14 December 2026
-
-- Open Pause > Field Guide after the prologue. Up and down select a species. Left and right switch between Habitat, Notes, Study and Moves. Confirm cycles through multiple notes or moves. Gold squares mark updated entries until viewed.
-- Each slot stores observations and read markers in an optional `guide` field. [Field Guide](../game/core/field_guide.gd) combines these with current friends, story flags and evidence. Old saves can recover sightings from those sources. Only a played battle event records a move or Study. A friend's matchups are already available in Party.
-- For a new species, add habitat, battle habits and applicable personal notes. For a peaceful encounter, map a flag set when Rook actually sees the creature. Keep proposed locations and future types out of the guide. The [view](../game/ui/field_guide_view.gd) uses battle idle and breathing frames, and dialogue busts for Notes.
-- Run `tools/test.sh --only=field_guide` for save compatibility, battle events, navigation and page bounds.
-
-## Save slots, a fifth friend and quicker tests | 13 December 2026
-
-- **Three saves.** `user://save.json` is slot 1, with `save_2.json` and `save_3.json` beside it. Continue opens the one played last, Load picks one and New Game asks which slot to use. [SaveSlots](../game/core/save_slots.gd) only reads. `Game.save_path` is the game being played. The preview slot, rehearsals and tests set a path of their own and keep the old single-save title.
-- Finishing the prologue in any slot offers the skip to the funeral in the others.
-- **A fifth friend.** Four travel and the rest go in `GameStateData.resting`. Use `state.welcome()` to add anyone. If the party was full, set `Game.choose_who_rests` and the map asks after the scene. The Party page trades friends once somebody is resting. Wick can't be swapped out. Healing reaches everyone. Where they rest is a story decision still to make, so the screen only says "Resting". `tools/shoot.sh tools/shots/party_room.json build/party` films it.
-- The `party_full` check in Gull's quay scene is unchanged. New recruits don't need one.
-- **Tests** run in eight copies of Godot at once, each with a throwaway home folder, in about 15 seconds. `tools/test.sh --times` lists the slowest and `--jobs=1` runs them in a single copy. Tests never touch the player's saves.
-- **Playthrough:** `tools/playthrough.sh` has two bot players take Chapter 1 from New Game to `chapter1_complete` (about 12 s), and a third, Masher, takes the long opening to the funeral by pressing Confirm every third frame. Masher takes the first option of every choice and the short farewell, and walks only where the bus memory needs feet. Every director auto check (the key, the case, the shoes, the night landing, Wick's pose) runs under it, so a beat a fast player can break fails the run. It found that choices timed their anti mash delay on the wall clock, which a fast headless run never reaches; the delay now counts game time. Hasty takes the shortest path. Thorough takes every detour and peaceful route, loses the first lad fight, and continues after every autosave. Both walk with the movement keys and never teleport or set flags. It prints each section's time and stops at the first place a player gets stuck. `--only=mash` (or hasty, thorough) runs one bot. Run it before every app rebuild and after story changes. `--film` records the hasty run into `build/playthrough` at 4x speed (about 20 minutes, with about 10 GB of temporary space that is deleted afterwards). The routes are in `game/tests/playthrough/test_playthrough.gd` and the bot is `game/tests/play_bot.gd`. When Chapter 2 adds content, extend both routes.
-
-## Controller and conversation log | 13 December 2026
-
-Dusk plays on a controller. Prompts name the buttons of whatever was touched last, with PlayStation shapes for a DualSense.
-
-| Action | Keys | DualSense |
-| --- | --- | --- |
-| Move | WASD or arrows | Left stick or D-pad |
-| Run | Shift | R2 or Square |
-| Interact, next line, select | J | Cross |
-| Back | K | Circle |
-| Case file | I | Triangle |
-| Conversation log | L | L1 |
-| Pause menu | Esc | Options |
-
-- Put every new prompt through `Controls.prompt(label, "{confirm}   Continue")` ([controls.gd](../game/autoload/controls.gd)). Never write a key's name in a label. A test looks for them.
-- The left stick walks at any angle. In menus one flick is one step.
-- The [log](../game/dialogue/conversation_log.gd) holds the last 200 lines, with the answers Rook gave. It opens during a line or a choice, while walking and from the pause menu. It stays shut during gestures, fights and ending cards. Saves keep it. Old saves start with an empty one.
-- `tools/shoot.sh tools/shots/controls_and_log.json build/controls` films both. Recordings show keys unless a list has `{"controls": "playstation"}`.
-- Still to check: a real DualSense. The tests use simulated input.
-
-## Seven-part prologue | 13 December 2026
-
-Vic approved the switch. Choose New Game in Dusk to play all seven parts. Continue preserves the route in the save, including the original short opening. The ordinary slot is `user://save.json`. Finishing the prologue unlocks X during the next feed to choose a goodbye and skip to the funeral.
-
-For anyone who already started in the separate preview slot, `open -n "$HOME/Desktop/Dusk.app" --args -- --long-opening` still opens `user://long_opening.json`. Both slots have their own replay history. No save is copied between them.
-
-Run `tools/play_prologue_draft.sh` for rehearsal controls or `tools/test_prologue_draft.sh` to verify all three goodbyes at reading speed, on rapid Confirm and on replay. Run `tools/dev.sh` before `tools/export_mac.sh`. The export check starts a normal New Game and plays into Chapter 1. Separate runs check the preview slot, interrupted city scenes, replay and an old ticket hunt.
-
-Continue restarts the feed until the boots go on. The ticket hunt keeps its own progress. The first bus asks again if interrupted. Laundry Row, the city walk, the flat and the last bus restart at their opening marks with the same goodbye. Only a save with the calls behind it gets the revised grave and quay conversations. A build without the city rooms sends an interrupted city save to the funeral.
-
-Use `tools/play_prologue_draft.sh --continue` to restart the current part or resume Chapter 1. The first bus asks for a goodbye again if interrupted. Later parts remember the answer. Older unfinished rehearsals without a part number restart at Part 1. A normal launch starts over and can overwrite the rehearsal slot.
-
-Walk up to the bottles, the bed, the phone and the suitcase. Each star gives way to a prompt naming the action. In Laundry Row, press Confirm once to sit by the bed. Move away before Wick comes out and check that the prompt changes to “Sit back down”.
-
-Returning players can press K in Part 1 to skip to the funeral. The menu offers the original three goodbyes, marks the last one if known and lets you go back with K, Esc or Keep playing. The hint fades after the opening exchange. Use `tools/play_prologue_draft.sh --replay` to preview the menu without a completed save. The rehearsal remembers a finish in `user://prologue_draft_finished.json`. It reads the player save to recognise a returning player, never writes to it and keeps the manual rehearsal in its own slot. The route script also checks all three skips.
-
-The five littermates now gather around Rook and head upstairs. Vic approved [lineup B](../art/reference/prologue/littermates/lineup-b-study.png) for all five siblings. All 30 sibling frames are in the rehearsal. Rook switches to one sock as Ada lifts the boot and sleeping puppy together. Ada now has walking and carrying frames. Check the count, lift and stairs in motion. The laundry basket and whistle gestures now finish on Confirm. The [production handoff](story/prologue-expanded.md#review-and-production-handoff--13-december) records the original gaps. Headless Godot reports a dummy shader allocation on exit even with the churchyard loaded separately.
-
-The suitcase stays by the door and the boots are gone from the floor. The first line about the city waits for the room to appear. Part 2 covers going straight to the teapot, trying the front door early and checking the dresser. Part 3 now opens on the bus already at the kerb. Ada puts the basket down after the curtain lifts. Rook checks the tickets and reaches for the puppy. Check Ada's wave as the bus leaves, the two invitations and all three goodbyes.
-
-To check a scene’s sound, run `tools/capture.sh /tmp/telephone.wav --part=6`. Add `--fast` for rapid Confirm. This records the master bus before the volume control, using the dummy audio driver and a temporary home. Use this to check levels and cue order. The dummy audio driver can drift from the scene clock, so use rendered footage for timing against a frame. Delete review WAV files when done.
-
-Run `tools/play_prologue_draft.sh --part=4` for Laundry Row. Look through the window, check the shelf or wait 14 seconds. The machines start on all three paths. The mug rattles to the right before the puppy runs. The wall phone is on the landing jamb so Rook can see the bed. Rook takes the receiver back to the bed. Watch the tail pause, the ears emerge and Wick land in the blanket. The route checks cover each opening at both speeds and check all twelve gestures in order. Watch the folded blanket turn into a heap, a cape, a landing pile and the cover at lights out. Auto checks which parts of Wick peek out after each change. Young Rook has dedicated standing and kneeling phone poses and a sleeping frame. The far hand covers the grip. On the walk the receiver rests between ear and shoulder.
-
-Vic chose the [right pair, B](../art/reference/prologue/city/family-ab.png). Jean wears a cranberry dressing gown and Mr Dunmore a teal cardigan. Both have speaking and listening portraits from the approved designs. In part 5, take the café detour, then walk away from Wick at the bench. Rook admits trying to leave. That route now rejoins the shoe change and first bus. On a second run, interact with Wick to spot the tartan slipper. Walking behind the sign directly also works. Jean kneels to fit the shoes and helps her dad up. He waves at the first bus and walks home with her in Rook’s coat. Rook stays in shirtsleeves on the bench. The driver raises a hand in the cab. Keep the narration for players who miss the gesture. Check the lighthouse poster from ground level, the borrowed coat in both portraits and the shirt on the bench. Wick at three has four city portraits and 23 world frames. Her coat is darker across the crown and back. The older set returns in the flat.
-
-Vic chose [baker A](../art/reference/prologue/city/baker-ab.png), with the white cap and copper moustache. Try the shop next door before Alder’s Bread. The baker has the heel already cut, hands Rook the loaf, then kneels for Wick. Both gestures finish on Confirm. Automated choice 1 tries the near bakery first. All routes check the handoff.
-
-Run `tools/play_prologue_draft.sh --part=6` for the telephone. Rook now has standing and seated phone poses. The receiver and cord follow the poses. Wick carries one slipper at a time before dawn. Auto checks both drops, the receiver back on its hook and Wick resting her chin before the second call. The cradle shakes twice per ring. The whistle reuses the three notes from the feed. The pen finishes before Rook speaks at reading speed. On Saturday, watch Rook pocket the key and shut the suitcase on the bed. Both phones have separate painted receivers. The cords run from the mouthpieces to the wall and worktop phones.
-
-Run `tools/play_prologue_draft.sh --part=7` for the last bus. The first ride’s closing shot returns with grown Wick. Rain runs down the panes. Wick puts her chin on the knee Rook tapped on the first ride. Check the chapel fade and the funeral save on all three goodbyes. Auto checks the saved flags, waits for the bus to leave and checks that the camera and controls return after Wick asks to go home.
-
-### Still open
-
-* Play all seven parts without jumping. Note when you first want to get back to Greyhallow. Check the sound balance on speakers and the pause before Wick brings each slipper.
-* Check whether the change in Wick’s coat reads on the first transition from the bench to the flat without a side by side comparison.
-
-## Review checkpoint | 13 December 2026
-
-Vic paused after review to start a fresh thread. The [expanded prologue](story/prologue-expanded.md#review-and-production-handoff--13-december) has a scene-by-scene production handoff. Run `tools/play_prologue_draft.sh` for the separate rehearsal save. At that checkpoint, New Game used the short opening. Three automated routes reached the funeral in about nine simulated minutes. Check the new art rule in [AGENTS.md](../AGENTS.md) before production. No new art was made in this review.
-
-The [Chapter 2 options](story/chapter-2-options.md) include Astra's review and a proposed alternate route. Full spoilers. Keep the decisions open and out of the playtest. The storyboard is unchanged.
-
-## Vic's Chapter 1 playtest
-
-Give Vic a chance to play through Chapter 1 before starting Chapter 2.
-Vic is happy with the writing overall and dropped the strict 9/10 target.
-No more scoring rounds.
-
-The playable morning bus sequence is on `main`. Choose **New Game** to
-start in the cottage. Confirming a new game replaces the existing save.
-To see the opening without touching that save, use the clip in
-`build/prologue` or run
-`tools/shoot.sh --prologue tools/shots/prologue.json build/prologue`.
-
-Vic chose [Ada B, Rook A at 18 and Wick B at eight weeks](../art/reference/prologue/approved.png).
-The [production sheets](../art/reference/prologue/production/README.md)
-cover the walk, gestures, basket, day window and bedroom photograph.
-Keep the puppy separate from Rook for the flame shader. Her collar has one
-small loop and one long tail of burgundy ribbon. She has no name tag yet.
-
-[Story cues](../game/story/prologue.dlg) drive the [memory](../game/world/prologue.gd).
-Ada stands halfway up the stairs while Rook finds the tickets, then goes
-back up for the puppy. The stop, the ride
-and the nine-year cut all play before the funeral. Only the memory uses
-the daylight windows and the wicker basket. Check all three goodbyes,
-their callbacks and Continue with [the prologue tests](../game/tests/integration/test_prologue.gd).
-
-### Things to examine
-
-Objects with something new to say [twinkle](../game/world/examine_cues.gd)
-when Rook is a few steps away, and the J prompt floats over whatever it would
-use. A twinkle stops after a look and returns if the story changes the words.
-A new object needs a point in `POINTS` (or a place in `NO_TWINKLE`); a test
-fails without one. Things without a `morning_` scene are plain scenery in the
-prologue. Ada's clock ticks once Rook winds it. [Design](superpowers/specs/2026-12-12-dusk-things-to-examine-design.md).
-
-### After the playtest
-
-- Use Vic's experience to decide where Chapter 1 still needs work. Watch
-  for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct.
-  Every fight uses the new battle rules as of 13 December. Ask Vic how
-  Pike, Ferris and Drownbell feel.
-- Read the [eight-chapter storyboard](story/storyboard.md) before planning
-  Chapter 2, *The Paper Trail*. **Vic is open to changing who the villain is.**
-  Harrow's role, Ada's responsibility, the motives and the ending are all
-  open to revision if it makes the story stronger. A useful question for
-  the playtest is what Vic thinks happened and which clues led there.
-  If the solution changes, revisit earlier clues so players can work it out
-  and the characters' choices still make sense in hindsight.
-- Check which old clips Vic wants to keep before removing anything from
-  earlier sessions.
+- `main` has everything. The Desktop app was built from b61ec61 on 15 December, with rain on Laundry Row, dawn on the city walk, the weather sound and save hardening. Rebuild it after `tools/dev.sh` and `tools/playthrough.sh` pass.
+- All 761 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
+- Newest work, each with a dated section in the history: save hardening (an earlier copy of each save, failed saves said out loud, damaged parties tidied), rain, dawn and weather sound, outdoor air and lived-in dressing, Wick in fights, stats on the Party page.
+- The long opening's room builders now live with the others in `game/tools` (`build_laundry.gd`, `build_city.gd`, `build_flat.gd`, run by `build_prologue_maps.gd`). They are part of the game, not a throwaway draft.
+- The rehearsal's automatic runs each save to `user://prologue_auto_<process>.json`. A run deletes its save when it ends, and a new run sweeps up any left by runs that were killed. `test_rehearsal_cleanup` covers both.
+
+## Waiting
+
+- **On Vic:** the Chapter 1 playtest, the seven-part prologue played start to finish, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel. Give Vic the playtest before starting Chapter 2.
+- **On image quota** (Google resets around 19 December): everything in the [new art list](art/new-art-list.md), in priority order. Lettie's two faces come first, then shy puppy Wick, then stone cottage fronts for the harbour terraces.
+- **After the playtest:** use what Vic found to decide where Chapter 1 needs work. Watch for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct. Read the [eight-chapter storyboard](story/storyboard.md) before planning Chapter 2, *The Paper Trail*. **Vic is open to changing who the villain is**: Harrow's role, Ada's responsibility, the motives and the ending can all change if it makes the story stronger. Ask Vic what they think happened and which clues led there. If the solution changes, revisit earlier clues so they still play fair. The [Chapter 2 options](story/chapter-2-options.md) have Astra's review and a possible alternate route; keep them out of the playtest.
 
 ## What Dusk is
 
@@ -258,209 +35,32 @@ battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
 - Art rules: `docs/art/hd2d-style-guide.md`
 - Original slice plan: `docs/superpowers/plans/2026-12-11-dusk-hd2d-slice.md`
 
-## Where things stand
+## Where things live
 
-Use `main` for development and authorized pushes to the private `dusk` repo.
-The former `hd2d` branch was fast-forwarded into `main` on 14 December 2026.
-See [the agent instructions](../AGENTS.md#code-and-git) for the current workflow.
+- **Maps.** `game/world/harbour.gd` runs every map. What makes a place different (who is there, its arrival scene, its sound, what follows a talk or a fight) lives in `game/world/places`. To add a map, write a script there and list it in `Harbour.PLACES` and `Game.MAPS`; `place.gd` explains each hook. Fights and walk-offs are in `encounters.gd`, and the `--dev-*` launch flags in `game/dev/dev_start.gd`.
+- **Generated scenes.** Every map is built by a script in `game/tools`. Never hand-edit the output.
+  - `game/maps/harbour.tscn` comes from `game/world/harbour_layout.gd` through `build_harbour.gd`.
+  - The marsh comes from `game/world/marsh_layout.gd` through `build_marsh.gd`. The cottage, chapel, inn and cannery have `build_cottage.gd`, `build_chapel.gd`, `build_inn.gd` and `build_cannery.gd`. Rooms share `build_interior.gd`.
+  - The long opening's rooms (`game/prologue/laundry.tscn`, `city.tscn`, `flat.tscn`) come from `build_laundry.gd`, `build_city.gd` and `build_flat.gd`. `tools/prologue_maps.sh` rebuilds whichever is stale, and `tools/dev.sh` runs it for you.
+- **The prologue.** `game/prologue/director.gd` stages the seven-part long opening that New Game plays. `game/world/long_opening.gd` and the place scripts open each part in the real game. The rehearsal in `game/tools/draft` opens the same rooms on their own save (`tools/play_prologue_draft.sh`).
+- **Story.** Scenes are `.dlg` files in `game/story` (the long opening's is `game/prologue/opening.dlg`), written to the [dialogue and text guide](story/dialogue-and-text.md). Busts are in `game/art/busts`, world art in `game/art/world`.
+- **Saves.** `SaveSystem` (`game/core/save_system.gd`) writes three slots (`save.json`, `save_2.json`, `save_3.json`) through a temporary file, keeps the earlier good save as `.prev` and falls back to it if a save can't be read. `SaveSlots` only reads. Tests and the rehearsal use paths of their own and never touch the player's saves.
+- **Sound.** `HarbourSound` (`game/audio/harbour_sound.gd`) picks each place's bed and weather from its flags. Sources and levels are in `docs/audio`, and every source is CC0 (see `CREDITS.md`).
+- **Look.** The [style guide](art/hd2d-style-guide.md) has the art rules. World art is 64 texels per metre; run `tools/dev.sh --force-harbour` after changing texture sizes.
 
-The current Chapter 1 preview ends in the cannery office.
+## Controls
 
-- New Game starts with the lamp on the pier, then a playable memory of leaving home
-  nine years ago. Find the tickets in the cottage and say goodbye at the bus.
-  The return trip begins the present-day chapel and
-  churchyard. The first descent skips ahead to the wreath on the quay.
-  A later walk up the harbour steps reaches the quiet chapel. Old saves
-  can visit without replaying the funeral. New Game sets `prologue_pending`
-  and `funeral_pending`. The bus transition clears `prologue_pending` and
-  sets `prologue_done`. A reload before a scene finishes repeats that scene.
-- Harrow A wears a carnation and Grace A wears a teal scarf. The eulogy
-  and Wick's response are required. Conversations with Harrow, Tobias and
-  Grace are optional. Keep both paths at the marker and the link between
-  the tobacco and the office ledger. It is too early to award a clue.
-- `tools/shoot.sh --funeral tools/shots/funeral.json build/funeral` follows
-  the bus through to the quay. The shot also runs in test_funeral. Both
-  full playthroughs start at the title and take opposite farewell choices.
-- Kit, 22, waits east of Ada's door with her Brindlefin, Pip. Ask Kit for the key before
-  or after trying the lock. Either path records the changed lock exactly
-  once. Saves from the harbour slice can walk straight to Kit. Pip shows
-  the button after the handover and hides it when Kit checks her sleeve.
-  He stays with Kit. There is no separate prompt or recruitment battle.
-  Replay the reunion with `tools/shoot.sh tools/shots/kit_and_pip.json build/kit-and-pip`.
-- The first visit starts Wick's search. Quitting during the search loads
-  the arrival save and repeats it. After the conversation the flag
-  `homecoming` prevents replays. Press J facing the stairs to go up or
-  the mat to return. Downstairs the desk holds Ada's note. Pair it with
-  Tobias's lamp, then go back to Kit. Upstairs inspect the photo.
-- The Drowned Lantern is west of the pier. Bryony B gives Rook the
-  key to Room Three. Follow up about the window for Coyle's insurance.
-  Talk to Lettie A and Bryony in either order. Connect the statements
-  in Evidence and return to Lettie. Her debt is a lead about Harrow.
-  The alibi alone does not put her on the pier.
-- The case file builds People and Places from known facts when a tab
-  opens. Reviewing an earned deduction does not replay its dialogue.
-  No change to the save format. Old saves can walk into the inn.
-- Upstairs, the arrival save precedes Wick's bedtime scene. Only the
-  rest prompt repeats. Accepting heals the whole party and clears status.
-  `tools/shoot.sh tools/shots/inn.json build/inn` follows the investigation
-  and the first rest. The tests also cover staying up and coming back.
-- The salt marsh opens east of the quay after the homecoming, Ada's desk
-  note and Gull's search of the steps. Saves that already reached the marsh
-  keep access. Ferris's follow-up
-  restores the lad's statement for old saves missing that clue. Haarmoth A has
-  seafoam wings and trailing ribbons. Ferris A wears a yellow watch cap.
-  See [marsh ambience and footsteps](audio/marsh.md).
-- Both wild fights are optional. Befriend is one of Rook's actions and
-  Leave sits beside End turn. At half health or less, or with its guard
-  broken, offer food to Tinclaw or sit still for Haarmoth. Reading one
-  gives a hint. A wrong approach costs Rook's action.
-  Leaving keeps existing damage. A defeated wild creature returns on
-  reload or reentry. A friend joins once, at full health.
-- Wick keeps her party slot. Switching costs a turn, with free replacement
-  after a faint. Everyone in the party gains the same XP. A loss restores
-  the whole party.
-  Deduce the midnight meeting to question Ferris instead of battling.
-  Compare the time cards with the lad's statement, then
-  inspect the tide gauge. The path east leads to the cannery.
-- `tools/shoot.sh tools/shots/marsh.json build/marsh` starts just after
-  the quay battle. The same walk runs in test_marsh. The export check
-  recruits Tinclaw and resumes in the marsh in a fresh process.
-- Pike needs `ded_sabotage` from the two pier clues. Beating him earns
-  `early_report`. The teapot heals the party, and `@heal` does the same at
-  the end of Pike's scene. Drownbell guards the office.
-  Examine the muffled marsh bell and the pulley to calm Drownbell without
-  a fight. Peaceful resolutions pay everyone the same XP once.
-  See [cannery audio](audio/cannery.md).
-- Pair the report and ledger to earn `ded_payoff`. Away from the desk,
-  return to the ledger for the reveal. Dismissing the painting saves
-  `chapter1_complete`. Continue leaves Rook free to move. The ledger
-  offers a replay. Version 2 saves without the funeral have their own line.
-- `tools/shoot.sh tools/shots/cannery.json build/cannery` covers both
-  fights through the reveal. The same route runs from the tide gauge
-  in test_cannery with only Wick and Gull. The export check fights
-  both guards with a boosted Wick and resumes in the office.
-- `game/world/harbour.gd` runs every map. What makes a location different
-  (who is there, its arrival scene, its sound, what follows a talk or a
-  fight) lives in `game/world/places`. To add a map, write a script there
-  and list it in `Harbour.PLACES` and `Game.MAPS`. `place.gd` explains each
-  moment it can act on. Fights and walk-offs are in `encounters.gd`, and
-  the `--dev-*` launch flags are in `game/dev/dev_start.gd`.
-- `tools/dev.sh` builds all ten maps. The yard and ledger room use
-  `game/tools/build_cannery.gd`. The marsh uses
-  `game/world/marsh_layout.gd` and `game/tools/build_marsh.gd`.
-  For the other areas edit the harbour layout,
-  `game/tools/build_cottage.gd`, `game/tools/build_chapel.gd` or
-  `game/tools/build_inn.gd`. The cottage and inn share the room shell
-  and furniture helpers in `game/tools/build_interior.gd`.
-  Keep the generated scenes untouched. All rooms
-  share Harbour, with the saved id on the interior root. MapPassage
-  carries the fade and input lock across loads. Game.travel changes maps
-  and the arrival autosave writes the existing version 2 format.
-- `tools/shoot.sh tools/shots/homecoming.json tools/shots/adas_note.json build/homecoming`
-  follows both conversations. The same routes run in test_cottage.
-  The old outline placed Gull in the marsh. Keep the quay encounter.
+| Action | Keys | DualSense |
+| --- | --- | --- |
+| Move | WASD or arrows | Left stick or D-pad |
+| Run | Shift | R2 or Square |
+| Interact, next line, select | J | Cross |
+| Back | K | Circle |
+| Case file | I | Triangle |
+| Conversation log | L | L1 |
+| Pause menu | Esc | Options |
 
-- Wick's optional quay conversations include the bus memory and the two
-  taps Rook first used when Wick was a pup. Face her, choose "Tap your
-  knee twice", then talk to her twice more. Capture the sequence with
-  `tools/shoot.sh tools/shots/two_taps.json build/two-taps`.
-- The [harbour audio pass](audio/harbour.md) adds recorded water, footsteps,
-  dialogue and case file sounds, and piano for the bus memory and office reveal.
-  The pause menu has master, music, ambience and effects levels.
-- [Overworld acting](art/hd2d-style-guide.md#character-animation-throughout-the-game)
-  uses story cues in `game/story/*.dlg` to drive `HarbourActing` and `GullScene`.
-  Check Kit's key before the choice, Harrow's notes after the laugh and
-  Pike pulling the report back as Rook reaches for it. At the grave,
-  on the quay and after Pike leaves, watch who moves first and how the
-  other responds. Run `tools/test.sh --only=acting` to check timing,
-  interrupted gestures and control returning to the player.
-  Rook can start walking during a rise. Keep the visual profile separate
-  from the direction used for interactions and saves. Wick's flame
-  anchors are in `Follower.POSE_FLAMES`. The reference sheets and prompts
-  live under `art/reference/acting/`.
-  Capture the three scenes with
-  `tools/shoot.sh tools/shots/acting.json tools/shots/gull_retry.json tools/shots/two_taps.json build/acting`.
-
-- **Milestone 2, chunk 1 (talk and examine): done and reviewed.** NPCs
-  (Tobias, the lad, Gull), examine and step triggers, dialogue, case file,
-  the lad's crate barricade gating the east quay.
-- **Look pass 3: done.** Moon glade on the water, glow and grade, wind sway,
-  normal maps from Sol's height maps, the night sky over the hill, set
-  dressing, pixel particles, contact shadows, rain (`--dev-weather=rain`).
-- **Waterfront art pass:** revised stonework, decking and the pier clue,
-  architectural trim, chimney smoke, foliage, water and wet stone.
-  Reproduce with `tools/shoot.sh tools/shots/waterfront.json build/waterfront`.
-- **Human sprites.** Original Rook is the [style benchmark](art/hd2d-style-guide.md).
-  Tobias uses the expressive C design with more adult proportions. The shared
-  actor shader preserves painted contours without the blue highlight.
-- **Lighting and motion pass.** Characters align to screen pixels while
-  movement and camera follow stay continuous. Wick's embers track the flame
-  in each frame. The quay samples stone, normals and sheen together, and
-  water reflections fade across wave crests. Check idle, walking, the pier
-  and rain with `tools/shoot.sh tools/shots/lighting.json build/lighting`.
-- **Milestone 2, chunk 2.** Talk to the lad to fight Tinclaw on the quay.
-  A win opens the gate and records the clue after the follow-up. A loss
-  restores the party and leaves Rook close enough to retry. Start directly
-  with `godot --path game -- --dev-battle=lad_quay` or record the full
-  encounter with `tools/shoot.sh tools/shots/lad_win.json build/lad/win`
-  and `tools/shoot.sh tools/shots/lad_loss.json build/lad/loss`.
-  Wick, Tinclaw, Haarmoth, Drownbell and Gull each use eight 128x128 right-facing poses under
-  `game/art/world/battle/<species>/`. Keep eight clear rows below the feet.
-  `BattleFighter.FLAME_TEXELS` follows Wick's tail. Her light also responds
-  to health, status and exertion. See the [battle sound notes](audio/battle.md).
-  `BattleRules` settles a choice before anything plays, so every event
-  carries the numbers to show at that moment. See [how fights work](#how-fights-work).
-  Record the live encounter with
-  `tools/shoot.sh tools/shots/battle_quay.json build/battle/quay`.
-  The separate `tools/shots/battle_moves.json` rehearses eleven moves,
-  including Gull's, without changing campaign progress.
-- **Milestone 2, chunk 3.** Gull waits on the upturned boat past the gate.
-  Sit down and let Wick approach. Gull joins at level 10 and leads Rook
-  to the landing. A full party leaves Gull on the boat. The steps also
-  work if Rook was standing on them when Gull joined. The two plank ends
-  stay on the quay after the search. Press I to open the case file, mark
-  the new boards and the sawn planks with J, then press J to connect them.
-  Dismiss the deduction and finish the exchange with Wick. The game
-  saves and returns control to Rook. The same route runs
-  in the test suite and in the full capture, including all five clues.
-  See `tools/shots/harbour_ending.json` and `tools/shots/gull_retry.json`.
-- **Milestone 2, chunk 4.** Continue restores 3D position and facing.
-  Version 1 saves keep their story progress and resume at spawn. The
-  first save over a version 1 file keeps a backup. The playthrough bot
-  and reachability tests run with the suite using isolated save files.
-- **Chunk 5.** The live title opens at high tide on the real pier. The
-  camera, fog, water and actors belong to an instance with dialogue and
-  saving disabled. The title water shader shares wave math with gameplay.
-  Its beacon and flame reflections compile only into the title.
-  Wick's three seated poses share the same flame anchor at (14, 71).
-  See [the reference and prompt](../art/reference/title/wick/prompt.md).
-- **World art.** Vic selected the 64 texels per metre version. See the
-  [style guide](art/hd2d-style-guide.md) for the current canvas sizes.
-  Earlier reference notes describe the source reductions at half size.
-  The map builders and shaders use the new grid. Run `tools/dev.sh --force-harbour`
-  after changing texture dimensions. Keep the map geometry and camera distances in metres.
-  The original paintings supplied 232 of the 381 world images. The
-  [native art pass](../art/reference/native64/README.md) replaced all
-  138 temporary enlargements, including the height and glow maps.
-  Regenerate the other 11 normal maps from their heights
-  with `tools/.venv/bin/python tools/art/height_to_normal.py --strength 2`.
-- **Mac demo.** Run `tools/dev.sh` and then `tools/export_mac.sh` with the
-  Godot 4.7.2 release template installed. The script checks the pack,
-  including dialogue and JSON, plays the opening, saves and continues
-  in an isolated home, and verifies the ad-hoc signature again after
-  unzipping. Only a successful run replaces `build/Dusk/Dusk.app`,
-  `build/Dusk/START HERE.txt` and `build/Dusk-slice.zip`. No notarization.
-- **Options.** High is the default. Balanced removes volumetric fog.
-  Low also removes depth of field and shadows from the two quay lamps.
-  Resolution, moon shadows, contact shadows and reflections stay intact.
-  The UI uses a 640 x 360 grid. Dialogue and choices use Literata at 15 px.
-  New installs start windowed at 1080p. Legacy x4 and x6 preferences map
-  to 720p and 1080p, and fullscreen defaults to Native. Fixed resolutions
-  use integer UI scaling. Native allows a fractional fit. The readout in
-  Options separates internal 3D size from output. Render scale affects
-  the 3D pass only. Keep world art at 64 texels per metre.
-  Window size and audio levels are independent. The pause menu shows
-  controls, and standing still near a target shows the current J action.
+Put every new prompt through `Controls.prompt(label, "{confirm}   Continue")` and never write a key's name in a label; a test looks for them. Never use Z or X.
 
 ## How fights work
 
@@ -532,34 +132,14 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
 
 ## Tools
 
-- `tools/dev.sh`: import, rebuild the harbour if its sources changed, run the
-  tests (about 15 s). `tools/test.sh --only=name` for a subset.
-- `tools/compare.sh`: proves a cleanup changed nothing. It plays 13 recorded
-  routes on the last commit and on your files, then compares every frame
-  (about two minutes). Name routes to check only those. It can't hear
-  sounds or see shaders, particles and menus, so use `tools/shoot.sh` for
-  those.
-- `tools/balance.sh`: how hard each fight is, from thousands of simulated
-  playthroughs (about 30 s). `--set` tries a number without editing the
-  game. [How to read it](../tools/balance/README.md).
-- `game/maps/harbour.tscn` is generated from `game/world/harbour_layout.gd`
-  by `game/tools/build_harbour.gd`. Never hand-edit it.
-- `tools/shoot.sh shots/x.json out/`: clip and stills from a shot list
-  (teleport, walk_to, wait, still, weather, dialogue). Use teleport between
-  areas: walk_to stalls on blocked routes. A watchdog stops each shot
-  after 240 s unless its list sets `max_seconds`.
-- `tools/bench.sh --app` tests the exported build on ten 1080p views,
-  including the marsh willow, gate, cannery and office.
-  Pass `--graphics=balanced` or `--graphics=low` for the cheaper presets.
-  Each pass uses a disposable home. Only High compares with the existing
-  GPU baseline. The single-view frame times include macOS display pacing.
-  Keep their p95 and missed-frame counts distinct from the per-view GPU
-  time under load. Use `full` for 720p, 1080p, 1440p, 4K and the raw
-  display dimensions. The last benchmark size includes the full panel
-  height, unlike the 16:9 Native game image.
-- `tools/capture.sh build/demo/opening.mp4 1210 --stills=91,662,890,1180 --title-tour`
-  captures New Game and the first line. The save lives in the temporary
-  movie folder. `tools/shots/demo_settings.json` covers the pause menu.
+- `tools/dev.sh`: import, rebuild any stale maps, run the tests (about 15 s). `tools/test.sh --only=name` runs a subset, `--times` lists the slowest.
+- `tools/playthrough.sh`: three bots play from New Game (`--only=hasty`, `thorough` or `mash`). Run it before every app rebuild and after story changes.
+- `tools/play_prologue_draft.sh --part=N`: the rehearsal for one part of the long opening. `--auto` plays it through, `--continue` resumes.
+- `tools/compare.sh`: proves a cleanup changed nothing by replaying 13 recorded routes on the last commit and on your files (about two minutes). It can't hear sound or see shaders, particles and menus.
+- `tools/balance.sh`: how hard each fight is, from thousands of simulated playthroughs (about 30 s). [How to read it](../tools/balance/README.md).
+- `tools/shoot.sh shots/x.json out/`: clip and stills from a shot list. Each shot gets 240 real seconds unless its list sets `max_seconds`. `tools/capture.sh` records a clip or, with a `.wav` name and `--part=N`, a prologue part's sound.
+- `tools/bench.sh --suite=world` measures the heaviest views. `--app` tests the exported build on ten 1080p views; add `--graphics=balanced` or `low` for the cheaper presets.
+- `tools/export_mac.sh`: builds and checks `build/Dusk/Dusk.app` after `tools/dev.sh` passes. To update the Desktop copy, replace `~/Desktop/Dusk.app` with it and verify the signature.
 - `python3 tools/art/check_world_art.py --root game/art/world --palette art/palette/master_palette.txt --require all`
 
 ## Open items

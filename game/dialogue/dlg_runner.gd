@@ -36,10 +36,6 @@ func is_active() -> bool:
 	return _active
 
 
-func has_label(label: String) -> bool:
-	return _nodes.has(label)
-
-
 func next() -> Dictionary:
 	if not _active:
 		return {"t": "end"}

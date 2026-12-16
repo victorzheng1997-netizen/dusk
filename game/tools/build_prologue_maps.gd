@@ -1,6 +1,6 @@
 extends SceneTree
-## Stand-in rooms for the expanded prologue, made from plain boxes and art the
-## game already has. tools/prologue_maps.sh runs this.
+## The long opening's rooms (Laundry Row, the city street, Rook's flat), made
+## from plain boxes and art the game already has. tools/prologue_maps.sh runs this.
 
 const OUT := "res://prologue/%s.tscn"
 const ROOMS := ["laundry", "city", "flat"]
@@ -19,12 +19,12 @@ func _init() -> void:
 	var requested := OS.get_cmdline_user_args()
 	for arg in requested:
 		if arg not in ROOMS:
-			push_error("build_maps.gd: unknown room '%s'" % arg)
+			push_error("build_prologue_maps.gd: unknown room '%s'" % arg)
 			quit(1)
 			return
 	var dir_err := DirAccess.make_dir_recursive_absolute("res://prologue")
 	if dir_err != OK and dir_err != ERR_ALREADY_EXISTS:
-		push_error("build_maps.gd: could not create res://prologue: %s" % error_string(dir_err))
+		push_error("build_prologue_maps.gd: could not create res://prologue: %s" % error_string(dir_err))
 		quit(1)
 		return
 	var ok := true
@@ -42,6 +42,6 @@ func _init() -> void:
 		b._stand_ins = stand_ins
 		b._extend(root, true)
 		b._build_environment()
-		load("res://tools/draft/build_%s.gd" % id).new().build(b, root)
+		load("res://tools/build_%s.gd" % id).new().build(b, root)
 		ok = b._save_map(OUT % id) and ok
 	quit(0 if ok else 1)

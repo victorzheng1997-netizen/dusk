@@ -1,6 +1,6 @@
 extends RefCounted
-## THROWAWAY. A street with two bakeries and a cafe, a lane down to the main
-## road, and a bus shelter. Rook's door is at x 0.
+## The city street: Alder's Bread, a newsagent and a café, a lane down to
+## the main road, and a bus shelter. Rook's door is at x 0.
 
 const LAMPS := [Vector3(-4.2, 0, 3.6), Vector3(10.2, 0, 3.6), Vector3(-12.6, 0, 3.6), Vector3(-3.2, 0, 10.1), Vector3(11.5, 0, 10.1)]
 ## Steam, gutter mist and leaves, in HarbourLayout.FX's shape.

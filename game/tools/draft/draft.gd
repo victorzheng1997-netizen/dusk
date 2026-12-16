@@ -1,10 +1,12 @@
 extends "res://prologue/director.gd"
-## THROWAWAY. Rehearses the whole longer prologue on top of the real game
+## The rehearsal. Rehearses the whole longer prologue on top of the real game
 ## without changing it. The director stages the scenes. This opens each place
 ## in turn and keeps what only a rehearsal needs: its own save, the part jumps,
 ## the reading times, the pictures and the checks on automated runs.
 
 const SAVE := "user://prologue_draft.json"
+## Automated runs save here, one file per process.
+const AUTO := "user://prologue_auto_%d.json"
 
 ## The last finished rehearsal. Playing Part 1 again saves over the rehearsal
 ## slot, so this is what remembers that it was ever finished.
@@ -30,6 +32,8 @@ func _ready() -> void:
 		AudioServer.add_bus_effect(0, _mix)
 		_mix.set_recording_active(true)
 	process_physics_priority = -2
+	if auto:
+		sweep_stale_runs()
 	Game.save_path = _auto_path() if auto else SAVE
 	# Honour the requested capture resolution without changing saved options.
 	Game.options.apply(null if auto and stills != "" else get_tree())
@@ -187,12 +191,36 @@ func _report() -> void:
 
 # Automated runs must leave both the player and rehearsal slots alone.
 func _auto_path() -> String:
-	return "user://prologue_auto_%d.json" % OS.get_process_id()
+	return AUTO % OS.get_process_id()
 
 
 func _exit_tree() -> void:
 	if auto:
-		DirAccess.remove_absolute(_auto_path())
+		clear_run(_auto_path())
+
+
+## An automated run's save and everything saving leaves beside it.
+static func clear_run(path: String) -> void:
+	for tail in ["", ".tmp", SaveSystem.PREV]:
+		if FileAccess.file_exists(path + tail):
+			DirAccess.remove_absolute(path + tail)
+
+
+## A run that was cut short (a capture's frame limit, a timeout) never
+## reached _exit_tree. Clear the saves of runs that are no longer going.
+static func sweep_stale_runs() -> void:
+	var dir := DirAccess.open("user://")
+	if dir == null:
+		return
+	for file in dir.get_files():
+		var m := RegEx.create_from_string("^prologue_auto_(\\d+)\\.json$").search(file)
+		if m and not run_alive(int(m.get_string(1))):
+			clear_run("user://" + file)
+
+
+## Whether a process is still going. Godot's own check only knows its children.
+static func run_alive(pid: int) -> bool:
+	return pid == OS.get_process_id() or OS.execute("/bin/kill", ["-0", str(pid)]) == 0
 
 
 ## The timer ends on the cut. Keep checking until Chapter 1 gives

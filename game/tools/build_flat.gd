@@ -1,5 +1,5 @@
 extends "res://tools/build_interior.gd"
-## THROWAWAY. Rook's flat six years later. The kitchen is the right half.
+## Rook's flat six years later. The kitchen is the right half.
 
 
 func build(builder, root: Node3D) -> void:

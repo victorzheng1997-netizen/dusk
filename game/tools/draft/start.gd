@@ -1,5 +1,5 @@
 extends Node
-## THROWAWAY. Opens the rough prologue. Flags after `--`:
+## The rehearsal. Opens the long opening on its own save. Flags after `--`:
 ##   --part=4        start at a part (1 to 7)
 ##   --auto          plays at reading speed using a temporary save
 ##   --through=1     with --auto, stop after a particular part

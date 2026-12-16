@@ -37,7 +37,7 @@ func test_builders_only_name_classes_that_compile_without_the_game():
 				needs_game[c] = true
 				grew = true
 	T.ok(needs_game.has("BattleStage"), "the stage gets there through its effects")
-	for dir in ["res://tools", "res://tools/draft"]:
+	for dir in ["res://tools"]:
 		for file in DirAccess.get_files_at(dir):
 			if file.ends_with(".gd") and (file.begins_with("build_") or file == "harbour_architecture.gd"):
 				T.eq(_named(_code(dir.path_join(file)), needs_game), [], file)

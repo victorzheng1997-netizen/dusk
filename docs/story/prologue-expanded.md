@@ -14,7 +14,7 @@ By the time Rook and Wick get off the bus for the funeral, the player should kno
 | 6 | The telephone | Nine | Listen for the dinner whistle and Pike’s pen. | 2:34 |
 | 7 | The last bus | Nine | Compare the seat with the first ride. | 0:06 |
 
-The “You” route took 9:44 at simulated reading speed. The other two runs took 9:32 and 9:31. The launcher truncates each part to whole seconds and stops timing at the funeral handoff. A first human playthrough is still needed to judge length. See the [current handoff](../HANDOFF.md#expanded-prologue-rehearsal--13-december-2026) for checks and open work. The review near the end of this script records the original production brief.
+The “You” route took 9:44 at simulated reading speed. The other two runs took 9:32 and 9:31. The launcher truncates each part to whole seconds and stops timing at the funeral handoff. A first human playthrough is still needed to judge length. See the [rehearsal notes](../history.md#seven-part-prologue--13-december-2026) for checks and open work. The review near the end of this script records the original production brief.
 
 Directions are in *italics*. Choices start with an arrow.
 

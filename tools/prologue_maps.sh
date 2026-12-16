@@ -48,13 +48,13 @@ if [ "$mode" = "check" ] && [ "$force" -eq 1 ]; then
 fi
 
 # Print dependency paths (one per line) for a given room.
-# Keep shared builder scripts in sync with game/tools/draft/build_maps.gd.
+# Keep shared builder scripts in sync with game/tools/build_prologue_maps.gd.
 room_deps() {
-	printf '%s\n' game/tools/draft/build_maps.gd game/tools/build_harbour.gd game/world/world_scale.gd
+	printf '%s\n' game/tools/build_prologue_maps.gd game/tools/build_harbour.gd game/world/world_scale.gd
 	case "$1" in
 		laundry|flat) printf '%s\n' game/tools/build_interior.gd ;;
 	esac
-	printf '%s\n' "game/tools/draft/build_$1.gd"
+	printf '%s\n' "game/tools/build_$1.gd"
 }
 
 room_hash() {
@@ -125,9 +125,9 @@ trap 'rm -f "$log"' EXIT INT TERM
 
 # Godot can exit 0 when a --script fails to parse, so check the log too.
 # shellcheck disable=SC2086
-if ! godot --headless --path game --script res://tools/draft/build_maps.gd -- $stale >"$log" 2>&1 \
+if ! godot --headless --path game --script res://tools/build_prologue_maps.gd -- $stale >"$log" 2>&1 \
 	|| grep -q "SCRIPT ERROR\|Parse Error\|Failed to load script" "$log"; then
-	echo "prologue_maps.sh: build_maps.gd failed for ($stale):" >&2
+	echo "prologue_maps.sh: build_prologue_maps.gd failed for ($stale):" >&2
 	tail -20 "$log" >&2
 	exit 1
 fi
