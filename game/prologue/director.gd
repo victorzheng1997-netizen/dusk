@@ -397,7 +397,7 @@ func _slippers() -> void:
 	var wick := room.wick
 	wick.use_frames("res://art/world/chars/wick_city")
 	wick.show()
-	room.place.wick_chat = "d5_nothing"
+	room.place.wick_chat = "d5_wick_walk"
 	_open_bakery()
 	await _lift_curtain()
 	await _say("d5_start")
@@ -414,6 +414,7 @@ func _slippers() -> void:
 	_pose(wick, "")
 	_drop("d5_good")
 	_drop("d5_near")
+	room.place.wick_chat = "d5_wick_bread"
 	wick.input_override = null
 	var jean := _npc("Jean", "jean", Vector3(2.4, 0, 1.0), "right")
 	_shoes(jean)
@@ -421,6 +422,7 @@ func _slippers() -> void:
 	_want(meet)
 	await _heard("d5_jean")
 	_drop("d5_jean")
+	room.place.wick_chat = "d5_wick_trail"
 	room.rig.release()
 	_spot("d5_cafe", Vector3(-15.4, 0, 1.6), Vector3(4.0, 1.8, 5.0), Vector3.INF, "", "step")
 	_want(null)
@@ -468,6 +470,7 @@ func _slippers() -> void:
 		await _heard("d5_found")
 	if auto:
 		print("CITY cafe=%s leave=%s low=%s" % [_visited_cafe, Game.state.has_flag("d_walked_away"), _sat_low])
+	# Rook can't move again before the city fades out.
 	room.place.wick_chat = "d5_nothing"
 	_drop("d5_found")
 	_drop("d5_leave")
@@ -509,7 +512,7 @@ func _telephone() -> void:
 	var r := room.rook
 	var wick := room.wick
 	wick.show()
-	room.place.wick_chat = "d5_nothing"
+	room.place.wick_chat = "d6_wick_park"
 	wick.input_override = Vector2.ZERO
 	r.position = Vector3(1.0, 0, 0.2)
 	r.face_toward(Vector3(-0.3, 0, -3))
@@ -536,6 +539,7 @@ func _telephone() -> void:
 	_pose(wick, "alert", "right")
 	await _wait(1.2)
 	await _say("d6_sunday")
+	room.place.wick_chat = "d6_wick_ringing"
 	await _visit("d6_call", PHONE[0], PHONE[1], PHONE[2], "Answer the phone")
 	_drop("d6_letter")
 	_drop("d6_window")
@@ -572,6 +576,7 @@ func _telephone() -> void:
 	await _drop_curtain()
 	Game.busy = true
 	_pose(wick, "alert", "right")
+	room.place.wick_chat = "d6_wick_late"
 	r.position = Vector3(-1.2, 0, -0.35)
 	r.show()
 	r.face_toward(Vector3(4, 0, 0))
@@ -604,6 +609,7 @@ func _telephone() -> void:
 	await _visit("d6_key", Vector3(-0.3, 0, -1.6), Vector3(1.3, 1.8, 1.0), Vector3(0.05, 1.25, -1.5), "Take the key")
 	if auto and props.Key.visible:
 		push_error("Ada's key is still on the table")
+	room.place.wick_chat = "d6_wick_wait"
 	room.rig.release()
 	await _visit("d6_case", Vector3(-2.3, 0, -0.8), Vector3(2.4, 1.8, 0.5), Vector3(-2.2, 1.6, -0.9), "Close the suitcase")
 	if auto and props.Case.texture != preload("res://art/world/props/case_shut.png"):
@@ -632,6 +638,7 @@ func _pack_up() -> void:
 	r.face_toward(Vector3(0, 0, -3))
 	wick.position = Vector3(3.1, 0, 0.75)
 	_pose(wick, "sit", "left")
+	room.place.wick_chat = "d6_wick_bowl"
 	room.rig.release()
 	for slipper in props.Phone.slippers:
 		slipper.hide()

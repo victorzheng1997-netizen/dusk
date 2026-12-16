@@ -57,3 +57,24 @@ func test_both_replies_and_bench_routes_reach_the_bus():
 			T.eq(poses, ["advert_gone", "dunmore_wakes", "coat", "feet", "jean_comes",
 				"shoes_on", "help_up", "first_bus", "they_go"])
 			T.ok(not runner.is_active())
+
+
+## Talking to Wick while Rook can walk must always get an answer. Only the
+## end of the city morning, when Rook can't move, keeps the empty scene.
+func test_wick_answers_wherever_rook_can_talk_to_her():
+	var nodes: Dictionary = DlgParser.parse(FileAccess.get_file_as_string(SCRIPT)).nodes
+	var director := FileAccess.get_file_as_string("res://prologue/director.gd")
+	var found := RegEx.create_from_string('wick_chat = "(\\w+)"').search_all(director)
+	T.ok(found.size() >= 9)
+	for m in found:
+		var label := m.get_string(1)
+		if label == "d5_nothing":
+			continue
+		T.ok(nodes.has(label), label)
+		var speaks := false
+		for line: Dictionary in nodes.get(label, []):
+			if line.op == "line" and line.speaker == "wick":
+				speaks = true
+				var path := DialogueBox.BUSTS % ["wick", line.mood]
+				T.ok(ResourceLoader.exists(path), path)
+		T.ok(speaks or label == "d5_low", label)

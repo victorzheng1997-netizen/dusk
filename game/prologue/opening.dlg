@@ -259,6 +259,16 @@ wick(city_neutral): You need the walk.
 === d5_nothing
 @end
 
+=== d5_wick_walk
+wick(city_hopeful): Keep going. I can smell the ovens.
+
+=== d5_wick_bread
+rook(warm): Good?
+wick(city_hopeful): Crunchy.
+
+=== d5_wick_trail
+wick(city_alert): Don't talk. I'll lose it.
+
 === d5_near
 wick(city_skeptical): Not that one.
 rook(neutral): It's right here.
@@ -382,6 +392,23 @@ wick(city_hopeful): Is there any bread left?
 wick(hopeful): You've got your coat on. Are we going to work?
 rook(neutral): Not today, love.
 wick(neutral): You said that yesterday.
+
+=== d6_wick_park
+wick(hopeful): Park, then?
+rook(neutral): Maybe later.
+
+=== d6_wick_ringing
+wick(alert): It's still ringing.
+
+=== d6_wick_late
+wick(alert): It's not Sunday.
+
+=== d6_wick_bowl
+wick(neutral): You packed my bowl.
+rook(neutral): And your lead.
+
+=== d6_wick_wait
+wick(comforting): We can wait a minute.
 
 === d6_letter
 @sound paper
