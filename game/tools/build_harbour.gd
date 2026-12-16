@@ -662,7 +662,10 @@ func _build_props(props: Node) -> void:
 	for p in HarbourLayout.PROPS:
 		var s := WorldScale.sprite(_tex("props/" + p.tex))
 		s.position = p.pos
+		s.flip_h = p.get("flip", false)
 		_add(props, s, p.name)
+		if p.has("solid"):
+			_collider(s, Vector3(p.solid.x, 2.0, p.solid.y))
 		if HarbourLayout.PROP_GLOWS.has(p.tex):
 			# A lamp's own post would block its light, so lit props cast no shadow.
 			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

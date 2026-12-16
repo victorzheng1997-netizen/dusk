@@ -23,8 +23,22 @@ const AIR := [
 ]
 
 ## Wind lean of each swaying prop, in texels, and whether it hangs from its top.
-const SWAY := {"tuft_b": [3.0, false], "flowers_a": [2.0, false], "bush": [1.0, false],
+const SWAY := {"tuft_a": [3.0, false], "tuft_b": [3.0, false], "tuft_c": [3.0, false],
+	"flowers_a": [2.0, false], "flowers_b": [2.0, false], "bush": [1.0, false], "gorse": [2.0, false],
 	"weeds_wall": [2.0, false], "ivy": [2.0, true], "washing_line": [2.0, true]}
+## The gardens either side of the lane: x spans, the planted depth, and what
+## grows there. Clumps come from a fixed seed so the street never changes.
+const GARDENS := [Vector2(-24.5, -9.4), Vector2(-4.6, 24.5)]
+const GARDEN_Z := Vector2(4.6, 8.9)
+const GARDEN_SEED := 11
+const GARDEN_CLUMPS := 52
+const CLUMP_KINDS := ["tuft_a", "tuft_b", "tuft_b", "tuft_c", "flowers_a", "flowers_b", "pebbles"]
+## Hand-set beds of flowers by the garden wall, stones, and gorse kept back
+## by the verge wall where it can't hide anyone on the street.
+const BEDS := [Vector2(-14.4, 5.0), Vector2(-1.2, 5.1), Vector2(5.0, 5.0), Vector2(12.6, 5.1), Vector2(-20.2, 5.0)]
+const STONES := [Vector3(-10.4, 0, 7.9), Vector3(3.6, 0, 6.9), Vector3(16.8, 0, 8.1)]
+const GORSE := [Vector3(-19.6, 0, 8.6), Vector3(-8.2, 0, 8.7), Vector3(3.0, 0, 8.7), Vector3(13.2, 0, 8.6), Vector3(21.0, 0, 8.7)]
+const BUSHES := [Vector3(-22.4, 0, 6.8), Vector3(-7.4, 0, 5.4), Vector3(4.2, 0, 7.4), Vector3(9.2, 0, 5.2), Vector3(17.8, 0, 6.6), Vector3(-0.6, 0, 8.2)]
 ## Lit windows and lamps the wet cobbles catch: x, z, energy, spread.
 const STREET_GLINTS := [Vector4(15, -0.72, 1.6, 1.6), Vector4(-1.8, -1.1, 1.0, 1.2), Vector4(2.1, -1.1, 1.0, 1.2),
 	Vector4(7.0, -1.1, 0.8, 1.1), Vector4(-9.8, -1.1, 0.8, 1.1), Vector4(-4.2, 3.6, 1.4, 1.3),
@@ -103,10 +117,12 @@ func build(builder, root: Node3D) -> void:
 	_city_prop("Loaves", "city_bread", Vector3(13.72, 0.02, -0.59))
 	for px in [-16.45, -1.3, 8.45, 17.48]:
 		_city_prop("Pot%d" % int(px * 10), "city_daffodils", Vector3(px, 0.02, -0.68))
-	_sign("Cafe", "CAFÉ", -17.8)
-	_sign("Near", "BAKERY", 7.0)
-	_sign("Good", "ALDER'S BREAD", 15.0)
-	_sign("Home", "6", 1.35, 2.0)
+	# Painted fascia boards, each in its shop's own colour. Wick's "good
+	# bakery" is twenty minutes away, so the near shop is a newsagent.
+	_sign("Cafe", "CAFÉ", -17.8, Color("#4C847C"))
+	_sign("Near", "NEWSAGENT", 7.0, Color("#4A5A92"))
+	_sign("Good", "ALDER'S BREAD", 15.0, Color("#A2483C"))
+	_plaque("Home", "6", 1.35, 2.0)
 
 	_wall("Back", Vector3(0, 1, -1.0), Vector3(44, 2, 0.2))
 	_wall("West", Vector3(-19.2, 1, 6), Vector3(0.2, 2, 20))
@@ -128,9 +144,7 @@ func build(builder, root: Node3D) -> void:
 	# Layer the gardens without obscuring the turn, the bench or the slipper.
 	for px in [-16.5, -11.7, -3.4, 0.25, 8.75, 13.4]:
 		_prop("bush", Vector3(px, 0, 5.65))
-	for px in [-17.1, -13.2, -10.3, -3.5, -0.5, 2.85, 5.54, 7.7, 9.9, 14.55]:
-		_prop("tuft_b", Vector3(px, 0, 8.4))
-		_prop("flowers_a", Vector3(px + 0.41, 0, 8.62))
+	_plant_gardens()
 	# The shelter. The advert is the only part you can't see through.
 	for px in [2.9, 4.45, 6.35]:
 		_box("Post%d" % int(px * 10), Vector3(px, 1.15, 10.75), Vector3(0.1, 2.3, 0.1), paint)
@@ -140,7 +154,7 @@ func build(builder, root: Node3D) -> void:
 		_box("BenchLeg%d" % s, Vector3(3.65 + s * 0.55, 0.2, 10.95), Vector3(0.1, 0.4, 0.36), wood)
 	_box("Advert", Vector3(5.4, 1.28, 10.75), Vector3(1.8, 1.9, 0.08), b._block_mat("plaster_wall", 0.7, Color("#F7D39E")), true)
 	_city_prop("Poster", "city_poster", Vector3(5.4, 0.77, 10.81))
-	_label("AdvertText", "BY THE SEA", Vector3(5.4, 0.56, 10.82), 26, Color("#2D3550"))
+	_label("AdvertText", "BY THE SEA", Vector3(5.4, 0.56, 10.82), Color("#2D3550"))
 	_wall("ShelterStop", Vector3(2.8, 1, 10.1), Vector3(0.2, 2, 1.4))
 	_prop("chapel_stop", Vector3(7.4, 0, 11.6))
 	# His slipper, for anyone who gets down low enough.
@@ -234,18 +248,33 @@ func _shopfront(id: String, x: float, tint: Color, open: bool) -> void:
 		b._add(lights, oven, "BakeryWindow")
 
 
-func _sign(id: String, words: String, x: float, y := 3.05) -> void:
-	var wide := 0.5 if words.length() < 3 else 2.7
-	_box(id + "Board", Vector3(x, y, -1.0), Vector3(wide, 0.46, 0.08), b._block_mat("planks", 0.9, Color("#4B3A4A")))
-	_label(id + "Sign", words, Vector3(x, y, -0.94), 34, Color("#F3E5CC"))
+## A shop's fascia: a painted board in a gilt moulding, lettered in gold
+## with a dark shadow, at the world's own pixel size.
+func _sign(id: String, words: String, x: float, paint: Color, y := 3.05) -> void:
+	var wide := 0.5 + words.length() * 0.2
+	var gilt: Material = b._block_mat("plaster_wall", 0.6, Color("#E0B463"))
+	_box(id + "Moulding", Vector3(x, y, -1.01), Vector3(wide + 0.16, 0.6, 0.08), gilt)
+	_box(id + "Board", Vector3(x, y, -0.99), Vector3(wide, 0.46, 0.08), b._block_mat("plaster_wall", 0.85, paint))
+	_label(id + "Shadow", words, Vector3(x + 2.0 / 64.0, y - 2.0 / 64.0, -0.945), Color("#1C1418"))
+	_label(id + "Sign", words, Vector3(x, y, -0.94), Color("#F2D592"))
 
 
-func _label(id: String, words: String, at: Vector3, points: int, tint: Color) -> void:
+## The enamel number on Rook's door.
+func _plaque(id: String, words: String, x: float, y: float) -> void:
+	_box(id + "Board", Vector3(x, y, -1.0), Vector3(0.36, 0.42, 0.06), b._block_mat("plaster_wall", 0.6, Color("#3A4C82")))
+	_label(id + "Sign", words, Vector3(x, y, -0.965), Color("#ECE6D8"))
+
+
+## Pixel lettering on a two-texel grid, hard edges: bold enough to read as
+## painted letters from the street.
+func _label(id: String, words: String, at: Vector3, tint: Color, points := 20) -> void:
 	var text := Label3D.new()
 	text.text = words
-	text.font = load("res://ui/fonts/Literata.ttf")
+	text.font = load("res://ui/fonts/Jersey10-Regular.ttf")
 	text.font_size = points
-	text.pixel_size = 0.0085
+	text.pixel_size = 1.0 / WorldScale.TEXELS_PER_METRE
+	text.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	text.alpha_cut = Label3D.ALPHA_CUT_DISCARD
 	text.modulate = tint
 	text.outline_size = 0
 	text.position = at
@@ -263,6 +292,32 @@ func _prop(key: String, at: Vector3) -> void:
 		sprite.material_override = m
 	sprite.position = at
 	b._add(world, sprite, "%s%d%d" % [key, int(at.x * 10), int(at.z)])
+
+
+## Clumps of tufts, flowers and pebbles, beds by the wall, stones and gorse.
+func _plant_gardens() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = GARDEN_SEED
+	var placed := 0
+	while placed < GARDEN_CLUMPS:
+		var span: Vector2 = GARDENS[rng.randi() % GARDENS.size()]
+		var at := Vector3(rng.randf_range(span.x, span.y), 0, rng.randf_range(GARDEN_Z.x, GARDEN_Z.y))
+		if LAMPS.any(func(l: Vector3) -> bool: return Vector2(l.x - at.x, l.z - at.z).length() < 0.8):
+			continue
+		placed += 1
+		for i in rng.randi_range(1, 3):
+			var off := Vector3(rng.randf_range(-0.35, 0.35), 0, rng.randf_range(-0.2, 0.2))
+			_prop(CLUMP_KINDS[rng.randi() % CLUMP_KINDS.size()], at + off)
+	for bed in BEDS:
+		for i in 9:
+			var key := "flowers_a" if i % 2 == 0 else "flowers_b"
+			_prop(key, Vector3(bed.x - 0.9 + (i % 5) * 0.42 + (0.2 if i >= 5 else 0.0), 0, bed.y + (0.34 if i >= 5 else 0.0)))
+	for at in BUSHES:
+		_prop("bush", at)
+	for at in STONES:
+		_prop("rock_small", at)
+	for at in GORSE:
+		_prop("gorse", at)
 
 
 func _lamp(at: Vector3) -> void:

@@ -26,8 +26,23 @@ func build(builder, root: Node3D) -> void:
 func _brick_view() -> void:
 	# Offset the shared shell's stud so it doesn't run through the sash.
 	room.get_node("Upright0").position.x = 0.75
+	# "A brick wall, close enough to touch." A strip of night shows above it,
+	# and someone's washing hangs across the gap between the buildings.
 	var brick: Material = b._block_mat("quay_wall", 0.9, Color("#997688"))
 	_box("Pane", Vector3(-0.35, 1.95, -2.71), Vector3(1.3, 1.3, 0.06), brick)
+	var night := StandardMaterial3D.new()
+	night.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	night.albedo_color = Color("#1E2546")
+	_box("Sky", Vector3(-0.35, 2.44, -2.676), Vector3(1.3, 0.32, 0.01), night)
+	var washing := WorldScale.sprite(b._tex("props/washing_line"))
+	washing.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	washing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	washing.region_enabled = true
+	washing.region_rect = Rect2(22, 0, 80, 60)
+	washing.offset = Vector2.ZERO
+	washing.modulate = Color(0.8, 0.8, 0.86)
+	washing.position = Vector3(-0.35, 2.03, -2.668)
+	b._add(room, washing, "Washing")
 	for s in [-1, 1]:
 		_box("Frame%d" % s, Vector3(-0.35 + s * 0.68, 1.95, -2.6), Vector3(0.12, 1.5, 0.18), oak)
 		_box("Cross%d" % s, Vector3(-0.35, 1.95 + s * 0.68, -2.6), Vector3(1.48, 0.12, 0.18), oak)

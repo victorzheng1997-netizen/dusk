@@ -108,6 +108,25 @@ func _window(id: String, x: float, back: float) -> void:
 	b._add(lights, light, id)
 
 
+## The roofs across the street, seen through a window: a sprite cropped to
+## the opening at true pixel size, just in front of the pane, shaded from the
+## pane's colour every frame (WindowView). crop is the texel rectangle of
+## backdrops/hill_roofs.png to show.
+func _view_through(pane_front: Vector3, crop: Rect2) -> void:
+	var view := WindowView.new()
+	view.pane_path = NodePath("../Pane")
+	b._add(room, view, "View")
+	var roofs := WorldScale.sprite(load("res://art/world/backdrops/hill_roofs.png"))
+	roofs.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	roofs.shaded = false
+	roofs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	roofs.region_enabled = true
+	roofs.region_rect = crop
+	roofs.offset = Vector2.ZERO
+	roofs.position = pane_front + Vector3(0, 0, 0.005)
+	b._add(view, roofs, "Roofs")
+
+
 func _shell(w: float, d: float, door: float) -> void:
 	room.get_parent().set_meta("walkable", AABB(Vector3(-w, -0.05, -d), Vector3(2*w, 0.25, 2*d)))
 	_box("Floor", Vector3(0, -0.15, 0), Vector3(2*w, 0.30, 2*d), b._block_mat("planks", 0.93, Color("#DBAD86")), true)

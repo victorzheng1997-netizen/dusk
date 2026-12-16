@@ -582,3 +582,29 @@ func test_actor_lighting_tracks_each_frame():
 			T.eq(mat.get_shader_parameter("tex"), sprite.texture)
 			T.eq(sprite.flip_h, dir == "left")
 	h.free()
+
+
+# The terraces read as the back gardens of the houses above, not bare lawn.
+# Anything hard you could bump into has a wall round it.
+const HARD := ["crates", "barrels", "barrel", "rock_small", "fence", "lobster_pots", "wicker_basket"]
+
+
+func test_terraces_are_dressed():
+	for y in [2.0, 4.0]:
+		var count := 0
+		for d in HarbourLayout.DRESSING + HarbourLayout.PROPS:
+			if is_equal_approx(d.pos.y, y):
+				count += 1
+		T.ok(count >= 12, "terrace at %.0f m has %d dressed spots" % [y, count])
+	for d in HarbourLayout.DRESSING + HarbourLayout.PROPS:
+		if d.pos.y < 1.5 or d.pos.y > 4.5 or not d.tex in HARD:
+			continue
+		var held: bool = d.has("solid")
+		for w in HarbourLayout.WALLS:
+			var box := AABB(w.min, w.max - w.min).grow(0.6)
+			held = held or box.has_point(d.pos + Vector3(0, 0.1, 0))
+		T.ok(held, "%s on the terrace has a collider" % d.name)
+	var h := _scene()
+	var rock := h.get_node_or_null("Props/RockHill/Body") as StaticBody3D
+	T.ok(rock != null, "a solid prop gets a body in the scene")
+	h.free()
