@@ -5,6 +5,18 @@ extends RefCounted
 var bot: PlayBot
 
 
+## Hammers Confirm through the prologue's own scenes at real pace: the feed
+## and the whistle, the night and the basket, the city and the lap, the
+## telephone and the last bus. Every gesture must land where it should
+## (the director's auto checks) and the story must reach the funeral.
+func test_mashing_player_gets_through_the_prologue():
+	bot = PlayBot.new("user://test_playthrough_mash.json")
+	bot.mash = true
+	await bot.start(true)
+	T.ok(Game.state.has_flag("bus_arrived"), "the masher reaches the funeral")
+	bot.finish()
+
+
 ## Straight to the end: no detours, every fight fought.
 func test_hasty_player_finishes_chapter_one():
 	bot = PlayBot.new("user://test_playthrough_hasty.json")

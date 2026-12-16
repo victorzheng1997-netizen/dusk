@@ -104,6 +104,8 @@ func next() -> Dictionary:
 				return {"t": "pose", "actor": c.arg, "pose": c.value}
 			"icon":
 				return {"t": "icon", "actor": c.arg, "icon": c.value}
+			"listen":
+				return {"t": "listen", "actor": c.arg, "mood": c.value}
 			"end":
 				return _finish()
 	push_error("DlgRunner: too many silent steps, possible @goto loop")

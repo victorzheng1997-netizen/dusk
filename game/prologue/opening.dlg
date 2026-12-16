@@ -32,6 +32,7 @@ ada(warm): She's been under the table since you brought that suitcase down.
 @set d_reached
 @pose draft shy
 @beat 700
+@listen puppy_wick neutral
 young_rook(nervous): Okay. Sorry.
 ada(soft): Sit down with her a minute. She doesn't like being grabbed.
 @if d_offered_milk -> d1_wait
@@ -44,6 +45,7 @@ ada(soft): Sit down with her a minute. She doesn't like being grabbed.
 @beat 900
 @pose draft shy
 @beat 500
+@listen puppy_wick curious
 young_rook(neutral): It's the same milk everyone else got.
 @if d_reached -> d1_wait
 * Reach under the table. -> d1_reach
@@ -143,6 +145,7 @@ ada(soft): What are you going to miss most?
 
 === d4_start
 > 6 Laundry Row. Four flights up.
+@listen puppy_wick curious
 young_rook(neutral): Well, it's got a window.
 
 === d4_window
@@ -152,6 +155,7 @@ young_rook(neutral): Well, it's got a window.
 > Room for about four books.
 
 === d4_machines
+@listen puppy_wick neutral
 young_rook(nervous): Hey, it's all right. It's only the laundry.
 
 === d4_bed
@@ -162,6 +166,7 @@ young_rook(nervous): Hey, it's all right. It's only the laundry.
 === d4_lean
 @pose draft lean
 @beat 1500
+@listen puppy_wick neutral
 young_rook(touched): I don't like it much either.
 
 === d4_lift
@@ -175,6 +180,7 @@ young_rook(touched): I don't like it much either.
 @beat 2300
 @pose draft out_again
 @beat 1300
+@listen puppy_wick eager
 young_rook(happy): Fine. Just for tonight.
 @pose draft burrow
 @beat 1700
@@ -226,14 +232,17 @@ ada(warm): Already?
 young_rook(happy): Just her tail sticking out. Looks like a candle wick.
 @pose draft ears
 @beat 1700
+@listen puppy_wick curious
 young_rook(surprised): Oh. Hello.
 ada(neutral): What's happened?
+@listen puppy_wick curious
 young_rook(surprised): She looked up when I said that. Wick?
 @pose draft falls
 @beat 2500
 ada(neutral): What was that noise?
 @pose draft found
 @beat 900
+@listen puppy_wick happy
 young_rook(happy): That was Wick.
 
 # 5. The man in his slippers

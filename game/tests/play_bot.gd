@@ -15,6 +15,12 @@ var asked: Array[String] = []
 ## [section, milliseconds], in the order played.
 var report: Array = []
 var save_path: String
+## Hammer Confirm through the prologue at real pace, taking whatever choice
+## is highlighted, as a player skipping everything would. Walking and doors
+## still happen the normal way.
+var mash := false
+## Frames between presses while mashing.
+const MASH_EVERY := 3
 ## One flood for each map and set of people standing about.
 static var _navs := {}
 var _old_story: Dictionary
@@ -102,16 +108,70 @@ func cross(facing: Vector2, destination: String) -> void:
 func play_part(actor: String, destination: String) -> void:
 	var part := h.get_node(actor)
 	part.auto = true
-	part.fast = true
+	part.fast = not mash
+	if mash:
+		part.pick = 0
+		part.goodbye = 0
 	var old := h.get_instance_id()
-	for frame in 9000:
-		await _tree().process_frame
+	for frame in (60000 if mash else 9000):
+		await _mash_frame(frame)
 		var room := _tree().current_scene as Harbour
 		if room and room.get_instance_id() != old and not _tree().root.has_node("MapPassage"):
 			h = room
 			T.eq(h.map_id, destination)
 			return
 	T.ok(false, "did not reach " + destination)
+
+
+## One frame of play. While mashing, Confirm goes down every MASH_EVERY
+## frames and comes up on the next.
+func _mash_frame(frame: int) -> void:
+	var down := mash and frame % MASH_EVERY == 0
+	if down:
+		Input.action_press("confirm")
+	await _tree().process_frame
+	if down:
+		Input.action_release("confirm")
+
+
+## The bus memory with Confirm hammered: keep the shot's walking, facing and
+## the door to the stop, and mash through every line, choice and gesture
+## between them. From the stop on it plays without Rook walking, so the
+## caller mashes on until Laundry Row.
+func _mash_memory(memory: Array) -> void:
+	for step: Dictionary in memory:
+		if step.has("walk_to") or step.has("face") or step.has("door"):
+			await _mash_while_busy()
+			await steps([step])
+			if step.has("door"):
+				return
+		elif step.has("talk"):
+			await _mash_while_busy(true)
+
+
+## Mash while a scene plays, and stop as soon as Rook is free, so no stray
+## press opens a door. `start` presses once first to begin a conversation.
+func _mash_while_busy(start := false) -> void:
+	var frame := 0
+	if start and not _playing():
+		Input.action_press("confirm")
+		await _tree().process_frame
+		Input.action_release("confirm")
+		while frame < 30 and not _playing():
+			frame += 1
+			await _tree().process_frame
+	while _playing():
+		await _mash_frame(frame)
+		frame += 1
+		if frame > 6000:
+			T.ok(false, "%s: still busy after mashing" % _section)
+			return
+	h = _tree().current_scene as Harbour
+
+
+func _playing() -> bool:
+	var room := _tree().current_scene as Harbour
+	return room == null or Game.busy or room.dialogue.is_open() or _tree().root.has_node("MapPassage")
 
 
 ## New Game through the prologue and the funeral to the harbour intro.
@@ -136,9 +196,12 @@ func start(quiet := false) -> void:
 		memory.pop_back()
 	for step in memory:
 		step.beat = 0.01
-	await steps(memory)
-	for frame in 600:
-		await _tree().process_frame
+	if mash:
+		await _mash_memory(memory)
+	else:
+		await steps(memory)
+	for frame in (30000 if mash else 600):
+		await _mash_frame(frame)
 		h = _tree().current_scene as Harbour
 		if h and h.has_node("Night") and not _tree().root.has_node("MapPassage"):
 			break

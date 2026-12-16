@@ -24,7 +24,20 @@ Mark an item done here when it is in the game.
   Same crop, size and lighting. Save as `game/art/busts/lettie_defensive.png`
   and `lettie_fond.png`, then run `tools/dev.sh` so Godot imports them.
 
-## 2. Stone cottage fronts for the harbour terraces (facades)
+## 2. Puppy Wick: shy (bust)
+
+- **Why:** in the opening, young Rook talks to the puppy while she hides
+  under Ada's table and while the laundry machines frighten her. Her
+  neutral face stands in, but it reads calm rather than scared.
+- **Lines:** `prologue/opening.dlg`, the `@listen puppy_wick neutral` tags in
+  `d1_reach` ("Okay. Sorry."), `d4_machines` ("It's only the laundry.") and
+  `d4_lean` ("I don't like it much either.") become `shy`.
+- **Spec:** one face, aligned to `puppy_wick_neutral.png`. Same crop, size,
+  lighting and collar. Ears back and low, head tucked, eyes up at Rook. Wary,
+  not sad: she is about to trust Rook. Save as
+  `game/art/busts/puppy_wick_shy.png`, then run `tools/dev.sh`.
+
+## 3. Stone cottage fronts for the harbour terraces (facades)
 
 - **Why:** the terraces above the quay read as empty lawn. Vic wants houses
   there, and the only house fronts we have are the city's timber house and
@@ -39,7 +52,7 @@ Mark an item done here when it is in the game.
   each with its `_glow`. Claude blocks out the houses with stand-in fronts
   first, then swaps these in.
 
-## 3. Hanging shop signs for the prologue street (props)
+## 4. Hanging shop signs for the prologue street (props)
 
 - **Why:** the painted fascia boards read better now, but a real street hangs
   signs out on brackets, like the Drowned Lantern's.
@@ -49,7 +62,7 @@ Mark an item done here when it is in the game.
 - **Goes:** `game/art/world/props/sign_alder.png`, `sign_cafe.png` and
   `sign_news.png`.
 
-## 4. Lived-in pieces (props)
+## 5. Lived-in pieces (props)
 
 - **Why:** to give the terrace yards and the street signs of the people who
   live there.
@@ -62,7 +75,7 @@ Mark an item done here when it is in the game.
 - **Goes:** `game/art/world/props/bench.png`, `shed.png`, `veg_patch.png`,
   and `game/art/world/backdrops/moon_small.png`.
 
-## 5. A harbour cat (world sprite)
+## 6. A harbour cat (world sprite)
 
 - **Why:** Vic asked for small animals. A cat on a wall or a doorstep makes
   the quay feel lived in.
@@ -71,7 +84,7 @@ Mark an item done here when it is in the game.
   cat is smaller. Use frame sizes like `world/chars/puppy_wick`.
 - **Goes:** `game/art/world/chars/cat/`.
 
-## 6. Gulls (world sprites)
+## 7. Gulls (world sprites)
 
 - **Why:** the terns fly overhead, but nothing lives on the quay itself.
 - **Spec:** one sheet with a standing idle (2 frames), a peck (2 frames), and
@@ -79,7 +92,7 @@ Mark an item done here when it is in the game.
 - **Goes:** `game/art/world/chars/gull_bird/`. Our friend `gull` is a
   creature, and this is the ordinary bird.
 
-## 7. More faces (busts, later)
+## 8. More faces (busts, later)
 
 Each speaker below has only one or two faces for a range of lines. Paint them
 one sheet per person, aligned to their neutral, when there is spare quota.

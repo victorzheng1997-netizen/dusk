@@ -20,6 +20,11 @@ rook: Well?
 > Before.
 @battle lad_quay
 > After.
+=== pup
+@listen puppy_wick curious
+young_rook: Oh. Hello.
+ada: What's happened?
+young_rook: She looked up.
 === clue
 @clue keepers_lamp
 > Noted.
@@ -84,6 +89,47 @@ func test_advance_never_skips_choice():
 	T.ok(not b.choice_pending())
 	b.advance()
 	T.eq(b.visible_text(), "Rook leaves.")
+	_done(b)
+
+
+func _press(action: String) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.process_frame
+	Input.action_press(action)
+	await tree.process_frame
+	Input.action_release(action)
+	await tree.process_frame
+
+
+## A mashed Confirm cannot pick a choice the moment it appears, and the guard
+## counts game frames, so a fast headless run waits as long as a player does.
+func test_choice_ignores_confirm_for_a_quarter_second_of_game_time():
+	var b := _box()
+	b.begin("pick")
+	for i in 3:
+		if not b.choice_pending():
+			b.advance()
+	T.ok(b.choice_pending(), "the choice is up")
+	await _press("confirm")
+	T.ok(b.choice_pending(), "a press as the choice appears is ignored")
+	for i in 15:
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	await _press("confirm")
+	T.ok(not b.choice_pending(), "a press after the delay picks the choice")
+	_done(b)
+
+
+## Rook can talk to someone who cannot answer: they face Rook, lit, until
+## someone else speaks.
+func test_listen_puts_a_silent_listener_opposite_rook():
+	var b := _box()
+	b.begin("pup")
+	var cast: Dictionary = b.get("_cast")
+	T.ok(str(cast.get(false, "")).ends_with("puppy_wick_curious.png"), str(cast))
+	T.ok(str(cast.get(true, "")).get_file().begins_with("young_rook"), str(cast))
+	b.advance()
+	b.advance()
+	T.ok(str(b.get("_cast").get(false, "")).get_file().begins_with("ada"), "Ada takes the seat when she speaks")
 	_done(b)
 
 

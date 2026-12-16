@@ -4,11 +4,23 @@ Updated 15 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 ## Now | 15 December 2026
 
-- `main` has everything. The Desktop app was built from it on the morning of 15 December, with Wick in fights. Rebuild it after `tools/dev.sh` and `tools/playthrough.sh` pass.
-- All 731 tests pass, both bots finish Chapter 1, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
+- `main` has everything. The Desktop app was built from 95a57d1 on the evening of 15 December, with the outdoor air and the lived-in dressing. Rebuild it after `tools/dev.sh` and `tools/playthrough.sh` pass.
+- All 739 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
 - Waiting on Vic: the Chapter 1 playtest, the seven-part prologue, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel.
+- Waiting on image quota (Google resets around 19 December): everything in the [new art list](art/new-art-list.md), in priority order. Lettie's two faces come first, then stone cottage fronts for the harbour terraces.
 - Rook now stops where they stand when a conversation or menu opens, instead of sliding up to 0.4 m (`Walker`, `test_stops_dead_when_a_dialogue_opens`). Letting go of a key still eases to a stop.
 - The test suite's leaks at exit are gone except three dummy shaders, which are a Godot headless bug (see [Open items](#open-items)). A node made in a member line (`var x := Control.new()`) leaks if it never joins the tree, so make nodes in `_ready` when a script might be swapped or a node might go unused.
+
+## Outdoor air and lived-in dressing | 15 December 2026
+
+Vic found the outdoor maps plain, then parts of the game still empty. Both passes use existing art only. [Air design](superpowers/specs/2026-12-15-dusk-outdoor-atmosphere-design.md), [dressing design](superpowers/specs/2026-12-15-dusk-lived-in-dressing-design.md).
+
+- **Moving air.** Every outdoor map has an `Air` node of pixel particles: moths and dust at the lamps, low mist, steam and leaves (`_air` in `build_city.gd`, `build_chapel.gd`, `build_marsh.gd` and `build_cannery.gd`; `QuayMist` in `HarbourLayout.FX`). Vic asked for it "louder but crisp", so `mist_wisp` runs at energy above 1 and nothing hazes the frame. `test_outdoor_air` checks each map has at least four emitters and stays within the harbour's particle budget.
+- **Flicker, wind and wet stone.** Street lamps, Alder's oven and the churchyard candles are `FlickerLight`s. The street's plants and washing sway (`SWAY` in `build_city.gd`). Wet stone catches the lit windows and lamps on the street, the churchyard paths and the cannery apron (`STREET_GLINTS`, `YARD_GLINTS`, `WINDOW_GLINTS`; at most eight sources each). The daylight memory turns the street's reflections off (`_bus_stop` in `prologue.gd`).
+- **Harbour terraces.** They read as back gardens: trees, gorse, bushes, flowers, a washing line each tied between a tree and crates, fences, crates, barrels and rocks. `PROPS` entries may carry `solid` (a collider's width and depth) and `flip`. `test_terraces_are_dressed` checks the count and that hard props are solid, and `test_harbour_reachability` caught a pocket by the stairs. Vic wants houses here in the end; they wait for Neon's cottage fronts (art list item 3), and the props stay until then.
+- **Street gardens and signs.** The gardens are planted from a fixed seed (`_plant_gardens`): clumps, flower beds, stones, bushes, and gorse kept back from the street so nothing hides Rook (`test_street_gardens_are_dressed`). Shop signs are painted boards in a gilt moulding with Jersey10 lettering on a two-texel grid (`_sign`, `_plaque`, `_label`). The near shop is a NEWSAGENT: in part 5 Wick wants "the good bakery" and Rook says it's twenty minutes away, so a second bakery next to Alder's broke the joke.
+- **Windows.** Rook's flat looks out on the roofs opposite, cropped to the opening at true pixel size and shaded from the pane's hour colour every frame (`WindowView`, `_view_through` in `build_interior.gd`). Laundry Row keeps the brick wall the script describes ("A brick wall, close enough to touch."), with a strip of night above it and washing across the gap. The two views differ on purpose: six years and a move apart. `test_window_view` covers both.
+- **Frame cost.** `tools/bench.sh --suite=world` passes with the slowest view at 2.01 ms on the M5 Max (32-core GPU). Public 3DMark Steel Nomad Light scores put this GPU about 4 to 4.5 times an M1 Pro's, so the heaviest view should take about 8 to 9 ms there, inside the 16.7 ms budget. This is an estimate, not a measurement.
 
 ## Wick in fights | 15 December 2026
 
@@ -95,7 +107,7 @@ Friends never forget a move and bring four to a fight. [The design](superpowers/
 - **A fifth friend.** Four travel and the rest go in `GameStateData.resting`. Use `state.welcome()` to add anyone. If the party was full, set `Game.choose_who_rests` and the map asks after the scene. The Party page trades friends once somebody is resting. Wick can't be swapped out. Healing reaches everyone. Where they rest is a story decision still to make, so the screen only says "Resting". `tools/shoot.sh tools/shots/party_room.json build/party` films it.
 - The `party_full` check in Gull's quay scene is unchanged. New recruits don't need one.
 - **Tests** run in eight copies of Godot at once, each with a throwaway home folder, in about 15 seconds. `tools/test.sh --times` lists the slowest and `--jobs=1` runs them in a single copy. Tests never touch the player's saves.
-- **Playthrough:** `tools/playthrough.sh` has two bot players take Chapter 1 from New Game to `chapter1_complete` (about 10 s). Hasty takes the shortest path. Thorough takes every detour and peaceful route, loses the first lad fight, and continues after every autosave. Both walk with the movement keys and never teleport or set flags. It prints each section's time and stops at the first place a player gets stuck. Run it before every app rebuild and after story changes. `--film` records the hasty run into `build/playthrough` at 4x speed (about 20 minutes, with about 10 GB of temporary space that is deleted afterwards). The routes are in `game/tests/playthrough/test_playthrough.gd` and the bot is `game/tests/play_bot.gd`. When Chapter 2 adds content, extend both routes.
+- **Playthrough:** `tools/playthrough.sh` has two bot players take Chapter 1 from New Game to `chapter1_complete` (about 12 s), and a third, Masher, takes the long opening to the funeral by pressing Confirm every third frame. Masher takes the first option of every choice and the short farewell, and walks only where the bus memory needs feet. Every director auto check (the key, the case, the shoes, the night landing, Wick's pose) runs under it, so a beat a fast player can break fails the run. It found that choices timed their anti mash delay on the wall clock, which a fast headless run never reaches; the delay now counts game time. Hasty takes the shortest path. Thorough takes every detour and peaceful route, loses the first lad fight, and continues after every autosave. Both walk with the movement keys and never teleport or set flags. It prints each section's time and stops at the first place a player gets stuck. `--only=mash` (or hasty, thorough) runs one bot. Run it before every app rebuild and after story changes. `--film` records the hasty run into `build/playthrough` at 4x speed (about 20 minutes, with about 10 GB of temporary space that is deleted afterwards). The routes are in `game/tests/playthrough/test_playthrough.gd` and the bot is `game/tests/play_bot.gd`. When Chapter 2 adds content, extend both routes.
 
 ## Controller and conversation log | 13 December 2026
 
@@ -547,4 +559,8 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
   patch or a newer release. Nothing else leaks at exit in the tests.
 
 - Verify 60 fps at 1080p on an M1 Pro MacBook Pro. The M5 Max quick
-  benchmark measures view cost and cannot establish this target.
+  benchmark measures view cost and cannot establish this target. The
+  estimate from public benchmarks is 8 to 9 ms for the heaviest view (see
+  the outdoor air section). A real run needs a rented M1 or a friend's
+  laptop; a launch option that runs the benchmark views and saves a report
+  would make the second easy.

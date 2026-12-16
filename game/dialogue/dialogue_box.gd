@@ -34,6 +34,8 @@ const ROOKS := ["rook", "young_rook"]
 const PUPPY := "puppy_wick"
 ## A last row shorter than this share of the column looks stranded.
 const STRAY := 0.4
+## Game time a new choice ignores Confirm, so a held or mashed press
+## cannot pick it unread. Counted in frame time, never the wall clock.
 const CHOICE_DELAY := 0.25
 ## Shortest gap between two voice sounds, so fast text does not rattle.
 const VOICE_GAP := 0.075
@@ -46,7 +48,7 @@ var _open := false
 var _waiting_battle := false
 var _choice_options: Array = []
 var _choice_index := 0
-var _choice_shown_at := 0.0
+var _choice_wait := 0.0
 var _opened_frame := -1
 ## Seconds until the next character. Holds the breaths and gesture beats.
 var _until_next := 0.0
@@ -267,6 +269,8 @@ func _next() -> void:
 				request_sound.emit(e.id)
 			"icon":
 				request_icon.emit(e.actor, e.icon)
+			"listen":
+				show_listener(e.actor, e.mood)
 			"end":
 				_close()
 				return
@@ -424,7 +428,7 @@ func _find_portrait(speaker: String, mood: String) -> String:
 func _show_choices(options: Array) -> void:
 	_choice_options = options
 	_choice_index = 0
-	_choice_shown_at = Time.get_ticks_msec() / 1000.0
+	_choice_wait = CHOICE_DELAY
 	for c in _choices.get_children():
 		c.free()
 	for o in options:
@@ -551,6 +555,8 @@ func _process(delta: float) -> void:
 	_marker.visible = not _typing() and not choice_pending() and not ending.visible
 	if _marker.visible:
 		_marker.position = _marker_home + Vector2(0, Time.get_ticks_msec() / 400 % 2)
+	if choice_pending():
+		_choice_wait = maxf(_choice_wait - delta, 0.0)
 	if Engine.get_process_frames() == _opened_frame:
 		return
 	if Input.is_action_just_pressed("log"):
@@ -564,7 +570,7 @@ func _process(delta: float) -> void:
 			Controls.click("move")
 			_choice_index = posmod(_choice_index + 1, _choice_options.size())
 			_highlight()
-		elif Input.is_action_just_pressed("confirm") and Time.get_ticks_msec() / 1000.0 - _choice_shown_at >= CHOICE_DELAY:
+		elif Input.is_action_just_pressed("confirm") and _choice_wait <= 0.0:
 			Controls.click("choose")
 			choose(_choice_index)
 	elif Input.is_action_just_pressed("confirm"):
