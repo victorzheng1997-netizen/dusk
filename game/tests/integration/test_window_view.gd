@@ -75,3 +75,19 @@ func test_windows_in_a_room_look_out_on_different_views():
 	var upstairs: Node3D = load("res://maps/inn_room.tscn").instantiate()
 	T.ok((upstairs.get_node("World/Sea") as Sprite3D).flip_h, "the inn room sees the bay from the other side")
 	upstairs.free()
+
+
+## A lamp the story puts out stops glowing: its lit glass follows its light.
+func test_a_lamp_put_out_stops_glowing():
+	var room: Node3D = load("res://maps/cottage.tscn").instantiate()
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.root.add_child(room)
+	var glass := room.get_node("World/DeskLight/Glass") as LampGlass
+	T.ok(glass != null, "the desk lamp's glass follows its light")
+	if glass:
+		glass._process(0.0)
+		T.ok(glass.visible, "lit lamp glows")
+		room.get_node("Lights/DeskLight").hide()
+		glass._process(0.0)
+		T.ok(not glass.visible, "a lamp put out stops glowing")
+	room.queue_free()

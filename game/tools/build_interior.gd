@@ -128,6 +128,8 @@ func _lamp(id: String, x: float, y: float, z: float, energy := 3.0) -> void:
 	b._add_glass(room.get_node(id), LAMP_FLAME)
 	var glass := room.get_node(id + "/Glass") as Sprite3D
 	(glass.material_override as ShaderMaterial).set_shader_parameter("self_glow", 2.6)
+	glass.set_script(preload("res://world/lamp_glass.gd"))
+	glass.set("light_path", NodePath("../../../Lights/" + id))
 	var light := FlickerLight.new()
 	light.light_color = Color("#FFB368")
 	light.position = Vector3(x, y + 0.42, z + 0.19)
