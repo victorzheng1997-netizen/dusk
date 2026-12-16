@@ -3,7 +3,9 @@ extends "res://tools/build_interior.gd"
 ## The rail divides the two encounter spaces. Only Pike blocks the gap.
 
 const ENTRY := Vector3(-8.4, 0, 1)
-const LAMPS := [Vector2(-9.62,-0.61), Vector2(-1.2,-2.58), Vector2(4.17,-2.72), Vector2(9.45,2.3)]
+## The post by the bell stands between two windows: in front of one,
+## its glow piled on the lit glass and burned it white.
+const LAMPS := [Vector2(-9.62,-0.61), Vector2(-0.25,-2.58), Vector2(4.17,-2.72), Vector2(9.45,2.3)]
 ## Lit windows the wet apron catches after the lamps: x, z, energy, spread.
 ## The two bright panes are the ones still working late.
 const WINDOW_GLINTS := [Vector4(-2,-3.0,2.0,1.6), Vector4(10,-3.0,2.0,1.6),

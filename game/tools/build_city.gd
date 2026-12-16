@@ -167,10 +167,14 @@ func build(builder, root: Node3D) -> void:
 	for id in ["Street", "Lane"]:
 		b._wet_stone(world.get_node(id), PackedVector4Array(STREET_GLINTS))
 	b._wet_stone(world.get_node("Road"), PackedVector4Array(ROAD_GLINTS))
+	# A warm pool on the cobbles under each street lamp, as on the quay.
+	b._night_pools(lights, "city_walk")
 
 
 ## Moths and dust at the lamps, steam from the laundry yard and the open
 ## bakery, mist along the gutter and a few leaves down the street.
+
+
 func _air(root: Node3D) -> void:
 	var air: Node3D = b._add(root, Node3D.new(), "Air")
 	for at in LAMPS:

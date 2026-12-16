@@ -38,6 +38,7 @@ func _init() -> void:
 	_build_moon(lights)
 	_build_environment()
 	_build_fog(_add(_root, Node3D.new(), "Fog"))
+	_night_pools(lights, "harbour")
 	var spawn := _add(_root, Marker3D.new(), "Spawn")
 	spawn.position = HarbourLayout.SPAWN
 	_extend(_root)
@@ -50,6 +51,7 @@ func _init() -> void:
 	_add_stage(_root)
 	_build_sky(_add(_root.get_node("CameraRig/Camera"), Node3D.new(), "Sky"))
 	preload("res://tools/build_marsh.gd").new().build(self, _root)
+	_night_pools(_root.get_node("Lights"), "marsh")
 	ok = _save_map("res://maps/marsh.tscn") and ok
 	var interiors := {
 		"cannery": preload("res://tools/build_cannery.gd"),
@@ -68,6 +70,8 @@ func _init() -> void:
 		_extend(_root, true)
 		_build_environment()
 		interiors[id].new().build(self, _root, id in ["bedroom", "chapel", "inn_room", "office"])
+		if id in ["cannery", "churchyard"]:
+			_night_pools(_root.get_node("Lights"), id)
 		ok = _save_map("res://maps/" + id + ".tscn") and ok
 	quit(0 if ok else 1)
 
@@ -985,6 +989,38 @@ func _build_environment() -> void:
 	we.environment = e
 	_add(_root, we, "Environment")
 	_build_grade()
+
+
+## Octopath's night streets: dark between the lamps, a warm pool on the
+## stones under each one. Less fill, a pool of light under every street
+## lamp, a little more contrast. Windows and the moon keep their light.
+## The street lamps are the ones the air pass hangs shafts on (LightAir).
+func _night_pools(lights: Node, map_id: String) -> void:
+	var e: Environment = (_root.get_node("Environment") as WorldEnvironment).environment
+	e.ambient_light_energy = 0.55
+	# A bright moon lights the street as evenly as the fill did.
+	var moon := lights.get_node_or_null("Moon") as DirectionalLight3D
+	if moon:
+		moon.light_energy = minf(moon.light_energy, HarbourLayout.MOON.energy)
+	for l in lights.get_children():
+		if l is FlickerLight and HarbourLayout.street_lamp(map_id, l.name):
+			var lamp := l as FlickerLight
+			# The lamp's own light stays as it was: brighter, it burns out a
+			# window behind the post (the cannery). The pool is a cone
+			# straight down from the same lamp head.
+			var pool := SpotLight3D.new()
+			pool.rotation_degrees = Vector3(-90, 0, 0)
+			pool.light_color = lamp.light_color
+			pool.light_energy = 16.0
+			pool.spot_range = lamp.position.y + 1.5
+			pool.spot_angle = 48.0
+			pool.spot_angle_attenuation = 2.2
+			pool.spot_attenuation = 0.6
+			pool.light_specular = 0.0
+			_add(lamp, pool, "Pool")
+	var grade := _root.get_node("Grade/Rect").material as ShaderMaterial
+	grade.set_shader_parameter("contrast", 1.08)
+	grade.set_shader_parameter("vignette", 0.32)
 
 
 ## Warm-cool grade and vignette over the 3D, under the UI (layer 10 up).

@@ -30,11 +30,7 @@ static func dress(room: Harbour) -> void:
 
 
 static func _street_lamp(id: String, fixture: String) -> bool:
-	match id:
-		"harbour": return fixture in ["LampWestLight", "LampEastLight", "LandingLight", "LampGateLight", "PathLantern"]
-		"city_walk": return fixture.begins_with("Lamp")
-		"marsh", "cannery": return true # All stationary omni lights here are posts.
-		_: return fixture.begins_with("Post") or fixture == "Stop"
+	return HarbourLayout.street_lamp(id, fixture)
 
 
 func setup(fixture: OmniLight3D, through_glass: bool) -> void:

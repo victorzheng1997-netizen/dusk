@@ -29,6 +29,10 @@ static func apply(room: Node3D) -> void:
 	sun.basis = Basis.looking_at(Vector3(-0.62, -0.34, -0.75).normalized())
 	for light in room.get_node("Lights").get_children():
 		if light is FlickerLight and light.name.begins_with("Lamp"):
+			# The pool on the cobbles fades with its lamp.
+			var pool := light.get_node_or_null("Pool") as SpotLight3D
+			if pool:
+				pool.light_energy *= LAMP / light.base_energy
 			light.base_energy = LAMP
 			light.light_energy = LAMP
 	for drift: Node3D in room.get_node("Air").get_children():

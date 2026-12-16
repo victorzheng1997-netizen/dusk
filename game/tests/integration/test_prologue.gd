@@ -177,7 +177,7 @@ func test_memory_is_a_sunny_morning_and_the_present_keeps_its_night():
 	var hill: PackedScene = load(Game.map_path("churchyard"))
 	later = hill.instantiate()
 	_near(later.get_node("World/Bus").material_override.get_shader_parameter("self_glow"), 0.6)
-	_near(later.get_node("Grade/Rect").material.get_shader_parameter("vignette"), 0.24)
+	_near(later.get_node("Grade/Rect").material.get_shader_parameter("vignette"), 0.32)
 	T.ok(later.get_node("Environment").environment.fog_enabled)
 	later.free()
 	_finish()

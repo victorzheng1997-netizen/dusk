@@ -189,6 +189,16 @@ const LIGHTS := [
 	{"name": "LampGateLight", "pos": Vector3(18.6, LAMP_HEAD, 0.4), "color": Color("#EEA964"), "energy": 2.6, "radius": 9.0, "shadow": false, "flicker": 0.06, "source": "LampGate", "reflect": true},
 ]
 
+## The lights on each outdoor map that hang from a street lamp, not a
+## window, a grave candle or an actor's fill. LightAir hangs its shafts on
+## them and the builder gives each a pool on the ground.
+static func street_lamp(id: String, fixture: String) -> bool:
+	match id:
+		"harbour": return fixture in ["LampWestLight", "LampEastLight", "LandingLight", "LampGateLight", "PathLantern"]
+		"city_walk": return fixture.begins_with("Lamp")
+		"marsh", "cannery": return true # All stationary omni lights here are posts.
+		_: return fixture.begins_with("Post") or fixture == "Stop"
+
 ## Moonlight: dim, cool, from the upper left and a little in front, so the
 ## camera-facing walls and steps get form. {rotation_degrees, color, energy}.
 const MOON := {"rotation": Vector3(-50, -35, 0), "color": Color("#9DB4D8"), "energy": 0.5,
