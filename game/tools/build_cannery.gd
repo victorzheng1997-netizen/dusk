@@ -4,6 +4,21 @@ extends "res://tools/build_interior.gd"
 
 const ENTRY := Vector3(-8.4, 0, 1)
 const LAMPS := [Vector2(-9.62,-0.61), Vector2(-1.2,-2.58), Vector2(4.17,-2.72), Vector2(9.45,2.3)]
+## Lit windows the wet apron catches after the lamps: x, z, energy, spread.
+## The two bright panes are the ones still working late.
+const WINDOW_GLINTS := [Vector4(-2,-3.0,2.0,1.6), Vector4(10,-3.0,2.0,1.6),
+	Vector4(-10,-3.0,0.7,1.3), Vector4(2,-3.0,0.7,1.3)]
+const AIR := [
+	{"name": "WaterMist", "frames": ["mist_wisp"], "pos": Vector3(0,-0.6,6.2), "box": Vector3(16,0.08,1.6),
+		"amount": 10, "life": 32.0, "dir": Vector3.RIGHT, "spread": 4.0, "speed": Vector2(0.12,0.24),
+		"energy": 1.2, "billboard": 2, "fade": true},
+	{"name": "YardMist", "frames": ["mist_wisp"], "pos": Vector3(0,0.06,1.6), "box": Vector3(9.5,0.03,1.8),
+		"amount": 6, "life": 34.0, "dir": Vector3.LEFT, "spread": 4.0, "speed": Vector2(0.08,0.16),
+		"energy": 1.1, "billboard": 2, "fade": true},
+	{"name": "BoilerSteam", "frames": ["mist_wisp"], "box": Vector3(0.25,0.05,0.15),
+		"amount": 5, "life": 5.0, "dir": Vector3(-0.15,1,0), "spread": 8.0, "speed": Vector2(0.2,0.3),
+		"energy": 1.6, "turb": 0.4, "fade": true},
+]
 
 
 func build(builder, root: Node3D, inside: bool) -> void:
@@ -27,6 +42,7 @@ func build(builder, root: Node3D, inside: bool) -> void:
 		rig.limits_z = Vector2(-2.3,0.55)
 		rig.look_ahead_z = -1.85
 		_yard()
+		_air(root)
 		b._build_npcs(root.get_node("Npcs"), [
 			{"name":"Pike", "frames":"pike", "label":"pike", "pos":Vector3(-0.55,0,1),
 				"facing":"left", "block_size":Vector3(1.19,2,2.18), "hidden_if":"pike_won"},
@@ -107,7 +123,8 @@ func _yard() -> void:
 	_picture("Barrels","barrels",1.3,0,-2.02)
 	_picture("MoreTins","cannery_tins",2.5,0,-1.82)
 	_picture("Pots","lobster_pots",9.05,0,3.61)
-	_picture("Rest","marsh_sedge",9.68,0,3.78)
+	var sedge := _picture("Rest","marsh_sedge",9.68,0,3.78)
+	sedge.material_override = b._sway_mat(sedge.texture,false,2.0)
 	_picture("Mooring","marsh_skiff",-5.3,-0.85,5.86)
 	_picture("Bowl","inn_bowl",7.55,0,-1.27)
 	var seal := WorldScale.sprite(load("res://art/world/battle/drownbell/faint.png"))
@@ -123,6 +140,8 @@ func _yard() -> void:
 	var sources := PackedVector4Array()
 	for p in LAMPS:
 		sources.append(Vector4(p.x,p.y,4.6,1.25))
+	for g in WINDOW_GLINTS:
+		sources.append(g)
 	b._wet_stone(room.get_node("Apron"),sources)
 	# The same timber apron runs all along the loading edge. A narrow
 	# margin keeps the props out of both arenas.
@@ -159,9 +178,6 @@ func _tide() -> void:
 		pos.append(Vector4(p.x,l.position.y,p.y,l.base_energy))
 		var c := l.light_color.srgb_to_linear()
 		colors.append(Vector4(c.r,c.g,c.b,1))
-		var moths: GPUParticles3D = b._particles(HarbourLayout.LAMP_FX.moths)
-		moths.position = l.position
-		b._add(lights,moths,"Moths")
 	mat.set_shader_parameter("reflect_count",pos.size())
 	pos.resize(8)
 	colors.resize(8)
@@ -172,7 +188,26 @@ func _tide() -> void:
 	mat.set_shader_parameter("view_pitch_deg",30.0)
 	for x in [-14, -11, 12, 15]:
 		for i in 9:
-			_picture("Reeds","marsh_reed_b",x+sin(i*2.34),-0.86,3.4+i*0.41)
+			var reeds := _picture("Reeds","marsh_reed_b",x+sin(i*2.34),-0.86,3.4+i*0.41)
+			reeds.material_override = b._sway_mat(reeds.texture,false,2.8)
+
+
+## Moths and dust at each lamp, mist on the tide and the yard, steam off the boiler.
+func _air(root: Node3D) -> void:
+	var air: Node3D = b._add(root, Node3D.new(), "Air")
+	for p in LAMPS:
+		var head := Vector3(p.x,HarbourLayout.LAMP_HEAD,p.y+0.14)
+		var moths: Dictionary = HarbourLayout.LAMP_FX.moths.duplicate()
+		moths.pos = head
+		b._add(air, b._particles(moths), "Moths%d" % int(p.x * 10))
+		var dust: Dictionary = HarbourLayout.LAMP_FX.dust.duplicate()
+		dust.pos = head + Vector3(0,-1.4,0.3)
+		b._add(air, b._particles(dust), "Dust%d" % int(p.x * 10))
+	for d in AIR:
+		var e: Dictionary = d.duplicate()
+		if e.name == "BoilerSteam":
+			e.pos = Vector3(8.66,WorldScale.px(200),-1.9)
+		b._add(air, b._particles(e), e.name)
 
 
 func _office() -> void:

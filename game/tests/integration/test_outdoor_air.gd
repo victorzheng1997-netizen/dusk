@@ -1,7 +1,8 @@
 extends RefCounted
 ## Outdoor maps keep something moving in the air, within the harbour's budget.
 
-const MAPS := ["res://prologue/city.tscn", "res://maps/churchyard.tscn", "res://maps/marsh.tscn"]
+const MAPS := ["res://prologue/city.tscn", "res://maps/churchyard.tscn", "res://maps/marsh.tscn",
+	"res://maps/cannery.tscn"]
 
 
 func _amount(root: Node) -> int:
