@@ -8,6 +8,7 @@ func build(builder, root: Node3D, upstairs: bool) -> void:
 		_bedroom()
 	else:
 		_kitchen()
+	pools_of_light(root)
 	b._build_triggers(root.get_node("Triggers"), spots)
 
 

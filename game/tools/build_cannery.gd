@@ -25,6 +25,12 @@ func build(builder, root: Node3D, inside: bool) -> void:
 	if inside:
 		_prepare(builder, root, true, 5.6, 3.3, Vector3(0,0,2.2))
 		_office()
+		pools_of_light(root)
+		# The desk lamp sits against the pigeonholes; any brighter and it
+		# burns a white patch on them.
+		var desk := lights.get_node("DeskLight") as FlickerLight
+		desk.base_energy = 2.9
+		desk.light_energy = 2.9
 	else:
 		b = builder
 		room = b._add(root, Node3D.new(), "World")

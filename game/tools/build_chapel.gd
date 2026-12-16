@@ -47,6 +47,16 @@ func build(builder, root: Node3D, inside: bool) -> void:
 		rig.limits_z = Vector2(-3.55, 0.55)
 		rig.look_ahead_z = -1.65
 		_nave(root)
+		# The same dark-between-lights pass as the other rooms. The windows
+		# and the door stay cool; the candles make the warm pools. The
+		# service light is a soft wash now, so the candles lead.
+		preload("res://tools/build_interior.gd").pools_of_light(root, ["Rose", "Glass-1", "Glass1", "Door", "Service"])
+		var service := lights.get_node("Service") as FlickerLight
+		service.base_energy = 2.0
+		service.light_energy = 2.0
+		for candle in lights.get_children():
+			if world.has_node(NodePath(candle.name)) and candle.flicker > 0.1:
+				(world.get_node(NodePath(candle.name)).material_override as ShaderMaterial).set_shader_parameter("self_glow", 2.6)
 	else:
 		rig.fov = 27.0
 		rig.distance = 26.0

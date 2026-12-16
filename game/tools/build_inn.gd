@@ -26,6 +26,7 @@ func build(builder, root: Node3D, upstairs: bool) -> void:
 			{"name": "Bryony", "frames": "bryony", "label": "bryony", "facing": "right", "pos": Vector3(-2.23, 0, -1.9)},
 			{"name": "Lettie", "frames": "lettie", "label": "lettie", "facing": "left", "pos": Vector3(3.72, 0, -1.55)},
 		])
+	pools_of_light(root)
 	b._build_triggers(root.get_node("Triggers"), spots)
 
 

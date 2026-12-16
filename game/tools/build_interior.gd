@@ -11,6 +11,8 @@ var oak: Material
 var wall: Material
 var ink: Material
 var brass: Material
+## The lit glass of props/cottage_lamp.png (chimney and flame), in texels.
+const LAMP_FLAME := Rect2(7, 8, 18, 14)
 
 
 func _prepare(builder, root: Node3D, upstairs: bool, width: float, depth: float, spawn: Vector3) -> void:
@@ -40,6 +42,46 @@ func _prepare(builder, root: Node3D, upstairs: bool, width: float, depth: float,
 	root.get_node("Rook/Fill").light_energy = 1.55
 	b._add(root, Marker3D.new(), "Spawn").position = spawn
 	_shell(width, depth, spawn.x)
+
+
+## Octopath rooms are dark between their lights. Drop the fill so the
+## corners and the front fall away, push the fire and lamps so each throws
+## its own pool, and darken the edges of the frame. Faces keep their own
+## fills (Rook/Fill and the rooms' character lights), so people stay
+## readable in the dark. Lights named in keep (windows, a door) are left alone.
+static func pools_of_light(root: Node3D, keep := []) -> void:
+	var env: Environment = root.get_node("Environment").environment
+	env.ambient_light_color = Color("#6E7CA8")
+	env.ambient_light_energy = 0.42
+	for light in root.get_node("Lights").get_children():
+		if not light is FlickerLight or light.name in keep:
+			continue
+		var fl := light as FlickerLight
+		if fl.name == "Firelight":
+			fl.base_energy = 5.2
+			fl.omni_range = 8.6
+		else:
+			# Brighter but quicker to fall off: a pool on the table, not a wash.
+			# Capped, or a lamp close to a cabinet burns a white patch on it.
+			fl.base_energy = minf(fl.base_energy * 1.6, 4.5)
+			fl.omni_attenuation = 1.7
+		fl.light_energy = fl.base_energy
+	# Everyone away from Rook's own fill: a soft key from the lamps' side,
+	# on characters only, so faces don't sink with the room.
+	var room_lights := root.get_node("Lights")
+	if not room_lights.has_node("BarFill"):
+		var fill := DirectionalLight3D.new()
+		fill.name = "CharFill"
+		fill.rotation_degrees = Vector3(-24, -12, 0)
+		fill.light_color = Color("#FFDABB")
+		fill.light_energy = 0.55
+		fill.light_specular = 0
+		fill.light_cull_mask = Walker.CHAR_LAYER
+		room_lights.add_child(fill)
+		fill.owner = root
+	var grade := root.get_node("Grade/Rect").material as ShaderMaterial
+	grade.set_shader_parameter("vignette", 0.42)
+	grade.set_shader_parameter("vignette_soft", 0.55)
 
 
 func _box(id: String, centre: Vector3, size: Vector3, mat: Material, solid := false) -> void:
@@ -82,6 +124,10 @@ func _cloth(key: String, x: float, z: float) -> void:
 
 func _lamp(id: String, x: float, y: float, z: float, energy := 3.0) -> void:
 	_prop(id, "lamp", x, y, z)
+	# Flames drawn over-bright so the glow pass puts a halo on them.
+	b._add_glass(room.get_node(id), LAMP_FLAME)
+	var glass := room.get_node(id + "/Glass") as Sprite3D
+	(glass.material_override as ShaderMaterial).set_shader_parameter("self_glow", 2.6)
 	var light := FlickerLight.new()
 	light.light_color = Color("#FFB368")
 	light.position = Vector3(x, y + 0.42, z + 0.19)
