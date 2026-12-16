@@ -4,6 +4,14 @@
 
 [Rehearsal](latch-and-breakfast.html) · [Production plan](chapter-2-preproduction.md) · [Approved choices](chapter-2-options.md)
 
+## Rescue fund revision | 16 December
+
+Opus reviewed the revised mystery. The gate establishes Coyle’s rescue, the missing month gives Rook a reason to ask for the date of bill 906, and the county treasurer holds the transfer records independently of Sam. The manifest identifies animals. Silas’s separate finding blames Pike for ordering the sabotage.
+
+A headless run of the rehearsal dialogue covered 64 paths from the latch, varying cottage history, Grace’s request, the seal encounter and choices. Each finished with one private disclosure of the duplicate entry to Kit. This exercised the dialogue logic only. The review and timings below describe the earlier draft.
+
+During the next blind read, ask what would establish that Coyle received the money twice. Check whether the player can keep the bill separate from W42’s missed collection and Pike’s payment.
+
 ## Editorial verdict
 
 Ready for a blind read of the [revised rehearsal](latch-and-breakfast.html). Opus and Neon read the whole chapter independently. Both remembered the washhouse towels, the readback, the blanket, the cups and the light in the ward. Both stopped at County Records. Neon suspected Sam early while Opus wanted Rook to notice him sooner. Keep the clues available and let Rook notice what the player has actually checked.
@@ -27,7 +35,7 @@ Each displayed line counts once, including lines carrying choices. Summary butto
 ## What needs a human read
 
 1. At the latch, record the first suspect before mentioning either brother. At the counter ask what changed. Which part did Sam admit to?
-2. Close the papers at the kennel desk. Ask what Ada did on Friday and which animal needs help today. Listen for a claim that she knew about the fights, or a mix-up between K72 and W42.
+2. Close the papers at the kennel desk. Ask what Ada did on Friday and which animal needs help today. Listen for a claim that she knew about the fraud, or a mix-up between K72 and W42.
 3. Before showing the road choices, ask what might happen if the driver signs. If the answer is only that the form is wrong, the urgency still needs work.
 4. After the will, ask what Rook actually promised and whether Kit can turn down breeding. Leave the player to find the phone.
 5. At the end, ask who knows about the collar and whose name is on the collection request. The vet knows about the collar. The message identifies only the council. The clerk's billing entry is a separate record.
@@ -94,7 +102,7 @@ Leave the exact calendar year, Sam’s childhood acquaintance with Rook and the 
 
 Godot accepted all 171 dialogue nodes. In Chrome, 192 scripted runs reached the end from the latch. They crossed four cottage histories with eight sets of dialogue choices and six routes past the driver. Checks covered the single ledger disclosure and its timing, Kit’s private account and promise flags, the unsigned collection, East Quay, the tag check, veterinary bed, cancellation, admission and separate buy-back card.
 
-For a blind read, ask who signed yesterday, who was expecting W42 today and who agreed to change the dressing tonight. Then ask what, if anything, puts W42 in the ring. A player should be able to answer the first three and reject the premise of the last. Gameplay speed, blocking and skip still need an in-game check.
+For a blind read, ask who signed yesterday, who was expecting W42 today and who agreed to change the dressing tonight. Then ask what, if anything, ties W42 to bill 906. A player should be able to answer the first three and reject the premise of the last. Gameplay speed, blocking and skip still need an in-game check.
 
 ## Final Opus review
 

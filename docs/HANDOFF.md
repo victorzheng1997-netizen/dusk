@@ -4,6 +4,8 @@ Updated 16 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 ## Now | 16 December 2026
 
+- Use the [rescue fund outline](story/storyboard.md#the-rescue-fund--writers-only). The working tree updates Pike, the ledger and the case file. Older builds have the previous dialogue. Keep the internal Drownbell encounter ID `ring` for save compatibility.
+
 - New Game starts in a storm when Rook is six. The [expanded opening](story/prologue-expanded.md) includes the quay errand, Nell's search, two evenings with Ada and the postponed visit. Vic picked the striped jumper for Rook at six and the yellow oilskin and braid for Kit at twelve. Both are in game. Check pacing with Vic.
 - Astra and Opus reviewed all the dialogue in the prologue and Chapter 1, then gave Pike, Harrow and Kit voices of their own. Read the [dialogue review](story/dialogue-review.md) before changing lines.
 - The Desktop app was rebuilt on 16 December from 5f8e26a, with the dialogue review, voice pass and marsh star line. The pack check and the signature passed. The synced Desktop re-adds a Finder tag to the bundle, which only trips `codesign --strict`.
@@ -36,7 +38,7 @@ block-built 3D with pixel textures, billboard sprite characters, side-on
 battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
 
 - Read [Rook and Wick](story/rook-and-wick.md) before writing either character. It includes spoilers for later chapters.
-- Story and cast: `docs/superpowers/specs/2026-12-10-dusk-chapter-1-design.md`
+- See the [storyboard](story/storyboard.md) and [character bible](story/character-bible.md) for the current story and cast.
 - 2.5D design: `docs/superpowers/specs/2026-12-11-dusk-hd2d-design.md`
 - Art rules: `docs/art/hd2d-style-guide.md`
 - Original slice plan: `docs/superpowers/plans/2026-12-11-dusk-hd2d-slice.md`

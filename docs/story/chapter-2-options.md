@@ -42,7 +42,7 @@ Harrow told Coyle that Ada couldn't make that meeting. Coyle sawed the boards. H
 
 The mayor has a brother. Chapter 1 already says so, in the eulogy: "Years later I told my brother about that job. He said, 'Oh, I worked Wednesdays.'" Then someone in the back row laughs.
 
-Call him **Sam Harrow** for now. He's the town clerk, and he has always kept the ring's accounts. He was there the night Nell got in. When Ada found the hair ribbon, he told Coyle to cut the boards. Silas sent the searchers the wrong way ten years ago to protect him, and he's still protecting him now. Silas is guilty of hiding Nell's death. Sam is guilty of Ada's.
+Call him **Sam Harrow** for now. He's the town clerk, and he has always kept the rescue fund’s accounts. Coyle called him at home after Nell died. When Ada found the hair ribbon, he told Coyle to cut the boards. Silas sent the searchers the wrong way ten years ago to protect him, and he's still protecting him now. Silas is guilty of hiding Nell's death. Sam is guilty of Ada's.
 
 What makes this worth considering is that **the player makes the same mistake Rook made in the city.** There, a witness recognised a coat and Rook wrote down its owner. Here, Wick recognises smoke on a sleeve. By the end of Chapter 1, Rook's own notes on the mayor say, "The book smells like his tobacco." Nobody has seen him smoke. Chapter 4 plays the tape from the city, and a sharp player will think of the sleeve.
 
@@ -73,7 +73,7 @@ What makes this worth considering is that **the player makes the same mistake Ro
 | Counter | Silas signs the request in full. Sam initials its receipt. Let players compare both with A17 immediately. Sam acknowledges processing Pike’s payment if asked. | The signed accident report at 4:10 and recovery at 6:10 establish timing. The matching reference connects the payment. Neither establishes a plan before midnight. |
 | Counter and hearing | Show a numbered stub for an overnight pier repair in the council works register. Writing the ticket makes two copies. Dispatch binds the white original into the daybook. The worker keeps the blue carbon for pay. Let Rook request both now. The hearing prompts a second look only if needed. | A repair can be ordinary. The stub gives the player the number to follow. |
 | Before the Chapter 7 choice | The original books timber for two pier-end boards **before midnight**, initialled S.H. under Sam’s staff number. Match the issue number with the yard delivery docket for the 5:05 cart. A dock worker kept the matching blue ticket to claim unpaid night rates. They heard Sam tell Coyle, “I want Ada dead. Do you understand me?” Pike independently places the three men together and saw Silas leave first. | The worker supplies the words. The copies document a single booking. The independent dispatch clerk remembers Sam bringing it in before the shift change. Establish the worker’s sightline and the clerk’s shift in earlier visits. No inference from initials alone. |
-| After the manifest | The vet’s return call reached Silas directly. The practice kept the collection request. Before the rescue, Rook presents the advance booking to Silas without naming the worker. He acknowledges Sam arranged it. Compare that exchange with his signed finding that Pike organised the operation alone. Pike sees the finding attached to the manifest and agrees to speak. | These are acts of concealment. Neither proves what Silas intended when he left. |
+| After the manifest | The vet’s return call reached Silas directly. The practice kept the collection request. Before the rescue, Rook presents the advance booking to Silas without naming the worker. He acknowledges Sam arranged it. Compare that exchange with his signed finding that Pike alone ordered the pier sabotage. Pike sees the finding after checking the manifest and agrees to speak. | These are acts of concealment. Neither proves what Silas intended when he left. |
 
 **Continuity pass before production.** In the pre-service fallback in [cannery.dlg](../../game/story/cannery.dlg) remove the assertion about the mayor’s blend and saucer. In [case_pages.gd](../../game/case/case_pages.gd) record the shared scent without attributing ownership. At the counter the player can ask Sam about his pipe. Keep Wick’s observation distinct from Rook’s guess. If the player missed Pike’s cart account, the delivery docket supplies the time. Ferris’s missing crew took the timber. The cards alone cannot establish who went. Pike is the sole organiser on paper. Silas later admits Coyle’s involvement while denying either brother had a part.
 
@@ -97,7 +97,7 @@ I'd leave out Lettie, Tobias, Ferris and Bryony as the killer. Chapter 1 clears 
 2. **Second return.** Ada measures the wound and writes “C. says van door.” She suspects neglect and asks to see where he keeps the animals. He offers to show her after the weekend.
 3. **Friday.** Kit has made a bed in the washhouse. Ada could wait. She sells Coyle another animal anyway. The winter feed bill is due, she hates asking for more time and she believes staying on good terms gives her a way to check on the animals. On Monday he’s out when she calls. She lets it go.
 
-**At the table.** Kit opens the book. Match the two tags to the treatment cards. The detailed second entry sits directly above Friday’s sale. Later entries grow shorter. The dates prove she sold again after recording both injuries. The records cannot establish her motive. At the time of the sale Ada still knew nothing of the fights or Nell’s death.
+**At the table.** Kit opens the book. Match the two tags to the treatment cards. The detailed second entry sits directly above Friday’s sale. Later entries grow shorter. The dates prove she sold again after recording both injuries. The records cannot establish her motive. At the time of the sale Ada still knew nothing of the fraud or Nell’s death.
 
 ## 3. What does Kit say in the morning?
 
@@ -125,11 +125,11 @@ With A, the player can notice what's missing: Rook asks who else knew, and she t
 
 Keep this separate from Kit telling Rook about the pier. Once Kit has finished, including any private readback, the kitchen, courtyard and quiet end of the corridor offer a choice to speak now or wait until W42 is safe. Everyone still waiting hears it at the cottage before Kit goes on shift. Never say it at the counter or over the Friday sale. Timing changes no trust, evidence or register access.
 
-Rook saw fight nights, tickets, bets and vet bills. Kit questions the failed placement herself. Neither can identify a patient from those columns. The common address in the optional DAMAGES drawer belongs to the fight venue. It is not the practice taking W42. Rook need never quote Pike.
+Rook saw two paid entries for vet bill 906. Kit questions the failed placement herself. Neither can identify a patient from those columns. The common address in the optional WARD EXPENSES drawer belongs to the lower ward. It is not the practice taking W42. Rook need never quote Pike.
 
 ### Ada’s old dog | D approved
 
-**Writers only.** He is fourteen now. At four, terrified during a bout, he killed Nell. Ada bred him. Use K03 as his provisional kennel mark on the card, breeding book and emergency record. Keep K72, the Friday sale, and W42, the current ward patient, separate.
+**Writers only.** He is fourteen now. At four, terrified in the unsecured lower ward, he killed Nell. Ada bred him. Use K03 as his provisional kennel mark on the card, breeding book and emergency record. Keep K72, the Friday sale, and W42, the current ward patient, separate.
 
 **The collar.** His original heavy leather identification collar came off after the incident. It spent ten years with his old equipment. Coyle was happy to be paid for a dog he no longer wanted to keep. He sent the gear with him, unaware of the gingham caught in a split seam. Ada took the loose scrap and sewed it into her coat hem. The lining protected the remaining thread. Sam recognised the dog when he processed the payment. Grace’s account of Ada asking about Nell’s hair gave him reason to worry later.
 
@@ -139,7 +139,7 @@ Rook saw fight nights, tickets, bets and vet bills. Kit questions the failed pla
 
 ### What happens after collection | D approved
 
-Most placements succeed. The independent marsh pen works with a foster coordinator at East Quay. Families send photographs. When a family needs to give an animal up, Coyle can answer the rescue number and collect him personally. Some returns never reach the pen. Coyle picks animals for the ring before anyone there knows to expect them. The first placement stays on file, accurately recorded. Sam understands the accounts. Silas can point to families the fund genuinely helped.
+Coyle buys pups with private deposits from waiting families. Ada checks her own animals for free. The rescue fund covers care after surrender. Most placements succeed. The independent marsh pen works with a foster coordinator at East Quay. Families send photographs. When a family needs to give an animal up, Coyle can answer the rescue number and collect him personally. Some returns never reach the pen. Coyle keeps some in the lower ward and bills the council for foster beds they never reach. The first placement stays on file, accurately recorded. Sam understands the accounts. Silas can point to families the fund genuinely helped.
 
 W42 was booked twice by Sam. Dispatch ticked off yesterday’s whole run without a signature for him. The ward copied that list and closed his care sheet. The driver knows the next handoff, has no part in the diversion and cannot name a final home. Keep W42’s eventual destination unknown. Kit acts because his next dressing is due and nobody has accepted responsibility for it.
 
@@ -182,10 +182,10 @@ This uses Claude's picks. It needs two new places: the council records room and 
 
 1. **The door.** Silas comes in alone, without raising his voice. "That's the rescue fund," he says. Rook asks him to sign something and he does. It's his full name, and the slip only has initials, so it proves nothing either way. Rook says so.
 2. **Breakfast.** Kit talks, if she promised to. Pip wants the toast.
-3. **The records room.** Sam finds the right drawers, remembers Ada's Wednesdays and gives Wick half his sandwich. He initials the request form. Players already know the animals were fighters. What they learn by matching ear tags to vet bills is **where the animals came from: Ada's kennels.**
+3. **The records room.** Sam finds the right drawers, remembers Ada's Wednesdays and gives Wick half his sandwich. He initials the request form. Players have seen a duplicate bill, but cannot yet prove fraud. What they learn by matching ear tags to vet bills is **where the animals came from: Ada's kennels.**
 4. **The kennel book.** Kit turns to the page before Rook has finished explaining how the book works. The Friday sale sits just below the second injury. Only later do the entries get shorter.
 5. **The driver.** A fight on the marsh road with the man who moves the animals. He drops the keys to the pen.
-6. **The holding pen.** Wick tracks the van. One fighter won't come out. The player can wait, let Wick lie down, or send in a friend. Its tag leads to a vet's treatment card: last week Ada bought back one of her old dogs and asked the vet to keep its collar. The approved version below separates the ward animal from the old dog. The practice calls after the transfer.
+6. **The holding pen.** Wick tracks the van. One patient won't come out. The player can wait, let Wick lie down, or send in a friend. Its tag leads to a vet's treatment card: last week Ada bought back one of her old dogs and asked the vet to keep its collar. The approved version below separates the ward animal from the old dog. The practice calls after the transfer.
 7. **The last line.** Rook rings the vet. The collar's still there. Someone from the council has already phoned to say they'll collect it.
 
 The will needs a quiet moment too, as a letter from Lettie's lawyer at breakfast or after the kennel book.
@@ -218,7 +218,7 @@ Players will remember these. Each one needs an owner.
 - **The warm chair.** Somebody had just left Coyle's office. That window looks right across the marsh, so they'd have seen Wick's flame coming. With C it was Sam, and he fetched his brother.
 - **The missing crew.** Ferris didn't see half of them after supper. They were paid for the whole night. If they were the ones replacing the boards, what had they been told?
 - **Bryony's bill.** She's been taking the window out of Coyle's payments, and he hasn't noticed yet.
-- **Drownbell.** It's asleep behind the boiler when Rook leaves. Somebody will expect it to fight again.
+- **Drownbell.** It's asleep behind the boiler when Rook leaves. The next van is due in the morning.
 - **Grace's phone call.** "I don't need you to be sure. Just call me." The collar is the first real test of that.
 - **The torn watch page.** Rook has one piece and Ferris has the other.
 

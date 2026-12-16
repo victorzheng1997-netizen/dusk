@@ -101,7 +101,7 @@ A hunched urban rat with long forearms, ragged ears and a pale stripe from nose 
 
 **16. Breakwater** | Ice | Uncommon | Physical tank | Breaker Wall
 
-A massive walrus with blunt tusks, weathered folds and barnacled shoulders crusted with frozen spray like wave-worn rock. Fishing crews relied on its strength to refloat stranded boats. Ring operators prize its endurance.
+A massive walrus with blunt tusks, weathered folds and barnacled shoulders crusted with frozen spray like wave-worn rock. Fishing crews relied on its strength to refloat stranded boats. One crew still brings it fish every Friday.
 
 **17. Rivetusk** | Rock | Uncommon | Physical bruiser | Ironroot
 
@@ -131,7 +131,7 @@ A solitary grey heron with a long crest, dark legs and trailing neck feathers. I
 
 **23. Undertusk** | Water / Dark | Exceptional | Physical attacker | Blackwater Bite
 
-A powerful marine mammal with a leopard seal's outline, an ancient toothed whale's pale jaw, black eyes and scarred shoulders. Let players hear about a ring champion before they find an old, exhausted animal in a flooded enclosure. An optional rescue. Check its silhouette against Drownbell.
+A powerful marine mammal with a leopard seal's outline, an ancient toothed whale's pale jaw, black eyes and scarred shoulders. Let players hear that a foster family took it home before they find an old, exhausted animal in a flooded enclosure. An optional rescue. Check its silhouette against Drownbell.
 
 ### Chapter 7 | The Cost of Truth
 

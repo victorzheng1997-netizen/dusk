@@ -209,9 +209,9 @@ pike(afraid): You asked for something you could check.
 @sound chain
 @pose pike open
 @beat 650
-pike(afraid): Wait. That seal by the steps. Go easy on her. Coyle makes her fight for money.
-pike(afraid): They ring a bell to start the fights. Now even the shift bell sets her off.
-* How long have you gone to these fights? -> pike_pup
+pike(afraid): That seal from Coyle's rescue, by the steps. They left her in a crate all night.
+pike(afraid): They ring for the van, then crate her. Now even the shift bell sets her off.
+* How long have you known her? -> pike_pup
 * Can I get past without hurting her? -> pike_bell
 
 === pike_bell
@@ -356,8 +356,8 @@ rook(thinking): The wind was just as strong out on the marsh. How come that bell
 @end
 
 === office_files
-> The drawer marked DAMAGES is full of vet bills, all for the same address.
-> Someone's underlined the instructions for the driver. LOWER RING. USE CELLAR ENTRANCE.
+> The drawer marked WARD EXPENSES is full of vet bills, all for the same address.
+> Someone's underlined the instructions for the driver. LOWER WARD. USE CELLAR ENTRANCE.
 @end
 
 === office_coat
@@ -378,8 +378,8 @@ wick(uneasy): The seal's breath smells like that.
 > The chair's pulled out. The seat is still warm.
 wick(alert): Someone was just here.
 > Cod, herring, mackerel. Halfway down the page the heading changes.
-rook(shocked): Fight nights. Tickets, bets...
-rook(shocked): He's got a whole column for vet bills.
+> ANIMAL RESCUE. Vet bill 906. Paid.
+rook(wary): Here's 906 again. Same amount. Both marked paid.
 > Under INSURANCE, a row of ticks beside the Drowned Lantern. There's a gap.
 @ifnot coyle_insurance -> ledger_gap
 rook(neutral): September. I'll ask Bryony when that window broke.

@@ -302,16 +302,16 @@ rook(thinking): She works there. She ought to know what I saw in that book.
 
 === morning_books
 @set told_kit_morning
-@goto fight_books
+@goto vet_books
 
-=== fight_books
-rook(concerned): I read Coyle's ledger. Cod, herring, mackerel. Then halfway down the page it says fight nights.
-rook(neutral): Tickets, bets. A whole column for vet bills.
+=== vet_books
+rook(concerned): Coyle's got the same vet bill down twice. Number 906.
+rook(neutral): Same amount. He's ticked them both off as paid.
 kit(worried): The ones I look after?
-rook(concerned): I couldn't tell whose bills they were.
-kit(sad): One came back with his ear torn. Coyle said the family couldn't manage him.
+rook(concerned): There wasn't a name or a tag. Could be he copied it twice.
+kit(sad): I asked for a vet when one came back with his ear torn. Coyle said the family couldn't manage him.
 > Kit runs a finger along the edge of the paper.
-kit(worried): I believed him.
+kit(worried): I never asked the family.
 @set told_kit_books
 @ifnot told_kit_morning -> when_read
 kit(neutral): Let's get W42 out first.
@@ -388,7 +388,8 @@ sam(neutral): Rescue fund. Mind the pins.
 @goto bills
 
 === bills
-> The clerk sets out the paid bills. A17 is on top. The county kept a carbon of the signed slip.
+> The clerk sets out this month's paid bills. On top is the county carbon of A17.
+rook(thinking): No 906. I'll need the date from the vet.
 > Kit lays her scrap beside the bills. W42.
 kit(neutral): He was in bed six. I changed his dressing myself.
 * W24 · Bed six · Last month -> bed_error
@@ -619,6 +620,9 @@ kit(neutral): Slide your finger across. All the way to the last column.
 > Litter M8. Breeder, Ada Morrow.
 kit(worried): She bred him. Look, he was only eight weeks when he left.
 @set breeder_checked
+rook(neutral): Did Coyle still come up on Fridays?
+kit(neutral): With the deposits, yes. He'd have families waiting before the pups were born.
+kit(neutral): If one came back hurt, he'd bring it straight up here. Ada never charged him for that.
 > Rook takes the two older cards out of the notebook. Kit lays them beside an older book from years before she started at the ward.
 kit(neutral): These two had ward numbers as well. Check the injuries first. Then we'll check the marks on the back.
 @goto pick_card
@@ -721,12 +725,12 @@ rook(thinking): She still had time to write about Mrs Bell's.
 
 === finding
 > What goes in Rook's notebook?
-* Ada knew about the fights when she sold K72. -> knew
+* Ada knew Coyle was stealing when she sold K72. -> knew
 * Ada recorded two injuries, then sold another animal to Coyle. -> supported
 * Coyle caused both injuries. -> caused
 
 === knew
-rook(thinking): Which entry says she knew about the fights? I've got dates and her notes on the wounds.
+rook(thinking): I don't even know if he took the money twice. How would I know what Ada thought?
 @goto finding
 
 === caused
@@ -954,15 +958,15 @@ kit(neutral): I made them read the number back before I left. W42. Admitted for 
 rook(warm): How was he?
 kit(sheepish): By the time I got out of there he had two blankets.
 @if told_kit_books -> remembered
-@goto fight_books
+@goto vet_books
 
 === when_read
-kit(guarded): How long have you known?
-rook(neutral): Since last night.
+kit(worried): When did you see it?
+rook(neutral): Last night, in the office.
 @goto shift_cover
 
 === remembered
-kit(worried): I've been thinking about those bills all day.
+kit(worried): I keep wondering who 906 was for.
 @goto shift_cover
 
 === shift_cover
@@ -1187,7 +1191,7 @@ rook(wary): She's left her things to me. Who's collecting them?
 vet(neutral): No name on the message. Just “Council”. I'll want a name before I hand anything over.
 rook(neutral): Will you put my name down to see it first?
 vet(neutral): I'll put you down for opening time.
-> Rook hangs up and writes “Council” and “Practice, opening time” in the notebook.
+> Rook writes “Practice, opening time” in the notebook. Under it, “Council pickup” and “Date of bill 906”.
 @if sam_approved -> sam_question
 @goto call_choice
 
@@ -1476,7 +1480,7 @@ function showBook(f){
 function render(){
  const f=state.flags,day=!!f.office_finished
  showBook(f)
- el('heading').textContent=f.chapter_two_done?'The Paper Trail':['mum_stop','shift_gate'].includes(state.node)?'Before the night shift':f.at_will?(f.help_agreed?'The collar':'Ada’s will'):(['cottage_return','when_read','remembered','shift_cover','known','mum_plan','ward_walk','promise_kept','callback'].includes(state.node)||(state.node==='fight_books'&&f.on_road))?'Back at the cottage':f.on_road?(f.at_pen?'The holding pen':'Marsh Road'):f.book_open?'Ada’s kennel book':f.counter_ready?'County Records':day?(f.kit_tomorrow?'Breakfast':'The morning queue'):'The Latch'
+ el('heading').textContent=f.chapter_two_done?'The Paper Trail':['mum_stop','shift_gate'].includes(state.node)?'Before the night shift':f.at_will?(f.help_agreed?'The collar':'Ada’s will'):(['cottage_return','when_read','remembered','shift_cover','known','mum_plan','ward_walk','promise_kept','callback'].includes(state.node)||(state.node==='vet_books'&&f.on_road))?'Back at the cottage':f.on_road?(f.at_pen?'The holding pen':'Marsh Road'):f.book_open?'Ada’s kennel book':f.counter_ready?'County Records':day?(f.kit_tomorrow?'Breakfast':'The morning queue'):'The Latch'
  el('place').textContent=state.place;el('count').textContent='Beat '+(historyStack.length+1)
  el('undo').disabled=!historyStack.length
  el('stage').classList.toggle('day',day)
@@ -1497,7 +1501,7 @@ function render(){
   notes.push('Works register 318. A dock worker disputed the night rate for Wednesday’s pier repairs.')
   notes.push(f.ticket_request?'Request filed for the white original at dispatch. Ask the worker for the blue copy after payday.':'Request both copies of ticket 318.')
   if(f.shortcut)notes.length=0
-  if(f.told_kit_books)notes.push((f.told_kit_morning?'In private that morning':'At the cottage after the rescue')+', Rook told Kit about the fight accounts. The ledger identifies none of her patients.')
+  if(f.told_kit_books)notes.push((f.told_kit_morning?'In private that morning':'At the cottage after the rescue')+', Rook told Kit about the two entries for bill 906. The ledger identifies none of her patients.')
   if(f.kit_private_note)notes.push('Private note. Kit told Coyle when and where Ada would be. She has given no formal statement.')
   else if(f.kit_partial)notes.push('Kit was due on the pier. She was at work.')
   if(f.kit_limit_kept&&!f.rescue_done)notes.push('Leave the meeting alone until the animal is safe.')

@@ -65,7 +65,7 @@ Never scale opponents to the player. Returning to an early fight should feel eas
 
 ### Chapter 1 worked example
 
-Set Coyle's lad to 50, Ferris to 70, Pike to 80 and the ring to 100. Gull joins at level 10 after the lad.
+Set Coyle's lad to 50, Ferris to 70, Pike to 80 and Drownbell to 100. Gull joins at level 10 after the lad.
 
 | After | Wick | Gap before | Gull |
 |---|---|---|---|
@@ -73,7 +73,7 @@ Set Coyle's lad to 50, Ferris to 70, Pike to 80 and the ring to 100. Gull joins 
 | Coyle's lad, then Gull joins | 12 + 50 | | 10 + 0 |
 | Ferris, fought or talked round | 13 + 20 | 2 | 11 + 5 |
 | Pike | 14 + 0 | 2 | 12 + 25 |
-| Ring | 15 + 0 | 2 | 13 + 75 |
+| Drownbell | 15 + 0 | 2 | 13 + 75 |
 
 Both optional wild encounters add 40 points to Wick. Wick reaches 15 + 40, below the ceiling. Their absence costs less than half a level.
 

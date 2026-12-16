@@ -212,7 +212,7 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 	if s.map == "office" or s.has_flag("ring_won"):
 		var office := "A light over the desk. The door out is by the mat."
 		if file.has_clue("ledger"):
-			office = "Fish sales and fight money in the same book. What did that payment buy?"
+			office = "One vet bill entered twice. What was Pike paid for?"
 		if s.has_flag("ded_payoff"):
 			office = "Back to the ledger. Look closely at the slip itself."
 		if s.has_flag("chapter1_complete"):

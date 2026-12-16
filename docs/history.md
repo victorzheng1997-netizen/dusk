@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## The rescue fund | 16 December 2026
+
+Vic chose public rescue fraud as the central crime. Pike explains Drownbell’s fear of the van bell. The ledger and both Chapter 2 rehearsals now distinguish suspicion from proof. The [storyboard](story/storyboard.md) follows the claims through to the lower ward, Nell’s death and the inspection. Earlier playtest and review notes describe the drafts tested at the time.
+
 ## The Paper Trail rehearsal | 16 December 2026
 
 The [Chapter 2 rehearsal](story/latch-and-breakfast.html) now runs from the latch through the collar call. Vic approved the timing of Rook’s warning to Kit, the old dog’s history and the rescue fund’s genuine placements. Astra integrated those decisions after reviews with Opus and Neon. The [review log](story/chapter-2-review.md) records the final edits and verification.

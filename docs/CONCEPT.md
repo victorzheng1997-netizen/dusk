@@ -16,7 +16,7 @@ A burned-out city detective comes home to a fog-bound fishing town to bury someo
 
 **Settled:** mature and story-focused.
 
-**Proposal:** "mature" means serious subjects treated with weight, not shock. The themes are grief, guilt, small-town silence, what people owe each other, and the cost of making creatures fight. Violence happens mostly off screen and is felt through its aftermath. The story should be clear enough to follow without being simplified.
+**Proposal:** "mature" means serious subjects treated with weight, not shock. The themes are grief, guilt, small-town silence, what people owe each other, and the cost of looking away when care fails. Violence happens mostly off screen and is felt through its aftermath. The story should be clear enough to follow without being simplified.
 
 ## The player
 
@@ -44,8 +44,8 @@ A burned-out city detective comes home to a fog-bound fishing town to bury someo
 **Proposal:**
 - **The town is the map.** Harbour, cannery, cliffs, marsh, lighthouse road, the victim's farm on the headland. Each one is a place to explore for evidence and a route with wild creatures.
 - **Creatures are witnesses.** Wild creatures that live near a scene, and suspects' own creatures, each hold a piece of the truth. Befriending or catching them unlocks what they know. Collecting is investigating.
-- **Team strength opens story beats.** Winning your way into the fighting ring, getting past a suspect's guard creature, or surviving the cliffs at night. Grinding has a reason because the case needs it.
-- **Battles have story weight.** Suspects can set their creatures on you. The fighting ring raises the question of whether you'll fight dirty for information.
+- **Team strength opens story beats.** Getting past a suspect's guard creature, or surviving the cliffs at night. Grinding has a reason because the case needs it.
+- **Battles have story weight.** Suspects can set their creatures on you. At the cannery, players can recognise what frightens Drownbell and silence the bell to get past peacefully.
 - **Case file.** A menu that tracks clues, testimony and open questions, so players can pick up after a break.
 
 ## Creatures
@@ -54,11 +54,11 @@ A burned-out city detective comes home to a fog-bound fishing town to bury someo
 
 ## The town and its secrets
 
-**Settled:** the town has an underground fighting ring, a fight over the victim's inheritance, and a child who went missing ten years ago.
+**Settled:** the town has a public rescue fund being drained by fraudulent claims, a fight over the victim's inheritance, and a child who went missing ten years ago.
 
 **Proposal for places:**
 - The harbour and the pub, where the town talks and lies.
-- The cannery, closed and rusting, with the fighting ring underneath.
+- The cannery, with a working rescue service and a neglected lower ward.
 - The victim's breeding farm out on the headland.
 - The cliffs and the lighthouse, where someone saw something that night.
 - The marsh, where the search for the missing child ended.
@@ -67,7 +67,7 @@ A burned-out city detective comes home to a fog-bound fishing town to bury someo
 **Proposal for the cast** (roles only, names to come):
 - The police sergeant who ruled it an accident. Lazy, scared, or covering?
 - A relative contesting the will.
-- The cannery owner who runs the ring.
+- The cannery owner who pockets money intended for treatment and foster care. See the [storyboard](story/storyboard.md#the-rescue-fund--writers-only) for the evidence.
 - The lighthouse keeper, who drinks and won't say what they saw.
 - The missing child's parent, who never stopped looking.
 - A young local who idolized the victim and wants to help, maybe too much.

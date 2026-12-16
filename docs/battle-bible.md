@@ -19,7 +19,7 @@
 | How do I level? | All travelling friends earn XP. Level thresholds are cubes. | 100 points per level, shared by all friends, with catch-up and one payment per encounter. |
 | How do I learn? | Nothing is forgotten. Four go into a fight, changed freely on the Party page. | Add lessons and story moments as ways to learn. |
 | What about abilities? | There are no passive abilities in the campaign. | Call them traits. After baseline testing, try choices at recruitment, 20 and 30. Equip one. No random rolls. |
-| Do I have to fight? | Some confrontations are required. The marsh gate and ring each have another solution. | Protect those alternatives. No mandatory grinding, optional recruits or combat-only evidence for a peaceful route. |
+| Do I have to fight? | Some confrontations are required. The marsh gate and office steps each have another solution. | Protect those alternatives. No mandatory grinding, optional recruits or combat-only evidence for a peaceful route. |
 
 ## 2. Weaknesses
 

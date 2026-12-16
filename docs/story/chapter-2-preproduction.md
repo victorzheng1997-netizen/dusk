@@ -58,6 +58,8 @@ Pike’s report is beside the glued slip. A17 is visible on both. Wick has turne
 
 **Private note.** Let Kit finish before offering a wording. If Rook reverses the invitation, Kit corrects them. If Rook assigns her foreknowledge, they catch themselves. Read back only that Kit told Coyle when and where Ada would be. Save `kit_private_note` separately from a formal statement. Remember the offer to sit with her when she tells Mum. On the partial route let Rook drop the question immediately or agree to wait when Kit asks. Save `kit_limit_kept` for those two responses.
 
+**Bill 906.** Rook tells Kit privately in the morning or at the cottage after the rescue. Two ledger entries marked paid could be a copying error. Neither identifies a patient. Keep this bill separate from W42’s dressing bill, Pike’s A17 payment and works ticket 318. The vet explains the replacement copy in Chapter 3. The two reimbursements surface in Chapter 5.
+
 **Every route.** Kit stayed with the pups until Mum got home, then went in for the early feed. Yesterday’s collection entry conflicts with seeing W42 in bed six this morning. The bill for his dressings gives her a reason to visit records. Kit signs a separate night register. Rook has yet to see it. At the counter put her number beside the signed request. On reload retain the disclosure and the lead without repeating breakfast.
 
 **Staging check.** The rehearsal uses existing portraits and props. Test the hand, pad, handle, chair, toast and smudged tag at game speed with text visible and on skip. Try each cottage history without optional clues. Check that a player can say what Silas actually confirmed and what Kit agreed to have written down.
@@ -68,7 +70,7 @@ Pike’s report is beside the glued slip. A17 is visible on both. Wick has turne
 
 [Start at County Records](latch-and-breakfast.html#records) for a quick read. For the payment-first question or Silas’s denial, play from the latch. The shortcut assumes the report came first and the warm routes took the private conversation.
 
-**At the glass.** Give the clerk one voice and one prop until [Sam](sam.html) gives Kit his name. Let Wick accept the sandwich only with Rook’s permission. Keep the result for Sam’s next lunch. The signed request opens the drawer. Report first gets a date without an hour. Payment first gets the other bills in Pike’s account. Both get the county carbon of A17 and a bundle of paid bills.
+**At the glass.** Give the clerk one voice and one prop until [Sam](sam.html) gives Kit his name. Let Wick accept the sandwich only with Rook’s permission. Keep the result for Sam’s next lunch. The signed request opens the drawer. Report first gets a date without an hour. Payment first gets the other bills in Pike’s account. Both get the county carbon of A17 and this month’s paid bills. Rook looks for 906 and makes a private note to ask the practice for its date. On the delayed route Kit has yet to hear about it.
 
 **Before the counter.** After Kit finishes her account and explains the ward register, offer the ledger conversation only in the kitchen, courtyard or private corridor. The public queue goes straight to the counter. Keep this choice independent of the pier promise.
 
@@ -88,11 +90,13 @@ Pike’s report is beside the glued slip. A17 is visible on both. Wick has turne
 
 **The breeder column.** Kit finds M8 while Rook is still explaining. The litter index names the kennels where the litter stayed. W42 left at eight weeks. The breeder column settles it. Keep W42 separate from the older returns and from the animal Ada bought back. The vet supplies that card after the rescue.
 
+**Before the cards.** Kit remembers Friday deposits from families and Ada checking her own pups for free. The county tracks changes of keeper. A private sale can appear in the index without a charge to the rescue fund.
+
 **Two returns.** Rook hands over the cards from the notebook. Let the player choose either injury first. Read the book against the front of each card, then turn it over to confirm the mark. Keep a confirmed pair visible on a wrong attempt. Test the shoulder first so the tea joke can fall away just before Kit points to Friday. Preserve both calls about appetite and the measured wound. The offer to show Ada the pens comes after the weekend.
 
 **Friday.** Reveal K72 directly below K61 only once both matches are in. Give the player time to read the weight and feeding instructions before Rook asks about keeping him. Kit prepared the washhouse for K72. Hold on Saturday’s folded towels in Kit’s account. Let the player ask or sit beside her. The smaller entries start in May. K19 is still Mrs Bell’s.
 
-**What Rook writes.** Keep both returns and Friday on screen. Challenge claims about knowledge of the fights or the cause of the injuries. Only the dated sequence goes in the notebook. If Kit gave a private account, she asks for the same readback Rook gave her. Stop here for the first playtest question. Give Wick a moment before Kit unfolds the driver’s copy. Check the live pickup against the morning transfer and leave for the marsh pen.
+**What Rook writes.** Keep both returns and Friday on screen. Challenge claims about knowledge of the fraud or the cause of the injuries. Only the dated sequence goes in the notebook. If Kit gave a private account, she asks for the same readback Rook gave her. Stop here for the first playtest question. Give Wick a moment before Kit unfolds the driver’s copy. Check the live pickup against the morning transfer and leave for the marsh pen.
 
 **Staging and rehearsal details.** Use the book prop and existing portraits as stand-ins. For the game, frame Kit’s finger on the line, the card backs, the chair she nudges out and Wick’s chin on Rook’s knee. Check the rows with the longest choice menu visible, muted and on skip. Dates, weights, diet, margin line and the wording of the pen visit are provisional. A missed clue or a wrong choice never consumes a record.
 

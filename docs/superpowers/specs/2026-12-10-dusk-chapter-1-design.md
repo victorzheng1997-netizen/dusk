@@ -127,27 +127,28 @@ The remaining mystery outline is Claude's proposal. The cast and scenes below us
 | --- | --- | --- |
 | **Rook** (player names them) | 27, they/them. Raised by Ada. Left Greyhallow at 18. A perceptive city detective on forced leave, dry with friends and unguarded with Wick. | Why they were put on leave and kept putting off the visit home. |
 | **Wick** | 9, she/her. Ada gave her to Rook the day they left. A seasoned tracker, watchful with strangers, affectionate and stubborn at home. She misses Ada too. | Wick was in the city with Rook when Ada died. Her reactions tell Rook what she senses now. |
-| **Ada Morrow** (the victim) | Creature breeder on the headland. Raised Rook. Found drowned off her own pier. | Years ago she bred fighters for the mayor's ring, before she knew what it really was |
-| **Mayor Silas Harrow** | Charming, generous, gives the funeral eulogy. Owns half the town through favours and debts. | Owns the fighting ring through proxies. Covered up the missing child. Ordered Ada's death. |
-| **Sergeant Pike** | The town's only police officer. Ruled it an accident. | On the mayor's payroll. Scared, not evil. |
-| **Brann Coyle** | Owns the dead cannery. The mayor's fixer. Runs the fighting ring underneath it. | Arranged the sabotage of the pier |
+| **Ada Morrow** (the victim) | Creature breeder on the headland. Raised Rook. Found drowned off her own pier. | Sold to Coyle again after two injured returns. She suspected neglect. |
+| **Mayor Silas Harrow** | Gives the eulogy. | Directed the search away from the cannery to protect Sam. Covered up Ada’s murder. |
+| **Sam Harrow** | Town clerk and Silas’s brother. | Clears false rescue claims. Ordered Ada’s death. |
+| **Sergeant Pike** | The town's only police officer. Ruled it an accident. | Paid through the rescue fund under the initials S.H. Scared, not evil. |
+| **Brann Coyle** | Runs a rescue ward at the cannery. | Pockets reimbursements for fictitious care. Arranged the sabotage of the pier. |
 | **Lettie Morrow** | Ada's cousin, contesting the will | Deep in debt to the mayor. A red herring: she was in town that night to beg Ada for money. |
 | **Old Tobias, the keeper** | Lighthouse keeper. Drinks. Saw the lamp go out. | Saw more than he says (later chapters) |
 | **Grace Ashby** | Mother of Nell, the child who went missing ten years ago. Never stopped looking. | None. She's owed the truth. |
 | **Kit** | 22. Idolized Ada and wants to help, maybe too much. | Works nights for Coyle. Ada trusted Kit with the meeting time, and Kit told Coyle without knowing what would happen. |
 | **Bryony Hale** | Innkeeper of the Drowned Lantern. Hears everything, sells nothing for free. | Pays Coyle "insurance" |
-| **Coyle's lads** | Dockhands and ring muscle. The mayor's street-level people. | They are the shady fights around town |
+| **Coyle’s lads** | Dockhands who answer to Coyle. | Block Rook’s investigation. |
 | **Gull** | Ada's own creature, a Greywing. It vanished the night she died. Found hiding in the marsh, traumatised. | It saw the planks being sawn and swapped. It is the witness. |
 
 ### 6.2 The truth (spoilers, for the team only)
 
-**Ten years ago.** Nine-year-old Nell Ashby followed the noise into the ring under the cannery on a fight night. A fighting creature Ada had bred mauled her. To protect the ring and himself, the mayor had Coyle carry her into the marsh, then led the search parties himself. Officially, she wandered off into the marsh and drowned.
+**Ten years ago.** The council paid Coyle for repairs and staffing he never provided. Nine-year-old Nell Ashby got through a broken gate at the cannery. A frightened dog Ada bred killed her. Coyle carried her into the marsh. Silas steered searchers away from the ward.
 
-**This year.** Ada bought back an old creature from the ring to let it die in peace. Caught in its collar she found Nell's hair ribbon. Ada understood what she had helped make. She decided to take the ribbon and what she knew to the city police. She asked Kit to meet her at the end of her pier at midnight, to keep the ribbon safe if anything happened. Kit told Coyle, thinking Ada was in some ordinary trouble.
+**This year.** Ada bought the old dog back and arranged foster care. She found gingham in his collar and asked Kit to meet her at midnight. Kit gave Coyle the time and place when asking for leave. See the [current storyboard](../../story/storyboard.md) for the evidence and the brothers’ roles.
 
 **The night she died.** Coyle's lads sawed through the boards at the pier's end. Ada walked out with her lamp, the boards gave way, and the black water took her. The keeper saw the lamp, then darkness. Before dawn, the lads swapped in new boards and dumped the sawn ones in the marsh reeds. Gull saw all of it. Next morning the sergeant ruled it an accident two hours before the body was even recovered. The mayor's people searched Ada's cottage for the ribbon and changed the lock, so the heirs couldn't get in first.
 
-**Where the ribbon is:** nobody found it. That's Chapter 2's thread.
+**The ribbon.** A thread remains under the collar lining. Ada sewed a scrap into her kennel coat. Grace recognises the stitching in Chapter 3.
 
 ### 6.3 Chapter 1 beats
 
@@ -165,7 +166,7 @@ The remaining mystery outline is Claude's proposal. The cast and scenes below us
    - **D1:** new boards + sawn plank ends = *the pier was sabotaged. It was not an accident.*
    - **D2:** Ada's note + the keeper's lamp = *Ada went to meet someone at midnight. She was lured.*
    - D1 opens a confrontation with Sergeant Pike. He picks a fight rather than answer (the third fight). He drops his copy of the report, which was filed two hours before the body was recovered (a new clue).
-9. **The cannery (boss).** Coyle's prize ring creature guards the way down. Winning gets Rook into the office. Inside is a ledger: "ring nights", and payments signed "S.H." to the sergeant.
+9. **The cannery (boss).** Calm Drownbell or win the encounter to reach the ledger. Vet bill 906 appears twice, marked paid. A separate payment to Pike bears the initials S.H.
    - **D3:** the report's timing + the ledger = *Pike is paid to call it an accident.*
 10. **Twist and end (painted still).** Wick sniffs the ledger and growls exactly as she did at the funeral. Rook recognises the smell of the mayor's sweet pipe tobacco. The office door creaks. The mayor is standing there, smiling. "Detective. I think it's time we talked." *To be continued.*
 
@@ -214,7 +215,7 @@ The remaining mystery outline is Claude's proposal. The cast and scenes below us
 - Some creatures can only be befriended outside battle, as story events. Gull is one.
 - **Witness creatures (decided: grounded).** Wick speaks to Rook. Other creatures communicate through behaviour. None show visions. Testimony is behaviour the detective reads: leading Rook somewhere, digging something up, cowering at a voice, refusing a place, reacting to a smell. Rook's narration says what it means, and the clue goes into the case file. Wick does this throughout, and so do befriended witnesses.
 - **Party (decided).** Wick holds one of the four places permanently. She can switch out of a fight. Up to three other creatures can join her.
-- **Chapter 1 roster:** about 8 species. Wick (fully grown and experienced from the start), Gull the Greywing, and 6 coastal and marsh creatures drawn from the earlier ideas (Haarmoth, Lurkel, Tinclaw, Drownbell), redrawn through the pipeline. The fighters used by Coyle's ring should look scarred and overbred.
+- **Chapter 1 roster:** about 8 species. Wick (fully grown and experienced from the start), Gull the Greywing, and 6 coastal and marsh creatures drawn from the earlier ideas (Haarmoth, Lurkel, Tinclaw, Drownbell), redrawn through the pipeline.
 - **Creature journal:** an entry for each creature seen or befriended, with painted art.
 
 **7.5 Battles** (proposal)
@@ -231,7 +232,7 @@ The remaining mystery outline is Claude's proposal. The cast and scenes below us
   - Coyle's lad on the quay (the tutorial).
   - The lad guarding the marsh gate.
   - Sergeant Pike.
-  - The cannery boss: Coyle's prize ring creature.
+  - The cannery boss: Drownbell, frightened by the bell.
   - Optional: one or two more of the mayor's people around town, each giving up a minor clue or item when beaten.
   - After every human fight, the loser talks. A clue, a slip or an item comes out of it.
   - Wild creatures on the marsh are optional, for befriending and experience. They're visible on the map, not random, so the player can avoid them.
