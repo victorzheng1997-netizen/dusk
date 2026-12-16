@@ -6,7 +6,7 @@ Updated 16 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 - New Game starts in a storm when Rook is six. The [expanded opening](story/prologue-expanded.md) includes the quay errand, Nell's search, two evenings with Ada and the postponed visit. Vic picked the striped jumper for Rook at six and the yellow oilskin and braid for Kit at twelve. Both are in game. Check pacing with Vic.
 - Astra and Opus reviewed all the dialogue in the prologue and Chapter 1, then gave Pike, Harrow and Kit voices of their own. Read the [dialogue review](story/dialogue-review.md) before changing lines.
-- The Desktop app was rebuilt on 16 December from 018e736, with the dialogue review and voice pass. The pack check and the installed signature passed.
+- The Desktop app was rebuilt on 16 December from 5f8e26a, with the dialogue review, voice pass and marsh star line. The pack check and the signature passed. The synced Desktop re-adds a Finder tag to the bundle, which only trips `codesign --strict`.
 - Party and Moves now open as the bound journal, like the Field Guide and Case File. Vic chose it from the two concepts in `tools/preview_party.command`.
 - All 776 tests pass, all three bots finish their runs, the world art check passes and a casual player who rests beats every fight first time at least 84% of the time (`tools/balance.sh`).
 - All 13 items on the [new art list](art/new-art-list.md) are complete, including the furnished rooms, carved pews and marsh banks.
