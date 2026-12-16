@@ -50,12 +50,26 @@ func _brick_view() -> void:
 	_box("Latch", Vector3(-0.35, 2.01, -2.53), Vector3(0.12, 0.05, 0.05), brass)
 	_box("Sill", Vector3(-0.35, 1.22, -2.54), Vector3(1.66, 0.09, 0.4), oak)
 	var light := OmniLight3D.new()
-	light.light_color = Color("#92B2FF")
+	light.light_color = Color("#86A4E8")
 	light.light_energy = 2.8
 	light.omni_range = 4.5
 	light.light_specular = 0.0
 	light.position = Vector3(-0.55, 2.25, -2.07)
 	b._add(lights, light, "Window")
+	_rain()
+
+
+## The first night is wet. Rain falls in the gap between the bricks and the
+## glass, inside the opening, and splashes on the ledge at its foot.
+func _rain() -> void:
+	var fall: GPUParticles3D = b._particles({"frames": ["rain_streak"], "pos": Vector3(-0.35, 2.62, -2.655),
+		"box": Vector3(0.6, 0.02, 0.004), "amount": 34, "life": 0.3, "dir": Vector3.DOWN,
+		"speed": Vector2(4.4, 5.2), "energy": 0.85, "billboard": 0})
+	b._add(room, fall, "RainFall")
+	var splash: GPUParticles3D = b._particles({"frames": ["splash_0", "splash_1", "splash_2"],
+		"pos": Vector3(-0.35, 1.31, -2.655), "box": Vector3(0.58, 0.0, 0.004), "amount": 7, "life": 0.28,
+		"dir": Vector3.UP, "speed": Vector2(0.0, 0.0), "energy": 1.0, "billboard": 0, "by_age": true})
+	b._add(room, splash, "RainSplash")
 
 
 func _fittings() -> void:

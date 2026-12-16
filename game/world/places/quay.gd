@@ -12,6 +12,11 @@ func _init(harbour: Harbour) -> void:
 	wick_chat = "wick_idle"
 
 
+func tune(sound: HarbourSound) -> void:
+	sound.windy = true
+	sound.gulls = true
+
+
 func furnish() -> void:
 	room.pip = Pip.new()
 	room.pip.name = "Pip"

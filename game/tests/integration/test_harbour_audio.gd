@@ -227,3 +227,82 @@ func test_continue_brings_back_the_rooms_music_after_fights_and_silences():
 	Game.save_path = old_path
 	Game.busy = old_busy
 	Game.state = old_state
+
+
+## A mixer with only the given flags, in the tree so its players can play.
+func _mixer(flags := {}) -> HarbourSound:
+	var sound := HarbourSound.new()
+	for key in flags:
+		sound.set(key, flags[key])
+	(Engine.get_main_loop() as SceneTree).root.add_child(sound)
+	sound.set_process(false)
+	sound.dress_streams()
+	return sound
+
+
+func _tuned(place: String) -> HarbourSound:
+	var sound := HarbourSound.new()
+	load("res://world/places/%s.gd" % place).new(null).tune(sound)
+	return sound
+
+
+func test_laundry_row_rains_on_the_glass_once():
+	var tuned := _tuned("laundry_row")
+	T.ok(tuned.rain and tuned.indoors, "Laundry Row asks for rain")
+	tuned.free()
+	var sound := _mixer({"indoors": true, "rain": true})
+	sound.dress_streams()
+	T.eq(sound.air.stream.resource_name, "rain_window")
+	T.ok(sound.air.stream.loop and sound.air.playing, "the rain loops")
+	T.eq(sound.air.bus, &"Ambience")
+	T.ok(not sound.water.playing, "no sea under a city window")
+	var players := sound.get_children().filter(func(n): return n is AudioStreamPlayer and n.stream and n.stream.resource_name == "rain_window")
+	T.eq(players.size(), 1, "a restarted night does not stack a second rain")
+	sound.free()
+
+
+func test_the_city_street_sounds_like_a_city():
+	var sound := _mixer({"city_street": true})
+	T.eq(sound.water.stream.resource_name, "city_street")
+	T.ok(sound.water.stream.loop)
+	T.ok(not sound.air.playing, "no wind or rain in the city")
+	sound.free()
+
+
+func test_the_quay_and_the_hill_have_wind_and_gulls():
+	for place in ["quay", "churchyard"]:
+		var tuned := _tuned(place)
+		T.ok(tuned.windy and tuned.gulls, "%s is windy with gulls" % place)
+		tuned.free()
+	var sound := _mixer({"windy": true, "gulls": true})
+	T.eq(sound.water.stream.resource_name, "quay", "the sea stays under the wind")
+	T.eq(sound.air.stream.resource_name, "wind")
+	T.ok(sound.air.playing)
+	sound.free()
+
+
+func test_air_draws_back_under_talk_and_stops_on_exit():
+	var old_busy := Game.busy
+	var sound := _mixer({"windy": true})
+	Game.busy = false
+	var open := sound.air_target()
+	Game.busy = true
+	T.ok(sound.air_target() <= open - 4.0, "the wind draws back while Rook talks")
+	sound._exit_tree()
+	T.ok(not sound.air.playing, "leaving the map stops the wind")
+	Game.busy = old_busy
+	sound.free()
+
+
+func test_gulls_call_only_when_nobody_is_talking():
+	var old_busy := Game.busy
+	var sound := _mixer({"gulls": true})
+	Game.busy = true
+	sound.tick_gulls(60.0)
+	T.ok(not sound.gull.playing, "no gull over a line")
+	Game.busy = false
+	sound.tick_gulls(60.0)
+	T.ok(sound.gull.playing, "a gull once it's quiet")
+	T.ok(sound.gull.volume_db <= -20.0, "and a distant one")
+	Game.busy = old_busy
+	sound.free()

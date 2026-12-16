@@ -187,6 +187,11 @@ func _feed() -> void:
 ## 4. Laundry Row, the first night.
 func _first_night() -> void:
 	await _open(LAUNDRY, true)
+	# The rehearsal opens the bare room, so tune the rain here as Laundry Row does.
+	var sound := room.get_node("HarbourSound") as HarbourSound
+	sound.indoors = true
+	sound.rain = true
+	sound.dress_streams()
 	Game.state.set_flag("d_tried_sitting", false)
 	_clear_spots()
 	_basket(Vector3(0.9, 0, 0.75))
@@ -380,8 +385,7 @@ func _slippers() -> void:
 	GameData._table("speakers").merge({
 		"jean": {"name": "Jean", "voice": 1.08}, "dunmore": {"name": "Mr Dunmore", "voice": 0.66}})
 	await _open(CITY, false)
-	var world := room.get_node("Environment") as WorldEnvironment
-	world.environment = world.environment.duplicate()
+	CityDawn.apply(room)
 	_at_corner = false
 	_visited_cafe = false
 	_sat_low = false
@@ -389,6 +393,7 @@ func _slippers() -> void:
 	var sound := room.get_node("HarbourSound") as HarbourSound
 	sound.indoors = false
 	sound.city_street = true
+	sound.dress_streams()
 	var wick := room.wick
 	wick.use_frames("res://art/world/chars/wick_city")
 	wick.show()

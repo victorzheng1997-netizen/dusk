@@ -12,6 +12,7 @@ func open() -> void:
 
 func tune(sound: HarbourSound) -> void:
 	sound.indoors = true
+	sound.rain = true
 
 
 func begin() -> void:

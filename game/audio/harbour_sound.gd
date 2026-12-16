@@ -5,12 +5,21 @@ extends Node
 const WATER := preload("res://audio/quay.ogg")
 const MEMORY := preload("res://audio/bus_memory.ogg")
 const SKYLINE := preload("res://audio/skyline.ogg")
+const CITY := preload("res://audio/city_street.ogg")
+const RAIN := preload("res://audio/rain_window.ogg")
+const WIND := preload("res://audio/wind.ogg")
+const GULL := preload("res://audio/gull_far.ogg")
+## Seconds between distant gulls, at random.
+const GULL_GAP := Vector2(9.0, 25.0)
 
 var water := AudioStreamPlayer.new()
 var score := preload("res://audio/score.gd").new()
 var piano := AudioStreamPlayer.new()
 var clock := AudioStreamPlayer.new()
 var foley := HarbourFoley.new()
+## Weather over the bed: rain on Laundry Row's window, wind on the coast.
+var air := AudioStreamPlayer.new()
+var gull := AudioStreamPlayer.new()
 var _rook: Walker
 var _wick: Walker
 var _boot_distance := 0.0
@@ -24,6 +33,16 @@ var works := false
 var hilltop := false
 var city_street := false
 var has_clock := false
+var rain := false
+var windy := false
+var gulls := false
+var _gull_wait := 6.0
+
+
+func _init() -> void:
+	# Made with the mixer so they are freed with it, bound to a map or not.
+	for player in [foley, water, piano, score, clock, air, gull]:
+		add_child(player)
 
 
 func bind(rook: Walker, wick: Walker, dialogue: DialogueBox, case_ui: CaseFileUI) -> void:
@@ -31,28 +50,14 @@ func bind(rook: Walker, wick: Walker, dialogue: DialogueBox, case_ui: CaseFileUI
 	_wick = wick
 	if not Engine.get_write_movie_path().is_empty():
 		_capture_end = OS.get_environment("DUSK_CAPTURE_FRAMES").to_int()
-	add_child(foley)
-	water.bus = &"Ambience"
 	piano.bus = &"Music"
-	add_child(water)
-	add_child(piano)
-	add_child(score)
 	score.bind(get_parent(), piano)
 	clock.bus = &"Ambience"
 	clock.volume_db = -4.0
 	var ticks := preload("res://audio/clock.ogg").duplicate() as AudioStreamOggVorbis
 	ticks.loop = true
 	clock.stream = ticks
-	add_child(clock)
-	var looped := (preload("res://audio/inn.ogg") if tavern else WATER).duplicate() as AudioStreamOggVorbis
-	if marsh:
-		looped = preload("res://audio/marsh.ogg").duplicate() as AudioStreamOggVorbis
-	if works:
-		looped = preload("res://audio/cannery.ogg").duplicate() as AudioStreamOggVorbis
-	looped.loop = true
-	water.stream = looped
-	water.volume_db = -55.0
-	water.play()
+	dress_streams()
 	rook.moved.connect(_boot)
 	wick.moved.connect(_paw)
 	dialogue.closed.connect(_end_phrase)
@@ -60,9 +65,77 @@ func bind(rook: Walker, wick: Walker, dialogue: DialogueBox, case_ui: CaseFileUI
 	Game.clue_added.connect(_clue)
 
 
+## Chooses the bed and the weather from the flags the place set. Safe to
+## run again: there is only ever one bed and one weather player.
+func dress_streams() -> void:
+	var source: AudioStreamOggVorbis = WATER
+	if tavern:
+		source = preload("res://audio/inn.ogg")
+	elif marsh:
+		source = preload("res://audio/marsh.ogg")
+	elif works:
+		source = preload("res://audio/cannery.ogg")
+	elif city_street:
+		source = CITY
+	water.bus = &"Ambience"
+	water.stream = _loop(source)
+	water.volume_db = -55.0
+	# A city window hears the rain, not the sea.
+	if rain:
+		water.stop()
+	else:
+		water.play()
+	air.bus = &"Ambience"
+	air.stop()
+	air.stream = null
+	if rain or windy:
+		air.stream = _loop(RAIN if rain else WIND)
+		air.volume_db = -55.0
+		air.play()
+	gull.bus = &"Ambience"
+	gull.stream = GULL
+
+
+## A private looping copy, named after its file.
+static func _loop(source: AudioStreamOggVorbis) -> AudioStreamOggVorbis:
+	var copy := source.duplicate() as AudioStreamOggVorbis
+	copy.loop = true
+	copy.resource_name = source.resource_path.get_file().get_basename()
+	return copy
+
+
+## Rain comes up in the quiet beats; wind sits under the sea. Both draw back
+## while Rook talks.
+func air_target() -> float:
+	# Up on the hill the sea is far off and the wind is most of what you hear.
+	var db := -16.0
+	if rain:
+		db = -9.0
+	elif hilltop:
+		db = -13.0
+	if Game.busy:
+		db -= 5.0
+	return db
+
+
+## Now and then a gull far off, never over a line.
+func tick_gulls(delta: float) -> void:
+	if not gulls:
+		return
+	_gull_wait -= delta
+	if _gull_wait > 0.0 or Game.busy or gull.playing:
+		return
+	gull.pitch_scale = randf_range(0.88, 1.06)
+	gull.volume_db = randf_range(-30.0, -22.0)
+	gull.play()
+	_gull_wait = randf_range(GULL_GAP.x, GULL_GAP.y)
+
+
 func _exit_tree() -> void:
 	score.bed.stop()
 	score.fight.stop()
+	air.stop()
+	gull.stop()
 	water.stop()
 	piano.stop()
 	clock.stop()
@@ -98,6 +171,9 @@ func _process(delta: float) -> void:
 	if (piano.playing and Game.options.music > 0.0) or (quay and Game.busy):
 		db -= 4.0
 	water.volume_db = move_toward(water.volume_db, db, 25.0 * delta)
+	if air.playing:
+		air.volume_db = move_toward(air.volume_db, air_target(), 25.0 * delta)
+	tick_gulls(delta)
 
 
 static func surface(pos: Vector3) -> String:

@@ -30,3 +30,21 @@ func test_laundry_row_window_is_a_close_wall_with_sky_and_washing():
 	T.ok(washing != null and washing.region_enabled and washing.texture.resource_path.ends_with("washing_line.png"), "washing hangs across the gap")
 	T.ok(room.get_node_or_null("World/View") == null, "no rooftops: that's the flat's view")
 	room.free()
+
+
+## Part 4 is a wet first night. The rain falls in the gap between the bricks
+## and the glass, inside the opening, and splashes at its foot.
+func test_laundry_row_rain_falls_in_front_of_the_bricks():
+	var room: Node3D = load("res://prologue/laundry.tscn").instantiate()
+	var fall := room.get_node_or_null("World/RainFall") as GPUParticles3D
+	var splash := room.get_node_or_null("World/RainSplash") as GPUParticles3D
+	T.ok(fall != null, "rain falls past the window")
+	T.ok(splash != null, "drops splash at the foot of the opening")
+	if fall:
+		var box := (fall.process_material as ParticleProcessMaterial).emission_box_extents
+		T.ok(absf(fall.position.x + 0.35) <= 0.1, "centred on the window: %s" % fall.position)
+		T.ok(fall.position.z > -2.68 and fall.position.z < -2.51, "between the bricks and the frame: %s" % fall.position)
+		T.ok(box.x <= 0.62, "inside the 1.3 m opening: %s" % box)
+	if splash:
+		T.ok(absf(splash.position.y - 1.30) <= 0.15, "at the foot of the opening: %s" % splash.position)
+	room.free()

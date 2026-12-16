@@ -165,6 +165,8 @@ func _ride_home(h: Harbour, answer: String, choice: int) -> Harbour:
 		if id == LongOpening.CITY:
 			for at in [Vector3(4, 0, 3), Vector3(-7, 0, 7), Vector3(-15, 0, 12)]:
 				T.eq(sound.boot_cue(at), "step_stone", "city cobbles at %s" % at)
+			T.eq((h.get_node("Lights/Moon") as DirectionalLight3D).light_color, CityDawn.SUN, "part 5 opens at dawn")
+			T.eq(sound.water.stream.resource_name, "city_street", "the city sounds like a city")
 		elif id == LongOpening.FLAT:
 			T.eq(sound.boot_cue(Vector3.ZERO), "step_wood")
 		else:

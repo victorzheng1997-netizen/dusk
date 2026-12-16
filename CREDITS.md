@@ -197,7 +197,13 @@ listed here, people and models alike.
   and ticks by [janacp](https://freesound.org/people/janacp/sounds/253997/).
   See [harbour Foley](docs/audio/foley.md).
 
-All twenty-six sources are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). See the [music and water notes](docs/audio/harbour.md), [harbour Foley](docs/audio/foley.md) and [battle Foley](docs/audio/battle.md) for edits.
+- Rain on the window by [alxl](https://opengameart.org/content/rain-on-window-loop),
+  the city at dawn by [Pfannkuchn](https://freesound.org/people/Pfannkuchn/sounds/457616/)
+  and coastal wind from [Icy Heights](https://opengameart.org/content/icy-heights) by Écrivain.
+  The distant gulls reuse Rango Mango's call, credited above.
+  See [weather and city sound](docs/audio/weather.md).
+
+All twenty-nine sources are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). See the [music and water notes](docs/audio/harbour.md), [harbour Foley](docs/audio/foley.md) and [battle Foley](docs/audio/battle.md) for edits.
 
 ## Fonts
 

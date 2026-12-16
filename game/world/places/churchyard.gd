@@ -11,6 +11,8 @@ func open() -> void:
 
 func tune(sound: HarbourSound) -> void:
 	sound.hilltop = true
+	sound.windy = true
+	sound.gulls = true
 
 
 func is_here(_npc: Npc) -> bool:
