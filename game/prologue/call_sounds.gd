@@ -110,3 +110,20 @@ static func machines() -> AudioStreamWAV:
 	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	clip.loop_end = n
 	return clip
+
+
+## A low roll through the closed kitchen window.
+static func thunder() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 27
+	var samples := PackedFloat32Array()
+	samples.resize(3 * RATE)
+	var rumble := 0.0
+	var wind := 0.0
+	for i in samples.size():
+		var time := float(i) / RATE
+		rumble = lerpf(rumble, rng.randf_range(-1, 1), 0.039)
+		wind = lerpf(wind, rumble, 0.021)
+		var swell := 0.7 + 0.22 * sin(time * 11) + 0.08 * sin(time * 23)
+		samples[i] = wind * swell * minf(1, time * 28) * exp(-time * 1.5) * 3.0
+	return _clip(samples)

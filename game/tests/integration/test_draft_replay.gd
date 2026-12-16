@@ -98,7 +98,7 @@ func test_a_first_player_is_never_told_about_the_funeral():
 	var draft := await _start()
 	T.ok(draft.replay == null)
 	T.ok(not draft.has_node("Replay"))
-	T.eq(draft.room.dialogue._plain, "Greyhallow, nine years ago. Five in the morning.")
+	T.eq(draft.room.dialogue._plain, "Greyhallow. Rook is six and has lived with Aunt Ada since spring.")
 	_finish(draft)
 	draft = await _start(["morning_began", "packed_ticket", "miss_pups"])
 	T.ok(draft.replay == null, "an unfinished prologue is not a finished one")
@@ -126,14 +126,14 @@ func test_x_opens_it_and_every_way_back_returns_to_the_same_line():
 			r._menu.index = 3
 		await _press(draft, back)
 		T.ok(not r.is_open() and not r._root.visible, "closed by " + back)
-		T.eq(box._plain, "Greyhallow, nine years ago. Five in the morning.", "still on the first line after " + back)
+		T.eq(box._plain, "Greyhallow. Rook is six and has lived with Aunt Ada since spring.", "still on the first line after " + back)
 		T.ok(box.is_open() and box.process_mode == Node.PROCESS_MODE_INHERIT and Game.busy)
 		T.ok(not draft.room.pause_menu.is_open())
 	T.eq(Game.state.to_dict(), before)
 	T.eq(FileAccess.get_file_as_string(Game.save_path), saved)
 	# And the scene carries on from there.
 	box.advance()
-	T.eq(box._plain, "You could've slept in. It's your last day.")
+	T.eq(box._plain, "Rook? Did the thunder wake you? Mind the last step. I've left my boots there again.")
 	_finish(draft)
 
 
@@ -155,8 +155,10 @@ func test_it_also_waits_for_a_free_rook_and_stays_out_of_the_pause_menu():
 	var draft := await _start(["prologue_done"])
 	var r = draft.replay
 	T.eq(r.last, -1)
-	for i in 12:
-		if draft.room.dialogue.is_open():
+	for i in 20:
+		if draft.room.dialogue.choice_pending():
+			draft.room.dialogue.choose(0)
+		elif draft.room.dialogue.is_open():
 			draft.room.dialogue.advance()
 	await tree.process_frame
 	T.ok(not Game.busy and r.can_open())
@@ -185,7 +187,7 @@ func test_it_never_opens_in_the_middle_of_a_move():
 	draft.set_physics_process(true)
 	var open_to := {}
 	var held := {"beat": 0, "lift": 0, "stairs": 0, "litter": 0, "slide": 0}
-	for i in 9000:
+	for i in 54000:
 		if draft.part != 1 or not draft.replay:
 			break
 		var room: Harbour = draft.room
@@ -211,7 +213,7 @@ func test_it_never_opens_in_the_middle_of_a_move():
 		await tree.process_frame
 	for why: String in held:
 		T.ok(held[why] > 0, "the scene has a %s to wait for" % why)
-	for label in ["", "d1_start", "d1_bottles", "d1_count", "d1_table"]:
+	for label in ["", "d1_storm", "d1_summer", "d1_search", "d1_evening", "d1_chair", "d1_basket", "d1_coat", "d1_packing", "d1_start", "d1_bottles", "d1_count", "d1_table"]:
 		T.ok(open_to.has(label), "it opens after '%s'" % label)
 	_finish(draft)
 

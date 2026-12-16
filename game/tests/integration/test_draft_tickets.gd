@@ -98,7 +98,7 @@ func test_confirm_in_the_dark_cannot_skip_where_the_bus_goes():
 		await tree.process_frame
 		Input.action_release("confirm")
 		await tree.process_frame
-	T.ok("Want me to walk you" in box._plain, box._plain)
+	T.ok("Go on ahead" in box._plain, box._plain)
 	_finish(draft)
 
 

@@ -1,30 +1,54 @@
 # Prologue | Before We Left, the longer version
 
-**Default opening, 13 December 2026.** Written by Claude and Neon with Vic's notes. Reviewed and revised by Astra. Choose New Game to play all seven parts. Continue keeps the opening recorded in an existing save. For rehearsal only, use `tools/play_prologue_draft.sh` and keys 1 through 7.
+**Default opening, 16 December 2026.** Written by Claude and Neon with Vic's notes. Reviewed and revised by Astra. Choose New Game to play all seven parts. Continue keeps the opening recorded in an existing save. For rehearsal only, use `tools/play_prologue_draft.sh` and keys 1 through 7.
 
 By the time Rook and Wick get off the bus for the funeral, the player should know Ada, know how Wick behaves and have a reason to trust her.
 
 | Part | Scene | Wick | What to watch | Autoplay |
 | --- | --- | --- | --- | --- |
-| 1 | The five o'clock feed | Puppy | Let go of the controls. Watch Ada take the boot upstairs. | 1:18 |
+| 1 | Growing up with Ada | Puppy at dawn | Wait with the mouse, take the bowls west, mark Grace's map and leave home. | about 9:40 |
 | 2 | The ticket hunt | Upstairs | Try the door before finding the tickets. | 0:50 |
 | 3 | The bus stop | Puppy | Look for the ears before Ada explains the ticket. | 0:58 |
 | 4 | First night in the city | Puppy | Watch the tail when Rook says “wick”. | 1:45 |
 | 5 | The man in his slippers | Three | Try walking away from the bench. | 2:10 |
-| 6 | The telephone | Nine | Listen for the dinner whistle and Pike’s pen. | 2:34 |
+| 6 | The postponed visit and the telephone | Eight and nine | Watch the travelling lead. Listen for the dinner whistle and Pike’s pen. | about 3:45 |
 | 7 | The last bus | Nine | Compare the seat with the first ride. | 0:06 |
 
-The “You” route took 9:44 at simulated reading speed. The other two runs took 9:32 and 9:31. The launcher truncates each part to whole seconds and stops timing at the funeral handoff. A first human playthrough is still needed to judge length. See the [rehearsal notes](../history.md#seven-part-prologue--13-december-2026) for checks and open work. The review near the end of this script records the original production brief.
+The three routes took about 19 minutes at simulated reading speed with the new scenes. The launcher truncates each part to whole seconds and stops timing at the funeral handoff. A first human playthrough is still needed to judge length. See the [rehearsal notes](../history.md#seven-part-prologue--13-december-2026) for checks and open work. The review near the end of this script records the original production brief.
 
 Directions are in *italics*. Choices start with an arrow.
 
 ---
 
-## 1. The five o'clock feed
+## 1. Growing up with Ada
+
+### The storm
+
+*Rook is six. Start by the stairs. Answer Ada and go to the Sootmouse. Choose how to coax him out. Turn away and let him approach. Rook falls asleep beside Ada. The player can try the same thing under the same table when Wick hides, twelve years later.*
+
+### The bowls
+
+*At seventeen, go west to Bryony with the bowls. Players can talk to Tobias, check on Kit before the delivery or look over the pier. Help Kit work out why her pup won't sit. Return to the steamed windows of the cottage. The pie choice changes supper.*
+
+### The search
+
+*The chapel has no funeral wreath yet. Check Grace's list at the front. Compare routes, then decide what they establish about the ground past the footbridge. On the quay mark the tide gauge. At dusk put up the first poster at the inn. No clue, deduction or suspicion about Harrow carries into Chapter 1.*
+
+*Continue starts at the next memory after the storm, supper or the poster. A quit during a memory restarts that memory. At six, Rook wears a cream jumper with rust stripes and has a separate listening portrait for the storm. Twelve-year-old Kit wears a yellow oilskin and a braid on the quay and at supper. Both use their own sprites and portraits only during those memories.*
+
+### Two evenings and the five o'clock feed
+
+[Playable dialogue and choices](../../game/prologue/opening.dlg) from `d1_evening` through `d1_breakfast`.
+
+*Rook is eighteen. Two weeks before leaving, find Ada's needle in the chair. Ask for double wages and Ada promises two eggs. Put the needle away in the basket. At six, Rook crossed out “Aunt Ada” on a Mother's Day card and wrote “Mum”. Ada kept it. Check the school coat for Kit, then open the letter on the desk. Tell Ada about the city room or the dishwashing job first. She turns away over the summer rota. She wanted to hear about the move sooner.*
+
+*The night before the bus, the case is by the door. Decide what to do about the second towel. Make tea. Ask about Mum or about Ada managing alone. Ada missed her chance to see her sister off. Rook asks her to come to the bus. The bet pays off before the cut to morning. The needle will be in the same place after the funeral.*
+
+### The five o'clock feed
 
 *Ada's kitchen, still dark outside. One lamp on. Ada is at the table with six small bottles. Rook's suitcase is by the door. Rook comes down the stairs.*
 
-> Greyhallow, nine years ago. Five in the morning.
+> Five the next morning.
 
 **Ada:** You could've slept in. It's your last day.\
 **Young Rook:** I was awake anyway.\
@@ -94,9 +118,9 @@ Directions are in *italics*. Choices start with an arrow.
 
 > Eight o'clock. Rook's bus to the city leaves in half an hour.
 
-**Ada:** Want me to walk you to the bus?\
-**Young Rook:** Ada, it's one street. I think I'll manage.\
-**Ada:** All right, all right. Got your ticket?\
+**Ada:** Go on ahead. I'll be right behind you.\
+**Young Rook:** What are you doing up there?\
+**Ada:** Never mind. Got your ticket?\
 **Young Rook:** Right here.
 
 > A receipt for butter.
@@ -316,9 +340,11 @@ Directions are in *italics*. Choices start with an arrow.
 
 ## 6. The telephone
 
-*Six years later. A bigger flat with a proper kitchen and a window you can see the sky from. It's tidy and it's warm. They've done all right. Rook's standing in the middle of it with their coat on.*
+*Five years after the bus shelter. It's almost midnight. At twenty-six, Rook has agreed to go back to the station. Walk to the phone to cancel tomorrow's visit. Decide how to break it to Ada. After the call Wick brings the lead she wears on the bus. Take it or let her keep it. Once the conversation ends, Continue resumes on Sunday.*
 
-> Six years later. A bigger flat. Rook's been on leave from work for three weeks.
+*The following year. A bigger flat with a proper kitchen and a window you can see the sky from. It's tidy and it's warm. They've done all right. Rook's standing in the middle of it with their coat on.*
+
+> The following year. Sunday morning. Rook's been on leave from work for three weeks.
 
 **Wick:** You've got your coat on. Are we going to work?\
 **Rook:** Not today, love.\
@@ -368,7 +394,7 @@ Directions are in *italics*. Choices start with an arrow.
 **Rook:** Wick doesn't eat potatoes.\
 **Ada:** She does here. Is she still sleeping on the bed?\
 **Rook:** She lets me have the bit by the wall.\
-**Ada:** Put me on, then.
+**Ada:** While you're up, Rook, put Wick on.
 
 → **Hold the phone down to Wick.**
 

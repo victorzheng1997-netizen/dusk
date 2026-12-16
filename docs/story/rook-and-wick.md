@@ -21,6 +21,13 @@ The photograph in Rook's old bedroom shows the ribbon when it was new.
 
 ## Rook before Wick
 
+Ada Morrow is Rook's maternal aunt. Her younger sister left Greyhallow for
+the city and raised Rook alone. Rook's father was never a part of their life.
+When Rook was five, their mother died after a long illness. Her death has
+no connection to the case. Ada was in her early thirties, single and trying
+to keep the kennels afloat. She took Rook in. Rook had always called her
+Ada and usually still did, even after the Mother's Day card.
+
 Ada raised Rook in a house where there was nearly always somebody asleep in
 the kitchen. A restless litter could keep Ada up all night. By seven, Rook
 could make tea without letting the lid of the pot clatter. By twelve they
@@ -36,14 +43,20 @@ Their worst arguments were about leaving. Rook wanted to get through a
 whole day without a stranger telling them how much they'd grown. Ada wanted
 some warning before the person who knew where everything was packed up and
 went. For years Rook thought Ada wanted them to take over the kennels.
-What Ada actually asked, once, was whether they'd still come round for tea.
+Ada wanted to know whether to count them in for Sunday dinner. She'd
+refused to see her sister off at the bus. When Rook asked her to come
+along, she had a chance to do it differently.
 
-When Nell Ashby disappeared, Rook was seventeen. They spent an afternoon
-at the chapel copying names of searchers onto a clean sheet because the
-first one had got wet. They remember Grace asking which stretches of the
-marsh had been covered twice and nobody being able to tell her. Rook drew
-a rough map on the back. They still turn a page over to draw when an
-account gets hard to follow.
+Rook was six the night a Sootmouse hid from the thunder under the table.
+Ada gave Rook one end of her wool. The mouse took the other. At seventeen,
+Rook returned six of Bryony's bowls, helped Kit settle a distracted pup
+and came home too full of pie for supper.
+
+Later that summer Nell Ashby disappeared. Grace brought a wet list to the
+chapel. Rook drew the search routes on the back and marked Grace's position
+at the tide gauge with a star. They stayed till dusk and put up a poster at
+the inn. They still turn a page over to draw when an account gets hard to
+follow.
 
 Rook knew the public story of the search. They saw nothing at the cannery.
 Wick hadn't been born.
@@ -112,6 +125,12 @@ They still went back to Greyhallow then. Ada kept biscuits in the left
 pocket of Rook's old coat on the peg. Gull learned to pull the coat down.
 Wick learned to stand on one sleeve while Gull worked on the pocket.
 Ada moved the biscuits to the right. That bought her a day.
+
+**Twenty-six and eight.** On a Friday night, Rook chose to take a statement
+and stay for handover. They called Ada to cancel another weekend. Wick
+brought the lead she knew meant a bus ride. The player can take it or let
+her keep it. The witness is unnamed. The call establishes a habit of
+putting off visits and leaves the witness's connection to any case open.
 
 ## The city case
 

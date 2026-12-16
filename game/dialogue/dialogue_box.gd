@@ -65,6 +65,8 @@ var _portrait_path := ""
 var _toast_left := 0.0
 ## Portrait last shown on each side of this conversation. Rook's side is true.
 var _cast := {}
+## Swap art for a memory without changing the speaker, voice or history.
+var portrait_cast := {}
 var _speaker := ""
 
 var _root: Control
@@ -419,7 +421,7 @@ func _hide_now() -> void:
 
 func _find_portrait(speaker: String, mood: String) -> String:
 	for m in [mood, "neutral"]:
-		var p := BUSTS % [speaker, m]
+		var p := BUSTS % [portrait_cast.get(speaker, speaker), m]
 		if ResourceLoader.exists(p):
 			return p
 	return ""

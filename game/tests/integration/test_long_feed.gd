@@ -119,9 +119,10 @@ func _sorted(flags: Array) -> Array:
 func _check_feed(h: Harbour, msg: String) -> void:
 	T.eq(h.map_id, "cottage", msg)
 	T.ok(h.has_node("Feed") and h.has_node("Prologue"), msg)
-	T.eq(await _first_words(h), "Greyhallow, nine years ago. Five in the morning.", msg)
+	T.eq(await _first_words(h), "Greyhallow. Rook is six and has lived with Aunt Ada since spring.", msg)
 	T.ok(h.rook.position.distance_to(Vector3(3.2, 0, 1.6)) < 0.05, msg + ": on the mark")
-	T.eq([h.rook.frames_dir, h.wick.visible], [YOUNG, false], msg)
+	T.eq([h.rook.frames_dir, h.wick.visible], ["res://art/world/chars/child_rook", false], msg)
+	T.eq(h.dialogue._find_portrait("young_rook", "neutral"), "res://art/busts/child_rook_neutral.png")
 	T.ok(h.get_node("World/Boots").visible, msg + ": Ada's boots are by the door")
 	T.ok(not MapPassage.available("morning_bus") and h.triggers().is_empty(), msg + ": no leaving yet")
 	T.eq(_saved_flags(), BASE, msg)
@@ -174,7 +175,9 @@ func test_new_game_plays_the_feed_then_the_ticket_hunt():
 	await _check_feed(h, "new game")
 	var id := h.get_instance_id()
 	var heard := await _play(h)
-	T.eq([heard[0], heard[1], heard[2], heard[-2], heard[-1]], ["d1_start", "d1_bottles", "d1_count", "d1_asleep", "d1_boots"])
+	T.eq(heard.slice(0, 13), ["d1_storm", "d1_string", "d1_summer", "d1_bryony", "d1_kit", "d1_home", "d1_supper", "d1_search", "d1_names", "d1_quay_map", "d1_dusk", "d1_posters", "d1_evening"])
+	T.eq(heard.slice(12, 22), ["d1_evening", "d1_chair", "d1_basket", "d1_coat", "d1_lease", "d1_packing", "d1_tea", "d1_start", "d1_bottles", "d1_count"])
+	T.eq(heard.slice(-2), ["d1_asleep", "d1_boots"])
 	h = await _settled(id)
 	T.eq(_saved_flags(), _sorted(BASE + ["fed_litter"]))
 	_check_hunt(h, "after the feed")
@@ -185,7 +188,7 @@ func test_new_game_plays_the_feed_then_the_ticket_hunt():
 
 
 func test_quitting_in_the_feed_starts_it_again():
-	for until in ["", "d1_start", "d1_bottles", "d1_count", "d1_table", "d1_asleep"]:
+	for until in ["", "d1_bryony", "d1_names", "d1_lease", "d1_tea", "d1_start", "d1_bottles", "d1_count", "d1_table", "d1_asleep"]:
 		var msg: String = "quit after " + until
 		_begin()
 		var h := await _title("New Game")
@@ -197,8 +200,20 @@ func test_quitting_in_the_feed_starts_it_again():
 		h = await _continue()
 		for flag: String in Game.state.flags:
 			T.ok(not flag.begins_with("d_"), "%s: kept %s" % [msg, flag])
-		T.eq(await _first_words(h), "Greyhallow, nine years ago. Five in the morning.", msg)
-		T.ok(h.has_node("Feed") and h.rook.position.distance_to(Vector3(3.2, 0, 1.6)) < 0.05, msg)
+		var restart := "d1_evening"
+		match until:
+			"": restart = "d1_storm"
+			"d1_bryony": restart = "d1_summer"
+			"d1_names": restart = "d1_search"
+		await _first_words(h)
+		T.eq(h.dialogue._label, restart, msg)
+		T.ok(h.has_node("Feed"), msg)
+		if restart == "d1_summer":
+			T.eq(h.rook.frames_dir, YOUNG)
+			for mood in ["neutral", "guarded", "worried", "delighted", "sheepish"]:
+				T.eq(h.dialogue._find_portrait("kit", mood), "res://art/busts/young_kit_%s.png" % mood)
+		elif restart == "d1_search":
+			T.ok(h.dialogue.portrait_cast.is_empty())
 		# And it can still be finished.
 		var id := h.get_instance_id()
 		await _play(h)

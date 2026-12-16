@@ -4,14 +4,15 @@
 
 Dusk is the working title of a story-driven creature RPG set in Greyhallow.
 The Chapter 1 preview runs in Godot 4.7.2. Choose New Game for the full
-seven-part prologue. After the pier, the story begins at five in the
-morning in Ada's kitchen. Walk up to the bottles and press J to help
-feed the puppies. At eight, find the bus ticket and use the front door
+seven-part prologue. After the pier, six-year-old Rook comes downstairs
+during a storm. Walk to the star by Ada and press J. Later, explore
+Greyhallow, help Grace with the search and tell Ada about the move.
+After the five o'clock feed, find the bus ticket and use the front door
 by the boots. Follow Rook and Wick through their years in the city.
 
 Continue keeps the opening your save started with. Once you've finished
-the full prologue, press K during the feed on a new run to choose a
-goodbye and skip to the funeral.
+the full prologue, press K during the first part of a new run to choose
+a goodbye and skip to the funeral.
 
 Nine years later, Rook and Wick return for Ada's funeral. From the bus
 stop walk right, then up the path to the chapel. Face the doors and press J.

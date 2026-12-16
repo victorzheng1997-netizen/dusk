@@ -38,7 +38,7 @@ Let Kit start eating. Rook can remember exactly what a child liked and still ask
 
 ## Rook
 
-**Background.** 27, they/them. City detective on compulsory leave. Ada raised them at the kennels. At seventeen they drew Grace a map on the back of a search list. At eighteen they went to the city with an eight-week-old hound and Ada's boots. They came back for visits. The last two visits they put off are the ones they think about now.
+**Background.** 27, they/them. City detective on compulsory leave. Their aunt Ada raised them at the kennels from age five, after her younger sister died. At seventeen they drew Grace a map on the back of a search list. At eighteen they went to the city with an eight-week-old hound and Ada's boots. They came back for visits. The last two visits they put off are the ones they think about now.
 
 **On screen.** Young Rook is sure they have the ticket until they look at the butter receipt. Nine years later, the same impulse can put words in Lettie's mouth. They can also leave Tobias enough room to tell a story that makes him look bad. Play both abilities. The player gets to decide how much of themselves Rook shares.
 

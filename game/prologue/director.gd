@@ -9,6 +9,8 @@ extends Node
 ## `auto` and `fast` play a scene without a player. Only tests and the
 ## rehearsal set them.
 
+const Memories := preload("res://prologue/greyhallow.gd")
+var memories: Memories
 const CallSounds := preload("res://prologue/call_sounds.gd")
 const Replay := preload("res://prologue/replay.gd")
 
@@ -124,15 +126,48 @@ func _forget_rehearsal() -> void:
 
 # ---------------------------------------------------------------- parts
 
-## 1. Ada's kitchen before dawn.
+## 1. Keep the same kitchen and props across both evenings and the feed.
+func _kitchen_mark(at: Vector3, facing: Vector3) -> void:
+	room.rook.position = at
+	room.rook.face_toward(facing)
+	room.rook.reset_physics_interpolation()
+	room.rig.global_position = room.rig._goal()
+	room.rig.reset_physics_interpolation()
+
+
+func _evenings() -> void:
+	ada = _doll("Ada", ADA, Vector3(1.1, 0, -0.55), "idle_right_0")
+	_kitchen_mark(Vector3(3.2, 0, 1.6), ada.position)
+	await _lift_curtain()
+	await _say("d1_evening")
+	await _visit("d1_chair", Vector3(2.13, 0, -2.0), Vector3(1.3, 1.8, 0.55), Vector3(2.13, 1.35, -2.5), "Check the chair")
+	await _visit("d1_basket", Vector3(3.28, 0, -1.3), Vector3(0.8, 1.8, 0.6), Vector3(3.28, 0.68, -1.3), "Put the needle away")
+	_frame(ada, "idle_up_0")
+	await _visit("d1_coat", Vector3(0.34, 0, -2.94), Vector3(0.9, 1.8, 0.6), Vector3(0.34, 1.9, -3.3), "Empty the pockets")
+	_frame(ada, "idle_right_0", true)
+	await _visit("d1_lease", Vector3(-1.65, 0, -2.08), Vector3(1.45, 1.8, 0.55), Vector3(-1.57, 1.2, -2.47), "Read the letter")
+	await _drop_curtain()
+	_luggage("case_upright", Vector3(0.95, 0, 2.95))
+	ada.position = Vector3(-1.48, 0, 0.74)
+	_frame(ada, "idle_right_0")
+	_kitchen_mark(Vector3(0.8, 0, 1.55), ada.position)
+	await _lift_curtain()
+	await _say("d1_packing")
+	_frame(ada, "idle_down_0")
+	await _visit("d1_tea", Vector3(-4.15, 0, 1.98), Vector3(1.8, 1.8, 0.55), Vector3(-4.13, 1.45, 1.2), "Make tea")
+	await _drop_curtain()
+
+
 func _feed() -> void:
 	await _open("cottage", true)
-	_before_dawn()
-	room.rook.position = Vector3(3.2, 0, 1.6)
-	room.rook.face_toward(Vector3(-3, 0, 1.0))
 	_clear_spots()
-	_luggage("case_upright", Vector3(0.95, 0, 2.95))
-	ada = _doll("Ada", ADA, Vector3(-2.35, 0, 0.9))
+	memories = Memories.new()
+	await memories.play(self)
+	memories = null
+	await _evenings()
+	_before_dawn()
+	ada.position = Vector3(-2.35, 0, 0.9)
+	_kitchen_mark(Vector3(3.2, 0, 1.6), ada.position)
 	_frame(ada, "idle_right_0")
 	home = Vector3(-4.75, 0, 1.5)
 	pup = _baby("Pup", home)
@@ -512,6 +547,39 @@ func _telephone() -> void:
 	var r := room.rook
 	var wick := room.wick
 	wick.show()
+	wick.input_override = Vector2.ZERO
+	if not Game.state.has_flag("postponed_visit"):
+		room.place.wick_chat = "d6_late"
+		var window := room.get_node("Lights/Window") as OmniLight3D
+		var daylight := window.light_color
+		var energy := window.light_energy
+		var pane := room.get_node("World/Pane") as MeshInstance3D
+		var sky: Color = pane.material_override.albedo_color
+		_sky(Color("#1B2342"), 0.0)
+		window.light_color = Color("#7F9BE0")
+		window.light_energy = 1.1
+		room.get_node("World/Letter").hide()
+		phone.lay_lead()
+		_luggage("case_upright", Vector3(3.65, 0, 1.6))
+		r.position = Vector3(-0.9, 0, 0.3)
+		wick.position = Vector3(1.45, 0, 0.43)
+		_pose(wick, "sit", "left")
+		_air().ambient_light_energy = 0.62
+		await _lift_curtain()
+		await _say("d6_cancel")
+		await _visit("d6_friday", PHONE[0], PHONE[1], PHONE[2], "Call Ada")
+		await _say("d6_lead")
+		await _drop_curtain()
+		phone.carrying_lead = false
+		phone.lead.free()
+		room.get_node("World/Letter").show()
+		_sky(sky, 0.0)
+		window.light_color = daylight
+		window.light_energy = energy
+		props.Case.free()
+		props.erase("Case")
+		_pose(r, "")
+		await room.rig.release()
 	room.place.wick_chat = "d6_wick_park"
 	wick.input_override = Vector2.ZERO
 	r.position = Vector3(1.0, 0, 0.2)
@@ -771,6 +839,12 @@ func _on_pose(actor: String, what: String) -> void:
 	var r := room.rook
 	var wick := room.wick
 	match what:
+		"small_rook", "mouse_out", "sleeve", "doze", "kit_pup", "trace", "star":
+			memories.act(what)
+		"fetch_lead":
+			props.Phone.fetch_lead()
+		"take_lead":
+			props.Phone.take_lead()
 		"last_knee":
 			_pose(wick, "chin", "left")
 			var t := _begin_gesture()
@@ -784,6 +858,14 @@ func _on_pose(actor: String, what: String) -> void:
 			_pose(r, "offer", "left" if pup.position.x < r.position.x else "right")
 			_frame(pup, "peek", pup.position.x > r.position.x)
 			_begin_gesture().tween_property(pup, "position", home + Vector3(0.1, 0, 0.35), 0.6).set_trans(Tween.TRANS_SINE)
+		"tea_together":
+			r.face_toward(ada.position)
+			_frame(ada, "idle_right_0", true)
+		"turn_away":
+			_frame(ada, "idle_down_0")
+			r.face_toward(ada.position)
+		"turn_back":
+			_frame(ada, "idle_right_0", true)
 		"ada_looks":
 			var t := _begin_gesture()
 			t.tween_callback(_frame.bind(ada, "idle_down_0"))
@@ -1745,7 +1827,7 @@ func _go_to(spot: Trigger) -> void:
 	if spot.trigger_id == "d5_found" and (r.position.x < 6.7 or r.position.z > 10.4):
 		_toward(Vector3(7.0, 0, 12.4 if r.position.x < 6.7 else 10.0), 0.1)
 		return
-	if spot.trigger_id == "d1_table" and r.position.z < 2.25:
+	if spot.trigger_id in ["d1_table", "d1_string"] and r.position.z < 2.25:
 		_toward(Vector3(-2.7, 0, 0.3 if r.position.x < -2.95 else 2.5), 0.1)
 		return
 	_toward(spot.position, 0.1)

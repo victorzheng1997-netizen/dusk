@@ -17,6 +17,7 @@ listed here, people and models alike.
   Gull's harbour scenes, the landing, case file and animated ending card.
   Wick and Gull dialogue portraits and expression captures.
   Portraits and moods for Ada and Rook at eighteen.
+  Childhood sprites, portraits and staging for Rook at six and Kit at twelve.
   Option C dialogue paintings for both ages of Rook and the supporting cast.
   Rook and Wick's shared history and optional quay conversations.
   Sound editing, effects, music placement and the harbour mix.

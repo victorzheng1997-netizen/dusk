@@ -69,6 +69,13 @@ func _follow() -> void:
 		receiver.global_position = BASE + CRADLE + Vector3(0, absf(shake), 0)
 		receiver.rotation.z = -shake
 	receiver.hang(off_hook)
+	if carrying_lead:
+		var dog: Walker = draft.room.wick
+		var nose := Vector2(31, 54) if dog.pose == "sit" else NOSE_UP
+		if dog.pose == "" and dog.facing_vec.y > 0.7:
+			nose = NOSE_FRONT
+		var grip_at := _painted(nose, dog._sprite.flip_h)
+		lead.global_position = dog.global_position + grip_at + Vector3(0, -0.21, 0.09)
 	if carried:
 		var wick: Walker = draft.room.wick
 		var nose := NOSE_UP
@@ -363,3 +370,64 @@ func _daybreak(time: float) -> void:
 		_light.parallel().tween_property(air, "ambient_light_energy", step[3], time * step[0])
 		_light.parallel().tween_property(window, "light_energy", step[4], time * step[0])
 	_light.parallel().tween_property(window, "light_color", Color("#C3CBE0"), time * 0.55)
+
+
+## The travelling lead is folded into a loop, with the brass clip at the low end.
+var lead: Node3D
+var carrying_lead := false
+
+
+func lay_lead() -> void:
+	lead = Node3D.new()
+	add_child(lead)
+	var loop := MeshInstance3D.new()
+	var leather := TorusMesh.new()
+	leather.inner_radius = 0.116
+	leather.outer_radius = 0.16
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color("#BD5252")
+	leather.material = red
+	loop.mesh = leather
+	loop.rotation.x = PI / 2
+	loop.scale.z = 1.66
+	lead.add_child(loop)
+	var clasp := MeshInstance3D.new()
+	var clip := BoxMesh.new()
+	clip.size = Vector3(0.065, 0.14, 0.05)
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color("#FAC388")
+	clip.material = brass
+	clasp.mesh = clip
+	clasp.position.y = -0.29
+	lead.add_child(clasp)
+	lead.global_position = Vector3(3.5, 0.05, 0.74)
+	lead.rotation.x = -PI / 2
+
+
+func fetch_lead() -> void:
+	hang_up()
+	var r: Walker = draft.room.rook
+	var wick: Walker = draft.room.wick
+	var t: Tween = draft._begin_gesture()
+	draft._close_up(Vector3(2.2, 0.52, -0.58), 26, 18)
+	_pose(t, r, "", "down")
+	_walk(t, wick, Vector3(2.87, 0, 0.74), 0.86, Vector3.RIGHT)
+	_pose(t, wick, "search", "right")
+	t.tween_interval(0.23)
+	t.tween_callback(func():
+		carrying_lead = true
+		lead.rotation.x = 0
+		draft._gesture_sound("chain"))
+	_pose(t, wick, "alert", "right")
+	t.tween_interval(0.3)
+	_walk(t, wick, Vector3(1.83, 0, -0.82), 0.82, Vector3.RIGHT)
+	_pose(t, wick, "sit", "right")
+	_pose(t, r, "", "left")
+	t.tween_callback(r.face_toward.bind(BESIDE))
+
+
+func take_lead() -> void:
+	var t: Tween = draft._begin_gesture()
+	_pose(t, draft.room.rook, "reach", "left")
+	t.tween_callback(func(): carrying_lead = false)
+	t.tween_property(lead, "global_position", STAND + Vector3(-0.44, 0.62, 0.15), 0.45)

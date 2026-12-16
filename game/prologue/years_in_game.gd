@@ -16,3 +16,11 @@ func play() -> void:
 		6: await _telephone()
 		7: await _last_bus()
 	_forget_rehearsal()
+
+
+func _dialogue_closed(label: String) -> void:
+	super(label)
+	if label == "d6_lead":
+		Game.state.set_flag("postponed_visit")
+	elif label == "d6_case":
+		Game.state.set_flag("postponed_visit", false)

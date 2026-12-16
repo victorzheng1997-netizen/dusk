@@ -36,12 +36,23 @@ func _open(place: String, young: bool, fit := true, pending := false) -> void:
 ## Harbour saves when the boots line closes, before the footstep and fade.
 func _dialogue_closed(label: String) -> void:
 	super(label)
+	match label:
+		"d1_string": Game.state.set_flag(Memories.STORM)
+		"d1_supper": Game.state.set_flag(Memories.SUMMER)
+		"d1_posters": Game.state.set_flag(Memories.SEARCH)
 	if label == "d1_boots":
+		_clear_memories()
 		_forget_rehearsal()
 		Game.state.set_flag(LongOpening.FED)
 
 
+func _clear_memories() -> void:
+	for flag in Memories.CHECKPOINTS:
+		Game.state.set_flag(flag, false)
+
+
 func _skip_with(answer: int) -> void:
+	_clear_memories()
 	# Leave this scene through the normal curtain. The rehearsal's skip
 	# would start another director and write to the wrong save slot.
 	_withdraw_skip()

@@ -198,6 +198,9 @@ CONTRACT["chars/wick_city"] = {
     ["pose_" + n for n in "chin happy paws sit sit_blink sit_breathe sniff sprawl".split()]
 }
 
+CONTRACT["chars/child_rook"] = dict.fromkeys(char_names() + ["pose_tap", "pose_sleep", "pose_reach"], (128, 128))
+CONTRACT["chars/young_kit"] = dict.fromkeys(["idle_right_0", "idle_down_0", "pose_coach"], (128, 128))
+
 # Nine years earlier. These actors have their own costumes and gestures.
 CONTRACT["chars/young_rook"] = dict.fromkeys(
     char_names() + ["pose_" + n for n in "ticket reach table lift hold tap offer phone phone_sit sleep".split()], (128, 128))

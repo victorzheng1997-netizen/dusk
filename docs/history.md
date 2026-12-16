@@ -2,6 +2,22 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Childhood artwork | 16 December 2026
+
+Vic chose [Rook A and Kit B](../art/reference/prologue/childhood/rook-kit-ab.png). Rook at six has a listening portrait, a walk cycle and poses for playing with the wool, reaching for Ada and falling asleep. Kit at twelve has five expressions, a pose for cueing the puppy and a separate stance at supper. The older portraits return after each memory.
+
+## Four more prologue scenes | 16 December 2026
+
+The storm introduces Ada as Rook's aunt. The afternoon takes place on the playable quay, with optional conversations before supper. Rook and Grace follow the damp search list from the chapel to the tide gauge. The map records the routes but leaves the later mystery open. In the city Wick brings her travelling lead after Rook cancels a visit. Opus reviewed the four scripts. The revision introduces Grace as Nell's mother, puts Harrow in the search and lets Ada hear the reason for the cancellation.
+
+New checkpoints follow the storm, supper, the poster and the cancelled visit. The seven rehearsal entry points stay the same. The test cap is now about 27 minutes. Reading-speed simulations take about 19 minutes. The actors use existing art, including reduced sprites for Rook at six and Kit at twelve.
+
+## Two evenings with Ada | 16 December 2026
+
+Vic established Ada as Rook's maternal aunt, who raised them from age five. The new opening lets the player find a Mother's Day card, tell Ada about the move and make tea on the last night. Opus reviewed voice and motivation. The card moved to the mending basket, Kit gets an introduction and the ticket hunt now follows up on the argument. Ada's last Sunday call echoes the opening request.
+
+The seven parts keep their save boundaries. Quitting before the boots restarts the first evening. Automated runs covered three choices at reading speed, rapid advances and all three skips. The rehearsal cap allows 15 minutes. A clean copy of b589f6b reproduced three dummy shader allocations on headless shutdown for the full route and two on replay. The rehearsal reports those counts and rejects other errors.
+
 ## Room props, chapel pews and marsh banks | 16 December 2026
 
 The [room props](../art/reference/interiors/clutter.png) and [furniture](../art/reference/interiors/furniture.png) dress five interiors. The inn keeps its keys in view below the jars. Ada's chair and clock keep their interactions. The hanging lantern and wall candle each have a flame tied to their own light.

@@ -54,7 +54,7 @@ func _title(item: String) -> Harbour:
 
 
 func _settled(old_id: int) -> Harbour:
-	for i in 2400:
+	for i in 6000:
 		var h := tree.current_scene as Harbour
 		if h and h.get_instance_id() != old_id and not tree.root.has_node("MapPassage"):
 			return h
@@ -392,7 +392,7 @@ func test_continue_restarts_each_city_scene_at_its_first_line():
 			if h.dialogue.is_open():
 				break
 			await tree.process_frame
-		var opening := {LongOpening.CITY: "d5_start", LongOpening.FLAT: "d6_start", LongOpening.BUS: "d7_bus"}
+		var opening := {LongOpening.CITY: "d5_start", LongOpening.FLAT: "d6_cancel", LongOpening.BUS: "d7_bus"}
 		T.eq([h.map_id, h.dialogue._label], [id, opening[id]])
 		T.eq(_answers(Game.state), ["miss_pups"])
 		T.ok(not Game.state.has_flag("d_jean_away"))
@@ -433,3 +433,29 @@ func test_chapter_one_remembers_only_calls_that_were_played():
 		T.eq(Game.story.ada_grave.any(func(op): return op.get("text", "") == "I never told you what Wick did on Sunday."), heard)
 		T.ok(not Game.story.has("d1_start"))
 		_end()
+
+
+func test_postponed_visit_resumes_on_sunday_without_repeating_friday():
+	_begin()
+	_write(["long_opening", "prologue_pending", "funeral_pending", "miss_ada", "packed_ticket"], LongOpening.FLAT)
+	var h := await _title("Continue")
+	var years := h.get_node("Years")
+	years.auto = true
+	years.fast = true
+	var heard := []
+	h.dialogue.closed.connect(func(label): heard.append(label))
+	for frame in 1800:
+		if "d6_lead" in heard:
+			break
+		await tree.process_frame
+	T.ok("d6_friday" in heard and "d6_lead" in heard)
+	T.ok(_saved().has_flag("postponed_visit"))
+	h = await _title("Continue")
+	for frame in 300:
+		if h.dialogue.is_open():
+			break
+		await tree.process_frame
+	T.eq(h.dialogue._label, "d6_start")
+	T.ok(h.get_node("World/Letter").visible and not h.has_node("Case"))
+	T.eq(_answers(Game.state), ["miss_ada"])
+	_end()

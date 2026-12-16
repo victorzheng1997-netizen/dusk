@@ -280,7 +280,7 @@ func test_an_old_unmarked_rehearsal_starts_again_instead():
 			break
 		await tree.process_frame
 	T.eq([draft.part, draft.room.map_id], [1, "cottage"])
-	T.ok("Five in the morning" in draft.room.dialogue._plain)
+	T.ok("Rook is six" in draft.room.dialogue._plain)
 	draft.free()
 	_end()
 

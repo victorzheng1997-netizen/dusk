@@ -191,7 +191,7 @@ func refresh() -> void:
 ## For Game.saving: where Rook stands goes in the save.
 func _record_rook() -> void:
 	Game.state.map = map_id
-	Game.state.position = rook.global_position
+	Game.state.position = Vector3.INF if has_node("Feed") else rook.global_position
 	Game.state.facing = rook.facing_vec
 
 

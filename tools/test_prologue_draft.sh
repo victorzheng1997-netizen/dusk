@@ -5,10 +5,10 @@ set -eu
 cd "$(dirname "$0")/.."
 log=$(mktemp "${TMPDIR:-/tmp}/dusk-rehearsal.XXXXXX")
 trap 'rm -f "$log"' EXIT
-export GODOT_ARGS="--headless --fixed-fps 60 --quit-after 45000"
-# The unmodified churchyard also emits one dummy renderer RID on headless
-# shutdown. Keep that diagnostic visible and fail on any additional errors.
-dummy="^ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit[.]$"
+export GODOT_ARGS="--headless --fixed-fps 60 --quit-after 96000"
+# Godot 4.7.2 headless shutdown baseline, measured on b589f6b. The replay
+# skips the city. Keep both diagnostics visible and reject other errors.
+dummy="^ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit[.]$"
 for mode in reading rapid; do
 	set --
 	if [ "$mode" = rapid ]; then set -- --fast; fi
@@ -35,6 +35,7 @@ for mode in reading rapid; do
 done
 
 # The replay menu must hand off the chosen memory, even on rapid Confirm.
+dummy="^ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit[.]$"
 for choice in 0 1 2; do
 	case "$choice" in
 		0) memory=miss_kettle ;;
@@ -50,5 +51,5 @@ for choice in 0 1 2; do
 		cat "$log" >&2
 		exit 1
 	fi
-	grep '^PASS ' "$log"
+	grep -E "^PASS |$dummy" "$log"
 done
