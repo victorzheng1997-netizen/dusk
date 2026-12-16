@@ -1,19 +1,21 @@
 # Chapter 2 | Four decisions
 
-**Options for Vic, 12 December 2026. Full spoilers. Nothing here is canon until Vic and Astra approve it.** Claude wrote this from the playable Chapter 1 scripts, the [storyboard](storyboard.md) and the [character bible](character-bible.md). Read it after your playtest, because it will colour who you suspect.
+**Options for Vic, 12 December 2026. Full spoilers. Vic settled decision 2 and Kit’s private history on 16 December. Vic approved [Option D](#d-the-brothers) and Sam’s history. Scene wording remains provisional. Vic approved trust-dependent disclosure for Kit. Vic approved the [split inheritance](#4-who-gets-the-house).** Claude wrote this from the playable Chapter 1 scripts, the [storyboard](storyboard.md) and the [character bible](character-bible.md). Read it after your playtest, because it will colour who you suspect.
 
 Neon has reviewed this version's first draft and disagrees with me on the first decision. Both views are below.
 
-## The short version
+[Preproduction plan](chapter-2-preproduction.md) · [Interactive desk rehearsal](chapter-2-rehearsal.html) · Both contain spoilers.
+
+## Earlier recommendations
 
 | Decision | Claude's pick | Neon's pick | Changes to Chapter 1 |
 | --- | --- | --- | --- |
 | 1. Who had Ada killed? | **The other S.H.**: the mayor's brother. The mayor is covering for him. | **The mayor, who never said it out loud.** | Claude's: one new face in the back pew and one rarely seen line. Neon's: none. |
-| 2. What did Ada know? | She asked once and accepted the answer. | Same | None |
+| 2. What did Ada know? | **Settled.** She suspected neglect and sold again. | See decision 2 | None |
 | 3. What does Kit say in the morning? | Half of it. Ada asked her to come, and she was at work. | Same | None |
 | 4. Who gets the house? | Kit. Rook's room stays Rook's. | Same | None |
 
-Decision 1 comes first. It changes who walks into Chapter 2.
+The table records earlier recommendations. Vic chose D for the order, the timing of Kit’s disclosure and the inheritance.
 
 ## 1. Who had Ada killed?
 
@@ -57,7 +59,31 @@ What makes this worth considering is that **the player makes the same mistake Ro
 - **The rule that keeps it fair:** Silas never claims the payment. Shown the slip, he says, "That's the rescue fund." It's true, and Rook hears a confession. My first draft had him say he approved it. Neon pointed out that a player who's been lied to hasn't made a mistake.
 - **Chapter 1:** put Sam in the back pew. Change one line that only very old saves reach, where Rook calls the tobacco "the mayor's blend".
 
-### How to choose
+### D. The brothers
+
+**Approved history · [Sam’s sheet](sam.html).** Silas says “Ada can’t make that meeting.” Pike hears him and sees him leave. Silas could be asking Coyle to deny Kit leave. Only after Silas leaves does Coyle tell Sam he has already refused. Kit cannot reach Ada. Sam fears she will go to the police anyway. Sam decides to have her killed. Coyle carries it out. Later Silas learns what happened and protects Sam again, as he did after Nell died.
+
+**What Sam knew.** In Chapter 2 the buy-back billing index bears Sam’s processing mark from the week before the pier. He recognised the old animal. In Chapter 3 Grace recalls asking the clerk, who now looks after the original search records, whether a description of Nell’s hair survived. She told him why Ada’s question had rattled her. Grace never saw the collar. Sam suspects a discovery without knowing what Ada has or whom she will tell. The vet alone supplies the clinical note to Rook. Keep Kit unaware of Ada’s purpose.
+
+**Why Sam thinks he can do it.** Ten years ago, Silas sent the search away from the cannery when Sam admitted he’d been there. This time Sam counts on the same protection. He knows Ada well enough to know that an appeal to family loyalty will fail. He is more afraid of what she’ll tell Grace than of what Silas will think of him.
+
+| When | What the player can test | Where to stop |
+| --- | --- | --- |
+| Service and office | Cast Sam as the back-row laugh. Keep the Wednesday story. Sam smokes the pipe. He shares Silas’s house, handles the ledger and searched the cottage with Pike. Confirm the council visitor through the search log. | A shared smell puts no one at the pier. Leave the warm chair and Tobias’s shadow count open. |
+| Counter | Silas signs the request in full. Sam initials its receipt. Let players compare both with A17 immediately. Sam acknowledges processing Pike’s payment if asked. | The signed accident report at 4:10 and recovery at 6:10 establish timing. The matching reference connects the payment. Neither establishes a plan before midnight. |
+| Counter and hearing | Show a numbered stub for an overnight pier repair in the council works register. Writing the ticket makes two copies. Dispatch binds the white original into the daybook. The worker keeps the blue carbon for pay. Let Rook request both now. The hearing prompts a second look only if needed. | A repair can be ordinary. The stub gives the player the number to follow. |
+| Before the Chapter 7 choice | The original books timber for two pier-end boards **before midnight**, initialled S.H. under Sam’s staff number. Match the issue number with the yard delivery docket for the 5:05 cart. A dock worker kept the matching blue ticket to claim unpaid night rates. They heard Sam tell Coyle, “I want Ada dead. Do you understand me?” Pike independently places the three men together and saw Silas leave first. | The worker supplies the words. The copies document a single booking. The independent dispatch clerk remembers Sam bringing it in before the shift change. Establish the worker’s sightline and the clerk’s shift in earlier visits. No inference from initials alone. |
+| After the manifest | The vet’s return call reached Silas directly. The practice kept the collection request. Before the rescue, Rook presents the advance booking to Silas without naming the worker. He acknowledges Sam arranged it. Compare that exchange with his signed finding that Pike organised the operation alone. Pike sees the finding attached to the manifest and agrees to speak. | These are acts of concealment. Neither proves what Silas intended when he left. |
+
+**Continuity pass before production.** In the pre-service fallback in [cannery.dlg](../../game/story/cannery.dlg) remove the assertion about the mayor’s blend and saucer. In [case_pages.gd](../../game/case/case_pages.gd) record the shared scent without attributing ownership. At the counter the player can ask Sam about his pipe. Keep Wick’s observation distinct from Rook’s guess. If the player missed Pike’s cart account, the delivery docket supplies the time. Ferris’s missing crew took the timber. The cards alone cannot establish who went. Pike is the sole organiser on paper. Silas later admits Coyle’s involvement while denying either brother had a part.
+
+**Getting the witness on both routes.** Introduce the worker at the Chapter 2 counter disputing the night rate. Their hours were paid at the ordinary rate, consistent with the ledger. Give them a reason to risk speaking. In Chapter 5 they let Kit copy the ticket but refuse to talk on the premises. When Coyle announces the move in Chapter 7, they realise he means to leave the crew behind to answer for it. They agree to meet Rook away from the works. Obtain the account before the rescue choice. If the player follows the paperwork early, let them identify the booking and approach the worker early. Keep the initial refusal and its reason visible.
+
+**Final question.** Let the player put Pike’s account beside the worker’s. If Rook attributes the explicit order to Silas, Pike interrupts at the point Silas left. Return the player to the two accounts. An accurate statement keeps Sam responsible and leaves Silas answerable for what he did afterwards. Give Grace separate evidence about the search through her map and the original dispatch instructions.
+
+**Stress test.** Play without Lettie’s confidence, Ferris’s page or Coyle in custody. Ask who actually heard each sentence, who signed which document and why the witnesses can now speak. If a player identifies Sam in Chapter 2, let that change Rook’s questions. Never force a false accusation to make the hearing work.
+
+### Earlier assessment of A, B and C
 
 **Pick C if you were certain it was the mayor and you'd enjoy writing Sam.** Pick B if you had doubts, or if a new lead suspect sounds like a lot to carry. I lean towards C, but not by much. Neon's case for B is a good one: no new cast, a villain who stays frightening, and an ending that tests the same flaw in Rook.
 
@@ -65,19 +91,21 @@ I'd leave out Lettie, Tobias, Ferris and Bryony as the killer. Chapter 1 clears 
 
 ## 2. What did Ada know?
 
-Players spend Chapter 1 loving her. This decides how much that costs. The storyboard already says she kept selling animals to Coyle after the first hurt ones came back.
+**Canon, 16 December 2026.** Vic approved [Ada’s character sheet](ada.html). This replaces the earlier version of B where she accepted one answer and never asked again.
 
-| | What she knew | What it does |
-| --- | --- | --- |
-| **A. Nothing** | She found out the week she died. | Keeps her spotless. Contradicts the storyboard, and leaves Rook and Kit with nothing to face. |
-| **B. She asked once (my pick)** | The first animal came back torn. Coyle said it was an accident on the marsh. She wrote that in the kennel book and didn't ask again. | She's still the woman we met. She also looked away, like everyone else in town. |
-| **C. She knew about the fights** | She needed the money, and some of it helped Rook in the city. | The hardest version for Rook. It may sour the kitchen, the boots and the phone calls that make Chapter 1 work. |
+1. **First return.** Rook has already moved away. Ada believes Coyle’s account of old wire on the marsh. She records it and calls twice about the animal’s appetite.
+2. **Second return.** Ada measures the wound and writes “C. says van door.” She suspects neglect and asks to see where he keeps the animals. He offers to show her after the weekend.
+3. **Friday.** Kit has made a bed in the washhouse. Ada could wait. She sells Coyle another animal anyway. The winter feed bill is due, she hates asking for more time and she believes staying on good terms gives her a way to check on the animals. On Monday he’s out when she calls. She lets it go.
 
-B gives the player something to do. In Chapter 2 Kit turns to the right page, and we read Ada's own entries. The first return gets three lines. The next gets one. After that she only writes the date. Nobody has to explain it.
+**At the table.** Kit opens the book. Match the two tags to the treatment cards. The detailed second entry sits directly above Friday’s sale. Later entries grow shorter. The dates prove she sold again after recording both injuries. The records cannot establish her motive. At the time of the sale Ada still knew nothing of the fights or Nell’s death.
 
 ## 3. What does Kit say in the morning?
 
-If the player was open with Kit and later asked about midnight, she says, "Can we talk tomorrow? When Mum's home?" Chapter 2 has to keep that promise. The storyboard holds her full confession until Chapter 5.
+**Approved D · Trust determines when Kit speaks.** Keep the promised breakfast and let Kit tell Rook privately that she gave Coyle the time and place. Without an appointment, start at the counter. If Rook confided but never asked, a private question can open the full conversation. If Rook asked without confiding, begin with an apology and a partial account. Otherwise start with the tag. Give every player another opportunity at the kennels in Chapter 3. Respecting her boundaries matters. No visible trust score.
+
+In Chapter 5 everyone learns the full account at the latest. After the missing animal, Kit can risk bringing the register herself. On the distant route Rook recovers it at the works and Kit comes forward independently. Keep the handler’s signature and the earlier offer of a shift swap for this chapter. See the [route plan](chapter-2-preproduction.md#2-morning--adas-kitchen-or-the-records-queue).
+
+Earlier alternatives follow.
 
 | | What she says | What it does |
 | --- | --- | --- |
@@ -87,15 +115,45 @@ If the player was open with Kit and later asked about midnight, she says, "Can w
 
 With A, the player can notice what's missing: Rook asks who else knew, and she talks about the animals instead.
 
-**How Coyle found out.** I'd make it as small as possible. Kit asked for the night off. He asked why, she told him the truth, and he said no. It's the kind of thing anyone would say to a boss. She couldn't reach Ada to say she wasn't coming, so Ada walked out there expecting her. Kit has worked out the rest. That's why all she can say on the quay is, "I didn't go."
+**Approved history.** [Kit’s sheet](kit.html) settles how Coyle found out. On the morning of her first night with the keys, Kit declined a swap. Later Ada asked to meet without saying why. Kit gave Coyle the time and place when asking to step out. He refused and she couldn’t reach Ada. She still believed she was doing rescue work.
 
-**Why she isn't on Ferris's time cards.** He clocks the dock crew. The animal shift signs its own book, which is the night register players need in Chapter 5. Kit can mention signing it here, so it isn't a convenience later.
+**The records.** Ferris clocks the dock crew. Kit signs the animal ward’s night register. Establish it early. After Ada dies, an animal marked as collected is still in Kit’s care. She starts copying tag numbers. In Chapter 2 she recognises a ward number before opening Ada’s book.
 
 **If she made no promise,** she still comes to find Rook in this chapter. Rook asks around about an ear tag, and she recognises the number.
 
+### Rook tells Kit about the ledger | D approved
+
+Keep this separate from Kit telling Rook about the pier. Once Kit has finished, including any private readback, the kitchen, courtyard and quiet end of the corridor offer a choice to speak now or wait until W42 is safe. Everyone still waiting hears it at the cottage before Kit goes on shift. Never say it at the counter or over the Friday sale. Timing changes no trust, evidence or register access.
+
+Rook saw fight nights, tickets, bets and vet bills. Kit questions the failed placement herself. Neither can identify a patient from those columns. The common address in the optional DAMAGES drawer belongs to the fight venue. It is not the practice taking W42. Rook need never quote Pike.
+
+### Ada’s old dog | D approved
+
+**Writers only.** He is fourteen now. At four, terrified during a bout, he killed Nell. Ada bred him. Use K03 as his provisional kennel mark on the card, breeding book and emergency record. Keep K72, the Friday sale, and W42, the current ward patient, separate.
+
+**The collar.** His original heavy leather identification collar came off after the incident. It spent ten years with his old equipment. Coyle was happy to be paid for a dog he no longer wanted to keep. He sent the gear with him, unaware of the gingham caught in a split seam. Ada took the loose scrap and sewed it into her coat hem. The lining protected the remaining thread. Sam recognised the dog when he processed the payment. Grace’s account of Ada asking about Nell’s hair gave him reason to worry later.
+
+**The proof.** Match the number in Ada’s breeding book and the buy-back record to the handler’s signed emergency treatment entry in Chapter 5. The entry puts the dog in the handler’s care that night. Only the handler’s firsthand account in Chapter 6 establishes what happened to Nell. The case must hold without the thread.
+
+**His home.** Ada arranged foster care outside Greyhallow without asking Kit. The practice follows up in Chapter 3. He stays with his carer permanently. No recruitment, battles or visit reward. Grace decides whether to visit, see a photograph or do neither. See [the Chapter 6 scene](storyboard.md#6--what-ada-knew).
+
+### What happens after collection | D approved
+
+Most placements succeed. The independent marsh pen works with a foster coordinator at East Quay. Families send photographs. When a family needs to give an animal up, Coyle can answer the rescue number and collect him personally. Some returns never reach the pen. Coyle picks animals for the ring before anyone there knows to expect them. The first placement stays on file, accurately recorded. Sam understands the accounts. Silas can point to families the fund genuinely helped.
+
+W42 was booked twice by Sam. Dispatch ticked off yesterday’s whole run without a signature for him. The ward copied that list and closed his care sheet. The driver knows the next handoff, has no part in the diversion and cannot name a final home. Keep W42’s eventual destination unknown. Kit acts because his next dressing is due and nobody has accepted responsibility for it.
+
+The patient with the torn ear once lived with the family in the Christmas photograph. They had to move somewhere that barred animals. They surrendered him healthy to Coyle. Kit learns this in Chapter 5. The call establishes custody and timing. It cannot prove where he was hurt. Keep this patient distinct from W42, the Chapter 4 disappearance and Ada’s old dog.
+
 ## 4. Who gets the house?
 
-Lettie says she'll challenge Ada's will, but nobody has said what's in it.
+**Approved D · Separate inheritances.** Rook receives the cottage and Ada’s personal belongings. Kit receives the kennels, their grounds and enclosures, the office, washhouse, equipment and supplies. Both retain driveway access. Neither has to stay or continue breeding. Ada left each a handwritten letter. Save those for a later intimate moment. Let the will itself carry the news after the Chapter 2 rescue.
+
+Rook always offers help. Let the player offer feed money, morning shifts and repairs, or cottage space. Kit can accept, refuse or set terms. She can welcome a contribution without making winter feed depend on one person again. Keep a promise to help separate from a promise to stay.
+
+Lettie’s threatened challenge lands primarily on Rook. They can help her investigate the debt to Silas. Lettie decides how to address it. Keep Kit unaware of the inheritance until the reveal.
+
+**Earlier alternatives**
 
 | | The will | What it does |
 | --- | --- | --- |
@@ -103,13 +161,13 @@ Lettie says she'll challenge Ada's will, but nobody has said what's in it.
 | **B. Kit (my pick)** | The house and kennels go to Kit. Rook's room stays Rook's. | Rook is hurt, then has to admit it's right. They left. Kit stayed. |
 | **C. Split between them** | Both have to agree on what happens next. | Fair, but mostly paperwork. |
 
-B fits a scene already in the prologue. Young Rook says, "I thought you were going to ask me to stay and run the kennels." Ada answers, "I've got help. I just want to know how many potatoes to peel."
+B fits a scene already in the prologue. When Ada asks about Sunday dinners, young Rook asks, "Is that you asking me to come home?" Ada answers, "I just want to know how many potatoes to peel."
 
-Lettie's challenge gives Kit something to lose. I'd leave out any suggestion that Kit killed Ada for the house. She didn't know it was coming to her, so the suspicion would last about a minute.
+Under the earlier B, Lettie’s challenge would have affected Kit directly.
 
 ## Lead writer review | 13 December
 
-**Working preference, pending Vic.** I lean towards B for the first two decisions, A for the morning and B for the house. Keep Claude's alternate below until after the blind playtest. Certainty about a suspect alone doesn't tell us whether a reveal works. Ask the player which pieces of evidence got them there and what would change their mind.
+**Earlier preference, before D.** For the remaining decisions I lean towards B for the order, A for the morning and B for the house. Keep Claude's alternate below until after the blind playtest. Certainty about a suspect alone doesn't tell us whether a reveal works. Ask the player which pieces of evidence got them there and what would change their mind.
 
 * **The order.** With B, let the player reconstruct the actual words Pike heard, then prove what happened independently. Give them a satisfying way to show intent through a later choice, such as who authorised the cover-up after learning exactly how Ada died. A player who reports the words honestly should be able to finish the case. Don't make an ambiguous sentence carry the entire ending.
 * **Fairness if we choose C.** Put the clerk in ordinary contact with the player early. Give him a reason to matter beyond his initials. Let a curious player compare two examples of the handwriting as soon as both are in hand. The hearing can prompt a second look for everyone else. Check the notebook's claim about whose tobacco it is and the old-save fallback as well as the spoken scene.
@@ -118,16 +176,16 @@ Lettie's challenge gives Kit something to lose. I'd leave out any suggestion tha
 * **Trust.** If pressed about who knew, let Kit set a limit out loud. Try “I can tell you where I was. Can we leave the rest till I've got them out?” Let Rook ask which animals. Give Kit a credible safety concern now and a change in circumstances before Chapter 5. Don't replay the same refusal for three chapters.
 * **The house.** Let the first breakfast belong to Kit and Rook. Give the letter its own return to the cottage after the rescue, away from the book and the last phone call. Make room for Rook to be hurt even if they agree. Establish what access Kit actually has while Lettie considers a challenge.
 
-## How Chapter 2 could play
+## Earlier route for A, B and C
 
 This uses Claude's picks. It needs two new places: the council records room and a holding pen on the marsh. The cottage, the quay, the inn and the marsh are already built.
 
 1. **The door.** Silas comes in alone, without raising his voice. "That's the rescue fund," he says. Rook asks him to sign something and he does. It's his full name, and the slip only has initials, so it proves nothing either way. Rook says so.
 2. **Breakfast.** Kit talks, if she promised to. Pip wants the toast.
 3. **The records room.** Sam finds the right drawers, remembers Ada's Wednesdays and gives Wick half his sandwich. He initials the request form. Players already know the animals were fighters. What they learn by matching ear tags to vet bills is **where the animals came from: Ada's kennels.**
-4. **The kennel book.** Kit turns to the page before Rook has finished explaining how the book works. We read Ada's entries get shorter.
+4. **The kennel book.** Kit turns to the page before Rook has finished explaining how the book works. The Friday sale sits just below the second injury. Only later do the entries get shorter.
 5. **The driver.** A fight on the marsh road with the man who moves the animals. He drops the keys to the pen.
-6. **The holding pen.** Wick tracks the van. One fighter won't come out. The player can wait, let Wick lie down, or send in a friend. Its tag leads to a vet's treatment card: last week Ada bought back one of her old dogs and asked the vet to keep its collar. This could be the next creature to join, so the party would need a way to make room.
+6. **The holding pen.** Wick tracks the van. One fighter won't come out. The player can wait, let Wick lie down, or send in a friend. Its tag leads to a vet's treatment card: last week Ada bought back one of her old dogs and asked the vet to keep its collar. The approved version below separates the ward animal from the old dog. The practice calls after the transfer.
 7. **The last line.** Rook rings the vet. The collar's still there. Someone from the council has already phoned to say they'll collect it.
 
 The will needs a quiet moment too, as a letter from Lettie's lawyer at breakfast or after the kennel book.
@@ -146,7 +204,7 @@ The will needs a quiet moment too, as a letter from Lettie's lawyer at breakfast
 6. **At the pen.** One frightened animal holds back. In the kitchen the player waited for Wick. Here they can step back and let her do the waiting. Allow a quiet route with just Wick, including after a battle. The treatment card stays available regardless of recruitment or party capacity. Check who can safely take the animal tonight.
 7. **Back home.** Give the house news space, then return control. Let the player place the call about the collar. End on the competing collection request. Keep the vet's number and the next destination in the case file.
 
-**Continuity checks.** Chapter 1 can end without questioning Kit about midnight, without the torn page, without Lettie's confidence and with either seal outcome. Don't assume those conversations. The office ending shows a latch lifting. The case page already names a visitor, so check when that page becomes readable. Decide if the old animal Ada bought back is alive before assigning the tag to a recruit. A treatment record can link two animals without making them the same one. Track Grace's request separately from what the player can prove.
+**Continuity checks.** Chapter 1 can end without questioning Kit about midnight, without the torn page, without Lettie's confidence and with either seal outcome. Don't assume those conversations. The office ending shows a latch lifting. The case page already names a visitor, so check when that page becomes readable. The old dog lives with his foster carer. Keep his record separate from W42’s. Track Grace's request separately from what the player can prove.
 
 ## Loose threads from Chapter 1
 

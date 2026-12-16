@@ -47,6 +47,10 @@ Start with what the person is doing, what they want from the listener and what t
 
 For a new speaker, try having them get Rook out of the rain. Who fetches a towel? Who complains about the floor? Who quietly opens the door? Cover the names and see if the difference survives.
 
+## Character sheet review
+
+Have Opus review each character sheet before presenting it to Vic. Check the character’s voice, relationships and choices against the playable routes and approved history. Verify findings against the scripts, then update the sheet and its printable copy together. Label new ideas and sample scenes clearly. Vic decides what becomes canon.
+
 ## Write the exchange
 
 Read the turns together, aloud. Listen for a real response to the previous line. A plain answer can be the most surprising move in a scene.

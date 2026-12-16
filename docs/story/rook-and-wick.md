@@ -7,7 +7,7 @@ The scene excerpts give the characters' voices. The playable script lives in
 
 | At the start of Chapter 1 | |
 | --- | --- |
-| Rook | 27, they/them. A city detective on compulsory leave, back in Greyhallow for Ada Morrow's funeral. The player can rename them. |
+| Rook | 27, they/them. A city detective on compulsory leave, back in Greyhallow for Ada Morrow's funeral. Player naming is planned. |
 | Wick | 9, female, she/her. A mature Ember and Gloom hound. Ada bred her. Rook has raised her since she was eight weeks old. |
 | Home | A rented flat in the city. Both still understand "home" to mean Ada's cottage on the headland, depending on who says it. |
 
@@ -115,6 +115,8 @@ the bench. Rook nearly called her away. The man was asleep on the ground
 behind the advertising panel. Afterwards Rook found a tracking instructor
 willing to work with them on Sundays. It took weeks to break Rook of the
 habit of steering her towards the answer they expected.
+
+**Twenty-two and four.** At Laundry Row, Jean came upstairs for a screwdriver and found Rook trying to get a cinema refund. The advertised tidal wave had happened between scenes. That started their Sunday matinees. Rook likes cheap disaster pictures, stays for the model makers’ credits and will see the same film twice to watch Jean’s face. They kept meeting at the cinema after Rook moved. The first listing Jean sent after Ada’s funeral was for a comedy. She circled the time. See [Rook’s approved sheet](rook.html).
 
 **Twenty-four and six.** Rook made detective. Wick came along on searches,
 learned to hold her ground in a fight and got very good at getting between

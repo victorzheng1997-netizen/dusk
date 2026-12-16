@@ -2,6 +2,42 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## The Paper Trail rehearsal | 16 December 2026
+
+The [Chapter 2 rehearsal](story/latch-and-breakfast.html) now runs from the latch through the collar call. Vic approved the timing of Rook’s warning to Kit, the old dog’s history and the rescue fund’s genuine placements. Astra integrated those decisions after reviews with Opus and Neon. The [review log](story/chapter-2-review.md) records the final edits and verification.
+
+## Kit and the inheritance | 16 December 2026
+
+Vic approved trust-dependent disclosure for Kit and the [split inheritance](story/chapter-2-options.md#4-who-gets-the-house). Rook always offers help. Kit sets the terms.
+
+## Sam Harrow | 16 December 2026
+
+Vic approved [Sam’s history](story/sam.html) and [Option D](story/chapter-2-options.md#d-the-brothers) after Opus review. His likeness and scene rehearsals remain open.
+
+## Lettie, Bryony, Tobias and Ferris | 16 December 2026
+
+Vic approved the histories of [Lettie](story/lettie.html), [Bryony](story/bryony.html), [Tobias](story/tobias.html) and [Ferris](story/ferris.html) after individual Opus reviews. Rehearsals and proposed player choices remain open.
+
+## Harrow, Coyle and Pike | 16 December 2026
+
+Vic approved the histories of [Harrow](story/harrow.html), [Coyle](story/coyle.html) and [Pike](story/pike.html) after individual Opus reviews. The rehearsals, the order concerning Ada and the identity of the culprit remain open.
+
+## Wick, Pip and Grace | 16 December 2026
+
+Vic approved [Wick](story/wick.html), [Pip](story/pip.html) and [Grace](story/grace.html) after individual Opus reviews. Their private lives and character histories are canon. Rehearsals remain development material. The mystery still needs independent evidence of what Nell wore.
+
+## Rook | 16 December 2026
+
+Vic approved [Rook’s character sheet](story/rook.html) after Opus’s review. The Sunday matinees with Jean and Rook’s habit of putting off difficult conversations are canon. The rehearsals remain development material.
+
+## Kit | 16 December 2026
+
+Vic approved [Kit’s character sheet](story/kit.html) after Opus’s review. The paper races, her habit of committing Mum’s time, the ward job and the circumstances of the pier meeting are canon. The rescue count, the will and how much Kit says the next morning remain open.
+
+## Ada Morrow | 16 December 2026
+
+Vic approved [Ada’s character sheet](story/ada.html) after Astra’s writing pass and Opus’s review. Her life at the Lantern, her habit of taking over and her decision to sell again despite suspected neglect are canon. The chapter outline and decision notes now distinguish her private motives from what the records establish. The rehearsals remain writing material. Playable scenes are unchanged.
+
 ## Dialogue review and voice pass | 16 December 2026
 
 Astra and Opus read the whole playable script, prologue and Chapter 1, as first-time players. The fixes keep Rook from knowing more than the evidence shows: two sawn planks match two new boards, nobody knows when the boards were replaced, and the crew's alibi is unverified, not false. Grace's star now sits at the real marsh tide gauge. Rook never names Bryony to Lettie. Callbacks to the kettle, the boots and the dinner whistle point at moments the player has seen. The storm rain loops under the music. A voice pass followed. Pike hides in the passive until he is cornered, Harrow works a room, and Kit stayed as she was. Nobody says Ada "slipped" any more, so Pike's two accounts don't contradict each other. Notes and the habits to keep are in [the dialogue review](story/dialogue-review.md).

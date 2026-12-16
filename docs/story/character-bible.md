@@ -2,13 +2,13 @@
 
 **Writers and directors only. Full spoilers.** Vic directs. Astra wrote this guide with Claude's character and continuity review and Neon's voice and staging review.
 
-[The kitchen test](#the-kitchen-test) · [Rook](#rook) · [Wick](#wick) · [Kit](#kit) · [Pip](#pip) · [Pairs](#six-relationships) · [The town](#the-town) · [Eight chapters](#eight-chapters) · [Open decisions](#open-decisions)
+[The kitchen test](#the-kitchen-test) · [Rook](#rook) · [Wick](#wick) · [Kit](#kit) · [Pip](#pip) · [Pairs](#six-relationships) · [Ada](#ada-morrow) · [The town](#the-town) · [Eight chapters](#eight-chapters) · [Open decisions](#open-decisions)
 
 Use this alongside the [master dialogue guide](dialogue-and-text.md). Start with the person who would still have something to do if the investigation were cancelled.
 
 * **On screen** refers to the [playable scripts](../../game/story). Even here, check which choices the player made.
 * **Background** draws on [Rook and Wick](rook-and-wick.md) and the opening character notes in the [storyboard](storyboard.md). A writer can know something long before the player does.
-* **Direction** is how we'd write and play them. All sample exchanges, new habits, proposed motives and future scenes are development material. Chapters 2 through 8 remain open to Vic. The chapter table distinguishes the existing outline from our pitches.
+* **Direction** is how we'd write and play them. All sample exchanges, new habits, proposed motives and future scenes are development material. The later scenes remain open. Vic approved the histories of all four leads, [Ada](#ada-morrow), [Grace](grace.html), [Harrow](harrow.html), [Coyle](coyle.html), [Pike](pike.html), [Lettie](lettie.html), [Bryony](bryony.html), [Tobias](tobias.html) and [Ferris](ferris.html). Scene rehearsals remain illustrative. The chapter table distinguishes the existing outline from our pitches.
 
 ## The kitchen test
 
@@ -38,6 +38,10 @@ Let Kit start eating. Rook can remember exactly what a child liked and still ask
 
 ## Rook
 
+[Illustrated character sheet](rook.html) · History approved by Vic, 16 December 2026, after Opus’s review. Rehearsals remain illustrative.
+
+**Private life.** Rook and Jean have a standing cinema outing for cheap disaster films. Rook loves watching a friend see the best bit for the first time. They find it easier to promise a story for next weekend than to ask for company today. The habit also buys time when they dread a conversation. Ada heard about the job after the landlady and never heard the truth about the leave.
+
 **Background.** 27, they/them. City detective on compulsory leave. Their aunt Ada raised them at the kennels from age five, after her younger sister died. At seventeen they drew Grace a map on the back of a search list. At eighteen they went to the city with an eight-week-old hound and Ada's boots. They came back for visits. The last two visits they put off are the ones they think about now.
 
 **On screen.** Young Rook is sure they have the ticket until they look at the butter receipt. Nine years later, the same impulse can put words in Lettie's mouth. They can also leave Tobias enough room to tell a story that makes him look bad. Play both abilities. The player gets to decide how much of themselves Rook shares.
@@ -52,6 +56,8 @@ Let Kit start eating. Rook can remember exactly what a child liked and still ask
 
 ## Wick
 
+[Illustrated sheet](wick.html) · History approved after Opus review. Wick used to follow the warm air from vent to vent at Laundry Row. A pause on a walk can be the point of going. She wants her mornings back, sometimes wants the bed to herself and needs room to listen to the stairs without Rook explaining every footstep.
+
 **Background.** Nine, she/her. Ember and Gloom hound. Rook has moved Ada's burgundy ribbon from collar to collar. Wick found a missing neighbour behind a bus shelter by lying down where Rook nearly called her away. A winter with a broken boiler taught her where Rook likes to put cold fingers.
 
 **On screen.** She knows the way home, waits for Ada on the stairs and refuses a new ribbon. She wants both pillows. When Rook offers to check her paws, she says “Yours first.” She was in the city when Ada died. Gull saw what happened at the pier.
@@ -65,11 +71,15 @@ Let Kit start eating. Rook can remember exactly what a child liked and still ask
 
 ## Kit
 
-**Background.** 22, she/her. Third lead. She grew up around the kennels and was thirteen when Rook left. They're family by habit. She and Ada nursed Pip back to health. Her night work for Coyle matters to the outline. A first-time player at the cottage hasn't been told about that job.
+[Illustrated character sheet](kit.html) · History approved by Vic, 16 December 2026, after review with Opus. Rehearsals and rescue numbers remain illustrative.
+
+**Background.** 22, she/her. Third lead. She grew up around the kennels and was thirteen when Rook left. They're family by habit. She and Ada nursed Pip back to health. She works nights in Coyle’s animal ward. A first-time player at the cottage hasn't been told about that job.
 
 **On screen.** She folds the order of service into a boat. At the cottage she loses her carefully rehearsed condolence the second she sees Wick's grey nose. She has already got the last two puppies home inside her coat. She tried turning the lights out at Ada's, got outside, then went back in. When pressed, she can tell Rook exactly who they sound like.
 
-**Direction.** Kit can get three people to turn up with blankets before admitting she needs somebody to sit with her. She likes a small conspiracy, especially with whoever is getting told off. Give her a life after a shift. Try a standing game with Mum of folding terrible paper boats from receipts and racing them in the gutter. Kit insists the losing boat had the better design.
+**Direction.** Kit can get three people to turn up with blankets before admitting she needs somebody to sit with her. She likes a small conspiracy, especially with whoever is getting told off. Kit and Mum race folded receipts in the gutter. Mum insists the penny still counts if it arrives in the same wave as the boat. Kit wants Rook there to judge.
+
+**Private history.** Kit will volunteer Mum for the morning feed before letting someone else finish her shift. She joined the ward after Ada’s Friday sale, believing it was rescue work. She declined a swap on the morning of her first night with the keys. Only later did Ada ask to meet at midnight. Kit gave Coyle the time and place while asking for leave. He refused. Kit couldn’t reach Ada. She signed the ward register, separate from Ferris’s dock cards. After Ada died, she found an animal still in her care marked as collected and started copying tag numbers. She recognises a ward number before she learns who bred that animal.
 
 * **Want and fear.** She wants somewhere injured creatures can recover and leave when they're ready. She's afraid that if she loses access to the works, nobody will notice which animals stop coming back. She hates how relieved she is when Rook takes over and how quickly they assume she needs them to.
 * **Private hurt.** Try letting her resent one missed call more than nine years of distance. She had a story she wanted Rook to hear while it was still funny. Don't invent nine years of abandonment. The Christmas visits matter.
@@ -78,6 +88,8 @@ Let Kit start eating. Rook can remember exactly what a child liked and still ask
 * **Acting.** Fidget with the key while finding the condolence. Hold still when setting a boundary. Give her the delighted portrait when she takes Pip's side. Try counting bowls under her breath while she listens, then starting again when something genuinely surprises her.
 
 ## Pip
+
+[Illustrated sheet](pip.html) · History approved after Opus review. Pip tests leaves and feathers in an eddy, recruits Kit as an audience and keeps her chasing him when she needs to leave. Grabbing a find before he releases it sends him into her coat. The green stone is his to give away. The stream location and gift scene still need staging.
 
 **Background.** He/him. Marsh Brindlefin, Tide and Gale. Age unspecified. Every time Kit released him he came back. Keep [his design](../../art/reference/pip/brindlefin-c.png) and [his scale beside Kit](../../art/reference/pip/kit-and-pip.png) handy. He's Kit's partner. He stays with her.
 
@@ -149,22 +161,51 @@ Kit can coax a trade out of him all day. The first time he gives her something f
 
 Check the sleeve and the timing before using the original button again. If it went back on her coat, choose a different treasure.
 
+## Ada Morrow
+
+**Canon approved by Vic, 16 December 2026.** The [illustrated sheet](ada.html) gives her history, portraits and acting notes. The memories are part of her life. The rehearsals show ways to tell them. Players may never hear every story.
+
+* **A night of her own.** Ada wants one song at the Lantern with the whole room listening. She writes the running order and keeps putting herself last. After three missed turns Kit moves her to third. Ada sings four verses looking at the clock so Kit won't take a glance as a cue to join in. Afterwards she wants to know if anyone stopped eating. Kit's pie went cold.
+* **Being needed.** Ada takes pride in getting there before anyone has to ask. She hates asking for help herself. Rook remembers her retying the search knots with affection. Kit remembers nearly seeing a pup fed twice because Ada checked yesterday's page. Ada can be generous, funny, vain and exhausting in the same evening. With Grace, remember both the risk of raising false hopes and the cost of making her wait.
+* **The sale.** The first documented return comes years after Nell disappeared, with Rook already in the city. Ada accepts the marsh accident. By the second return she suspects neglect. She asks to see the premises and sells again before she sees them. She needs the winter feed money, dreads asking for credit and believes she can keep an eye on Coyle while he still buys from her. Kit had made room in the washhouse. Ada could have waited.
+* **Kit’s rescue work.** Most homes are genuine. Coyle diverts some surrendered animals before they reach the independent pen. Kit’s Chapter 5 call places the torn-ear patient with Coyle before the injury. W42’s missed handoff proves a gap in care only. See [the rescue fund](chapter-2-options.md#what-happens-after-collection--d-approved).
+* **The dog Ada bought back.** At fourteen he lives with his foster carer outside town. He killed Nell ten years ago. Meet him in Chapter 3, match his number in Chapter 5 and hear the handler’s account in Chapter 6. Grace chooses how much contact she wants. He stays out of the party. Keep him separate from K72 and W42. See [the old dog](chapter-2-options.md#adas-old-dog--d-approved).
+* **What to reveal.** At that sale Ada knows about two injuries. She doesn't know about the fights or Nell's death. The books establish the sequence. Her reasoning is private. Keep Pip and Wick's littermates separate from the ring. See [the kennel records](chapter-2-options.md#2-what-did-ada-know) before writing Kit's account.
+
+## Grace Ashby
+
+[Illustrated sheet](grace.html) · History approved after Opus review. Grace plays doubles with Bryony on Thursdays, buys pink flights and wants an away match. She can be hard on a friend who promised to call. Nell used to give a running commentary on the washing into a wooden spoon. Grace knows her own stitching. She still cannot say whether Nell wore a ribbon the night she disappeared.
+
 ## The town
 
-The first column anchors the relationship. The second gives a possible scene to play. Keep unfamiliar people unfamiliar until they've met.
+Vic approved these histories after individual Opus reviews. Rehearsals and future choices remain open.
+
+* [Silas Harrow](harrow.html) wants to earn a comic part on his own merits. The first loan covered a repair. Taking the invoice left Lettie dependent on his figures.
+* [Brann Coyle](coyle.html) wants to be in the family photograph. He pressured Bryony into taking his niece off Sundays. He sometimes feeds Drownbell. Keep that last detail private.
+* [Sergeant Pike](pike.html) sets the parish crossword and shares the Saturday paper with Tobias. He started keeping fight nights free so he could settle Drownbell afterwards.
+* [Lettie Morrow](lettie.html) does alterations and stays in beginners’ ballroom for her partner. She took up Kit’s coat. She never worked on Ada’s kennel coat.
+* [Bryony Hale](bryony.html) enters a local radio competition. Under pressure from Coyle she gave away every Sunday shift to avoid facing him again.
+* [Tobias](tobias.html) grows sweet peas for the summer show. He imagined interrupting a courting couple and being laughed at over breakfast. Whether he told Pike about the lamp remains open.
+* [Ferris](ferris.html) plays the villain at the wrestling club. His habit of deciding for his brother extends to the motorbike. Len remains a rehearsal name. Kit and Ferris recognise each other from shift changes since Ada died.
+
+Character drafts awaiting Vic’s approval include [Gull](gull.html), [Drownbell](drownbell.html), [Nell](nell.html) and [Kit’s mum](mum.html).
+
+Vic approved [Sam Harrow](sam.html) and [Option D](chapter-2-options.md#d-the-brothers). The town clerk lives with Silas and wants a flat over the bakery. He counts on his brother to protect him again.
+
+The middle column anchors the relationship. The last gives a possible scene to play. Keep unfamiliar people unfamiliar until they've met.
 
 | Person | What connects them | Direction to try |
 | --- | --- | --- |
-| Ada | Raised Rook, bred Wick, taught Kit and helped her nurse Pip. | Let Rook remember how Ada could calm a room and Kit remember who cleaned up after. Wick waits for the supper whistle. Pip still chooses the spot where Kit fed him. |
-| Mum | Helped Kit rehearse her condolences and gave up a slipper to a puppy. | Give her a shift, a bedtime and the right to say the house is full. Kit has to ask for space. Rook can offer theirs. |
-| Gull | Ada's companion and Wick's old partner in the biscuit raid. Leads Rook to the planks. | Let Pip try to join an established routine. Gull can want the sleeve held down exactly the way Wick does it. |
-| Grace and Nell | Rook drew the search map. Grace wants a call even if Rook is unsure. Kit was about twelve when Nell disappeared. | Let Grace correct a memory. Ask what Kit actually remembers before assuming the girls knew each other. Neither Wick nor Pip supplies an eyewitness account. |
-| Harrow | Remembers Rook counting coins. His sleeve bothers Wick. | Let Rook enjoy the memory. Kit may know him as somebody whose signature gets a bill paid. The smell alone proves nothing about his orders. |
-| Pike | Gave Kit the key. Told Rook the boats were searching while signing the report. | Kit hears his questioning style in Rook. Wick notices the clenched hand after he leaves. Keep the whole group from arriving at the same judgment at once. |
-| Coyle and Drownbell | Kit risks access to the animals. Wick recognises the smell of herring on the seal's breath. | Let Kit know a feeding routine Rook doesn't. Pip can refuse a doorway. Leave his reason open. The player may have fought the seal or calmed it. |
-| Ferris, his brother and the lad | Ferris fears his brother will take the blame. The lad works with the brother. | Kit could know their break times. Establish which crew she sees before letting her contradict a time card. Rook owes witnesses discretion. |
-| Tobias | Rook can learn what he saw from the lighthouse and what he did next. | Kit can resent the silence without Rook casually naming their source. Give her a reason to reconsider when she has to speak herself. |
-| Bryony and Lettie | Bryony knows Wick's puppy habits. Lettie is Ada's cousin and has her own stake in the house. | Let Bryony feed people without playing referee. Kit may want an answer about the kennels while Rook still can't face clearing a room. |
+| [Ada](ada.html) | Raised Rook, bred Wick, taught Kit and helped her nurse Pip. | Let Rook remember how Ada could calm a room and Kit remember who cleaned up after. Wick waits for the supper whistle. Pip still chooses the spot where Kit fed him. |
+| [Kit’s mum](mum.html) | Helped Kit rehearse her condolences and gave up a slipper to a puppy. | Give her a shift, a bedtime and the right to say the house is full. Kit has to ask for space. Rook can offer theirs. |
+| [Gull](gull.html) | Ada's companion and Wick's old partner in the biscuit raid. Leads Rook to the planks. | Let Pip try to join an established routine. Gull can want the sleeve held down exactly the way Wick does it. |
+| [Grace](grace.html) and [Nell](nell.html) | Rook drew the search map. Grace wants a call even if Rook is unsure. Kit was about twelve when Nell disappeared. | Let Grace correct a memory. Ask what Kit actually remembers before assuming the girls knew each other. Neither Wick nor Pip supplies an eyewitness account. |
+| [Harrow](harrow.html) | Remembers Ada’s chipped dish. His sleeve bothers Wick. | Let Rook enjoy the memory. Kit may know him as somebody whose signature gets a bill paid. The smell alone proves nothing about his orders. |
+| [Pike](pike.html) | Gave Kit the key. Told Rook the boats were searching while signing the report. | Kit hears his questioning style in Rook. Wick notices the clenched hand after he leaves. Keep the whole group from arriving at the same judgment at once. |
+| [Coyle](coyle.html) and [Drownbell](drownbell.html) | Kit risks access to the animals. Wick recognises the smell of herring on the seal's breath. | Let Kit know a feeding routine Rook doesn't. Pip can refuse a doorway. Leave his reason open. The player may have fought the seal or calmed it. |
+| [Ferris](ferris.html), his brother and the lad | Ferris fears his brother will take the blame. The lad works with the brother. | Kit could know their break times. Establish which crew she sees before letting her contradict a time card. Rook owes witnesses discretion. |
+| [Tobias](tobias.html) | Rook can learn what he saw from the lighthouse and what he did next. | Kit can resent the silence without Rook casually naming their source. Give her a reason to reconsider when she has to speak herself. |
+| [Bryony](bryony.html) and [Lettie](lettie.html) | Bryony knows Wick's puppy habits. Lettie is Ada's cousin and has her own stake in the house. | Let Bryony feed people without playing referee. Kit may want an answer about the kennels while Rook still can't face clearing a room. |
 | The city witness and the coat owner | She identified the coat. He lived with the consequences of Rook's report. | Leave them lives beyond Rook's remorse. Wick can bring Rook outside after the hearing. She can't grant forgiveness on his behalf. |
 
 ## Eight chapters
@@ -173,25 +214,24 @@ Only the opening and Chapter 1 are playable. Later chapter anchors follow the [w
 
 | Chapter | Anchor | Character work to try |
 | --- | --- | --- |
-| Prologue | Rook leaves at eighteen with Wick. Kit is thirteen and off screen. | Preserve the two tickets and the choice of hand or knee taps. Don't give Pip a place in this memory without settling his age. |
+| Prologue | Rook leaves at eighteen with Wick. Kit coaches the pup at twelve. She is thirteen when Rook leaves. | Preserve the two tickets and the choice of hand or knee taps. Don't give Pip a place in this memory without settling his age. |
 | 1. The Funeral | Wick waits. Rook investigates. Kit gives up the key. Pip keeps the button. | Let the biscuit negotiation establish the old family joke on both routes. Leave Kit's glance at the works open to interpretation. |
-| 2. The Paper Trail | Harrow claims a rescue fund. Kit recognises a tag and opens the books to the right page. | Honour the promised morning talk if offered. Kit can admit Ada asked her to come, then say what she isn't ready to discuss. On other routes she initiates contact over the tag. Pip stops at the works entrance. Kit lets him go home. |
+| 2. The Paper Trail | Harrow claims a rescue fund. Kit recognises a tag and opens the books to the right page. | Full disclosure at the promised breakfast. Otherwise start with the tag and allow private disclosure through Chapter 3. Pip stops at the works entrance. Kit lets him go home. |
 | 3. The Missing | Kit and Wick revisit the kennels. Grace recognises the stitching. | Put the treat in Kit's pocket before Wick looks. Let Rook tell Grace exactly what they found and ask what she recognises. Pip tries waiting beside Wick for a nervous patient. |
 | 4. The Fire | Rook hears the city tape. Kit goes to work against their advice to track a missing animal. | Let Kit choose someone to check in with after her shift. Pip waits at the gate on his own. Back in the flat Wick keeps trying to get Rook out for their old walk. |
-| 5. The People We Trust | Kit admits giving Coyle the time. Trust changes how the register reaches the player. | Kit comes forward on either route. Rook closes the book when Wick nudges them, then offers Kit the pen when she's ready. Later Pip gives her something without asking for payment. |
+| 5. The People We Trust | Kit goes on record or finishes her account. Trust changes how the register reaches the player. | Kit comes forward on either route. Rook closes the book when Wick nudges them, then offers Kit the pen when she's ready. Later Pip gives her something without asking for payment. |
 | 6. What Ada Knew | Kit asks when the first injured animal returned. The handler describes Nell's death. | Give Kit the harder follow-up about Ada's sales. Rook has to hear it. Let Wick stay near a shaken creature. Keep Pip out of the discovery of the gingham. |
 | 7. The Cost of Truth | Kit names the rescue capacity before the player chooses whether to alert the crew. | Let her refuse an unsafe number. Give Wick time to lie down beside one holdout. Pip chooses to go back with Kit. She planned around what she could promise without him. |
-| 8. The Last Light | Kit's timeline, Pike's account and the false shift expose the order. Coyle's fate depends on the rescue. | Let Kit correct Rook publicly on one detail and see it accepted. Keep each witness's exact limits. Give Wick and Pip a quiet return with the rescued animals while the humans finish. |
+| 8. The Last Light | Pike heard Silas. The dock worker heard Sam. The timber booking predates the death. Coyle's fate depends on the rescue. | Let Kit correct Rook publicly on one detail and see it accepted. Keep each witness's exact limits. Give Wick and Pip a quiet return with the rescued animals while the humans finish. |
 | Home | Kit decides what comes next for the kennels. Wick sleeps beside Gull and asks for a walk. | Rook asks what Kit needs. At the marsh gate Pip goes out of sight. Kit goes on with breakfast. He returns on his own. Give Wick the final walk with nothing to find. |
+
+## Ada’s will
+
+[Approved split](chapter-2-options.md#4-who-gets-the-house). Rook inherits the cottage and personal belongings. Kit inherits the kennels, grounds, office, washhouse, equipment and supplies. They share driveway access. Rook always offers help and Kit decides what to accept. Neither owes Ada a career or a permanent move home.
 
 ## Open decisions
 
-Resolve these before scripting the affected chapters. They're deliberately open here.
-
-1. **Kit's promise and job.** What can she say tomorrow? Why isn't her name evident on Ferris's cards? One option is separate animal-care shifts with their own register. Establish it before the absence becomes convenient. Decide when she first suspected fights and when she knew.
-2. **Kit's disclosure.** The [older brief](../superpowers/specs/2026-12-10-dusk-chapter-1-design.md) has her seeking help for Ada. Another possibility is that she asked Coyle for time off to meet Ada and he refused. Pick one cause for saying the time aloud. The draft in the desk doesn't establish who received a finished copy.
-3. **Ada's responsibility.** Settle what she knew when she continued selling. This determines what Kit fears she's repeating. Don't add a connection between Wick's littermates and the ring without a separate story decision.
-4. **The future of the house.** Who has authority to let Kit reopen the kennels if Lettie challenges the will? She can decide she wants to run a recovery home before she knows whether it can be here.
+When do they read the personal letters? How does Lettie pursue or withdraw her challenge? When can Kit count on using the kennels for rescue beds? Establish access before promising places.
 
 ## Before a scene goes in
 

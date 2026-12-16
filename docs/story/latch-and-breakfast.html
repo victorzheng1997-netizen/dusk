@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Paper Trail | Dusk</title>
+</head>
+<body>
+<script type="text/plain" id="dialogue">
+# Chapter 2 rehearsal. Start at latch with the cottage flags from Chapter 1.
+=== latch
+> Rook covers the slip with one hand. Mayor Harrow comes in sideways, holding the door for Wick.
+> Wick stays between him and the desk.
+harrow(sympathetic): Sorry, girl. I thought you wanted out.
+wick(uneasy): That smoke again. On his coat.
+rook(wary): How did you know I was here?
+harrow(neutral): You can see this light from the quay.
+harrow(solemn): I was hoping to catch you before you took that book away.
+rook(thinking): Let's see which one he recognises.
+* Turn Pike's report round for him. -> report
+* Show him the slip. Keep the number covered. -> slip
+
+=== report
+@set report_first
+harrow(solemn): He's put the time on it, then.
+rook(wary): 4:10. I was on the phone to him. The boats were still looking for her.
+harrow(regretful): What time did they bring her in?
+rook(neutral): 6:10.
+> Rook lifts their hand from the slip glued into the ledger.
+rook(wary): Same number on the payment to Pike. A17.
+harrow(neutral): That's the rescue fund.
+rook(wary): When did the money go through?
+harrow(solemn): You'll need the accounts for that.
+@goto fund
+
+=== slip
+@set payment_first
+harrow(neutral): That's the rescue fund. You've got your thumb over the number.
+> Rook lifts their thumb.
+rook(wary): A17. Same as the report he signed two hours before they brought Ada in.
+harrow(solemn): Can I see?
+> He reads the report all the way down to Pike's name.
+rook(neutral): Can I see what else came out of that fund?
+harrow(neutral): I'll give you the reference.
+@goto fund
+
+=== fund
+rook(wary): What was he rescuing?
+harrow(solemn): Animals. When one comes in hurt, there's a bill at the vet's before there's anybody to pay it.
+rook(neutral): And Pike gets the money?
+harrow(solemn): I can tell you what the fund's for. I'd have to look up what he claimed.
+* Ask him to put it in writing. -> writing
+* Ask to see the accounts yourself. -> access
+
+=== writing
+rook(neutral): Will you write that down for me? The name of the fund and where I can see the books.
+harrow(neutral): I'll have to sign it or they won't let you look.
+@goto pad
+
+=== access
+rook(neutral): I'd like to look through the accounts myself.
+harrow(neutral): You'll need a note from me.
+@goto pad
+
+=== pad
+> Harrow takes a pad from his inside pocket. He writes with it balanced on his palm.
+harrow(fond): Your aunt used to bring a chair.
+rook(neutral): Where?
+harrow(fond): County records. There are three chairs in that corridor. If you're fourth, it's a long morning.
+> He tears off the top sheet and offers it to Rook.
+@set fund_request
+harrow(neutral): Give them this when they open.
+* Lay his signature beside the initials. -> compare
+* Ask him about S.H. -> ask_sh
+
+=== compare
+> Silas Harrow, in full. On the slip, just S.H.
+rook(thinking): His S runs straight into the i. I can't tell from that.
+@goto office_exit
+
+=== ask_sh
+rook(wary): Are these your initials?
+harrow(neutral): They're my initials. I didn't write them.
+rook(wary): Who did?
+harrow(solemn): Take that up at the counter. They'll have the entry.
+@set denied_initials
+@goto compare
+
+=== office_exit
+harrow(solemn): That's Coyle's book. If it goes missing, Pike will have to come and ask you for it.
+rook(neutral): It can stay here. I'm copying the entry.
+> Harrow holds the door again. This time he waits for Rook.
+rook(neutral): I'll be a minute.
+> He lets it close behind him.
+wick(alert): He's stopped.
+> A floorboard creaks outside. Then footsteps down the steps.
+wick(neutral): Now he's gone.
+@if report_first -> note_time
+@goto note_fund
+
+=== note_time
+> County records. When was Pike's payment approved?
+@goto yard
+
+=== note_fund
+> County records. Check the fund account for Pike and other payments.
+@goto yard
+
+=== yard
+> Rook takes their copy of Pike's report, the signed request and a copy of the payment entry. The ledger stays open on the desk.
+* Check on Drownbell before leaving. -> seal
+* Head back to the cottage. -> night
+
+=== seal
+@if wick_helped_seal -> seal_wick
+> Behind the boiler, Drownbell sleeps. The knot's still holding.
+@goto night
+
+=== seal_wick
+> Without opening its eyes, Drownbell shifts over just far enough for Wick.
+wick(comforting): Just for a minute.
+@goto night
+
+=== night
+> At the cottage, Rook hangs up their coat. Wick waits by the kitchen door.
+rook(warm): I know, love. I said we'd eat when we got in.
+wick(neutral): We're in.
+@goto morning
+
+=== morning
+@set office_finished
+@if kit_tomorrow -> kitchen
+@goto queue
+
+=== kitchen
+> Morning. The kitchen handle rattles. Up it goes, and Kit shoulders the door open.
+kit(neutral): Mum's back from work. I've left her with the pups.
+rook(warm): I've made toast. Help yourself.
+kit(sheepish): Can we sit round this side? I keep looking at Ada's chair.
+> Pip gets his front paws onto Kit's knee. Kit gives Rook her toast to hold.
+kit(sheepish): I practised this on the stairs.
+kit(sad): It was me Ada was meeting. Midnight, end of the pier. She didn't say why.
+rook(concerned): You said you didn't go.
+kit(neutral): I was on nights at Coyle's. I look after the animals.
+@goto tell
+
+=== queue
+> Morning. Three chairs outside county records. Kit's on the windowsill. Wick noses the empty chair beside her.
+wick(skeptical): What's wrong with this one?
+@if asked_kit -> apology
+@if kit_confided -> warm
+kit(neutral): Rook, can I borrow your eyes a minute?
+> Kit smooths out a scrap of paper on her knee. The pencil's smudged.
+kit(neutral): Is that last one a two?
+rook(neutral): Yes. W42.
+kit(worried): I was hoping it was a nine. W49 did go home.
+@goto bed
+
+=== apology
+rook(concerned): I'm sorry I put you on the spot about the pier. Anyone could've heard us.
+kit(guarded): Sound carries on that lane. I've heard Pike from our yard.
+> Kit takes Rook to the far end of the corridor, out of earshot.
+kit(sad): Ada wanted me there at midnight. I was at work. I do nights in Coyle's animal ward.
+@set kit_partial
+kit(worried): That's as far as I can go just now.
+* Leave it there. -> drop
+* Ask who else knew. -> boundary
+
+=== drop
+@set kit_limit_kept
+rook(warm): All right. What did you come to look up?
+@goto queue_tag
+
+=== warm
+kit(sheepish): I nearly came to hide at yours last night.
+rook(warm): You can, you know.
+> She unfolds a scrap of paper. W42. She's gone over the four twice.
+kit(neutral): That's one of mine. I work nights in the animal ward at Coyle's.
+* Ask about Ada somewhere private. -> private
+* Leave Ada aside and ask about W42. -> reason
+
+=== reason
+rook(neutral): What's happened to him?
+@goto bed
+
+=== private
+> They step out into the empty courtyard. Kit lets the door shut.
+rook(concerned): Did you hear from Ada the night she died?
+kit(sad): She asked me to meet her at the end of the pier. Midnight. She didn't say why.
+@goto tell
+
+=== tell
+kit(worried): I asked Coyle if I could nip out. He wanted to know how long I'd be.
+kit(sad): I told him where she'd be waiting. I told him what time.
+@if asked_kit -> window
+@goto refused
+
+=== window
+rook(concerned): That's why you looked up at his window.
+kit(neutral): You can see the lane from his office. I didn't want him watching us talk.
+@goto refused
+
+=== refused
+kit(sad): He said no. I couldn't get hold of Ada.
+> Rook's pencil rests on the paper.
+@set kit_told_rook
+kit(worried): Write it down. I'd rather you wrote it than looked at me.
+* Kit told Coyle when and where Ada would be. -> record
+* Kit sent Ada to the pier. -> correct_kit
+* Kit knew what Coyle would do. -> correct_coyle
+
+=== correct_kit
+rook(neutral): You sent Ada to the pier...
+kit(guarded): She asked me to come, Rook. You've got it the wrong way round.
+rook(concerned): Sorry. Let me read it back.
+@goto record
+
+=== correct_coyle
+rook(thinking): She's told me what she said to him. I don't know what she expected him to do.
+@goto record
+
+=== record
+rook(neutral): You told Coyle when and where Ada would be.
+@set kit_private_note
+kit(neutral): Yes.
+* Reassure her. -> comfort
+* Ask who she can talk to. -> listen_kit
+* Tell her you wish she’d said something last night. -> hurt
+
+=== comfort
+rook(concerned): You couldn't have known.
+kit(sad): I know. I keep getting to the bit where I tell him, and I want to stop myself.
+@goto after_tell
+
+=== listen_kit
+rook(concerned): Who've you been able to talk to?
+kit(sad): I got as far as telling Mum I asked for the time off.
+rook(concerned): Do you want me there when you tell her the rest?
+kit(neutral): I'd like that.
+@set sit_with_kit
+@goto after_tell
+
+=== hurt
+rook(grieving): I wish you'd told me last night.
+kit(guarded): I wish I'd managed it.
+> Rook puts the pencil away.
+@ifnot kit_tomorrow -> back_to_tag
+> Rook puts the toast on Kit's plate. The kettle clicks off.
+kit(neutral): I need to go to county records. Will you come with me?
+rook(neutral): Of course. What do you need?
+@goto queue_tag
+
+=== after_tell
+@ifnot kit_tomorrow -> back_to_tag
+> Rook is still holding the toast. There's a neat semicircle missing from one corner.
+rook(wry): Wick.
+wick(neutral): You lowered it.
+kit(sheepish): You can have the rest. Will you come to county records with me?
+rook(neutral): What are you looking for?
+@goto queue_tag
+
+=== back_to_tag
+> Kit takes the scrap out again.
+kit(worried): Can we do something about the little one now?
+rook(neutral): Who's W42?
+@goto bed
+
+=== boundary
+rook(neutral): Did anybody else know about the meeting?
+> Kit reaches into her pocket.
+kit(worried): I've got a patient in bed six who needs moving. Can we leave that till I've got him out?
+* Leave the pier till he's safe. -> respect
+* Ask why it has to wait. -> why_wait
+
+=== queue_tag
+> Kit digs a scrap of paper out of her pocket. W42.
+@goto bed
+
+=== bed
+kit(neutral): He's the little one in bed six. Eats the corners off my towels.
+@if kit_confided -> feed
+@if kit_partial -> feed
+kit(neutral): I work nights in the animal ward at Coyle's.
+@goto feed
+
+=== feed
+kit(neutral): I went in for the early feed once Mum got home. He ate the lot.
+kit(worried): Only somebody signed him out yesterday. Says he went home.
+rook(wary): In the ward book?
+kit(neutral): Yes. The county pays for his dressings. I want to see whose name's on the bill.
+rook(neutral): Do you clock in with the dock crew?
+kit(neutral): We sign a different book. I can show you where I signed in.
+@set ward_lead
+@if kit_private_note -> morning_offer
+@if kit_partial -> morning_offer
+@goto counter
+
+=== morning_offer
+rook(thinking): She works there. She ought to know what I saw in that book.
+* Tell Kit now, while you're alone. -> morning_books
+* Wait until W42 is safe. -> counter
+
+=== morning_books
+@set told_kit_morning
+@goto fight_books
+
+=== fight_books
+rook(concerned): I read Coyle's ledger. Cod, herring, mackerel. Then halfway down the page it says fight nights.
+rook(neutral): Tickets, bets. A whole column for vet bills.
+kit(worried): The ones I look after?
+rook(concerned): I couldn't tell whose bills they were.
+kit(sad): One came back with his ear torn. Coyle said the family couldn't manage him.
+> Kit runs a finger along the edge of the paper.
+kit(worried): I believed him.
+@set told_kit_books
+@ifnot told_kit_morning -> when_read
+kit(neutral): Let's get W42 out first.
+@goto counter
+
+=== respect
+rook(warm): All right. Let's get him out first.
+@set kit_limit_kept
+@goto queue_tag
+
+=== why_wait
+rook(concerned): Why does it have to wait?
+kit(guarded): Because if Coyle finds out I've been talking, he can change the lock before I get back.
+rook(neutral): All right.
+> Kit takes a moment to smooth out the paper in her pocket.
+@goto queue_tag
+
+=== counter
+@if kit_tomorrow -> arrive
+@if kit_private_note -> courtyard_return
+> The clerk opens the window. Kit takes a breath and steps up to the counter.
+@goto at_counter
+
+=== courtyard_return
+> Kit holds the courtyard door for Rook. Inside, the clerk waves them over.
+@goto at_counter
+
+=== arrive
+> At county records, all three chairs are taken. Kit heads straight for the counter.
+@goto at_counter
+
+=== at_counter
+> Kit lays her scrap beside the mayor's request.
+kit(neutral): You do the talking. I'll find the number on the bill.
+@set counter_ready
+@goto records
+
+=== records
+> The clerk's halfway through a sandwich. He folds the paper back from the other half.
+sam(neutral): Is she allowed half?
+wick(hopeful): I like him.
+* Let Wick have half. -> lunch
+* Decline for Wick. -> no_lunch
+
+=== lunch
+@set shared_lunch
+> Wick takes it by the very corner.
+wick(neutral): I like him a lot.
+@goto request
+
+=== no_lunch
+rook(warm): Thanks, she's had hers.
+> The clerk wraps it up again.
+wick(skeptical): I had breakfast.
+@goto request
+
+=== request
+sam(neutral): Which account?
+> Rook slides the signed request under the glass. The clerk reads the number and opens a drawer.
+@if report_first -> date
+@goto account
+
+=== date
+rook(neutral): When did the fund approve Pike's payment? A17.
+sam(neutral): Thursday.
+rook(wary): Do you have a time?
+sam(neutral): Only the date. We don't put the hour down.
+rook(thinking): Same day Pike signed. Could've been before they brought her in or after.
+@goto bills
+
+=== account
+rook(neutral): Can I see the other bills paid out of the same account as Sergeant Pike?
+sam(neutral): Rescue fund. Mind the pins.
+@goto bills
+
+=== bills
+> The clerk sets out the paid bills. A17 is on top. The county kept a carbon of the signed slip.
+> Kit lays her scrap beside the bills. W42.
+kit(neutral): He was in bed six. I changed his dressing myself.
+* W24 · Bed six · Last month -> bed_error
+* W42 · Dressing · Litter M8 -> matched
+* W41 · Dressing · Litter T3 -> dressing_error
+
+=== bed_error
+kit(neutral): That's last month's. I've had three in that bed since.
+@goto retry
+
+=== dressing_error
+kit(neutral): They all get the same dressing. Look at the last digit.
+@goto retry
+
+=== retry
+> Kit's scrap reads W42. Which paid bill goes with it?
+* W24 · Bed six · Last month -> bed_error
+* W42 · Dressing · Litter M8 -> matched
+* W41 · Dressing · Litter T3 -> dressing_error
+
+=== matched
+@set matched_bill
+kit(neutral): There he is. Where did litter M8 come from?
+sam(neutral): Tell you in a minute.
+> Kit leans sideways to see the clock behind him. He moves out of the way.
+sam(neutral): Are you due somewhere?
+kit(worried): I need to catch the driver. The ward book says he went yesterday. I fed him this morning.
+> The clerk pushes the telephone through the opening.
+sam(neutral): Ask for dispatch. Tell them you want the driver's copy.
+kit(guarded): They'll ask who said I could have it.
+@set introduced_sam
+sam(neutral): Sam Harrow. I'm the one who said you couldn't last time.
+kit(neutral): I know who you are.
+rook(thinking): Two Harrows. Same initials.
+> Kit dials.
+kit(neutral): Could you check yesterday and today for me? W42. I'll hold.
+> Kit turns away from the queue, a hand over her free ear.
+> Sam finds M8 in the litter index. His finger stops under “Kennels”.
+sam(neutral): Ada Morrow's kennels.
+> Sam starts to close the index.
+* Hold the page at Ada's name. -> ada_index
+* Ask Kit if she remembers W42. -> ada_boarder
+
+=== ada_index
+rook(concerned): Could you leave that open a minute? I want to see the other payments.
+@goto old_cards
+
+=== ada_boarder
+rook(concerned): Did you ever see him at Ada's?
+kit(worried): I don't remember him. She had boarders in and out all the time.
+@goto old_cards
+
+=== old_cards
+kit(neutral): Can we see the older treatment cards under her name?
+> Rook runs a finger down the index. The week before Ada died, one payment runs the other way.
+> Buy-back. A. Morrow paid Coyle. Processed by S. Harrow, town clerk.
+@set billing_index
+rook(thinking): This time she paid him.
+> Sam turns to Kit.
+sam(neutral): When I was a boy I used to haul seaweed back up to her gate. Every Wednesday she'd ask what the job was worth. I always said a penny more than last week.
+kit(sheepish): Did she ever pay it?
+sam(neutral): Once. Spent the whole of the next Wednesday trying to decide whether to ask for another.
+> W08 and W11, two older animals from Ada's kennels. Sam initials the receipt for the request and hands over both cards.
+@set cards
+@set receipt
+> Sam hands the receipt to Rook. Two letters, S.H.
+* Compare the receipt with A17 now. -> compare_sam
+* Stay with Kit until dispatch answers. -> hold
+
+=== compare_sam
+@set compared_sam
+> Rook lays the receipt beside the county carbon of A17. On both, the foot of the H runs back under the S.
+@if denied_initials -> denial
+@goto pike_payment
+
+=== denial
+rook(thinking): Silas said he didn't write them.
+@goto pike_payment
+
+=== pike_payment
+rook(wary): Did you approve a payment to Sergeant Pike? A17.
+sam(neutral): Yes. I'd have to look up how much.
+@set sam_approved
+rook(neutral): I want to know what he did for it.
+sam(neutral): Have you asked him?
+rook(wary): I'm asking the man who paid him.
+sam(neutral): Fair enough. Give me a minute to get the book.
+> Rescue fund. Three entries on Thursday.
+* Read the line for Sergeant Pike. -> pike_entry
+* Check the vet's bill first. -> vet_entry
+* Check the feed merchant first. -> feed_entry
+
+=== vet_entry
+> Two dressings. A vet's invoice is pinned to the page.
+@goto contrast
+
+=== feed_entry
+> Four sacks of meal. A delivery note folded in half.
+@goto contrast
+
+=== contrast
+rook(neutral): Where's the bill for Pike?
+@goto pike_entry
+
+=== pike_entry
+> Sergeant Pike. A17. The rest of the line is blank.
+rook(wary): That's the number on Ada's accident report. What's it doing in the rescue fund?
+sam(neutral): I can put that to the mayor in writing. Shall I put your name down for the reply?
+* Ask for a reply in your name. -> send_question
+* Just take a copy of the entry. -> copy_entry
+
+=== send_question
+rook(neutral): Mine. Send the answer to Ada's cottage.
+@set written_query
+@goto copy_entry
+
+=== copy_entry
+> Sam gives Rook a copy of the page.
+@set payment_copy
+@if dispatch_copy -> exit_records
+@goto hold
+
+=== hold
+> Kit cups a hand over the mouthpiece.
+kit(sheepish): They've gone to look. I can hear somebody trying to whistle with a biscuit in his mouth.
+> Sam reaches through the opening to straighten the phone cord. Wick noses his cuff.
+wick(uneasy): Same smoke.
+sam(neutral): Silas made those. Since I moved in with my brother he's started making my lunch as well.
+rook(thinking): He lives with the mayor. That would explain the smell on both coats.
+* Ask about the tobacco. -> pipe
+* Let Kit take the call. -> dispatch
+
+=== pipe
+rook(neutral): Which of you smokes a pipe?
+sam(neutral): I do. Silas makes me stand out by the bins.
+@set pipe_owner
+@goto dispatch
+
+=== dispatch
+kit(neutral): Sorry, would you read that back? Slowly, please.
+> Kit holds the receiver between herself and Rook.
+dispatch(neutral): W42. Bed six to the marsh pen this morning. Collection from the pen at two today.
+kit(worried): And yesterday?
+dispatch(neutral): Yesterday's down as collected.
+kit(guarded): Who signed for him?
+dispatch(neutral): Hang on. Nobody. I ticked off the whole run when the van got back.
+kit(worried): We copied that list into the ward book.
+kit(neutral): Thank you. Can you send the driver's copy over?
+> Kit hangs up and gives Sam the two dates. He checks both pages of the booking book.
+sam(neutral): I've put him down twice. My fault.
+kit(guarded): I want the driver's copy before you cross anything out.
+kit(worried): If he goes at two, who's going to change that dressing? His care sheet's closed.
+sam(neutral): I'll send a runner for the driver's copy. Did he get his breakfast?
+kit(neutral): Yes. Do you know who's feeding him at the pen?
+> Sam rings the pen.
+sam(neutral): It's Sam at county records. Can you put me through to whoever's doing the feeds?
+> Sam listens, then covers the mouthpiece.
+sam(neutral): They'll feed him. Nobody there does dressings.
+kit(worried): I'd better catch that driver.
+@set dispatch_heard
+@if kit_private_note -> private_risk
+@if kit_limit_kept -> kept_word
+@goto worker
+
+=== private_risk
+> Rook draws Kit aside.
+rook(concerned): If Coyle asks who checked the booking, give him my name.
+kit(guarded): Coyle knows I was the one who fed him. He'll know it was me.
+@goto worker
+
+=== kept_word
+> Kit waits until they're clear of the glass.
+kit(worried): You still want to ask me about the pier?
+rook(warm): We've got till two to find him. Let's get on with it.
+@goto worker
+
+=== worker
+> While they wait for the runner, a dock worker lays a creased carbon on the next ledge.
+worker(neutral): That's the day rate. I was out there all night.
+> The works register opens at a numbered stub. 318. Pier repairs. Wednesday night.
+rook(thinking): The pier. That was the night Ada went out.
+* Ask for both copies of ticket 318. -> tickets
+* Note the number and stay with Kit. -> stub
+
+=== tickets
+rook(wary): What were you fixing out there?
+worker(neutral): Ask me when I've got my wages.
+rook(neutral): Could I see the original and your copy, then?
+worker(neutral): Dispatch binds the white one into the daybook. This blue one's how I get paid.
+rook(neutral): Could I take a look while you're here?
+worker(neutral): I've already lost an hour in this queue. Try me after payday.
+> Rook fills in a request for the original at the works window.
+@set ticket_request
+@goto stub
+
+=== stub
+@set wage_dispute
+> A runner brings Kit the driver's copy. She checks the number and folds it into her pocket.
+@set dispatch_copy
+@if sam_approved -> exit_records
+> Sam is back at his window. Rook still has his receipt.
+* Go back and compare the initials. -> compare_sam
+* Leave the payment question for another visit. -> exit_records
+
+=== exit_records
+@if kennel_lead -> done_records
+kit(neutral): It's only half eleven. We go right past the kennels. Can we check that litter in Ada's book?
+rook(neutral): I can find the marks for you. They're in the front.
+kit(sheepish): They were. Ada filled that page years ago.
+> Kit tucks the two older cards inside the cover of Rook's notebook.
+kit(neutral): I'll show you where to look.
+@set kennel_lead
+@goto done_records
+
+=== return_records
+> Back at the window, Rook asks for the county carbon of A17 again.
+@goto compare_sam
+
+=== done_records
+@end
+
+=== kennel
+@set book_open
+> In the kennel office, Kit wedges the door open with her heel and passes Rook a stack of old exercise books.
+rook(neutral): The index at county records said M8. If we start with...
+> Kit has the book open on the desk.
+kit(neutral): Slide your finger across. All the way to the last column.
+> Litter M8. Breeder, Ada Morrow.
+kit(worried): She bred him. Look, he was only eight weeks when he left.
+@set breeder_checked
+> Rook takes the two older cards out of the notebook. Kit lays them beside an older book from years before she started at the ward.
+kit(neutral): These two had ward numbers as well. Check the injuries first. Then we'll check the marks on the back.
+@goto pick_card
+
+=== pick_card
+> Which card do you want to check first?
+* W08 · Foreleg -> foreleg
+* W11 · Shoulder -> shoulder
+
+=== foreleg
+@set opened_wire
+> W08. Cuts to the foreleg, early April. Which entry fits?
+* 3 April · Old wire on the marsh -> wire
+* 8 April · Back for weighing -> other_wire
+* 11 April · Van door -> reverse_wire
+
+=== other_wire
+kit(neutral): Mrs Bell brought hers in to be weighed. There's nothing here about cuts.
+@goto foreleg
+
+=== reverse_wire
+rook(thinking): That's the shoulder. I'm looking for cuts on a leg.
+@goto foreleg
+
+=== wire
+@set wire_found
+> Kit turns W08 over. K16, the same mark as the entry for 3 April.
+> 3 April. K16 back from Coyle. Old wire on the marsh, he says. Washed and dressed the cuts.
+> 4 April. C. collected. 5 April. Rang about his food. 7 April. Rang again. Eating now.
+rook(warm): She'd ring halfway through your tea and ask if you'd eaten.
+kit(sheepish): Did she ever wait for you to swallow?
+@if door_found -> both_returns
+@goto shoulder
+
+=== shoulder
+@set opened_door
+> W11. Shoulder wound, 3 cm. Which entry fits?
+* 3 April · Old wire on the marsh -> reverse_door
+* 8 April · Back for weighing -> other_door
+* 11 April · Van door -> door_wound
+
+=== reverse_door
+kit(neutral): Those cuts were on his leg. Look for the measurement.
+@goto shoulder
+
+=== other_door
+kit(neutral): That's Mrs Bell's. She came in to have him weighed.
+@goto shoulder
+
+=== door_wound
+@set door_found
+> On the back of W11, K61. It matches the entry for 11 April.
+> 11 April. K61 back from Coyle. Left shoulder, 3 cm. Cleaned and dressed. C. says van door.
+> Asked to see his pens. C. says Monday.
+kit(neutral): See that line in the margin?
+rook(neutral): Three centimetres.
+kit(neutral): She'd draw it the same length so you could hold the page up beside it next time.
+@if wire_found -> both_returns
+@goto foreleg
+
+=== both_returns
+> Kit keeps a finger on the entry for the shoulder.
+kit(worried): Read the next one.
+* Read the line below K61. -> friday
+* Ask Kit what she remembers. -> remember
+
+=== remember
+rook(concerned): Were you here that Thursday?
+kit(neutral): After tea. I thought we'd be keeping the one he was due to collect on Friday.
+@goto friday
+
+=== friday
+@set friday_read
+> Friday 12 April. K72. 3,140 g. Two meals a day, no fish. Weighed after breakfast. Sold to Coyle. Paid.
+rook(wary): That's the next day.
+kit(sad): I know.
+rook(concerned): Could she have kept him over the weekend?
+kit(neutral): Yes.
+rook(concerned): Was there room?
+kit(sad): I'd made him a bed in the washhouse.
+> Rook looks back at the date.
+kit(sad): I came in Saturday and she'd put the towels back.
+* Ask what Ada said. -> said
+* Sit with Kit for a minute. -> stay_kit
+
+=== said
+rook(concerned): Did you ask her why?
+kit(guarded): I didn't ask. I went and did the feeds.
+@goto may
+
+=== stay_kit
+> Kit nudges the other chair out from under the desk with her foot. Rook sits down.
+@set sat_with_kit
+@goto may
+
+=== may
+> Kit turns to May. K75. Coyle. Paid. Below it, K19. Mrs Bell. Weight 2,268 g. Eating well.
+rook(thinking): She still had time to write about Mrs Bell's.
+@goto finding
+
+=== finding
+> What goes in Rook's notebook?
+* Ada knew about the fights when she sold K72. -> knew
+* Ada recorded two injuries, then sold another animal to Coyle. -> supported
+* Coyle caused both injuries. -> caused
+
+=== knew
+rook(thinking): Which entry says she knew about the fights? I've got dates and her notes on the wounds.
+@goto finding
+
+=== caused
+rook(thinking): Coyle gave her two explanations. Who saw either animal get hurt?
+@goto finding
+
+=== supported
+@set sale_recorded
+> Rook writes the three dates beside the finding.
+@if kit_private_note -> readback
+rook(grieving): She weighed him to the gram. Then she let him go.
+@goto pencil
+
+=== readback
+kit(worried): Will you read it back to me? Like you did with mine.
+rook(grieving): She recorded two injuries. Then she sold Coyle another animal.
+@goto pencil
+
+=== pencil
+> Rook sets the pencil in the crease of the book. Wick rests her chin on Rook's knee.
+* Stay a moment with Wick. -> wick_pause
+* Reach for today's paperwork. -> run_sheet
+
+=== wick_pause
+> Rook scratches under her chin.
+wick(comforting): Your hand's cold.
+> Wick brings her tail round.
+@goto run_sheet
+
+=== run_sheet
+@set sheet_open
+> Kit unfolds the driver's copy and smooths it out with both hands.
+@goto recheck_run
+
+=== recheck_run
+kit(neutral): Will you check the stop for me? There are two at the same time.
+* W42 · Bed six to marsh pen · Morning · Complete -> finished_run
+* W41 · South quay · 2 pm · Pending -> wrong_run
+* W42 · Marsh pen · 2 pm · Pending -> marsh_plan
+
+=== finished_run
+rook(thinking): That's how he got to the pen. Which van's taking him away?
+@goto recheck_run
+
+=== wrong_run
+kit(neutral): Right time. That's W41.
+@goto recheck_run
+
+=== marsh_plan
+@set marsh_lead
+kit(neutral): I'll check his tag before the driver signs for him. Can you keep the driver talking?
+rook(warm): I can do that.
+> Kit slips the copy into her pocket. Wick waits for her to go first.
+@end
+=== road
+@set on_road
+> Marsh Road. The van is stopped at the lay-by. The driver has a receipt against the steering wheel.
+kit(neutral): That's him. Show him this. I want it back.
+> Kit hands Rook the driver's copy and takes the footpath with her key to the rescue pen.
+> The driver winds down his window.
+driver(neutral): Mind the door. It comes open all the way or it doesn't come open at all.
+rook(neutral): Are you collecting from the marsh pen?
+driver(neutral): Yes, and I've got three more stops after that.
+> His companion plants itself across the footpath behind Kit.
+driver(neutral): He keeps people off the loading path. You'll have to wait till I've signed.
+rook(wary): I need to get in there before you sign.
+* Show him the two collection dates. -> papers
+* Challenge the driver to a battle for the path. -> challenge
+* Let him drive on and follow the van with Wick. -> follow
+
+=== papers
+@set papers_shown
+rook(neutral): Dispatch had W42 down as collected yesterday. Look who's on your two o'clock run.
+> The driver checks the number on his receipt against the copy.
+driver(neutral): Yesterday? I was on the other run yesterday.
+rook(wary): Have you seen him yet?
+driver(neutral): No. And if he isn't there, that's my name saying I've got him.
+> He pockets the unsigned receipt. His companion settles on the passenger seat.
+driver(neutral): Come on, then. We'll count him together.
+> At the end of the footpath, Kit unlocks the staff gate and waves them through.
+@goto pen
+
+=== challenge
+rook(wary): Can you call him back?
+> The driver whistles. His companion plants its feet.
+driver(neutral): He wants a battle. Are you sure you want to do this?
+> Battle rehearsal. Choose the outcome to try.
+* Back out and show the dates instead. -> papers
+* Win the battle. -> road_win
+* Lose the battle. -> road_loss
+* Withdraw. -> road_withdraw
+
+=== road_win
+@set battle_won
+> The driver whistles his companion back into the cab and steps aside.
+driver(neutral): All right. You can go ahead. I'm coming in with you.
+> Further along the path, Kit turns her key and holds the staff gate open for them.
+@goto pen
+
+=== road_loss
+@set battle_lost
+> Rook kneels beside Wick. The driver gives them room.
+wick(neutral): I want a drink.
+> Rook pours water into a cupped hand. Wick drinks and gets to her feet.
+@goto another_way
+
+=== road_withdraw
+@set withdrew
+rook(neutral): That's enough, love. Come back.
+@goto another_way
+
+=== another_way
+> The driver opens the cab door for his companion. Rook still has the driver's copy.
+* Show the driver the paperwork. -> papers
+* Follow the van with Wick. -> follow
+
+=== follow
+@set followed_van
+> The driver takes his companion along. The van's back door rattles as it disappears behind the reeds. The track forks twice before the next bend.
+> Wick stops at the second fork and lifts one ear.
+wick(alert): I can hear that loose bit on the back.
+> Wick takes the left path. Round the bend, the driver is getting out beside the loading gate.
+kit(neutral): Round here, Rook. I can get us in.
+> Kit unlocks the staff gate. The driver joins them at the bay.
+@goto pen
+
+=== pen
+@set at_pen
+> In the last bay a small animal has pulled the corner of a blanket through the bars.
+kit(neutral): Leave that bit where it is. He likes to get it tucked under him.
+> Kit crouches beside the bars. The tag turns as he leans down to take another mouthful of blanket.
+kit(neutral): W42. That's him.
+> Rook hands Kit the driver's copy. She holds it up for the driver.
+@set tag_checked
+@if papers_shown -> ask_transfer
+rook(neutral): Before you sign, dispatch says he went yesterday. He's on today's sheet as well.
+driver(neutral): Then as soon as I sign for him they'll want to know what I did with the first one.
+@goto ask_transfer
+
+=== ask_transfer
+rook(neutral): Where were you taking him?
+driver(neutral): East Quay. The woman who finds them foster homes signs for him there.
+kit(neutral): I know her. She sends us photos when they settle in.
+kit(worried): Have you got anything there about his dressing?
+> The driver turns the receipt over.
+driver(neutral): Just his number and where to drop him.
+kit(neutral): Will you cross off the pickup if I find him a bed at the vet's?
+driver(neutral): I'll need somebody at the other end to sign for him.
+kit(neutral): There's a phone in the feed room.
+* Go with Kit to make the call. -> phone
+* Stay with W42 while Kit rings. -> watch
+
+=== phone
+> Kit dials with a finger on the number painted above the phone.
+kit(neutral): It's Kit from the ward. Have you got a bed for one tonight? He needs his dressing changed tonight.
+vet(neutral): What's his number?
+kit(neutral): W42. Better hide the good towels.
+vet(neutral): Oh, him. I'll put the old ones down. We've got room.
+@goto confirmed
+
+=== watch
+> Kit goes into the feed room. The driver starts to pull the blanket free, then lets go.
+driver(neutral): He'll take the whole thing through there if he's got the afternoon.
+> The animal backs up one step. Another inch of blanket slips through.
+rook(warm): I don't think he'll need the afternoon.
+> Kit comes back with the practice number written on her hand.
+kit(neutral): They're expecting W42. They'll change his dressing tonight.
+@goto confirmed
+
+=== confirmed
+@set bed_confirmed
+> At the loading gate, Kit signs the transfer for observation. The driver strikes out the pickup, countersigns the transfer and gives Kit the carbon.
+@set pickup_cancelled
+driver(neutral): I'll let East Quay know. We'll go straight to the vet's.
+> Kit opens the bay onto a fenced run. The open carrier sits at the far end. W42 lets go of the blanket and backs into the corner.
+kit(worried): He won't come past all of us.
+* Step back and wait with Kit. -> wait_back
+* Give Wick room to lie down. -> wick_down
+
+=== wait_back
+@set waited_back
+> Rook and Kit move behind the gate. The driver follows. Wick settles beside Rook's boots.
+> A nose appears past the doorpost. Then the blanket.
+kit(sheepish): I washed that this morning.
+@goto carrier
+
+=== wick_down
+@set wick_waited
+> Rook leads the others clear of the opening. Wick lies down against the fence.
+wick(neutral): Tell me when he comes out. I'm not looking.
+> W42 edges past with the blanket. Wick keeps her nose against the fence.
+rook(warm): He's out.
+wick(neutral): I know. He stood on my foot.
+@goto carrier
+
+=== carrier
+> The blanket catches on the lip of the carrier.
+* Free the corner for him. -> help_corner
+* Give him time to work it out. -> his_corner
+
+=== help_corner
+> Rook lifts the caught corner and steps away. W42 pulls the blanket inside.
+@goto safe_trip
+
+=== his_corner
+> W42 puts one foot on the lip, grabs a shorter length and backs in with it.
+@goto safe_trip
+
+=== safe_trip
+> Kit closes the carrier.
+@if followed_van -> loaded
+> The driver brings the van round to the loading gate.
+@goto loaded
+
+=== loaded
+> The driver secures the carrier inside the van.
+kit(neutral): I'll go with him and take the forms in. Shall I come round to yours after?
+rook(warm): I'll put the kettle on.
+> Wick watches until the van is out of sight.
+@goto cottage_return
+
+=== cottage_return
+> At the cottage, Kit puts the carbon on the table. The corner's gone soft where she's been holding it.
+kit(neutral): I made them read the number back before I left. W42. Admitted for observation.
+rook(warm): How was he?
+kit(sheepish): By the time I got out of there he had two blankets.
+@if told_kit_books -> remembered
+@goto fight_books
+
+=== when_read
+kit(guarded): How long have you known?
+rook(neutral): Since last night.
+@goto shift_cover
+
+=== remembered
+kit(worried): I've been thinking about those bills all day.
+@goto shift_cover
+
+=== shift_cover
+rook(concerned): Is there anyone who can take your shift tonight?
+kit(neutral): I want to go in. I've got a whole roomful to feed. I want to see who's still there.
+@set admitted
+@if kit_private_note -> known
+> Kit folds the carbon along the line where she's signed.
+kit(neutral): Coyle gets a copy of this.
+@if kit_limit_kept -> promise_kept
+@goto callback
+
+=== known
+rook(concerned): Will Coyle see your name on that?
+kit(neutral): Yes. He'll see where I've taken him, too.
+@if sit_with_kit -> mum_plan
+@goto ward_walk
+
+=== mum_plan
+rook(concerned): Do you still want me there when you tell your mum?
+kit(neutral): Yes. Before I go to work, if you can.
+@goto ward_walk
+
+=== ward_walk
+rook(concerned): Want me to come in with you for your shift tonight?
+kit(neutral): Walk me as far as the gate.
+@set walk_offer
+@goto callback
+
+=== promise_kept
+kit(neutral): You did leave the pier alone.
+rook(neutral): I said I would.
+kit(neutral): I know. I kept waiting for you to ask.
+@goto callback
+
+=== callback
+> The phone rings in the hall. Kit stays in the kitchen with Wick.
+vet(neutral): Rook? It's the practice. I was filing the transfer Kit brought in and I found another card under Ada's name.
+rook(neutral): Another one from the ward?
+vet(neutral): An old dog she bred. She'd just bought him back. She brought him in last week.
+rook(concerned): Where's the dog now?
+vet(neutral): I only have last week's card in front of me. I'll have to check.
+rook(concerned): Can I have a copy?
+vet(neutral): I'll send one round with the afternoon visits. It'll be addressed to you.
+> Later, a practice envelope comes through the letterbox. Rook opens it in the hall.
+> The old dog's treatment card. Kennel mark K03.
+rook(thinking): Not K72. I'll need one of the older books.
+> In the margin, “Please keep his collar for me. A. Morrow.”
+@set buyback_card
+rook(grieving): That's her writing.
+> Rook runs a thumb over the dent her pencil left on the back.
+@set rescue_done
+@end
+
+=== will
+@set at_will
+> Rook puts the treatment card beside the hall phone. In the kitchen Kit is washing up two cups.
+kit(neutral): Are you going to open that big one? It's getting wet.
+> The solicitor's packet came in the afternoon post. One corner is damp. Both their names are on it.
+* Ask Kit to open it. -> kit_opens
+* Open it together. -> rook_opens
+
+=== kit_opens
+rook(concerned): Would you mind? I keep thinking it's going to start with “Dear Rook”.
+> Kit slides a thumbnail under the flap.
+kit(neutral): It's a copy of the will. Do you want me to read it out?
+rook(neutral): Please.
+@goto terms
+
+=== rook_opens
+> Rook gets the flap halfway up. Kit takes the other end before the paper tears.
+rook(wry): We used to get into her Christmas parcels much better than this.
+kit(sheepish): We used steam.
+@goto terms
+
+=== terms
+> The cottage and Ada's personal belongings go to Rook.
+kit(neutral): It's yours now.
+rook(grieving): I thought I'd be glad.
+> Kit turns the page.
+@set split_read
+> The kennels, grounds and enclosures go to Kit, including the office, washhouse, equipment and supplies. Both can use the drive.
+kit(worried): Could you read that bit again?
+rook(neutral): The kennels and the land they stand on. She's left them to you, Kit.
+kit(sad): She never said a word.
+> Kit traces her name with a wet fingertip.
+kit(sad): “Can I bring this one home?” I'd have my whole speech ready on the walk up here.
+* Tell Kit what you'll miss. -> miss
+* Ask how she made the case for Pip. -> speech
+
+=== miss
+rook(grieving): When I left I was scared she'd ask me to take over.
+> Rook smooths the page with the back of one hand.
+rook(grieving): The last few years, every time she rang I thought she might ask.
+kit(neutral): Would you have come?
+rook(grieving): I don't know. I'd have liked the call.
+@goto terms_end
+
+=== speech
+rook(warm): What did you say about Pip?
+kit(sheepish): I got as far as “He's very clean.”
+kit(neutral): He was sitting in the middle of her washing.
+> Rook smiles. Kit puts her hand over Ada's name at the bottom of the page.
+@goto terms_end
+
+=== terms_end
+> Two smaller envelopes slip out of the packet. In pencil, Rook's name on one and Kit's on the other.
+kit(neutral): I think I'll take mine home.
+> Rook puts theirs in the dresser drawer, still sealed.
+kit(worried): What if I don't want to breed them?
+rook(neutral): There's nothing here saying you have to. Neither of us has to stay.
+kit(neutral): I do want somewhere they can get better. I could start with the washhouse.
+rook(concerned): What would help?
+kit(neutral): How long are you here for?
+rook(neutral): I don't know yet.
+* Offer to help pay for feed. -> feed_offer
+* Offer morning feeds and repairs. -> rota_offer
+* Offer space in the cottage. -> space_offer
+
+=== feed_offer
+rook(warm): I can cover the feed while you get going.
+kit(guarded): And when you go back? I don't want to get to winter and have to ring one person to find out how many I can keep.
+rook(neutral): How about the first order?
+kit(neutral): Half of it. I'll show you the bill before I put it in.
+@set first_order
+@goto drive
+
+=== rota_offer
+rook(warm): Put me on the morning rota. I can fix that washhouse latch while I'm there.
+kit(neutral): I've done the latch.
+rook(neutral): Right. When do you want me?
+kit(sheepish): Four tomorrow at ours. Mum can let you in. I'll still be on shift.
+rook(wry): I'll do it. Tell her I know where the bottles are.
+@set early_feed
+@goto drive
+
+=== space_offer
+rook(warm): You can use the back room here if you run out of space.
+kit(neutral): Could I use it for the clean bedding? Then I'd have the whole washhouse.
+rook(neutral): I'll clear the shelves.
+kit(sheepish): Just the bottom two. I can't reach the top one even with the chair.
+@set linen_space
+@goto drive
+
+=== drive
+@if early_feed -> wake
+kit(sheepish): If I come up early, do I knock now?
+rook(warm): Just give the handle a lift.
+@goto home
+
+=== wake
+kit(sheepish): I'll ring you from work at half past three.
+rook(wry): I do own an alarm clock.
+kit(sheepish): I know. I used to come upstairs and turn it off for you.
+@goto home
+
+=== home
+@set help_agreed
+> Kit sets her sealed letter on the chair beside her coat. Wick follows Rook to the hall.
+@goto hall
+
+=== hall
+> The treatment card is beside the phone. The practice number is at the top.
+* Ring the practice about Ada's note. -> dial_vet
+* Go back to the kitchen. -> kitchen_again
+* Sit on the bottom stair with Wick. -> stair
+
+=== kitchen_again
+@if checked_kitchen -> cups
+@set checked_kitchen
+> Kit taps each cup with a spoon. One gives a dull little knock.
+rook(neutral): What are you doing?
+kit(sheepish): Ada always gave me the good one.
+> Kit turns the cracked cup round, looking for the start of the split.
+kit(sad): I've been using hers all afternoon.
+@goto hall
+
+=== cups
+> The two cups are side by side. Rook leaves them there.
+@goto hall
+
+=== stair
+@if sat_stair -> still
+@set sat_stair
+> Rook sits on the bottom step. Wick looks up the stairs.
+rook(concerned): What can you hear?
+wick(sad): Give me a minute.
+> Rook waits. Wick turns at last and puts her head on their knee.
+@goto hall
+
+=== still
+> Wick makes room on the step.
+@goto hall
+
+=== dial_vet
+@set placed_call
+> Rook dials the number on the card.
+vet(neutral): Surgery. Can you hold on a moment?
+> A drawer slides shut at the other end.
+vet(neutral): Sorry. Go ahead.
+rook(neutral): It's Rook. I've got the card you sent over. Did you keep the collar?
+vet(neutral): Yes. I've got it here in an envelope.
+* Ask to see it. -> view_collar
+* Ask what Ada said about it. -> ada_request
+
+=== view_collar
+rook(neutral): Can I come in and have a look at it?
+vet(neutral): Yes. Hang on, there's a message here.
+@goto council
+
+=== ada_request
+rook(concerned): Did she say why she wanted it kept?
+vet(neutral): No. She made me write her name on the envelope while she watched.
+@goto council
+
+=== council
+vet(neutral): Someone from the council rang after Kit left. They've arranged to pick up anything we're holding for Ada.
+rook(wary): Did they ask for the collar?
+vet(neutral): It says “Personal effects, for the estate.” That's all we've got of hers.
+@set council_collection
+rook(wary): She's left her things to me. Who's collecting them?
+vet(neutral): No name on the message. Just “Council”. I'll want a name before I hand anything over.
+rook(neutral): Will you put my name down to see it first?
+vet(neutral): I'll put you down for opening time.
+> Rook hangs up and writes “Council” and “Practice, opening time” in the notebook.
+@if sam_approved -> sam_question
+@goto call_choice
+
+=== sam_question
+rook(thinking): Sam approved Pike's payment. Did he make this call?
+@goto call_choice
+
+=== call_choice
+@if spoke_grace -> grace_choice
+@goto chapter_end
+
+=== grace_choice
+rook(thinking): Grace asked me to call even if I wasn't sure.
+* Ring Grace now. -> ring_grace
+* Leave a reminder to call Grace. -> defer_grace
+
+=== defer_grace
+@set grace_pending
+> Rook writes Grace's name above the appointment and leaves the notebook open.
+@goto chapter_end
+
+=== ring_grace
+> Grace answers on the first ring.
+grace(neutral): Rook?
+rook(concerned): Ada asked the vet to keep a collar last week. The vet's still got it.
+grace(troubled): Is there something on it?
+rook(neutral): I haven't seen it yet. I don't know if it's anything to do with Nell.
+grace(neutral): When are you going?
+rook(neutral): When they open. Someone from the council's coming for Ada's things.
+grace(soft): I'll meet you outside.
+@set grace_called
+@goto chapter_end
+
+=== chapter_end
+> Rook sets the treatment card beside the open notebook. Ada's name on one side. “Council” on the other.
+@if walk_offer -> gate_walk
+> Kit pockets her sealed letter and pulls on her coat. The kitchen door handle lifts and drops behind her.
+> Rook takes Wick's lead off the hook for their evening walk.
+wick(hopeful): Long way?
+rook(warm): Long way.
+@goto closing
+
+=== gate_walk
+> Kit slips her sealed letter into her coat pocket. Rook takes Wick's lead.
+@if sit_with_kit -> mum_stop
+@goto shift_gate
+
+=== mum_stop
+> Before Kit's shift, Rook sits beside her at her mum's kitchen table. Kit takes her mum's hand.
+kit(neutral): I got as far as asking for the time off, didn't I?
+@set mum_visit
+@goto shift_gate
+
+=== shift_gate
+> Later, at the staff gate of Coyle's works, Kit takes out her ward key.
+kit(neutral): This is far enough.
+> Rook waits until the ward door shuts behind her. Wick stays where she is.
+wick(uneasy): Can we wait till she puts the light on?
+> A window lights up. Kit raises a hand to the glass.
+@set walked_kit
+@goto closing
+
+=== closing
+@set chapter_two_done
+@end
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fcf0d5;background:#112729;font:18px/1.45 Georgia,serif}
+main{max-width:940px;margin:auto;padding:clamp(14px,3vw,32px)}
+header,footer,.bar,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header,small,button,select,label,summary,nav,a{font:600 14px/1.35 system-ui,sans-serif}
+header,small{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#e1b578}
+header{padding-bottom:14px;border-bottom:1px solid #8aa29a66}
+h1{font-size:clamp(32px,6vw,56px);font-weight:400;line-height:1.1;letter-spacing:-1px;margin:14px 0}
+p{margin:8px 0 16px}
+#setup{max-width:675px;margin:6vh auto}
+#setup label{display:block;margin:19px 0 7px}
+button,select,a{display:inline-block;padding:12px 16px;color:inherit;background:#203b3c;border:1px solid #6b8982;border-radius:4px;cursor:pointer;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:#ffcd87}
+:focus-visible{outline:3px solid #ffbb64;outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+select{width:100%;white-space:normal}
+nav{justify-content:flex-start;margin:24px 0}
+.primary{background:#ebc38c;color:#192e2b;border-color:#ebc38c}
+.primary:hover{background:#ffe2ae}
+#stage{margin:22px 0 16px;background:radial-gradient(ellipse at 20% 80%,#446065,#1c3237 76%);border:1px solid #6b8982;border-radius:5px;overflow:hidden}
+#stage.day{background:radial-gradient(ellipse at 20% 80%,#93775a,#44433a 76%)}
+#frame{min-height:300px;display:grid;grid-template-columns:36% 1fr;align-items:center}
+#art{width:100%;max-height:325px;object-fit:contain;align-self:end}
+#art.prop{image-rendering:pixelated;padding:18%;align-self:center;max-height:295px}
+#speech{padding:24px;font-size:clamp(22px,3.1vw,30px);line-height:1.32;text-wrap:pretty}
+#who{color:#ffcf90}
+#answers{background:#f6eed9;color:#243933;display:grid;gap:8px;padding:16px}
+#answers button{font:18px/1.25 Georgia;text-align:left;background:#fff9e9;border-color:#bdb39a}
+#answers button:hover{background:#e7dcc2}
+#answers button:only-child{text-align:right}
+details{margin:18px 0;padding-top:12px;border-top:1px solid #8aa29a66}
+summary{cursor:pointer;color:#e1b578}
+#log{font-size:16px}#log b{color:#e1b578}
+#end{margin:22px 0;padding:20px;background:#f6eed9;color:#243933}#end a,#end button{color:white;margin:4px 0}
+@media(max-width:600px){#frame{grid-template-columns:1fr;min-height:0}#art,#art.prop{height:155px;padding:0;width:auto;max-width:100%;justify-self:center}#art.prop{padding:18px}#speech{padding:14px 18px;min-height:155px;background:#14262580}#answers button{font-size:16px}#stage{margin:12px 0}header{font-size:10px}}
+#book{background:#f3e7cc;color:#293938;padding:14px 20px;border-top:4px solid #b39261;font-size:16px}
+#book p{margin:0;padding:5px 0;border-bottom:1px solid #9b88564a}
+#book small{color:#854426;display:block;margin-bottom:6px}
+#book b{display:inline-block;min-width:152px}
+#book .mark{background:#f7d79d}
+#end #openBook,#end #openRoad,#end #openWill{color:#142625}
+#stage.reading #frame{min-height:150px}
+#stage.reading #art{max-height:185px;padding:0}
+#stage.reading #art.prop{padding:20px}
+#stage.reading #speech{font-size:clamp(18px,2.5vw,24px);padding:15px}
+@media(max-width:600px){#stage.reading #art{height:90px}#stage.reading #speech{min-height:0}#book b{display:block}#book{padding:10px 14px}}
+</style>
+<main>
+<header><span>Dusk &nbsp; / &nbsp; 02 &nbsp; The Paper Trail</span><span>Dialogue rehearsal</span></header>
+<section id="setup">
+<h1>The Paper Trail</h1>
+<p>Pike’s report and the payment slip lie side by side. Both say A17. Behind Rook, the latch lifts.</p>
+<label for="route">At Ada’s cottage, Rook...</label>
+<select id="route"><option>Confided in Kit and asked about midnight</option><option>Confided in Kit but never asked about midnight</option><option>Asked about midnight without confiding</option><option>Asked for the key and left midnight alone</option></select>
+<label for="grace">At the chapel...</label>
+<select id="grace"><option>Grace asked Rook to call</option><option>Rook didn’t speak to Grace</option></select>
+<label for="seal">On the office steps...</label>
+<select id="seal"><option>Wick settled beside Drownbell</option><option>Rook secured the rope directly after the fight</option></select>
+<nav><button class="primary" id="start">Play from the latch</button><button id="morning">Start in the morning</button><button id="recordsStart">Start at County Records</button><button id="bookStart">Start at Ada’s kennel book</button><button id="roadStart">Start on Marsh Road</button><button id="willStart">Start with Ada’s will</button></nav>
+<p>Choose a Chapter 1 history to rehearse. Shortcuts assume Rook showed the report first. The counter, book, road and will shortcuts assume a private conversation on either warm route and respect Kit’s limit on the apology route. Shortcuts past breakfast assume Rook tells Kit about the ledger after the rescue. This page uses existing portraits and prop references. Choose a battle outcome to rehearse its consequences. It never reads or changes a game save.</p>
+</section>
+<section id="play" hidden>
+<h1 id="heading"></h1>
+<div class="bar"><small id="place"></small><small id="count"></small></div>
+<div id="stage">
+<div id="frame"><img id="art" alt=""><div id="speech" aria-live="polite"><small id="who"></small><p id="line"></p></div></div>
+<aside id="book" hidden></aside><div id="answers"></div>
+</div>
+<div id="end" hidden><h2>Next stop, Ada’s kennel book</h2><div id="notes"></div><button id="returnRecords">Return to Sam with A17</button> <button id="openBook" class="primary">Open the kennel book</button> <button id="openRoad" class="primary">Take Marsh Road</button> <button id="openWill" class="primary">Go back to Kit</button></div>
+<footer><button id="undo">Back one line</button><button id="restart">Change route</button></footer>
+<details><summary>Read this take</summary><div id="log"></div></details>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const nodes={}
+let current
+for(const raw of el('dialogue').textContent.split('\n')){
+ const t=raw.trim()
+ if(!t||t.startsWith('#'))continue
+ if(t.startsWith('=== ')){current=t.slice(4);nodes[current]=[]}
+ else nodes[current].push(t)
+}
+const routes=[['kit_confided','asked_kit','kit_tomorrow'],['kit_confided'],['asked_kit'],[]]
+const names={grace:"Grace",driver:"Driver",vet:"Vet",sam:"Sam Harrow",dispatch:"Dispatch",worker:"Dock worker",harrow:'Mayor Harrow',rook:'Rook',wick:'Wick',kit:'Kit',pip:'Pip'}
+let state,historyStack,log
+function start(morning,records=false){
+ const flags=Object.fromEntries(routes[el('route').selectedIndex].map(x=>[x,true]))
+ flags.spoke_grace=!el('grace').selectedIndex
+ if(!el('seal').selectedIndex)flags.wick_helped_seal=true
+ if(morning)Object.assign(flags,{fund_request:true,report_first:true})
+ if(records){
+  Object.assign(flags,{office_finished:true,counter_ready:true,ward_lead:true})
+  if(flags.kit_confided)Object.assign(flags,{kit_told_rook:true,kit_private_note:true})
+  else if(flags.asked_kit)Object.assign(flags,{kit_partial:true,kit_limit_kept:true})
+ }
+ state={node:records?'at_counter':morning?'morning':'latch',i:0,flags,place:records?'County records':'Weigh office'}
+ historyStack=[];log=[]
+ el('setup').hidden=true;el('play').hidden=false
+ document.querySelector('details').open=false
+ advance()
+}
+function startBook(road=false,will=false){
+ const choice=el('route').selectedIndex
+ const flags={book_open:true,shortcut:true,office_finished:true,kit_private_note:choice<2,kit_partial:choice===2,kit_limit_kept:choice===2}
+ flags.spoke_grace=!el('grace').selectedIndex
+ if(road)Object.assign(flags,{marsh_lead:true,road_shortcut:true})
+ if(will)Object.assign(flags,{walk_offer:!!flags.kit_private_note,admitted:true,told_kit_books:true,buyback_card:true,rescue_done:true})
+ state={node:will?'will':road?'road':'kennel',i:0,flags,place:will?'Ada’s kitchen':road?'Marsh Road':'Kennel office'}
+ historyStack=[];log=[]
+ el('setup').hidden=true;el('play').hidden=false
+ document.querySelector('details').open=false
+ advance()
+}
+function jump(key){
+ if(key==='mum_stop')state.place='Kit’s kitchen'
+ if(key==='shift_gate')state.place='Coyle’s works'
+ if(['will','kitchen_again','cups'].includes(key))state.place='Ada’s kitchen'
+ if(['hall','chapter_end'].includes(key))state.place='Cottage hall'
+ if(key==='stair')state.place='Bottom stair'
+ if(key==='road')state.place='Marsh Road'
+ if(key==='pen'||key==='confirmed')state.place='Holding pen'
+ if(key==='phone')state.place='Feed room'
+ if(key==='cottage_return')state.place='Ada’s kitchen'
+ if(key==='callback')state.place='Cottage hall'
+ if(key==='kennel')state.place='Kennel office'
+ state.node=key;state.i=0
+ if(key==='yard'||key==='seal')state.place='Cannery yard'
+ if(key==='night')state.place='Ada’s kitchen'
+ if(key==='kitchen')state.place='Ada’s kitchen'
+ if(['queue','at_counter','counter','arrive','courtyard_return'].includes(key))state.place='County records'
+ if(key==='private')state.place='Courtyard'
+}
+function advance(){
+ for(let guard=0;guard<100;guard++){
+  const arr=nodes[state.node],t=arr[state.i++]
+  if(!t)throw Error(state.node)
+  const [op,arg,,dest]=t.split(' ')
+  if(op==='@end'){state.end=true;render();return}
+  if(op==='@set'){state.flags[arg]=true;continue}
+  if(op==='@goto'){jump(arg);continue}
+  if(op==='@if'||op==='@ifnot'){if(Boolean(state.flags[arg])===(op==='@if'))jump(dest);continue}
+  const m=t.match(/^(\w+)\((\w+)\): (.*)$/)
+  if(!m&&!t.startsWith('> '))throw Error(t)
+  state.who=m?(m[1]==='sam'&&!state.flags.introduced_sam?'Clerk':m[2]==='thinking'?'Rook · thought':names[m[1]]):''
+  const standIn={driver:state.flags.at_pen?'fence':'marsh_marker',vet:'flat_phone',sam:'cannery_ledger',worker:'cottage_books',dispatch:'flat_phone'}
+  state.standin=m&&standIn[m[1]]
+  state.art=state.standin?'world/props/'+state.standin:m?'busts/'+m[1]+'_'+m[2]:'world/props/'+({'Marsh Road':'marsh_marker','Holding pen':'cannery_gate','Cottage hall':'flat_phone','Kit’s kitchen':'cottage_kettle','Coyle’s works':'cannery_gate','Bottom stair':'cottage_chair','Feed room':'flat_phone','Weigh office':'cannery_ledger','Cannery yard':'cannery_boiler','Ada’s kitchen':'cottage_kettle'}[state.place]||'cottage_books')
+  state.text=m?m[3]:t.slice(2)
+  state.options=[]
+  while(arr[state.i]?.startsWith('* '))state.options.push(arr[state.i++].slice(2).split(' -> '))
+  log.push([state.who||state.place,state.text])
+  render();return
+ }
+ throw Error('Loop at '+state.node)
+}
+function choose(i){
+ historyStack.push([structuredClone(state),log.length])
+ if(state.options.length){const [line,target]=state.options[i];log.push(['Choice',line]);jump(target)}
+ advance()
+}
+function showBook(f){
+ const page=el('book')
+ if(f.at_will){
+  page.hidden=!!state.end||!['terms','miss','speech','terms_end','feed_offer','rota_offer','space_offer','drive','wake','home','hall','dial_vet','view_collar','ada_request','council','sam_question','grace_choice','ring_grace','defer_grace','chapter_end'].includes(state.node)
+  el('stage').classList.toggle('reading',!page.hidden)
+  if(page.hidden)return
+  page.replaceChildren()
+  if(f.help_agreed){
+   row('Treatment card','“Please keep his collar for me. A. Morrow.”')
+   if(f.council_collection)row('Practice','Council collection of Ada’s belongings arranged. Caller unnamed.')
+  }else{
+   row('Rook','The cottage and Ada’s personal belongings.')
+   if(f.split_read){
+    row('Kit','Kennels, grounds, enclosures, office, washhouse, equipment and supplies.')
+    row('Shared access','Both may use the drive.')
+   }
+  }
+  return
+ }
+ page.hidden=f.on_road?!!state.end||!!f.pickup_cancelled||!['road','papers','another_way','ask_transfer','pen'].includes(state.node):!f.breeder_checked||!!state.end
+ el('stage').classList.toggle('reading',!page.hidden)
+ if(page.hidden)return
+ page.replaceChildren()
+ function row(label,value,marked=false){
+  const line=document.createElement('p'),title=document.createElement('b')
+  title.textContent=label
+  line.append(title,' ',value)
+  if(marked)line.className='mark'
+  page.append(line)
+ }
+ const title=document.createElement('small')
+ if(f.on_road){
+  title.textContent='W42 · Collection records'
+  page.append(title)
+  row('Yesterday','Dispatch ticked off the whole run. No signature for W42. The ward copied the list.')
+  row('Today',f.tag_checked?'Kit checked W42 at the pen. Receipt still unsigned.':'Fed by Kit. Transferred from bed six. Marsh pen pickup at 2 pm.')
+  return
+ }
+ title.textContent=f.sheet_open?'Driver’s copy · Today':'Practice cards · Earlier years'
+ page.append(title)
+ if(f.sheet_open){
+  row('W42 · Bed six','The ward copied yesterday’s dispatch list. Nobody signed for W42. Kit fed him this morning.')
+  row('Transfer','Bed six to marsh pen this morning. Check the pending pickup.')
+  return
+ }
+ row(f.wire_found?'W08 · K16':'W08','Foreleg cuts'+(f.wire_found?' · Matched':''))
+ row(f.door_found?'W11 · K61':'W11','Shoulder wound, 3 cm'+(f.door_found?' · Matched':''))
+ if(!f.opened_wire&&!f.opened_door)return
+ const sub=document.createElement('small')
+ sub.textContent='Ada’s book · April'
+ sub.style.marginTop='10px';page.append(sub)
+ row('3 April · K16',f.wire_found?'Back from Coyle. Old wire, he says. Collected 4 April. Rang about food on 5 and 7 April.':'Cuts to foreleg. Old wire.',f.wire_found)
+ row('8 April · K19','Mrs Bell. Weight 2,146 g. Back next week.')
+ row('11 April · K61',f.door_found?'Back from Coyle. Left shoulder, 3 cm. Cleaned and dressed. C. says van door. Asked to see pens. Monday.':'Shoulder, 3 cm. Van door.',f.door_found)
+ if(f.friday_read)row('Fri 12 April · K72','3,140 g. Two meals, no fish. Weighed after breakfast. Sold to Coyle. Paid.',true)
+}
+function render(){
+ const f=state.flags,day=!!f.office_finished
+ showBook(f)
+ el('heading').textContent=f.chapter_two_done?'The Paper Trail':['mum_stop','shift_gate'].includes(state.node)?'Before the night shift':f.at_will?(f.help_agreed?'The collar':'Ada’s will'):(['cottage_return','when_read','remembered','shift_cover','known','mum_plan','ward_walk','promise_kept','callback'].includes(state.node)||(state.node==='fight_books'&&f.on_road))?'Back at the cottage':f.on_road?(f.at_pen?'The holding pen':'Marsh Road'):f.book_open?'Ada’s kennel book':f.counter_ready?'County Records':day?(f.kit_tomorrow?'Breakfast':'The morning queue'):'The Latch'
+ el('place').textContent=state.place;el('count').textContent='Beat '+(historyStack.length+1)
+ el('undo').disabled=!historyStack.length
+ el('stage').classList.toggle('day',day)
+ el('stage').hidden=!!state.end;el('end').hidden=!state.end
+ el('log').replaceChildren()
+ for(const [a,b] of log){const p=document.createElement('p'),s=document.createElement('b');s.textContent=a+'   ';p.append(s,b);el('log').append(p)}
+ if(state.end){
+  el('end').querySelector('h2').textContent=f.chapter_two_done?'End of Chapter 2':f.rescue_done?'The treatment card':f.marsh_lead?'Marsh pen · Before two':'Next stop, Ada’s kennel book'
+  el('openWill').hidden=!f.rescue_done||!!f.chapter_two_done
+  el('openRoad').hidden=!f.marsh_lead||!!f.rescue_done
+  el('openBook').hidden=!!f.marsh_lead
+  const notes=[f.report_first?'The approval is dated Thursday. No hour is recorded.':'Pike and the treatment bills appear in the rescue fund account.']
+  if(f.denied_initials)notes.push('Silas denied writing S.H.')
+  notes.push(f.sam_approved?'Sam confirmed approving payment A17. What did Pike do for the money?':'Compare the receipt with A17 at the counter. Who approved the payment?')
+  if(f.billing_index)notes.push('The billing index shows the town clerk processed Ada’s buy-back payment to Coyle.')
+  if(f.written_query)notes.push('Sam will put the question to the mayor in Rook’s name. Reply to Ada’s cottage.')
+  if(f.pipe_owner)notes.push('Sam says he smokes a pipe. He shares a house with Silas.')
+  notes.push('Works register 318. A dock worker disputed the night rate for Wednesday’s pier repairs.')
+  notes.push(f.ticket_request?'Request filed for the white original at dispatch. Ask the worker for the blue copy after payday.':'Request both copies of ticket 318.')
+  if(f.shortcut)notes.length=0
+  if(f.told_kit_books)notes.push((f.told_kit_morning?'In private that morning':'At the cottage after the rescue')+', Rook told Kit about the fight accounts. The ledger identifies none of her patients.')
+  if(f.kit_private_note)notes.push('Private note. Kit told Coyle when and where Ada would be. She has given no formal statement.')
+  else if(f.kit_partial)notes.push('Kit was due on the pier. She was at work.')
+  if(f.kit_limit_kept&&!f.rescue_done)notes.push('Leave the meeting alone until the animal is safe.')
+  if(f.sit_with_kit&&!f.mum_visit)notes.push('Be there when Kit tells Mum.')
+  if(!f.rescue_done)notes.push('The ward keeps its own register. W42 was marked collected yesterday. Kit fed him this morning.')
+  if(!f.marsh_lead)notes.push('Dispatch lists a move to the marsh pen this morning and collection at two. Kit has the driver’s copy.', 'W42’s bill leads to litter M8 at Ada’s kennels. Check the breeder column, then the two older cards, W08 and W11.')
+  if(f.marsh_lead){
+   if(!f.road_shortcut)notes.unshift('Litter M8 names Ada Morrow as W42’s breeder.', 'Two earlier returns from Coyle, K16 and K61. Ada recorded both injuries before selling K72 to Coyle on Friday 12 April.')
+  }
+  if(f.marsh_lead&&!f.rescue_done)notes.unshift('Check W42’s tag with Kit before the driver collects him at two. The dispatch sheet lists the marsh pen.')
+  if(f.rescue_done){
+   notes.unshift('Ask the vet where the dog Ada bought back went after the visit.')
+   if(f.walk_offer&&!f.walked_kit)notes.unshift('Walk Kit to the gate tonight.')
+   notes.unshift('W42 is at the practice for observation. Kit kept the cancelled pickup. The driver was due at East Quay. No foster home was named.', 'Ada bought back K03, a different dog from Friday’s K72. On that separate card, Ada asked the practice to keep his collar.')
+  }
+  if(f.chapter_two_done){
+   const offer=f.first_order?'Kit will show Rook the first feed bill. Rook offered half.':f.early_feed?'Feed the puppies at Kit’s at four tomorrow morning.':'Clear the two lower shelves for Kit’s clean bedding.'
+   notes.unshift('Rook inherits the cottage. Kit inherits the kennels and grounds. Both can use the drive. Their personal letters are still sealed.',offer)
+   if(f.grace_called)notes.unshift('Grace will meet Rook outside the practice.')
+   if(f.grace_pending)notes.unshift('Reminder · Call Grace. She asked to hear what Ada found, even if Rook is unsure.')
+   notes.unshift('Next · Be at the practice when it opens. The vet still has the collar. Someone from the council arranged to collect Ada’s belongings.')
+  }
+  el('notes').replaceChildren(...notes.map(n=>{const p=document.createElement('p');p.textContent=n;return p}))
+  el('returnRecords').hidden=!!f.sam_approved||!!f.marsh_lead
+  el('end').querySelector('h2').tabIndex=-1;el('end').querySelector('h2').focus();return
+ }
+ el('who').textContent=state.who||state.place;el('line').textContent=state.text
+ el('art').src='../../game/art/'+state.art+'.png';el('art').className=state.who&&!state.standin?'':'prop'
+ el('answers').replaceChildren()
+ const opts=state.options.length?state.options:[['Continue   ›']]
+ opts.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>choose(i);el('answers').append(b)})
+ el('answers').firstChild.focus({preventScroll:true})
+ if((f.book_open||f.on_road)&&el('answers').getBoundingClientRect().bottom>innerHeight)
+  el('answers').scrollIntoView({block:'end'})
+}
+el('returnRecords').onclick=()=>{
+ historyStack.push([structuredClone(state),log.length])
+ state.end=false;jump('return_records');advance()
+}
+el('openBook').onclick=()=>{
+ historyStack.push([structuredClone(state),log.length])
+ state.end=false;jump('kennel');advance()
+}
+el('openRoad').onclick=()=>{
+ historyStack.push([structuredClone(state),log.length])
+ state.end=false;jump('road');advance()
+}
+el('openWill').onclick=()=>{
+ historyStack.push([structuredClone(state),log.length])
+ state.end=false;jump('will');advance()
+}
+el('willStart').onclick=()=>startBook(true,true)
+el('roadStart').onclick=()=>startBook(true)
+el('bookStart').onclick=()=>startBook()
+el('recordsStart').onclick=()=>start(true,true)
+el('start').onclick=()=>start(false)
+el('morning').onclick=()=>start(true)
+el('restart').onclick=()=>{el('play').hidden=true;el('setup').hidden=false;el('route').focus()}
+el('undo').onclick=()=>{if(historyStack.length){let length;[state,length]=historyStack.pop();log.length=length;render()}}
+document.addEventListener('keydown',e=>{if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault()})
+if(location.hash==='#will')startBook(true,true)
+if(location.hash==='#road')startBook(true)
+if(location.hash==='#kennels')startBook()
+if(location.hash==='#records')start(true,true)
+</script>
+</body></html>
