@@ -1,9 +1,9 @@
 #!/bin/sh
 # Builds the Mac friend zip: exports Dusk.app, checks its contents, ad-hoc
-# signs it, and zips it with START HERE.txt.
+# signs it, and zips it with START HERE.txt and Check this Mac.command.
 #   tools/export_mac.sh  ->  build/Dusk/Dusk.app and build/Dusk-slice.zip
-# Everything is built and checked in a staging folder first. Only those two
-# and build/Dusk/START HERE.txt are replaced, at the very end; a failed run
+# Everything is built and checked in a staging folder first. Only those two,
+# build/Dusk/START HERE.txt and build/Dusk/Check this Mac.command are replaced, at the very end; a failed run
 # leaves the last good build alone. Nothing else in build/ is touched.
 set -eu
 
@@ -24,6 +24,7 @@ mkdir -p "$build"
 stage="$(mktemp -d "$build/.dusk-export.XXXXXX")"
 pkg="$stage/pkg/Dusk"
 app="$pkg/Dusk.app"
+check="Check this Mac.command"
 mkdir -p "$pkg" "$stage/old" "$stage/unzipped"
 
 # put swaps a finished file in and keeps the old one; undo reverses it
@@ -46,6 +47,7 @@ cleanup() {
 		ok=1
 		undo "$stage/Dusk-slice.zip" "$build/Dusk-slice.zip" zip || ok=""
 		undo "$pkg/START HERE.txt" "$build/Dusk/START HERE.txt" txt || ok=""
+		undo "$pkg/$check" "$build/Dusk/$check" check || ok=""
 		undo "$app" "$build/Dusk/Dusk.app" app || ok=""
 		if [ -z "$ok" ]; then
 			echo "export_mac.sh: could not; the previous build is in $stage/old" >&2
@@ -248,8 +250,14 @@ Beyond the marsh gate, follow the east path to the cannery.
 Connect the two pieces of evidence about the pier before you
 challenge Pike. The tea under the awning restores your party.
 
+Is Dusk smooth on your Mac? Double-click "Check this Mac.command" (the
+first time, right-click it and choose Open). It takes five to ten minutes
+and leaves a report on your Desktop to send back.
+
 TXT
 cat "$repo/music/recordings.txt" >> "$pkg/START HERE.txt"
+cp "$repo/tools/check_this_mac.command" "$pkg/$check"
+chmod 755 "$pkg/$check"
 
 # No extended attributes in the zip: they unpack as stray ._ files that can
 # break the signature. Then check the app a friend would actually unzip.
@@ -257,11 +265,13 @@ cat "$repo/music/recordings.txt" >> "$pkg/START HERE.txt"
 ditto -x -k "$stage/Dusk-slice.zip" "$stage/unzipped" || die "the zip does not unpack"
 codesign --verify --deep --strict "$stage/unzipped/Dusk/Dusk.app" || die "the zipped app's signature does not verify"
 [ -s "$stage/unzipped/Dusk/START HERE.txt" ] || die "START HERE.txt is not in the zip"
+[ -x "$stage/unzipped/Dusk/$check" ] || die "$check is not in the zip, or can't run"
 
 mkdir -p "$build/Dusk"
 swapping=1
 put "$app" "$build/Dusk/Dusk.app" app
 put "$pkg/START HERE.txt" "$build/Dusk/START HERE.txt" txt
+put "$pkg/$check" "$build/Dusk/$check" check
 put "$stage/Dusk-slice.zip" "$build/Dusk-slice.zip" zip
 swapping=""
 

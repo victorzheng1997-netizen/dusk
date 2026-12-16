@@ -27,16 +27,17 @@ static func latest() -> String:
 	return best
 
 
-## {empty, broken, place, part, when} for the title's list.
+## {empty, broken, newer, place, part, when} for the title's list.
 static func describe(path: String) -> Dictionary:
-	var out := {"empty": not FileAccess.file_exists(path), "broken": false, "place": "Empty", "part": "", "when": ""}
+	var out := {"empty": not FileAccess.file_exists(path), "broken": false, "newer": false, "place": "Empty", "part": "", "when": ""}
 	if out.empty:
 		return out
 	out.when = _when(FileAccess.get_modified_time(path))
 	var s := SaveSystem.load_state(path)
 	if s == null:
 		out.broken = true
-		out.place = "Can't be opened"
+		out.newer = SaveSystem.newer(path)
+		out.place = "Needs a newer Dusk" if out.newer else "Can't be opened"
 		return out
 	out.place = PLACES.get(s.map, PLACES.harbour)
 	out.part = "Chapter 1"
@@ -50,6 +51,11 @@ static func describe(path: String) -> Dictionary:
 static func _when(unix: int) -> String:
 	var t := Time.get_datetime_dict_from_unix_time(unix + int(Time.get_time_zone_from_system().bias) * 60)
 	return "%d %s, %02d:%02d" % [t.day, MONTHS[t.month - 1], t.hour, t.minute]
+
+
+## True when a slot holds a save only a newer Dusk can open.
+static func any_newer() -> bool:
+	return paths().any(func(p): return SaveSystem.newer(p))
 
 
 ## Saves, and the notes they leave when replaced, that show the player has

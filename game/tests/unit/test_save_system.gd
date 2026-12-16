@@ -202,6 +202,25 @@ func test_a_damaged_save_never_replaces_the_earlier_copy():
 	_cleanup()
 
 
+## A save from a newer Dusk isn't damaged. Opening the copy before it would
+## quietly lose the newer progress, so it opens nothing and says why.
+func test_a_newer_save_never_falls_back_to_the_one_before():
+	_cleanup()
+	SaveSystem.save(_state("first"), PATH)
+	SaveSystem.save(_state("second"), PATH)
+	var newer := _state("third").to_dict()
+	newer.version = GameStateData.SAVE_VERSION + 1
+	_write(JSON.stringify(newer))
+	T.ok(SaveSystem.newer(PATH))
+	T.eq(SaveSystem.load_state(PATH), null, "the earlier copy stays put")
+	T.ok(not SaveSystem.recovered(PATH))
+	T.ok(not SaveSystem.newer(PATH + SaveSystem.PREV), "an ordinary save isn't newer")
+	T.ok(not SaveSystem.newer("user://no_such_save.json"))
+	_write("{damaged")
+	T.ok(not SaveSystem.newer(PATH), "damaged is not newer")
+	_cleanup()
+
+
 func test_continue_from_the_earlier_copy_says_so_once():
 	var old_path := Game.save_path
 	var old_state := Game.state

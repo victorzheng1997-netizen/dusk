@@ -2,6 +2,12 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Check this Mac and newer saves | 15 December 2026
+
+- **Check this Mac.** The friend zip now has `Check this Mac.command` beside the app, so anyone can measure their Mac without the tools. It runs the game's own benchmark (`BenchRunner`) on all 26 views at 1080p, once on Vulkan and once on Metal, each in a throwaway home folder, and leaves `Dusk check <date>.txt` on the Desktop. The report starts with the Mac's model, chip, cores, memory, macOS, power source and Low Power Mode (never the serial number), then a summary and both full tables. A full run took 3.6 minutes on the M5 Max. `tools/export_mac.sh` copies it in and checks that it unzips ready to run.
+- **Saves from a newer Dusk.** Opening an older build over a newer save used to fall back to the earlier copy and call the save damaged, which would quietly lose the newer progress at the next save. Now `load_state` opens nothing for it, the slot reads "Needs a newer Dusk" and can't be loaded, the title says "Your saved game needs a newer version of Dusk." when there is nothing else to continue, and New Game asks before replacing it, even with a single slot.
+- Three test files didn't delete the `.prev` copies their saves left, so they could fail depending on which tests ran together. They do now.
+
 ## Save hardening | 15 December 2026
 
 [Design](superpowers/specs/2026-12-15-dusk-save-hardening-design.md). A probe of 138 real saves from a thorough playthrough, each damaged 13 ways, found nothing that breaks the game, so this closes the remaining gaps.

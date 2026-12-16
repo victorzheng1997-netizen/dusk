@@ -4,12 +4,15 @@ extends Control
 
 const HARBOUR := "res://maps/harbour.tscn"  # rebuilt in 2.5D on branch hd2d
 const MAIN_ITEMS := ["New Game", "Continue", "Load", "Options", "Quit"]
+const NEEDS_NEWER := "Your saved game needs a newer version of Dusk."
 const Style := preload("res://ui/menu_style.gd")
 var _settings: PauseMenu
 ## Made in _ready, not here: a node made by a member line is left behind
 ## when the script is swapped (the save slot tests do) or never shown.
 var _front: Control
 var _resume_note := ""
+## Nothing to continue, but a newer Dusk left a save here.
+var _newer_only := false
 const SLOT := "Slot "
 
 const TitleHarbour := preload("res://ui/title_harbour.gd")
@@ -242,7 +245,7 @@ func _main_hint(item: String) -> void:
 		"Load": _prompt.text = "Choose a saved game"
 		"Options": _prompt.text = "Gameplay, audio and display"
 		"Quit": _prompt.text = "Close Dusk"
-		_: _prompt.text = "Start a new game"
+		_: _prompt.text = NEEDS_NEWER if _newer_only else "Start a new game"
 
 
 func _show_main() -> void:
@@ -252,6 +255,7 @@ func _show_main() -> void:
 	_use_list(_main_list)
 	var latest := SaveSlots.latest()
 	var has_save := latest != ""
+	_newer_only = not has_save and SaveSlots.any_newer()
 	if has_save:
 		var note := SaveSlots.describe(latest)
 		var paths := SaveSlots.paths()
@@ -287,7 +291,7 @@ func choose(item: String) -> void:
 				_start_new()
 			elif paths.size() > 1:
 				_show_slots("New Game")
-			elif SaveSlots.latest() != "":
+			elif SaveSlots.latest() != "" or SaveSystem.newer(paths[0]):
 				_ask_to_replace(paths[0])
 			else:
 				_start_new()

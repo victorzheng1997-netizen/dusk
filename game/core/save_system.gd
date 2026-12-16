@@ -26,17 +26,23 @@ static func save(state: GameStateData, path := "user://save.json") -> Error:
 
 
 ## The saved game, or the one before it if the save is there but damaged.
-## A save the player deleted stays deleted.
+## A save the player deleted stays deleted, and a save from a newer Dusk
+## opens nothing: the one before it would quietly lose the newer progress.
 static func load_state(path := "user://save.json") -> GameStateData:
 	var s := _load_one(path)
-	if s == null and FileAccess.file_exists(path):
+	if s == null and FileAccess.file_exists(path) and not newer(path):
 		s = _load_one(path + PREV)
 	return s
 
 
+## True when a newer Dusk wrote this save, so this one can't open it.
+static func newer(path: String) -> bool:
+	return _version(_read(path)) > GameStateData.SAVE_VERSION
+
+
 ## True when the save is damaged and load_state would open the one before.
 static func recovered(path: String) -> bool:
-	return FileAccess.file_exists(path) and _load_one(path) == null and _load_one(path + PREV) != null
+	return FileAccess.file_exists(path) and _load_one(path) == null and not newer(path) and _load_one(path + PREV) != null
 
 
 static func _load_one(path: String) -> GameStateData:

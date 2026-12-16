@@ -31,7 +31,7 @@ func _finish() -> void:
 
 func _clean() -> void:
 	for path in SLOTS:
-		for tail in ["", ".tmp", ".finished", ".v1", ".unreadable"]:
+		for tail in ["", ".tmp", ".finished", ".v1", ".v%d" % (GameStateData.SAVE_VERSION + 1), ".unreadable", SaveSystem.PREV]:
 			if FileAccess.file_exists(path + tail):
 				DirAccess.remove_absolute(path + tail)
 
@@ -208,6 +208,57 @@ func test_a_damaged_save_is_never_replaced_without_asking():
 	T.eq(t.selected_item(), "Slot 3")
 	t.choose("Slot 2")
 	T.ok(t.confirming())
+	t.free()
+	_finish()
+
+
+## A slot made by a newer Dusk says so, can't be loaded, and is only
+## replaced after asking.
+func _write_newer(slot: int) -> void:
+	var s := GameStateData.new()
+	s.party.append(Creature.create("wick", 12))
+	var data := s.to_dict()
+	data.version = GameStateData.SAVE_VERSION + 1
+	var f := FileAccess.open(SLOTS[slot], FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+
+
+func test_a_save_from_a_newer_dusk_says_so():
+	_start()
+	_write(0)
+	_write_newer(1)
+	var note := SaveSlots.describe(SLOTS[1])
+	T.ok(note.broken and note.newer)
+	T.eq(note.place, "Needs a newer Dusk")
+	T.ok(not SaveSlots.describe(SLOTS[0]).newer)
+	var t := _title()
+	t.choose("Load")
+	T.ok(t._menu.is_disabled(1), "it can't be loaded")
+	t.choose("Back")
+	t.choose("New Game")
+	t.choose("Slot 2")
+	T.ok(t.confirming(), "asks before replacing it")
+	T.ok("Needs a newer Dusk" in t._prompt.text)
+	t.free()
+	_finish()
+
+
+## With nothing else to continue, the title says why Continue is off.
+func test_a_lone_newer_save_explains_itself_on_the_title():
+	_start()
+	_write_newer(0)
+	var t := _title()
+	T.ok(t._menu.is_disabled(t._menu.items.find("Continue")))
+	T.eq(t.selected_item(), "New Game")
+	T.eq(t._prompt.text, "Your saved game needs a newer version of Dusk.")
+	t.free()
+	var one: Array[String] = [SLOTS[0]]
+	Game.slots = one
+	t = _title()
+	t.choose("New Game")
+	T.ok(t.confirming(), "a single slot asks before replacing it too")
+	T.ok(not t._departing)
 	t.free()
 	_finish()
 

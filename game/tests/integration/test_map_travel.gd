@@ -29,7 +29,7 @@ func _begin() -> void:
 
 
 func _clean() -> void:
-	for tail in ["", ".tmp", ".v1"]:
+	for tail in ["", ".tmp", ".v1", SaveSystem.PREV]:
 		if FileAccess.file_exists(SAVE + tail):
 			DirAccess.remove_absolute(SAVE + tail)
 

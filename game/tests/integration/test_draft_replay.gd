@@ -71,7 +71,7 @@ func _finish(draft: Node = null) -> void:
 			node.free()
 	if tree.current_scene:
 		tree.current_scene.free()
-	for path in [SAVE, DONE, DONE + ".v1", DONE + ".unreadable"]:
+	for path in [SAVE, SAVE + SaveSystem.PREV, DONE, DONE + SaveSystem.PREV, DONE + ".v1", DONE + ".unreadable"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 	Game.state = old_state

@@ -44,7 +44,7 @@ battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
   - The long opening's rooms (`game/prologue/laundry.tscn`, `city.tscn`, `flat.tscn`) come from `build_laundry.gd`, `build_city.gd` and `build_flat.gd`. `tools/prologue_maps.sh` rebuilds whichever is stale, and `tools/dev.sh` runs it for you.
 - **The prologue.** `game/prologue/director.gd` stages the seven-part long opening that New Game plays. `game/world/long_opening.gd` and the place scripts open each part in the real game. The rehearsal in `game/tools/draft` opens the same rooms on their own save (`tools/play_prologue_draft.sh`).
 - **Story.** Scenes are `.dlg` files in `game/story` (the long opening's is `game/prologue/opening.dlg`), written to the [dialogue and text guide](story/dialogue-and-text.md). Busts are in `game/art/busts`, world art in `game/art/world`.
-- **Saves.** `SaveSystem` (`game/core/save_system.gd`) writes three slots (`save.json`, `save_2.json`, `save_3.json`) through a temporary file, keeps the earlier good save as `.prev` and falls back to it if a save can't be read. `SaveSlots` only reads. Tests and the rehearsal use paths of their own and never touch the player's saves.
+- **Saves.** `SaveSystem` (`game/core/save_system.gd`) writes three slots (`save.json`, `save_2.json`, `save_3.json`) through a temporary file, keeps the earlier good save as `.prev` and falls back to it if a save can't be read. A save from a newer Dusk is never replaced by that fallback: its slot says "Needs a newer Dusk", can't be loaded, and is only replaced after asking (`SaveSystem.newer`). `SaveSlots` only reads. Tests and the rehearsal use paths of their own and never touch the player's saves.
 - **Sound.** `HarbourSound` (`game/audio/harbour_sound.gd`) picks each place's bed and weather from its flags. Sources and levels are in `docs/audio`, and every source is CC0 (see `CREDITS.md`).
 - **Look.** The [style guide](art/hd2d-style-guide.md) has the art rules. World art is 64 texels per metre; run `tools/dev.sh --force-harbour` after changing texture sizes.
 
@@ -138,6 +138,7 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
 - `tools/compare.sh`: proves a cleanup changed nothing by replaying 13 recorded routes on the last commit and on your files (about two minutes). It can't hear sound or see shaders, particles and menus.
 - `tools/balance.sh`: how hard each fight is, from thousands of simulated playthroughs (about 30 s). [How to read it](../tools/balance/README.md).
 - `tools/shoot.sh shots/x.json out/`: clip and stills from a shot list. Each shot gets 240 real seconds unless its list sets `max_seconds`. `tools/capture.sh` records a clip or, with a `.wav` name and `--part=N`, a prologue part's sound.
+- `Check this Mac.command` (`tools/check_this_mac.command`, shipped beside the app in the friend zip) is for people without the tools. It runs the benchmark on every view at 1080p, once on Vulkan (GPU timers) and once on Metal (what the game uses), in throwaway home folders, and writes `Dusk check <date>.txt` to the Desktop with the Mac's model, chip, memory, macOS and power state. About 4 minutes on the M5 Max. `--only=` and `--out=` are for trying it.
 - `tools/bench.sh --suite=world` measures the heaviest views. `--app` tests the exported build on ten 1080p views; add `--graphics=balanced` or `low` for the cheaper presets.
 - `tools/export_mac.sh`: builds and checks `build/Dusk/Dusk.app` after `tools/dev.sh` passes. To update the Desktop copy, replace `~/Desktop/Dusk.app` with it and verify the signature.
 - `python3 tools/art/check_world_art.py --root game/art/world --palette art/palette/master_palette.txt --require all`
@@ -155,9 +156,8 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
   `SceneTree` script run with `godot --headless`. A fix needs a Godot
   patch or a newer release. Nothing else leaks at exit in the tests.
 
-- Verify 60 fps at 1080p on an M1 Pro MacBook Pro. The M5 Max quick
-  benchmark measures view cost and cannot establish this target. The
-  estimate from public benchmarks is 8 to 9 ms for the heaviest view (see
-  the outdoor air section). A real run needs a rented M1 or a friend's
-  laptop; a launch option that runs the benchmark views and saves a report
-  would make the second easy.
+- Verify 60 fps at 1080p on an M1 Pro MacBook Pro. The estimate from public
+  benchmarks is 8 to 9 ms for the heaviest view (see the outdoor air section
+  in the history), which is not a measurement. Send the friend zip to someone
+  with an M1 Pro: they double-click `Check this Mac.command` and send back the
+  report it leaves on their Desktop.
