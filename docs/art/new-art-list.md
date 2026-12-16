@@ -103,3 +103,67 @@ one sheet per person, aligned to their neutral, when there is spare quota.
 - **The keeper:** fond.
 
 Claude retags the lines once each face is in.
+
+## Interiors (after everything above)
+
+Vic, 15 December: leave the interiors for now and take these after the
+items above. They come from comparing the rooms with Octopath's interiors.
+The lighting and window views are done (4429a78, f5b99d1), so check new
+pieces in the darker rooms, not against the old stills. Compare every room
+at gameplay distance, with a lamp pool and a dark corner in frame.
+
+## 9. Each building its own walls and floor (textures)
+
+- **Why:** the inn, cottage, bedroom, inn room and office all use the same
+  wallpaper and the same plank floor, so they read as one room with the
+  furniture moved. At this size the wallpaper's blotches look like damp
+  stains, and the plank floor's repeating mark is louder than the people
+  standing on it.
+- **Spec:** one sheet of four seamless 128 by 128 textures at 64 texels per
+  metre, mid values with no night shading (the lights do the darkening):
+  - a quieter plank floor, lower in contrast than Rook's coat, with no
+    repeating mark
+  - whitewashed plaster with light wear, for the cottage
+  - dark painted tongue-and-groove panelling, for the inn
+  - plain painted boards with a dado line, for the weigh office
+- **Goes:** `game/art/world/textures/planks_quiet.png`, `whitewash.png`,
+  `inn_panelling.png` and `office_boards.png`, each with a height map in
+  `game/art/world/heights/` for the normals. Claude points each room's
+  builder at its own set.
+
+## 10. Clutter for the room edges (props)
+
+- **Why:** the rooms are sparse. The bottom right half of the inn is bare
+  floor. Octopath fills the edges of a room with the things people keep, so
+  it reads as lived in.
+- **Spec:** one sheet of small upright sprites, sized against Rook:
+  - two barrels and a sack, for the inn
+  - a crate stack with a coil of rope, for the office
+  - pans and a bunch of drying herbs that hang from a beam, for the cottage
+  - a potted plant and a stool
+  - a shelf of jars
+- **Goes:** `game/art/world/props/room_barrel.png`, `room_sack.png`,
+  `room_crates.png`, `room_pans.png`, `room_herbs.png`, `room_plant.png`,
+  `room_stool.png` and `room_jars.png`.
+
+## 11. A different kit for each room (props)
+
+- **Why:** every room has the same rug, armchair, oil lamp and wall clock.
+- **Spec:** one sheet with a second version of each, so no two rooms
+  repeat: a plain rag rug, a wooden settle or a ladder-back chair, a brass
+  wall sconce with a candle, a hanging lantern for a beam, and a small
+  mantel clock. Keep the lamp glass and flames light, so they glow like the
+  current lamp.
+- **Goes:** `game/art/world/props/rug_rag.png`, `settle.png`,
+  `chair_ladder.png`, `sconce.png`, `lantern_hanging.png` and
+  `clock_mantel.png`.
+
+## 12. Chapel pews (textures)
+
+- **Why:** the pews are plain boxes, and from the camera they read as wooden
+  steps.
+- **Spec:** one sheet with a carved pew end, about 72 by 66 px, and a
+  seamless pew-back strip, 128 by 34 px, with a moulded top rail. Dark oak
+  to match the chapel. These go on the existing pew blocks, since a pew is
+  about Rook's size.
+- **Goes:** `game/art/world/textures/pew_end.png` and `pew_back.png`.
