@@ -293,6 +293,8 @@ func test_optional_evidence_reaches_pike_and_the_ledger():
 			var event := r.next()
 			if event.t == "end":
 				break
+			if event.t == "clue" and event.id == "ledger":
+				T.ok(saw_reference, "Read A17 on the slip before the notebook records it")
 			if "A17" in event.get("text", ""):
 				saw_reference = true
 		T.ok(branch.case_file.has_clue("ledger") and branch.has_flag("found_watch_page"))

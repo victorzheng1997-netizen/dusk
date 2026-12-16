@@ -20,13 +20,13 @@
   "keepers_lamp": {
     "id": "keepers_lamp",
     "title": "A lamp at midnight",
-    "text": "Tobias saw a lamp moving along the pier near midnight. Maybe two shapes. The light went out. He went back to bed.",
+    "text": "Tobias saw a lamp moving along the pier near midnight. Two shadows, possibly one person. The light went out. He went back to bed.",
     "source": "Old Tobias"
   },
   "new_boards": {
     "id": "new_boards",
     "title": "New boards at the pier's end",
-    "text": "The boards at the end of the pier are new. The nails still shine. The rest of the pier is grey with salt.",
+    "text": "The last two boards on the pier are new. The nails still shine. The rest of the pier is grey with salt.",
     "source": "The pier"
   },
   "changed_lock": {
@@ -38,7 +38,7 @@
   "working_late": {
     "id": "working_late",
     "title": "\"Working late\"",
-    "text": "I asked about the steps. The kid said the whole crew was at the cannery when Ada fell.",
+    "text": "Asked about the quay steps, Coyle's lad said the whole crew was at the cannery when Ada fell.",
     "source": "Coyle's lad"
   },
   "ada_note": {

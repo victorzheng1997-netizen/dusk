@@ -67,7 +67,7 @@ static func tell() -> void:
 		_short = Game.story
 		_long = _short.duplicate()
 		_chapter = _short.duplicate()
-		var words: Dictionary = DlgParser.parse(FileAccess.get_file_as_string(WORDS)).nodes
+		var words: Dictionary = DlgParser.parse(FileAccess.get_file_as_string(WORDS), _short).nodes
 		_long.merge(words, true)
 		for label in CALLBACKS:
 			_chapter[label] = words[label]

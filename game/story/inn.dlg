@@ -9,10 +9,10 @@ rook(wry): Don't show her. She'll try to get in.
 bryony(neutral): Room three, upstairs on the right. You've got a week paid for.
 rook(wary): But I've still got my room at Ada's.
 bryony(warm): I know. Ada booked you a room here every Christmas. Said you might want some peace.
-rook(neutral): You took her money every Christmas?
+rook(neutral): Hang on. She paid you every year?
 @pose bryony polish
 bryony(warm): I tried giving it back once. Found it in the tip jar.
-bryony(neutral): Anyway, you always stayed with Ada. Take the room. I owe you.
+bryony(neutral): You never once used the room. Take the key, Rook. I owe you.
 @set met_bryony
 @pose bryony reset
 * Did she come in here much? -> bryony_warm
@@ -22,19 +22,19 @@ bryony(neutral): Anyway, you always stayed with Ada. Take the room. I owe you.
 === bryony_warm
 @set bryony_confided
 bryony(neutral): Usually to walk her cousin home. Lettie Morrow. Two drinks and she's buying the whole bar a round.
-bryony(wary): The night Ada died I had my finger on the dial. I nearly called her to come get Lettie.
-rook(wary): Lettie was here?
-bryony(neutral): Last one I served.
+bryony(wary): I nearly rang Ada to come and fetch her the other night.
+rook(wary): The night Ada died?
+bryony(neutral): Yes. Lettie was my last customer.
 @goto bryony_drink
 
 === bryony_cold
 bryony(wary): You want names? Rook, I still have to run a bar here.
 rook(neutral): I'm trying to find someone who might've seen Ada on the way home.
 @pose bryony polish
-bryony(wary): The night Ada died? I closed up early. Nobody left here after midnight.
-rook(neutral): What about just before?
-bryony(wary): Are you going to go over there and say I sent you?
-rook(neutral): I won't. Who are we talking about?
+bryony(wary): The night Ada died? Last orders at midnight. I locked up after that.
+rook(neutral): Who did you serve last?
+bryony(wary): Will you keep my name out of it?
+rook(neutral): I will.
 bryony(wary): Ada's cousin. Lettie Morrow.
 rook(neutral): What time did you serve her?
 @goto bryony_drink
@@ -42,9 +42,9 @@ rook(neutral): What time did you serve her?
 === bryony_supper
 bryony(warm): Stew. I'll put some aside for Wick. No carrots, right?
 rook(wry): You remembered.
-bryony(neutral): I wish I knew what to make for Ada's cousin. Lettie Morrow. Three bowls sent back this week.
-rook(concerned): Has she been like that since Ada died?
-bryony(neutral): Started the night Ada died, actually. She was the last one I served.
+bryony(neutral): I wish I knew what to make for Ada's cousin. Lettie Morrow. Three bowls she's sent back this week.
+rook(concerned): Was she here the night Ada died?
+bryony(neutral): She was. Came in frozen through. Last one I served.
 @goto bryony_drink
 
 === bryony_drink
@@ -52,7 +52,7 @@ bryony(neutral): Started the night Ada died, actually. She was the last one I se
 bryony(wary): {Port and hot water, just before midnight.} I made it myself.
 @clue inn_drink
 @if met_lettie -> inn_compare
-bryony(neutral): Over by the stairs. Go easy on her, okay?
+bryony(neutral): By the stairs. Go easy on her, all right?
 @end
 
 === bryony_again
@@ -117,10 +117,21 @@ rook(neutral): Did you get to see her that last night?
 @goto lettie_date
 
 === lettie_will
-lettie(neutral): I want to challenge it. Do you know how many people have a key to that house?
+lettie(neutral): I'm going to challenge it. Do you know how many people have a key to that house?
 lettie(neutral): I have to knock.
 lettie(neutral): I'm Ada's cousin, Rook. I have to stand there and knock.
-rook(neutral): I didn't know that.
+@if ada_key -> lettie_kit_key
+@if tried_lock -> lettie_old_key
+rook(neutral): I thought you'd have had one before I did.
+@goto lettie_arrival
+
+=== lettie_kit_key
+rook(neutral): I had to get a key off Kit.
+lettie(defensive): Of course Kit had one.
+@goto lettie_arrival
+
+=== lettie_old_key
+rook(neutral): Mine won't turn any more either.
 @goto lettie_arrival
 
 === lettie_arrival
@@ -153,7 +164,7 @@ lettie(neutral): First train. I remember the sun on the water.
 @pose lettie brooch
 lettie(defensive): What? You're looking at me the way Ada used to.
 * What were you afraid to tell me? -> lettie_mercy
-* Bryony served you that night. -> lettie_denial
+* You were here before midnight. -> lettie_denial
 * Port and hot water? -> lettie_offer
 
 === lettie_mercy
@@ -164,9 +175,9 @@ lettie(shaken): No. If we get up together they'll all start asking.
 @goto lettie_debt
 
 === lettie_denial
-lettie(defensive): Oh, she remembers every drink she pours, does she?
-rook(neutral): I can ask her to come over.
-lettie(shaken): Don't. Please. She's been very good to me.
+lettie(defensive): And who's told you that? Half this lot couldn't tell you what day it is.
+rook(neutral): I don't need half the bar. I know what you drank.
+lettie(shaken): Keep your voice down. Please.
 rook(neutral): Then tell me where you were before that drink.
 @goto lettie_debt
 
@@ -185,7 +196,7 @@ rook(neutral): So you did see her.
 lettie(shaken): No, let me finish. I never got past the gate.
 lettie(shaken): I stood there so long the dog next door gave up barking.
 rook(neutral): Could you see Ada from there?
-lettie(shaken): A lamp went past the window. I told myself she was going up to bed.
+lettie(shaken): I saw a lamp move behind the curtains. I told myself she was going up to bed.
 @pose lettie reset
 lettie(shaken): By the time I got here I was so cold Bryony put the kettle on without asking.
 rook(neutral): Lettie, you could've called me.

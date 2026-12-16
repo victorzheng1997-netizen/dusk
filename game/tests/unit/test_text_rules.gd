@@ -34,6 +34,16 @@ func _merged() -> Dictionary:
 	return nodes
 
 
+## Keep both versions of shared scenes, including the short opening for old saves.
+func _all_versions() -> Dictionary:
+	var nodes := _merged()
+	var extra := DlgParser.parse(FileAccess.get_file_as_string(LongOpening.WORDS), nodes)
+	T.eq(extra.errors, [])
+	for label in extra.nodes:
+		nodes["expanded/" + label] = extra.nodes[label]
+	return nodes
+
+
 ## Every command in a node and the nodes it reaches by jumps and choices.
 func _reachable_ops(nodes: Dictionary, start: String) -> Array:
 	var seen := {}
@@ -73,7 +83,7 @@ func test_story_parses():
 
 
 func test_stage_directions_never_appear_as_player_text():
-	var nodes := _merged()
+	var nodes := _all_versions()
 	for label in nodes:
 		for c in nodes[label]:
 			if c.op in ["narr", "line"]:
@@ -82,6 +92,7 @@ func test_stage_directions_never_appear_as_player_text():
 
 func test_no_dashes():
 	var files := _story_files()
+	files.append(LongOpening.WORDS)
 	for f in DirAccess.get_files_at("res://data"):
 		if f.ends_with(".json"):
 			files.append("res://data/" + f)
@@ -93,7 +104,7 @@ func test_no_dashes():
 func test_line_fits_box():
 	var box := DialogueBox.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(box)
-	var nodes := _merged()
+	var nodes := _all_versions()
 	for label in nodes:
 		for c in nodes[label]:
 			if c.op != "line" and c.op != "narr":
@@ -136,8 +147,9 @@ func _about_someone_else(t: String) -> bool:
 func test_every_choice_fits_beside_the_speaker():
 	var box := DialogueBox.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(box)
-	for label in Game.story:
-		for command in Game.story[label]:
+	var nodes := _all_versions()
+	for label in nodes:
+		for command in nodes[label]:
 			if command.op == "choice":
 				box._show_choices(command.options)
 				var width := box._choices.get_combined_minimum_size().x
@@ -150,7 +162,7 @@ func test_every_choice_fits_beside_the_speaker():
 
 
 func test_scripted_expressions_have_matching_portraits():
-	var nodes := _merged()
+	var nodes := _all_versions()
 	for label in nodes:
 		for c in nodes[label]:
 			if c.op != "line" or c.mood == "neutral":

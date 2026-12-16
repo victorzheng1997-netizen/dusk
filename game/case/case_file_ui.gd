@@ -177,7 +177,7 @@ func submit_pair(a: String, b: String) -> String:
 ## Never name the other half of a pair or reveal a clue they haven't found.
 func _pair_prompt(a: String, b: String) -> String:
 	var questions := {
-		"d_sabotage": "What changed between the night and the morning?",
+		"d_sabotage": "What did the new boards replace?",
 		"d_meeting": "Who was awake at midnight?",
 		"d_alibi": "Can both accounts of that night be true?",
 		"d_shift": "Who can actually place the crew at work?",

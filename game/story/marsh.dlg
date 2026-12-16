@@ -119,11 +119,11 @@ rook(warm): You can stay there if you like, Brim.
 @if gate_tried -> gate_retry
 @pose ferris stop
 ferris(stern): I'm on night watch till six. Mr Coyle says nobody gets through.
-rook(wary): I need to talk to the night crew. They were working when Ada Morrow went off the pier.
+rook(wary): I need to talk to the night crew. I'm told they were here when Ada Morrow fell.
 @pose ferris downcast
 ferris(weary): Ada. Right. I'm sorry.
 @pose ferris stop
-ferris(neutral): Look, the last guy who let someone through lost his job.
+ferris(neutral): See that chain? Last bloke who lifted it for somebody lost his job.
 @set gate_tried
 @goto gate_offer
 
@@ -134,19 +134,19 @@ ferris(stern): Still on watch, Rook. Still can't let you through.
 === gate_offer
 @if ded_meeting -> gate_witness
 @if clue_keepers_lamp -> gate_lamp
-rook(neutral): Wick, there's another place we could try. The lighthouse overlooks the pier.
+rook(neutral): We could ask Tobias, Wick. He can see the pier from the lighthouse.
 @goto gate_decide
 
 === gate_lamp
-rook(thinking): A lamp at midnight. Wick, wasn't that the time on Ada's note?
+rook(thinking): Midnight. Hang on, Wick. Let's put Tobias's account beside Ada's note.
 @goto gate_decide
 
 === gate_decide
-* Try to step over the chain. -> gate_fight
+* Fight your way past Ferris. -> gate_fight
 * Come back later. -> marsh_pass
 
 === gate_witness
-* Try to step over the chain. -> gate_fight
+* Fight your way past Ferris. -> gate_fight
 * Come back later. -> marsh_pass
 * Ask about the midnight watch. -> gate_account
 
@@ -184,7 +184,7 @@ ferris(neutral): Easy, now. There's a dry patch under the willow.
 @pose ferris reset
 ferris(weary): Wait. My little brother's on that crew. What are you going to ask?
 rook(neutral): Where he was when Ada fell.
-ferris(weary): He won't tell me either. Here, look at these.
+ferris(weary): You might have better luck than I did. Here. Start with these.
 @goto gate_cards
 
 === gate_cards
@@ -198,7 +198,7 @@ ferris(weary): These are the time cards from the night Ada died.
 
 === gate_brother
 ferris(weary): This one here. He works with the kid Coyle put on the steps.
-ferris(weary): He's seventeen. Saving up for a motorbike. I didn't want him losing a whole night's pay.
+ferris(weary): He's seventeen. Saving up for a motorbike. One missed punch and that's a night's pay gone.
 rook(neutral): So you clocked him out?
 @goto gate_admission
 
@@ -213,7 +213,7 @@ rook(neutral): And the others?
 @pose ferris reset
 ferris(weary): {I clocked them all out myself.}
 rook(wary): When did you last see them together?
-ferris(weary): We ate together at nine thirty. I didn't see half those guys again until the next shift.
+ferris(weary): We had supper at half past nine. Didn't see half of them again till the next shift.
 # Early quay saves can have lad_gone without his statement in the book.
 @ifnot lad_gone -> cards_found
 @clue working_late
@@ -261,16 +261,16 @@ rook(neutral): Those cards can't prove anyone was inside the cannery.
 @if marsh_star -> staff_again
 > White paint flakes off the old tide gauge. Below the lowest mark, a little star has been cut into the wood.
 @if spoke_grace -> staff_grace
-rook(neutral): I drew one just like it on the search map. Where Grace stood when we were looking for Nell.
+rook(neutral): This is where Grace stood when we were looking for Nell. I put a star here on her map.
 @goto staff_wait
 
 === staff_grace
-rook(thinking): That's the star I drew for Grace. Who else saw that map?
+rook(thinking): Right where Grace stood. Who else saw that map?
 @goto staff_wait
 
 === staff_wait
 @pose wick chin
-> Across the water the cannery lights come on, one window at a time. Wick's chin gets heavier.
+> Across the water, light spills from the cannery windows. Wick's chin gets heavier.
 * Stay with Wick a little longer. -> staff_stay
 * Head back. -> staff_done
 
@@ -280,7 +280,7 @@ rook(neutral): You'd have loved Nell. Always had something in her pockets.
 rook(warm): Acorns, marbles. She had a crab in there once.
 wick(curious): Alive?
 rook(neutral): Yeah. It got me on the nose.
-> Wick nudges the hand holding the notebook. Rook closes it.
+> Wick nudges Rook's wrist. The notebook changes hands.
 wick(curious): Tell me about the crab.
 @set stayed_at_star
 @goto staff_done

@@ -32,7 +32,7 @@ Directions are in *italics*. Choices start with an arrow.
 
 ### The search
 
-*The chapel has no funeral wreath yet. Check Grace's list at the front. Compare routes, then decide what they establish about the ground past the footbridge. On the quay mark the tide gauge. At dusk put up the first poster at the inn. No clue, deduction or suspicion about Harrow carries into Chapter 1.*
+*The chapel has no funeral wreath yet. Check Grace's list at the front. Compare routes, then decide what they establish about the ground past the footbridge. Mark Grace's position at the old tide gauge on the marsh. Return to the quay at dusk to put up the first poster at the inn. No clue, deduction or suspicion about Harrow carries into Chapter 1.*
 
 *Continue starts at the next memory after the storm, supper or the poster. A quit during a memory restarts that memory. At six, Rook wears a cream jumper with rust stripes and has a separate listening portrait for the storm. Twelve-year-old Kit wears a yellow oilskin and a braid on the quay and at supper. Both use their own sprites and portraits only during those memories.*
 
@@ -50,7 +50,7 @@ Directions are in *italics*. Choices start with an arrow.
 
 > Five the next morning.
 
-**Ada:** You could've slept in. It's your last day.\
+**Ada:** You could've slept in. It's your last morning.\
 **Young Rook:** I was awake anyway.\
 **Ada:** Good. You can do the bottles.
 
@@ -305,7 +305,7 @@ Directions are in *italics*. Choices start with an arrow.
 → **"Jean's looking for you."**
 
 > **Mr Dunmore:** Is she? What have I done?\
-> **Rook:** Nothing. She's got your shoes.\
+> **Rook:** Nothing. She's bringing your shoes.\
 > **Mr Dunmore:** Oh. I wondered where they were.
 
 *Rook puts their coat round him. Wick lies down on his feet. The light comes up. After a moment Jean comes running along the road with the shoes.*
@@ -428,11 +428,11 @@ Directions are in *italics*. Choices start with an arrow.
 
 → **Pick up the phone.**
 
-**Sergeant Pike:** They've brought her in. I'm sorry, Rook. She slipped off the pier. It was an accident.
+**Sergeant Pike:** She's been brought in. I'm sorry, Rook. She went off the end of the pier. It was an accident.
 
 *Grey daylight. The suitcase is open on the bed. Wick's sitting on the mat by the door.*
 
-> Saturday.
+> Saturday. The weekend they promised Ada.
 
 *The player picks up a key from the table.*
 
@@ -470,7 +470,7 @@ The grave and the quay used to explain these calls. Now the player has heard the
 > **Rook:** You brought me both slippers.\
 > **Rook:** I remember Pike writing something down.\
 > **Wick:** You kept asking him to say it again.\
-> **Rook:** When he called back, he said she slipped.\
+> **Rook:** When he rang back, he was already sure it was an accident.\
 > **Rook:** So who saw her fall?
 
 Keep the pen audible on Thursday and name the writing here for players with sound off. Let the report supply the exact time again at the gate.

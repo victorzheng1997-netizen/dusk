@@ -4,7 +4,7 @@
 # 1. A storm, a summer errand and the volunteer search.
 
 === d1_storm
-> Greyhallow. Rook is six and has lived with Aunt Ada since spring.
+> Greyhallow. Rook is six. It's been a year since they came to live with Aunt Ada.
 ada(soft): Rook? Did the thunder wake you? Mind the last step. I've left my boots there again.
 * I wasn't scared. -> d1_brave
 * Can I stay down here with you? -> d1_stay
@@ -28,10 +28,23 @@ ada(soft): He thinks you're going to pick him up.
 === d1_call_mouse
 > Two small ears disappear.
 ada(warm): You know when the whole room sings happy birthday at you?
-* I hate that. -> d1_look_away
+* I hate that. -> d1_birthday
+* I hide under the table too. -> d1_hide
+
+=== d1_birthday
+ada(soft): It's all those faces, isn't it? Turn round. Let him have a look at you for a change.
+@goto d1_wool
+
+=== d1_hide
+ada(warm): I know. I had to get under there with the cake. Turn your back a minute.
+@goto d1_wool
 
 === d1_look_away
-ada(neutral): That's it. Here, play with this end of my wool.
+ada(neutral): That's it. Let him come to you.
+@goto d1_wool
+
+=== d1_wool
+ada(neutral): Here. You can have this end of my wool.
 @pose draft small_rook
 @beat 900
 * Tug it once. -> d1_tug
@@ -67,22 +80,22 @@ ada(soft): You can both stay. Budge up.
 @sound bedding
 @pose draft doze
 @beat 1600
-ada(soft): My arm's gone to sleep.
-> Neither of them moves.
+ada(soft): Rook? You can let go of the wool now.
+> Rook's asleep too.
 
 === d1_summer
 > Eleven years later. A summer afternoon on Greyhallow quay.
 ada(neutral): Rook, take these bowls back to Bryony at the inn, would you? We've had them since Christmas.
 young_rook(happy): She's written her name on the bottom of each one.
-ada(warm): She knows me. Go west along the quay. Fetch Kit on your way back. Her mum's on nights, so she's eating with us.
-young_rook(neutral): Where is she?
-ada(neutral): Last I saw, she was teaching a pup to sit.
+ada(warm): She knows me. Fetch Kit on your way back. Her mum's on nights, so she's eating with us.
+young_rook(neutral): Where's Kit?
+ada(neutral): Down by the pier, teaching a pup to sit. Head west along the quay.
 
 === d1_fisher
 > Tobias, the lighthouse keeper, calls across the quay.
 keeper(fond): Rook! How's that knee? Still got the scar?
 * Show him. -> d1_scar
-* Ask how you know him. -> d1_name
+* You remember that? -> d1_name
 
 === d1_scar
 > He shows Rook a matching one.
@@ -115,7 +128,7 @@ bryony(warm): I saw you go past the window carrying half my kitchen.
 @goto d1_crust
 
 === d1_crust
-bryony(neutral): Take a bit for Kit. She's down by the pier.
+bryony(neutral): Take a bit of pie for Kit. She's down by the pier.
 young_rook(neutral): She's supposed to be back by now.
 bryony(warm): Tell her that when she's finished eating.
 
@@ -131,20 +144,20 @@ kit(guarded): How long since lunch?
 * Ask Kit what he's watching. -> d1_watch
 
 === d1_screen
-kit(delighted): How did you know?
-young_rook(happy): He kept looking past you.
+kit(neutral): What are you doing?
+young_rook(happy): Getting in the way. Try it now.
 @goto d1_boats
 
 === d1_watch
-kit(neutral): Those gulls. Look at his ears when one goes past.
-young_rook(neutral): Try facing him the other way.
-kit(delighted): He's sitting!
+kit(neutral): The gulls on that boat. Look which way his ears are pointing.
+young_rook(neutral): Try it again. I'll stand here.
 @goto d1_boats
 
 === d1_boats
 @pose draft kit_pup
 @beat 1150
-kit(sheepish): I told Ada I could do it on my own.
+kit(delighted): He sat! Did you see?
+kit(sheepish): Oh. I told Ada I'd do it on my own.
 young_rook(happy): You did. I brought pie.
 kit(delighted): Race you back to the cottage. I'll give you a start.
 
@@ -161,50 +174,53 @@ ada(warm): Has Bryony been feeding you two again?
 
 === d1_ends
 ada(warm): Let me guess. Both ends of the pie?
-young_rook(surprised): Does everybody know?
+kit(sheepish): I only had one of them.
+@goto d1_small_plate
 
 === d1_plate
 kit(delighted): Rook brought me the end of a pie.
-ada(warm): Funny. Bryony's pies only lose their middles when you two are about.
-young_rook(happy): I'll take the small plate too.
+ada(warm): Just the end? Funny how she never sends you home with the middle.
+@goto d1_small_plate
+
+=== d1_small_plate
+young_rook(happy): Better make that two small plates.
 
 === d1_search
 > Later that summer. Greyhallow chapel. Nell Ashby, nine, hasn't come home. Her mum, Grace, is keeping the search list.
-grace(troubled): Rook, can you read these names? The rain's got through my coat.
-young_rook(neutral): Give it here. I'll read them out.
+grace(troubled): Rook, can you make out where I've sent everyone? The rain's gone right through my coat.
+young_rook(neutral): Give it here. Let's see what's left.
 grace(neutral): Ada's out on the marsh with the second lot. Silas Harrow's sending people out faster than I can write them down.
 
 === d1_names
 @sound paper
-> Three entries are still legible.
+> The ink's running. Rook can still make out three routes.
 > "Cannery steps to the footbridge. Tide gauge to the footbridge. Cannery lane west to the mill."
-* Copy the volunteers' names. -> d1_copy
+* Read the routes back to Grace. -> d1_copy
 * Turn the sheet over and draw the routes. -> d1_draw
 
 === d1_copy
-young_rook(neutral): Three names. Two of them finish at the bridge.
+young_rook(neutral): One lot went west to the mill. The other two went up to the bridge.
 grace(neutral): Show me where they turned round.
 @goto d1_draw
 
 === d1_draw
 @pose draft trace
 @beat 900
-young_rook(neutral): Here's the mill. Both these lines end at the footbridge.
+young_rook(neutral): Here's the mill. These two paths meet at the footbridge.
 grace(troubled): And the stretch past the bridge?
-* Nobody's put their name to it. -> d1_gap
+* Nobody's down for that bit. -> d1_gap
 * One team must have crossed over. -> d1_check
 
 === d1_check
 grace(neutral): Read it again. Where do the lines end?
-young_rook(nervous): At the bridge. I was looking at the path beyond it.
+young_rook(nervous): At the bridge. I thought they'd gone further.
 @goto d1_gap
 
 === d1_gap
-young_rook(neutral): There's nothing past the bridge on this list.
-grace(neutral): I'll send the next two up there together. Bring the map down to the quay.
+grace(neutral): I'll send the next two past the bridge. Bring the map out to the tide gauge, will you?
 
 === d1_quay_map
-> At the tide gauge below the chapel.
+> Out on the marsh, by the old tide gauge.
 grace(neutral): Which way up does it go?
 * Mark where Grace is standing. -> d1_star
 
@@ -217,7 +233,7 @@ young_rook(neutral): I can stay till dark.
 grace(soft): Thank you. Everyone keeps trying to get me to go home.
 
 === d1_dusk
-> By dusk the sheet is full. Nell is still missing.
+> Back on the quay at dusk. The sheet is full. Nell is still missing.
 grace(neutral): I've got a stack of posters. Will you take one end of the street?
 young_rook(neutral): I'll start at the inn.
 
@@ -261,20 +277,20 @@ ada(neutral): While you're up, put it in my mending basket, will you?
 young_rook(touched): You kept this?
 ada(soft): You made me wait outside the school gate so you could give it to me in front of everybody.
 young_rook(neutral): Six years old and I still couldn't spell "happy".
-ada(warm): You got all the right letters. Just a few extra.
+ada(warm): I liked the extra p.
 young_rook(nervous): Did you mind me calling you Mum? So soon after she died?
 ada(soft): I went straight down to the quay and showed the girls on the boats.
 ada(warm): I'd had you here a year and I still wasn't sure you liked me.
 young_rook(happy): I followed you into the bathroom.
 ada(warm): Yes. I remember.
-ada(neutral): Kit's taking the morning feed now. Think your old school coat would fit her?
+ada(neutral): Kit gets soaked doing the morning feed. Think your old school coat would fit her?
 young_rook(neutral): She's thirteen. Might just.
 ada(neutral): Check the pockets before you give it to her.
 
 === d1_coat
 > A lump of toffee, welded to the lining.
-young_rook(happy): How attached are you to this coat?
-ada(neutral): Oh, leave it. I'll have a go at it later.
+young_rook(happy): Does Kit like toffee?
+ada(neutral): Oh, for pity's sake. Leave it there. I'll have a go at it.
 ada(neutral): There's a letter for you on the desk. Came while you were out.
 
 === d1_lease
@@ -311,7 +327,7 @@ ada(neutral): Have I ever asked you to do that?
 young_rook(neutral): You didn't have to.
 @pose draft turn_back
 @beat 850
-ada(soft): I'd have liked to be the first person you told.
+ada(soft): I'd have liked to hear about it before your landlady did.
 
 === d1_packing
 > The night before the bus.
@@ -327,7 +343,7 @@ ada(warm): I can do that.
 @goto d1_invite
 
 === d1_laundry
-young_rook(happy): Ada. I live above a laundry.
+young_rook(happy): Ada. I'm moving in above a laundry.
 ada(warm): Good. Ask them how to get toffee out of wool.
 @goto d1_invite
 
@@ -347,7 +363,7 @@ ada(neutral): I've taken you off the rota. Took me three goes to rub you out.
 * Are you going to be all right here? -> d1_alone
 
 === d1_sister
-ada(warm): Your mum had her bags packed for a month. Slept with them at the foot of the bed.
+ada(warm): Your mum? She left me a note on the bread bin.
 @goto d1_friend
 
 === d1_alone
@@ -357,7 +373,7 @@ ada(soft): I'll be all right. Kit's doing mornings. It'll be quiet, mind.
 === d1_friend
 ada(neutral): When your mum left for the city I was so angry I wouldn't go to the bus with her.
 young_rook(surprised): Why?
-ada(soft): She was my little sister. My best friend. I was going to miss her.
+ada(soft): She was my little sister. We shared a room. And the bus driver knew before I did.
 young_rook(touched): I don't remember much before she got ill.
 ada(warm): She could do a wonderful impression of me. Used to have you in fits.
 young_rook(happy): "While you're up, Rook..."
@@ -374,7 +390,7 @@ ada(warm): While you're up, Rook, would you see if we've got two eggs?
 
 === d1_start
 > Five the next morning.
-ada(warm): You could've slept in. It's your last day.
+ada(warm): You could've slept in. It's your last morning.
 young_rook(neutral): I was awake anyway.
 ada(neutral): Good. You can do the bottles.
 
@@ -470,7 +486,7 @@ ada: Where did you last have it?
 > The toffee's gone. The lining's still damp.
 @if packed_ticket -> morning_packed
 ada: So, are we still doing Sunday dinners?
-young_rook(happy): You're asking this time.
+young_rook(happy): Is that you asking me to come home?
 ada(warm): I just want to know how many potatoes to peel.
 
 === morning_ada_cups
@@ -714,7 +730,7 @@ dunmore: That'll do.
 
 === d5_tell
 dunmore(confused): Is she? What have I done?
-rook(warm): Nothing. She's got your shoes.
+rook(warm): Nothing. She's bringing your shoes.
 dunmore(confused): Oh. I wondered where they were.
 @goto d5_jean_comes
 
@@ -792,7 +808,7 @@ ada(neutral): Oh, Rook.
 === d6_shift
 rook(neutral): There's a woman at the station. I said I'd take her statement and stay for the morning handover.
 ada(neutral): You said last time you'd get somebody to cover.
-rook(concerned): I could've. I wanted to be the one who heard it.
+rook(concerned): I know. Someone offered to take it. I wanted to hear it myself.
 ada(soft): Right. I'll tell Kit.
 * I'll ring her myself. -> d6_kit
 * Save me the ends? -> d6_piece
@@ -809,7 +825,7 @@ ada(warm): Both of them. I'll put your name on the dish.
 === d6_fork
 ada(soft): I was looking forward to having you here.
 rook(concerned): So was I.
-ada(neutral): Go on. That woman's waited long enough.
+ada(neutral): Go on, then. Don't keep her waiting.
 
 === d6_lead
 @pose draft fetch_lead
@@ -821,8 +837,8 @@ wick(hopeful): This one. This is the one for the bus.
 === d6_take
 @pose draft take_lead
 @beat 750
-rook(concerned): We're staying here, love.
-wick(neutral): Both of us?
+rook(concerned): We're not going home tomorrow, love.
+wick(neutral): You're staying with me?
 rook(concerned): I'll be back in the morning.
 @end
 
@@ -834,7 +850,7 @@ rook(concerned): Leave it there. I'll do it when I get in.
 # 6. The telephone
 
 === d6_start
-> The following year. Sunday morning. Rook's been on leave from work for three weeks.
+> The following year. Sunday morning. Rook's been on leave for three weeks.
 wick(hopeful): You've got your coat on. Are we going to work?
 rook(neutral): Not today, love.
 wick(neutral): You said that yesterday.
@@ -947,11 +963,11 @@ rook(grieving): Say it again.
 === d6_brought_in
 @pose draft pick_up
 @beat 700
-pike(neutral): They've brought her in. I'm sorry, Rook. She slipped off the pier. It was an accident.
+pike(neutral): She's been brought in. I'm sorry, Rook. She went off the end of the pier. It was an accident.
 @beat 2200
 
 === d6_saturday
-> Saturday.
+> Saturday. The weekend they promised Ada.
 
 === d6_key
 @pose draft take_key
@@ -1007,11 +1023,11 @@ wick(comforting): You sat on the floor.
 @pose rook kneel
 rook(warm): You brought me both slippers.
 @pose wick listen
-rook(thinking): I remember Pike writing something down.
+rook(thinking): I can still hear his pen scratching away.
 @pose wick comfort
 wick(neutral): You kept asking him to say it again.
 @pose rook hold
-rook(wary): When he called back, he said she slipped.
+rook(wary): When he rang back, he was already sure it was an accident.
 @pose rook rise
 @pose wick look_up
 rook(wary): So who saw her fall?

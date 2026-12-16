@@ -213,6 +213,25 @@ func test_every_approach_establishes_the_alibi_and_drink_in_either_order():
 				T.eq(state.has_flag("lettie_kind"), lettie_choice == 0)
 
 
+func test_lettie_only_hears_about_a_key_rook_has_tried_or_collected():
+	for flags in [[], ["tried_lock"], ["ada_key"], ["tried_lock", "ada_key"]]:
+		var state := GameStateData.new()
+		for flag in flags:
+			state.set_flag(flag)
+		var runner := DlgRunner.new(Game.story, state)
+		T.ok(runner.start("lettie_will"))
+		var words := ""
+		for step in 24:
+			var event := runner.next()
+			if event.t == "end":
+				break
+			if event.get("speaker") == "rook":
+				words += event.text
+		T.eq("Kit" in words, "ada_key" in flags)
+		T.eq("won't turn" in words, flags == ["tried_lock"])
+		T.ok(state.case_file.has_clue("city_alibi") and not runner.is_active())
+
+
 func test_lettie_followups_preserve_the_debt_and_the_players_confidence():
 	for kind in [true, false]:
 		for approach in 3:
@@ -227,6 +246,7 @@ func test_lettie_followups_preserve_the_debt_and_the_players_confidence():
 					break
 				var event := run.next()
 				if event.t == "choice":
+					T.ok(not "Bryony" in event.options[1].text, "Keep the promise made at the bar")
 					run.choose(approach)
 				elif event.t == "line":
 					words += event.text.to_lower() + " "

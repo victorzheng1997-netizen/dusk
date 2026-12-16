@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Dialogue review and voice pass | 16 December 2026
+
+Astra and Opus read the whole playable script, prologue and Chapter 1, as first-time players. The fixes keep Rook from knowing more than the evidence shows: two sawn planks match two new boards, nobody knows when the boards were replaced, and the crew's alibi is unverified, not false. Grace's star now sits at the real marsh tide gauge. Rook never names Bryony to Lettie. Callbacks to the kettle, the boots and the dinner whistle point at moments the player has seen. The storm rain loops under the music. A voice pass followed. Pike hides in the passive until he is cornered, Harrow works a room, and Kit stayed as she was. Nobody says Ada "slipped" any more, so Pike's two accounts don't contradict each other. Notes and the habits to keep are in [the dialogue review](story/dialogue-review.md).
+
 ## Party and Moves journal | 16 December 2026
 
 Vic chose A, the Open Journal, from two Godot concepts in `tools/preview_party.command`. The other concept put the friend's big portrait over the world beside the pause panel. Party and Moves now open as the same bound book as the Field Guide and Case File, with Party and Moves as its tabs. The pause menu keeps the navy panel, and anything opened from it is the book. Options stays navy.

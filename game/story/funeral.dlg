@@ -42,19 +42,19 @@ wick(uneasy): Sweet smoke. On his sleeve.
 @pose wick growl
 @pose harrow withdraw
 @beat 650
-harrow(startled): What's she growling at?
+harrow(startled): Oh! Hello to you too.
 rook(concerned): Could you give her a little room?
 harrow(sympathetic): It's all right. She's missing someone too.
 @pose wick listen
 @pose grace flyers
-> As the last hymn ends, Grace Ashby gathers up the missing person flyers.
+> The last hymn ends. Grace Ashby gathers up the missing person posters.
 > NELL ASHBY. Missing since age nine. Grace has updated the phone number under her daughter's photo.
-rook(thinking): Nell would be nineteen now. I helped Grace put up the first ones.
+rook(thinking): Nell would be nineteen now. I put the first one up at the inn. I thought she might see it.
 rook(neutral): Come on, Wick. Ada's outside, just east of the chapel. Look for the candles.
 @set service_done
 
 === kit_service
-> Kit has folded the order of service into a tiny boat. One corner is damp.
+> Kit keeps her head down, folding the order of service into a tiny boat. One corner is damp.
 
 === mayor_yard
 @if spoke_harrow -> mayor_again
@@ -67,18 +67,18 @@ rook(neutral): I did that.
 @set spoke_harrow
 
 === mayor_again
-harrow(sympathetic): Take all the time you need, Rook.
+harrow(fond): If there's still seaweed by Ada's gate, don't look at me. Wednesdays were my brother.
 
 === grace_yard
 @if spoke_grace -> grace_again
 @pose grace fold
 grace(neutral): I've still got that map, Rook.
-rook(neutral): The one on the back of the volunteer list? God, that got soaked.
-grace(neutral): You could hardly read the names. But I could see every bit of marsh they'd searched for Nell.
+rook(neutral): On the back of that list? I'm amazed it dried out.
+grace(neutral): By morning I couldn't read a single name. But I could still see where they'd looked for Nell.
 @pose grace look
 grace(soft): You drew a little star where I was standing.
 rook(neutral): That was just so you'd know which way up to hold it.
-grace(soft): I know what it was for, Rook. Everybody else kept telling me to go home.
+grace(soft): I know what it was for, Rook. You stayed till dark.
 @pose grace fold
 grace(troubled): Did Ada ever ask you about Nell's hair?
 rook(wary): No. Why?

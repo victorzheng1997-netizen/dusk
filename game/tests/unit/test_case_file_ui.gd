@@ -24,7 +24,7 @@ func test_wrong_pair_message_no_record():
 	T.eq(u.submit_pair("keepers_lamp", "new_boards"), "")
 	T.eq(u.message(), "That doesn't connect.")
 	T.eq(u.submit_pair("keepers_lamp", "sawn_planks"), "")
-	T.eq(u.message(), "What changed between the night and the morning?")
+	T.eq(u.message(), "What did the new boards replace?")
 	T.ok(u._msg.get_minimum_size().x <= 564)
 	T.eq(Game.state.case_file.deductions, [])
 	T.ok(not Game.state.has_flag("ded_sabotage"))

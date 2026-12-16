@@ -71,7 +71,7 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("lettie_truth"):
 			lettie = "She owes Harrow money. Saw a lamp from Ada's gate before the drink."
 		elif s.has_flag("ded_alibi"):
-			lettie = "Her story doesn't hold. Ask her at the Lantern why she came back."
+			lettie = "Her story doesn't hold. Ask her at the Lantern why she lied."
 		elif file.has_clue("city_alibi"):
 			lettie = "Says she was in the city the night Ada died."
 		notes.append(_person("lettie", "Ada's cousin", lettie))
@@ -86,9 +86,9 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 	if file.has_clue("punch_cards"):
 		var note := "Punched every card at six. Last saw half the crew at supper."
 		if s.has_flag("ded_shift"):
-			note = "The night shift had a false alibi. Ferris was trying to protect his brother."
+			note = "Ferris covered for his brother. The cards can't put the crew at the cannery."
 		if s.has_flag("ferris_confided"):
-			note = "Light at midnight, gone at 12:15. Coyle took the page. Ferris kept the torn edge."
+			note = "Light at midnight, gone by 12:15. Coyle took the page. Ferris kept the torn edge."
 		if s.has_flag("pike_page"):
 			note = "Pike gave the midnight page back to Coyle. Ferris still has the torn edge."
 		if s.has_flag("found_watch_page"):
@@ -103,7 +103,7 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if file.has_clue("early_report"):
 			pike = "Signed at 4:10, during our call."
 		if s.has_flag("ded_payoff"):
-			pike = "Paid off. Afraid of someone in the office."
+			pike = "His report number is on the payment slip. Scared of Coyle."
 		if s.has_flag("pike_cart"):
 			pike += " Saw the cart leave."
 		if s.has_flag("pike_lock_checked"):
@@ -142,7 +142,7 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 	if s.map == "harbour" or s.has_flag("intro_done") or s.has_flag("farewell") or file.has_clue("sawn_planks"):
 		var quay := "Walk out to the end of the pier. What did Ada see out there?"
 		if s.has_flag("ded_sabotage"):
-			quay = "Somebody replaced the boards. Who could get them off the pier before morning?"
+			quay = "Whoever laid the new boards had to get the cut ones off the pier. Who saw them?"
 		elif file.has_clue("sawn_planks"):
 			quay = "Gull found the old wood. I need to account for those saw marks."
 		elif s.has_flag("gull_befriended"):
@@ -212,12 +212,12 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 	if s.map == "office" or s.has_flag("ring_won"):
 		var office := "A light over the desk. The door out is by the mat."
 		if file.has_clue("ledger"):
-			office = "Coyle kept a second set of accounts. What did that payment buy?"
+			office = "Fish sales and fight money in the same book. What did that payment buy?"
 		if s.has_flag("ded_payoff"):
 			office = "Back to the ledger. Look closely at the slip itself."
 		if s.has_flag("chapter1_complete"):
 			office = "Harrow came to find us. The ledger is still on the desk."
 		if s.has_flag("found_watch_page"):
-			office = "Ferris's missing page was behind the payment slip. The torn edge has a notch."
+			office = "Ferris's missing page was behind the payment slip. Will the torn edges match?"
 		notes.append(_place("office", "Weigh office", office))
 	return notes

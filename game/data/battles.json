@@ -33,7 +33,7 @@
     "remarks": [
       {"when": "start", "say": "I can't lose this job, Rook."},
       {"when": "broken", "say": "Easy. Get your breath back."},
-      {"when": "wick_hurt", "say": "Is she all right? We can stop."},
+      {"when": "wick_hurt", "say": "Easy! Give her room."},
       {"when": "losing", "say": "I only had to get to six o'clock."}],
     "confront": {"nothing": "Rook has nothing that would rattle him.", "ways": [
       {"needs": "clue_working_late", "say": [["rook", "The kid on the steps says the whole crew was here all shift. Is that right?"], ["ferris", "He told you that?"]]}]},
@@ -55,7 +55,7 @@
       {"when": "losing", "say": "I'll have to write this up.", "reply": "Then put down why."}],
     "confront": {"note": "Takes 1 guard from both, and stops Pike shouting orders.", "nothing": "Rook has nothing that would rattle him.", "ways": [
       {"needs": "pike_shift_checked", "say": [["rook", "You never interviewed anybody. Do you want me to say that louder?"], ["pike", "Don't. Coyle's right through that wall."]]},
-      {"needs": "pike_page", "say": [["rook", "You gave that page back to Coyle. Do you want me to say that louder?"], ["pike", "Don't. He's right through that wall."]]}]},
+      {"needs": "pike_page", "say": [["rook", "Shall we ask Coyle for that page back?"], ["pike", "Keep your voice down. He'll hear you."]]}]},
     "on_win": "pike_after", "on_lose": "pike_loss"
   },
   "ring": {

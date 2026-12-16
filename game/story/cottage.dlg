@@ -27,7 +27,7 @@ kit(worried): I was going to give it back. Honest. Here.
 @goto kit_key
 
 === kit_key
-kit(neutral): Pike changed the lock. He gave me this key so I could feed Ada's puppies.
+kit(neutral): Pike changed the lock. He gave me this one so I could do the puppies.
 @pose kit handover
 @beat 550
 @set ada_key
@@ -53,7 +53,7 @@ kit(neutral): Watch your head. Pike put police tape right across the door.
 @goto kit_handover
 
 === kit_handover
-kit(sad): I left the lamps on. I did turn them off, but then I got outside and saw how it looked.
+kit(sad): I turned the lamps off. Then I got outside and saw how it looked, so I went back in.
 rook(warm): Thank you, Kit.
 @if met_bryony -> kit_end
 kit(neutral): Oh, Bryony at the Lantern asked me to send you over. Something about a room.
@@ -72,7 +72,7 @@ kit(delighted): I thought about moving him. Mum took the other slipper off.
 
 === kit_midnight
 @if asked_kit -> kit_quiet
-rook(wary): Kit, do you know who Ada was meeting on the pier?
+rook(wary): Kit, who was Ada meeting on the pier at midnight?
 @pose kit hesitate
 kit(guarded): I didn't go.
 rook(neutral): I didn't ask if you went.
@@ -149,7 +149,7 @@ rook(wry): I caught you two at it once. Gull pulled it down and you stood on the
 
 === kettle_sound
 @set kettle_memory
-rook(warm): She'd call me at five on Sundays just so I could hear that rattle.
+rook(warm): Our first night in the city, she took the paper out so I could hear that rattle.
 > Under the lid, a little twist of paper.
 
 === kettle_pups
@@ -178,10 +178,10 @@ rook(wry): Usually.
 
 === ada_boots
 > Rook's old boots. There are little teeth marks in the left one.
-rook(grieving): I went off to the city in Ada's. She wore these for nine years and never asked for hers back.
+rook(grieving): Nine years she wore these. Never once asked for hers back.
 @pose wick happy
 wick(happy): I used to sleep on that one.
-rook(wry): I know. I had to feed the puppies in one boot.
+rook(wry): Ada picked the whole boot up with you still on it. You didn't even wake up.
 
 === ada_knitting
 > Ada's knitting. One glove's finished. She was about halfway through the other.
@@ -208,11 +208,11 @@ rook(relieved): That's better. It was too quiet in here.
 
 === ada_note
 @if read_ada_note -> desk_revisit
-> Two drawers are hanging open. Someone put the bottom one back {upside down}.
+> Two drawers are hanging open. The bottom one's back in {upside down}.
 @pose rook inspect
 @pose wick sniff
 @ifnot service_done -> drawer_paper
-wick(uneasy): Same smell as the mayor's sleeve.
+wick(uneasy): Same smoke as the man at the chapel.
 rook(wary): Where, exactly?
 wick(uneasy): Here. Inside the drawer.
 @goto drawer_paper
@@ -234,7 +234,7 @@ wick(uneasy): I can still smell the smoke in there.
 @clue ada_note
 @if ded_meeting -> note_known
 > Two more tries at the same message, both crossed out.
-rook(thinking): This is a draft. Who did she give the other copy to?
+rook(thinking): Three goes at the same note. Who was it for, Ada?
 @ifnot spoke_grace -> note_lead
 rook(wary): She asked Grace about Nell's hair last week. Is that what this was about?
 @goto note_lead
@@ -310,11 +310,11 @@ rook(grieving): She'd sit here till I fell asleep. I could tell when she got up.
 
 # Friends who stay at Ada's. The party page opens afterwards.
 === home_gull
-gull(trusting): Gull's found the one thread on the armchair that comes loose. There's less armchair than there was this morning.
+gull(trusting): Gull's found the one thread on the armchair that comes loose. There's less armchair by the minute.
 @end
 
 === home_tinclaw
-tinclaw(neutral): Crumb's pushed the biscuit tin into the corner and backed in beside it. Both lids are shut.
+tinclaw(neutral): Crumb's pushed the biscuit tin into the corner and backed in beside it. One claw rests on the lid.
 @end
 
 === home_haarmoth

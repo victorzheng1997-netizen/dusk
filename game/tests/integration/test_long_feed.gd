@@ -85,7 +85,15 @@ func _play(h: Harbour, until := "") -> Array:
 	feed.auto = true
 	feed.fast = true
 	var heard := []
-	h.dialogue.closed.connect(func(label): heard.append(label))
+	h.dialogue.closed.connect(func(label):
+		heard.append(label)
+		if label == "d1_quay_map":
+			var staff: Node3D = feed.memories.stage.get_node("World/Staff")
+			T.ok(h.rook.position.distance_to(staff.global_position) < 2.5, "Grace's map starts at the marsh gauge")
+			T.eq(h.get_node("HarbourSound").water.stream.resource_name, "marsh")
+		elif label == "d1_dusk":
+			T.eq(h.get_node("HarbourSound").water.stream.resource_name, "quay")
+	)
 	for i in 9000:
 		if not is_instance_valid(h) or tree.current_scene != h or (until != "" and until in heard):
 			return heard
@@ -119,7 +127,10 @@ func _sorted(flags: Array) -> Array:
 func _check_feed(h: Harbour, msg: String) -> void:
 	T.eq(h.map_id, "cottage", msg)
 	T.ok(h.has_node("Feed") and h.has_node("Prologue"), msg)
-	T.eq(await _first_words(h), "Greyhallow. Rook is six and has lived with Aunt Ada since spring.", msg)
+	T.eq(await _first_words(h), "Greyhallow. Rook is six. It's been a year since they came to live with Aunt Ada.", msg)
+	var rain: AudioStreamPlayer = h.get_node("Feed").memories.rain
+	T.ok(rain.playing and rain.stream.loop and rain.stream != HarbourSound.RAIN, msg + ": storm rain loops privately")
+	T.ok(h.get_node("HarbourSound").score.bed.playing, msg + ": music under the storm")
 	T.ok(h.rook.position.distance_to(Vector3(3.2, 0, 1.6)) < 0.05, msg + ": on the mark")
 	T.eq([h.rook.frames_dir, h.wick.visible], ["res://art/world/chars/child_rook", false], msg)
 	T.eq(h.dialogue._find_portrait("young_rook", "neutral"), "res://art/busts/child_rook_neutral.png")
@@ -208,6 +219,9 @@ func test_quitting_in_the_feed_starts_it_again():
 		await _first_words(h)
 		T.eq(h.dialogue._label, restart, msg)
 		T.ok(h.has_node("Feed"), msg)
+		if restart in ["d1_summer", "d1_search"]:
+			var rain: AudioStreamPlayer = h.get_node("Feed").memories.rain
+			T.eq(rain.playing, restart == "d1_search", msg + ": weather on Continue")
 		if restart == "d1_summer":
 			T.eq(h.rook.frames_dir, YOUNG)
 			for mood in ["neutral", "guarded", "worried", "delighted", "sheepish"]:

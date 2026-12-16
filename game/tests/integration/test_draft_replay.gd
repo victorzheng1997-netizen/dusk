@@ -98,7 +98,7 @@ func test_a_first_player_is_never_told_about_the_funeral():
 	var draft := await _start()
 	T.ok(draft.replay == null)
 	T.ok(not draft.has_node("Replay"))
-	T.eq(draft.room.dialogue._plain, "Greyhallow. Rook is six and has lived with Aunt Ada since spring.")
+	T.eq(draft.room.dialogue._plain, "Greyhallow. Rook is six. It's been a year since they came to live with Aunt Ada.")
 	_finish(draft)
 	draft = await _start(["morning_began", "packed_ticket", "miss_pups"])
 	T.ok(draft.replay == null, "an unfinished prologue is not a finished one")
@@ -126,7 +126,7 @@ func test_x_opens_it_and_every_way_back_returns_to_the_same_line():
 			r._menu.index = 3
 		await _press(draft, back)
 		T.ok(not r.is_open() and not r._root.visible, "closed by " + back)
-		T.eq(box._plain, "Greyhallow. Rook is six and has lived with Aunt Ada since spring.", "still on the first line after " + back)
+		T.eq(box._plain, "Greyhallow. Rook is six. It's been a year since they came to live with Aunt Ada.", "still on the first line after " + back)
 		T.ok(box.is_open() and box.process_mode == Node.PROCESS_MODE_INHERIT and Game.busy)
 		T.ok(not draft.room.pause_menu.is_open())
 	T.eq(Game.state.to_dict(), before)

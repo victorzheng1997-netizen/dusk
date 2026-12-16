@@ -27,8 +27,8 @@ func play(director: Node) -> void:
 	old_depth = room.rig.limits_z
 	air = room.get_node("Environment").environment
 	room.get_node("Environment").environment = air.duplicate()
-	rain.stream = preload("res://audio/rain_window.ogg")
-	rain.bus = &"Effects"
+	rain.stream = HarbourSound._loop(HarbourSound.RAIN)
+	rain.bus = &"Ambience"
 	rain.volume_db = -15
 	room.add_child(rain)
 	if not Game.state.has_flag(STORM):
@@ -51,9 +51,15 @@ func _scenery(place: String) -> void:
 	room.get_node("World").position.y = 0.0 if inside else -100.0
 	room.get_node("Lights").visible = inside
 	var street := place == "harbour"
+	var marsh := place == "marsh"
 	var sound := room.get_node("HarbourSound") as HarbourSound
-	sound.indoors = not street
+	sound.indoors = not (street or marsh)
+	if sound.marsh != marsh:
+		sound.marsh = marsh
+		sound.dress_streams()
 	room.rig.limits_x = Vector2(-19, 19) if street else old_limits
+	if marsh:
+		room.rig.limits_x = Vector2(20, 30)
 	room.rig.limits_z = Vector2(-19, 13) if street else old_depth
 	d._air().ambient_light_color = Color("#FFE6CA") if street else air.ambient_light_color
 	d._air().ambient_light_energy = 1.45 if street else air.ambient_light_energy
@@ -159,15 +165,21 @@ func _search() -> void:
 	room.dialogue.move_child(chart, 0)
 	await _task("d1_names", Vector3(0, 0, -3.35), "Check the search list")
 	await d._drop_curtain()
-	_scenery("harbour")
+	_scenery("marsh")
 	d._air().ambient_light_energy = 0.81
-	_actor("grace", Vector3(4.66, 0, 2.22), true, "pose_fold")
-	d._kitchen_mark(Vector3(3.38, 0, 1.66), Vector3(4.66, 0, 2.22))
+	# The same post the player can inspect beyond Ferris ten years later.
+	var gauge: Vector3 = stage.get_node("World/Staff").global_position
+	var grace := Vector3(gauge.x + 0.72, 0, gauge.z + 0.86)
+	_actor("grace", grace, true, "pose_fold")
+	d._kitchen_mark(grace + Vector3(-1.86, 0, 0.16), grace)
 	await d._lift_curtain()
 	chart.hide()
 	await d._say("d1_quay_map")
 	chart.free()
 	await d._drop_curtain()
+	_scenery("harbour")
+	_actor("grace", Vector3(4.66, 0, 2.22), true, "pose_fold")
+	d._kitchen_mark(Vector3(3.38, 0, 1.66), Vector3(4.66, 0, 2.22))
 	d._air().ambient_light_energy = 0.56
 	stage.get_node("Lights").show()
 	await d._lift_curtain()

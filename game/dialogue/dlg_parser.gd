@@ -28,7 +28,8 @@ static var _re_choice: RegEx
 static var _re_id: RegEx
 
 
-static func parse(text: String) -> Dictionary:
+## An overlay can jump into the base story without redefining its scenes.
+static func parse(text: String, base: Dictionary = {}) -> Dictionary:
 	_compile()
 	var nodes := {}
 	var errors: Array[String] = []
@@ -91,7 +92,7 @@ static func parse(text: String) -> Dictionary:
 		if not cmd.is_empty():
 			current.append(cmd)
 	for j in jumps:
-		if not nodes.has(j[1]):
+		if not nodes.has(j[1]) and not base.has(j[1]):
 			errors.append("line %d: unknown label '%s'" % [j[0], j[1]])
 	errors.sort_custom(func(a, b): return int(a.get_slice(":", 0).substr(5)) < int(b.get_slice(":", 0).substr(5)))
 	return {"nodes": nodes, "errors": errors}

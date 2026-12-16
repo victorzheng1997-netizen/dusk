@@ -28,7 +28,7 @@ rook(wary): And the whole time, scratch, scratch. I could hear his pen.
 @pose wick comfort
 wick(neutral): You kept asking him to say it again.
 @pose rook hold
-rook(neutral): Then he calls back and says she slipped off the pier. Just an accident.
+rook(neutral): Then he calls back and says she went off the pier. Just an accident.
 @pose rook rise
 @pose wick look_up
 rook(wary): So who saw her fall?
@@ -137,8 +137,8 @@ rook(neutral): Probably the boots. They're hers. I took them to the city.
 rook(wary): Can you see the end of the pier from the lighthouse, Tobias?
 keeper(grim): From my bedroom. I can tell you who's fishing by how they cast.
 rook(wary): So the night Ada died...
-keeper(grim): No. It was too dark to see who it was.
-rook(neutral): But you saw someone.
+keeper(grim): Before you ask, I couldn't see a face.
+rook(neutral): What could you see?
 keeper(grim): {A lamp} going down the pier, about midnight. I thought there were two people.
 rook(wary): Where was the second one?
 keeper(grim): Hang on. Don't write that down.
@@ -155,7 +155,7 @@ keeper(grim): Sat there a bit with them on. Then I went back to bed.
 keeper(grim): I leave my boots by the door now.
 
 === pier_end
-> The last few boards are pale. The rest are grey with salt.
+> The last two boards are pale. The rest are grey with salt.
 @pose rook inspect
 @pose wick search
 > Even in this light the {new nail heads} shine.
@@ -276,7 +276,7 @@ rook(neutral): Why are you telling me that?
 lad(rattled): You asked where I was.
 rook(neutral): I asked about the steps.
 @pose lad startled
-> He steps aside. Something knocks against the underside of the steps.
+> He steps aside. Something knocks against the wood below.
 wick(alert): Gull heard it too. Over there, on the boat.
 @clue working_late
 @set lad_gone
@@ -389,5 +389,5 @@ wick(alert): I can hear someone at the gate across the marsh.
 
 === deduce_d_sabotage
 @set slice_complete
-rook(wary): Somebody got those boards up and laid fresh ones before morning.
-wick(uneasy): How did nobody hear the hammering?
+rook(wary): Two boards cut nearly through. Two new ones nailed down in their place.
+wick(uneasy): Somebody must've heard the hammering.

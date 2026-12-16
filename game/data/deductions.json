@@ -3,7 +3,7 @@
     "id": "d_sabotage",
     "clues": ["new_boards", "sawn_planks"],
     "title": "The pier was sabotaged",
-    "text": "Someone sawed through the planks at the pier's end, then swapped in new boards to hide it. The pier was made to fail.",
+    "text": "Two planks sawn almost through. Two fresh boards at the end of the pier. Someone meant the old ones to give way.",
     "sets_flag": "ded_sabotage"
   },
   {
@@ -38,7 +38,7 @@
     "id": "d_search",
     "clues": ["changed_lock", "ada_note"],
     "title": "A search at the cottage",
-    "text": "Someone emptied the desk in a hurry. The new lock went on before I got here. Who had the key while the tape was up?",
+    "text": "Someone put a drawer back upside down. The new lock went on before I got here. Who had the key while the tape was up?",
     "sets_flag": "ded_search"
   }
 ]
