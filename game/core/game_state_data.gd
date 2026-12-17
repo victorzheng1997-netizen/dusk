@@ -13,6 +13,8 @@ var party: Array = []  # of Creature
 var resting: Array = []  # of Creature
 var guide := preload("res://core/field_guide.gd").new()
 var case_file := CaseFile.new()
+var visited := {}
+var map_pin := ""
 var map := "harbour"
 ## Rook's feet, in metres. INF means nowhere yet: the map uses its spawn.
 var position := Vector3.INF
@@ -143,6 +145,8 @@ func to_dict() -> Dictionary:
 		"resting": resting.map(func(c): return c.to_dict()),
 		"case_file": case_file.to_dict(),
 		"guide": guide.to_dict(),
+		"visited": visited.keys(),
+		"map_pin": map_pin,
 		"map": map,
 		"position": [position.x, position.y, position.z] if has_position() else null,
 		"facing": [facing.x, facing.y],
@@ -168,6 +172,12 @@ static func from_dict(d: Dictionary) -> GameStateData:
 	var cf = d.get("case_file")
 	if cf is Dictionary:
 		s.case_file = CaseFile.from_dict(cf)
+	var places = d.get("visited", [])
+	if places is Array:
+		for id in places:
+			if id is String and id in PlaceNames.ALL:
+				s.visited[id] = true
+	s.map_pin = str(d.get("map_pin", ""))
 	s.map = str(d.get("map", "harbour"))
 	var at = d.get("position")
 	if _numbers(at, 3):

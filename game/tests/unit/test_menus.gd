@@ -164,7 +164,7 @@ func test_pause_previews_fit_and_only_show_known_information():
 	p._menu.move(1)
 	T.eq(p._preview.get_child(0).text, "1 clue       0 deductions")
 	T.eq(p._preview.get_child(-1).text, GameData.clue("sawn_planks").text)
-	for item in ["Case File", "Conversation log", "Save", "Options", "Music credits", "Back", "Party"]:
+	for item in ["Case File", "Map", "Conversation log", "Save", "Options", "Music credits", "Back", "Party"]:
 		await p.get_tree().process_frame
 		T.eq(p._menu.selected(), item)
 		for child in p._preview.get_children():
@@ -199,3 +199,50 @@ func test_battle_speed_and_holding_run():
 	f.close()
 	T.eq(Options.load_from(OPTS).battle_speed, "normal")
 	_rm(OPTS)
+
+
+func test_greyhallow_map_return_routes_and_pin():
+	var old := Game.state
+	Game.new_game()
+	Game.busy = false
+	var s := Game.state
+	var p: PauseMenu = _add(PauseMenu.new())
+	s.set_flag("prologue_pending")
+	for id in ["cottage", "churchyard"] + LongOpening.MAPS.keys():
+		s.map = id
+		p.open_map()
+		T.ok(not p.is_open())
+		T.ok(p.open())
+		T.ok(not "Map" in p._menu.items)
+		p.close()
+	s.set_flag("prologue_pending", false)
+	s.map = "churchyard"
+	s.set_flag("funeral_pending")
+	p.open_map()
+	T.ok(p.is_open() and p._map.visible)
+	T.eq(p._map.selected, "churchyard")
+	T.ok(not "marsh_pen" in p._map.places)
+	T.ok(not p._map._open_path(p._map.route("churchyard", "harbour")))
+	s.set_flag("farewell")
+	T.ok(p._map._open_path(p._map.route("churchyard", "harbour")))
+	p.close()
+	for id in Game.MAPS:
+		T.ok(id in p._map.PLACES, id)
+		s.visited[id] = true
+		if id != "harbour":
+			var row: Array = p._map.PLACES[id]
+			T.eq(MapPassage.DOORS[row[3]][0], id)
+			T.eq(MapPassage.DOORS[row[4]][0], row[2])
+	s.map = "inn_room"
+	s.map_pin = "feed_room"
+	Game.state = GameStateData.from_dict(s.to_dict())
+	p.open_map()
+	T.eq(p._map.selected, "feed_room")
+	T.eq(p._map.route("inn_room", "feed_room"), ["inn_room", "inn", "harbour", "marsh", "marsh_road", "marsh_pen", "feed_room"])
+	T.eq(p._map.route("marsh_pen", "marsh_road"), ["marsh_pen", "marsh_road"])
+	var count := p._map.get_child_count()
+	p._map._refresh()
+	T.eq(p._map.get_child_count(), count)
+	p.close()
+	p.free()
+	Game.state = old

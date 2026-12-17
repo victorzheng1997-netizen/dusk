@@ -135,3 +135,32 @@ func test_a_fifth_friend_is_asked_about_once_the_scene_is_over():
 	DirAccess.remove_absolute(Game.save_path)
 	Game.save_path = old
 	_done(h)
+
+
+func test_town_map_shortcut_and_pause_return():
+	var h := await _harbour()
+	var menu := h.pause_menu
+	Game.state.set_flag("prologue_pending")
+	await _press("town_map")
+	T.ok(not menu.is_open() and not Game.busy)
+	Game.state.set_flag("prologue_pending", false)
+	Game.state.visited["inn"] = true
+	await _press("town_map")
+	T.ok(menu._map.is_visible_in_tree() and Game.busy)
+	await _press("move_right")
+	T.eq(menu._map.selected, "inn")
+	await _press("confirm")
+	T.eq(Game.state.map_pin, "inn")
+	await _press("town_map")
+	T.ok(not menu.is_open() and not Game.busy)
+	await _press("pause")
+	await _press("town_map")
+	T.ok(menu._map.is_visible_in_tree())
+	T.eq(menu._map.selected, "inn")
+	await _press("confirm")
+	T.eq(Game.state.map_pin, "")
+	await _press("cancel")
+	T.ok(menu._nav.is_visible_in_tree() and Game.busy)
+	await _press("cancel")
+	T.ok(not Game.busy)
+	_done(h)

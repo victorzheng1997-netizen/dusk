@@ -22,6 +22,7 @@ const NAMES := {
 	"left_right": ["A / D", "Left / Right", "Left / Right"],
 	"confirm": ["J", "✕", "A"],
 	"cancel": ["K", "○", "B"],
+	"town_map": ["M", "R1", "RB"],
 	"case_file": ["I", "△", "Y"],
 	"log": ["L", "L1", "LB"],
 	"run": ["Shift", "R2", "RT"],

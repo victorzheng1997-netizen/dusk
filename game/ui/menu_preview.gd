@@ -31,6 +31,8 @@ func show_item(item: String) -> void:
 			else:
 				var clue := GameData.clue(file.clues[-1])
 				_note("Latest clue   /   " + clue.title, clue.text)
+		"Map":
+			_note("Greyhallow", "Find a route or mark a place to come back to.")
 		"Conversation log":
 			for i in range(s.log.size() - 1, -1, -1):
 				var entry := s.log[i]

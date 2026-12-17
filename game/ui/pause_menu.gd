@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Esc menu: Party, Field Guide, Case File, Conversation log, Save, Options, Music credits, Back.
+## Esc menu: Party, Field Guide, Case File, Map, Conversation log, Save, Options, Music credits, Back.
 
 signal open_case_file
 signal open_log
@@ -63,7 +63,7 @@ class Navigation extends MenuList:
 				if j < items.size():
 					var row := Label.new()
 					row.text = items[j]
-					Style.row(row, j == index, false, Vector2(146, 25), 15)
+					Style.row(row, j == index, false, Vector2(146, 20 if rows == 5 else 25), 15)
 					pair.add_child(row)
 
 
@@ -103,6 +103,8 @@ var _opt_index := 0
 var _opened_frame := -1
 
 
+var _map := preload("res://ui/town_map.gd").new()
+var _direct_map := false
 var _guide := preload("res://ui/field_guide_view.gd").new()
 var _moves := preload("res://ui/moves_view.gd").new()
 var _updated: ColorRect
@@ -141,9 +143,9 @@ func _ready() -> void:
 	_menu.position = Vector2(13, 38)
 	_menu.add_theme_constant_override("separation", 2)
 	_nav.add_child(_menu)
-	_updated = Style.rule(_nav, Rect2(146, 75, 5, 5), Style.GOLD)
+	_updated = Style.rule(_nav, Rect2(146, 69, 5, 5), Style.GOLD)
 	_learned = Style.rule(_nav, Rect2(146, 48, 5, 5), Style.GOLD)
-	for page in [_guide, _moves]:
+	for page in [_guide, _moves, _map]:
 		_root.add_child(page)
 		page.hide()
 	_menu.chosen.connect(_on_chosen)
@@ -192,12 +194,12 @@ func open() -> bool:
 	_opened_frame = Engine.get_process_frames()
 	Game.busy = true
 	_sub = ""
-	_controls = "{move}   Move      {confirm}   Select      {case_file}   Case file      {log}   Log      {cancel}   Resume"
-	if Game.state.has_flag("prologue_pending"):
+	_controls = "{move}  Move    {confirm}  Select    {town_map}  Map    {case_file}  Case file    {log}   Log    {cancel}  Resume"
+	if not _map.available():
 		_controls = "{move}   Move      {confirm}   Select      {log}   Log      {cancel}   Resume"
 		_menu.set_items(["Conversation log", "Save", "Options", "Music credits", "Back"])
 	else:
-		_menu.set_items(["Party", "Field Guide", "Case File", "Conversation log", "Save", "Options", "Music credits", "Back"])
+		_menu.set_items(["Party", "Field Guide", "Case File", "Map", "Conversation log", "Save", "Options", "Music credits", "Back"])
 	_refresh_marker()
 	_menu.active = true
 	_root.get_node("Detail").hide()
@@ -210,11 +212,19 @@ func open() -> bool:
 	_card.hide()
 	_book.hide()
 	_newcomer = false
+	_map.hide()
+	_direct_map = false
 	_guide.hide()
 	_moves.hide()
 	Controls.prompt(_keys, _controls)
 	_root.visible = true
 	return true
+
+
+func open_map() -> void:
+	if _map.available() and open():
+		_direct_map = true
+		_on_chosen("Map")
 
 
 func close() -> void:
@@ -338,6 +348,7 @@ func _refresh_marker() -> void:
 
 
 func _leave_detail() -> void:
+	_map.hide()
 	if _sub == "guide":
 		_guide.hide()
 		_refresh_marker()
@@ -437,6 +448,12 @@ func _on_chosen(item: String) -> void:
 			_root.get_node("Detail").hide()
 			_nav.hide()
 			_guide.open(entries, _keys)
+		"Map":
+			_sub = "map"
+			_menu.active = false
+			_nav.hide()
+			_root.get_node("Detail").hide()
+			_map.open(_keys)
 		"Case File":
 			close()
 			open_case_file.emit()
@@ -566,6 +583,16 @@ func _change_option(d: int) -> void:
 func _process(_d: float) -> void:
 	if not _open or Engine.get_process_frames() == _opened_frame:
 		return
+	if _sub == "map":
+		if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("town_map"):
+			Controls.click("back")
+			if _direct_map:
+				close()
+			else:
+				_leave_detail()
+		else:
+			_map.navigate()
+		return
 	if _sub == "guide" and _guide.visible:
 		if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
 			Controls.click("back")
@@ -619,6 +646,8 @@ func _process(_d: float) -> void:
 	if Input.is_action_just_pressed("log"):
 		Controls.click("choose")
 		_on_chosen("Conversation log")
+	elif Input.is_action_just_pressed("town_map") and "Map" in _menu.items:
+		_on_chosen("Map")
 	elif Input.is_action_just_pressed("case_file") and "Case File" in _menu.items:
 		Controls.click("choose")
 		_on_chosen("Case File")

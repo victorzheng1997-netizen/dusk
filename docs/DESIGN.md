@@ -2,6 +2,8 @@
 
 **Direction for every chapter, including the ending.** Start here when planning a location, encounter or scene. The linked guides own the details. The [handoff](HANDOFF.md) tracks what is playable. The [original concept](CONCEPT.md) and dated proposals record earlier decisions.
 
+For town layout and future entrances, use the [internal Greyhallow map](greyhallow.html). Chapter filters contain spoilers. Vic approved the veterinary practice west of town, the lighthouse on the southwestern headland and the lower ward beneath the cannery. Dashed lines show possible approaches to those unbuilt locations.
+
 ## What playing Dusk should feel like
 
 Rook comes home to a fishing town where people remember them as a child. The player should have time to learn the way from the quay to the cottage, recognise who is missing from a familiar room and notice when Wick stops at a door. Let the player walk the town, ask questions and decide what the evidence supports. A small act of care deserves as much attention on screen as a discovery.

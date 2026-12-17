@@ -68,8 +68,11 @@ battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
 | Interact, next line, select | J | Cross |
 | Back | K | Circle |
 | Case file | I | Triangle |
+| Greyhallow map after the return bus | M | R1 |
 | Conversation log | L | L1 |
 | Pause menu | Esc | Options |
+
+The map opens from Pause or its shortcut. Browse with left and right, then confirm to pin or unpin a place. Visits and the pin save separately from story flags. When adding a Greyhallow location, add its route and door labels to `game/ui/town_map.gd` and check the case notes in `game/case/case_pages.gd`.
 
 Put every new prompt through `Controls.prompt(label, "{confirm}   Continue")` and never write a key's name in a label; a test looks for them. Never use Z or X.
 

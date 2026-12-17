@@ -108,6 +108,8 @@ func _ready() -> void:
 		var memory := preload("res://world/prologue.gd").new()
 		memory.name = "Prologue"
 		add_child(memory)
+	if not Game.state.has_flag("prologue_pending") and map_id in Game.MAPS:
+		Game.state.visited[map_id] = true
 	Game.autosave()
 	if crossing:
 		return # MapPassage calls arrive once the curtain has lifted.
@@ -383,6 +385,8 @@ func _process(_delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("confirm"):
 		interact()
+	elif Input.is_action_just_pressed("town_map"):
+		pause_menu.open_map()
 	elif Input.is_action_just_pressed("case_file") and not has_node("Prologue"):
 		case_ui.open()
 	elif Input.is_action_just_pressed("log"):
