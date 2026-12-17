@@ -1,6 +1,8 @@
 #!/bin/sh
 # Builds or checks the generated prologue scenes (game/prologue/{laundry,city,flat}.tscn).
 # Tracks both per-room builders and shared builder dependencies via mtime and SHA-256 stamps.
+# The scene is hashed without Godot's random node IDs (tools/lib/maps.sh), and a
+# rebuild that only reshuffles those IDs keeps the committed file.
 #
 # Usage:
 #   tools/prologue_maps.sh [--force] [--status] [laundry|city|flat ...]
@@ -13,6 +15,7 @@ set -eu
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo"
+. tools/lib/maps.sh
 
 mode="build"
 force=0
@@ -59,7 +62,8 @@ room_deps() {
 
 room_hash() {
 	# shellcheck disable=SC2046
-	shasum -a 256 $(room_deps "$1") "game/prologue/$1.tscn"
+	shasum -a 256 $(room_deps "$1")
+	dusk_map_normal "game/prologue/$1.tscn" | shasum -a 256
 }
 
 room_stale_reason() {
@@ -121,7 +125,14 @@ if [ -z "$stale" ]; then
 fi
 
 log="$(mktemp "${TMPDIR:-/tmp}/dusk-prologue-maps.XXXXXX")"
-trap 'rm -f "$log"' EXIT INT TERM
+keep="$(mktemp -d "${TMPDIR:-/tmp}/dusk-prologue-keep.XXXXXX")"
+trap 'rm -rf "$log" "$keep"' EXIT INT TERM
+scenes=""
+for room in $stale; do
+	scenes="${scenes:+$scenes }game/prologue/$room.tscn"
+done
+# shellcheck disable=SC2086
+dusk_maps_snapshot "$keep" $scenes
 
 # Godot can exit 0 when a --script fails to parse, so check the log too.
 # shellcheck disable=SC2086
@@ -132,6 +143,8 @@ if ! godot --headless --path game --script res://tools/build_prologue_maps.gd --
 	exit 1
 fi
 
+# shellcheck disable=SC2086
+changed="$(dusk_maps_restore_same "$keep" $scenes)"
 mkdir -p game/.godot
 for room in $stale; do
 	scene="game/prologue/$room.tscn"
@@ -144,5 +157,5 @@ for room in $stale; do
 done
 
 if [ "$print_status" -eq 1 ]; then
-	echo "rebuilt ($stale)"
+	echo "rebuilt ($stale, $changed changed)"
 fi

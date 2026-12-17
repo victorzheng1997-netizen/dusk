@@ -9,6 +9,7 @@ set -e
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo"
+. tools/lib/maps.sh
 
 only=""
 run_tests=1
@@ -66,6 +67,8 @@ fi
 
 harbour_status="skipped"
 if [ "$need_build" -eq 1 ]; then
+	# A rebuild that only reshuffles Godot's random node IDs keeps the old files.
+	dusk_maps_snapshot "$tmp/maps" game/maps/*.tscn
 	# Godot exits 0 when a --script fails to parse, so check the log too.
 	if ! godot --headless --path game --script res://tools/build_harbour.gd >"$tmp/harbour.log" 2>&1 \
 		|| grep -q "SCRIPT ERROR\|Parse Error\|Failed to load script" "$tmp/harbour.log"; then
@@ -73,7 +76,8 @@ if [ "$need_build" -eq 1 ]; then
 		tail -20 "$tmp/harbour.log" >&2
 		exit 1
 	fi
-	harbour_status="rebuilt"
+	changed="$(dusk_maps_restore_same "$tmp/maps" game/maps/*.tscn)"
+	harbour_status="rebuilt ($changed changed)"
 fi
 mkdir -p "$(dirname "$stamp")"
 printf '%s\n' "$cur_hash" >"$stamp"

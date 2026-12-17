@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Map rebuilds without churn | 16 December 2026
+
+Godot gives every node a new random `unique_id` each time it saves a scene. Every rebuild therefore rewrote hundreds of lines in the generated maps without changing them, and `tools/dev.sh` rebuilt the prologue rooms on almost every run. A forced rebuild of all 19 maps found nothing else different. `tools/lib/maps.sh` now compares scenes without those IDs and without uniforms written as `null`. `tools/dev.sh` and `tools/prologue_maps.sh` keep the committed file when that is all that changed, and the prologue stamp hashes the scene the same way. `tools/prologue_maps.sh --check`, which `tools/export_mac.sh` runs, no longer fails just because the IDs moved.
+
 ## County Records in three visits | 16 December 2026
 
 The counter scene ran about 100 lines in one sitting. Chapter 1's longest runs about 43. Vic asked to split it at the dispatch hold. Sam's window now ends when Kit goes on hold (`dispatch_hold`) and Kit moves to the telephone. A second talk with Sam covers the litter index, Ada's cards, the receipt and the optional comparison. Kit's call then brings dispatch, the dock worker and the driver's copy. The visits run about 19, 29 and 49 lines, each starting at a checkpoint. A finished counter (`kennels_next`) still counts as done, so older saves need no new flags. Astra reviewed the split.
