@@ -11,7 +11,7 @@ Background and earlier decisions are in [docs/CONCEPT.md](../../CONCEPT.md).
 
 ## 1. Intent
 
-Dusk is an original, story-first creature RPG for adults. A burned-out city detective and their creature partner, Wick, come home to a fog-bound fishing town after the woman who raised the detective drowns. The police say it was an accident. The town, run by a corrupt mayor, would like it to stay that way.
+Dusk is an original, story-first creature RPG. A burned-out city detective and their creature partner, Wick, come home to a fog-bound fishing town after the woman who raised the detective drowns. The police say it was an accident. The town, run by a corrupt mayor, would like it to stay that way.
 
 **Chapter 1** is the first playable chapter. It has two jobs:
 1. **Prove the whole loop at target quality:** exploring, talking, investigating, the case file, befriending creatures and battling, all in the agreed art direction.

@@ -32,7 +32,7 @@ Updated 16 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 Dusk is a working title. Vic has yet to choose the final name. Keep the
 project name and save directory stable during development.
 
-Vic's original, story-first creature RPG for adults. Rook (27, they/them)
+Vic's original, story-first creature RPG. Rook (27, they/them)
 and Wick (9, she/her) return to Greyhallow for Ada's funeral. Ada raised
 Rook. Rook raised Wick, a fire and ghost hound, from eight weeks old.
 Wick speaks to Rook. Other creatures communicate through behaviour. Fighting shady
