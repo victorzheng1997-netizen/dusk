@@ -2,6 +2,8 @@
 
 # Dusk
 
+The [master design guide](docs/DESIGN.md) sets the direction for every chapter. See the [art and camera guide](docs/art/hd2d-style-guide.md#camera-direction) for Chapter 2’s camera angles and when to use them.
+
 Dusk is the working title of a story-driven creature RPG set in Greyhallow.
 The game runs in Godot 4.7.2. Choose New Game for the full
 seven-part prologue. After the pier, six-year-old Rook comes downstairs

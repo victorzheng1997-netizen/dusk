@@ -49,6 +49,7 @@ func test_graphics_reversible_on_live_harbour():
 		Game.options.apply_graphics(h)
 		T.ok(original.volumetric_fog_enabled, "packed environment stays intact")
 		T.eq(world.environment.volumetric_fog_enabled, preset == "high")
+		T.eq(world.environment.ssao_enabled, preset != "low")
 		T.ok(world.environment.fog_enabled and world.environment.glow_enabled)
 		T.eq(h.get_viewport().scaling_3d_scale, scale)
 		T.eq(attrs.dof_blur_near_enabled, preset != "low")

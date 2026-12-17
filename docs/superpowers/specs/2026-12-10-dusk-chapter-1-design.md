@@ -77,6 +77,8 @@ A throwaway spike in spike/godot-demo proved movement, follower, lighting, fog, 
 
 ## 5. Art direction and pipeline
 
+> For current production, follow the [master design guide](../../DESIGN.md) and [HD-2D art and camera guide](../../art/hd2d-style-guide.md). This section records the initial design.
+
 **Decided**
 - The world (tiles, props, characters, overworld creatures, battle sprites) is pixel art at the detail level of `art/target/style_a_16bit.png`.
 - Godot supplies the mood of `art/target/style_b_hd_pixel.png`:

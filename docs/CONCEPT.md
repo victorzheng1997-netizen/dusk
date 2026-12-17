@@ -1,6 +1,6 @@
 # Dusk: concept
 
-> **Update, 2026-12-10:** parts of this early concept were superseded by [the Chapter 1 design](superpowers/specs/2026-12-10-dusk-chapter-1-design.md). Wick is now the detective's own long-time partner, not the victim's creature. The corrupt mayor is behind the death. Testimony is grounded. Where the two documents disagree, follow the design doc.
+> **Archive.** This records the original pitch. For current direction use the [master design guide](DESIGN.md). The [storyboard](story/storyboard.md) contains the current plot and solution, including spoilers.
 
 Status: early concept, 2026-12-10. Worked out between Vic and Claude in a brainstorm. Items marked **Settled** are Vic's decisions. Items marked **Proposal** are Claude's suggestions that Vic hasn't confirmed yet, so treat them as starting points.
 

@@ -94,6 +94,8 @@ Keep the viewpoint honest. Distinguish what Wick senses, what Rook infers and wh
 
 ## Direct for the screen
 
+Use the [master design guide](../DESIGN.md) and [Chapter 2 camera examples](../art/hd2d-style-guide.md#camera-direction). Name the action that warrants each change of angle. Decide what the player should see when control returns.
+
 **Build the art the story needs.** During the first blocking pass, write down the exact moment the player should notice a change. Check it with the art we have. If it reads as a stock pose, an unexplained jump or a line describing missing action, commission the missing portrait, sprite, prop, animation or combination as part of that scene. A deliberate still hold can be right. Give it a purpose.
 
 * Use a portrait for the change in someone's face, a world pose for what they do and animation when the order or weight of the movement matters. Watch the listener too.
@@ -140,7 +142,9 @@ What the player can do, see or hear
 What still needs words
 Choice, immediate response and later callback
 Required facts, optional context and repeat visits
-Camera, gesture, sound, exit and skip behavior
+Walking view, shot changes and the action each reveals
+Camera aim, pitch, FOV, any cutaway yaw, foreground and light source
+Gesture, sound, exit, return to control, skip and reload behavior
 Missing art or motion, stand-ins, design approval and in-game check
 Case file, objective, save and retry effects
 First-time reaction, exact snag and proposed fix

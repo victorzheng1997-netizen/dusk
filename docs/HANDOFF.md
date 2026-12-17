@@ -4,6 +4,8 @@ Updated 16 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 ## Now | 16 December 2026
 
+- Start every chapter with the [master design guide](DESIGN.md). Match the prologue and Chapter 1 for light, depth and staging. Use [Chapter 2’s camera direction](art/hd2d-style-guide.md#camera-direction) for exploration, dialogue and close-ups.
+
 - Follow [Ada’s revised timeline](story/chapter-2-options.md#2-what-did-ada-know). Chapter 2 plants the former driver’s name on two reports. Keep him distinct from the Marsh Road driver. Check the signatures in Chapter 5. Kit shares part of Ada’s letter in Chapter 6.
 - Use the [rescue fund outline](story/storyboard.md#the-rescue-fund--writers-only). Pike, the ledger and the case file use the rescue fund. Older builds have the previous dialogue. Keep the internal Drownbell encounter ID `ring` for save compatibility.
 
@@ -121,7 +123,7 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
   Astra. Ada also has `warm` and `soft`. Young Rook has `nervous` and `happy`.
   The [portrait notes](../art/reference/prologue/portraits/README.md) hold the
   prompts. The memory shows Rook at eighteen while `prologue_pending` is set.
-- Camera stays at a 32 degree pitch; the sky is a reveal from the hilltop.
+- Keep the original harbour street at 32° and save the sky reveal for the hilltop. Choose the walking pitch and travel limits for each new map.
 - Look: crisp, not hazy (no full-frame bloom, faint fog). Motion and
   particles move in whole texels with hard alpha.
 - Names are placeholders. No em or en dashes in game text, docs or commits.

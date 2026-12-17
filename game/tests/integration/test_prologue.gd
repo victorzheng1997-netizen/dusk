@@ -403,6 +403,13 @@ func test_two_taps_bring_the_puppy_up_then_nine_years_pass_in_the_same_place():
 	memory.play("departure")
 	memory.land()
 	var seat := h.rook.position
+	var windows: Array[ShaderMaterial] = []
+	for panel in memory.ride.get_node("Wall").get_children():
+		if panel.position.y > 0:
+			windows.append(panel.material_override)
+			T.ok(not panel.material_override.get_shader_parameter("night"))
+			_near(panel.material_override.get_shader_parameter("offset_px"), panel.position.x * WorldScale.TEXELS_PER_METRE)
+	T.eq(windows.size(), 3)
 	h.dialogue.request_sound.emit("two_taps")
 	var taps := 0
 	var last := ""
@@ -422,6 +429,8 @@ func test_two_taps_bring_the_puppy_up_then_nine_years_pass_in_the_same_place():
 	memory.land()
 	T.eq(h.rook.frames_dir, "res://art/world/chars/rook")
 	T.eq(h.rook.position, seat)
+	for glass in windows:
+		T.ok(glass.get_shader_parameter("night"))
 	T.ok(h.wick.visible and not memory.basket.visible)
 	_finish()
 

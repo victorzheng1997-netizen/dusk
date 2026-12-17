@@ -122,26 +122,30 @@ func _daylight(room: Harbour, indoor: bool, late := false) -> void:
 					if pool is SpotLight3D:
 						pool.hide()
 	if not indoor:
-		for front in room.get_node("World").get_children():
-			if front is MeshInstance3D and front.material_override is StandardMaterial3D and front.material_override.emission_enabled:
-				front.material_override = front.material_override.duplicate()
-				front.material_override.emission_enabled = false
-		for sprite in room.find_children("*","Sprite3D",true,false):
-			var paint := sprite.material_override as ShaderMaterial
-			if not paint or paint.shader != preload("res://world/shaders/sway.gdshader"):
-				continue
-			if paint.get_shader_parameter("glow_energy") or paint.get_shader_parameter("self_glow"):
-				var daytime := paint.duplicate() as ShaderMaterial
-				daytime.set_shader_parameter("glow_energy",0.0)
-				daytime.set_shader_parameter("self_glow",0.0)
-				sprite.material_override = daytime
+		day_exterior(room)
+
+
+static func day_exterior(room: Node3D) -> void:
+	for front in room.get_node("World").get_children():
+		if front is MeshInstance3D and front.material_override is StandardMaterial3D and front.material_override.emission_enabled:
+			front.material_override = front.material_override.duplicate()
+			front.material_override.emission_enabled = false
+	for sprite in room.find_children("*","Sprite3D",true,false):
+		var paint := sprite.material_override as ShaderMaterial
+		if not paint or paint.shader != preload("res://world/shaders/sway.gdshader"):
+			continue
+		if paint.get_shader_parameter("glow_energy") or paint.get_shader_parameter("self_glow"):
+			var daytime := paint.duplicate() as ShaderMaterial
+			daytime.set_shader_parameter("glow_energy",0.0)
+			daytime.set_shader_parameter("self_glow",0.0)
+			sprite.material_override = daytime
 	var water := room.get_node_or_null("World/Water") as MeshInstance3D
 	if water and water.material_override is ShaderMaterial:
 		water.material_override = water.material_override.duplicate()
 		_estuary(water.material_override)
 
 
-func _estuary(mat: ShaderMaterial) -> void:
+static func _estuary(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("albedo",Color("#437f87"))
 	mat.set_shader_parameter("moon_color",Color("#fff1cf"))
 	mat.set_shader_parameter("moon_strength",1.15)

@@ -20,6 +20,8 @@ static func apply(harbour: Node, preset: String) -> void:
 			world.environment = world.get_meta(FULL_ENVIRONMENT)
 			world.remove_meta(FULL_ENVIRONMENT)
 
+		_suppress(world.environment, &"ssao_enabled", low)
+
 	# Keep the moon's shadows and all lamp light. Only the two shadowed
 	# quay lamps need extra passes. Wick and the actor fill are separate.
 	var lights := harbour.get_node_or_null("Lights")

@@ -41,7 +41,7 @@ func play(director: Node) -> void:
 	room.get_node("Environment").environment = air
 
 
-func _scenery(place: String) -> void:
+func _scenery(place: String, summer := false) -> void:
 	if stage:
 		stage.free()
 	stage = Node3D.new()
@@ -61,8 +61,8 @@ func _scenery(place: String) -> void:
 	if marsh:
 		room.rig.limits_x = Vector2(20, 30)
 	room.rig.limits_z = Vector2(-19, 13) if street else old_depth
-	d._air().ambient_light_color = Color("#FFE6CA") if street else air.ambient_light_color
-	d._air().ambient_light_energy = 1.45 if street else air.ambient_light_energy
+	d._air().ambient_light_color = Color("#BECFE4") if summer else air.ambient_light_color
+	d._air().ambient_light_energy = 0.93 if summer else air.ambient_light_energy
 	if inside:
 		return
 	var source := (load("res://maps/" + place + ".tscn") as PackedScene).instantiate()
@@ -73,12 +73,28 @@ func _scenery(place: String) -> void:
 			source.remove_child(piece)
 			stage.add_child(piece)
 	source.free()
+	preload("res://world/greyhallow_art.gd").surrounds(stage, place)
+	if not summer:
+		preload("res://world/light_air.gd").dress_lights(stage.get_node("Lights"), place)
 	if street:
 		# The boards belong to the investigation a decade later.
 		var front := stage.get_node("World/CottageFront") as MeshInstance3D
 		front.material_override = stage.get_node("World/WestHouseFront").material_override
 		stage.get_node("World/CottageFrontTrim").hide()
-		stage.get_node("Lights").hide()
+	if summer:
+		# The same architecture ten years earlier, with late afternoon sun
+		# and no night reflections baked into the wet quay or the water.
+		preload("res://world/paper_scenery.gd").day_exterior(stage)
+		for lamp in stage.get_node("Lights").get_children():
+			lamp.visible = lamp.name == "Moon"
+		var sun := stage.get_node("Lights/Moon") as DirectionalLight3D
+		sun.basis = Basis.looking_at(Vector3(0.72, -0.62, -0.4).normalized())
+		sun.light_color = Color("#FFD293")
+		sun.light_energy = 2.2
+		for slab in stage.get_node("World").get_children():
+			if slab is MeshInstance3D and slab.material_override is ShaderMaterial and slab.material_override.shader == preload("res://world/shaders/wet_stone.gdshader"):
+				slab.material_override = slab.material_override.duplicate()
+				slab.material_override.set_shader_parameter("strength", 0.0)
 
 
 func _actor(key: String, pos: Vector3, left := false, frame := "idle_right_0") -> Sprite3D:
@@ -116,7 +132,7 @@ func _storm() -> void:
 
 
 func _summer() -> void:
-	_scenery("harbour")
+	_scenery("harbour", true)
 	d.ada = _actor("ada", Vector3(8.5, 0, -3.33), true)
 	_actor("bryony", Vector3(-9.0, 0, -3.28))
 	_actor("tobias", Vector3(-3.1, 0, 1.82), false, "idle_down_0")
@@ -181,7 +197,6 @@ func _search() -> void:
 	_actor("grace", Vector3(4.66, 0, 2.22), true, "pose_fold")
 	d._kitchen_mark(Vector3(3.38, 0, 1.66), Vector3(4.66, 0, 2.22))
 	d._air().ambient_light_energy = 0.56
-	stage.get_node("Lights").show()
 	await d._lift_curtain()
 	await d._say("d1_dusk")
 	await _task("d1_posters", Vector3(-9, 0, -3.3), "Put up Nell's poster")
@@ -202,8 +217,14 @@ func act(what: String) -> void:
 			t.tween_property(mouse, "position", Vector3(-3.48, 0, 2.24), 1.12).set_trans(Tween.TRANS_SINE)
 			t.tween_callback(d._frame.bind(mouse, "warm"))
 			t.tween_callback(d.tune.play)
-			t.tween_property(d._air(), "ambient_light_energy", 1.45, 0.15)
-			t.tween_property(d._air(), "ambient_light_energy", 0.55, 0.38)
+			# Lightning reaches the glass before the room fills with blue.
+			for id in ["WestWindow", "EastWindow"]:
+				var pane := room.get_node("Lights/" + id) as OmniLight3D
+				var energy := pane.light_energy
+				t.parallel().tween_property(pane, "light_energy", 7.8, 0.08)
+				t.parallel().tween_property(pane, "light_energy", energy, 0.41).set_delay(0.08).from(7.8)
+			t.parallel().tween_property(d._air(), "ambient_light_energy", 1.45, 0.15)
+			t.parallel().tween_property(d._air(), "ambient_light_energy", 0.55, 0.38).set_delay(0.15).from(1.45)
 		"sleeve":
 			d._pose(r, "reach", "right")
 			d._begin_gesture().tween_property(d.ada, "position", Vector3(-2.15, 0, 2.29), 0.28)

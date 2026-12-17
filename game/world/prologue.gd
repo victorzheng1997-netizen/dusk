@@ -108,8 +108,8 @@ func _kitchen(air: Environment) -> void:
 		case.offset.y -= FOOT_PX
 		case.position = Vector3(0.95, 0, 2.95)
 		room.add_child(case)
-	air.ambient_light_color = Color("#FFF1D8")
-	air.ambient_light_energy = 2.0
+	air.ambient_light_color = Color("#E1D9D6")
+	air.ambient_light_energy = 1.32
 	# Begin halfway across the kitchen, looking up to Ada on the stairs.
 	# Keep Rook above the dialogue panel by the table and the front door.
 	if not Game.state.has_position() or (Game.state.has_flag(LongOpening.FED) and not Game.state.has_flag("morning_began")):
@@ -134,7 +134,7 @@ func _kitchen(air: Environment) -> void:
 		pane.texture = load(DAY_WINDOW)
 		# The night view is a shader on the pane; daylight is the texture alone.
 		pane.material_override = null
-		pane.modulate = Color(1.3, 1.26, 1.16)
+		pane.modulate = Color(1.65, 1.54, 1.32)
 		var light := room.get_node("Lights/" + window) as OmniLight3D
 		light.light_color = Color("#FFE9BE")
 		light.light_energy = 3.4
@@ -143,7 +143,7 @@ func _kitchen(air: Environment) -> void:
 		var sun := SpotLight3D.new()
 		sun.name = "Sun"
 		sun.light_color = Color("#FFDFA0")
-		sun.light_energy = 18.0
+		sun.light_energy = 12.0
 		sun.light_specular = 0.0
 		sun.spot_range = 9.0
 		sun.spot_angle = 16.0
@@ -609,6 +609,8 @@ func _years(t: Tween) -> void:
 		sun.light_energy = 0.4
 		for panel: Sprite3D in ride.get_node("Wall").get_children():
 			panel.modulate = Color(0.62, 0.62, 0.86)
+			if panel.material_override:
+				panel.material_override.set_shader_parameter("night", true)
 		ride.get_node("Daylight").hide()
 		ride.get_node("Lamp").show()
 	)
@@ -632,11 +634,20 @@ func _build_ride() -> void:
 		_panel(wall, Rect2(160, 122, 192, 48), Vector3((i - 2) * 3.0, 0, 0))
 	var floorboards := _box(Vector3(14, 0.1, 9), Vector3(0.6, -0.05, 3.5))
 	floorboards.name = "Floor"
+	# Dark varnished rails distinguish the seats from the pale floor.
 	for x in [-1.5, 2.9]:
+		_trim(Vector3(1.32, 0.07, 0.13), Vector3(x, 1.1, -0.68))
+		_trim(Vector3(1.29, 0.10, 0.06), Vector3(x, 0.41, -0.21))
+		for side in [-1, 1]:
+			_trim(Vector3(0.07, 0.68, 0.09), Vector3(x + side * 0.6, 0.77, -0.61))
 		_box(Vector3(1.25, 0.1, 0.48), Vector3(x, 0.44, -0.46))
 		_box(Vector3(1.25, 0.62, 0.08), Vector3(x, 0.78, -0.68))
 		for leg in [-0.52, 0.52]:
 			_box(Vector3(0.08, 0.4, 0.4), Vector3(x + leg, 0.2, -0.46))
+	# Opposite row, just inside the bottom corners of the aisle view.
+	for x in [-1.82, 3.65]:
+		_trim(Vector3(1.58, 0.84, 0.16), Vector3(x, 0.48, 4.56))
+		_trim(Vector3(1.68, 0.09, 0.22), Vector3(x, 0.92, 4.56))
 	# Morning passes over the seats as the road turns.
 	var light := OmniLight3D.new()
 	light.name = "Daylight"
@@ -665,7 +676,23 @@ func _panel(wall: Node3D, part: Rect2, at: Vector3) -> void:
 	s.region_rect = part
 	s.offset = Vector2(0, part.size.y * 0.5)
 	s.position = at
+	# Keep the view continuous across the three sections of coachwork.
+	if at.y > 0:
+		var glass := ShaderMaterial.new()
+		glass.shader = preload("res://world/shaders/bus_glass.gdshader")
+		glass.set_shader_parameter("body", BUS)
+		glass.set_shader_parameter("roofs", preload("res://art/world/backdrops/hill_roofs.png"))
+		glass.set_shader_parameter("tree", preload("res://art/world/backdrops/tree_a.png"))
+		glass.set_shader_parameter("offset_px", at.x * WorldScale.TEXELS_PER_METRE)
+		s.material_override = glass
 	wall.add_child(s)
+
+
+func _trim(size: Vector3, at: Vector3) -> void:
+	var wood := _box(size, at)
+	var mat := WorldScale.block_material(preload("res://art/world/textures/step_tread.png"))
+	mat.albedo_color = Color("#AD8065")
+	wood.material_override = mat
 
 
 func _box(size: Vector3, at: Vector3) -> MeshInstance3D:

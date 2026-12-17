@@ -1,5 +1,7 @@
 # Dusk: 2.5D rebuild of the world (design)
 
+> **Historical proposal.** The [master design guide](../../DESIGN.md) and [art and camera guide](../../art/hd2d-style-guide.md#camera-direction) supersede the scale and camera settings below. Use 64 texels per metre and choose the pitch for each map and shot.
+
 Date: 2026-12-11. Director: Vic. Lead: Claude. Art: Sol (Codex).
 
 Labels:

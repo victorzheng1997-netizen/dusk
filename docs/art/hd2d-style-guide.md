@@ -2,6 +2,8 @@
 
 How Dusk's 2.5D world is drawn and built, from what Square Enix has said about Octopath Traveler and Triangle Strategy, plus what we learned building the harbour. Every art brief for the world should point here.
 
+Part of the [master design guide](../DESIGN.md). Start with [visual continuity](#visual-continuity-across-chapters) and [camera direction](#camera-direction) when blocking a new scene.
+
 ## What Octopath does (sourced)
 
 - **Small things are sprites, big things are 3D.** Objects larger than the hero are 3D, smaller ones are 2D sprites, and ones about the same size sit in between. ([i-mezzo, Square Enix HD-2D video](https://www.i-mezzo.net/log/2023/03/02230617.html/78571/))
@@ -63,6 +65,62 @@ How Dusk's 2.5D world is drawn and built, from what Square Enix has said about O
   master palette. Everything in the world still does.
 - Match the balanced brushwork of Ada and both ages of Rook (option C).
   See the [approved portrait direction and workflow](../../art/reference/portraits/busts.md).
+
+## Visual continuity across chapters
+
+Use these playable moments as references when building the next location. Keep the same pixel scale, painted contours and readable silhouettes through changes of weather, age and mood.
+
+| Reference | What to carry forward |
+| --- | --- |
+| Ada’s kitchen in the storm, at breakfast and after the funeral | Keep the stairs, desk and windows recognisable. Let a flash reach the glass, morning light cross the boards and lamplight leave quiet corners. Match the shadow pattern to the actual window. |
+| Summer quay and the search for Nell | Use a low warm sun and cool open shade by day. At dusk bring back practical lights and their reflections. Remove a lamp’s reflection when it goes out. |
+| The two bus rides | Repeat the composition across the years. Near trees pass faster than distant roofs. Keep seats and window frames fixed relative to the passengers. Let the change in Wick’s size tell the story. |
+| Churchyard, chapel and inn | Separate cool outdoor light from warm candles and hearths. Reserve the brightest accents for the active part of the room. Keep a listener’s face readable beside a flame. |
+| Marsh and cannery | Layer near reeds or rope, a clear path for the cast and a distant bank or building. Carry the set far enough sideways and behind the action to fill the lowest story and battle angles. |
+
+Build a foreground, a plane for the action and a background. Leave gaps where doors open and where the party stops. Check that the visible threshold, collision opening, prompt and arrival point agree. Give rooms thickness with timber returns, sills and stair edges. Choose props that say who uses a room. A still camera should pick up small changes such as cloth moving, a boat lifting or light catching rain.
+
+Keep the actor plane sharp. Use local glow, cool reflected light in shadow, warm highlights and soft falloff toward the edges. Check the darkest coat and the brightest window in the same frame. If the eye goes to the wrong one, adjust the source, blocking or backdrop first. Use the [early chapter lighting and scenery](../../game/world/greyhallow_art.gd), [window light](../../game/world/light_air.gd) and [memory staging](../../game/prologue/greyhallow.gd) as references. New map builders need to supply their own staging. The early chapter setup skips active Chapter 2 maps.
+
+## Camera direction
+
+**Use Chapter 2 as the model for the rest of the game.** Keep a stable view while the player steers. Choose the angle for each location, then change the shot when the player’s attention needs to move. The harbour street’s 32° pitch is one example. A handheld object and a van leaving the road need different amounts of space.
+
+### Walking and orientation
+
+These are the settings in the [Chapter 2 map builder](../../game/tools/build_paper.gd). Pitch is degrees looking down. FOV is the camera field of view in degrees. Distance is the camera radius in metres. Ahead is the signed world Z offset from Rook before the map limits are applied. Use them as starting points and test the whole route.
+
+| Place | Pitch | FOV | Distance | Ahead | Composition |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Marsh Road | 30° | 25° | 25.5 | -1.6 | Allow side travel and an early sightline to the van. |
+| Holding pen | 30° | 25° | 24 | -1.6 | Show the bays, gate and clear path between them. |
+| Kennels | 31° | 25° | 24 | -1.6 | Keep the washhouse and runs legible across the yard. |
+| County Records and Kit’s home | 33° | 23.5° | 20 | -1.25 | Keep the counter or table in view. Give the larger room more lateral travel. |
+| Feed room | 33° | 20° | 20 | -1.25 | Use tight travel limits so a single step barely shifts the room. |
+
+Set both X and Z limits from the usable view at each end of the walk. Check the tallest foreground object from both directions. Rook, the follower and the next exit should remain easy to locate. Preserve the hilltop sky reveal where the climb earns it.
+
+### Story shots
+
+The [Chapter 2 cues](../../game/world/chapter_two.gd) select [cutaway sets](../../game/world/paper_stage.gd) at a 16 metre radius. Yaw is the signed turn around the vertical axis. Use a small turn to separate overlapping actors, show the far side of a barrier or leave room for movement. Keep the direction of travel consistent across the cut.
+
+| Moment | Pitch | FOV | Yaw | Why the shot changes |
+| --- | ---: | ---: | ---: | --- |
+| Road and van departure | 23° | 23° | -13° | Show the driver, companions and space for the van to leave. |
+| Kit opens the run | 21° | 16° | -4° | Keep the opening, W42 and the distance to safety in one view. |
+| Blanket catches at the carrier | 22° | 13° | -4° | Tighten on the lip and paw while preserving the previous angle across both choices. |
+| Light at the works gate | 17° | 17° | 0° | Raise the aim to the lit window. Give Kit’s wave a clear silhouette. |
+
+For an ordinary conversation, frame the space between the speakers. Include the listener and leave look room. A useful first test is Rook and Kit on the quay at 22° pitch and 16.5° FOV. Let short exchanges play in the walking view when the action is already clear. Avoid recutting on every speaker change.
+
+Use [CameraRig](../../game/world/camera_rig.gd) for a move on the map. The current `frame_story` eases in over 0.8 seconds and keeps focus on the action. `cut_story` lands immediately behind a transition. Both take aim, pitch and FOV. The signed yaw examples above use a separate camera. For a cutaway, keep the party’s saved position on the playable map, then restore the gameplay camera and remove the set. Use `release()` after moving the follow rig itself.
+
+### Check the shot in play
+
+- On the 640 by 360 dialogue grid, shade begins at y 180. Aim to keep feet above y 262. Check both portrait corners and the tallest choice menu. Move the aim or actors if a gesture disappears.
+- Watch the approach, hold, contact, reaction and release at normal speed and on skip. Look for a focus jump, a floating foot, a flame slipping off a tail or a visible edge of the set.
+- Check every branch that changes blocking. Revisit and reload. Where a fight interrupts the scene, test victory, loss and withdrawal where available. Respect the player’s Turn zoom setting.
+- Compare Low and High. Keep paths, expressions and clues legible without optical effects. Check the [scene brief](../story/dialogue-and-text.md#copy-into-the-next-scene-brief) and capture the sequence with the [shot tools](../../tools/shots/README.md).
 
 ## Character animation throughout the game
 

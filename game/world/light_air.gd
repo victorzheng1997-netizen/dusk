@@ -8,6 +8,7 @@ const PANES := ["WestWindow", "EastWindow", "Dormer", "NorthWindow", "BackWindow
 var lamp: OmniLight3D
 var material := ShaderMaterial.new()
 var window := false
+var intensity := 0.0
 var dust: GPUParticles3D
 ## 0 to 1. A close-up fades the shaft so a face inside it is not washed out.
 var dim := 1.0:
@@ -19,18 +20,25 @@ var _last_energy := -1.0
 
 
 static func dress(room: Harbour) -> void:
-	var outside := room.map_id in ["harbour", "marsh", "cannery", "churchyard", "last_bus", "city_walk"]
-	for light in room.get_node("Lights").get_children():
+	dress_lights(room.get_node("Lights"), room.map_id, not ChapterTwo.active(Game.state))
+
+
+static func dress_lights(lights: Node, place: String, enhanced := true) -> void:
+	var outside := place in ["harbour", "marsh", "cannery", "churchyard", "last_bus", "city_walk"]
+	for light in lights.get_children():
 		if not light is OmniLight3D:
 			continue
 		if outside:
 			# Exclude facade lights, grave candles and actor fills.
-			if not _street_lamp(room.map_id, light.name):
+			if not _street_lamp(place, light.name):
 				continue
 		elif not light.name in PANES:
 			continue
 		var air := new()
 		air.setup(light, not outside)
+		if enhanced:
+			air.intensity = 0.035 if air.window else 0.069
+			air.material.set_shader_parameter("leaded", air.window and place not in ["city_flat", "laundry_row"])
 		light.add_child(air)
 
 
@@ -41,6 +49,7 @@ static func _street_lamp(id: String, fixture: String) -> bool:
 func setup(fixture: OmniLight3D, through_glass: bool) -> void:
 	lamp = fixture
 	window = through_glass
+	intensity = 0.023 if window else 0.049
 	name = "LightAir"
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var box := BoxMesh.new()
@@ -83,7 +92,7 @@ func _process(_delta: float) -> void:
 	_last_energy = lamp.light_energy
 	_last_color = lamp.light_color
 	var c := lamp.light_color.srgb_to_linear()
-	var power := lamp.light_energy * (0.023 if window else 0.049) * dim
+	var power := lamp.light_energy * intensity * dim
 	material.set_shader_parameter("radiance", Vector3(c.r, c.g, c.b) * power)
 
 	if dust:

@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Greyhallow light and scenery | 16 December 2026
+
+[The prologue and Chapter 1](../game/world/greyhallow_art.gd) use local lighting, leaded window patterns on the floor, timber panelling and foreground plants. The [childhood scenes](../game/prologue/greyhallow.gd) borrow the harbour twice. Summer uses the daylight water and long shadows. The search keeps the street lamps. [The bus](../game/world/shaders/bus_glass.gdshader) shows the same roofs and passing tree through all three window panels on the way out and back. Low graphics disables contact shading, depth of field and the light shafts.
+
 ## Ada and the Friday sale | 16 December 2026
 
 Vic revised [Ada’s history](story/ada.html). This supersedes the earlier decision about suspected neglect. The [kennel scene](../game/story/paper_trail.dlg) now gives Kit a specific request Ada dismissed. The [outline](story/storyboard.md) follows Ada’s own enquiries, the homes she arranged and her apology. The later scenes remain in preproduction.

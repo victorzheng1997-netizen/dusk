@@ -5,6 +5,7 @@ render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, fog_disable
 // front face and the first solid pixel, including the actors' cutout sprites.
 uniform sampler2D depth : hint_depth_texture, filter_nearest, repeat_disable;
 uniform bool window;
+uniform bool leaded = false;
 uniform vec3 extent;
 uniform vec3 source;
 uniform vec3 radiance;
@@ -50,7 +51,12 @@ void fragment() {
 	if (window && solid < span) {
 		vec3 surface = local + ray * solid - source;
 		float floor_mask = 1.0 - smoothstep(0.09, 0.30, surface.y + source.y + extent.y);
-		light += floor_mask * panes(surface) * smoothstep(1.3, 2.8, surface.z) * (1.0 - smoothstep(3.3, 4.65, surface.z));
+		// The image of the casement falls across the boards. Let the
+		// panes resolve more clearly here than in the suspended dust.
+		vec2 uv = surface.xy + vec2(-0.43, 0.58) * surface.z;
+		vec2 lead = abs(fract((uv.x + vec2(1.0, -1.0) * uv.y) * 1.85) - 0.5);
+		float lattice = smoothstep(0.01, 0.095, min(lead.x, lead.y));
+		light += (leaded ? mix(0.48, 1.55, lattice) : 1.0) * floor_mask * panes(surface) * smoothstep(1.3, 2.8, surface.z) * (1.0 - smoothstep(3.3, 4.65, surface.z));
 	}
 	ALBEDO = radiance * light;
 	ALPHA = 1.0;

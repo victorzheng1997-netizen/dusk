@@ -74,6 +74,7 @@ var pause_menu: PauseMenu
 
 
 func _ready() -> void:
+	preload("res://world/greyhallow_art.gd").dress(self)
 	Game.options.apply_graphics(self)
 	LongOpening.tell()
 	place = PLACES[map_id].new(self)
