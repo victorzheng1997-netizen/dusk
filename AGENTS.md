@@ -1,8 +1,8 @@
 # Agents working on Dusk
 
 Dusk is Vic's original, story-first creature RPG for adults, built in Godot 4.7.2
-as a 2.5D (HD-2D style) world. Vic directs. AI agents build: Claude (code),
-Sol (art), others as Vic brings them in. These rules apply to every agent.
+as a 2.5D (HD-2D style) world. Vic directs. AI agents build. These rules apply
+to every agent. Who has done what is in the credits in `README.md`.
 
 ## Art
 
