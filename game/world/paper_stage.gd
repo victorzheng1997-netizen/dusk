@@ -89,8 +89,8 @@ func _person(id: String, x: float, z: float, left := false, frame := "idle_right
 	shadows[id] = shadow
 	shadow.reparent(cast,false)
 	if id == "wick":
-		var pixel: Vector2 = Follower.POSE_FLAMES.get(frame.trim_prefix("pose_"), Vector2(11,62))
-		sprite.material_override.set_shader_parameter("flame_texel", pixel)
+		var pixel: Vector2 = Follower.POSE_FLAMES.get(frame.trim_prefix("pose_"), Follower.FLAME_TEXELS.right[0])
+		sprite.material_override.set_shader_parameter("flame_texel", pixel + Vector2(0.5, 0.5))
 		var light := _light(Vector3(x + (0.53 if left else -0.53), 0.4, z), "ff9949", 0.46, 1.9, true)
 		light.light_cull_mask = 1
 		light.reparent(cast,false)
@@ -107,7 +107,7 @@ func _pose(id: String, frame: String) -> void:
 	sprite.texture = tex
 	sprite.material_override.set_shader_parameter("tex", tex)
 	if id == "wick":
-		sprite.material_override.set_shader_parameter("flame_texel", Follower.POSE_FLAMES[frame.trim_prefix("pose_")])
+		sprite.material_override.set_shader_parameter("flame_texel", Follower.POSE_FLAMES[frame.trim_prefix("pose_")] + Vector2(0.5, 0.5))
 
 
 func _process(delta: float) -> void:

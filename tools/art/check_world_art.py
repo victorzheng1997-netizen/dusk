@@ -194,7 +194,7 @@ CONTRACT["chars/cairnram"] = dict.fromkeys(("idle_right_0", "pose_watch", "pose_
 CONTRACT["chars/wick"].update({f"pose_{n}": (160, 96) for n in
                                ("sleep", "sleep_breathe", "peek", "sprawl")})
 
-# Wick at three uses the same paw and flame positions as Wick at nine.
+# Wick at three shares the adult canvas sizes. Follower has separate flame anchors.
 CONTRACT["chars/wick_city"] = {
     name: CONTRACT["chars/wick"][name] for name in char_names() +
     ["pose_" + n for n in "chin happy paws sit sit_blink sit_breathe sniff sprawl".split()]

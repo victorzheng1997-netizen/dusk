@@ -11,20 +11,33 @@ const TRAIL_MAX := 200
 ## Bright texel nearest the centre of each flame, measured on the final art.
 ## Each row is idle, then walk frames 0 through 3. Left mirrors right.
 const FLAME_TEXELS := {
+	"right": [Vector2(12, 53), Vector2(9, 45), Vector2(9, 45), Vector2(11, 42), Vector2(12, 42)],
+	"down": [Vector2(64, 70), Vector2(63, 68), Vector2(64, 70), Vector2(63, 68), Vector2(64, 70)],
+	"up": [Vector2(64, 70), Vector2(64, 69), Vector2(64, 70), Vector2(64, 69), Vector2(64, 70)],
+}
+
+const POSE_FLAMES := {
+	"sleep": Vector2(20, 76), "sleep_breathe": Vector2(20, 76),
+	"peek": Vector2(20, 76), "sprawl": Vector2(18, 75),
+	"sit": Vector2(12, 79), "sit_breathe": Vector2(12, 79), "sit_blink": Vector2(12, 79),
+	"lower": Vector2(7, 79), "chin": Vector2(5, 75), "paw_lift": Vector2(12, 55),
+	"paw_one": Vector2(7, 55), "paws": Vector2(10, 58), "sniff": Vector2(11, 48),
+	"happy": Vector2(22, 21), "uneasy": Vector2(8, 76), "growl": Vector2(5, 49),
+	"alert": Vector2(23, 24), "listen": Vector2(9, 54), "search": Vector2(17, 24),
+}
+
+## The city flashback still uses Wick's shorter, younger coat and lower tail.
+const CITY_FLAMES := {
 	"right": [Vector2(11, 62), Vector2(11, 61), Vector2(10, 63), Vector2(10, 63), Vector2(10, 63)],
 	"down": [Vector2(65, 74), Vector2(63, 74), Vector2(63, 72), Vector2(63, 74), Vector2(63, 74)],
 	"up": [Vector2(65, 74), Vector2(63, 74), Vector2(65, 72), Vector2(64, 73), Vector2(63, 72)],
 }
 
 ## Right-facing story frames. The same flip as the sprite applies below.
-const POSE_FLAMES := {
-	"sleep": Vector2(19, 67), "sleep_breathe": Vector2(19, 67),
-	"peek": Vector2(19, 66), "sprawl": Vector2(20, 65),
-	"sit": Vector2(14, 71), "sit_breathe": Vector2(14, 71), "sit_blink": Vector2(14, 71),
-	"lower": Vector2(10, 66), "chin": Vector2(9, 62), "paw_lift": Vector2(9, 61),
-	"paw_one": Vector2(11, 64), "paws": Vector2(13, 65), "sniff": Vector2(8, 44),
-	"happy": Vector2(16, 27), "uneasy": Vector2(10, 83), "growl": Vector2(6, 43),
-	"alert": Vector2(21, 29), "listen": Vector2(6, 46), "search": Vector2(16, 33),
+const CITY_POSES := {
+	"sprawl": Vector2(20, 65), "sit": Vector2(14, 71), "sit_breathe": Vector2(14, 71),
+	"sit_blink": Vector2(14, 71), "chin": Vector2(9, 62), "paws": Vector2(13, 65),
+	"sniff": Vector2(8, 44), "happy": Vector2(16, 27),
 }
 
 @export var target_path: NodePath
@@ -51,6 +64,7 @@ var _post_cache: Array[Vector3] = []
 var _posts_found := false
 ## A temporary mark on the floor during a conversation in tight quarters.
 var story_mark := Vector3.INF
+@onready var _tail_light := get_node_or_null("Flame") as OmniLight3D
 @onready var _embers := get_node_or_null("Embers") as GPUParticles3D
 
 
@@ -71,12 +85,18 @@ func _animate(delta: float, speed: float) -> void:
 func _place_embers() -> void:
 	if not _embers or not _sprite:
 		return
-	var dir := "right" if facing == "left" else facing
-	var texel: Vector2 = POSE_FLAMES.get(pose, FLAME_TEXELS[dir][_walk_frame + 1])
+	var look := pose_facing if pose_facing != "" and _walk_frame == -1 else facing
+	var dir := "right" if look == "left" else look
+	var city := frames_dir.ends_with("/wick_city")
+	var tips := CITY_FLAMES if city else FLAME_TEXELS
+	var poses := CITY_POSES if city else POSE_FLAMES
+	var texel: Vector2 = poses.get(pose, tips[dir][_walk_frame + 1])
 	_lighting.set_shader_parameter("flame_texel", texel + Vector2(0.5, 0.5))
 	var x := texel.x + 0.5 - _sprite.texture.get_width() * 0.5
 	var y := _sprite.texture.get_height() - foot_inset_px - texel.y - 0.5
 	_embers.position = Vector3(WorldScale.px(-x if _sprite.flip_h else x), WorldScale.px(y), 0.02)
+	if _tail_light:
+		_tail_light.position = _embers.position + Vector3.UP * 0.04
 
 
 func _on_target_moved(pos: Vector3) -> void:

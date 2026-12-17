@@ -145,3 +145,24 @@ func test_story_pose_embers_follow_mirrored_flame():
 			var pixel := image.get_pixel(tx, ty)
 			T.ok(pixel.a == 1.0 and pixel.r > 0.85 and pixel.b < 0.6, "%s %s flame" % [dir, frame])
 	_h.free()
+
+
+func test_city_and_adult_flames_follow_their_own_art():
+	_load()
+	var wick := _h.get_node("Wick") as Follower
+	var light := wick.get_node("Flame") as OmniLight3D
+	var sparks := wick.get_node("Embers") as GPUParticles3D
+	for age in ["wick_city", "wick"]:
+		wick.set_pose("")
+		wick.use_frames("res://art/world/chars/" + age)
+		for name in ["", "sit", "sit_blink", "sit_breathe", "sprawl", "happy", "chin", "paws", "sniff"]:
+			wick.facing = "up"
+			wick.pose_facing = "left"
+			wick.set_pose(name)
+			var art := wick._sprite.texture.get_image()
+			var x := floori(art.get_width() * 0.5 - sparks.position.x * WorldScale.TEXELS_PER_METRE)
+			var y := floori(art.get_height() - wick.foot_inset_px - sparks.position.y * WorldScale.TEXELS_PER_METRE)
+			var pixel := art.get_pixel(x, y)
+			T.ok(pixel.a == 1.0 and pixel.r > 0.85 and pixel.b < 0.6, "%s %s" % [age, name])
+			T.eq(light.position, sparks.position + Vector3.UP * 0.04)
+	_h.free()
