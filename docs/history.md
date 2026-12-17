@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## The driver's whistle | 16 December 2026
+
+A Chapter 2 balance pass found that every simulated player beat the Marsh Road driver first time. The fight was easier than any in Chapter 1. Vic chose to make difficulty come from what enemies do, not from cutting anyone's health. The [driver's Briarhound](../game/data/battles.json) is now level 15 and acts twice a round. Every second round the driver whistles, and its hits land 50% harder. Showing him the dates (Confront) stops the whistling. A casual player who rests wins first time 85% of the time, a masher 64% and a planner always (`tools/balance.sh --route=chapter2 --only=marsh_driver`). From Chapter 2 on, aim for about 80 to 85% for a casual player and under 50% for a masher.
+
 ## Greyhallow light and scenery | 16 December 2026
 
 [The prologue and Chapter 1](../game/world/greyhallow_art.gd) use local lighting, leaded window patterns on the floor, timber panelling and foreground plants. The [childhood scenes](../game/prologue/greyhallow.gd) borrow the harbour twice. Summer uses the daylight water and long shadows. The search keeps the street lamps. [The bus](../game/world/shaders/bus_glass.gdshader) shows the same roofs and passing tree through all three window panels on the way out and back. Low graphics disables contact shading, depth of field and the light shafts.

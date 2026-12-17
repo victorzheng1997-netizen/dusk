@@ -94,14 +94,15 @@
     "on_win": "ring_after", "on_lose": "ring_loss"
   },
   "marsh_driver": {
-    "enemies": [{"species": "briarhound", "level": 13, "health": 1.6, "might": 1.0, "guard": 4, "plans": {"lunge": 4, "thornbound": 3, "low_growl": 3}}],
+    "enemies": [{"species": "briarhound", "level": 15, "health": 1.6, "might": 1.0, "acts": 2, "guard": 4, "plans": {"lunge": 4, "thornbound": 3, "low_growl": 3}}],
+    "helper": {"every": 2, "bonus": 1.5, "sign": "The driver is about to whistle.", "say": ["driver", "Go on, lad!", "Keep them off the van.", "Up you get. We've three stops yet."]},
     "opponent": "driver", "withdraw": true, "arena": "paper_road",
     "remarks": [
       {"when": "start", "say": "I've got three more stops after this."},
       {"when": "broken", "say": "Easy, lad. Get your breath."},
       {"when": "wick_hurt", "say": "Call her off. Nobody's paying us for this."},
       {"when": "losing", "say": "All right! I'll not sign yet.", "reply": "That's all I'm asking."}],
-    "confront": {"name": "Show the dates", "note": "Takes 1 guard. The driver starts to wonder.", "nothing": "Rook has nothing to show him yet.", "ways": [
+    "confront": {"name": "Show the dates", "note": "Takes 1 guard, and stops the driver whistling.", "nothing": "Rook has nothing to show him yet.", "ways": [
       {"needs": "dispatch_copy", "say": [["rook", "Collected yesterday. Collected again at two. Which one are you signing for?"], ["driver", "Let me see that."]]}]},
     "on_win": "paper_road_win", "on_lose": "paper_road_loss", "on_leave": "paper_road_withdraw"
   },
