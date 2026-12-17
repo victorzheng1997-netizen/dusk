@@ -200,7 +200,7 @@ func full_name(id: String) -> String:
 	var boss: String = GameData.speaker(_battle.get("opponent", "")).get("name", "")
 	if boss != "":
 		return "%s's %s" % [boss, name_of(id)]
-	return "The " + name_of(id) if rules.can_leave() else name_of(id)
+	return "The " + name_of(id) if rules.wild or rules.spar else name_of(id)
 
 
 func _bust(id: String) -> String:
@@ -720,7 +720,7 @@ func _title(d: Dictionary) -> String:
 
 
 func _way_out() -> String:
-	return "Stop" if rules.spar else "Leave"
+	return "Stop" if rules.spar else ("Withdraw" if rules.withdraw else "Leave")
 
 
 func _describe(here: bool) -> String:
@@ -729,6 +729,8 @@ func _describe(here: bool) -> String:
 	if _who == "end":
 		return "Let the enemies act now."
 	if _who == "leave":
+		if rules.withdraw:
+			return "Call everyone back. There are other ways past."
 		return "Call it off. Everyone gets a rest either way." if rules.spar else "Back away and leave it be."
 	if not here:
 		return _idle()

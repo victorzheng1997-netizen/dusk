@@ -116,6 +116,7 @@ var cover := ""             # whoever is stepping in this round
 var result := ""
 var wild := false
 var spar := false           # a game with nothing at stake
+var withdraw := false       # a story fight Rook may call off
 var friend_action := ""
 var owned := false          # Rook already travels with one
 var can_confront := false
@@ -138,6 +139,7 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 	r.rng.seed = rng_seed
 	r.wild = battle.get("wild", false)
 	r.spar = battle.get("spar", false)
+	r.withdraw = battle.get("withdraw", false)
 	r.friend_action = battle.get("friend_action", "")
 	r.helper = battle.get("helper", {})
 	r.opens = battle.get("opens", {})
@@ -205,7 +207,7 @@ static func reward(battle: Dictionary) -> int:
 
 func copy() -> BattleRules:
 	var r := BattleRules.new()
-	for key in ["effort", "patches", "round_no", "cover", "result", "wild", "spar", "friend_action", "owned",
+	for key in ["effort", "patches", "round_no", "cover", "result", "wild", "spar", "withdraw", "friend_action", "owned",
 			"can_confront", "confronted", "helper", "helping", "opens", "tapped"]:
 		r.set(key, get(key))
 	r.field = field.duplicate()
@@ -409,9 +411,9 @@ func act(who: String, id: String, target := "") -> Array:
 	return ev
 
 
-## Nobody walks out of a story fight.
+## Nobody walks out of a story fight unless it allows withdrawing.
 func can_leave() -> bool:
-	return wild or spar
+	return wild or spar or withdraw
 
 
 func leave() -> Array:

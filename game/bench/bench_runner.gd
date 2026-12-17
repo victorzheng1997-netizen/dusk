@@ -47,6 +47,12 @@ const EXTRA_WORLD_STATIONS := {
 	"chapel": ["chapel", Vector3(0, 0, 4.4)],
 	"tavern": ["inn", Vector3(0, 0, 3.32)],
 	"inn_room": ["inn_room", Vector3(3.3, 0, 1.55)],
+	"records": ["records", Vector3(0, 0, 2.6)],
+	"kennels": ["kennels", Vector3(-1.5, 0, 1.0)],
+	"marsh_road": ["marsh_road", Vector3(4.0, 0, 0.6)],
+	"marsh_pen": ["marsh_pen", Vector3(0, 0, 1.0)],
+	"feed_room": ["feed_room", Vector3(0, 0, 1.7)],
+	"kit_home": ["kit_home", Vector3(0, 0, 2.1)],
 }
 
 ## Expanded prologue scenes (LongOpening.MAPS), added to the world suite when installed.

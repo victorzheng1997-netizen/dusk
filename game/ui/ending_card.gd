@@ -94,7 +94,7 @@ func _build_reveal() -> void:
 	_quote.text = "“Mind the spine, Rook. It comes away.”"
 	_continuation = _label(151, 11, Color("#F8C786"))
 	_return_hint = _label(166, 9, Color("#DBB795"))
-	Controls.prompt(_return_hint, "{confirm}   Return to the office")
+	Controls.prompt(_return_hint, "{confirm}   Return to the ledger for Chapter 2")
 	for label in [_quote, _continuation, _return_hint]:
 		label.add_theme_constant_override("outline_size", 5)
 		label.add_theme_color_override("font_outline_color", Color("#141421"))

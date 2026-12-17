@@ -60,7 +60,7 @@ func can_rest(index: int) -> bool:
 ## Friends who aren't travelling live at Ada's. They can trade places there, or
 ## anywhere Rook can rest.
 func can_trade() -> bool:
-	return map in ["cottage", "bedroom", "inn", "inn_room", "cannery"]
+	return map in ["cottage", "bedroom", "inn", "inn_room", "cannery", "kennels"]
 
 
 func swap(index: int, rested: int) -> bool:

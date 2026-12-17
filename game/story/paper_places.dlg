@@ -1,0 +1,112 @@
+=== paper_kit_busy
+kit(neutral): Go on. I'll catch you up.
+@end
+
+=== paper_kit_home
+kit(neutral): Give me a minute with Mum. I'll see you at the gate.
+@end
+
+=== paper_sam_after
+sam(neutral): Anything else, I'll need another note from Silas.
+@end
+
+=== paper_worker_after
+@if ticket_request -> paper_worker_payday
+worker(neutral): Still in the queue. Same as you.
+@end
+
+=== paper_worker_payday
+worker(neutral): I said after payday. I meant it.
+@end
+
+=== paper_notices
+> Ferry times, the dog licence fee and a lost glove, pinned up by one finger.
+@end
+
+=== paper_courtyard
+> The courtyard door is locked. Rainwater trickles under it into a drain.
+@end
+
+=== paper_washhouse
+@if friday_read -> paper_washhouse_bed
+> The washhouse. Towels on the shelves, a mangle and a drain in the floor.
+@end
+
+=== paper_washhouse_bed
+> The washhouse. On the bottom shelf there's a folded towel with a bowl upside down on top of it.
+rook(grieving): That's where Kit made his bed.
+wick(comforting): It still smells of him. Only a bit.
+@end
+
+=== paper_runs
+> Three empty runs. The water bowls have been scrubbed and turned over to dry.
+@end
+
+=== paper_kettle
+> Ada's kettle is still on the shelf, with a tin of biscuits behind it.
+* Sit down with everyone for a minute. -> paper_kettle_rest
+* Keep going. -> paper_kettle_leave
+
+=== paper_kettle_rest
+@heal
+> Rook boils the kettle. Everyone gets a biscuit. Wick gets two.
+@end
+
+=== paper_kettle_leave
+@end
+
+=== paper_dog_path
+> The driver's dog stands across the footpath. It doesn't growl. It just doesn't move.
+@end
+
+=== paper_path_blocked
+@goto paper_dog_path
+
+=== paper_driver_pen
+driver(neutral): I'll sign when she says so. Not before.
+@end
+
+=== paper_w42_look
+> W42 has most of the blanket through the bars now.
+@end
+
+=== paper_loading
+> The loading gate. The tyre ruts run up to it and stop.
+@end
+
+=== paper_phone_quiet
+> The phone. The treatment card is propped beside it.
+@end
+
+=== paper_pups
+> Four pups asleep in a heap. One is chewing another's ear in its sleep.
+@end
+
+=== paper_mum_day
+> Kit's mum is asleep in the chair by the stove, still in her work coat.
+@end
+
+=== paper_mum_after
+> Kit's mum has the kettle on and waves to Rook without getting up.
+@end
+
+=== records_notices
+@goto paper_notices
+
+=== records_courtyard
+@goto paper_courtyard
+
+=== kennel_washhouse
+@goto paper_washhouse
+
+=== kennel_kettle
+@goto paper_kettle
+
+=== kennel_runs
+@goto paper_runs
+
+=== pen_loading
+@goto paper_loading
+
+=== kit_pups
+@goto paper_pups

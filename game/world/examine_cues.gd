@@ -32,6 +32,16 @@ const POINTS := {
 	"office_files": Vector3(-0.9, 2.1, -2.71),
 	"office_coat": Vector3(-4.95, 2.1, -1.78),
 	"office_glass": Vector3(4.4, 2.2, -3.17),
+	# Chapter 2's maps (game/tools/build_paper.gd).
+	"records_notices": Vector3(-2.42, 1.28, -3.3),
+	"records_courtyard": Vector3(-5.83, 1.5, -3.32),
+	"kennel_books": Vector3(6.0, 0.95, -2.6),
+	"kennel_washhouse": Vector3(-0.4, 1.6, -2.45),
+	"kennel_kettle": Vector3(3.6, 1.2, -3.85),
+	"kennel_runs": Vector3(-6.0, 1.0, -1.65),
+	"pen_loading": Vector3(3.5, 1.0, 3.5),
+	"feed_phone": Vector3(-1.4, 1.5, -2.35),
+	"kit_pups": Vector3(3.9, 0.6, -2.6),
 }
 ## Prompts float just above the point, except where that would hide the thing.
 const PROMPTS := {"inn_fire": Vector3(0.4, 2.3, -3.7)}
@@ -122,10 +132,15 @@ func showing_for(spot: Trigger) -> bool:
 	return plate.visible and _target.get("spot") == spot
 
 
+## Props placed at runtime supply their own position on the map.
+static func _point(spot: Trigger) -> Vector3:
+	return POINTS.get(spot.trigger_id, spot.prompt_point)
+
+
 ## After a look: remember what it would say if asked again.
 func looked_at(label: String) -> void:
 	for spot: Trigger in _room.triggers():
-		if spot.dlg_label == label and POINTS.has(spot.trigger_id):
+		if spot.dlg_label == label and _point(spot).is_finite():
 			Game.state.looked[label] = _words(label).hash()
 	_stale = true
 
@@ -135,7 +150,7 @@ func recheck() -> void:
 	_stale = false
 	_fresh = {}
 	for spot: Trigger in _room.triggers():
-		if not POINTS.has(spot.trigger_id) or not spot.is_active(Game.state):
+		if not _point(spot).is_finite() or not spot.is_active(Game.state):
 			continue
 		var words := _words(spot.dlg_label)
 		if words != "" and Game.state.looked.get(spot.dlg_label) != words.hash():
@@ -169,7 +184,7 @@ func _draw_stars() -> void:
 		var arm: int = STAR[int(_time * STAR_FPS + i * 4) % STAR.size()]
 		if arm == 0:
 			continue
-		var at := _screen(POINTS[spot.trigger_id]).round()
+		var at := _screen(_point(spot)).round()
 		var tint := Color(CREAM, glow)
 		stars.draw_rect(Rect2(at - Vector2(arm, 0), Vector2(arm * 2 + 1, 1)), tint)
 		stars.draw_rect(Rect2(at - Vector2(0, arm), Vector2(1, arm * 2 + 1)), tint)

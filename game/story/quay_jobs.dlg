@@ -1,0 +1,158 @@
+=== quay_board
+> Three slips hang from a brass clip. The stall beside the inn pays a lunch ticket for each job.
+* Read about the lost key. -> job_key
+* Read about the towels. -> job_towels
+* Read about the bird count. -> job_count
+* Leave the board. -> jobs_end
+
+=== job_key
+@if key_paid -> job_done
+> Lost on Marsh Road, one brass key on a cork float. Last seen by the boat below the west bank.
+@end
+
+=== job_towels
+@if towels_paid -> job_done
+> Clean towels at Ada's washhouse. Please take a bundle to the bench in the feed room at the holding pen.
+@end
+
+=== job_count
+@if count_paid -> job_done
+> Last year the children counted every Reedveil twice. This year they're drawing one of everything. Get a look at all three kinds on Marsh Road.
+@end
+
+=== job_done
+> There's a tick beside this one in blue pencil.
+@end
+
+=== quay_key
+> A cork knocks against the skiff. A loop of string trails into the water.
+* Pull it in. -> take_key
+* Leave it. -> jobs_end
+
+=== take_key
+@set key_found
+> A brass key. Rook puts it away for the stall by the inn.
+@end
+
+=== quay_towels
+> A bundle of towels tied with tape. The label reads "Holding pen, feed room".
+* Carry the bundle. -> take_towels
+* Leave it. -> jobs_end
+
+=== take_towels
+@set towels_taken
+wick(hopeful): Is that the warm pile?
+rook(warm): Go on. One minute.
+> Wick buries a nose in the towels. Rook counts to sixty.
+@end
+
+=== towel_bench
+@ifnot towels_taken -> empty_bench
+@set towels_left
+> Rook sets the clean towels on the bench and takes the signed slip back for the quay stall.
+@end
+
+=== empty_bench
+> A strip of tape on the bench marks a space for clean towels from Ada's washhouse.
+@end
+
+=== quay_stall
+@ifnot key_paid -> check_key
+@goto check_towels
+
+=== check_key
+@ifnot key_found -> check_towels
+@set key_paid
+@set key_ticket
+> The woman at the stall tries the key in the till. It springs open. She hands over a lunch ticket.
+wick(skeptical): Good thing it was in there.
+@goto check_towels
+
+=== check_towels
+@if towels_paid -> check_count
+@ifnot towels_left -> check_count
+@set towels_paid
+@set towel_ticket
+> The woman clips the laundry slip to a string and passes Rook a lunch ticket.
+@goto check_count
+
+=== check_count
+@if count_paid -> stall_menu
+@ifnot seen_reedveil -> stall_menu
+@ifnot seen_maplebur -> stall_menu
+@ifnot seen_roseshore -> stall_menu
+@set count_paid
+@set count_ticket
+> Three sketches from Rook's field guide go up beside the till. A small hand reaches over the counter with a lunch ticket.
+rook(warm): That's a very good beak.
+@goto stall_menu
+
+=== stall_menu
+> A ticket buys lunch for the whole party or a lesson for Wick. Jobs are posted on the board west of here.
+* Spend a ticket. -> stall_purse
+* Ask about practice bouts. -> quay_practice
+* Leave. -> jobs_end
+
+=== stall_purse
+@if key_ticket -> stall_goods
+@if towel_ticket -> stall_goods
+@if count_ticket -> stall_goods
+> Rook checks both pockets. No tickets.
+@end
+
+=== stall_goods
+* Lunch and a rest. -> stall_lunch
+* Hold Fast for Wick. -> stall_lesson
+* Keep the ticket. -> jobs_end
+
+=== stall_lesson
+@if wick_hold_fast -> known_lesson
+@set wick_hold_fast
+@learn wick hold_fast
+> Tobias puts a hand against Wick's shoulder. On the third try he has to move his own feet.
+@goto stall_pay
+
+=== known_lesson
+wick(happy): Want to see me do it again?
+> Wick knows Hold Fast. Rook keeps the ticket.
+@end
+
+=== stall_lunch
+@heal
+> Hot rolls on the sea wall. Everyone recovers.
+@goto stall_pay
+
+=== stall_pay
+@if key_ticket -> spend_key
+@if towel_ticket -> spend_towel
+@clear count_ticket
+@end
+
+=== spend_key
+@clear key_ticket
+@end
+
+=== spend_towel
+@clear towel_ticket
+@end
+
+=== quay_practice
+> Two names on the slate. Both offer a practice bout by Ada's bowl. Everyone rests afterwards.
+* Tobias and the tide pair. -> quay_tide
+* Lettie and the hedge pair. -> quay_hedge
+* Leave the slate. -> jobs_end
+
+=== quay_tide
+keeper(fond): Watch the one on the left. That's what the one on the right wants you to do.
+@battle quay_tide
+
+=== quay_hedge
+lettie(fond): The little one's picked up a trick. I want to see whether it works twice.
+@battle quay_hedge
+
+=== quay_finish
+> The two pairs share a bowl of water. Everyone has a rest.
+@end
+
+=== jobs_end
+@end

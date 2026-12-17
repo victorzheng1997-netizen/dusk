@@ -10,6 +10,8 @@ extends Walker
 @export var block_size := Vector3.ZERO
 ## Sprite scale for stand-ins from the 2D build only; final art is 1.0.
 @export var placeholder_scale := 1.0
+## A held pose from the start (W42 resting, Kit's mum seated).
+@export var start_pose := ""
 
 
 ## How brightly a carried lantern's glass glows, per unit of its light.
@@ -23,6 +25,8 @@ func _ready() -> void:
 	facing = start_facing
 	facing_vec = DIRS.get(start_facing, Vector2(0, 1))
 	_animate(0.0, 0.0)
+	if start_pose != "":
+		set_pose(start_pose)
 	# The painted glass glows with the lantern's own light.
 	var lantern := get_node_or_null("Lantern") as OmniLight3D
 	if lantern:
@@ -37,8 +41,15 @@ func _uses_battle_art() -> bool:
 
 
 func _species() -> String:
+	if has_meta("species"):
+		return get_meta("species")
 	if dlg_label == "ring":
 		return "drownbell"
+	# A wild one's fight names its species (wild_road_tinclaw is a Tinclaw).
+	if dlg_label.begins_with("wild_"):
+		var fight := GameData.battle(dlg_label)
+		if not fight.get("enemies", []).is_empty():
+			return fight.enemies[0].species
 	for start in ["wild_", "home_"]: # Wild ones, and friends at Ada's.
 		if dlg_label.begins_with(start):
 			return dlg_label.trim_prefix(start)
@@ -69,6 +80,9 @@ func _process(_delta: float) -> void:
 	var flying := _species() == "haarmoth"
 	var cycle := 0.56 if flying else 1.85
 	var key := "breathe" if fmod(time, cycle) < cycle * 0.44 else "idle"
+	# Break the breathing cycle for a short, species-specific feeding pose.
+	if _species() in ["reedveil", "roseshore", "maplebur"] and fposmod(time + position.x, 6.8) < 1.16:
+		key = "forage"
 	var frame := _animal_frame("faint" if pose == "tired" else key)
 	if frame:
 		_show_frame(frame)

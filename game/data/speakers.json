@@ -1,4 +1,10 @@
 {
+  "clerk": {"name": "Clerk", "voice": 0.86},
+  "sam": {"name": "Sam Harrow", "voice": 0.86},
+  "dispatch": {"name": "Dispatch", "voice": 1.08},
+  "worker": {"name": "Dock worker", "voice": 0.95},
+  "driver": {"name": "Driver", "voice": 0.9},
+  "vet": {"name": "Vet", "voice": 1.05},
   "ada": {"name": "Ada", "voice": 0.92, "portrait_dir": "res://art/portraits/ada"},
   "young_rook": {"name": "Rook", "voice": 1.1, "portrait_dir": "res://art/portraits/young_rook"},
   "pike": {

@@ -1,0 +1,75 @@
+extends CanvasLayer
+## Chapter 2's papers held up close: bills, cards, the will. ChapterTwo shows
+## one for each "@pose paper <cue>" that names a document; any other cue
+## puts the papers away. Stays above the dialogue and its longest choice menu.
+const Journal := preload("res://ui/journal.gd")
+const Style := preload("res://ui/menu_style.gd")
+var page: Control
+
+
+func _ready() -> void:
+	layer = 8
+
+
+func display(cue: String) -> void:
+	if page:
+		page.free()
+	page = Control.new()
+	page.size = Vector2(640, 360)
+	add_child(page)
+	var j := Journal.new(page)
+	var leaves := _leaves(cue)
+	if leaves.is_empty():
+		return
+	j.rect(0, 0, 640, 360, Color(Journal.NAVY, 0.58))
+	j.spread(60, 35, 520, 141, 320, 117)
+	for i in 2:
+		var x := 85 + i * 253
+		var rows: Array = leaves[i]
+		Style.print_type(j.text(rows[0], x, 48, 218, 16, Journal.WINE), 14, "Baskerville", 1)
+		j.rect(x, 70, 216, 1, Journal.RULE)
+		for row in range(1, rows.size()):
+			j.words(rows[row], x, 75 + (row - 1) * 21, 218, 21, 14, Journal.INK)
+	Journal.rustle(self, true)
+
+
+func _leaves(cue: String) -> Array:
+	match cue:
+		"bills":
+			return [["Kit’s scrap", "W42    /    Bed six", "Dressing changed today"], ["Rescue fund", "W24    Bed six, last month", "W42    Dressing, M8", "W41    Dressing, T3"]]
+		"index":
+			return [["Litter index", "W42    /    M8"], ["Ward book", "Bed six", "Collected yesterday"]]
+		"receipt":
+			return [["County carbon", "A17    Sergeant Pike", "Approved by S.H."], ["Records request", "W08    /    W11", "Received by S.H."]]
+		"payment":
+			return [["Rescue fund", "Two dressings", "Four sacks of meal", "A17    Sergeant Pike"], ["Attached papers", "Vet’s bill", "Delivery note", ""]]
+		"wages":
+			return [["Works register", "318    Pier repairs", "Wednesday night"], ["Worker’s copy", "318    Day rate"]]
+		"cards":
+			var leg := "W08    Cuts to foreleg"
+			var arm := "W11    Shoulder, 3 cm"
+			if Game.state.has_flag("wire_found"):
+				leg += "    /    K16"
+			if Game.state.has_flag("door_found"):
+				arm += "    /    K61"
+			return [["Treatment cards", leg, arm], ["Ada’s book   /   April", "3     Old wire, foreleg", "8     Back for weighing", "11   Van door, 3 cm"]]
+		"friday":
+			return [["Ada’s book   /   April", "3     K16    Foreleg cuts", "11   K61    Shoulder wound", "Asked to see pens Monday"], ["Friday   /   12 April", "K72    3,140 g", "Two meals, no fish", "Sold to Coyle. Paid."]]
+		"pickup", "copy":
+			return [["Yesterday   /   W42", "Marked collected", "No signature", "Fed this morning"], ["Driver’s copy   /   Today", "W42    To pen, complete", "W41    South quay, 2 pm", "W42    Marsh pen, 2 pm"]]
+		"receipt_back":
+			return [["Collection receipt", "W42", "East Quay"], ["Reverse", ""]]
+		"transfer":
+			return [["Pickup cancelled", "W42    East Quay", "Countersigned by driver"], ["Transfer for observation", "W42    Vet’s practice", "Bed confirmed", "Signed by Kit"]]
+		"card", "collar_note":
+			var note := ["In the margin"]
+			if cue == "collar_note":
+				note.append_array(["Please keep his collar", "for me.", "A. Morrow"])
+			return [["Treatment card", "K03    Dog", "Ada Morrow"], note]
+		"terms":
+			return [["Will of Ada Morrow", "Rook"], ["Bequest", "The cottage", "Personal belongings"]]
+		"page_turn":
+			return [["Kit", "Kennels and grounds", "Enclosures, office", "and washhouse"], ["Equipment and supplies", "Use of the drive", "shared with Rook"]]
+		"notebook", "council":
+			return [["Practice, opening time", "K03    Ada Morrow", "Ask about the collar"], ["Council pickup", "Who called?", "Date of bill 906"]]
+	return []

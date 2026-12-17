@@ -10,4 +10,6 @@ const ALL := {
 	"churchyard": "Churchyard", "chapel": "Chapel", "harbour": "Greyhallow quay",
 	"inn": "The Drowned Lantern", "inn_room": "Room Three", "marsh": "Salt marsh",
 	"cannery": "Coyle's cannery", "office": "Weigh office",
+	"records": "County Records", "kennels": "Ada's kennels", "marsh_road": "Marsh Road",
+	"marsh_pen": "The holding pen", "feed_room": "Feed room", "kit_home": "Kit's kitchen",
 }

@@ -15,6 +15,8 @@ listed here, people and models alike.
   water, vegetation, tests and 3D detailing of the inn and cottage.
   Side-on battle staging, camera, UI, encounter flow and captures.
   Gull's harbour scenes, the landing, case file and animated ending card.
+  Chapter 2 sets, lighting, Sam and the driver’s portraits, W42 and supporting sprites.
+  Walkable scenery, Marsh Road wildlife, field guide entries, quay jobs and practice bouts.
   Wick and Gull dialogue portraits and expression captures.
   Portraits and moods for Ada and Rook at eighteen.
   Childhood sprites, portraits and staging for Rook at six and Kit at twelve.
@@ -75,6 +77,7 @@ listed here, people and models alike.
   Party switching, wild encounters, battle menu and engine tests.
   World scaling, shaders, map builders and density regression tests.
   Cannery and office travel, save compatibility and regression tests.
+  Chapter 2 map connections, story progression, checkpoints and save migration.
   Party capacity and retry logic for Gull, version 2 saves, Continue,
   the harbour playthrough bot and reachability tests. Battle event timing,
   on-screen health and level tracking, and seeded replay tests.

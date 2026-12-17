@@ -2,7 +2,7 @@
 
 See the [four leads’ character bible](character-bible.md) for scene rehearsals, emotional arcs and unresolved continuity questions.
 
-**Working outline for Vic. Full spoilers.** The prologue and Chapter 1 are playable through the office latch. The remaining chapters describe one possible solution. The histories of [Rook](rook.html), [Ada](ada.html), [Kit](kit.html), [Wick](wick.html), [Pip](pip.html), [Grace](grace.html), [Harrow](harrow.html), [Coyle](coyle.html), [Pike](pike.html), [Lettie](lettie.html), [Bryony](bryony.html), [Tobias](tobias.html) and [Ferris](ferris.html) are canon across versions. Vic approved [Sam Harrow](sam.html) and the brothers’ roles. This draft draws on [Rook and Wick](rook-and-wick.md) and the [original mystery outline](../superpowers/specs/2026-12-10-dusk-chapter-1-design.md#6-story-chapter-1).
+**Working outline for Vic. Full spoilers.** The prologue and first two chapters are playable. Chapter 2 runs from the latch through the rescue, the will and the collar call. The histories of [Rook](rook.html), [Ada](ada.html), [Kit](kit.html), [Wick](wick.html), [Pip](pip.html), [Grace](grace.html), [Harrow](harrow.html), [Coyle](coyle.html), [Pike](pike.html), [Lettie](lettie.html), [Bryony](bryony.html), [Tobias](tobias.html) and [Ferris](ferris.html) are canon across versions. Vic approved [Sam Harrow](sam.html) and the brothers’ roles. This draft draws on [Rook and Wick](rook-and-wick.md) and the [original mystery outline](../superpowers/specs/2026-12-10-dusk-chapter-1-design.md#6-story-chapter-1).
 
 **Approved solution.** Follow [Option D](chapter-2-options.md#d-the-brothers) and the [counter rehearsal](chapter-2-preproduction.md). Silas’s original intent remains ambiguous.
 

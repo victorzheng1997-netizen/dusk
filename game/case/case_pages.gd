@@ -32,11 +32,19 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("service_done"):
 			harrow += " Wick growled at his cuff."
 		if s.has_flag("chapter1_complete"):
-			harrow = "The book smells like his tobacco. Are those his initials on the payment slip?"
+			harrow = "Wick recognised the smoke. Whose initials are on the slip?"
+		if s.has_flag("fund_request"):
+			harrow = "Signed my request for the accounts. The signature alone proves nothing."
+		if s.has_flag("sam_approved"):
+			harrow = "His brother Sam approved Pike's payment. What did it buy?"
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))
 	if s.has_flag("spoke_grace"):
-		notes.append(_person("grace", "From Nell's search",
-				"She kept my map. Last week Ada asked what Nell wore in her hair."))
+		var grace := "She kept my map. Last week Ada asked what Nell wore in her hair."
+		if s.has_flag("grace_called"):
+			grace = "She'll meet me outside the practice when it opens."
+		elif s.has_flag("grace_pending"):
+			grace = "I still owe her a call about the collar."
+		notes.append(_person("grace", "From Nell's search", grace))
 	if s.has_flag("spoke_keeper") or s.has_flag("met_keeper") or file.has_clue("keepers_lamp"):
 		var keeper := "Brought flowers from his window box. Ada dug them up for him."
 		if s.has_flag("met_keeper") or file.has_clue("keepers_lamp"):
@@ -48,6 +56,14 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			kit = "I asked who Ada was meeting. Kit said, \"I didn't go.\" Then looked at the cannery."
 		if s.has_flag("kit_tomorrow"):
 			kit = "Kit wants to come by tomorrow. Leave the kitchen door unlocked."
+		if s.has_flag("ward_lead"):
+			kit = "Works nights in the ward. She fed W42 after the book said he'd gone."
+		if s.has_flag("kit_private_note"):
+			kit = "Asked for time off. Told Coyle when and where Ada would be."
+		if s.has_flag("pickup_cancelled"):
+			kit = "Signed W42 into the practice herself. Coyle will see her name."
+		if s.has_flag("split_read"):
+			kit = "Ada left her the kennels. She wants somewhere they can get better."
 		notes.append(_person("kit", "Helped at Ada's", kit))
 	if file.has_clue("working_late"):
 		notes.append(_person("lad", "Cannery crew",
@@ -160,7 +176,9 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 	var home := s.map in ["cottage", "bedroom"] or s.has_flag("homecoming") or file.has_clue("ada_note")
 	if home or s.has_flag("ada_key") or file.has_clue("changed_lock"):
 		var cottage := "My key won't turn. Kit was waiting by the corner of the cottage."
-		if s.has_flag("kit_tomorrow"):
+		if s.has_flag("ward_lead"):
+			cottage = "Kit and I checked the ward number. She still has the scrap."
+		elif s.has_flag("kit_tomorrow"):
 			cottage = "Kit asked to come by tomorrow. We can talk in the kitchen."
 		elif s.has_flag("asked_kit"):
 			cottage = "Kit won't talk here. Why look towards the cannery?"
@@ -215,9 +233,42 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 			office = "One vet bill entered twice. What was Pike paid for?"
 		if s.has_flag("ded_payoff"):
 			office = "Back to the ledger. Look closely at the slip itself."
-		if s.has_flag("chapter1_complete"):
-			office = "Harrow came to find us. The ledger is still on the desk."
 		if s.has_flag("found_watch_page"):
 			office = "Ferris's missing page was behind the payment slip. Will the torn edges match?"
+		if s.has_flag("chapter1_complete"):
+			office = "Open the ledger to begin The Paper Trail."
+		if s.has_flag("fund_request"):
+			office = "Harrow signed my request for the fund's accounts. I copied the entry."
+		if s.has_flag("chapter_two_done"):
+			office = "Be at the practice when it opens. Who from the council wants Ada's things?"
 		notes.append(_place("office", "Weigh office", office))
+	_chapter_two(s, notes)
 	return notes
+
+
+## The Paper Trail's places. Wherever the chapter goes next says how to get on.
+static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
+	if not ChapterTwo.active(s):
+		return
+	var next := ChapterTwo.step(s)
+	# The feed room is part of the pen.
+	var where: String = {"feed_room": "marsh_pen"}.get(next.get("map", ""), next.get("map", ""))
+	var leads := {
+		"records": ["County Records", "records_next",
+			"Sam Harrow approved Pike's payment. W42 was booked out twice." if s.has_flag("sam_approved")
+			else "W42 was booked out twice. Sam is still at his window."],
+		"kennels": ["Ada's kennels", "kennels_next",
+			"Ada recorded two injuries. Then she sold Coyle another animal." if s.has_flag("sale_recorded")
+			else "Ada's books are in the kennel office. A rest by her kettle heals the party."],
+		"marsh_road": ["Marsh Road", "marsh_lead", "The driver didn't sign for W42. Wild animals forage along the road."],
+		"marsh_pen": ["The holding pen", "pen_open", "W42 went to the vet's for observation. Kit signed the transfer."],
+		"kit_home": ["Kit's house", "kit_home_next", "Kit's mum works nights too. The pups are in a basket by the stove."],
+	}
+	for id in leads:
+		var lead: Array = leads[id]
+		if s.has_flag(lead[1]) or where == id:
+			notes.append(_place(id, lead[0], next.goal if where == id else lead[2]))
+	# Chapter 1's places carry the next step when it happens there.
+	for note in notes:
+		if note.id == where and not leads.has(note.id):
+			note.text = next.goal

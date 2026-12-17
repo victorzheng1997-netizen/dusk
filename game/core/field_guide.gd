@@ -3,6 +3,9 @@ extends RefCounted
 ## story whenever the notebook opens, including for pre-guide saves.
 
 const HABITAT := {
+	"reedveil": "Stands among the reeds with its crest turned into the wind. Look for the gold tip of the beak.",
+	"roseshore": "Hauls out on warm stones at low tide. The pink plates dry first.",
+	"maplebur": "Sleeps under the hedge. A patch of autumn leaves in spring is a good clue.",
 	"wick": "A warm spot by the door. From there she can see both the kitchen and whoever comes up the path.",
 	"gull": "Greywings perch on overturned boats. From the keel they can watch both sides of the quay.",
 	"tinclaw": "Searches the shallows for scraps. A bait pot makes a good shelter once the bait is gone.",
@@ -14,6 +17,9 @@ const HABITAT := {
 	"drownbell": "Hauls out on low steps by the water. Watch the rim of the shell rise and fall with each breath.",
 }
 const TRAITS := {
+	"reedveil": "Its call exposes an opponent. Watch for the next hit.",
+	"roseshore": "Tucks its flippers under the crystals to soften a blow.",
+	"maplebur": "Rolls into a ball to brace itself. Watch for the thorns when it uncurls.",
 	"wick": "Her flame burns low when she's tired. She can still put a lot of heat behind a single hit.",
 	"gull": "A Greywing can put an opponent to sleep with its cry. A hit wakes it up.",
 	"tinclaw": "Pulls inside its shell to halve incoming damage. An opposing Tinclaw can also recover guard.",
@@ -25,6 +31,9 @@ const TRAITS := {
 	"drownbell": "A deep breath gives away a coming attack that reaches the whole party.",
 }
 const FRIEND := {
+	"reedveil": "It followed me as long as I walked slowly. Wick had to come back for us twice.",
+	"roseshore": "Wick showed it how to shake the water off. I was standing between them.",
+	"maplebur": "It kept the biscuit. I got a leaf in exchange.",
 	"wick": "She leans against my leg when she wants me to stay put. I'm getting better at listening.",
 	"gull": "I sat down on the quay. Gull came straight over to Wick. I suppose I was in the way.",
 	"tinclaw": "Crumb put half a biscuit away for later. Wick watched the lid go on with real concern.",
@@ -37,6 +46,9 @@ const MOVE_NOTES := {
 	"toll": "A powerful call that hits every opponent.",
 }
 const SIGHTINGS := {
+	"saw_maplebur": ["maplebur", "marsh_road"],
+	"saw_reedveil": ["reedveil", "marsh_road"],
+	"saw_roseshore": ["roseshore", "marsh_road"],
 	"recognised_gull": ["gull", "harbour"],
 	"gull_befriended": ["gull", "harbour"],
 	"lad_quay_won": ["tinclaw", "harbour"],

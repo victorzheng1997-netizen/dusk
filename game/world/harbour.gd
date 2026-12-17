@@ -27,6 +27,12 @@ const PLACES := {
 	"city_flat": preload("res://world/places/city_years.gd"),
 	"last_bus": preload("res://world/places/city_years.gd"),
 	"laundry_row": preload("res://world/places/laundry_row.gd"),
+	"records": preload("res://world/places/paper_place.gd"),
+	"kennels": preload("res://world/places/paper_place.gd"),
+	"marsh_road": preload("res://world/places/paper_place.gd"),
+	"marsh_pen": preload("res://world/places/paper_place.gd"),
+	"feed_room": preload("res://world/places/paper_place.gd"),
+	"kit_home": preload("res://world/places/paper_place.gd"),
 }
 ## Notices stay up longer than a clue's toast: they matter more.
 const NOTICE_TIME := 6.0
@@ -45,6 +51,8 @@ const WALKABLE := AABB(Vector3(-24, -0.5, -20), Vector3(48, 4.9, 34))
 var dev_args := PackedStringArray()
 
 var place: Place
+## Chapter 2 on this map. Asked before the Place.
+var chapter_two: ChapterTwo
 var encounters: Encounters
 ## Kit's otter, on the quay.
 var pip: Sprite3D
@@ -69,9 +77,11 @@ func _ready() -> void:
 	Game.options.apply_graphics(self)
 	LongOpening.tell()
 	place = PLACES[map_id].new(self)
+	chapter_two = ChapterTwo.new(self)
 	encounters = Encounters.new(self)
 	congregation = Game.state.has_flag("funeral_pending") and not Game.state.has_flag("service_done")
 	place.open()
+	chapter_two.open()
 	for t in triggers():
 		t.body_entered.connect(step_on.bind(t))
 	if run_dialogue:
@@ -85,6 +95,7 @@ func _ready() -> void:
 	add_child(dev)
 	refresh()
 	place.furnish()
+	chapter_two.furnish()
 	preload("res://world/light_air.gd").dress(self)
 	if not run_dialogue:
 		return
@@ -150,7 +161,7 @@ func _add_screens() -> void:
 func arrive() -> void:
 	if has_node("Prologue"):
 		$Prologue.arrive()
-	else:
+	elif not chapter_two.arrive():
 		place.arrive()
 
 
@@ -184,8 +195,10 @@ func actor_named(id: String) -> Walker:
 ## Re-applies flag-driven presence. Call after any dialogue.
 func refresh() -> void:
 	place.refresh()
+	chapter_two.refresh()
 	for n in npcs():
-		n.set_present(place.is_here(n))
+		var here := chapter_two.presence(n)
+		n.set_present(place.is_here(n) if here < 0 else here == 1)
 
 
 ## For Game.saving: where Rook stands goes in the save.
@@ -292,7 +305,8 @@ func action_for(target: Dictionary) -> String:
 		return "Listen"
 	if target.label == "wick_idle":
 		return "Talk to Wick"
-	if target.label in ["gull", "wild_tinclaw", "wild_haarmoth", "ring"] or target.label.begins_with(Residents.LABEL):
+	if target.label in ["gull", "ring", "paper_w42", "paper_dog"] or target.label.begins_with("wild_") \
+			or target.label.begins_with(Residents.LABEL):
 		return "Approach"
 	return "Talk" if target.actor else "Examine"
 
@@ -314,7 +328,7 @@ func step_on(body: Node3D, t: Trigger) -> void:
 
 
 func dialogue_pose(actor: String, pose: String) -> void:
-	if place.pose(actor, pose):
+	if chapter_two.pose(actor, pose) or place.pose(actor, pose):
 		return
 	var a := actor_named(actor)
 	if a and acting:
@@ -333,12 +347,14 @@ func dialogue_icon(actor: String, icon: String) -> void:
 func play_scene(label: String) -> void:
 	if dialogue.is_open():
 		return
-	label = place.scene_for(label)
+	var chapter_scene := chapter_two.scene_for(label)
+	label = chapter_scene if chapter_scene != "" else place.scene_for(label)
 	acting.begin(label)
 	place.before_dialogue(label)
 	await dialogue.run(label)
 	acting.finish()
 	await place.after_dialogue(label)
+	chapter_two.after_dialogue(label)
 	if label == "deduce_d_sabotage":
 		wick.input_override = null
 	encounters.see_off()

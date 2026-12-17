@@ -21,6 +21,11 @@ const ARENAS := {
 	# Past Tobias and in front of the barrels.
 	"spar": {"centre": Vector3(13.25, 0, 1.2), "spread": 2.15, "rook_back": 1.7},
 	"lad_quay": {"centre": Vector3(14.0, 0, 1.4), "spread": 2.15, "rook_back": 1.75, "owner": Vector3(3.9, 0, -0.1)},
+	# Marsh Road (maps/marsh_road.tscn): the driver's fight and the wildlife.
+	"paper_road": {"centre": Vector3(2.0, 0, 0.3), "spread": 1.9, "rook_back": 1.5, "owner": Vector3(3.48, 0, -0.15)},
+	"wild_reedveil": {"centre": Vector3(-9.0, 0, 0.2), "spread": 2.20, "rook_back": 1.7},
+	"wild_roseshore": {"centre": Vector3(-4.0, 0, 0.2), "spread": 2.20, "rook_back": 1.7},
+	"wild_maplebur": {"centre": Vector3(1.0, 0, 0.2), "spread": 2.20, "rook_back": 1.7},
 }
 
 ## {name, min, max, tex, rough, solid}. tex is relative to res://art/world/textures.

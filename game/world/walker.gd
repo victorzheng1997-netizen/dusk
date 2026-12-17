@@ -318,6 +318,9 @@ func _animate(delta: float, speed: float) -> void:
 
 func _show_frame(tex: Texture2D) -> void:
 	if _sprite.texture != tex:
+		# Some seated and resting actors only have a pose, so the first
+		# texture may be a blank pixel. Keep the feet on the same line.
+		_sprite.offset.y = tex.get_height() * 0.5
 		_sprite.texture = tex
 		_lighting.set_shader_parameter("tex", tex)
 
@@ -328,7 +331,8 @@ func _frame(kind: String, dir: String, n: int) -> Texture2D:
 	var key := "%s_%s_%d" % [kind, dir, n]
 	if not _frames.has(key):
 		var tex: Texture2D = null
-		for k in [key, "idle_%s_0" % dir, "idle_down_0"]:
+		# Some townsfolk are only painted in profile.
+		for k in [key, "idle_%s_0" % dir, "idle_down_0", "idle_right_0"]:
 			var p := "%s/%s.png" % [frames_dir, k]
 			if frames_dir != "" and ResourceLoader.exists(p):
 				tex = load(p)

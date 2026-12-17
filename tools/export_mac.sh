@@ -62,12 +62,12 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 # The map is generated, so don't ship one older than its layout.
-for map in harbour cottage bedroom churchyard chapel inn inn_room marsh cannery office; do
+for map in harbour cottage bedroom churchyard chapel inn inn_room marsh cannery office records kennels marsh_road marsh_pen feed_room kit_home; do
 	[ -s "game/maps/$map.tscn" ] || die "Missing $map map (run tools/dev.sh first)"
 done
 tools/prologue_maps.sh --check || die "Run tools/dev.sh to refresh prologue maps"
 stamp="game/.godot/harbour_build.sha256"
-if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$(shasum -a 256 game/world/harbour_layout.gd game/tools/build_harbour.gd game/world/world_scale.gd game/tools/harbour_architecture.gd game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd game/tools/build_cannery.gd)" ]; then
+if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$(shasum -a 256 game/world/harbour_layout.gd game/tools/build_harbour.gd game/world/world_scale.gd game/tools/harbour_architecture.gd game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd game/tools/build_cannery.gd game/tools/build_paper.gd)" ]; then
 	die "harbour.tscn is out of date (run tools/dev.sh first)"
 fi
 
@@ -173,6 +173,7 @@ for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening City Re
 	frames=4200
 	case "$item" in
 		"New Game") frames=24000 ;;
+		Office) frames=16000 ;;
 		Legacy) home="$stage/legacy-home"; mkdir -p "$home/Library/Application Support" ;;
 		Opening|City|Resume|Replay) set -- "$item" --long-opening; frames=24000 ;;
 	esac
@@ -193,7 +194,7 @@ codesign --force --deep --sign - "$app" || die "signing failed"
 codesign --verify --deep --strict "$app" || die "the signature does not verify"
 
 cat > "$pkg/START HERE.txt" <<'TXT'
-DUSK  (Chapter 1 preview)
+DUSK  (Chapters 1 and 2)
 
 1. Drag Dusk.app somewhere, for example your Desktop.
 2. The first time, right-click Dusk.app and choose Open, then Open again.
@@ -249,6 +250,11 @@ health back after a win. Rest at the inn to heal fully.
 Beyond the marsh gate, follow the east path to the cannery.
 Connect the two pieces of evidence about the pier before you
 challenge Pike. The tea under the awning restores your party.
+
+After the latch, examine the office ledger again and select Chapter 2.
+Walk home and follow the case file. County Records is west of the inn.
+The kennel gate is beside the cottage. Take the north boardwalk in
+the marsh to get to Marsh Road. Continue brings you back to your map.
 
 Is Dusk smooth on your Mac? Double-click "Check this Mac.command" (the
 first time, right-click it and choose Open). It takes five to ten minutes

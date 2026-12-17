@@ -106,6 +106,13 @@ func test_describes_where_each_one_is_up_to():
 	T.ok(SaveSlots.describe(SLOTS[1]).when != "")
 	_write(1, "office", ["chapter1_complete"])
 	T.eq(SaveSlots.describe(SLOTS[1]).part, "Chapter 1 finished")
+	# Chapter 2 starts when Harrow signs the request, on any of its maps.
+	_write(1, "cottage", ["chapter1_complete", "fund_request"])
+	T.eq(SaveSlots.describe(SLOTS[1]).part, "Chapter 2")
+	_write(1, "marsh_road", ["chapter1_complete", "fund_request", "paper_morning", "marsh_lead"])
+	T.eq(SaveSlots.describe(SLOTS[1]).part, "Chapter 2")
+	_write(1, "office", ["chapter1_complete", "paper_morning", "chapter_two_done"])
+	T.eq(SaveSlots.describe(SLOTS[1]).part, "Chapter 2 finished")
 	T.ok(SaveSlots.describe(SLOTS[2]).empty)
 	for map in Game.MAPS.keys() + LongOpening.MAPS.keys():
 		T.ok(SaveSlots.PLACES.has(map), map)

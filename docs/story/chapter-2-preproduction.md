@@ -20,7 +20,29 @@ At the latch, before offering any theories, record Vic’s first suspect, strong
 
 All three story choices are settled. [Alternatives and approved history](chapter-2-options.md) stay in effect. The four supporting character drafts are optional rehearsal material. No route requires a new backstory for Mum, Nell, Gull or Drownbell.
 
-## First playable section to build
+## First playable section
+
+**Walkable chapter, 16 December.** After the latch, examine the ledger and choose The Paper Trail. Walk back through the yard and marsh to the cottage. Morning opens three routes. Head west past the inn for County Records, take the gate beside Ada’s cottage for the kennels, and take the north boardwalk in the marsh for Marsh Road. The path beyond the lay-by leads to the pen and feed room. Kit’s home is on the upper terrace. Continue restores the saved map. The [controller](../../game/world/chapter_two.gd) also translates the older office checkpoints into locations.
+
+The [playable script](../../game/story/paper_trail.dlg) and [map conversations](../../game/story/paper_places.dlg) own the live wording. The HTML files remain independent rehearsals. The [notebook](../../game/ui/paper_trail.gd) stages comparisons. The [map builder](../../game/tools/build_paper.gd) places people, solid surfaces and interaction points. The [scenery](../../game/world/paper_scenery.gd) supplies light, water, buildings and furniture. The road fight takes place in the lay-by. Close-ups follow the van, W42’s rescue and the ward light.
+
+The [quay jobs](../../game/story/quay_jobs.dlg) pay one ticket each for the lost key, the towel delivery and the three wildlife observations. Tickets buy lunch or a lesson in Hold Fast. Tobias and Lettie offer practice bouts. All are optional. So are the [three roadside encounters](../../game/story/road_wildlife.dlg). The case never requires a catch or a practice win.
+
+Vic chose [Sam B and driver A](../../art/reference/paper-trail/portraits.png) and [W42 A](../../art/reference/paper-trail/world.png). Sam uses the same face under both speaker names. W42 tugs the blanket, steps forward and curls up inside the carrier. [Kit’s acting sheet](../../art/reference/paper-trail/acting.png) includes the key, feed room phone and wave, plus her mum and the dock worker. The worker hands over the blue carbon before the ticket comparison. Dispatch and the vet remain voices on the phone.
+
+| Checkpoint | What survives |
+| --- | --- |
+| Morning | First document, signature response and access request |
+| Counter | Kit’s account, any promise, whether she heard about 906 |
+| Kennel office | Ward cards, dispatch copy, timber request and any comparison with Sam |
+| Marsh Road | Both returns, Friday finding and live pickup. Earlier preview saves resume here. |
+| Cottage return | Road choice, battle outcome if any and signed transfer |
+| Will | Disclosure of 906, K03 treatment card and collar request |
+| Closing card | Inheritance, help offered, council message and ending choices |
+
+For the next pass, watch the shift from free movement to the notebook. Check whether a first player can describe the Friday sale, separate W42 from the two returns and explain the deadline. Check Kit’s delayed warning after the rescue on every route without `told_kit_books`. Check the camera handoff on victory, withdrawal and loss. Keep a second opportunity to ask Sam about A17 if the player left without comparing.
+
+### Original rehearsal brief
 
 Start at the latch and stop when Kit opens Ada’s book and the player records the Friday sale. Use the existing office, yard and cottage, one temporary records counter and a tabletop view. Follow Kit into the kennel office. The rehearsal uses the desk there. Delay the van encounter, new recruit, will and final phone call until players can explain the sale in their own words.
 
@@ -82,7 +104,7 @@ Pike’s report is beside the glued slip. A17 is visible on both. Wick has turne
 
 **The next window.** Use a separate works register. Ticket 318 is a rehearsal number for Wednesday night’s pier repairs. Rook can request the white original and the worker’s blue carbon now. Preserve the request and the refusal. The worker keeps the carbon for pay. Hold the contents, staff number, exact issue time and testimony for the later investigation. The hearing can remind players who left it alone.
 
-**Handoff.** At game speed, check the sandwich, telephone, index, receipt, carbon and the change of window with text up, muted and on skip. Sam and the two other voices use prop stand-ins here. A return for A17 must leave Kit’s call, the wage dispute and the driver’s copy intact. Open Ada’s book at the breeder column for M8 before matching the two older cards.
+**Handoff.** At game speed, check the sandwich, telephone, index, receipt, carbon and the change of window with text up, muted and on skip. Sam stands behind the counter. Keep dispatch offscreen and let the worker offer the blue slip before opening the ledger. A return for A17 must leave Kit’s call, the wage dispute and the driver’s copy intact. Open Ada’s book at the breeder column for M8 before matching the two older cards.
 
 ### 4. Kennel book | Second comparison
 
@@ -170,5 +192,5 @@ The desk rehearsal compresses page turns, travel and clerk dialogue. It tests wh
 * [Case pages](../../game/case/case_pages.gd) currently name Harrow on completion and replace the office text when `found_watch_page` is true. Gate visitor text on the encounter, keep Ferris’s lead separate and preserve the current objective. Check [save labels](../../game/core/save_slots.gd) during each transition.
 * Test direct, curious and disrupted runs. Include a clear without Lettie’s debt, a clear with the watch page, both seal outcomes and a battle win without Wick’s chin gesture. Check `wick_helped_seal` separately from `ring_spared`. Never require the torn page, the loan, the star or a statement from Grace.
 * Preserve both selected cards and confirmed pairs when leaving or reloading. Offer corrections without consuming evidence. Check keyboard, controller, text wrap, muted audio, skip and rapid confirm. A reload after the first match must permit the second in either order.
-* Reuse Harrow, Kit, Pip, Rook and Wick. Rehearse the counter with a clerk stand-in, readable slips and a page-turn sound. Before final art, decide the clerk, pen occupant, driver and caretaker. Test the pen sightline, space for Wick to lie down, gate access and the van exit in greybox.
+* Reuse Harrow, Kit, Pip, Rook and Wick. Keep Sam clear of the open ledger and leave the blue slip visible before the comparison. Test the pen sightline, space for Wick to lie down, gate access and the van exit in greybox.
 * Stop the first test at the book. Ask what A17 proves, why Kit knew the number, what Ada did next and which animal needs help today. Then reveal the dispatch copy and ask where to go. Record the first hesitation and whether the player needed Kit’s hint. These are proposed tests, not playtest results.

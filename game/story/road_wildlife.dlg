@@ -1,0 +1,52 @@
+=== wild_reedveil
+@set saw_reedveil
+> A Reedveil has one foot in the air. Rook takes a step. The bird takes one too.
+wick(curious): See what happens if you stop.
+* Battle Reedveil. -> reedveil_fight
+* Let it fish. -> roadside_pass
+
+=== reedveil_fight
+@battle wild_reedveil
+
+=== reedveil_join
+> Rook stands still. The bird puts its foot down on the toe of their boot.
+rook(warm): We'll go at your pace.
+> Reedveil joins Rook.
+@end
+
+=== wild_roseshore
+@set saw_roseshore
+> A Roseshore rolls onto its belly. Wick tilts her head. The seal tilts its head the other way.
+wick(hopeful): Can I go over?
+* Battle Roseshore. -> roseshore_fight
+* Let it bask. -> roadside_pass
+
+=== roseshore_fight
+@battle wild_roseshore
+
+=== roseshore_join
+> Wick shakes from nose to tail. The seal does the same. Rook wipes their face on a sleeve.
+rook(wry): Lovely. Thank you both.
+> Roseshore joins Rook.
+@end
+
+=== wild_maplebur
+@set saw_maplebur
+> A patch of red leaves follows the biscuit tin from one pocket to the other.
+wick(alert): That one's mine.
+* Battle Maplebur. -> maplebur_fight
+* Leave it to forage. -> roadside_pass
+
+=== maplebur_fight
+@battle wild_maplebur
+
+=== maplebur_join
+> The Maplebur takes a biscuit and noses a leaf into Rook's hand.
+rook(warm): I'll put it in the book.
+wick(skeptical): What did I get?
+> Rook breaks the last biscuit in two. Wick gets both halves.
+> Maplebur joins Rook.
+@end
+
+=== roadside_pass
+@end

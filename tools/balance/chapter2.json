@@ -1,0 +1,21 @@
+{
+	"name": "Chapter 2",
+	"start": {"species": "wick", "level": 12},
+	"paths": {
+		"Wick and Gull, Chapter 1 then Marsh Road": [
+			{"fight": "lad_quay"}, {"join": "gull", "level": 10}, {"rest": "inn bed"},
+			{"fight": "marsh_gate"}, {"rest": "teapot"},
+			{"learn": "behind_me", "by": "wick"}, {"fight": "pike"}, {"heal": "Rook and Wick check each other over"},
+			{"fight": "ring"}, {"rest": "Ada's cottage overnight"},
+			{"fight": "marsh_driver"}
+		],
+		"All four companions, Chapter 1 then Marsh Road": [
+			{"fight": "lad_quay"}, {"join": "gull", "level": 10}, {"rest": "inn bed"},
+			{"befriend": "wild_tinclaw"}, {"befriend": "wild_haarmoth"},
+			{"fight": "marsh_gate"}, {"rest": "teapot"},
+			{"learn": "behind_me", "by": "wick"}, {"fight": "pike"}, {"heal": "Rook and Wick check each other over"},
+			{"fight": "ring"}, {"rest": "Ada's cottage overnight"},
+			{"fight": "marsh_driver"}
+		]
+	}
+}

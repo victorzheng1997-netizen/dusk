@@ -37,7 +37,7 @@
       ],
       [14, "kindle"]
     ],
-    "taught": [["pike_tried", "behind_me"]]
+    "taught": [["pike_tried", "behind_me"], ["wick_hold_fast", "hold_fast"]]
   },
   "tinclaw": {
     "favour": "shelter",
@@ -226,5 +226,26 @@
     "base": {"hp": 61, "atk": 32, "def": 64, "foc": 62, "res": 82, "spd": 24},
     "xp_yield": 68,
     "learnset": [[1, "brine_spray"], [1, "shell_up"], [9, "scalding_jet"], [13, "ember_flick"]]
+  },
+  "reedveil": {
+    "id": "reedveil", "name": "Reedveil",
+    "types": ["Wind", "Nature"], "weak": ["Fire", "Rock", "Ice"], "resists": ["Water"],
+    "base": {"hp": 50, "atk": 41, "def": 43, "foc": 72, "res": 54, "spd": 81},
+    "xp_yield": 63,
+    "learnset": [[1, "gust"], [1, "lunge"], [8, "echo_chamber"], [12, "hold_fast"]]
+  },
+  "roseshore": {
+    "id": "roseshore", "name": "Roseshore",
+    "types": ["Water", "Rock"], "weak": ["Nature", "Electric"], "resists": ["Fire"],
+    "base": {"hp": 79, "atk": 45, "def": 58, "foc": 56, "res": 78, "spd": 32},
+    "xp_yield": 73,
+    "learnset": [[1, "brine_spray"], [1, "shell_up"], [8, "low_growl"], [13, "lunge"]]
+  },
+  "maplebur": {
+    "id": "maplebur", "name": "Maplebur",
+    "types": ["Nature"], "weak": ["Fire", "Wind"], "resists": ["Nature"],
+    "base": {"hp": 59, "atk": 65, "def": 74, "foc": 36, "res": 49, "spd": 53},
+    "xp_yield": 64,
+    "learnset": [[1, "lunge"], [1, "hold_fast"], [8, "thornbound"], [13, "bramble_rush"]]
   }
 }

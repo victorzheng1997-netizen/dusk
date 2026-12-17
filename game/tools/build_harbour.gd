@@ -63,6 +63,9 @@ func _init() -> void:
 		"inn": preload("res://tools/build_inn.gd"),
 		"inn_room": preload("res://tools/build_inn.gd"),
 	}
+	# Chapter 2's walkable maps: collision, camera and cast only.
+	for id in preload("res://tools/build_paper.gd").MAPS:
+		interiors[id] = preload("res://tools/build_paper.gd")
 	for id in interiors:
 		_root = Node3D.new()
 		_root.name = id.to_pascal_case()

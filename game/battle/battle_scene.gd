@@ -265,6 +265,8 @@ func _choice() -> Dictionary:
 		return await hud.choose()
 	if autoplay == "lose":
 		return {"end": true}
+	if autoplay == "leave":
+		return {"leave": true}
 	if _planned_round != rules.round_no:
 		_planned_round = rules.round_no
 		_planned = BattlePilot.plan(rules)

@@ -26,6 +26,12 @@ const MAPS := {
 	"harbour": "res://maps/harbour.tscn",
 	"cottage": "res://maps/cottage.tscn",
 	"bedroom": "res://maps/bedroom.tscn",
+	"records": "res://maps/records.tscn",
+	"kennels": "res://maps/kennels.tscn",
+	"marsh_road": "res://maps/marsh_road.tscn",
+	"marsh_pen": "res://maps/marsh_pen.tscn",
+	"feed_room": "res://maps/feed_room.tscn",
+	"kit_home": "res://maps/kit_home.tscn",
 }
 
 var notice := ""
@@ -105,6 +111,8 @@ func continue_game() -> bool:
 			# The scene rebuilds its actors and props at their starting marks.
 			s.position = Vector3.INF
 			s.facing = Vector2.DOWN
+	# Chapter 2 used to play out at the office ledger.
+	ChapterTwo.migrate(s)
 	if not has_map(s.map):
 		# A place on a map this build doesn't have means nothing in the
 		# harbour: keep the story and start at the spawn.
@@ -201,6 +209,8 @@ func handle_battle_end(battle_id: String, result: String) -> String:
 		for d: Dictionary in b.enemies:
 			state.set_flag("sparred_" + d.species)
 		state.heal_everyone()
+		if b.has("on_finish"):
+			return b.on_finish
 		return {"won": "spar_win", "left": "spar_stop"}.get(result, "spar_loss")
 	if b.get("wild", false):
 		if result == "left":
@@ -212,6 +222,10 @@ func handle_battle_end(battle_id: String, result: String) -> String:
 			choose_who_rests = not state.welcome(Creature.create(species, int(b.enemies[0].level)))
 			state.set_flag(species + "_befriended")
 			return b.on_friend
+	if result == "left" and b.has("on_leave"):
+		# Calling off a story fight is never worse than losing it.
+		state.heal_everyone()
+		return b.on_leave
 	if result == "won":
 		# No autosave here: the follow-up dialogue still has to run. The
 		# overworld saves when that dialogue ends.

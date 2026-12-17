@@ -1,0 +1,404 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/harbour.gd" id="1_ik031"]
+[ext_resource type="Script" path="res://world/walker.gd" id="2_mypa4"]
+[ext_resource type="Texture2D" path="res://art/world/fx/shadow_person.png" id="3_k71ut"]
+[ext_resource type="Script" path="res://world/follower.gd" id="4_qo0d3"]
+[ext_resource type="Texture2D" path="res://art/world/fx/shadow_creature.png" id="5_dxycd"]
+[ext_resource type="Shader" path="res://world/shaders/fx.gdshader" id="6_iy14g"]
+[ext_resource type="Texture2D" path="res://art/world/fx/ember_a.png" id="7_e6idv"]
+[ext_resource type="Texture2D" path="res://art/world/fx/ember_b.png" id="8_5v24r"]
+[ext_resource type="Script" path="res://world/flicker_light.gd" id="9_jaey2"]
+[ext_resource type="Script" path="res://world/npc.gd" id="10_klhw4"]
+[ext_resource type="Script" path="res://world/trigger.gd" id="11_0hpco"]
+[ext_resource type="Script" path="res://world/camera_rig.gd" id="12_wlec7"]
+[ext_resource type="Shader" path="res://world/shaders/grade.gdshader" id="13_jd6pm"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0wkco"]
+radius = 0.3
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_my1xl"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+shading_mode = 0
+albedo_texture = ExtResource("3_k71ut")
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="QuadMesh_dep8g"]
+size = Vector2(0.75, 0.25)
+orientation = 1
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_i5rrp"]
+radius = 0.25
+height = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x6n83"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+shading_mode = 0
+albedo_texture = ExtResource("5_dxycd")
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="QuadMesh_8x1qp"]
+size = Vector2(0.625, 0.1875)
+orientation = 1
+
+[sub_resource type="Gradient" id="Gradient_j4wpr"]
+offsets = PackedFloat32Array(0, 1, 0.2, 0.8)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_fart6"]
+gradient = SubResource("Gradient_j4wpr")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ce4gh"]
+emission_shape = 3
+emission_box_extents = Vector3(0.025, 0.02, 0.01)
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 0.18
+initial_velocity_max = 0.32
+gravity = Vector3(0, 0.15, 0)
+color_ramp = SubResource("GradientTexture1D_fart6")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rghxx"]
+render_priority = 0
+shader = ExtResource("6_iy14g")
+shader_parameter/f0 = ExtResource("7_e6idv")
+shader_parameter/f1 = ExtResource("8_5v24r")
+shader_parameter/frames = 2
+shader_parameter/fps = 5.0
+shader_parameter/energy = 1.1
+shader_parameter/billboard = 1
+shader_parameter/by_age = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_rvja4"]
+material = SubResource("ShaderMaterial_rghxx")
+size = Vector2(0.0625, 0.0625)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xyqx7"]
+radius = 0.3
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3y4we"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+shading_mode = 0
+albedo_texture = ExtResource("3_k71ut")
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="QuadMesh_275f5"]
+size = Vector2(0.75, 0.25)
+orientation = 1
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_c670o"]
+radius = 0.3
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8qxrn"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+shading_mode = 0
+albedo_texture = ExtResource("3_k71ut")
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="QuadMesh_ionhj"]
+size = Vector2(0.75, 0.25)
+orientation = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7iqvj"]
+size = Vector3(1.8, 1.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2taka"]
+size = Vector3(1.4, 1.8, 0.5)
+
+[sub_resource type="Environment" id="Environment_idfup"]
+background_mode = 1
+background_color = Color(0.0627451, 0.05882353, 0.101960786, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7882353, 0.7647059, 0.7294118, 1)
+ambient_light_energy = 0.9
+tonemap_mode = 4
+glow_enabled = true
+glow_levels/2 = 1.0
+glow_levels/3 = 1.0
+glow_levels/4 = 0.8
+glow_levels/5 = 0.45
+glow_intensity = 1.2
+glow_hdr_threshold = 0.89
+fog_light_color = Color(0.14901961, 0.17254902, 0.23529412, 1)
+fog_density = 0.003
+fog_height = -0.5
+fog_height_density = 0.25
+volumetric_fog_density = 0.008
+volumetric_fog_albedo = Color(0.37254903, 0.47058824, 0.5019608, 1)
+volumetric_fog_anisotropy = 0.3
+volumetric_fog_length = 48.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x6mem"]
+shader = ExtResource("13_jd6pm")
+shader_parameter/shadow_tint = Color(0.23, 0.3, 0.45, 1)
+shader_parameter/light_tint = Color(1, 0.8, 0.55, 1)
+shader_parameter/split_tone = 0.22
+shader_parameter/contrast = 1.035
+shader_parameter/vignette = 0.24
+shader_parameter/vignette_soft = 0.6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rmcjt"]
+size = Vector3(10.8, 0.3, 6.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t48j1"]
+size = Vector3(10.8, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wsqtr"]
+size = Vector3(10.8, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qjk4a"]
+size = Vector3(0.4, 4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7211o"]
+size = Vector3(0.4, 4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t0p6t"]
+size = Vector3(2.8, 0.8, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vo22f"]
+size = Vector3(1.6, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fi4pw"]
+size = Vector3(1.4, 0.5, 0.8)
+
+[node name="KitHome" type="Node3D" unique_id=185571463]
+script = ExtResource("1_ik031")
+metadata/map_id = "kit_home"
+metadata/walkable = AABB(-5, -0.08, -3, 10, 0.3, 6)
+
+[node name="Rook" type="CharacterBody3D" parent="." unique_id=108508932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.1)
+collision_layer = 2
+script = ExtResource("2_mypa4")
+frames_dir = "res://art/world/chars/rook"
+foot_inset_px = 8
+
+[node name="Shape" type="CollisionShape3D" parent="Rook" unique_id=2137102065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_0wkco")
+
+[node name="Shadow" type="MeshInstance3D" parent="Rook" unique_id=1481426613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("StandardMaterial3D_my1xl")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_dep8g")
+
+[node name="Fill" type="OmniLight3D" parent="Rook" unique_id=573236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 2.4)
+light_color = Color(0.7268628, 0.69078434, 0.68784314, 1)
+light_energy = 1.55
+light_volumetric_fog_energy = 0.0
+light_specular = 0.0
+light_cull_mask = 2
+omni_range = 4.0
+omni_attenuation = 0.6
+
+[node name="Wick" type="CharacterBody3D" parent="." unique_id=497958513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 2.1)
+collision_layer = 2
+script = ExtResource("4_qo0d3")
+target_path = NodePath("../Rook")
+frames_dir = "res://art/world/chars/wick"
+candle_flame = true
+foot_inset_px = 8
+
+[node name="Shape" type="CollisionShape3D" parent="Wick" unique_id=1703704797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("CapsuleShape3D_i5rrp")
+
+[node name="Shadow" type="MeshInstance3D" parent="Wick" unique_id=1083838406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("StandardMaterial3D_x6n83")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_8x1qp")
+
+[node name="Embers" type="GPUParticles3D" parent="Wick" unique_id=924052093]
+cast_shadow = 0
+amount = 2
+lifetime = 0.65
+preprocess = 0.65
+visibility_aabb = AABB(-2.233, -2.228, -2.218, 4.466, 4.456, 4.436)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_ce4gh")
+draw_pass_1 = SubResource("QuadMesh_rvja4")
+
+[node name="Flame" type="OmniLight3D" parent="Wick" unique_id=2110285802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+light_color = Color(0.93333334, 0.6627451, 0.39215687, 1)
+light_volumetric_fog_energy = 0.0
+light_specular = 0.0
+omni_range = 2.5
+script = ExtResource("9_jaey2")
+flicker = 0.09
+
+[node name="Npcs" type="Node3D" parent="." unique_id=317077815]
+
+[node name="KitMum" type="CharacterBody3D" parent="Npcs" unique_id=1604080312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -1)
+script = ExtResource("10_klhw4")
+dlg_label = "paper_mum"
+start_facing = "right"
+start_pose = "seated"
+frames_dir = "res://art/world/chars/kit_mum"
+foot_inset_px = 8
+
+[node name="Shape" type="CollisionShape3D" parent="Npcs/KitMum" unique_id=1983414717]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_xyqx7")
+
+[node name="Shadow" type="MeshInstance3D" parent="Npcs/KitMum" unique_id=93211663]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("StandardMaterial3D_3y4we")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_275f5")
+
+[node name="Kit" type="CharacterBody3D" parent="Npcs" unique_id=2135094445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, -1)
+script = ExtResource("10_klhw4")
+dlg_label = "paper_kit"
+start_facing = "left"
+frames_dir = "res://art/world/chars/kit"
+foot_inset_px = 8
+
+[node name="Shape" type="CollisionShape3D" parent="Npcs/Kit" unique_id=1917576752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_c670o")
+
+[node name="Shadow" type="MeshInstance3D" parent="Npcs/Kit" unique_id=1268139929]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("StandardMaterial3D_8qxrn")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_ionhj")
+
+[node name="Triggers" type="Node3D" parent="." unique_id=694137440]
+
+[node name="KitOut" type="Area3D" parent="Triggers" unique_id=933435474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 3.05)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("11_0hpco")
+trigger_id = "kit_out"
+dlg_label = "kit_out"
+size = Vector3(1.8, 1.8, 0.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Triggers/KitOut" unique_id=1937105553]
+shape = SubResource("BoxShape3D_7iqvj")
+
+[node name="KitPups" type="Area3D" parent="Triggers" unique_id=1834161701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0.9, -1.95)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("11_0hpco")
+trigger_id = "kit_pups"
+dlg_label = "kit_pups"
+size = Vector3(1.4, 1.8, 0.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Triggers/KitPups" unique_id=753367812]
+shape = SubResource("BoxShape3D_2taka")
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=1102854625]
+script = ExtResource("12_wlec7")
+target_path = NodePath("../Rook")
+pitch_deg = 33.0
+fov = 23.5
+distance = 20.0
+limits_x = Vector2(-0.5, 0.5)
+look_ahead_z = -1.25
+limits_z = Vector2(-1.4, -0.9)
+
+[node name="Camera" type="Camera3D" parent="CameraRig" unique_id=1146895622]
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=522843865]
+environment = SubResource("Environment_idfup")
+
+[node name="Grade" type="CanvasLayer" parent="." unique_id=307290783]
+layer = 5
+
+[node name="Rect" type="ColorRect" parent="Grade" unique_id=1226260139]
+material = SubResource("ShaderMaterial_x6mem")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="World" type="Node3D" parent="." unique_id=2133216147]
+
+[node name="SolidFloor" type="Node3D" parent="World" unique_id=960797101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+
+[node name="Body" type="StaticBody3D" parent="World/SolidFloor" unique_id=1029306637]
+
+[node name="Shape" type="CollisionShape3D" parent="World/SolidFloor/Body" unique_id=1180931809]
+shape = SubResource("BoxShape3D_rmcjt")
+
+[node name="SolidEdgeNorth" type="Node3D" parent="World" unique_id=499638702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -3.2)
+
+[node name="Body" type="StaticBody3D" parent="World/SolidEdgeNorth" unique_id=511724466]
+
+[node name="Shape" type="CollisionShape3D" parent="World/SolidEdgeNorth/Body" unique_id=1552394439]
+shape = SubResource("BoxShape3D_t48j1")
+
+[node name="SolidEdgeSouth" type="Node3D" parent="World" unique_id=1655974989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 3.2)
+
+[node name="Body" type="StaticBody3D" parent="World/SolidEdgeSouth" unique_id=1038944932]
+
+[node name="Shape" type="CollisionShape3D" parent="World/SolidEdgeSouth/Body" unique_id=40768202]
+shape = SubResource("BoxShape3D_wsqtr")
+
+[node name="SolidEdgeWest" type="Node3D" parent="World" unique_id=1607671128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 2, 0)
+
+[node name="Body" type="StaticBody3D" parent="World/SolidEdgeWest" unique_id=1216388943]
+
+[node name="Shape" type="CollisionShape3D" parent="World/SolidEdgeWest/Body" unique_id=1320058010]
+shape = SubResource("BoxShape3D_qjk4a")
+
+[node name="SolidEdgeEast" type="Node3D" parent="World" unique_id=1230458464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 2, 0)
+
+[node name="Body" type="StaticBody3D" parent="World/SolidEdgeEast" unique_id=1727527142]
+
+[node name="Shape" type="CollisionShape3D" parent="World/SolidEdgeEast/Body" unique_id=1983535789]
+shape = SubResource("BoxShape3D_7211o")
+
+[node name="SolidTable" type="Node3D" parent="World" unique_id=1565747464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -1)
+
+[node name="Body" type="StaticBody3D" parent="World/SolidTable" unique_id=839418157]
+
+[node name="Shape" type="CollisionShape3D" parent="World/SolidTable/Body" unique_id=1838198320]
+shape = SubResource("BoxShape3D_t0p6t")
+
+[node name="SolidDresser" type="Node3D" parent="World" unique_id=1479343730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1, -2.75)
+
+[node name="Body" type="StaticBody3D" parent="World/SolidDresser" unique_id=1752212483]
+
+[node name="Shape" type="CollisionShape3D" parent="World/SolidDresser/Body" unique_id=396506115]
+shape = SubResource("BoxShape3D_vo22f")
+
+[node name="SolidPupBasket" type="Node3D" parent="World" unique_id=1813108047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0.25, -2.6)
+
+[node name="Body" type="StaticBody3D" parent="World/SolidPupBasket" unique_id=819842106]
+
+[node name="Shape" type="CollisionShape3D" parent="World/SolidPupBasket/Body" unique_id=2123057081]
+shape = SubResource("BoxShape3D_fi4pw")
+
+[node name="Lights" type="Node3D" parent="." unique_id=1507814361]
+
+[node name="Spawn" type="Marker3D" parent="." unique_id=452943030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.1)

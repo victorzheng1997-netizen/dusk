@@ -316,6 +316,49 @@ func _run() -> void:
 				or not game.state.has_flag("ded_payoff") or h.dialogue.ending.visible:
 			_failed("chapter ending or office resume")
 			return
+	if item == "Office":
+		# The Paper Trail on foot: the ledger, then each step where the
+		# chapter says it happens (ChapterTwo.step), to the closing card.
+		await _use(Vector3(0,0,0.29), Vector3.FORWARD)
+		var chapter = load("res://world/chapter_two.gd")
+		var prefer := ["open_paper", "paper_matched", "paper_wire", "paper_door_wound", "paper_supported",
+				"paper_marsh_plan", "paper_papers"]
+		for i in 30000:
+			h = current_scene
+			if h == null or not h.is_node_ready():
+				await process_frame
+				continue
+			if game.busy or h.dialogue.is_open():
+				if h.dialogue.is_open() and h.dialogue.choice_pending():
+					var choice := 0
+					var options: Array = h.dialogue._choice_options
+					for j in options.size():
+						if options[j].label in prefer:
+							choice = j
+					h.dialogue.choose(choice)
+				elif h.dialogue.is_open():
+					h.dialogue.advance()
+				await process_frame
+				continue
+			var step: Dictionary = chapter.step(game.state)
+			if step.is_empty():
+				if game.state.has_flag("chapter_two_done") or i > 600:
+					break
+				await process_frame
+				continue
+			if h.map_id != step.map:
+				if game.travel(step.map, Vector3.INF, Vector2.DOWN) != OK:
+					_failed("Chapter 2 map " + step.map)
+					return
+				await _ticks(20)
+				continue
+			h.play_scene(step.scene)
+			await _ticks(2)
+		h = current_scene
+		if game.busy or not game.state.has_flag("chapter_two_done") or not game.state.case_file.has_clue("friday_sale") \
+				or not game.state.case_file.has_clue("council_pickup") or not (h.map_id in ["cottage", "cannery"]):
+			_failed("Chapter 2 on foot to the closing")
+			return
 	print("Pack check passed: ", item, ", ", game.story.size(), " story nodes, Rook at ", h.rook.position)
 	h.queue_free()
 	for i in 10:

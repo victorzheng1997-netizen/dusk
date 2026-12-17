@@ -421,7 +421,7 @@ func _hide_now() -> void:
 
 func _find_portrait(speaker: String, mood: String) -> String:
 	for m in [mood, "neutral"]:
-		var p := BUSTS % [portrait_cast.get(speaker, speaker), m]
+		var p := BUSTS % [portrait_cast.get(speaker, "sam" if speaker == "clerk" else speaker), m]
 		if ResourceLoader.exists(p):
 			return p
 	return ""

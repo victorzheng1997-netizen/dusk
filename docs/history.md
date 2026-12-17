@@ -2,6 +2,14 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Exploring The Paper Trail | 16 December 2026
+
+[Six walkable maps](../game/tools/build_paper.gd) connect the counter, kennels, road, pen, feed room and Kit’s kitchen to Greyhallow. The [chapter controller](../game/world/chapter_two.gd) places each scene, advances the case and translates the old office saves. [Scenery](../game/world/paper_scenery.gd) changes with the time of day. Vic chose Reedveil, Roseshore and Maplebur. Three optional jobs, a lunch stall and two friendly bouts open on the west quay. The [chapter tests](../game/tests/integration/test_paper_trail.gd) and [quay tests](../game/tests/integration/test_quay_jobs.gd) cover the new route.
+
+## The Paper Trail in Godot | 16 December 2026
+
+The ledger opens [Chapter 2](../game/story/paper_trail.dlg) on new and existing completed Chapter 1 saves. The [production notes](story/chapter-2-preproduction.md#first-playable-section) cover checkpoints and scene stand-ins. The [staging script](../game/world/paper_stage.gd) lights the cottage, records counter, road, holding pen and works gate. The road doubles as the optional battle arena. The case file records the request, Sam’s admission if obtained, the Friday sale, pickup, transfer, K03 card, will and council message. The [integration tests](../game/tests/integration/test_cannery.gd) cover reload, wrong answers, disclosure timing and a return to the ledger. The Office pack check exercises the preview.
+
 ## The rescue fund | 16 December 2026
 
 Vic chose public rescue fraud as the central crime. Pike explains Drownbell’s fear of the van bell. The ledger and both Chapter 2 rehearsals now distinguish suspicion from proof. The [storyboard](story/storyboard.md) follows the claims through to the lower ward, Nell’s death and the inspection. Earlier playtest and review notes describe the drafts tested at the time.

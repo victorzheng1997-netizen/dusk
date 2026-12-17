@@ -1,0 +1,13 @@
+{
+  "name": "Marsh Road wildlife",
+  "start": {"species": "wick", "level": 14},
+  "paths": {
+    "Quay practice": [{"join": "gull", "level": 12}, {"fight": "quay_tide"}, {"fight": "quay_hedge"}],
+    "Along the verge": [
+      {"join": "gull", "level": 12},
+      {"befriend": "wild_maplebur"},
+      {"befriend": "wild_reedveil"},
+      {"befriend": "wild_roseshore"}
+    ]
+  }
+}

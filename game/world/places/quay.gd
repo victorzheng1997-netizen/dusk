@@ -14,6 +14,7 @@ func _init(harbour: Harbour) -> void:
 
 func tune(sound: HarbourSound) -> void:
 	sound.windy = true
+	sound.day_quay = room != null and room.get_meta("paper_time", "") == "day"
 	sound.gulls = true
 
 

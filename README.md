@@ -3,7 +3,7 @@
 # Dusk
 
 Dusk is the working title of a story-driven creature RPG set in Greyhallow.
-The Chapter 1 preview runs in Godot 4.7.2. Choose New Game for the full
+The game runs in Godot 4.7.2. Choose New Game for the full
 seven-part prologue. After the pier, six-year-old Rook comes downstairs
 during a storm. Walk to the star by Ada and press J. Later, explore
 Greyhallow, help Grace with the search and tell Ada about the move.
@@ -39,7 +39,16 @@ the wild creatures. If you approach one, watch how it reacts to Rook.
 Beyond the marsh gate, head east to the cannery. Pike wants to see
 what you found on the pier. The tea under the awning restores your
 party between fights. Check the ledger in the office to finish Chapter 1.
-You can keep exploring afterwards or revisit the ending at the desk.
+Examine the ledger again and choose **Chapter 2 · The Paper Trail**.
+Walk home, then use the west end of the quay to reach County Records.
+Ada's kennels are through the gate beside the cottage. The northern
+boardwalk in the salt marsh leads to Marsh Road. Follow the case file
+for the next stop. Continue resumes on the map where you saved.
+
+The board west of the inn lists three optional jobs. Trade tickets at
+the striped stall for lunch or a lesson, or ask for a practice bout.
+Reedveil, Roseshore and Maplebur live along the verge. You can pass
+all three and resolve the driver's stop without a fight.
 
 In battle, press Up from the top row of moves for Switch, Befriend or
 Leave. Switching costs a turn unless a companion has fainted. Befriend

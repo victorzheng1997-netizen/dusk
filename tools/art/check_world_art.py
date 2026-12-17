@@ -130,6 +130,8 @@ CONTRACT["battle/placeholder/tinclaw"] = {pose: (96, 96) for pose in ["idle", "a
 BATTLE_POSES = "idle breathe windup attack cast guard hurt faint".split()
 for species in ("wick", "tinclaw", "gull", "haarmoth", "drownbell", "kilnback", "fenlure", "cairnram"):
     CONTRACT[f"battle/{species}"] = {n: (128, 128) for n in BATTLE_POSES}
+for species in ("reedveil", "roseshore", "maplebur"):
+    CONTRACT[f"battle/{species}"] = dict.fromkeys(BATTLE_POSES + ["forage"], (128, 128))
 for species, gesture in {
     "thistlehop": "nibble", "bellfry": "roost", "briarhound": "rest",
     "sootmouse": "warm", "cindermoor": "sniff", "steamussel": "vent",
@@ -233,6 +235,28 @@ CONTRACT["props"].update(
     laundry_pile=(80, 48), laundry_cover=(144, 48),
     laundry_phone=(48, 48), laundry_handset=(32, 24), flat_phone=(48, 48), flat_handset=(32, 24))
 CONTRACT["props"].update(day_window=(112, 112), wicker_basket=(80, 48), wicker_front=(80, 48))
+
+
+for who in ("sam", "driver", "worker"):
+    CONTRACT["chars/" + who] = {"idle_right_0": (128, 128)}
+CONTRACT["chars/worker"]["pose_carbon"] = (128, 128)
+CONTRACT["chars/kit_mum"] = {"pose_seated": (128, 128)}
+CONTRACT["chars/kit"].update(dict.fromkeys(("pose_wave", "pose_unlock", "pose_dial"), (128, 128)))
+CONTRACT["chars/w42"] = dict.fromkeys(("pose_rest", "pose_step", "pose_tug"), (96, 96))
+CONTRACT["props"].update(travel_carrier=(80, 72), tea_pair=(56, 24))
+
+
+CONTRACT["props"].update({
+    "civic_board": (128, 144),
+    "archive_shelf": (144, 168),
+    "county_clock": (64, 72),
+    "kennel_hut": (112, 120),
+    "straw_bales": (96, 88),
+    "enamel_bowl": (56, 44),
+    "fingerpost": (96, 112),
+    "wild_iris": (64, 64),
+    "fern_wall": (144, 112),
+})
 
 
 def load_palette(path):

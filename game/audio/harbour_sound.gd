@@ -29,12 +29,14 @@ var _capture_end := 0
 var indoors := false
 var tavern := false
 var marsh := false
+var terrain := ""
 var works := false
 var hilltop := false
 var city_street := false
 var has_clock := false
 var rain := false
 var windy := false
+var day_quay := false
 var gulls := false
 var _gull_wait := 6.0
 
@@ -108,7 +110,7 @@ static func _loop(source: AudioStreamOggVorbis) -> AudioStreamOggVorbis:
 ## while Rook talks.
 func air_target() -> float:
 	# Up on the hill the sea is far off and the wind is most of what you hear.
-	var db := -16.0
+	var db := -20.0 if day_quay else -16.0
 	if rain:
 		db = -9.0
 	elif hilltop:
@@ -128,7 +130,7 @@ func tick_gulls(delta: float) -> void:
 	gull.pitch_scale = randf_range(0.88, 1.06)
 	gull.volume_db = randf_range(-30.0, -22.0)
 	gull.play()
-	_gull_wait = randf_range(GULL_GAP.x, GULL_GAP.y)
+	_gull_wait = randf_range(GULL_GAP.x, GULL_GAP.y) * (0.7 if day_quay else 1.0)
 
 
 func _exit_tree() -> void:
@@ -151,7 +153,7 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	# Ada's clock ticks once Rook has wound it, after the key stops turning.
-	if has_clock and not clock.playing and Game.state.has_flag("clock_wound") and not foley.is_playing():
+	if has_clock and not clock.playing and (terrain == "records" or Game.state.has_flag("clock_wound")) and not foley.is_playing():
 		clock.play()
 	# The tide rises in the mix on the pier and recedes uphill. Leave space
 	# for the piano while it is audible, even if the player skips a line.
@@ -189,6 +191,15 @@ func boot_cue(pos: Vector3) -> String:
 	# The city street, lane and shelter road are all cobbled.
 	if city_street:
 		return "step_stone"
+	match terrain:
+		"marsh_road":
+			if pos.x > 13.1 and pos.z > 1.5:
+				return "step_wood"
+			return "step_stone" if absf(pos.z) < 1.22 or (absf(pos.x - 10.0) < 2.7 and pos.z < 0) else "step_marsh"
+		"marsh_pen":
+			return "step_wood" if absf(pos.x - 0.25) < 5.4 and pos.z < 2.33 else "step_stone"
+		"kennels":
+			return "step_wood" if pos.x > 2.7 and pos.z < -0.78 else "step_stone"
 	if marsh:
 		return "step_wood" if MarshLayout.on_boards(pos) else "step_marsh"
 	if hilltop and absf(pos.x) > 1.54 and (pos.z > 4 or pos.z < (-1.1 if pos.x > 0 else 0.85)):

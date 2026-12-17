@@ -28,6 +28,19 @@ const DOORS := {
 	"go_out": ["harbour", Vector3(8.5, 0, -3.38), Vector2.DOWN, "Outside"],
 	"go_up": ["bedroom", Vector3(3.3, 0, 1.55), Vector2.UP, "Upstairs"],
 	"go_down": ["cottage", Vector3(5, 0, 1.15), Vector2.DOWN, "Downstairs"],
+	# Chapter 2 (ChapterTwo.DOORS adds the first, third and fifth to Chapter 1's maps).
+	"town_road": ["records", Vector3.INF, Vector2.UP, "Town"],
+	"records_out": ["harbour", Vector3(-22.8, 0, -1.6), Vector2.RIGHT, "Quay"],
+	"kennel_drive": ["kennels", Vector3.INF, Vector2.RIGHT, "Kennels"],
+	"kennels_out": ["harbour", Vector3(14.6, 0, -4.0), Vector2.DOWN, "Quay"],
+	"kit_door": ["kit_home", Vector3.INF, Vector2.UP, "Enter"],
+	"kit_out": ["harbour", Vector3(12.8, 4, -17.3), Vector2.DOWN, "Outside"],
+	"marsh_road": ["marsh_road", Vector3.INF, Vector2.RIGHT, "Marsh Road"],
+	"road_marsh": ["marsh", Vector3(-2.0, 0, -5.6), Vector2.DOWN, "Marsh"],
+	"pen_path": ["marsh_pen", Vector3.INF, Vector2.RIGHT, "Holding pen"],
+	"pen_out": ["marsh_road", Vector3(14.6, 0, 2.2), Vector2.LEFT, "Marsh Road"],
+	"feed_door": ["feed_room", Vector3.INF, Vector2.UP, "Feed room"],
+	"feed_out": ["marsh_pen", Vector3(6.9, 0, 0.5), Vector2.DOWN, "Outside"],
 }
 
 
@@ -39,6 +52,8 @@ static func available(label: String) -> bool:
 		return Game.state.has_flag("quay_steps_searched") and (
 			Game.state.has_flag("marsh_arrived") or Game.state.has_flag("gate_open")
 			or (Game.state.has_flag("homecoming") and Game.state.case_file.has_clue("ada_note")))
+	if label == "pen_path":
+		return Game.state.has_flag("pen_open")
 	if label == "works_path":
 		return Game.state.has_flag("gate_open")
 	if label == "office_door":

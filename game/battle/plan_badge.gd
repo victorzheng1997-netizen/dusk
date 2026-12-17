@@ -16,6 +16,7 @@ const SECOND := 16.0    # how far the second face shows from behind the first
 ## Where the head is on each creature's fight sprite: its middle, then how far
 ## out from there to show, in the sprite's own pixels.
 const HEADS := {
+	"reedveil": Vector3(74, 54, 16), "roseshore": Vector3(92, 80, 17), "maplebur": Vector3(89, 97, 15),
 	"wick": Vector3(87, 58, 21), "gull": Vector3(74, 82, 14), "tinclaw": Vector3(66, 86, 19),
 	"drownbell": Vector3(100, 68, 18), "haarmoth": Vector3(85, 55, 19), "kilnback": Vector3(106, 90, 14),
 	"fenlure": Vector3(80, 37, 19), "cairnram": Vector3(93, 44, 20), "thistlehop": Vector3(80, 92, 16),
