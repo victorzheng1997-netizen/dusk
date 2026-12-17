@@ -676,7 +676,7 @@ kit(neutral): That's Mrs Bell's. She came in to have him weighed.
 @set door_found
 > On the back of W11, K61. It matches the entry for 11 April.
 > 11 April. K61 back from Coyle. Left shoulder, 3 cm. Cleaned and dressed. C. says van door.
-> Asked to see his pens. C. says Monday.
+> Saw both accident reports. Same name on both. Asked to see his pens. C. says Monday.
 kit(neutral): See that line in the margin?
 rook(neutral): Three centimetres.
 kit(neutral): She'd draw it the same length so you could hold the page up beside it next time.
@@ -698,19 +698,24 @@ kit(neutral): After tea. I thought we'd be keeping the one he was due to collect
 @set friday_read
 > Friday 12 April. K72. 3,140 g. Two meals a day, no fish. Weighed after breakfast. Sold to Coyle. Paid.
 rook(wary): That's the next day.
-kit(sad): I know.
-rook(concerned): Could she have kept him over the weekend?
-kit(neutral): Yes.
-rook(concerned): Was there room?
+kit(sad): I asked Ada to wait till Monday. Two of them back hurt in eight days.
+kit(neutral): His family were coming on Saturday. Ada said the kids had already picked a name.
+rook(concerned): What about the ones who came back hurt?
+kit(neutral): Coyle's driver at the time was meant to have seen both accidents. I asked Ada to ring him.
+kit(guarded): “He's signed it, Kit.” Like I was being daft.
+rook(concerned): So she didn't ring?
+kit(sad): No.
+> Kit looks across the yard.
 kit(sad): I'd made him a bed in the washhouse.
 > Rook looks back at the date.
 kit(sad): I came in Saturday and she'd put the towels back.
-* Ask what Ada said. -> said
+* Ask about the driver. -> said
 * Sit with Kit for a minute. -> stay_kit
 
 === said
-rook(concerned): Did you ask her why?
-kit(guarded): I didn't ask. I went and did the feeds.
+rook(concerned): Did you know the driver?
+kit(neutral): He used to bring his own dog up for a bath.
+kit(sad): I could've rung him myself. I knew the number then.
 @goto may
 
 === stay_kit
@@ -719,8 +724,11 @@ kit(guarded): I didn't ask. I went and did the feeds.
 @goto may
 
 === may
-> Kit turns to May. K75. Coyle. Paid. Below it, K19. Mrs Bell. Weight 2,268 g. Eating well.
-rook(thinking): She still had time to write about Mrs Bell's.
+@set monday_read
+> 15 April. Saw his pens. Clean water. Dry beds. By the office.
+rook(thinking): She went on Monday.
+kit(neutral): Those are the front pens. That's where they take the families.
+> Kit turns to May. K75. Coyle. Paid.
 @goto finding
 
 === finding
@@ -741,7 +749,7 @@ rook(thinking): Coyle gave her two explanations. Who saw either animal get hurt?
 @set sale_recorded
 > Rook writes the three dates beside the finding.
 @if kit_private_note -> readback
-rook(grieving): She weighed him to the gram. Then she let him go.
+rook(grieving): I wish she'd waited.
 @goto pencil
 
 === readback
@@ -750,6 +758,8 @@ rook(grieving): She recorded two injuries. Then she sold Coyle another animal.
 @goto pencil
 
 === pencil
+rook(concerned): Can we still reach the man who drove for Coyle back then?
+kit(neutral): He moved to the island. I'll see if Mum's got his number.
 > Rook sets the pencil in the crease of the book. Wick rests her chin on Rook's knee.
 * Stay a moment with Wick. -> wick_pause
 * Reach for today's paperwork. -> run_sheet
@@ -1474,7 +1484,8 @@ function showBook(f){
  sub.style.marginTop='10px';page.append(sub)
  row('3 April · K16',f.wire_found?'Back from Coyle. Old wire, he says. Collected 4 April. Rang about food on 5 and 7 April.':'Cuts to foreleg. Old wire.',f.wire_found)
  row('8 April · K19','Mrs Bell. Weight 2,146 g. Back next week.')
- row('11 April · K61',f.door_found?'Back from Coyle. Left shoulder, 3 cm. Cleaned and dressed. C. says van door. Asked to see pens. Monday.':'Shoulder, 3 cm. Van door.',f.door_found)
+ row('11 April · K61',f.door_found?'Back from Coyle. Left shoulder, 3 cm. Cleaned and dressed. C. says van door. Same name on both reports. Pens Monday.':'Shoulder, 3 cm. Van door.',f.door_found)
+ if(f.monday_read)row('Mon 15 April','Saw his pens by the office. Clean water. Dry beds.')
  if(f.friday_read)row('Fri 12 April · K72','3,140 g. Two meals, no fish. Weighed after breakfast. Sold to Coyle. Paid.',true)
 }
 function render(){
@@ -1509,7 +1520,7 @@ function render(){
   if(!f.rescue_done)notes.push('The ward keeps its own register. W42 was marked collected yesterday. Kit fed him this morning.')
   if(!f.marsh_lead)notes.push('Dispatch lists a move to the marsh pen this morning and collection at two. Kit has the driver’s copy.', 'W42’s bill leads to litter M8 at Ada’s kennels. Check the breeder column, then the two older cards, W08 and W11.')
   if(f.marsh_lead){
-   if(!f.road_shortcut)notes.unshift('Litter M8 names Ada Morrow as W42’s breeder.', 'Two earlier returns from Coyle, K16 and K61. Ada recorded both injuries before selling K72 to Coyle on Friday 12 April.')
+   if(!f.road_shortcut)notes.unshift('Litter M8 names Ada Morrow as W42’s breeder.', 'K16 and K61 came back hurt. Same name on both reports. Ada sold K72 on Friday and visited the pens on Monday. Kit will ask Mum for the old driver’s number.')
   }
   if(f.marsh_lead&&!f.rescue_done)notes.unshift('Check W42’s tag with Kit before the driver collects him at two. The dispatch sheet lists the marsh pen.')
   if(f.rescue_done){

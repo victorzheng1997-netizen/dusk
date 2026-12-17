@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Ada and the Friday sale | 16 December 2026
+
+Vic revised [Ada’s history](story/ada.html). This supersedes the earlier decision about suspected neglect. The [kennel scene](../game/story/paper_trail.dlg) now gives Kit a specific request Ada dismissed. The [outline](story/storyboard.md) follows Ada’s own enquiries, the homes she arranged and her apology. The later scenes remain in preproduction.
+
 ## Exploring The Paper Trail | 16 December 2026
 
 [Six walkable maps](../game/tools/build_paper.gd) connect the counter, kennels, road, pen, feed room and Kit’s kitchen to Greyhallow. The [chapter controller](../game/world/chapter_two.gd) places each scene, advances the case and translates the old office saves. [Scenery](../game/world/paper_scenery.gd) changes with the time of day. Vic chose Reedveil, Roseshore and Maplebur. Three optional jobs, a lunch stall and two friendly bouts open on the west quay. The [chapter tests](../game/tests/integration/test_paper_trail.gd) and [quay tests](../game/tests/integration/test_quay_jobs.gd) cover the new route.

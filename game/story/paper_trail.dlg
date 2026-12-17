@@ -733,7 +733,7 @@ kit(neutral): That's Mrs Bell's. She came in to have him weighed.
 @pose paper cards
 > On the back of W11, K61. It matches the entry for 11 April.
 > 11 April. K61 back from Coyle. Left shoulder, 3 cm. Cleaned and dressed. C. says van door.
-> Asked to see his pens. C. says Monday.
+> Saw both accident reports. Same name on both. Asked to see his pens. C. says Monday.
 kit(neutral): See that line in the margin?
 rook(neutral): Three centimetres.
 kit(neutral): Ada drew it the same length so you could hold the page up beside it next time.
@@ -756,19 +756,24 @@ kit(neutral): After tea. I thought we'd be keeping the one he was due to collect
 @pose paper friday
 > Friday 12 April. K72. 3,140 g. Two meals a day, no fish. Weighed after breakfast. Sold to Coyle. Paid.
 rook(wary): That's the next day.
-kit(sad): I know.
-rook(concerned): Could she have kept him over the weekend?
-kit(neutral): Yes.
-rook(concerned): Was there room?
+kit(sad): I asked Ada to wait till Monday. Two of them back hurt in eight days.
+kit(neutral): His family were coming on Saturday. Ada said the kids had already picked a name.
+rook(concerned): What about the ones who came back hurt?
+kit(neutral): Coyle's driver at the time was meant to have seen both accidents. I asked Ada to ring him.
+kit(guarded): “He's signed it, Kit.” Like I was being daft.
+rook(concerned): So she didn't ring?
+kit(sad): No.
+> Kit looks across the yard.
 kit(sad): I'd made him a bed in the washhouse.
 > Rook looks back at the date.
 kit(sad): I came in Saturday and she'd put the towels back.
-* Ask what Ada said. -> paper_said
+* Ask about the driver. -> paper_said
 * Sit with Kit for a minute. -> paper_stay_kit
 
 === paper_said
-rook(concerned): Did you ask her why?
-kit(guarded): I didn't ask. I went and did the feeds.
+rook(concerned): Did you know the driver?
+kit(neutral): He used to bring his own dog up for a bath.
+kit(sad): I could've rung him myself. I knew the number then.
 @goto paper_may
 
 === paper_stay_kit
@@ -777,8 +782,11 @@ kit(guarded): I didn't ask. I went and did the feeds.
 @goto paper_may
 
 === paper_may
-> Kit turns to May. K75. Coyle. Paid. Below it, K19. Mrs Bell. Weight 2,268 g. Eating well.
-rook(thinking): She still had time to write about Mrs Bell's.
+@pose paper monday
+> 15 April. Saw his pens. Clean water. Dry beds. By the office.
+rook(thinking): She went on Monday.
+kit(neutral): Those are the front pens. That's where they take the families.
+> Kit turns to May. K75. Coyle. Paid.
 @goto paper_finding
 
 === paper_finding
@@ -800,7 +808,7 @@ rook(thinking): Coyle gave her two explanations. Who saw either animal get hurt?
 @clue friday_sale
 > Rook writes the three dates beside the finding.
 @if kit_private_note -> paper_readback
-rook(grieving): She weighed him to the gram. Then she let him go.
+rook(grieving): I wish she'd waited.
 @goto paper_pencil
 
 === paper_readback
@@ -809,6 +817,8 @@ rook(grieving): She recorded two injuries. Then she sold Coyle another animal.
 @goto paper_pencil
 
 === paper_pencil
+rook(concerned): Can we still reach the man who drove for Coyle back then?
+kit(neutral): He moved to the island. I'll see if Mum's got his number.
 > Rook sets the pencil in the crease of the book. Wick settles against Rook’s knee.
 * Stay a moment with Wick. -> paper_wick_pause
 * Reach for today's paperwork. -> paper_run_sheet

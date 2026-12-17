@@ -4,6 +4,12 @@
 
 [Rehearsal](latch-and-breakfast.html) · [Production plan](chapter-2-preproduction.md) · [Approved choices](chapter-2-options.md)
 
+## Friday sale revision | 16 December
+
+Opus reviewed the kennel scene and planned ending at high reasoning. The earlier scene gave away K72’s fate and made Ada aware of a part of the ward she never saw. The revision reserves the photograph for Kit, lets Kit identify the front pens and gives her the call to the former driver. The ward cards explain why Ada stopped seeing injuries. The two reports, the missed pickup and the financial claims remain separate.
+
+The revised HTML dialogue passed 64 scripted kennel runs covering both card orders, both recollection choices, asking or sitting, both incorrect findings and all four trust presets. In Godot the revised book and dialogue were checked together on the shoulder-first route through the Marsh Road objective. Earlier reviews and timings below refer to prior drafts.
+
 ## Rescue fund revision | 16 December
 
 Opus reviewed the revised mystery. The gate establishes Coyle’s rescue, the missing month gives Rook a reason to ask for the date of bill 906, and the county treasurer holds the transfer records independently of Sam. The manifest identifies animals. Silas’s separate finding blames Pike for ordering the sabotage.

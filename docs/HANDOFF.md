@@ -4,6 +4,7 @@ Updated 16 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 ## Now | 16 December 2026
 
+- Follow [Ada’s revised timeline](story/chapter-2-options.md#2-what-did-ada-know). Chapter 2 plants the former driver’s name on two reports. Keep him distinct from the Marsh Road driver. Check the signatures in Chapter 5. Kit shares part of Ada’s letter in Chapter 6.
 - Use the [rescue fund outline](story/storyboard.md#the-rescue-fund--writers-only). Pike, the ledger and the case file use the rescue fund. Older builds have the previous dialogue. Keep the internal Drownbell encounter ID `ring` for save compatibility.
 
 - New Game starts in a storm when Rook is six. The [expanded opening](story/prologue-expanded.md) includes the quay errand, Nell's search, two evenings with Ada and the postponed visit. Vic picked the striped jumper for Rook at six and the yellow oilskin and braid for Kit at twelve. Both are in game. Check pacing with Vic.

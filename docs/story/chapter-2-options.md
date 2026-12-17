@@ -11,7 +11,7 @@ Neon has reviewed this version's first draft and disagrees with me on the first 
 | Decision | Claude's pick | Neon's pick | Changes to Chapter 1 |
 | --- | --- | --- | --- |
 | 1. Who had Ada killed? | **The other S.H.**: the mayor's brother. The mayor is covering for him. | **The mayor, who never said it out loud.** | Claude's: one new face in the back pew and one rarely seen line. Neon's: none. |
-| 2. What did Ada know? | **Settled.** She suspected neglect and sold again. | See decision 2 | None |
+| 2. What did Ada know? | **Settled.** She trusted forged reports over Kit’s warning. | See decision 2 | None |
 | 3. What does Kit say in the morning? | Half of it. Ada asked her to come, and she was at work. | Same | None |
 | 4. Who gets the house? | Kit. Rook's room stays Rook's. | Same | None |
 
@@ -91,13 +91,12 @@ I'd leave out Lettie, Tobias, Ferris and Bryony as the killer. Chapter 1 clears 
 
 ## 2. What did Ada know?
 
-**Canon, 16 December 2026.** Vic approved [Ada’s character sheet](ada.html). This replaces the earlier version of B where she accepted one answer and never asked again.
+**Revised 16 December 2026.** See [Ada’s history](ada.html) and [the later dialogue](storyboard.md#6--what-ada-knew).
 
-1. **First return.** Rook has already moved away. Ada believes Coyle’s account of old wire on the marsh. She records it and calls twice about the animal’s appetite.
-2. **Second return.** Ada measures the wound and writes “C. says van door.” She suspects neglect and asks to see where he keeps the animals. He offers to show her after the weekend.
-3. **Friday.** Kit has made a bed in the washhouse. Ada could wait. She sells Coyle another animal anyway. The winter feed bill is due, she hates asking for more time and she believes staying on good terms gives her a way to check on the animals. On Monday he’s out when she calls. She lets it go.
-
-**At the table.** Kit opens the book. Match the two tags to the treatment cards. The detailed second entry sits directly above Friday’s sale. Later entries grow shorter. The dates prove she sold again after recording both injuries. The records cannot establish her motive. At the time of the sale Ada still knew nothing of the fraud or Nell’s death.
+1. **April, years after Nell died.** Coyle blames wire on the marsh for K16’s cuts and a van door for K61’s shoulder wound. Ada treats both, checks K16’s appetite twice and asks to see the pens. Coyle shows her two reports bearing the name of a driver she knows. She believes him.
+2. **Thursday and Friday.** Kit asks Ada to ring the driver and keep K72 until Monday. The family are due on Saturday. Ada dismisses Kit’s suggestion and sells K72 on Friday. Kit finds the towels put away on Saturday. On Monday Ada sees the clean front pens. Coyle sends injured returns to the ward from then on. Sales continue. Save confirmation that K72 went to a real home for the photograph in Chapter 6.
+3. **Three weeks before Ada dies.** The torn-ear patient’s family disputes a handover date. Ada rings the former driver and takes the forms to the island. He denies signing either. Ada retires from breeding and arranges direct placements. Coyle refunds the deposits. Ada updates her will and leaves an apology for Kit with the solicitor. Buying back K03 leads her to the gingham while she is already investigating.
+4. **Who can prove what.** Chapter 2 establishes the dates and Kit’s recollection. Coyle forged the signatures. Keep that out of the early notebook. Chapter 5 checks the former driver’s account against the ferry log and traces Ada’s last placements. Chapter 6 gives Kit the apology. Neither report explains the actual injuries. Keep the rescue payments, Nell’s death and the missed pickup of W42 separate.
 
 ## 3. What does Kit say in the morning?
 
@@ -147,7 +146,7 @@ The patient with the torn ear once lived with the family in the Christmas photog
 
 ## 4. Who gets the house?
 
-**Approved D · Separate inheritances.** Rook receives the cottage and Ada’s personal belongings. Kit receives the kennels, their grounds and enclosures, the office, washhouse, equipment and supplies. Both retain driveway access. Neither has to stay or continue breeding. Ada left each a handwritten letter. Save those for a later intimate moment. Let the will itself carry the news after the Chapter 2 rescue.
+**Approved D · Separate inheritances.** Rook receives the cottage and Ada’s personal belongings. Kit receives the kennels, their grounds and enclosures, the office, washhouse, equipment and supplies. Both retain driveway access. Neither has to stay or continue breeding. Ada left each a handwritten letter. Both stay sealed through Chapter 2. Rook opens theirs in Chapter 3. Kit shares part of hers in Chapter 6. Let the will itself carry the news after the Chapter 2 rescue.
 
 Rook always offers help. Let the player offer feed money, morning shifts and repairs, or cottage space. Kit can accept, refuse or set terms. She can welcome a contribution without making winter feed depend on one person again. Keep a promise to help separate from a promise to stay.
 
@@ -183,7 +182,7 @@ This uses Claude's picks. It needs two new places: the council records room and 
 1. **The door.** Silas comes in alone, without raising his voice. "That's the rescue fund," he says. Rook asks him to sign something and he does. It's his full name, and the slip only has initials, so it proves nothing either way. Rook says so.
 2. **Breakfast.** Kit talks, if she promised to. Pip wants the toast.
 3. **The records room.** Sam finds the right drawers, remembers Ada's Wednesdays and gives Wick half his sandwich. He initials the request form. Players have seen a duplicate bill, but cannot yet prove fraud. What they learn by matching ear tags to vet bills is **where the animals came from: Ada's kennels.**
-4. **The kennel book.** Kit turns to the page before Rook has finished explaining how the book works. The Friday sale sits just below the second injury. Only later do the entries get shorter.
+4. **The kennel book.** Kit turns to the page before Rook has finished explaining how the book works. The Friday sale sits just below the second injury. Kit asks them to read on to Monday’s visit to the front pens.
 5. **The driver.** A fight on the marsh road with the man who moves the animals. He drops the keys to the pen.
 6. **The holding pen.** Wick tracks the van. One patient won't come out. The player can wait, let Wick lie down, or send in a friend. Its tag leads to a vet's treatment card: last week Ada bought back one of her old dogs and asked the vet to keep its collar. The approved version below separates the ward animal from the old dog. The practice calls after the transfer.
 7. **The last line.** Rook rings the vet. The collar's still there. Someone from the council has already phoned to say they'll collect it.

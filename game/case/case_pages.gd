@@ -258,7 +258,7 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 			"Sam Harrow approved Pike's payment. W42 was booked out twice." if s.has_flag("sam_approved")
 			else "W42 was booked out twice. Sam is still at his window."],
 		"kennels": ["Ada's kennels", "kennels_next",
-			"Ada recorded two injuries. Then she sold Coyle another animal." if s.has_flag("sale_recorded")
+			"Same name on both reports. Kit will ask Mum for the old driver’s number." if s.has_flag("sale_recorded")
 			else "Ada's books are in the kennel office. A rest by her kettle heals the party."],
 		"marsh_road": ["Marsh Road", "marsh_lead", "The driver didn't sign for W42. Wild animals forage along the road."],
 		"marsh_pen": ["The holding pen", "pen_open", "W42 went to the vet's for observation. Kit signed the transfer."],

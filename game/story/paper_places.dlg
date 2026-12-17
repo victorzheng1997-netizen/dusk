@@ -33,9 +33,9 @@ worker(neutral): I said after payday. I meant it.
 @end
 
 === paper_washhouse_bed
-> The washhouse. On the bottom shelf there's a folded towel with a bowl upside down on top of it.
+> The washhouse. The towels are stacked on the top shelf. There's room under the window for a bed.
 rook(grieving): That's where Kit made his bed.
-wick(comforting): It still smells of him. Only a bit.
+wick(comforting): Smells of soap. And Kit.
 @end
 
 === paper_runs

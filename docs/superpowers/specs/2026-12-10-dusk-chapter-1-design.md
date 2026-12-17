@@ -127,7 +127,7 @@ The remaining mystery outline is Claude's proposal. The cast and scenes below us
 | --- | --- | --- |
 | **Rook** (player names them) | 27, they/them. Raised by Ada. Left Greyhallow at 18. A perceptive city detective on forced leave, dry with friends and unguarded with Wick. | Why they were put on leave and kept putting off the visit home. |
 | **Wick** | 9, she/her. Ada gave her to Rook the day they left. A seasoned tracker, watchful with strangers, affectionate and stubborn at home. She misses Ada too. | Wick was in the city with Rook when Ada died. Her reactions tell Rook what she senses now. |
-| **Ada Morrow** (the victim) | Creature breeder on the headland. Raised Rook. Found drowned off her own pier. | Sold to Coyle again after two injured returns. She suspected neglect. |
+| **Ada Morrow** (the victim) | Creature breeder on the headland. Raised Rook. Found drowned off her own pier. | Trusted two forged reports over Kit’s warning. Later stopped selling to Coyle and arranged safe homes. |
 | **Mayor Silas Harrow** | Gives the eulogy. | Directed the search away from the cannery to protect Sam. Covered up Ada’s murder. |
 | **Sam Harrow** | Town clerk and Silas’s brother. | Clears false rescue claims. Ordered Ada’s death. |
 | **Sergeant Pike** | The town's only police officer. Ruled it an accident. | Paid through the rescue fund under the initials S.H. Scared, not evil. |
@@ -144,7 +144,7 @@ The remaining mystery outline is Claude's proposal. The cast and scenes below us
 
 **Ten years ago.** The council paid Coyle for repairs and staffing he never provided. Nine-year-old Nell Ashby got through a broken gate at the cannery. A frightened dog Ada bred killed her. Coyle carried her into the marsh. Silas steered searchers away from the ward.
 
-**This year.** Ada bought the old dog back and arranged foster care. She found gingham in his collar and asked Kit to meet her at midnight. Kit gave Coyle the time and place when asking for leave. See the [current storyboard](../../story/storyboard.md) for the evidence and the brothers’ roles.
+**This year.** Ada checked the signatures, halted sales and left Kit an apology with the solicitor. While tracing returned animals she bought the old dog back and arranged foster care. She found gingham in his collar and asked Kit to meet her at midnight. Kit gave Coyle the time and place when asking for leave. See the [current storyboard](../../story/storyboard.md) for the evidence and the brothers’ roles.
 
 **The night she died.** Coyle's lads sawed through the boards at the pier's end. Ada walked out with her lamp, the boards gave way, and the black water took her. The keeper saw the lamp, then darkness. Before dawn, the lads swapped in new boards and dumped the sawn ones in the marsh reeds. Gull saw all of it. Next morning the sergeant ruled it an accident two hours before the body was even recovered. The mayor's people searched Ada's cottage for the ribbon and changed the lock, so the heirs couldn't get in first.
 

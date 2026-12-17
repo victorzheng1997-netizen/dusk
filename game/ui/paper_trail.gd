@@ -54,7 +54,9 @@ func _leaves(cue: String) -> Array:
 				arm += "    /    K61"
 			return [["Treatment cards", leg, arm], ["Ada’s book   /   April", "3     Old wire, foreleg", "8     Back for weighing", "11   Van door, 3 cm"]]
 		"friday":
-			return [["Ada’s book   /   April", "3     K16    Foreleg cuts", "11   K61    Shoulder wound", "Asked to see pens Monday"], ["Friday   /   12 April", "K72    3,140 g", "Two meals, no fish", "Sold to Coyle. Paid."]]
+			return [["Ada’s book   /   April", "3     K16    Foreleg cuts", "11   K61    Shoulder wound", "Both reports, same driver"], ["Friday   /   12 April", "K72    3,140 g", "Two meals, no fish", "Sold to Coyle. Paid."]]
+		"monday":
+			return [["Ada’s book   /   April", "3     K16    Foreleg cuts", "11   K61    Shoulder wound", "12   K72    Sold to Coyle"], ["Monday   /   15 April", "Saw his pens by the office", "Clean water. Dry beds."]]
 		"pickup", "copy":
 			return [["Yesterday   /   W42", "Marked collected", "No signature", "Fed this morning"], ["Driver’s copy   /   Today", "W42    To pen, complete", "W41    South quay, 2 pm", "W42    Marsh pen, 2 pm"]]
 		"receipt_back":
