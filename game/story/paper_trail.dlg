@@ -452,14 +452,20 @@ kit(worried): I need to catch the driver. The ward book says he went yesterday. 
 clerk(neutral): Ask for dispatch. Tell them you want the driver's copy.
 kit(guarded): They'll ask who said I could have it.
 @set introduced_sam
-@pose paper index
 clerk(neutral): Sam Harrow. I'm the one who said you couldn't last time.
 kit(neutral): I know who you are.
 rook(thinking): Two Harrows. Same initials.
 > Kit dials.
 kit(neutral): Could you check yesterday and today for me? W42. I'll hold.
 > Kit turns away from the queue, a hand over her free ear.
-> Sam finds M8 in the litter index. His finger stops under “Kennels”.
+@set dispatch_hold
+sam(neutral): Give me a minute to find that litter.
+@end
+
+=== paper_sam_index
+@pose paper checkpoint
+@pose paper index
+> Sam opens the litter index to M8. His finger stops under “Kennels”.
 sam(neutral): Ada Morrow's kennels.
 > Sam starts to close the index.
 * Hold the page at Ada's name. -> paper_ada_index
@@ -491,9 +497,10 @@ sam(neutral): Once. Spent the whole of the next Wednesday trying to decide wheth
 @set receipt
 > Sam hands the receipt to Rook. Two letters, S.H.
 * Compare the receipt with A17 now. -> paper_compare_sam
-* Stay with Kit until dispatch answers. -> paper_hold
+* Keep the receipt for later. -> paper_still_holding
 
 === paper_compare_sam
+@pose paper receipt
 @set compared_sam
 > Rook lays the receipt beside the county carbon of A17. On both, the foot of the H runs back under the S.
 @if denied_initials -> paper_denial
@@ -546,9 +553,14 @@ rook(neutral): Mine. Send the answer to Ada's cottage.
 > Sam gives Rook a copy of the page.
 @set payment_copy
 @if dispatch_copy -> paper_exit_records
-@goto paper_hold
+@goto paper_still_holding
+
+=== paper_still_holding
+> Kit is still at the telephone, waiting for dispatch.
+@end
 
 === paper_hold
+@pose paper checkpoint
 @pose paper phone
 > Kit cups a hand over the mouthpiece.
 kit(sheepish): They've gone to look. I can hear somebody trying to whistle with a biscuit in his mouth.

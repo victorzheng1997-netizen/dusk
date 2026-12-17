@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## County Records in three visits | 16 December 2026
+
+The counter scene ran about 100 lines in one sitting. Chapter 1's longest runs about 43. Vic asked to split it at the dispatch hold. Sam's window now ends when Kit goes on hold (`dispatch_hold`) and Kit moves to the telephone. A second talk with Sam covers the litter index, Ada's cards, the receipt and the optional comparison. Kit's call then brings dispatch, the dock worker and the driver's copy. The visits run about 19, 29 and 49 lines, each starting at a checkpoint. A finished counter (`kennels_next`) still counts as done, so older saves need no new flags. Astra reviewed the split.
+
 ## The driver's whistle | 16 December 2026
 
 A Chapter 2 balance pass found that every simulated player beat the Marsh Road driver first time. The fight was easier than any in Chapter 1. Vic chose to make difficulty come from what enemies do, not from cutting anyone's health. The [driver's Briarhound](../game/data/battles.json) is now level 15 and acts twice a round. Every second round the driver whistles, and its hits land 50% harder. Showing him the dates (Confront) stops the whistling. A casual player who rests wins first time 85% of the time, a masher 64% and a planner always (`tools/balance.sh --route=chapter2 --only=marsh_driver`). From Chapter 2 on, aim for about 80 to 85% for a casual player and under 50% for a masher.

@@ -164,7 +164,7 @@ func test_every_route_reaches_the_end_and_the_puzzles_retry():
 			if early:
 				prefer.push_front("compare_sam")
 			else:
-				prefer.append_array(["hold", "stub", "exit_records"])
+				prefer.append_array(["still_holding", "stub", "exit_records"])
 			for i in 40:
 				var step := ChapterTwo.step(s)
 				if step.is_empty():
@@ -185,7 +185,7 @@ func test_every_route_reaches_the_end_and_the_puzzles_retry():
 								tried[bad] = true
 								choice = index
 						r.choose(choice)
-				if step.scene == "paper_records" and not early:
+				if step.scene == "paper_hold" and not early:
 					# Late: back to the window for the initials after Kit leaves.
 					T.ok(s.has_flag("kennels_next") and not s.has_flag("sam_approved"))
 					_run(s, "paper_return_records", [], [])
@@ -452,8 +452,21 @@ func test_the_whole_chapter_on_its_maps():
 	await _play(h, [])
 	T.ok(Game.state.has_flag("counter_ready"))
 	T.ok(h.find_npc("paper_kit").global_position.distance_to(Vector3(1.2, 0, -2.0)) < 0.1, "Kit waits at the counter")
+	# The counter comes in three visits: Sam, Sam again while Kit's on hold, then Kit.
 	T.ok(_use(h, "paper_sam"))
-	await _play(h, ["lunch", "matched", "ada_index", "compare_sam", "pike_entry", "send_question", "pipe", "tickets"])
+	await _play(h, ["lunch", "matched"])
+	T.ok(Game.state.has_flag("dispatch_hold") and not Game.state.has_flag("cards"), "on hold")
+	T.ok(not h.dialogue.is_open(), "Rook can walk about while Kit holds")
+	T.ok(h.find_npc("paper_kit").global_position.distance_to(Vector3(3.7, 0, -2.0)) < 0.1, "Kit waits by the telephone")
+	T.ok(_use(h, "paper_kit"))
+	await _play(h, [])
+	T.ok(not Game.state.has_flag("cards"), "Kit sends Rook back to Sam")
+	T.ok(_use(h, "paper_sam"))
+	await _play(h, ["ada_index", "compare_sam", "pike_entry", "send_question"])
+	T.ok(Game.state.has_flag("cards") and Game.state.has_flag("sam_approved") and not Game.state.has_flag("dispatch_copy"), "after Sam")
+	T.eq(h.chapter_two.scene_for("paper_sam"), "paper_sam_waiting", "Sam has nothing more until the call")
+	T.ok(_use(h, "paper_kit"))
+	await _play(h, ["pipe", "tickets"])
 	for f in ["paper_records", "sam_approved", "written_query", "ticket_request", "kennels_next"]:
 		T.ok(Game.state.has_flag(f), f)
 	T.ok(not h.find_npc("paper_kit").visible and h.find_npc("paper_worker").visible)

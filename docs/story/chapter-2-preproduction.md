@@ -34,6 +34,8 @@ Vic chose [Sam B and driver A](../../art/reference/paper-trail/portraits.png) an
 | --- | --- |
 | Morning | First document, signature response and access request |
 | Counter | Kit’s account, any promise, whether she heard about 906 |
+| Litter index | The matched bill, Sam’s name and Kit on hold to dispatch. Kit waits by the telephone. |
+| Kit’s call | Ada’s two older cards, the receipt and any comparison with Sam |
 | Kennel office | Ward cards, dispatch copy, timber request and any comparison with Sam |
 | Marsh Road | Both returns, Friday finding and live pickup. Earlier preview saves resume here. |
 | Cottage return | Road choice, battle outcome if any and signed transfer |

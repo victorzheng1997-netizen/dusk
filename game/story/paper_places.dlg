@@ -6,6 +6,14 @@ kit(neutral): Go on. I'll catch you up.
 kit(neutral): Give me a minute with Mum. I'll see you at the gate.
 @end
 
+=== paper_kit_on_hold
+kit(sheepish): Still on hold. Sam's looking up the litter.
+@end
+
+=== paper_sam_waiting
+sam(neutral): Dispatch always takes a while. She'll get through.
+@end
+
 === paper_sam_after
 sam(neutral): Anything else, I'll need another note from Silas.
 @end

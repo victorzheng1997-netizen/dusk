@@ -87,7 +87,12 @@ static func step(s: GameStateData) -> Dictionary:
 		return {"map": "records", "scene": "paper_counter" if f.call("kit_tomorrow") else "paper_queue",
 			"goal": "Take the mayor's note to County Records. The town road leaves the west end of the quay."}
 	if not f.call("kennels_next"):
-		return {"map": "records", "scene": "paper_records", "goal": "Talk to the clerk at the public window."}
+		# Kit's call to dispatch splits the counter into three visits.
+		if not f.call("dispatch_hold"):
+			return {"map": "records", "scene": "paper_records", "goal": "Talk to the clerk at the public window."}
+		if not f.call("cards"):
+			return {"map": "records", "scene": "paper_sam_index", "goal": "Kit is on hold to dispatch. Go back to Sam at the window."}
+		return {"map": "records", "scene": "paper_hold", "goal": "Go back to Kit at the telephone."}
 	if not f.call("marsh_lead"):
 		return {"map": "kennels", "scene": "paper_kennel", "goal": "Kit is waiting in the kennel office. The gate is beside Ada's cottage."}
 	if not f.call("pen_open"):
@@ -316,7 +321,12 @@ func scene_for(label: String) -> String:
 			return _kit()
 		"paper_sam":
 			if (f.call("counter_ready") or f.call("paper_records")) and not f.call("kennels_next"):
-				return "paper_records"
+				# Kit's call to dispatch splits the counter into three visits.
+				if not f.call("dispatch_hold"):
+					return "paper_records"
+				if not f.call("cards"):
+					return "paper_sam_index"
+				return "paper_return_records" if not f.call("sam_approved") else "paper_sam_waiting"
 			if f.call("kennels_next") and not f.call("sam_approved"):
 				return "paper_return_records"
 			return "paper_sam_after"
@@ -357,6 +367,8 @@ func _kit() -> String:
 		"records":
 			if s.has_flag("counter_ready") and not s.has_flag("paper_records"):
 				return "paper_kit_counter"
+			if s.has_flag("dispatch_hold") and not s.has_flag("dispatch_copy"):
+				return "paper_hold" if s.has_flag("cards") else "paper_kit_on_hold"
 		"kennels":
 			if s.has_flag("kennels_next") and not s.has_flag("marsh_lead"):
 				return "paper_kennel"
@@ -427,7 +439,9 @@ func refresh() -> void:
 	if room.map_id == "records":
 		var kit := room.get_node_or_null("Npcs/Kit") as Npc
 		if kit and s.has_flag("counter_ready"):
-			kit.position = Vector3(1.2, 0, -2.0)
+			# On hold to dispatch, she waits by the telephone at the far end.
+			var on_phone := s.has_flag("dispatch_hold") and not s.has_flag("dispatch_copy")
+			kit.position = Vector3(3.7, 0, -2.0) if on_phone else Vector3(1.2, 0, -2.0)
 			kit.face_toward(kit.global_position + Vector3.FORWARD)
 
 
