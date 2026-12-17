@@ -95,7 +95,7 @@
   },
   "marsh_driver": {
     "enemies": [{"species": "briarhound", "level": 15, "health": 1.6, "might": 1.0, "acts": 2, "guard": 4, "plans": {"lunge": 4, "thornbound": 3, "low_growl": 3}}],
-    "helper": {"every": 2, "bonus": 1.5, "sign": "The driver is about to whistle.", "say": ["driver", "Go on, lad!", "Keep them off the van.", "Up you get. We've three stops yet."]},
+    "helper": {"every": 2, "bonus": 1.5, "sign": "The driver is about to whistle.", "sound": "whistle", "say": ["driver", "Go on, lad!", "Keep them off the van.", "Up you get. We've three stops yet."]},
     "opponent": "driver", "withdraw": true, "arena": "paper_road",
     "remarks": [
       {"when": "start", "say": "I've got three more stops after this."},

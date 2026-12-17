@@ -30,3 +30,10 @@ Both Freesound pages list CC0 1.0. The edits use the high quality MP3 previews.
 - **Ticking.** `clock.ogg` is four full swings from janacp's [Pendulum clock](https://freesound.org/people/janacp/sounds/253997/), at 0.2445 to 4.875 s, folded to mono and raised 10 dB. It loops in the cottage kitchen once Rook winds the clock (`clock_wound`).
 
 Levels were measured in a recorded playthrough. The balance still needs a listening check.
+
+## The driver's whistle
+
+SpliceSound's [Short call whistles.wav](https://freesound.org/people/SpliceSound/sounds/188221/) is listed as CC0 1.0 and described as whistles for calling a dog. The edit uses the high quality MP3 [preview](https://cdn.freesound.org/previews/188/188221_1480854-hq.mp3).
+
+- `foley/whistle.wav` joins two of the whistles, 0.17 to 0.53 s and 7.31 to 7.64 s (the second 2 dB quieter), with 110 ms between them. Each has a 10 ms fade in and an 80 ms fade out. Filtered below 350 Hz and above 7.5 kHz, then set to a peak of -15.2 dBFS, mono 44.1 kHz 16-bit PCM.
+- It plays when the driver whistles before the Marsh Road fight, each time he whistles during it, and when the fight ends with him still whistling (`helper.sound` in `battles.json`).

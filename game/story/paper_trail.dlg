@@ -893,6 +893,7 @@ driver(neutral): Come on, then. We'll count him together.
 
 === paper_challenge
 rook(wary): Can you call him back?
+@sound whistle
 > The driver whistles. His companion plants its feet.
 driver(neutral): That's a battle, then. Are you sure you want to do this?
 * Battle for the path. -> paper_road_fight

@@ -11,6 +11,7 @@ const CLIPS := {
 	"bedding": [preload("res://audio/foley/bedding.wav")],
 	"bus": [preload("res://audio/foley/bus.wav")],
 	"bell": [preload("res://audio/foley/bell.wav")],
+	"whistle": [preload("res://audio/foley/whistle.wav")],
 	"timber": [preload("res://audio/foley/timber.wav")],
 	"warning": [preload("res://audio/foley/warning.wav")],
 	"step_stone": [
