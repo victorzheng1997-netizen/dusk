@@ -48,14 +48,20 @@ func begin(label: String) -> void:
 	_stop_rise()
 	if label == "eulogy":
 		_close_up(Vector3(0, 0.18, -1.43), 22.0, 19.0)
+	elif label == "missing_kitchen":
+		_pair(false, true, 16.0, 24.0)
+	elif label == "spar_moss":
+		var moss: Walker = get_parent().find_npc("spar_moss")
+		if moss:
+			_frame_beside(moss, Vector3(16.86, 0, 3.73))
 	elif label == "missing_sewing":
 		_beside_grace(Vector3(5.26, 0, -0.94))
 		_close_up(Vector3(5.7, 0.08, -1.46), 37, 18)
 	elif label == "missing_window":
-		_beside_grace(Vector3(2.26, 0, -1.42))
+		_beside_grace(Vector3(3.36, 0, -1.42), 2.5)
 		_close_up(Vector3(2.07, 0.22, -1.65), 35, 18)
 	elif label == "missing_search":
-		_beside_grace(Vector3(27.24, 0, 1.68))
+		_beside_grace(Vector3(27.24, 0, 1.68), 26.43)
 		_close_up(Vector3(25.86, 0.2, 1.34), 28, 17)
 	elif label == "missing_front":
 		_wick.story_mark = Vector3(-3.04, 0, -0.52)
@@ -69,11 +75,14 @@ func begin(label: String) -> void:
 	elif label in ["missing_desk", "missing_vet"]:
 		_close_up(Vector3(0, 0.15, -0.74), 29, 16.5)
 	elif label == "missing_doorway":
-		_close_up(Vector3(0.15, 0.05, 0.64), 32, 20)
+		_close_up(Vector3(0.15, 0.05, 0.64), 39, 20)
 	elif label in ["missing_pups", "missing_office", "missing_cupboard", "missing_trust"]:
 		var person: Walker = get_parent().find_npc("paper_mum" if label == "missing_pups" else "paper_kit")
 		if person:
-			_frame_witness(person)
+			if label == "missing_pups":
+				_frame_witness(person)
+			else:
+				_frame_beside(person, Vector3(6.48, 0, -1.32))
 	elif label in ["pike", "pike_after", "pike_loss", "pike_release", "ring", "ferris", "wild_tinclaw", "wild_haarmoth"]:
 		var witness_id := "pike" if label in ["pike_after", "pike_loss", "pike_release"] else label
 		var witness: Walker = get_parent().find_npc(witness_id)
@@ -139,18 +148,33 @@ func _close_up(centre: Vector3, pitch: float, lens: float) -> void:
 	_rig.frame_story(centre, pitch, lens)
 
 
-## Keep the hat clear of Grace and the gauge when approached from below.
-func _beside_grace(mark: Vector3) -> void:
+## Frame the end of the step so the camera settles with Rook.
+func _step_clear(mark: Vector3) -> Vector3:
+	var at := _rook.footing(mark)
+	if not at.is_finite() or at.distance_to(_rook.position) >= 2.5:
+		return _rook.position
+	_leaning = true
+	_rook.step_to(_track(_rook), at)
+	return at
+
+
+func _frame_beside(person: Walker, mark: Vector3) -> void:
+	var at := _rook.position
+	if absf(at.x - person.position.x) < 0.84:
+		at = _step_clear(mark)
+	_face(person, "right" if person.position.x < at.x else "left")
+	_face(_rook, "left" if person.position.x < at.x else "right")
+	_close_up(at.lerp(person.position, 0.46) + Vector3.UP * 0.14, 26, 17.0)
+
+
+## Keep the brim clear of Grace, Sam at the window and the tide gauge.
+func _beside_grace(mark: Vector3, obstruction_x := INF) -> void:
 	var grace: Walker = get_parent().find_npc("missing_guide")
 	if not grace:
 		return
 	var x := _rook.position.x
-	if absf(x - grace.position.x) < 0.68 or (mark.x > 26 and absf(x - 26.43) < 0.52):
-		var at := _rook.footing(mark)
-		if at.is_finite() and at.distance_to(_rook.position) < 2.0:
-			_leaning = true
-			_rook.step_to(_track(_rook), at)
-			x = at.x
+	if absf(x - grace.position.x) < 0.68 or absf(x - obstruction_x) < 0.7:
+		x = _step_clear(mark).x
 	_face(grace, "right" if grace.position.x < x else "left")
 	_face(_rook, "left" if grace.position.x < x else "right")
 
@@ -282,6 +306,12 @@ func cue(actor: Walker, action: String) -> void:
 		_rook_cue(action)
 	elif actor == _wick:
 		_wick_cue(action)
+	elif actor.name == "Moss":
+		_face(actor, "left" if _rook.position.x < actor.position.x else "right")
+		if action == "stamp":
+			_frames(_track(actor), actor, ["watch", "graze", "watch", "graze", "watch"], 0.15)
+		else:
+			_hold(actor, action)
 	elif action == "watch_works":
 		# From both the cottage and the marsh gate the cannery lies east.
 		_interrupt(actor)
@@ -537,6 +567,11 @@ func _kneel_from_here() -> Array:
 
 
 func _rook_cue(action: String) -> void:
+	if action == "hinge":
+		_face(_rook, "right")
+		_close_up(Vector3(0.57, 0.02, 3.31), 21, 11.5)
+		_frames(_track(_rook), _rook, _kneel_from_here())
+		return
 	if action == "beckon":
 		_hold(_rook, "beckon")
 		return

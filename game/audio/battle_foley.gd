@@ -42,6 +42,7 @@ const CLIPS := {
 	"pry": preload("res://audio/battle/pinch.wav"),
 	"downdraft": preload("res://audio/battle/gust.wav"),
 	"drowse": preload("res://audio/battle/thick_fog.wav"),
+	"stamp_twice": preload("res://audio/battle/kiln_heave.wav"),
 	"impact": preload("res://audio/battle/impact.wav"),
 	"impact_strong": preload("res://audio/battle/impact_strong.wav"),
 	"impact_weak": preload("res://audio/battle/impact_weak.wav"),

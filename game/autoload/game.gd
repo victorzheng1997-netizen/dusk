@@ -213,6 +213,12 @@ func handle_battle_end(battle_id: String, result: String) -> String:
 		for d: Dictionary in b.enemies:
 			state.set_flag("sparred_" + d.species)
 		state.heal_everyone()
+		# A story spar names its own way on, and remembers a win.
+		var own: String = {"won": "on_win", "left": "on_leave"}.get(result, "on_lose")
+		if b.has(own):
+			if result == "won":
+				state.set_flag(battle_id + "_won")
+			return b[own]
 		if b.has("on_finish"):
 			return b.on_finish
 		return {"won": "spar_win", "left": "spar_stop"}.get(result, "spar_loss")

@@ -51,7 +51,7 @@ static func destination(s: GameStateData) -> Dictionary:
 		"gauge":
 			return {"map": "marsh", "scene": "missing_search", "goal": "Meet Grace by the tide gauge just before the works."}
 		"homeward":
-			return {"map": "marsh", "scene": "missing_copy", "goal": "Three routes, none inside the cannery. Find the search orders and the night shift."}
+			return {"map": "cottage", "scene": "missing_kitchen", "goal": "Take the copied map home to Ada's cottage."}
 	return {}
 
 
@@ -90,6 +90,11 @@ static func scene_for(map: String, label: String) -> String:
 	var next := destination(s)
 	if not s.has_flag(MP.STARTED):
 		return "missing_offer" if label in ["wick_idle", "paper_phone"] else ""
+	if s.has_flag(MP.SOLVED):
+		if map == "marsh" and label == "tide_staff":
+			return "missing_copy"
+		if label == "wick_idle":
+			return "missing_walk" if s.has_flag(MP.DONE) else "missing_homeward"
 	if label == "missing_guide" and next.get("map") == map:
 		return next.scene
 	if map == "records" and label == "paper_sam" and next.get("map") == map:
@@ -108,7 +113,7 @@ static func scene_for(map: String, label: String) -> String:
 	if label == "wick_idle" and s.has_flag(MP.IDENTIFIED):
 		match next.get("map"):
 			"records": return "missing_records_hint"
-			"marsh": return "missing_copy" if s.has_flag(MP.SOLVED) else "missing_gauge_hint"
+			"marsh": return "missing_gauge_hint"
 		return "missing_away"
 	if map == "kit_home" and label in ["kit_pups", "paper_mum"]:
 		if next.get("map") == map:
@@ -147,6 +152,7 @@ static func pose(room: Harbour, cue: String) -> void:
 		"steps", "gauge", "mill": MP.trace(s, cue)
 		"across": MP.cross_bridge(s)
 		"solve": MP.solve(s)
+		"finish": MP.finish(s)
 
 
 static func after_dialogue(room: Harbour, label: String) -> void:

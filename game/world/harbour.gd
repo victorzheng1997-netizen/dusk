@@ -312,7 +312,7 @@ func action_for(target: Dictionary) -> String:
 		return "Listen"
 	if target.label == "wick_idle":
 		return "Talk to Wick"
-	if target.label in ["gull", "ring", "paper_w42", "paper_dog"] or target.label.begins_with("wild_") \
+	if target.label in ["gull", "ring", "paper_w42", "paper_dog", "spar_moss"] or target.label.begins_with("wild_") \
 			or target.label.begins_with(Residents.LABEL):
 		return "Approach"
 	return "Talk" if target.actor else "Examine"

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Chapter 3, The Missing: where the story has got to, from the morning after
-## Chapter 2 through the search map at the tide gauge, up to the walk home. Pure state over saved flags. No
+## Chapter 2 through the last evening at the cottage. Pure state over saved flags. No
 ## text, scenes or clues. Each step sets one flag, never clears one and does
 ## nothing the second time, so replays, reloads and repeat presses are safe.
 ##
@@ -48,6 +48,7 @@ const POSTER := "missing_poster"  # The first poster from the records window.
 const ALIGNED := "missing_aligned"
 const ACROSS := "missing_across"
 const SOLVED := "missing_solved"
+const DONE := "chapter_three_done"
 
 ## The three routes still legible on the search list, each traced once:
 ## cannery steps to the footbridge, tide gauge to the footbridge, lane west
@@ -58,9 +59,9 @@ const ROUTES := ["steps", "gauge", "mill"]
 const BARNEY := "K03"
 const HEM_METHODS := ["snip", "light"]
 
-## Steps, in order. "homeward" is the next section and ends this helper.
+## The voluntary spar never gates the walk home.
 const STEPS := ["morning", "letter", "ring_grace", "office", "practice", "depart", "cupboard",
-	"trust", "visit", "fridge", "leave", "grace", "records", "gauge", "homeward"]
+	"trust", "visit", "fridge", "leave", "grace", "records", "gauge", "homeward", "done"]
 ## Inside the "gauge" step, in order.
 const GAUGE_STAGES := ["align", "trace", "bridge", "deduce"]
 ## Practice tasks. Collar and bill in either order, the request after the bill.
@@ -157,7 +158,7 @@ static func step(s: GameStateData) -> String:
 			[STITCHES, "grace"], [POSTER, "records"], [SOLVED, "gauge"]]:
 		if not s.has_flag(pair[0]):
 			return pair[1]
-	return "homeward"
+	return "done" if s.has_flag(DONE) else "homeward"
 
 
 ## True once `name` from STEPS is behind the player.
@@ -324,6 +325,10 @@ static func cross_bridge(s: GameStateData) -> bool:
 ## None of the three routes took a team inside the cannery.
 static func solve(s: GameStateData) -> bool:
 	return _mark(s, SOLVED, gauge_stage(s) == "deduce")
+
+
+static func finish(s: GameStateData) -> bool:
+	return _mark(s, DONE, step(s) == "homeward")
 
 
 static func _mark(s: GameStateData, flag: String, allowed: bool) -> bool:

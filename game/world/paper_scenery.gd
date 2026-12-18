@@ -515,7 +515,22 @@ func _home(day: bool) -> void:
 	_prop("room_herbs",-3.05,2.06,-2.62)
 
 
+## The kitchen door stands open against the cutaway wall. Keep the foot
+## of the jamb visible from the mat when Rook crouches to look at it.
+func _kitchen_door() -> void:
+	_box(Vector3(1.18,1.22,3.36),Vector3(0.19,2.44,0.22),"planks","895a41")
+	_box(Vector3(1.57,1.16,3.58),Vector3(1.08,2.32,0.12),"planks_quiet","805138")
+	for y in [0.34,1.82]:
+		_box(Vector3(1.56,y,3.67),Vector3(1.07,0.19,0.07),"planks","995e3a")
+		_box(Vector3(1.33,y,3.72),Vector3(0.54,0.1,0.04),"step_tread","75593d")
+		_box(Vector3(1.058,y,3.73),Vector3(0.084,0.21,0.085),"step_tread","d39751")
+	_box(Vector3(1.09,0.32,3.71),Vector3(0.28,0.21,0.038),"whitewash","ffd497").rotation.z = -0.13
+	_light(Vector3(1.36,0.8,4.62),"ffd49a",3.25,2.25)
+
+
 func _cottage(room: Harbour, day: bool) -> void:
+	if Game.state.has_flag("missing_solved"):
+		_kitchen_door()
 	_box(Vector3(2.4,0.39,3.2),Vector3(0.7,0.78,0.5),"inn_panelling","bc8958")
 	_prop("flat_phone",2.4,0.78,3.2)
 	if day:

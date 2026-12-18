@@ -1,5 +1,8 @@
 # Chapter 3: The Missing | Encounter Plan
 
+**Playable version.** Moss uses the existing marsh gate arena after Grace leaves the gauge. Two stamps warn of Slate Charge. Winning unlocks a permanent invitation on the bank. Stopping, losing and walking past all leave the route home open. The player may return after the chapter ends. Run `tools/balance.sh --route=chapter3 --quick --runs=300` for the two party setups. The other encounters below remain proposals.
+
+
 **Status:** Preproduction encounter spec for Vic and implementation teams. Grounded in live Chapter 1 and 2 data ([battles.json](../../game/data/battles.json), [species.json](../../game/data/species.json), [moves.json](../../game/data/moves.json), [traits.json](../../game/data/traits.json), [battle_rules.gd](../../game/battle/battle_rules.gd)), the [fixed companion roster](../creature-roster.md), [chapter-3-preproduction.md](../story/chapter-3-preproduction.md) and the [current dialogue rehearsal](../story/chapter-3-rehearsal.html).
 
 **Scope:** Nonvisual encounter design, tuning, progression, data contracts and test targets only. Items marked **[Proposal]** await Vic's sign-off before locking data or scripts.

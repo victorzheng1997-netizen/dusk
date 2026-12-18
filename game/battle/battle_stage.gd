@@ -401,12 +401,21 @@ func _get_in_front(who: String, move: String) -> void:
 ## Half of a two-round move. A climb stays up there until it comes down.
 func _wind_up(s: BattleFighter, move: String) -> void:
 	var time: float = BoldMoves.WIND_UP[move]
-	_sounds.play_cue(move)
+	if move != "stamp_twice":
+		_sounds.play_cue(move)
 	_fx.gather(s, move, time)
 	s.set_pose("windup")
 	pose_reached.emit(s.tag("windup"))
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	if move == "climb":
+	if move == "stamp_twice":
+		for i in 2:
+			t.tween_interval(time * 0.23)
+			t.tween_callback(s.set_pose.bind("guard"))
+			t.tween_callback(_sounds.play_cue.bind(move))
+			t.tween_callback(_fx.scuff.bind(s.position + s.forward * 0.4, s.forward, 5, false, 0.55))
+			t.tween_interval(time * 0.27)
+			t.tween_callback(s.set_pose.bind("windup"))
+	elif move == "climb":
 		t.tween_method(s.lift, 0.0, CLIMB, time).set_trans(Tween.TRANS_SINE)
 	else:
 		_quiet(time, 0.5)

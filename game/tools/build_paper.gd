@@ -14,8 +14,8 @@ const MAPS := {
 		"spots": [["missing_gate", 0, 2.9, 2.1, 0.5], ["missing_fridge", 4.08, -1.8, 1.42, 0.55]],
 		"cast": [
 			{"name": "Kit", "label": "missing_guest", "frames": "kit", "pos": Vector3(2.68, 0, 0.82), "facing": "left"},
-			{"name": "Carer", "label": "missing_carer", "frames": "jean", "pos": Vector3(-1.34, 0, -1.16), "facing": "right"},
-			{"name": "Barney", "label": "missing_dog", "frames": "briarhound", "pos": Vector3(-0.36, 0, -0.58), "facing": "right", "shadow": "creature"},
+			{"name": "Carer", "label": "missing_carer", "frames": "carer", "pos": Vector3(-1.34, 0, -1.16), "facing": "right"},
+			{"name": "Barney", "label": "missing_dog", "frames": "barney", "pos": Vector3(-0.36, 0, -0.58), "facing": "right", "shadow": "creature"},
 		],
 	},
 	"west_road": {
@@ -35,7 +35,7 @@ const MAPS := {
 			["Shelves", -5.0, -3.0, -3.0, -2.28, 2.1]],
 		"spots": [["practice_out", 0, 2.85, 2.1, 0.5], ["missing_desk", 0, -0.35, 3.8, 0.45],
 			["missing_phone", 4, -1.68, 1.9, 0.5]],
-		"cast": [{"name": "Vet", "label": "missing_vet", "frames": "worker", "pos": Vector3(0.85, 0, -2.08), "facing": "left"}],
+		"cast": [{"name": "Vet", "label": "missing_vet", "frames": "vet", "pos": Vector3(0.85, 0, -2.08), "facing": "left"}],
 	},
 	"records": {
 		"bounds": [-7.0, -3.6, 7.0, 3.6], "spawn": Vector3(0, 0, 2.6), "outdoor": false,

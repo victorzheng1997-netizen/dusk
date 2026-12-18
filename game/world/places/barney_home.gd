@@ -2,7 +2,7 @@ extends Place
 ## A visit outside Greyhallow. Finish each movement on a skipped beat so
 ## Barney and the rug land in the same places as on a resumed save.
 
-const REST := Vector3(1.38, 0, -0.26)
+const REST := Vector3(1.03, 0, -0.12)
 var dog: Walker
 var rug: MeshInstance3D
 var motion: Tween
@@ -46,6 +46,8 @@ func _settle() -> void:
 	rug.rotation.y = PI
 	dog.position = REST
 	dog.reset_physics_interpolation()
+	# Examining him from the left must not flip him away from his corner.
+	dog.pose_facing = "right"
 	dog.set_pose("rest")
 
 

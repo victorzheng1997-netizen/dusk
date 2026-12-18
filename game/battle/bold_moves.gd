@@ -10,7 +10,7 @@ const PACE := {
 	"toll": [0.24, 0.6], "shelter": [0.16, 0.3], "thick_fog": [0.24, 0.56], "drowse": [0.24, 0.56],
 }
 ## How long the first half of a two-round move takes.
-const WIND_UP := {"climb": 0.45, "deep_breath": 0.6}
+const WIND_UP := {"climb": 0.45, "deep_breath": 0.6, "stamp_twice": 0.86}
 ## These carry the only light, so the soft fill drops back further.
 const DARK := ["black_flame", "toll"]
 const RISE := 0.22          # how far it pulls up before a dive, in metres

@@ -260,6 +260,8 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 	if s.has_flag("chapter_two_done"):
 		next = preload("res://world/chapter_three.gd").destination(s)
 		for note in notes:
+			if note.id == "marsh" and s.has_flag("missing_solved"):
+				note.text = "Three routes, none inside the cannery. Find the search orders and the night shift."
 			if note.id == "cottage":
 				note.text = "Ada left me the cottage." if s.has_flag("missing_letter_read") else "My letter is in the dresser."
 	# The feed room is part of the pen.

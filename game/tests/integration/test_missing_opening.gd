@@ -166,6 +166,9 @@ func test_missing_trust_and_visit():
 		T.eq(MP.step(Game.state), "fridge")
 		T.eq(room.find_npc("missing_dog").pose, "rest")
 		var bed := room.find_npc("missing_dog").position
+		var dog := room.find_npc("missing_dog")
+		dog.face_toward(bed + Vector3.LEFT)
+		T.ok(not dog._sprite.flip_h)
 		T.ok(rig._use(room, "missing_gate"))
 		await rig._play(room, [])
 		T.eq(MP.step(Game.state), "fridge")
@@ -253,3 +256,149 @@ func test_missing_search_routes():
 		T.ok(rig._use(room, "tide_staff"))
 		T.eq(_next_options(room), [])
 		rig._done()
+
+
+const HOMEWARD := RETURNED + [MP.STITCHES, MP.POSTER, MP.ALIGNED, "missing_trace_steps",
+	"missing_trace_gauge", "missing_trace_mill", MP.ACROSS, MP.SOLVED]
+
+
+func test_missing_go_home_without_spar():
+	for history in [[], ["walked_kit"], ["walked_kit", "mum_visit"]]:
+		var rig := Rig.new()
+		rig._start(HOMEWARD + history)
+		Game.state.map_pin = "records"
+		var room := await rig._enter("marsh")
+		T.ok(_lead("cottage", "copied map"))
+		T.ok(rig._use(room, "spar_moss"))
+		await rig._play(room, ["pause"])
+		T.ok(not Game.state.has_flag("sparred_cairnram"))
+		room = await rig._enter("cottage", Vector3(0, 0, 2.4), Vector2.UP)
+		T.eq(_next_options(room), ["missing_alarm", "missing_bowl"])
+		await rig._play(room, ["alarm"] if history.is_empty() else ["bowl"])
+		T.eq(MP.step(Game.state), "done")
+		T.eq(Slots.describe(Game.save_path).part, "Chapter 3 finished")
+		T.ok(Game.continue_game())
+		T.eq(Game.state.map_pin, "records")
+		room = await rig._enter("cottage")
+		T.ok(not room.dialogue.is_open())
+		room = await rig._enter("marsh")
+		T.ok(rig._reach(room, "spar_moss"))
+		T.ok(_lead("marsh", "search orders"))
+		rig._done()
+
+
+func test_missing_moss_stop_loss_win_and_invite():
+	var rig := Rig.new()
+	rig._start(HOMEWARD)
+	var room := await rig._enter("marsh")
+	room.battle.text_time = 0.0
+	T.ok(rig._use(room, "spar_moss"))
+	T.eq(_next_options(room)[0], "missing_moss_meet")
+	room.dialogue.choose(0)
+	T.eq(_next_options(room)[0], "missing_moss_spar")
+	room.dialogue.choose(0)
+	for i in 1500:
+		if room.battle.pending():
+			break
+		await rig.tree.process_frame
+	T.ok(room.battle.leave())
+	await rig._play(room, ["pause"])
+	T.ok(room.find_npc("spar_moss").visible)
+	T.ok(not Game.state.knows("cairnram"))
+	T.eq(MP.step(Game.state), "homeward")
+	for outcome in ["lose", "win"]:
+		room.battle.autoplay = outcome
+		T.ok(rig._use(room, "spar_moss"))
+		T.eq(await rig._play(room, ["moss_spar", "pause"]), 1)
+		T.eq(Game.state.has_flag("spar_moss_won"), outcome == "win")
+		T.ok(not Game.state.knows("cairnram"))
+		T.ok(room.find_npc("spar_moss").visible)
+		T.eq(Game.state.party[0].hp, Game.state.party[0].max_hp())
+		T.ok(Game.continue_game())
+	Game.state.party.append(Creature.create("tinclaw", 12))
+	Game.state.party.append(Creature.create("haarmoth", 12))
+	T.ok(rig._use(room, "spar_moss"))
+	T.eq(await rig._play(room, ["moss_join"]), 0)
+	T.ok(not room.find_npc("spar_moss").visible)
+	T.ok(room.pause_menu.is_open())
+	room.pause_menu.close()
+	T.ok(Game.continue_game())
+	T.eq(Game.state.party.size(), 4)
+	T.eq(Game.state.resting.size(), 1)
+	T.eq(Game.state.resting[0].own_name(), "Moss")
+	T.eq(Game.state.resting[0].level, 14)
+	room = await rig._enter("marsh")
+	T.ok(not rig._reach(room, "spar_moss"))
+	room = await rig._enter("cottage")
+	await rig._play(room, [])
+	T.eq(MP.step(Game.state), "done")
+	rig._done()
+
+
+func test_missing_moss_invitation_after_ending():
+	var rig := Rig.new()
+	rig._start(HOMEWARD + [MP.DONE, "spar_moss_won", "saw_cairnram"])
+	var room := await rig._enter("marsh")
+	T.ok(rig._use(room, "spar_moss"))
+	T.eq(_next_options(room), ["missing_moss_join", "missing_pause"])
+	T.eq(await rig._play(room, ["moss_join"]), 0)
+	T.ok(Game.continue_game())
+	T.eq(Game.state.party.size(), 3)
+	T.eq(Game.state.party[2].own_name(), "Moss")
+	T.eq(Game.state.resting.size(), 0)
+	T.eq(MP.step(Game.state), "done")
+	var pages := Game.state.guide.pages(Game.state).filter(func(page): return page.id == "cairnram")
+	T.eq(pages.size(), 1)
+	T.ok(pages[0].friend)
+	T.eq(pages[0].places, ["marsh"])
+	rig._done()
+
+
+## Keep one save from the Chapter 2 handoff through the return home.
+## Strings use real exits. Arrays interact and play the resulting scene.
+func test_missing_continuous_playthrough():
+	var rig := Rig.new()
+	rig._start(END + ["walked_kit", "mum_visit", "early_feed", "grace_pending",
+			"spoke_grace", "shared_lunch", "kit_limit_kept", "stayed_at_star"])
+	var room := await rig._enter("cannery", Vector3(3, 0, 1))
+	for action in [
+		["wick_idle", "start"], "go_out", "kit_door", ["kit_pups", "loud"],
+		"kit_out", "ada_door", "go_out", "kennel_drive", ["paper_kit"],
+		"kennels_out", "west_sign", "practice_door",
+		["missing_desk", "bill_check", "collar_check"], ["missing_phone"],
+		"practice_out", "west_quay", "kennel_drive",
+		["paper_kit", "light", "sale", "quiet_chair"], ["paper_kit", "space", "go"],
+		["missing_fridge"], ["missing_gate"], ["missing_guide", "long"],
+		"kennels_out", "town_road", ["paper_sam"], "records_out", "marsh_path",
+		["tide_staff", "align", "mill", "gauge", "steps", "across", "solve"],
+		["spar_moss", "moss_meet", "moss_spar", "moss_join"], "marsh_out", "ada_door",
+	]:
+		var label: String = action if action is String else action[0]
+		if label == "spar_moss":
+			room.battle.text_time = 0.0
+			room.battle.autoplay = "win"
+		if not rig._use(room, label):
+			T.ok(false, "%s unavailable in %s during %s" % [label, room.map_id, MP.step(Game.state)])
+			rig._done()
+			return
+		if action is String:
+			room = await rig._through_door()
+		else:
+			var plan: Array = action.slice(1)
+			await rig._play(room, plan)
+			T.eq(plan, [], label)
+			room = await _after_fade(rig)
+		if room.dialogue.is_open():
+			var arrival := room.dialogue._label
+			var choices: Array = {
+				"missing_letter": ["fold"],
+				"missing_doorway": ["stay"],
+				"missing_kitchen": ["bowl"],
+			}.get(arrival, [])
+			await rig._play(room, choices)
+			T.eq(choices, [], arrival)
+	T.eq(room.map_id, "cottage")
+	T.ok(Game.continue_game())
+	T.eq(MP.step(Game.state), "done")
+	T.ok(Game.state.knows("cairnram"))
+	rig._done()

@@ -147,5 +147,9 @@
       {"species": "bellfry", "health": 1.2, "might": 1.0, "guard": 3, "plans": {"gust": 4, "climb": 3, "echo_chamber": 3}},
       {"species": "haarmoth", "health": 1.2, "might": 1.0, "guard": 3, "plans": {"gust": 5, "low_growl": 3, "hold_fast": 2}}],
     "spar": true, "arena": "spar"
+  },
+  "spar_moss": {
+    "enemies": [{"species": "cairnram", "health": 1.55, "might": 0.72, "guard": 4, "acts": 1, "plans": {"lunge": 4, "bramble_rush": 2, "stamp_twice": 3, "hold_fast": 1}}],
+    "spar": true, "arena": "marsh_gate", "on_win": "missing_moss_win", "on_lose": "missing_moss_stop", "on_leave": "missing_moss_stop"
   }
 }

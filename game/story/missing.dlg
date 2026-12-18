@@ -911,7 +911,7 @@ grace(soft): I'll keep the original. You can copy it while I hold it flat.
 > Rook copies the three routes and adds Grace's search beyond the bridge in pencil.
 rook(neutral): I'll come round when I've spoken to somebody who was on duty.
 grace(soft): When you've got a name, Rook. You don't have to wait till you've spoken to them.
-@card Chapter 3   /   End of preview
+> Rook folds the copy into the notebook. Time to take it back to the cottage.
 @end
 
 === missing_copy
@@ -925,4 +925,105 @@ rook(neutral): Grace wants to stop at County Records before we head out to the m
 
 === missing_gauge_hint
 rook(neutral): The tide gauge is out on the salt marsh, just before the works.
+@end
+
+=== spar_moss
+@if spar_moss_won -> missing_moss_again
+@if saw_cairnram -> missing_moss_offer
+@set saw_cairnram
+@pose moss watch
+> A Cairnram stands on the bank. Every time Wick takes a step, it takes one too.
+* Wait for the Cairnram. -> missing_moss_meet
+* Keep walking. -> missing_pause
+
+=== missing_moss_meet
+wick(skeptical): I've been trying to get past that rock for ages.
+rook(wry): It's got legs, Wick.
+wick(neutral): That's the trouble.
+@goto missing_moss_offer
+
+=== missing_moss_offer
+@pose moss stamp
+@beat 780
+> The Cairnram backs up, stamps twice and waits for Wick to do the same.
+* Offer a friendly spar. -> missing_moss_spar
+* Leave the Cairnram on the bank. -> missing_pause
+
+=== missing_moss_spar
+@battle spar_moss
+
+=== missing_moss_stop
+wick(neutral): I think we can call that a draw.
+rook(warm): We'll come back when the tide's out.
+* Try again. -> missing_moss_spar
+* Head home. -> missing_pause
+
+=== missing_moss_win
+> Wick shakes the mud off. The Cairnram follows her straight through the gate.
+@goto missing_moss_invite
+
+=== missing_moss_again
+@pose moss watch
+> The Cairnram recognises Wick. One step, then another.
+@goto missing_moss_invite
+
+=== missing_moss_invite
+* Invite the Cairnram along. -> missing_moss_join
+* Say goodbye. -> missing_pause
+
+=== missing_moss_join
+@befriend cairnram 14
+@set cairnram_befriended
+wick(happy): You've got half the bank growing on your back.
+rook(warm): Come on then, Moss. Let's see if we can get you through the front door.
+@end
+
+=== missing_homeward
+rook(neutral): Back to the cottage, Wick. I want to put this map somewhere dry.
+@end
+
+=== missing_kitchen
+@sound paper
+> Rook lays the copied map beside the hearing notice from the city.
+wick(uneasy): Do we have to go back?
+* I have to. You can stay here. -> missing_alarm
+* I'd like you to come with me. -> missing_bowl
+
+=== missing_alarm
+wick(neutral): Who'll get you up?
+rook(wry): I've got an alarm clock.
+wick(skeptical): You had one in the city. I still had to get you up.
+@goto missing_hinge
+
+=== missing_bowl
+wick(happy): I know. You've packed my bowl.
+@goto missing_hinge
+
+=== missing_hinge
+> Rook shuts the notebook. Wick waits by the kitchen door.
+rook(thinking): Do you think I could get this door off on my own?
+wick(curious): Are we taking it with us?
+rook(warm): No. I just wanted to see how she'd put it on.
+@pose rook hinge
+@beat 950
+> A little wedge of folded cardboard holds the bottom hinge straight. Rook leaves it where it is.
+@if walked_kit -> missing_long_way
+@if mum_visit -> missing_long_way
+rook(warm): Come on. We've got time to go round twice.
+@goto missing_end
+
+=== missing_long_way
+wick(hopeful): Can we go the long way tonight?
+rook(warm): All the way round the harbour?
+wick(happy): That'll do for a start.
+@goto missing_end
+
+=== missing_end
+@pose missing finish
+@pose paper checkpoint
+@card End of Chapter 3   /   The Missing
+@end
+
+=== missing_walk
+wick(hopeful): One more time round?
 @end

@@ -59,6 +59,8 @@ static func active(s: GameStateData) -> bool:
 static func time_of_day(s: GameStateData) -> String:
 	if not active(s):
 		return ""
+	if s.has_flag("missing_solved"):
+		return "evening"
 	if s.has_flag("missing_started"):
 		return "night" if s.has_flag("early_feed") and not s.has_flag("missing_morning_done") else "day"
 	if s.has_flag("chapter_two_done") or s.has_flag("paper_evening"):
@@ -151,7 +153,10 @@ func open() -> void:
 		match room.map_id:
 			"kennels": _add_person("Grace", "missing_guide", "grace", Vector3(4.23, 0, -1.84), "right")
 			"records": _add_person("Grace", "missing_guide", "grace", Vector3(1.19, 0, -1.84), "right")
-			"marsh": _add_person("Grace", "missing_guide", "grace", Vector3(25.15, 0, 1.06), "right")
+			"marsh":
+				_add_person("Grace", "missing_guide", "grace", Vector3(25.15, 0, 1.06), "right")
+				var moss := _add_person("Moss", "spar_moss", "cairnram", Vector3(15.7, 0, 3.45), "right")
+				moss.set_pose("graze")
 	if room.map_id == "harbour" and s.has_flag("missing_office"):
 		_add_spot("west_sign", Vector3(-23.4, 0, 0.23), Vector3(0.75, 2, 1.1))
 	if room.map_id == "practice":
@@ -402,6 +407,8 @@ func _kit() -> String:
 func presence(npc: Npc) -> int:
 	var s := Game.state
 	var f := func(flag: String) -> bool: return s.has_flag(flag)
+	if npc.dlg_label == "spar_moss":
+		return 1 if s.has_flag("missing_solved") and not s.knows("cairnram") else 0
 	if npc.dlg_label == "missing_guide":
 		var next := preload("res://world/chapter_three.gd").destination(s)
 		return 1 if next.get("map") == room.map_id and not s.has_flag("missing_solved") else 0

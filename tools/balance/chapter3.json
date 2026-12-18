@@ -1,0 +1,16 @@
+{
+	"name": "Chapter 3",
+	"start": {"species": "wick", "level": 15},
+	"paths": {
+		"Wick and Gull on the marsh bank": [
+			{"join": "gull", "level": 14},
+			{"fight": "spar_moss"}
+		],
+		"Four companions on the marsh bank": [
+			{"join": "gull", "level": 14},
+			{"join": "tinclaw", "level": 14},
+			{"join": "haarmoth", "level": 14},
+			{"fight": "spar_moss"}
+		]
+	}
+}

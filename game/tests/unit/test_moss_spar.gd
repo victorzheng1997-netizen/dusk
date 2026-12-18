@@ -1,0 +1,104 @@
+extends RefCounted
+## Moss's spar on the marsh bank in Chapter 3: the data, the two-beat Slate
+## Charge, how it scales, and where each outcome leads.
+
+
+func _friend(species: String, level: int, moves: Array) -> Creature:
+	var c := Creature.create(species, level)
+	c.moves.assign(moves)
+	return c
+
+
+func _pair() -> Array:
+	return [_friend("wick", 15, ["lunge", "ember_flick", "low_growl", "black_flame"]),
+		_friend("gull", 14, ["peck", "gust", "mourning_cry", "squall"])]
+
+
+## Moss with only the wind-up, so a test doesn't hang on luck.
+func _stamping(more := {}) -> BattleRules:
+	var b := GameData.battle("spar_moss").duplicate(true)
+	b.enemies[0].plans = {"stamp_twice": 1}
+	b.merge(more, true)
+	return BattleRules.create(b, _pair(), 3)
+
+
+func test_spar_data():
+	var b := GameData.battle("spar_moss")
+	T.ok(b.spar)
+	T.eq(b.arena, "marsh_gate")
+	T.ok(HarbourLayout.ARENAS.has(b.arena), "an arena that exists")
+	T.eq([b.on_win, b.on_lose, b.on_leave], ["missing_moss_win", "missing_moss_stop", "missing_moss_stop"])
+	T.eq(b.enemies.size(), 1)
+	T.eq(b.enemies[0].species, "cairnram")
+	T.ok(b.enemies[0].plans.has("stamp_twice"))
+	T.eq(BattleRules.reward(b), 0, "a spar pays nothing")
+
+
+func test_stamp_twice_readies_slate_charge():
+	var m := GameData.move("stamp_twice")
+	T.eq([m.type, m.category, m.then], ["Rock", "status", "slate_charge"])
+	T.ok(BattleFoley.CLIPS.has("stamp_twice"))
+	var r := _stamping({"effort": 5})
+	T.eq(r.units.e0.plans[0].move, "stamp_twice")
+	T.eq(r.end_round().filter(func(e): return e.t == "hit").size(), 0, "the stamp itself does no harm")
+	T.eq(r.units.e0.plans[0].move, "slate_charge")
+	T.eq(r.end_round().filter(func(e): return e.t == "hit").size(), 1)
+	T.eq(r.units.e0.plans[0].move, "stamp_twice", "back to the start")
+
+
+func test_sleep_stops_the_charge():
+	var r := _stamping({"effort": 5})
+	r.end_round()
+	T.eq(r.units.e0.plans[0].move, "slate_charge")
+	r.act("p1", "mourning_cry", "e0")
+	T.eq(r.end_round().filter(func(e): return e.t == "hit").size(), 0)
+	T.eq(r.units.e0.plans[0].move, "stamp_twice")
+
+
+func test_moss_matches_wick_and_toughens_against_two():
+	var r := BattleRules.create(GameData.battle("spar_moss"), _pair(), 3)
+	var moss = r.units.e0
+	T.eq(moss.c.level, 15, "Wick's level")
+	T.eq(moss.full_guard, 4)
+	T.eq(moss.acts, 1)
+	T.eq(moss.top, roundi(moss.c.max_hp() * 1.55 * BattleRules.SPAR_HEALTH))
+	T.ok(is_equal_approx(moss.might, 0.72 * BattleRules.SPAR_MIGHT))
+	var solo := BattleRules.create(GameData.battle("spar_moss"), [_pair()[0]], 3)
+	T.eq(solo.units.e0.top, roundi(solo.units.e0.c.max_hp() * 1.55), "no extra against Wick alone")
+	T.ok(is_equal_approx(solo.units.e0.might, 0.72))
+
+
+func test_moss_by_name_only_as_a_friend():
+	var c := Creature.create("cairnram", 14)
+	T.eq(c.own_name(), "Moss")
+	T.eq(c.display_name(), "Cairnram")
+	for move in ["lunge", "hold_fast", "bramble_rush", "slate_charge"]:
+		T.ok(move in c.known, move)
+
+
+func test_outcomes_heal_and_lead_on():
+	var previous := Game.state
+	for result in ["won", "lost", "left"]:
+		Game.state = GameStateData.new()
+		Game.state.party.assign(_pair())
+		Game.state.party[1].hp = 1
+		var next := Game.handle_battle_end("spar_moss", result)
+		T.eq(next, "missing_moss_win" if result == "won" else "missing_moss_stop", result)
+		T.eq(Game.state.has_flag("spar_moss_won"), result == "won", result)
+		T.ok(Game.state.has_flag("sparred_cairnram"), result)
+		T.eq(Game.state.party[1].hp, Game.state.party[1].max_hp(), "healed after " + result)
+	Game.state = previous
+
+
+func test_older_spars_end_as_before():
+	var previous := Game.state
+	Game.state = GameStateData.new()
+	Game.state.party.assign(_pair())
+	T.eq(Game.handle_battle_end("spar_bellfry", "won"), "spar_win")
+	T.eq(Game.handle_battle_end("spar_bellfry", "left"), "spar_stop")
+	T.eq(Game.handle_battle_end("spar_bellfry", "lost"), "spar_loss")
+	T.ok(not Game.state.has_flag("spar_bellfry_won"))
+	for result in ["won", "lost", "left"]:
+		T.eq(Game.handle_battle_end("quay_hedge", result), GameData.battle("quay_hedge").on_finish)
+	T.ok(not Game.state.has_flag("quay_hedge_won"))
+	Game.state = previous

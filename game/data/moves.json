@@ -27,6 +27,7 @@
   "dive": {"id": "dive", "name": "Dive", "type": "Wind", "category": "physical", "power": 105},
   "deep_breath": {"id": "deep_breath", "name": "Deep Breath", "type": "Dark", "category": "status", "power": 0, "then": "toll"},
   "toll": {"id": "toll", "name": "Toll", "type": "Dark", "category": "focus", "power": 80, "all": true},
+  "stamp_twice": {"id": "stamp_twice", "name": "Stamp Twice", "type": "Rock", "category": "status", "power": 0, "then": "slate_charge"},
   "shelter": {"id": "shelter", "name": "Shelter", "type": "Rock", "category": "status", "power": 0, "team": "Braced", "cost": 2, "note": "Everyone on your side takes half damage this round."},
   "thick_fog": {"id": "thick_fog", "name": "Thick Fog", "type": "Wind", "category": "status", "power": 0, "all": true, "gives": "Shaken", "note": "Weakens every enemy for two rounds, so their hits do 35% less."},
   "tailwind": {"id": "tailwind", "name": "Tailwind", "type": "Wind", "category": "status", "power": 0, "gain": 2, "note": "Gets the team to a big move sooner."},
