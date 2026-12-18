@@ -4,11 +4,17 @@
 
 **Playable chapter in Godot.** After Chapter 2, talk to Wick and choose Start Chapter 3. The cottage phone also offers the start. If Kit rings at 3:30, visit Mum or the basket at Kit’s house on the top terrace, then return to the cottage. The other promises play out at home. After the letter, talk to Kit or check the books in the kennel office beside the cottage. Take the signpost by the water at the west end of the quay to West Road. At the practice, use the desk for the collar and bill, then the phone for the county request. Either check can come first. Step outside to show the photograph, then go back to Kit at the kennel office. After the address call, talk to Kit again. You can postpone the visit and return to Kit when ready. Barney’s home is outside Greyhallow, so it has no town map pin. Read the list on the fridge and use the front door to return. Back at the kennels, show Grace the stitching. Stop at Sam’s window at County Records and meet Grace at the tide gauge in the salt marsh. The sketch saves each traced route and leaves the town map pin alone. After the deduction, revisit the gauge to read Rook’s copy. On the way back, a Cairnram waits on the bank by the marsh gate. Approach for a friendly spar or walk past. Winning unlocks an invitation that stays available on a later visit. Going home to Ada’s cottage ends Chapter 3, even if you skip the spar.
 
-The practice and home visit use Vet A and Carer B for both portraits and field sprites. Barney wears his shaggy tawny coat and has separate standing and sleeping poses.
+The practice and home visit use Vet A and Carer B for both portraits and field sprites. Barney walks ahead of the unfolding rug, waits for the turn, then lowers himself onto the frayed corner. Skipping either movement leaves him in the same position as watching it through.
 
 **What did Rook leave off the map?** Ten years ago Rook helped Grace find a gap beyond the footbridge. They fixed it. Walking those same lines today, Rook notices what a perfectly accurate map of the search can hide.
 
 Start with a promise kept at home, give the player a reason to be glad Ada found the old dog a home, then ask them to look again at a piece of their own work. End the day with a question Rook can take into the city hearing. How much did they add to what a witness actually said?
+
+## Continuity after the cottage
+
+The playable script records what Rook offered at the hearing notice. `missing_invited_wick` means Rook asked Wick to come. `missing_offered_wick_stay` means Rook offered her the choice to stay home. Wick has yet to decide. Older completed saves can have neither flag, so use a neutral opening for those saves.
+
+Wick reminds Rook about the letter only on the folded route. On the collection route, `missing_feed_collected` records the return with the feed. The island ferry office keeps the message for Coyle's driver and Kit keeps the list of homes. Both leads remain in the case file after the search. Neither place adds a Greyhallow map pin.
 
 ## Reading the full draft
 

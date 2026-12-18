@@ -37,7 +37,7 @@ static func destination(s: GameStateData) -> Dictionary:
 		"cupboard":
 			return {"map": "kennels", "scene": "missing_cupboard", "goal": "Meet Kit in the kennel office to look at Ada's coat."}
 		"trust":
-			return {"map": "kennels", "scene": "missing_trust", "goal": "Barney's address is on Kit's hand. Talk to Kit in the office."}
+			return {"map": "kennels", "scene": "missing_trust", "goal": "We've got Barney's address. Talk to Kit in the office."}
 		"visit":
 			return {"map": "kennels", "scene": "missing_trip", "goal": "Talk to Kit to visit Barney outside Greyhallow."}
 		"fridge":
@@ -102,6 +102,10 @@ static func scene_for(map: String, label: String) -> String:
 	if map == "marsh" and label == "tide_staff" and next.get("map") == map:
 		return next.scene
 	if map == "kennels" and label in ["paper_kit", "kennel_books"]:
+		if s.has_flag(MP.VISIT_DONE) and label == "paper_kit":
+			match next.get("map"):
+				"records": return "missing_kit_records"
+				"marsh": return "missing_kit_gauge"
 		if next.get("map") == map:
 			return next.scene
 		if s.has_flag(MP.IDENTIFIED):
@@ -114,6 +118,8 @@ static func scene_for(map: String, label: String) -> String:
 		match next.get("map"):
 			"records": return "missing_records_hint"
 			"marsh": return "missing_gauge_hint"
+		if next.get("scene") == "missing_sewing":
+			return "missing_grace_hint"
 		return "missing_away"
 	if map == "kit_home" and label in ["kit_pups", "paper_mum"]:
 		if next.get("map") == map:

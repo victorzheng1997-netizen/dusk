@@ -14,6 +14,13 @@ func _lead(id: String, phrase: String) -> bool:
 	return false
 
 
+func _grace_note() -> String:
+	for note in Pages.people(Game.state):
+		if note.id == "grace":
+			return note.text
+	return ""
+
+
 func _after_fade(rig: Rig) -> Harbour:
 	for i in 300:
 		if not rig.tree.root.has_node("MapPassage"):
@@ -51,6 +58,7 @@ func test_missing_gate_to_feed_and_back():
 	await rig._play(room, ["fold"])
 	T.ok(Game.state.has_flag("missing_folded"))
 	T.ok(Game.state.has_flag(MP.GRACE_RANG))
+	T.ok("another call" in _grace_note())
 	T.ok(not MP.grace_outside(Game.state))
 	T.ok(_lead("kennels", "Meet Kit"))
 	room = await rig._enter("kennels")
@@ -88,7 +96,7 @@ func test_missing_cottage_routes():
 func test_missing_practice_both_orders():
 	for bill_first in [false, true]:
 		var rig := Rig.new()
-		var history := ["grace_called"] if bill_first else ["grace_pending", MP.GRACE_RANG]
+		var history := ["grace_called", MP.FETCHING] if bill_first else ["grace_pending", MP.GRACE_RANG]
 		rig._start(END + history + [MP.STARTED, MP.LETTER_READ, MP.OFFICE_DONE])
 		var room := await rig._enter("harbour")
 		Game.state.map_pin = "cottage"
@@ -130,6 +138,7 @@ func test_missing_practice_both_orders():
 		await rig._play(room, [])
 		T.eq(MP.step(Game.state), "cupboard")
 		T.ok(_lead("kennels", "coat"))
+		T.ok(("showed Grace" if bill_first else "ring back") in _grace_note())
 		room = await rig._enter("kennels")
 		T.ok(rig._use(room, "paper_kit"))
 		await rig._play(room, ["light", "sale", "quiet_chair"] if bill_first else ["snip", "right", "room"])
@@ -137,6 +146,7 @@ func test_missing_practice_both_orders():
 		T.eq(MP.step(Game.state), "trust")
 		T.ok(Game.continue_game())
 		T.ok(Game.state.has_flag("missing_address"))
+		T.eq(Game.state.has_flag("missing_feed_collected"), bill_first)
 		T.eq(Game.state.map_pin, "cottage")
 		T.ok(_lead("kennels", "Barney"))
 		rig._done()
@@ -206,13 +216,19 @@ func _next_options(room: Harbour) -> Array:
 
 
 func test_missing_search_routes():
-	for history in [[MP.GRACE_CALLED, MP.SHARED_LUNCH, MP.STAYED_AT_STAR], [MP.GRACE_RANG, MP.MARSH_STAR], []]:
+	for history in [[MP.SPOKE_GRACE, MP.GRACE_CALLED, MP.SHARED_LUNCH, MP.STAYED_AT_STAR], [MP.SPOKE_GRACE, MP.GRACE_RANG, MP.MARSH_STAR], []]:
 		var rig := Rig.new()
 		rig._start(RETURNED + history)
 		Game.state.map_pin = "cottage"
 		var room := await rig._enter("kennels")
+		T.eq(Harbour.ChapterThree.scene_for("kennels", "wick_idle"), "missing_grace_hint")
 		T.ok(rig._use(room, "missing_guide"))
-		await rig._play(room, ["wore" if history.is_empty() else "long"])
+		var questions := _next_options(room)
+		T.eq(questions.has("missing_wore"), history.has(MP.SPOKE_GRACE))
+		room.dialogue.choose(1 if history.has(MP.GRACE_CALLED) else 0)
+		await rig._play(room, [])
+		T.eq(Harbour.ChapterThree.scene_for("kennels", "paper_kit"), "missing_kit_records")
+		T.eq(Harbour.ChapterThree.scene_for("kennels", "kennel_books"), "missing_picture")
 		T.eq(MP.step(Game.state), "records")
 		T.ok(_lead("records", "Sam"))
 		room = await rig._enter("records")
@@ -220,6 +236,7 @@ func test_missing_search_routes():
 		await rig._play(room, [])
 		T.eq(MP.step(Game.state), "gauge")
 		T.ok(_lead("marsh", "gauge"))
+		T.eq(Harbour.ChapterThree.scene_for("kennels", "paper_kit"), "missing_kit_gauge")
 		room = await rig._enter("marsh")
 		T.ok(rig._use(room, "missing_guide" if history.is_empty() else "tide_staff"))
 		T.eq(_next_options(room), ["missing_align", "missing_wrong_star"])
@@ -279,6 +296,11 @@ func test_missing_go_home_without_spar():
 		T.eq(Slots.describe(Game.save_path).part, "Chapter 3 finished")
 		T.ok(Game.continue_game())
 		T.eq(Game.state.map_pin, "records")
+		T.eq(Game.state.has_flag("missing_offered_wick_stay"), history.is_empty())
+		T.eq(Game.state.has_flag("missing_invited_wick"), not history.is_empty())
+		T.ok(_lead("barney_home", "Three marked full"))
+		T.ok(_lead("ferry_office", "van driver"))
+		T.ok(not Game.state.log.any(func(line): return line.text == "Check your pocket."))
 		room = await rig._enter("cottage")
 		T.ok(not room.dialogue.is_open())
 		room = await rig._enter("marsh")
@@ -399,6 +421,65 @@ func test_missing_continuous_playthrough():
 			T.eq(choices, [], arrival)
 	T.eq(room.map_id, "cottage")
 	T.ok(Game.continue_game())
+	T.ok(Game.state.log.any(func(line): return line.text == "Check your pocket."))
 	T.eq(MP.step(Game.state), "done")
 	T.ok(Game.state.knows("cairnram"))
+	rig._done()
+
+
+func test_missing_barney_skips_mid_step_and_mid_crouch():
+	var rig := Rig.new()
+	rig._start(ADDRESS + [MP.TRUST_DONE])
+	var room := await rig._enter("barney_home")
+	var dog := room.find_npc("missing_dog")
+	var rug := room.get_node("World/PaperScenery/BarneyRug") as MeshInstance3D
+	for beat in 2:
+		for i in 10:
+			if room.dialogue.in_beat():
+				break
+			room.dialogue.advance()
+		T.ok(room.dialogue.in_beat())
+		var motion: Tween = room.place.get("motion")
+		if beat == 0:
+			for phase in ["stride", "passing", "reach"]:
+				motion.custom_step(0.15)
+				T.eq(dog.pose, phase)
+				T.ok(dog._sprite.texture.resource_path.ends_with("pose_%s.png" % phase))
+			T.ok(rug.scale.x < 1.0)
+			room.dialogue.advance()
+			T.eq(dog.pose, "")
+			T.ok(is_equal_approx(rug.scale.x, 1.0))
+		else:
+			var end := dog.position
+			motion.custom_step(0.82)
+			T.eq(dog.pose, "lower")
+			T.ok(dog._sprite.texture.resource_path.ends_with("pose_lower.png"))
+			room.dialogue.advance()
+			T.eq(dog.pose, "rest")
+			T.eq(dog.position, end)
+			T.ok(is_equal_approx(absf(rug.rotation.y), PI))
+	await rig._play(room, ["stay"])
+	rig._done()
+
+
+func test_missing_height_marks_before_search():
+	var rig := Rig.new()
+	rig._start(END + [MP.STARTED, MP.MORNING_DONE])
+	var room := await rig._enter("cottage", Vector3(0, 0, 2.4), Vector2.UP)
+	T.ok(room.has_node("World/PaperScenery/WickHeight"))
+	T.eq(_next_options(room), ["missing_open"])
+	room.dialogue.choose(0)
+	T.eq(_next_options(room), ["missing_marks", "missing_fold"])
+	room.dialogue.choose(0)
+	T.ok(room.dialogue._cast[false].ends_with("wick_neutral.png"))
+	for i in 8:
+		if room.wick.pose == "sit":
+			break
+		room.dialogue.advance()
+	T.eq(room.wick.pose, "sit")
+	T.eq(room.wick.input_override, Vector2.ZERO)
+	T.ok(room.wick.footing(room.wick.position).is_finite())
+	await rig._play(room, [])
+	T.ok(room.wick.input_override == null)
+	T.ok(not Game.busy)
 	rig._done()

@@ -17,6 +17,7 @@ func _pair() -> Array:
 ## Moss with only the wind-up, so a test doesn't hang on luck.
 func _stamping(more := {}) -> BattleRules:
 	var b := GameData.battle("spar_moss").duplicate(true)
+	b.enemies[0].acts = 1  # Isolate the warning from the other action.
 	b.enemies[0].plans = {"stamp_twice": 1}
 	b.merge(more, true)
 	return BattleRules.create(b, _pair(), 3)
@@ -60,12 +61,12 @@ func test_moss_matches_wick_and_toughens_against_two():
 	var moss = r.units.e0
 	T.eq(moss.c.level, 15, "Wick's level")
 	T.eq(moss.full_guard, 4)
-	T.eq(moss.acts, 1)
+	T.eq(moss.acts, 2)
 	T.eq(moss.top, roundi(moss.c.max_hp() * 1.55 * BattleRules.SPAR_HEALTH))
-	T.ok(is_equal_approx(moss.might, 0.72 * BattleRules.SPAR_MIGHT))
+	T.ok(is_equal_approx(moss.might, 0.56 * BattleRules.SPAR_MIGHT))
 	var solo := BattleRules.create(GameData.battle("spar_moss"), [_pair()[0]], 3)
 	T.eq(solo.units.e0.top, roundi(solo.units.e0.c.max_hp() * 1.55), "no extra against Wick alone")
-	T.ok(is_equal_approx(solo.units.e0.might, 0.72))
+	T.ok(is_equal_approx(solo.units.e0.might, 0.56))
 
 
 func test_moss_by_name_only_as_a_friend():
@@ -102,3 +103,36 @@ func test_older_spars_end_as_before():
 		T.eq(Game.handle_battle_end("quay_hedge", result), GameData.battle("quay_hedge").on_finish)
 	T.ok(not Game.state.has_flag("quay_hedge_won"))
 	Game.state = previous
+
+
+func test_moss_charge_is_visible_and_interruptible_with_two_actions():
+	var warned := false
+	for seed_value in 32:
+		var r := BattleRules.create(GameData.battle("spar_moss"), _pair(), seed_value)
+		var moss = r.units.e0
+		T.eq(moss.plans.size(), 2)
+		T.ok(not moss.plans.any(func(p): return p.move == "slate_charge"))
+		if not moss.plans.any(func(p): return p.move == "stamp_twice"):
+			continue
+		warned = true
+		r.end_round()
+		T.eq(moss.plans[0].move, "slate_charge")
+		T.ok(not r.forecast().e0[0].is_empty())
+		r.effort = 5
+		r.act("p1", "mourning_cry", "e0")
+		T.ok(r.forecast().e0[0].is_empty())
+		T.eq(moss.plans[0].stopped, "asleep")
+	T.ok(warned)
+
+
+## Both actions can target the same companion. A fresh starter pair should
+## survive even Slate Charge and Bramble Rush together at the bank.
+func test_moss_full_health_pair_can_survive_both_hits():
+	for level in [14, 15, 16]:
+		var pair := [Creature.create("wick", level), Creature.create("gull", level - 1)]
+		var r := BattleRules.create(GameData.battle("spar_moss"), pair, 3)
+		for friend in r.friends():
+			var charge: int = r.hit(r.units.e0, "slate_charge", friend).amount
+			var rush: int = r.hit(r.units.e0, "bramble_rush", friend).amount
+			T.ok(charge + rush < friend.top, friend.id + " at level " + str(friend.c.level))
+			T.ok(charge > rush)

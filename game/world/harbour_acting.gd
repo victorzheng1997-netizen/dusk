@@ -82,7 +82,7 @@ func begin(label: String) -> void:
 			if label == "missing_pups":
 				_frame_witness(person)
 			else:
-				_frame_beside(person, Vector3(6.48, 0, -1.32))
+				_frame_beside(person, Vector3(6.62, 0, -1.16), 40.0)
 	elif label in ["pike", "pike_after", "pike_loss", "pike_release", "ring", "ferris", "wild_tinclaw", "wild_haarmoth"]:
 		var witness_id := "pike" if label in ["pike_after", "pike_loss", "pike_release"] else label
 		var witness: Walker = get_parent().find_npc(witness_id)
@@ -158,13 +158,13 @@ func _step_clear(mark: Vector3) -> Vector3:
 	return at
 
 
-func _frame_beside(person: Walker, mark: Vector3) -> void:
+func _frame_beside(person: Walker, mark: Vector3, pitch := 26.0) -> void:
 	var at := _rook.position
 	if absf(at.x - person.position.x) < 0.84:
 		at = _step_clear(mark)
 	_face(person, "right" if person.position.x < at.x else "left")
 	_face(_rook, "left" if person.position.x < at.x else "right")
-	_close_up(at.lerp(person.position, 0.46) + Vector3.UP * 0.14, 26, 17.0)
+	_close_up(at.lerp(person.position, 0.46) + Vector3.UP * 0.14, pitch, 17.0)
 
 
 ## Keep the brim clear of Grace, Sam at the window and the tide gauge.
@@ -638,6 +638,26 @@ func _rook_cue(action: String) -> void:
 
 
 func _wick_cue(action: String) -> void:
+	if action == "height_sit":
+		# A fast reader can reach the joke while Wick is still walking.
+		var walk: Tween = _tracks.get(_wick)
+		if walk and walk.is_valid():
+			walk.custom_step(5.0)
+		_hold(_wick, "sit")
+		return
+	if action == "heights":
+		_close_up(Vector3(0.68, 0.22, 3.44), 18, 13.5)
+		_face(_rook, "right")
+		_wick.velocity = Vector3.ZERO
+		_wick.input_override = Vector2.ZERO
+		_face(_wick, "right")
+		var approach := _track(_wick)
+		_wick.step_to(approach, Vector3(0.37, 0, 3.1))
+		approach.tween_callback(func():
+			_wick.input_override = Vector2.ZERO
+			_face(_wick, "right"))
+		_frames(approach, _wick, ["listen", "lower"], 0.16)
+		return
 	if action == "lean":
 		# The standing coat is four pixels narrower than the bent knee.
 		_pair(false, true, 19.0, 19.5, 54)

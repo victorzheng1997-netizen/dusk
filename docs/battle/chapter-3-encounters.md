@@ -87,87 +87,21 @@ Grounded in [chapter-3-preproduction.md](../story/chapter-3-preproduction.md) ("
 - **Weaknesses:** `Ice`, `Nature`. **Resists:** `Rock`.
 - **Chapter 3 visibility:** `TypeChart.MET_FROM` hides `Ice` until Chapter 5, so **Nature** is Moss's sole visible and usable weakness here. Both guaranteed companions carry free Nature moves (`Wick`'s `lunge` and `Gull`'s `peck`), ensuring every party can break guard without optional recruits.
 
-### Signature Mechanic: Two-Beat Telegraphed Slate Charge `[Proposal]`
+### Moss in the playable chapter
 
-Cairnram's base ATK (82) is the highest of any creature met so far, and `slate_charge` (Rock, Physical, Power 70, STAB 1.25x) hits Gull and Brim for 1.5x weakness damage. Firing `slate_charge` cold on one round risks sudden one-shots; telegraphing it across two beats turns the spar into a memorable tactical conversation that directly matches the rehearsal line (*"The Cairnram backs up, stamps twice and waits for Wick to do the same"*).
+The encounter at the marsh gate is optional. Moss matches Wick's level. Health stays at 1.55 times base health, with the usual spar bonus against two friends. Guard stays at four. Moss now has two actions per round at 0.56 might each. The weights are four for Lunge, two for Bramble Rush, four for Stamp Twice and one for Hold Fast.
 
-**Proposed enemy wind-up move (`game/data/moves.json`):**
+Stamp Twice spends one action without dealing damage. Slate Charge takes the first action next round, so a guard break or sleep can cancel it unless Moss is alert. The second action can still land. Watch both targets. Wick can cover Gull with Behind Me, or the player can use Low Growl to weaken both attacks.
 
-```json
-"stamp_twice": {
-  "id": "stamp_twice",
-  "name": "Stamp Twice",
-  "type": "Rock",
-  "category": "status",
-  "power": 0,
-  "then": "slate_charge",
-  "plan": "stamps twice, readying Slate Charge"
-}
-```
+At level 15 against Wick and a level 14 Gull, Moss has 106 HP. With no other effects, Slate Charge and Bramble Rush together deal 26 of Wick's 41 HP or 35 of Gull's 38 HP. A healthy pair can survive both hits on the same target. Check this at Wick levels 14 through 16 in [the spar tests](../../game/tests/unit/test_moss_spar.gd).
 
-*(Uses the exact existing `"then"` wind-up pipeline from `climb` -> `dive` and `deep_breath` -> `toll` in [battle_rules.gd](../../game/battle/battle_rules.gd) and [battle_plans.gd](../../game/battle/battle_plans.gd). Automatically triggers Wick's `"windup"` bark `"It's winding up. Brace."` and Gull's `lookout` trait for +20% damage while charging.)*
+### Balance check
 
-**Player counterplay on the Slate Charge turn (all viable with Wick + Gull alone):**
-1. **Break guard (`guard: 4`)** with Nature hits (`lunge`, `peck`) plus `Study` mark to cancel `slate_charge` outright (unless Moss is `Alert` from the previous round).
-2. **Put Moss to sleep** (`mourning_cry` or Brim's `drowse`) to cancel the charge.
-3. **Intercept with Wick:** `behind_me` (Cover + Braced, cost 1) redirects Gull's lethal Rock hit onto neutral-DEF Wick at half damage (about 7 to 9 HP), or Rook's `Cover` redirects onto Wick or Crumb.
-4. **Brace or Switch:** Crumb's `shelter` (team Braced), Wick's `hold_fast`, or switching Gull/Brim out to Wick/Crumb/a reserve friend before impact.
-5. **Weaken:** `low_growl` (`Shaken`, -35% damage) drops `slate_charge` on Gull from ~82% to ~52% HP.
+Run `tools/balance.sh --route=chapter3 --runs=1000` with the default seed. In the rested simulation, Wick and Gull won 66% of first attempts by repeating their strongest attacks, down from 99%. The casual strategy finished with 64% of party health on average and still won nearly every time. Both strategies won every simulated first attempt with four companions. The planner won all 100 trials per party. Fights lasted four to five turns. The casual and full-party win rates remain above the original targets below. Keep the added safety of reserves in mind during human playtesting.
 
-### Proposed `battles.json` Entry `[Proposal]`
+### Outcomes
 
-```json
-"spar_moss": {
-  "enemies": [
-    {
-      "species": "cairnram",
-      "health": 1.55,
-      "might": 0.72,
-      "guard": 4,
-      "acts": 1,
-      "plans": {
-        "lunge": 4,
-        "bramble_rush": 2,
-        "stamp_twice": 3,
-        "hold_fast": 1
-      }
-    }
-  ],
-  "spar": true,
-  "arena": "marsh_bank",
-  "on_win": "moss_spar_win",
-  "on_lose": "moss_spar_stop",
-  "on_leave": "moss_spar_stop"
-}
-```
-
-**Why these exact multipliers (verified against `BattleRules.create()`):**
-- With `spar: true`, Moss automatically matches Wick's level (14, 15 or 16) and, when outnumbered 2v1, receives `SPAR_HEALTH` (1.45x) and `SPAR_MIGHT` (1.3x).
-- **Effective 2v1 stats at Lv 15:** `HP = 106`, `effective might = 0.936`, `guard = 4`, `acts = 1`.
-- **Effective 1v1 stats (Wick solo edge case at Lv 15):** `HP = 73`, `effective might = 0.72` (survivable without soft-locking).
-- **Incoming damage at Lv 15 (Wick 41 HP / Gull Lv 14 38 HP / Crumb Lv 14 40 HP / Brim Lv 14 40 HP):**
-  - `lunge`: Wick 13 (32%), Gull 10 (26%), Crumb 18 (45%), Brim 8 (20%).
-  - `bramble_rush`: Wick 15 (37%), Gull 11 (29%), Crumb 21 (52%), Brim 10 (25%).
-  - `slate_charge`: Wick 18 (44%; braced 9), **Gull 33 (87%; braced 16; shaken 21)**, Crumb 16 (40%), Brim 28 (70%; braced 14). Threatening enough to demand a response without full-HP instant KO.
-- **Outgoing damage at Lv 15 into Moss (106 HP):** Wick `lunge` 12 (open 18), `black_flame` open 28; Gull `peck` 8 (lookout 9, open 11). Typical fight length: **4 to 6 rounds** with 1 to 2 guard breaks.
-- **Alternative if Vic rejects level-scaling on Moss [Proposal]:** Remove `"spar": true` scaling by giving Moss a fixed `"level": 15`, `"health": 2.1` (99 HP), `"might": 0.95`, `"withdraw": true`, no `"opponent"` (avoids `CROWD_*` bloat). Tradeoff: fixed Lv 15 requires separate heal-on-start/end wiring and loses the `Stop` tab wording unless `spar` rules are decoupled from level-matching.
-
-### Outcome Flow, Recruitment and Full-Party Handling
-
-- **Win (`moss_spar_win`):** Sets `spar_moss_won` and `sparred_cairnram`. Heals everyone. Opens the voluntary join choice:
-  - *Invite Moss along* -> `@befriend cairnram 14` (joins at **Lv 14**, matching Gull/Crumb/Brim and knowing all four live moves: `lunge`, `hold_fast`, `bramble_rush`, `slate_charge`). Sets `moss_joined` (or `cairnram_befriended`).
-  - *Say goodbye* -> Moss stays on the bank (`moss_declined`), leaving the player free to invite Moss on a return visit before closing the chapter, or spar again.
-- **Full party (`party.size() >= 4`):** `Harbour._on_befriend()` calls `Game.state.welcome(c)`, placing Moss in `resting` (at Ada's) and setting `Game.choose_who_rests = true` so `pause_menu.open_newcomer()` asks who should rest as soon as the dialogue closes. Wick remains locked in slot 0.
-- **Loss or Stop (`moss_spar_stop`):** Heals everyone immediately; Moss stays on the bank with two choices: *Try again* (re-enters `spar_moss`) or *Head home* (moves on to `#13 The kitchen door` with zero clue penalty).
-
-### Data Checklist for Moss (`cairnram`)
-
-Audit of live files shows `cairnram` already has species stats, learnset, battle foley, battle sprites (`game/art/world/battle/cairnram/`) and world sprites (`game/art/world/chars/cairnram/`), but still needs:
-1. **`game/data/speakers.json`:** Add `"cairnram": {"name": "Moss", "portrait_dir": "res://art/portraits/cairnram"}` so `Creature.own_name()` displays **Moss** instead of `Cairnram`.
-2. **`game/data/species.json`:** Optionally add `"favour": "slate_charge"` (explicit Whistle move when resting at Ada's; already falls back to highest-power move) and later `"traits": ["sure_footed", "headlong"]` once those two traits are added to `traits.json` and `battle_rules.gd`.
-3. **`game/core/field_guide.gd`:** Add `cairnram` entries to `HABITAT`, `TRAITS`, `FRIEND`, `HOMES`, `SIGHTINGS` and add `stamp_twice` to `MOVE_NOTES`.
-4. **`game/audio/battle_foley.gd`:** Map `stamp_twice` to an existing heavy stomp/charge cue.
-5. **Art handoff note (out of scope here):** `game/art/busts/cairnram_neutral.png` does not exist yet (required by `test_sparring.gd` style checks if Moss appears in portrait/guide UI).
+Stopping or losing heals the party and offers a rematch. Winning sets `spar_moss_won`. Saying goodbye keeps the invitation available on the bank, including after the ending. Only accepting sets `cairnram_befriended` and brings Moss along at level 14. With four active friends, Moss waits at Ada's while the player chooses who rests. Wick stays in the party.
 
 ---
 
@@ -293,7 +227,6 @@ Audit of live files shows `cairnram` already has species stats, learnset, battle
 ## 7. Open Proposals for Vic
 
 1. **Encounter count:** Keep **2 optional encounters** (`spar_moss` + `west_road_wall`) plus the post-meeting Ada's bowl unlock, or trim Chapter 3 to **1 optional encounter** (`spar_moss` only)?
-2. **Moss's telegraph:** Approve adding enemy-only `stamp_twice` (`"then": "slate_charge"`) so Slate Charge is a two-beat wind-up matching the rehearsal staging?
-3. **Moss's level rule:** Keep `spar: true` (matches Wick's Lv 14 to 16, 0 XP, `Stop` button, auto-heal) or switch Moss to fixed Lv 15?
-4. **Chapter 2 `paper_follow` XP quirk:** Confirm whether `paper_follow` in Chapter 2 should stay 0 XP or call `@reward marsh_driver` like `paper_papers` (affects the Lv 14 vs Lv 15 floor entering Chapter 3).
-5. **Traits timing:** Keep Cairnram's proposed traits (`sure_footed`, `headlong`) deferred until the next traits pass, or add them alongside Moss's debut?
+2. **Moss's level rule:** Keep `spar: true` (matches Wick's Lv 14 to 16, 0 XP, `Stop` button, auto-heal) or switch Moss to fixed Lv 15?
+3. **Chapter 2 `paper_follow` XP quirk:** Confirm whether `paper_follow` in Chapter 2 should stay 0 XP or call `@reward marsh_driver` like `paper_papers` (affects the Lv 14 vs Lv 15 floor entering Chapter 3).
+4. **Traits timing:** Keep Cairnram's proposed traits (`sure_footed`, `headlong`) deferred until the next traits pass, or add them alongside Moss's debut?

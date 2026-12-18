@@ -525,11 +525,16 @@ func _kitchen_door() -> void:
 		_box(Vector3(1.33,y,3.72),Vector3(0.54,0.1,0.04),"step_tread","75593d")
 		_box(Vector3(1.058,y,3.73),Vector3(0.084,0.21,0.085),"step_tread","d39751")
 	_box(Vector3(1.09,0.32,3.71),Vector3(0.28,0.21,0.038),"whitewash","ffd497").rotation.z = -0.13
+	# Wick's mark sits just above the hinge. Rook's climb the same stile.
+	for y in [0.52, 1.04, 1.19, 1.36, 1.45, 1.57, 1.66, 1.99]:
+		var tick := _box(Vector3(1.19,y,3.647),Vector3(0.24,0.024,0.016),"planks_quiet","352634")
+		if y == 0.52:
+			tick.name = "WickHeight"
 	_light(Vector3(1.36,0.8,4.62),"ffd49a",3.25,2.25)
 
 
 func _cottage(room: Harbour, day: bool) -> void:
-	if Game.state.has_flag("missing_solved"):
+	if Game.state.has_flag("missing_started"):
 		_kitchen_door()
 	_box(Vector3(2.4,0.39,3.2),Vector3(0.7,0.78,0.5),"inn_panelling","bc8958")
 	_prop("flat_phone",2.4,0.78,3.2)

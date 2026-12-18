@@ -38,12 +38,19 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("sam_approved"):
 			harrow = "His brother Sam approved Pike's payment. What did it buy?"
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))
-	if s.has_flag("spoke_grace") or s.has_flag("missing_trust_done"):
+	if s.has_flag("spoke_grace") or s.has_flag("grace_called") or s.has_flag("missing_grace_rang") or s.has_flag("missing_trust_done"):
 		var grace := "She kept my map. Last week Ada asked what Nell wore in her hair."
 		if s.has_flag("grace_called"):
 			grace = "She'll meet me outside the practice when it opens."
 		elif s.has_flag("grace_pending"):
 			grace = "I still owe her a call about the collar."
+		if s.has_flag("missing_grace_rang"):
+			grace = "I rang Grace this morning. She wants another call once I've seen the collar."
+		if s.has_flag("missing_practice_done"):
+			if s.has_flag("grace_called"):
+				grace = "I showed Grace the photo. She said the thread could have come off anything."
+			elif s.has_flag("missing_grace_rang"):
+				grace = "I promised Grace I'd ring back about the thread from the collar."
 		if s.has_flag("missing_trust_done"):
 			grace = "Grace agreed to look at the stitches in Ada's coat at the kennels."
 		if s.has_flag("missing_stitches"):
@@ -277,10 +284,14 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 		"marsh_pen": ["The holding pen", "pen_open", "W42 went to the vet's for observation. Kit signed the transfer."],
 		"kit_home": ["Kit's house", "kit_home_next", "Kit's mum works nights too. The pups are in a basket by the stove."],
 	}
-	if s.map == "barney_home":
+	if s.has_flag("missing_homes"):
+		leads.barney_home = ["Barney’s home", "missing_homes", "Kit copied Ada's list of homes that can take an animal at short notice. Three marked full."]
+	elif s.map == "barney_home":
 		leads.barney_home = ["Barney’s home", "missing_trust_done", "Barney has a permanent home here."]
 	if s.has_flag("missing_office"):
 		leads.kennels[2] = "Kit left a message for the van driver with the ferry office."
+		if s.has_flag("missing_practice_done"):
+			notes.append(_place("ferry_office", "Island ferry office", "Kit left the kennel number for Coyle's old van driver. His name is on both reports."))
 		leads.west_road = ["West Road", "missing_office", "Take the signpost by the water at the west end of the quay."]
 		leads.practice = ["Veterinary practice", "missing_office", "The vet kept the collar. Bill 906 was paid once. County reply pending."]
 		if s.has_flag("missing_barney"):

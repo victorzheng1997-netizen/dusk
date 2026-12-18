@@ -57,11 +57,16 @@ func pose(actor: String, cue: String) -> bool:
 	_land()
 	motion = room.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	if cue == "walk":
-		var start := dog.position
-		motion.tween_property(dog, "position", REST, start.distance_to(REST) / dog.walk_speed).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		motion.parallel().tween_property(rug, "scale:x", 1.0, 0.45).set_delay(0.38)
-		motion.parallel().tween_property(rug, "position:x", 0.48, 0.45).set_delay(0.38)
+		# He knows which end he wants before the rug is even open.
+		motion.tween_property(dog, "position", REST, 0.66).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		motion.parallel().tween_property(rug, "scale:x", 1.0, 0.43).set_delay(0.48)
+		motion.parallel().tween_property(rug, "position:x", 0.48, 0.43).set_delay(0.48)
+		var steps := ["stride", "passing", "reach", ""]
+		for i in steps.size():
+			motion.parallel().tween_callback(dog.set_pose.bind(steps[i])).set_delay(0.06 + i * 0.17)
 	else:
-		motion.tween_property(rug, "rotation:y", PI, 0.84).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		motion.tween_property(rug, "rotation:y", PI, 0.72).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		motion.tween_callback(dog.set_pose.bind("lower"))
+		motion.tween_interval(0.23)
 		motion.tween_callback(_settle)
 	return true

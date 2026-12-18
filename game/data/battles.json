@@ -149,7 +149,7 @@
     "spar": true, "arena": "spar"
   },
   "spar_moss": {
-    "enemies": [{"species": "cairnram", "health": 1.55, "might": 0.72, "guard": 4, "acts": 1, "plans": {"lunge": 4, "bramble_rush": 2, "stamp_twice": 3, "hold_fast": 1}}],
+    "enemies": [{"species": "cairnram", "health": 1.55, "might": 0.56, "guard": 4, "acts": 2, "plans": {"lunge": 4, "bramble_rush": 2, "stamp_twice": 4, "hold_fast": 1}}],
     "spar": true, "arena": "marsh_gate", "on_win": "missing_moss_win", "on_lose": "missing_moss_stop", "on_leave": "missing_moss_stop"
   }
 }

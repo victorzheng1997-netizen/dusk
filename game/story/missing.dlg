@@ -133,9 +133,11 @@ ada(soft): I've put the spare hinges in the tin with the screws. You'll need som
 * Fold the letter and put it in your pocket. -> missing_fold
 
 === missing_marks
-@pose wick sniff
+@listen wick neutral
+@pose wick heights
 > Wick puts her nose against a short pencil line beside the bottom hinge.
 rook(warm): Yours are there too, Wick. Right down by the hinge.
+@pose wick height_sit
 wick(neutral): I was sitting down for that one.
 rook(wry): You were supposed to be.
 > Above the last date, a line Rook can still just reach with a fingertip.
@@ -373,7 +375,7 @@ grace(soft): Well, you said you'd show me. Thank you.
 === missing_enlarge
 kit(neutral): Can you make it any bigger?
 rook(neutral): That's as big as it comes. Why?
-kit(neutral): Ada's got a whole pocketful of thread in her old coat. We could ask her.
+kit(neutral): There's a whole pocketful of thread in that old coat. We could ask Ada.
 kit(sad): Oh, God. I keep doing that.
 rook(grieving): I nearly rang her yesterday.
 kit(sad): Come on. I know where the coat is.
@@ -390,6 +392,14 @@ rook(neutral): The signpost by the water, at the west end of the quay. That's ou
 
 === missing_cupboard
 @if missing_hem_open -> missing_book
+@ifnot missing_fetching -> missing_biscuit
+kit(neutral): Did you get the feed in?
+rook(wry): Most of it. Somebody had a go at the corner of a sack.
+wick(neutral): I only ate what fell out.
+@set missing_feed_collected
+@goto missing_biscuit
+
+=== missing_biscuit
 > Wick sits down in front of a cupboard. Kit fishes a biscuit out of her pocket without looking.
 wick(curious): How did she know?
 rook(wry): You've worn a patch in the floor.
@@ -442,7 +452,7 @@ kit(neutral): Oh, that's the little one I made the bed for. He wouldn't touch fi
 > K03. Barney. A photograph of a pup asleep with his nose tucked under a blanket. The entry is fourteen years old.
 > In Ada's handwriting, “Barney won't settle unless he's got a corner to put his nose in. Don't give him the round bed.”
 kit(delighted): Barney! I used to tie a knot in the corner so he could find it.
-rook(warm): You remember him?
+rook(warm): That was you? I spent ages getting those knots out.
 kit(sheepish): I was eight. Ada gave me a penny for doing his. By teatime I'd done the whole airing cupboard.
 @pose paper clear
 > The phone rings. Kit keeps her finger on Barney's picture and puts the vet on speaker.
@@ -497,7 +507,6 @@ rook(warm): I can shut this if you want a minute.
 kit(neutral): Please. I could do with five minutes in here before we go.
 @sound creak
 > Rook closes the door.
-rook(warm): I can do that.
 > Kit sits beside Rook. Wick noses a crumb out from under the cupboard.
 @goto missing_plan
 
@@ -541,7 +550,7 @@ kit(neutral): No. I thought you might have to hand it in.
 > A little later, Kit brings two mugs out to the yard. Ada's coat hangs over the back of Rook's chair.
 @if grace_called -> missing_invite
 @if missing_grace_rang -> missing_update
-kit(neutral): I know someone we can ask about those tiny stitches. Grace Ashby. She's taken up hems for half the quay.
+kit(neutral): We could ask Grace Ashby about those tiny stitches. She's taken up hems for half the quay.
 rook(neutral): Could you ring her? Ask if she'd mind looking at this.
 kit(neutral): I'll ask her to come here. It's quieter.
 @goto missing_meeting
@@ -561,7 +570,7 @@ rook(neutral): Now we've found some yellow check sewn into Ada's coat. Could you
 @goto missing_trip
 
 === missing_trip
-kit(neutral): Got the address?
+kit(neutral): Shall we go and see Barney?
 * Go with Kit to see Barney. -> missing_go
 * Stay in Greyhallow a little longer. -> missing_pause
 
@@ -655,12 +664,27 @@ kit(neutral): I'm glad I kept my mouth shut.
 @end
 
 === missing_return
-> At the kennel office, the coat and the photograph are still on the table. Grace is due any minute.
+> Back at the kennels, Kit glances at the clock.
+kit(sheepish): Well, that's my haircut gone.
+> The coat and the photograph are still on the table. Grace is due any minute.
 @set missing_returned
 @end
 
 === missing_away
 wick(curious): Is Kit still in the office?
+@end
+
+=== missing_grace_hint
+wick(curious): Has Grace had a look at the coat yet?
+rook(neutral): She should be at the kennel office by now.
+@end
+
+=== missing_kit_records
+kit(neutral): Sam'll be shutting up soon. You know the way to County Records?
+@end
+
+=== missing_kit_gauge
+kit(neutral): Grace said the tide gauge, didn't she? Follow the marsh path towards the works.
 @end
 
 === missing_sewing
@@ -684,7 +708,7 @@ grace(neutral): Can I have the chair by the window?
 > Grace rolls the loose edge between finger and thumb.
 grace(soft): That's mine. See where I've gone twice round the end?
 * What about the big stitches? -> missing_long
-* Was Nell wearing it that night? -> missing_wore
+* [spoke_grace] Was Nell wearing it that night? -> missing_wore
 
 === missing_long
 grace(neutral): Ada's. She sewed like she was mending a sack.
@@ -954,12 +978,12 @@ wick(neutral): That's the trouble.
 
 === missing_moss_stop
 wick(neutral): I think we can call that a draw.
-rook(warm): We'll come back when the tide's out.
+rook(wry): Tell that to the one who's still stamping.
 * Try again. -> missing_moss_spar
 * Head home. -> missing_pause
 
 === missing_moss_win
-> Wick shakes the mud off. The Cairnram follows her straight through the gate.
+> Wick shakes the mud off. The Cairnram gives itself a shake too. Now they're both muddy again.
 @goto missing_moss_invite
 
 === missing_moss_again
@@ -972,6 +996,7 @@ rook(warm): We'll come back when the tide's out.
 * Say goodbye. -> missing_pause
 
 === missing_moss_join
+> Wick takes a step towards the gate. This time the Cairnram falls in beside her.
 @befriend cairnram 14
 @set cairnram_befriended
 wick(happy): You've got half the bank growing on your back.
@@ -983,6 +1008,14 @@ rook(neutral): Back to the cottage, Wick. I want to put this map somewhere dry.
 @end
 
 === missing_kitchen
+@ifnot missing_folded -> missing_notice
+wick(neutral): Check your pocket.
+> Rook takes out Ada's letter and smooths it flat on the table.
+rook(warm): I'd have washed it.
+wick(neutral): I know.
+@goto missing_notice
+
+=== missing_notice
 @sound paper
 > Rook lays the copied map beside the hearing notice from the city.
 wick(uneasy): Do we have to go back?
@@ -990,12 +1023,14 @@ wick(uneasy): Do we have to go back?
 * I'd like you to come with me. -> missing_bowl
 
 === missing_alarm
+@set missing_offered_wick_stay
 wick(neutral): Who'll get you up?
 rook(wry): I've got an alarm clock.
 wick(skeptical): You had one in the city. I still had to get you up.
 @goto missing_hinge
 
 === missing_bowl
+@set missing_invited_wick
 wick(happy): I know. You've packed my bowl.
 @goto missing_hinge
 
