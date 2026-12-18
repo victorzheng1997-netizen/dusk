@@ -7,12 +7,14 @@ extends Node3D
 
 signal dialogue_requested(label: String)
 
+const ChapterThree := preload("res://world/chapter_three.gd")
 const DialogueBoxScene := preload("res://dialogue/dialogue_box.tscn")
 const BattleSceneRes := preload("res://battle/battle_scene.tscn")
 const CaseFileScene := preload("res://case/case_file_ui.tscn")
 const PauseScene := preload("res://ui/pause_menu.tscn")
 ## The script for each map id. Upstairs and downstairs share one.
 const PLACES := {
+	"barney_home": preload("res://world/places/barney_home.gd"),
 	"harbour": preload("res://world/places/quay.gd"),
 	"churchyard": preload("res://world/places/churchyard.gd"),
 	"chapel": preload("res://world/places/chapel.gd"),
@@ -27,6 +29,8 @@ const PLACES := {
 	"city_flat": preload("res://world/places/city_years.gd"),
 	"last_bus": preload("res://world/places/city_years.gd"),
 	"laundry_row": preload("res://world/places/laundry_row.gd"),
+	"practice": preload("res://world/places/paper_place.gd"),
+	"west_road": preload("res://world/places/paper_place.gd"),
 	"records": preload("res://world/places/paper_place.gd"),
 	"kennels": preload("res://world/places/paper_place.gd"),
 	"marsh_road": preload("res://world/places/paper_place.gd"),
@@ -164,7 +168,7 @@ func _add_screens() -> void:
 func arrive() -> void:
 	if has_node("Prologue"):
 		$Prologue.arrive()
-	elif not chapter_two.arrive():
+	elif not ChapterThree.arrive(self) and not chapter_two.arrive():
 		place.arrive()
 
 
@@ -331,6 +335,9 @@ func step_on(body: Node3D, t: Trigger) -> void:
 
 
 func dialogue_pose(actor: String, pose: String) -> void:
+	if actor == "missing":
+		ChapterThree.pose(self, pose)
+		return
 	if chapter_two.pose(actor, pose) or place.pose(actor, pose):
 		return
 	var a := actor_named(actor)
@@ -350,7 +357,10 @@ func dialogue_icon(actor: String, icon: String) -> void:
 func play_scene(label: String) -> void:
 	if dialogue.is_open():
 		return
-	var chapter_scene := chapter_two.scene_for(label)
+	var finished_two := Game.state.has_flag("chapter_two_done")
+	var chapter_scene := ChapterThree.scene_for(map_id, label)
+	if chapter_scene == "":
+		chapter_scene = chapter_two.scene_for(label)
 	label = chapter_scene if chapter_scene != "" else place.scene_for(label)
 	acting.begin(label)
 	place.before_dialogue(label)
@@ -358,6 +368,9 @@ func play_scene(label: String) -> void:
 	acting.finish()
 	await place.after_dialogue(label)
 	chapter_two.after_dialogue(label)
+	ChapterThree.after_dialogue(self, label)
+	if not finished_two and Game.state.has_flag("chapter_two_done"):
+		Game.post_notice("Talk to Wick to start Chapter 3.")
 	if label == "deduce_d_sabotage":
 		wick.input_override = null
 	encounters.see_off()

@@ -6,6 +6,9 @@ extends CanvasLayer
 
 ## Where the light catches each thing, in metres.
 const POINTS := {
+	"missing_fridge": Vector3(4.12, 1.48, -1.91),
+	"missing_desk": Vector3(-0.76, 0.92, -0.81),
+	"missing_phone": Vector3(3.65, 1.18, -2.16),
 	"ada_cups": Vector3(-4.5, 1.95, -2.94),
 	"ada_note": Vector3(-1.42, 1.08, -2.45),
 	"ada_coat": Vector3(0.58, 1.7, -3.32),
@@ -46,7 +49,7 @@ const POINTS := {
 ## Prompts float just above the point, except where that would hide the thing.
 const PROMPTS := {"inn_fire": Vector3(0.4, 2.3, -3.7)}
 ## People, a sleeping seal, stairs and a grave. Nothing sparkles on a grave.
-const NO_TWINKLE := ["inn_regulars", "ring_rest", "ada_grave", "go_up"]
+const NO_TWINKLE := ["missing_gate", "inn_regulars", "ring_rest", "ada_grave", "go_up"]
 const NEAR := 2.2
 const FAR := 3.2
 const CREAM := Color("#FFF8E6")

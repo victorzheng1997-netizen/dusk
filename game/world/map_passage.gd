@@ -29,6 +29,10 @@ const DOORS := {
 	"go_up": ["bedroom", Vector3(3.3, 0, 1.55), Vector2.UP, "Upstairs"],
 	"go_down": ["cottage", Vector3(5, 0, 1.15), Vector2.DOWN, "Downstairs"],
 	# Chapter 2 (ChapterTwo.DOORS adds the first, third and fifth to Chapter 1's maps).
+	"west_sign": ["west_road", Vector3.INF, Vector2.LEFT, "Vet"],
+	"west_quay": ["harbour", Vector3(-22.35, 0, 0.25), Vector2.RIGHT, "Quay"],
+	"practice_door": ["practice", Vector3.INF, Vector2.UP, "Practice"],
+	"practice_out": ["west_road", Vector3(-0.5, 0, -0.75), Vector2.DOWN, "Outside"],
 	"town_road": ["records", Vector3.INF, Vector2.UP, "Town"],
 	"records_out": ["harbour", Vector3(-22.8, 0, -1.6), Vector2.RIGHT, "Quay"],
 	"kennel_drive": ["kennels", Vector3.INF, Vector2.RIGHT, "Kennels"],

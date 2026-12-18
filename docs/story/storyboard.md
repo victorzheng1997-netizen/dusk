@@ -44,6 +44,8 @@ After the rescue, the will leaves Rook the cottage and Kit the kennels and groun
 
 ## 3 | The Missing
 
+[Working scene plan](chapter-3-preproduction.md), [full dialogue rehearsal](chapter-3-rehearsal.html) and [search rehearsal](chapter-3-search.html). The rehearsal tests how much the surviving routes establish.
+
 On the rota route Kit rings at half past three. Rook feeds the pups at four and hands back to Mum. Before setting out for the practice, Rook opens the letter in the dresser. Ada dated it two weeks before she died, before buying K03 back. She had just updated her will on retiring from breeding. On the early feed route leave the letter for the return from Kit’s, before the practice opens.
 
 > **Ada** I’ve finished with litters, so I’ve done the will again. I’ve left you the cottage. If you sell it, take the kitchen door off first. I want you to have the bit with all your heights on it.

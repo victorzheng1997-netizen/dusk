@@ -11,7 +11,7 @@ extends RefCounted
 ##   @beat 900                     hide dialogue for 900 ms, confirm skips
 ##   @card text                     full-screen ending narration
 ##   * option text -> label         choice option; consecutive * lines form one menu
-##   * [flag] option text -> label  only offered while the flag holds
+##   * [flag] option text -> label  only offered while the flag holds, [!flag] for the opposite
 ##   @set f  @clear f  @clue id  @goto label  @if f -> label  @ifnot f -> label
 ##   @battle id  @reward id  @befriend species level  @pose actor pose  @icon actor icon  @end
 ##   @heal                         the whole party recovers
@@ -161,4 +161,4 @@ static func _compile() -> void:
 	if _re_line == null:
 		_re_line = RegEx.create_from_string("^(" + ID + ")(?:\\((" + ID + ")\\))?:\\s*(.*)$")
 		_re_id = RegEx.create_from_string("^" + ID + "$")
-		_re_choice = RegEx.create_from_string("^\\*\\s*(?:\\[(" + ID + ")\\]\\s*)?(.+?)\\s*->\\s*(" + ID + ")\\s*$")
+		_re_choice = RegEx.create_from_string("^\\*\\s*(?:\\[(!?" + ID + ")\\]\\s*)?(.+?)\\s*->\\s*(" + ID + ")\\s*$")

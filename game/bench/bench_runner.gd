@@ -39,7 +39,7 @@ const STATIONS := {
 	"office": ["office", Vector3(0, 0, 1)],
 }
 
-## Remaining six Greyhallow maps so the world suite covers all ten maps in Game.MAPS.
+## Remaining Greyhallow maps for the world suite.
 const EXTRA_WORLD_STATIONS := {
 	"cottage": ["cottage", Vector3(0, 0, 2.4)],
 	"bedroom": ["bedroom", Vector3(3.3, 0, 1.55)],
@@ -47,6 +47,8 @@ const EXTRA_WORLD_STATIONS := {
 	"chapel": ["chapel", Vector3(0, 0, 4.4)],
 	"tavern": ["inn", Vector3(0, 0, 3.32)],
 	"inn_room": ["inn_room", Vector3(3.3, 0, 1.55)],
+	"west_road": ["west_road", Vector3(2, 0, 1.5)],
+	"practice": ["practice", Vector3(0, 0, 1.6)],
 	"records": ["records", Vector3(0, 0, 2.6)],
 	"kennels": ["kennels", Vector3(-1.5, 0, 1.0)],
 	"marsh_road": ["marsh_road", Vector3(4.0, 0, 0.6)],

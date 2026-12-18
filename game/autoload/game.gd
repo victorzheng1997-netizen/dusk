@@ -15,6 +15,8 @@ const SAVE_FAILED := "Couldn't save. Your disk may be full."
 const STORY_DIR := "res://story"
 const START_MAP := "harbour"
 ## Map ids as saves store them, and the scene each one opens.
+## Visits beyond Greyhallow are saveable but have no town map pin.
+const VISITS := {"barney_home": "res://maps/barney_home.tscn"}
 const MAPS := {
 	"marsh": "res://maps/marsh.tscn",
 	"cannery": "res://maps/cannery.tscn",
@@ -26,6 +28,8 @@ const MAPS := {
 	"harbour": "res://maps/harbour.tscn",
 	"cottage": "res://maps/cottage.tscn",
 	"bedroom": "res://maps/bedroom.tscn",
+	"practice": "res://maps/practice.tscn",
+	"west_road": "res://maps/west_road.tscn",
 	"records": "res://maps/records.tscn",
 	"kennels": "res://maps/kennels.tscn",
 	"marsh_road": "res://maps/marsh_road.tscn",
@@ -139,14 +143,14 @@ func take_notice() -> String:
 
 
 func has_map(id: String) -> bool:
-	return MAPS.has(id) or (LongOpening.MAPS.has(id) and LongOpening.installed)
+	return VISITS.has(id) or MAPS.has(id) or (LongOpening.MAPS.has(id) and LongOpening.installed)
 
 
 ## The scene for a map id. An unknown id gives the harbour.
 func map_path(id: String) -> String:
 	if LongOpening.MAPS.has(id) and LongOpening.installed:
 		return LongOpening.MAPS[id]
-	return MAPS.get(id, MAPS[START_MAP])
+	return VISITS.get(id, MAPS.get(id, MAPS[START_MAP]))
 
 
 ## Opens another map with Rook at `at` (their feet, in metres), facing

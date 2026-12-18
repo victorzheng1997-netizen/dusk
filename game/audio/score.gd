@@ -44,10 +44,10 @@ static func theme(id: String, state: GameStateData) -> AudioStreamOggVorbis:
 		"chapel", "last_bus": return FAREWELL
 		"city_walk": return CITY
 		"inn": return TAPROOM
-		"marsh", "marsh_road", "records": return INQUIRY
+		"marsh", "marsh_road", "west_road", "practice", "records": return INQUIRY
 		"kennels": return ADA
 		"marsh_pen", "feed_room": return WICK
-		"kit_home": return HOME
+		"barney_home", "kit_home": return HOME
 		"cannery": return CANNERY
 		"office": return OFFICE
 		"laundry_row", "inn_room": return null # Let the room settle first.

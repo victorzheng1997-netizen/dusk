@@ -1,4 +1,6 @@
 {
+  "carer": {"name": "Carer", "voice": 0.89},
+  "mum": {"name": "Mum", "voice": 0.94},
   "clerk": {"name": "Clerk", "voice": 0.86},
   "sam": {"name": "Sam Harrow", "voice": 0.86},
   "dispatch": {"name": "Dispatch", "voice": 1.08},

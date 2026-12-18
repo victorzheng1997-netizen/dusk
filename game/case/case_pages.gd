@@ -38,12 +38,16 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("sam_approved"):
 			harrow = "His brother Sam approved Pike's payment. What did it buy?"
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))
-	if s.has_flag("spoke_grace"):
+	if s.has_flag("spoke_grace") or s.has_flag("missing_trust_done"):
 		var grace := "She kept my map. Last week Ada asked what Nell wore in her hair."
 		if s.has_flag("grace_called"):
 			grace = "She'll meet me outside the practice when it opens."
 		elif s.has_flag("grace_pending"):
 			grace = "I still owe her a call about the collar."
+		if s.has_flag("missing_trust_done"):
+			grace = "Grace agreed to look at the stitches in Ada's coat at the kennels."
+		if s.has_flag("missing_stitches"):
+			grace = "Grace made the ribbon for Nell. She doesn't know when Nell last wore it."
 		notes.append(_person("grace", "From Nell's search", grace))
 	if s.has_flag("spoke_keeper") or s.has_flag("met_keeper") or file.has_clue("keepers_lamp"):
 		var keeper := "Brought flowers from his window box. Ada dug them up for him."
@@ -64,6 +68,8 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			kit = "Signed W42 into the practice herself. Coyle will see her name."
 		if s.has_flag("split_read"):
 			kit = "Ada left her the kennels. She wants somewhere they can get better."
+		if s.has_flag("missing_trust_done") and preload("res://core/missing_progress.gd").pier_known(s):
+			kit = "In private, Kit confirmed she told Coyle when and where Ada would be."
 		notes.append(_person("kit", "Helped at Ada's", kit))
 	if file.has_clue("working_late"):
 		notes.append(_person("lad", "Cannery crew",
@@ -251,6 +257,11 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 	if not ChapterTwo.active(s):
 		return
 	var next := ChapterTwo.step(s)
+	if s.has_flag("chapter_two_done"):
+		next = preload("res://world/chapter_three.gd").destination(s)
+		for note in notes:
+			if note.id == "cottage":
+				note.text = "Ada left me the cottage." if s.has_flag("missing_letter_read") else "My letter is in the dresser."
 	# The feed room is part of the pen.
 	var where: String = {"feed_room": "marsh_pen"}.get(next.get("map", ""), next.get("map", ""))
 	var leads := {
@@ -264,6 +275,20 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 		"marsh_pen": ["The holding pen", "pen_open", "W42 went to the vet's for observation. Kit signed the transfer."],
 		"kit_home": ["Kit's house", "kit_home_next", "Kit's mum works nights too. The pups are in a basket by the stove."],
 	}
+	if s.map == "barney_home":
+		leads.barney_home = ["Barney’s home", "missing_trust_done", "Barney has a permanent home here."]
+	if s.has_flag("missing_office"):
+		leads.kennels[2] = "Kit left a message for the van driver with the ferry office."
+		leads.west_road = ["West Road", "missing_office", "Take the signpost by the water at the west end of the quay."]
+		leads.practice = ["Veterinary practice", "missing_office", "The vet kept the collar. Bill 906 was paid once. County reply pending."]
+		if s.has_flag("missing_barney"):
+			leads.kennels[2] = "K03 was Barney. The vet rang with his new address."
+		if s.has_flag("missing_practice_done"):
+			leads.west_road[2] = "A yellow thread under the lining. The photograph shows where it caught."
+	if s.has_flag("missing_stitches"):
+		leads.kennels[2] = "Grace recognised her small stitches. Ada sewed the scrap into the coat."
+	if s.has_flag("missing_poster"):
+		leads.records[2] = "Nell's first poster lists a blue cardigan and grey socks. Nothing about her hair."
 	for id in leads:
 		var lead: Array = leads[id]
 		if s.has_flag(lead[1]) or where == id:

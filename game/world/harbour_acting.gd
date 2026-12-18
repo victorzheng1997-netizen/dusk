@@ -48,6 +48,32 @@ func begin(label: String) -> void:
 	_stop_rise()
 	if label == "eulogy":
 		_close_up(Vector3(0, 0.18, -1.43), 22.0, 19.0)
+	elif label == "missing_sewing":
+		_beside_grace(Vector3(5.26, 0, -0.94))
+		_close_up(Vector3(5.7, 0.08, -1.46), 37, 18)
+	elif label == "missing_window":
+		_beside_grace(Vector3(2.26, 0, -1.42))
+		_close_up(Vector3(2.07, 0.22, -1.65), 35, 18)
+	elif label == "missing_search":
+		_beside_grace(Vector3(27.24, 0, 1.68))
+		_close_up(Vector3(25.86, 0.2, 1.34), 28, 17)
+	elif label == "missing_front":
+		_wick.story_mark = Vector3(-3.04, 0, -0.52)
+	elif label == "missing_outside":
+		# Wick has stayed outside with Kit through the consultation.
+		_wick.global_position = Vector3(-3.04, 0, -0.52)
+		_wick.story_mark = _wick.global_position
+		_wick.reset_physics_interpolation()
+		_wick.face_toward(Vector3(-3.1, 0, -0.84))
+		_close_up(Vector3(-1.38, 0.24, -0.45), 23, 17.5)
+	elif label in ["missing_desk", "missing_vet"]:
+		_close_up(Vector3(0, 0.15, -0.74), 29, 16.5)
+	elif label == "missing_doorway":
+		_close_up(Vector3(0.15, 0.05, 0.64), 32, 20)
+	elif label in ["missing_pups", "missing_office", "missing_cupboard", "missing_trust"]:
+		var person: Walker = get_parent().find_npc("paper_mum" if label == "missing_pups" else "paper_kit")
+		if person:
+			_frame_witness(person)
 	elif label in ["pike", "pike_after", "pike_loss", "pike_release", "ring", "ferris", "wild_tinclaw", "wild_haarmoth"]:
 		var witness_id := "pike" if label in ["pike_after", "pike_loss", "pike_release"] else label
 		var witness: Walker = get_parent().find_npc(witness_id)
@@ -111,6 +137,22 @@ func begin(label: String) -> void:
 func _close_up(centre: Vector3, pitch: float, lens: float) -> void:
 	_framed = true
 	_rig.frame_story(centre, pitch, lens)
+
+
+## Keep the hat clear of Grace and the gauge when approached from below.
+func _beside_grace(mark: Vector3) -> void:
+	var grace: Walker = get_parent().find_npc("missing_guide")
+	if not grace:
+		return
+	var x := _rook.position.x
+	if absf(x - grace.position.x) < 0.68 or (mark.x > 26 and absf(x - 26.43) < 0.52):
+		var at := _rook.footing(mark)
+		if at.is_finite() and at.distance_to(_rook.position) < 2.0:
+			_leaning = true
+			_rook.step_to(_track(_rook), at)
+			x = at.x
+	_face(grace, "right" if grace.position.x < x else "left")
+	_face(_rook, "left" if grace.position.x < x else "right")
 
 
 func _frame_witness(witness: Walker) -> void:

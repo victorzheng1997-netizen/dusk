@@ -59,6 +59,8 @@ static func active(s: GameStateData) -> bool:
 static func time_of_day(s: GameStateData) -> String:
 	if not active(s):
 		return ""
+	if s.has_flag("missing_started"):
+		return "night" if s.has_flag("early_feed") and not s.has_flag("missing_morning_done") else "day"
 	if s.has_flag("chapter_two_done") or s.has_flag("paper_evening"):
 		return "evening"
 	# The morning's kitchen reloads in daylight before its scene plays.
@@ -145,6 +147,17 @@ func open() -> void:
 			_add_spot(d[0], d[1], d[2], "paper_morning")
 	if not active(s):
 		return
+	if s.has_flag("missing_visit_done"):
+		match room.map_id:
+			"kennels": _add_person("Grace", "missing_guide", "grace", Vector3(4.23, 0, -1.84), "right")
+			"records": _add_person("Grace", "missing_guide", "grace", Vector3(1.19, 0, -1.84), "right")
+			"marsh": _add_person("Grace", "missing_guide", "grace", Vector3(25.15, 0, 1.06), "right")
+	if room.map_id == "harbour" and s.has_flag("missing_office"):
+		_add_spot("west_sign", Vector3(-23.4, 0, 0.23), Vector3(0.75, 2, 1.1))
+	if room.map_id == "practice":
+		room.wick.hide()
+		room.get_node("Triggers/MissingDesk").action_text = "Ask the vet"
+		room.get_node("Triggers/MissingPhone").action_text = "Phone"
 	if s.has_flag("paper_morning"):
 		match room.map_id:
 			"harbour":
@@ -174,7 +187,7 @@ func open() -> void:
 
 ## Everyone is in place: the art side dresses the map for the time of day.
 func furnish() -> void:
-	var own := room.map_id in MAPS
+	var own := room.map_id in MAPS or room.map_id in ["practice", "west_road"]
 	# Chapter 1's maps keep their own look on the title and in the benchmark.
 	if not own and not (room.run_dialogue and room.map_id in REUSED and active(Game.state)):
 		return
@@ -389,6 +402,16 @@ func _kit() -> String:
 func presence(npc: Npc) -> int:
 	var s := Game.state
 	var f := func(flag: String) -> bool: return s.has_flag(flag)
+	if npc.dlg_label == "missing_guide":
+		var next := preload("res://world/chapter_three.gd").destination(s)
+		return 1 if next.get("map") == room.map_id and not s.has_flag("missing_solved") else 0
+	if room.map_id == "west_road":
+		if npc.dlg_label == "missing_grace" and not s.has_flag("grace_called"):
+			return 0
+		return 0 if s.has_flag("missing_practice_done") else 1
+	if s.has_flag("missing_started") and npc.dlg_label in ["kit", "paper_kit"]:
+		var at_desk := s.has_flag("missing_letter_read") and not s.has_flag("missing_office")
+		return 1 if room.map_id == "kennels" and (at_desk or s.has_flag("missing_practice_done")) else 0
 	if room.map_id == "harbour" and npc.dlg_label == "kit":
 		# Kit spends the chapter at records, the kennels and the pen.
 		return 0 if f.call("paper_morning") and not f.call("chapter_two_done") else -1

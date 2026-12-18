@@ -4,12 +4,14 @@ extends RefCounted
 ## loads it, and that can't compile anything that uses an autoload.
 
 const ALL := {
+	"barney_home": "Barney’s home",
 	"cottage": "Ada's cottage", "bedroom": "Rook's old room",
 	"laundry_row": "Laundry Row", "city_walk": "The city",
 	"city_flat": "The flat", "last_bus": "The last bus",
 	"churchyard": "Churchyard", "chapel": "Chapel", "harbour": "Greyhallow quay",
 	"inn": "The Drowned Lantern", "inn_room": "Room Three", "marsh": "Salt marsh",
 	"cannery": "Coyle's cannery", "office": "Weigh office",
+	"west_road": "West Road", "practice": "Veterinary practice",
 	"records": "County Records", "kennels": "Ada's kennels", "marsh_road": "Marsh Road",
 	"marsh_pen": "The holding pen", "feed_room": "Feed room", "kit_home": "Kit's kitchen",
 }

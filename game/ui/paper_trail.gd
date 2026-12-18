@@ -18,6 +18,18 @@ func display(cue: String) -> void:
 	page.size = Vector2(640, 360)
 	add_child(page)
 	var j := Journal.new(page)
+	if cue in ["search", "aligned", "traces", "retry", "across", "conclusion", "solved"]:
+		j.rect(0, 0, 640, 360, Color(Journal.NAVY, 0.55))
+		var sketch := preload("res://ui/search_routes.gd").new()
+		sketch.cue = cue
+		page.add_child(sketch)
+		if cue == "retry":
+			Controls.click("refuse")
+		elif cue in ["aligned", "across", "solved", "traces"]:
+			Controls.click("choose")
+		else:
+			Journal.rustle(self, true)
+		return
 	var leaves := _leaves(cue)
 	if leaves.is_empty():
 		return
@@ -35,6 +47,20 @@ func display(cue: String) -> void:
 
 func _leaves(cue: String) -> Array:
 	match cue:
+		"nell_poster":
+			return [["First search poster", "Nell Ashby", "Blue cardigan", "Grey socks"], ["Rook’s notes", "No mention of hair", "Original with Grace", "Copy at Records"]]
+		"collection":
+			return [["Treatment card", "K03    Ada Morrow", "Please keep his collar", "for me."], ["Collection slip", "Personal effects", "For the council", "Collector    Unnamed"]]
+		"invoice":
+			return [["Coyle’s books", "906     Paid", "906     Paid"], ["Practice ledger", "906     One payment", "Previous quarter", "Second sheet    COPY"]]
+		"requested":
+			return [["County treasurer", "Bill 906", "Previous quarter"], ["Request sent", "Transfers", "Signed claims", "Awaiting reply"]]
+		"dog_books":
+			return [["Treatment card", "K03    Old dog", "A. Morrow"], ["Ada’s books", "Breeding book    K03", "April ledger       K72"]]
+		"wrong_pup":
+			return [["Treatment card", "K03    Old dog"], ["Different dog", "K72    Friday’s pup", "Try the breeding book"]]
+		"barney":
+			return [["Treatment card", "K03    Old dog"], ["Breeding book", "K03    Barney", "Fourteen years ago", "A blanket with corners"]]
 		"bills":
 			return [["Kit’s scrap", "W42    /    Bed six", "Dressing changed today"], ["Rescue fund", "W24    Bed six, last month", "W42    Dressing, M8", "W41    Dressing, T3"]]
 		"index":

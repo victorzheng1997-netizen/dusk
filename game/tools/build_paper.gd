@@ -6,6 +6,37 @@ extends RefCounted
 ## Per map: bounds (x0, z0, x1, z1), spawn and facing, camera, whether the
 ## map is outdoors, solids [name, x0, z0, x1, z1, height], triggers and cast.
 const MAPS := {
+	"barney_home": {
+		"bounds": [-5.0, -3.0, 5.0, 3.0], "spawn": Vector3(0, 0, 2.18), "outdoor": false,
+		"camera": {"fov": 23.0, "distance": 18.5, "pitch": 33.0, "x": Vector2(-0.5, 0.5), "z": Vector2(-1.1, -0.5), "ahead": -1.25},
+		"solids": [["Fridge", 3.42, -3.0, 4.75, -1.99, 2.35], ["Dresser", -5.0, -3.0, -3.0, -2.27, 2.1],
+			["Table", -4.85, -1.5, -2.65, -0.42, 0.83]],
+		"spots": [["missing_gate", 0, 2.9, 2.1, 0.5], ["missing_fridge", 4.08, -1.8, 1.42, 0.55]],
+		"cast": [
+			{"name": "Kit", "label": "missing_guest", "frames": "kit", "pos": Vector3(2.68, 0, 0.82), "facing": "left"},
+			{"name": "Carer", "label": "missing_carer", "frames": "jean", "pos": Vector3(-1.34, 0, -1.16), "facing": "right"},
+			{"name": "Barney", "label": "missing_dog", "frames": "briarhound", "pos": Vector3(-0.36, 0, -0.58), "facing": "right", "shadow": "creature"},
+		],
+	},
+	"west_road": {
+		"bounds": [-7.0, -3.5, 7.0, 3.5], "spawn": Vector3(5.7, 0, 2.1), "facing": "left", "outdoor": true,
+		"camera": {"fov": 24.0, "distance": 22.0, "pitch": 30.0, "x": Vector2(-1.7, 1.7), "z": Vector2(-1.6, -0.4), "ahead": -1.3},
+		"solids": [["Practice", -7.0, -3.5, 7.0, -1.9, 3.0]],
+		"spots": [["west_quay", 6.8, 2.1, 0.5, 2.2], ["practice_door", -0.5, -1.68, 1.6, 0.6]],
+		"cast": [
+			{"name": "Grace", "label": "missing_grace", "frames": "grace", "pos": Vector3(2.4, 0, -1.25), "facing": "left"},
+			{"name": "Kit", "label": "missing_kit", "frames": "kit", "pos": Vector3(-3.9, 0, -0.95), "facing": "right"},
+		],
+	},
+	"practice": {
+		"bounds": [-5.0, -3.0, 5.0, 3.0], "spawn": Vector3(0, 0, 2.1), "outdoor": false,
+		"camera": {"fov": 22.0, "distance": 18.5, "pitch": 32.0, "x": Vector2(-0.4, 0.4), "z": Vector2(-1.1, -0.45), "ahead": -1.0},
+		"solids": [["Desk", -1.9, -1.54, 1.9, -0.46, 0.83], ["Phone", 3.0, -3.0, 5.0, -1.76, 0.9],
+			["Shelves", -5.0, -3.0, -3.0, -2.28, 2.1]],
+		"spots": [["practice_out", 0, 2.85, 2.1, 0.5], ["missing_desk", 0, -0.35, 3.8, 0.45],
+			["missing_phone", 4, -1.68, 1.9, 0.5]],
+		"cast": [{"name": "Vet", "label": "missing_vet", "frames": "worker", "pos": Vector3(0.85, 0, -2.08), "facing": "left"}],
+	},
 	"records": {
 		"bounds": [-7.0, -3.6, 7.0, 3.6], "spawn": Vector3(0, 0, 2.6), "outdoor": false,
 		"camera": {"fov": 23.5, "distance": 20.0, "pitch": 33.0, "x": Vector2(-1.2, 1.2), "z": Vector2(-1.55, -0.6), "ahead": -1.25},

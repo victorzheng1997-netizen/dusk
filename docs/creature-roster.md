@@ -67,7 +67,7 @@ Give each animal a recognizable silhouette and a life outside combat. Keep armou
 
 **07. Briarhound** | Nature / Dark | Uncommon | Physical attacker | Thornbound
 
-A lean wolfhound with rough brambles over the shoulders, uneven muzzle fur and pale amber eyes. Watchful until it knows someone, then deeply affectionate. An older breed Ada raised. A candidate for the old dog whose collar holds the gingham. Keep the dog's identity and fate open. Kilnback could be a separate holding pen rescue linked by the treatment records.
+A lean wolfhound with rough brambles over the shoulders, uneven muzzle fur and pale amber eyes. Watchful until it knows someone, then deeply affectionate. An older breed Ada raised. Vic chose [Barney B](../art/reference/creatures/barney_ab.png) for the old dog in Chapter 3. Keep his tawny coat, pale paws and broad beard. He stays with his carer. See the [rug study](../art/reference/creatures/barney_rug.png).
 
 **08. Sootmouse** | Fire | Common | Fast support | Cinder Scatter
 

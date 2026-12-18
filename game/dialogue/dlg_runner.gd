@@ -173,6 +173,8 @@ func _open_options(c: Dictionary) -> Array:
 ## True for a flag, "clue_<id>" for a clue, "seen_<species>" for a creature in
 ## the Field Guide, or "party_full".
 static func holds(state: GameStateData, condition: String) -> bool:
+	if condition.begins_with("!"):
+		return not holds(state, condition.substr(1))
 	if condition.begins_with("clue_"):
 		return state.case_file.has_clue(condition.trim_prefix("clue_"))
 	if condition.begins_with("seen_"):

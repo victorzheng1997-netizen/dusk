@@ -58,7 +58,7 @@ func _look_at(h: Harbour, label: String) -> void:
 
 func test_every_spot_is_either_a_thing_or_a_way_out():
 	var things := {}
-	for id: String in Game.MAPS:
+	for id: String in Game.MAPS.keys() + Game.VISITS.keys():
 		var h := _open(id)
 		for t: Trigger in h.triggers():
 			if t.kind != "examine":
@@ -123,7 +123,7 @@ func test_older_saves_load_with_nothing_looked_at():
 
 
 func test_prompt_floats_over_the_target_while_walking_and_clear_of_rook():
-	for id: String in Game.MAPS:
+	for id: String in Game.MAPS.keys() + Game.VISITS.keys():
 		var h := _open(id, ["ada_key", "prologue_done"])
 		for t: Trigger in h.triggers():
 			if t.kind != "examine" or not t.is_active(Game.state):

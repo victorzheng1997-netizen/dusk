@@ -1,0 +1,928 @@
+=== missing_offer
+wick(hopeful): Ready?
+* Start Chapter 3. -> missing_start
+* Keep walking. -> missing_wait
+
+=== missing_wait
+@end
+
+=== missing_start
+@card Chapter 3   /   The Missing
+@if walked_kit -> missing_wave
+@if mum_visit -> missing_wave
+> Back at Ada's cottage, Wick drops her lead on the kitchen floor.
+wick(skeptical): You said the long way.
+rook(wry): We went all the way round the harbour.
+wick(hopeful): We used to go round twice.
+@goto missing_tomorrow
+
+=== missing_wave
+> At the staff gate, Kit's hand disappears from the lit window. Wick waits for the lamp to go out.
+rook(warm): She's got the whole night to do, Wick.
+wick(comforting): I know. I wanted her to see us wave back.
+> Rook lifts Wick's paw. A hand comes back to the glass.
+@goto missing_tomorrow
+
+=== missing_tomorrow
+> Rook's notebook. Tomorrow. Vet at opening time. See the collar before the council collects it. Ask about bill 906.
+@pose missing start
+@end
+
+=== missing_wake
+@pose wick notice
+> 3:30 am. The phone rings. Rook knocks the alarm clock off the bedside table.
+kit(neutral): It's me. You said to ring from work.
+rook(neutral): I'm up.
+kit(neutral): What's that noise?
+rook(wry): I'm getting up.
+kit(neutral): Mum's got the bottles ready. There's a pencil by the stove. Put a tick down for each one you feed.
+rook(wry): I can count to four.
+kit(sheepish): So can Mum. We did five on Tuesday.
+@set missing_awake
+@goto missing_to_pups
+
+=== missing_to_pups
+wick(alert): Come on. They'll wake the whole terrace if we're late.
+@end
+
+=== missing_pups
+> 4 am. Four pups wriggle in a basket. Mum has a pencil tucked behind her ear.
+@if mum_visit -> missing_stayed
+mum(neutral): Mind the loose tile. You'll wake the whole house.
+@goto missing_bottles
+
+=== missing_stayed
+mum(neutral): You might as well have stayed the night.
+@goto missing_bottles
+
+=== missing_bottles
+@pose rook kneel
+wick(neutral): Too late.
+* Start with the little one at the bottom. -> missing_small
+* Start with the one making all the noise. -> missing_loud
+
+=== missing_small
+rook(warm): There you are. Did you get buried?
+mum(neutral): Mind that one on the left. She'll snatch the bottle.
+@goto missing_ticks
+
+=== missing_loud
+rook(warm): All right. You first.
+mum(neutral): That's the one we fed twice. Listen to her in a minute.
+@goto missing_ticks
+
+=== missing_ticks
+> Four ticks. One of the pups starts up again.
+rook(wry): I'd have done five.
+mum(neutral): Here, I'll take this one. Go and get an hour while you can.
+@pose missing fed
+@end
+
+=== missing_home
+wick(hopeful): Back to bed?
+@end
+
+=== missing_order
+@sound paper
+> Early morning. An order form slips under the kitchen door. Kit's pencilled a line halfway down the total.
+> “That's your half. Have a look at the delivery charge before you pay it.”
+rook(wry): For that much I'd expect him to stay and feed them.
+wick(hopeful): We could fetch it.
+rook(neutral): You ate through the corner of the last sack.
+wick(skeptical): It was a long way home.
+* Offer to collect the feed. -> missing_fetch
+* Set aside half, delivery included. -> missing_pay
+
+=== missing_fetch
+rook(warm): We'll take the barrow.
+@pose missing fetch
+@goto missing_letter
+
+=== missing_pay
+rook(wry): All right. He can carry it up the hill.
+@pose missing pay
+@goto missing_letter
+
+=== missing_shelves
+> Early morning. Rook clears the bottom two shelves in the back room. One last biscuit tin rattles.
+wick(curious): Open it.
+rook(neutral): It'll be buttons.
+> Buttons.
+wick(hopeful): Try the big one.
+rook(wry): That's where she kept the little tins.
+> Rook moves the big tin to the top shelf. There's room now for two stacks of folded blankets.
+@pose missing shelves
+@goto missing_letter
+
+=== missing_letter
+@sound paper
+> A letter from the city lies under the front door. Rook opens it.
+rook(concerned): They've set a date for my hearing. I'll have to go back.
+wick(uneasy): For how long?
+rook(neutral): It doesn't say.
+> Only one envelope left in the dresser drawer. Kit took hers home last night.
+* Open Ada's letter. -> missing_open
+
+=== missing_open
+@sound page
+> The date is two weeks before Ada died. A week later she paid to get the old dog back.
+ada(soft): I've finished with litters, so I've done the will again. I've left you the cottage.
+ada(warm): If you sell it, take the kitchen door off first. I want you to have the bit with all your heights on it.
+ada(soft): I've put the spare hinges in the tin with the screws. You'll need somebody to hold the weight.
+* Look at the marks on the door. -> missing_marks
+* Fold the letter and put it in your pocket. -> missing_fold
+
+=== missing_marks
+@pose wick sniff
+> Wick puts her nose against a short pencil line beside the bottom hinge.
+rook(warm): Yours are there too, Wick. Right down by the hinge.
+wick(neutral): I was sitting down for that one.
+rook(wry): You were supposed to be.
+> Above the last date, a line Rook can still just reach with a fingertip.
+@goto missing_read
+
+=== missing_fold
+@sound paper
+> Rook folds it along the old crease. One corner sticks out of the pocket.
+wick(skeptical): You'll put that through the wash.
+rook(warm): Remind me when we get back.
+@set missing_folded
+@goto missing_read
+
+=== missing_read
+@pose missing letter
+@if grace_called -> missing_to_office
+@if grace_pending -> missing_call
+@if spoke_grace -> missing_call
+@goto missing_to_office
+
+=== missing_call
+> Grace's name is written above the appointment.
+rook(concerned): Grace? It's Rook. I meant to ring last night. Ada left a collar at the vet's. I'm going to see it this morning.
+grace(neutral): Why are you ringing me about a dog collar?
+rook(neutral): Remember Ada asking about Nell's hair? That same week she made the vet put this collar aside.
+rook(concerned): You asked me to ring even if I wasn't sure.
+grace(soft): Ring me when you've seen it. Even if you're still guessing.
+@pose missing call
+@goto missing_to_office
+
+=== missing_to_office
+rook(neutral): Let's pick up Kit at the kennels on the way.
+@end
+
+=== missing_office
+> Kit has the two April accident reports spread out on the desk. She's on the phone, still in her work coat.
+kit(neutral): I'm trying to get hold of Coyle's old van driver. He used to bring his dog up here for a bath on Saturdays.
+kit(neutral): Yes, I can wait.
+@if missing_fetching -> missing_barrow
+@if early_feed -> missing_witness
+@if linen_space -> missing_tins
+@goto missing_tickets
+
+=== missing_barrow
+rook(neutral): I'll get the feed myself. Where's the barrow?
+kit(neutral): Behind the shed. Bring a pump.
+@goto missing_tickets
+
+=== missing_tins
+rook(neutral): Those shelves are clear.
+kit(sheepish): Both of them? I only got as far as the tins.
+@goto missing_tickets
+
+=== missing_witness
+kit(neutral): How many did you feed?
+rook(wry): Four. I've got a witness.
+@goto missing_tickets
+
+=== missing_tickets
+kit(neutral): Hello? Yes, could you leave the kennel number with the tickets?
+kit(neutral): It's about two reports with his name on them.
+> Kit hangs up.
+kit(neutral): Well, the island ferry office knows him. That's something.
+rook(neutral): How many places have you tried?
+kit(neutral): Just there and the number Mum had for him.
+kit(sheepish): I can get my hair cut at half past two if you reckon we'll be back by then.
+> Kit reaches for her coat on the peg. The peg is empty.
+rook(wry): You've got it on.
+@pose kit fidget
+kit(sheepish): God, I have. How long till the vet opens?
+rook(neutral): Just long enough to walk it.
+@pose missing office
+rook(neutral): West end of the quay, then the signpost by the water.
+@end
+
+=== missing_reports
+> Kit's left the ferry office number on top of the two reports.
+@end
+
+=== missing_sleeping
+> Four ticks by the stove. Four noses tucked under the blanket.
+@end
+
+=== missing_front
+> The vet turns the sign to OPEN. Kit takes Wick round the corner for a drink.
+@ifnot grace_called -> missing_front_end
+grace(neutral): I've been watching that clock for twenty minutes. It's painted on.
+rook(neutral): Do you want to come in?
+grace(soft): I'll be out here. Tell me what you see before you tell me what you think.
+@goto missing_front_end
+
+=== missing_front_end
+@set missing_arrived
+@end
+
+=== missing_grace
+grace(soft): Take your time. I can see the door from here.
+@end
+
+=== missing_kit
+kit(neutral): I'll stay with Wick. There's a bowl round here somewhere.
+@end
+
+=== missing_desk
+@goto missing_vet
+
+=== missing_vet
+@if missing_practice_done -> missing_kept
+@if missing_collar -> missing_check_bill
+@if missing_bill -> missing_collar_check
+@if missing_greeted -> missing_questions
+> The vet presses a label flat on a bottle and hands it through the hatch.
+vet(neutral): There. Sorry, that one's going out on the van. You're here for Ada's collar?
+rook(neutral): Yes. Rook. I rang last night.
+vet(neutral): I thought I knew the voice. I've got the morning to myself till that door goes. What do you need?
+@set missing_greeted
+@goto missing_questions
+
+=== missing_questions
+* Check the collection request first. -> missing_collar_check
+* Ask for the date on bill 906 first. -> missing_bill_check
+
+=== missing_collar_check
+@pose paper collection
+> Personal effects, for the estate. Collect on behalf of the council. No name.
+rook(concerned): Is that all they said?
+vet(neutral): That's all reception got out of them. I'll ring the council myself. Until I get a name it stays here.
+rook(neutral): Can I see what Ada wrote?
+> “Please keep his collar for me. A. Morrow.” The same wording as the note on the old dog's treatment card.
+vet(neutral): She stood right there till I'd put it away.
+* Turn the collar over. -> missing_lining
+
+=== missing_lining
+@pose paper clear
+> A deep crease runs along the leather. At the buckle the lining has split.
+rook(thinking): Could you hold this open?
+vet(neutral): Just there?
+> A yellow thread, caught under the lip of the seam.
+rook(neutral): Could I get a picture with the buckle in it? I want to show where that thread was.
+vet(neutral): I'll take one for the file and one for you.
+@pose missing collar
+@if missing_bill -> missing_leave_check
+* Ask about bill 906. -> missing_bill_check
+* Come back for the bill. -> missing_pause
+
+=== missing_pause
+@end
+
+=== missing_check_bill
+@if missing_bill -> missing_leave_check
+@goto missing_bill_check
+
+=== missing_bill_check
+rook(neutral): I've got two entries in Coyle's books for the same bill. Number 906.
+vet(neutral): Oh, don't tell me he's lost it again.
+rook(thinking): Again?
+> The vet turns back a few pages. A second sheet is stamped COPY.
+vet(neutral): He rang up in a state about his accounts. Could I please send another one before the end of the day.
+rook(neutral): He's got both down as paid.
+vet(neutral): Well, I'd be delighted if he'd paid me twice. Look.
+@pose paper invoice
+> One payment against bill 906. The date falls in the previous quarter.
+rook(wry): Oh. I spent yesterday going through the wrong month.
+vet(neutral): Were you looking for what Coyle paid us or what he got back?
+* Ask who paid Coyle back. -> missing_county
+
+=== missing_county
+rook(thinking): What he got back. Who'd have that?
+vet(neutral): Try the county treasurer. The council signs off on it, but the money comes from the county.
+@pose missing bill
+@pose paper clear
+vet(neutral): You can use the phone by the window.
+@if missing_collar -> missing_pause
+* Ask about the collection slip. -> missing_collar_check
+* Go to the phone first. -> missing_pause
+
+=== missing_phone
+@if missing_transfers -> missing_sent
+@ifnot missing_bill -> missing_quiet
+> The vet passes Rook the number for the county treasurer.
+* Request the transfers and signed claims. -> missing_request
+* Put the receiver down. -> missing_pause
+
+=== missing_request
+rook(neutral): It's about a payment to Coyle. Could you send the transfers and signed claims for vet bill 906?
+rook(neutral): Yes, the previous quarter. Thank you.
+@pose missing transfers
+@pose paper requested
+> Request sent. The county treasurer will check the files.
+@if missing_collar -> missing_ready
+rook(thinking): Now, who's coming to pick up Ada's things?
+@end
+
+=== missing_sent
+> The county treasurer has the request. No reply yet.
+@end
+
+=== missing_quiet
+> A telephone and a county directory. A pencil hangs by a length of string.
+@end
+
+=== missing_leave_check
+@if missing_transfers -> missing_ready
+rook(thinking): I'd better ring the county before I go.
+@end
+
+=== missing_ready
+@if missing_visit_asked -> missing_kept
+@pose paper clear
+vet(neutral): I can ring the people who've got the dog. See if they're up for a visit.
+rook(warm): Please. We'll be at Ada's kennels.
+@set missing_visit_asked
+@end
+
+=== missing_kept
+vet(neutral): I'll keep the collar here till I've spoken to the council.
+@end
+
+=== missing_outside
+> Wick has both front feet in the water bowl. Kit's pouring the rest of the jug over them.
+wick(neutral): It's been a long morning.
+> Rook shows Kit the picture. A single yellow thread sticks out beside the buckle.
+@if grace_called -> missing_show
+@ifnot missing_grace_rang -> missing_enlarge
+rook(neutral): I'll ring Grace from the kennels.
+@goto missing_enlarge
+
+=== missing_show
+grace(neutral): Let me see.
+grace(troubled): Could be off anything, couldn't it?
+rook(concerned): I'm afraid so.
+grace(soft): Well, you said you'd show me. Thank you.
+@goto missing_enlarge
+
+=== missing_enlarge
+kit(neutral): Can you make it any bigger?
+rook(neutral): That's as big as it comes. Why?
+kit(neutral): Ada's got a whole pocketful of thread in her old coat. We could ask her.
+kit(sad): Oh, God. I keep doing that.
+rook(grieving): I nearly rang her yesterday.
+kit(sad): Come on. I know where the coat is.
+@pose missing depart
+@end
+
+=== missing_back
+rook(neutral): Kit's gone back to the kennels for Ada's coat.
+@end
+
+=== missing_west
+rook(neutral): The signpost by the water, at the west end of the quay. That's our road.
+@end
+
+=== missing_cupboard
+@if missing_hem_open -> missing_book
+> Wick sits down in front of a cupboard. Kit fishes a biscuit out of her pocket without looking.
+wick(curious): How did she know?
+rook(wry): You've worn a patch in the floor.
+> Kit turns out the pockets of Ada's coat. Three safety pins and a small pair of scissors.
+kit(neutral): I've been blaming the washing machine for eating these.
+> Kit shakes the coat. Something catches in the hem.
+* Feel along the bottom edge. -> missing_hem
+
+=== missing_hem
+kit(neutral): It's sewn in. Can you get the scissors through that loop?
+* Cut one long stitch. -> missing_snip
+* Hold the coat up to the window first. -> missing_light
+
+=== missing_snip
+rook(neutral): Hold it still. I want to leave the little stitches alone.
+> One long stitch comes away. A corner of yellow check slips out.
+@pose missing snip
+@goto missing_scrap
+
+=== missing_light
+> Light comes through the cloth in little squares. Kit eases a corner out between two long stitches.
+kit(neutral): Yellow and white. She's tucked it right up inside.
+@pose missing light
+@goto missing_scrap
+
+=== missing_scrap
+> Kit lays the corner of the check against the vet's photo. The yellows match.
+kit(neutral): All those years I've been turning her pockets out for the wash. I never once thought to look in the hem.
+kit(neutral): The old dog she got that collar off. What was his name?
+rook(neutral): The vet only put a number on the card.
+@goto missing_book
+
+=== missing_book
+> Treatment card. Kennel mark K03.
+kit(neutral): Here, give me a bit of room.
+@pose paper dog_books
+> Kit opens Ada's breeding book beside the April ledger. Each pup has a number and a name.
+* Find K03 in the breeding book. -> missing_right
+* Check K72 in the April ledger. -> missing_sale
+
+=== missing_sale
+@pose paper wrong_pup
+> The April ledger says K72. The vet's card says K03.
+kit(neutral): Oh, that's the little one I made the bed for. He wouldn't touch fish.
+* Open the older book. -> missing_right
+
+=== missing_right
+@pose missing identify
+@pose paper barney
+> K03. Barney. A photograph of a pup asleep with his nose tucked under a blanket. The entry is fourteen years old.
+> In Ada's handwriting, “Barney won't settle unless he's got a corner to put his nose in. Don't give him the round bed.”
+kit(delighted): Barney! I used to tie a knot in the corner so he could find it.
+rook(warm): You remember him?
+kit(sheepish): I was eight. Ada gave me a penny for doing his. By teatime I'd done the whole airing cupboard.
+@pose paper clear
+> The phone rings. Kit keeps her finger on Barney's picture and puts the vet on speaker.
+vet(neutral): They'd love to see you. Can you get out there this afternoon?
+kit(neutral): Depends where you mean by out there.
+> The vet reads out an address a few miles beyond Greyhallow.
+kit(neutral): Who took him all that way?
+vet(neutral): Ada did. She'd got him a place before she even brought him in to see me.
+kit(neutral): Sorry, could you give me that again? I got as far as the house number.
+> Kit writes the address on the back of her hand. The call ends.
+kit(sad): She'd have had to come past our gate.
+* Ask if there was room for him. -> missing_room
+* Pull up the other chair. -> missing_quiet_chair
+
+=== missing_room
+rook(concerned): Did you have room for him then?
+kit(sad): I'd have made room.
+@goto missing_address
+
+=== missing_quiet_chair
+> Kit turns her hand over. The last digit has smudged.
+> Rook copies the address onto a slip of paper.
+kit(sad): I'd have taken Barney, you know.
+@goto missing_address
+
+=== missing_address
+> Kit smooths the corner of Barney's photograph back down onto the page.
+@set missing_address
+@end
+
+=== missing_picture
+@pose paper barney
+> In the photograph, just the tip of Barney's nose shows under the blanket.
+@end
+
+=== missing_trust
+> Kit pulls the April ledger towards her. She taps the entry for the dog with the cut leg.
+kit(neutral): Remember this one? How did the leg get cut?
+rook(neutral): Caught it on some wire out on the marsh.
+kit(neutral): See, I'd have said that too.
+rook(thinking): That's what Coyle told Ada.
+kit(worried): I know. Funny, I can see the gap in the fence he went through. I don't even know if there was a fence.
+@if kit_private_note -> missing_already
+@pose kit fidget
+> Kit puts the cap on the pen and takes it off again.
+* Offer to shut the door. -> missing_privacy
+* Give Kit time to change the subject. -> missing_space
+
+=== missing_privacy
+rook(warm): I can shut this if you want a minute.
+@if kit_limit_kept -> missing_ready_now
+kit(neutral): Please. I could do with five minutes in here before we go.
+@sound creak
+> Rook closes the door.
+rook(warm): I can do that.
+> Kit sits beside Rook. Wick noses a crumb out from under the cupboard.
+@goto missing_plan
+
+=== missing_ready_now
+kit(worried): You said you'd wait till I was ready. Could we do it now?
+rook(warm): Of course.
+@goto missing_account
+
+=== missing_space
+@if kit_limit_kept -> missing_finish_telling
+kit(neutral): What time did they say we could go?
+rook(neutral): This afternoon.
+@goto missing_plan
+
+=== missing_finish_telling
+kit(worried): Actually, could you shut the door? There's something I wanted to finish telling you.
+@goto missing_account
+
+=== missing_account
+@sound creak
+> Rook eases the door shut. Kit waits for the latch to catch.
+kit(worried): When I asked Coyle if I could nip out that night, he wanted to know how long I'd be. I thought that meant yes.
+kit(neutral): So I said, “It's only down to the end of the pier. Ada's meeting me at midnight.”
+kit(sad): Then he said I couldn't go.
+rook(concerned): Did you manage to get hold of Ada?
+kit(sad): I tried. I couldn't get her to pick up.
+@sound page
+> Rook writes a line. Kit leans over to read it.
+rook(neutral): “Kit told Coyle when and where Ada would be.” Is that right?
+kit(neutral): Yes. Could you shut the book now?
+> Rook shuts it.
+@goto missing_plan
+
+=== missing_already
+kit(worried): That book you had out when I told you about the pier. Who gets to read it?
+rook(neutral): Just me. Do you want to see what I wrote?
+kit(neutral): No. I thought you might have to hand it in.
+@goto missing_plan
+
+=== missing_plan
+> A little later, Kit brings two mugs out to the yard. Ada's coat hangs over the back of Rook's chair.
+@if grace_called -> missing_invite
+@if missing_grace_rang -> missing_update
+kit(neutral): I know someone we can ask about those tiny stitches. Grace Ashby. She's taken up hems for half the quay.
+rook(neutral): Could you ring her? Ask if she'd mind looking at this.
+kit(neutral): I'll ask her to come here. It's quieter.
+@goto missing_meeting
+
+=== missing_invite
+rook(neutral): I'll ring Grace about the scrap.
+@goto missing_meeting
+
+=== missing_update
+rook(neutral): Grace? I've seen the collar. One yellow thread under the lining.
+rook(neutral): Now we've found some yellow check sewn into Ada's coat. Could you come and look?
+@goto missing_meeting
+
+=== missing_meeting
+> Grace agrees to meet them at the kennels when they get back.
+@pose missing trust
+@goto missing_trip
+
+=== missing_trip
+kit(neutral): Got the address?
+* Go with Kit to see Barney. -> missing_go
+* Stay in Greyhallow a little longer. -> missing_pause
+
+=== missing_go
+@pose missing travel
+@end
+
+=== missing_doorway
+> Barney lifts his head. Kit stops on the step.
+carer(neutral): Come in. Give Barney a bit of room. He likes to do the introductions himself.
+@pose visit walk
+@beat 1050
+> The carer hooks a foot under a folded rug. Before it opens, Barney walks to the far end and waits.
+@pose visit turn
+@beat 1150
+> The carer turns the rug round. Barney tucks his nose into the frayed corner.
+kit(sad): Oh, Barney.
+carer(neutral): He likes that end. I'm under strict instructions never to mend it.
+* Ask how long they've been doing that. -> missing_rug
+* Wait by the door with Kit. -> missing_stay
+
+=== missing_rug
+rook(warm): Did you have to show him which end was his?
+carer(neutral): First day I put it down, he stood there till I turned it. Second day I tried it the other way to see if he'd do it again.
+kit(neutral): And the third?
+carer(neutral): By then I'd got the hang of it.
+@goto missing_offer_room
+
+=== missing_stay
+> The dog's eyes close. Kit takes her hand off the doorframe.
+kit(neutral): We've got a picture of him doing that when he was little.
+carer(neutral): I'd love a copy of that.
+@goto missing_offer_room
+
+=== missing_offer_room
+kit(neutral): If he ever needs somewhere else, I've got a room I can keep free.
+carer(neutral): Oh, Barney's staying. There's a list on the fridge if you've got room for somebody, though.
+@pose missing rug
+@end
+
+=== missing_fridge
+@if missing_homes -> missing_full
+> Families who can take an animal at short notice. Ada's writing. Two names crossed through. Beside each one, “full”.
+* Read the list with Kit. -> missing_list
+
+=== missing_list
+kit(neutral): Were those two crossed off when he came?
+carer(neutral): Both places had gone by then. Ada stood where you're standing and rang right down to the bottom.
+kit(neutral): Mind if I copy these down?
+carer(neutral): Go on. Put me down as full while you're there.
+@sound paper
+> Kit writes “full” beside the carer's name. Barney snores through it.
+@pose missing homes
+@end
+
+=== missing_full
+> Three homes marked full now. Kit has a copy of the numbers.
+@end
+
+=== missing_carer
+@if missing_homes -> missing_thanks
+carer(neutral): Take as long as you like. There's a pencil on top of the fridge.
+@end
+
+=== missing_guest
+@if missing_homes -> missing_thanks
+kit(neutral): Let's have a look at that list.
+@end
+
+=== missing_dog
+> One ear lifts at the sound of footsteps. Barney keeps his nose tucked in.
+@end
+
+=== missing_thanks
+kit(neutral): Thanks for having us.
+@end
+
+=== missing_gate
+@ifnot missing_homes -> missing_guest
+* Walk back to the kennels. -> missing_path
+* Stay a little longer. -> missing_pause
+
+=== missing_path
+> Kit pockets the folded list. Rook pulls the gate to.
+kit(neutral): You know what I was going to say when we got here?
+rook(warm): Go on.
+kit(sad): “I've come to take him home.”
+> They walk a little way together.
+kit(neutral): I'm glad I kept my mouth shut.
+@pose missing leave
+@end
+
+=== missing_return
+> At the kennel office, the coat and the photograph are still on the table. Grace is due any minute.
+@set missing_returned
+@end
+
+=== missing_away
+wick(curious): Is Kit still in the office?
+@end
+
+=== missing_sewing
+@beat 520
+> Grace puts a folded sheet of paper under the corner of the breeding book to stop it curling up.
+@if grace_called -> missing_look
+@if missing_grace_rang -> missing_look
+grace(soft): I nearly brought the whole sewing basket. Kit said you'd found a bit of yellow check.
+> Rook lays the vet's photograph beside the open hem. Grace moves it out of the way.
+rook(neutral): That's the inside of a collar Ada left at the vet's.
+grace(neutral): Hang on. Let me see the sewing first.
+@goto missing_edge
+
+=== missing_look
+grace(neutral): Let's have a look at what you found.
+> Rook lays the vet's photograph beside the open hem. Grace moves it out of the way.
+@goto missing_edge
+
+=== missing_edge
+grace(neutral): Can I have the chair by the window?
+> Grace rolls the loose edge between finger and thumb.
+grace(soft): That's mine. See where I've gone twice round the end?
+* What about the big stitches? -> missing_long
+* Was Nell wearing it that night? -> missing_wore
+
+=== missing_long
+grace(neutral): Ada's. She sewed like she was mending a sack.
+rook(thinking): So she put it in the coat. What had you made?
+@goto missing_ribbon
+
+=== missing_wore
+grace(troubled): You're asking me about that night and I haven't even told you what it is yet.
+rook(concerned): Sorry. Go on.
+grace(neutral): These big stitches are Ada's. Look underneath.
+@goto missing_ribbon
+
+=== missing_ribbon
+grace(soft): I made a ribbon for Nell out of the hem of a dress. She liked the yellow squares.
+grace(soft): I had to cut it so she got a whole row of them.
+@if grace_called -> missing_clip
+@if missing_grace_rang -> missing_clip
+grace(neutral): Just before she died, Ada asked me what Nell had in her hair the night she went missing.
+@goto missing_pencil
+
+=== missing_clip
+grace(neutral): I told you about the clip. I still can't remember if I put one in.
+@goto missing_pencil
+
+=== missing_pencil
+grace(troubled): I know my own sewing. I couldn't tell you when Nell last wore that ribbon.
+rook(neutral): Would you mind if I wrote it just like that?
+grace(neutral): Give me the pencil.
+@sound paper
+> “I made this for my daughter.” Grace signs beneath the words.
+> Grace keeps the pencil.
+grace(neutral): I went down to see Sam Harrow while Ada was still alive. He's got the old search records.
+grace(troubled): I could remember putting down what colour socks Nell had on. Surely I'd have put something about her hair.
+rook(thinking): Did Sam know why you were asking?
+grace(neutral): I told him Ada had been asking about Nell's hair. That was all I knew then.
+@if grace_called -> missing_last_night
+@if missing_grace_rang -> missing_this_morning
+grace(neutral): Till you put that picture down just now, I'd never heard a word about a collar.
+@goto missing_star
+
+=== missing_last_night
+grace(neutral): First I heard about a collar was when you rang last night.
+@goto missing_star
+
+=== missing_this_morning
+grace(neutral): I didn't know about the collar till you rang this morning.
+@goto missing_star
+
+=== missing_star
+> Grace slips the folded paper out from under the book. She sets the pencil point on a little star.
+grace(soft): Do you remember where we were standing when you drew this?
+rook(warm): I could walk you straight to it.
+grace(neutral): Get your coat then. I want to catch Sam before closing time.
+@pose missing stitches
+@end
+
+=== missing_window
+@beat 520
+> Sam's turning the sign to CLOSED. Grace knocks with the flat of her hand.
+grace(neutral): Have you had any luck with that description?
+sam(neutral): I found the first poster. Have a look.
+@pose paper nell_poster
+> Blue cardigan. Grey socks. No mention of Nell's hair.
+grace(soft): Could I have it back? It's the one with the old number.
+sam(neutral): I'll make a copy for the file.
+@pose paper clear
+@if shared_lunch -> missing_sandwich
+> Wick gets up on her hind legs to look over the counter.
+sam(neutral): I've put my lunch away. I'm not getting that look off you twice.
+wick(skeptical): He's put it in the same drawer.
+@goto missing_sleeve
+
+=== missing_sandwich
+> Wick sits down. Sam unfolds a sandwich wrapper. Inside are two neatly cut halves.
+sam(neutral): She remembered. I told Silas she would.
+rook(wry): She remembers where somebody dropped a pie nine years ago.
+@goto missing_sleeve
+
+=== missing_sleeve
+sam(neutral): Here you go, Grace. I've put it in a sleeve for you.
+grace(soft): Thank you. Come on, Rook. We'll lose the path to the tide gauge if we wait for high water.
+@pose missing poster
+@end
+
+=== missing_search
+@beat 520
+@if missing_across -> missing_deduction
+@if missing_aligned -> missing_trace
+@if stayed_at_star -> missing_crab
+@if marsh_star -> missing_seen
+> Below the lowest mark somebody has cut a little star in the wood.
+@goto missing_list_map
+
+=== missing_crab
+wick(curious): This is where you told me about the crab in Nell's pocket.
+rook(wry): I can still feel it hanging off my nose.
+@goto missing_seen
+
+=== missing_seen
+> The star cut in the wood is just above the water.
+@goto missing_list_map
+
+=== missing_list_map
+grace(soft): Is that one yours too?
+rook(neutral): Only the one on the paper.
+grace(neutral): I'd forgotten how far you can see from here.
+> The names on the search list have run together. Rook's drawing on the back is still clear.
+> Grace turns the sheet round, then back again.
+grace(neutral): Here. You hold it. I'll stand where you put me.
+@pose paper search
+@goto missing_orient
+
+=== missing_orient
+> What did the star mark?
+* Where Grace stood with the search list. -> missing_align
+* Where Nell was last seen. -> missing_wrong_star
+
+=== missing_wrong_star
+@pose paper retry
+> Nobody reported seeing Nell at the star.
+grace(neutral): I was standing right here. You put me on the map.
+@goto missing_orient
+
+=== missing_align
+@pose missing align
+@pose paper checkpoint
+@pose paper aligned
+> The star marks Grace's position at the tide gauge.
+grace(soft): That's better. Can you still make out the three routes we read in the chapel?
+@goto missing_trace
+
+=== missing_trace
+@pose paper traces
+@ifnot missing_trace_steps -> missing_choose_route
+@ifnot missing_trace_gauge -> missing_choose_route
+@ifnot missing_trace_mill -> missing_choose_route
+> Grace runs a finger along the two lines that meet.
+grace(neutral): There. That's where we had to send two more people.
+@goto missing_bridge
+
+=== missing_choose_route
+> Trace the assignments Rook heard in the chapel.
+* [!missing_trace_steps] Cannery steps to the footbridge. -> missing_steps
+* [!missing_trace_gauge] Tide gauge to the footbridge. -> missing_gauge
+* [!missing_trace_mill] Cannery lane west to the mill. -> missing_mill
+@goto missing_trace
+
+=== missing_steps
+@pose missing steps
+@pose paper checkpoint
+@goto missing_trace
+
+=== missing_gauge
+@pose missing gauge
+@pose paper checkpoint
+@goto missing_trace
+
+=== missing_mill
+@pose missing mill
+@pose paper checkpoint
+@goto missing_trace
+
+=== missing_bridge
+> Which stretch did the first teams miss?
+* Past the footbridge. -> missing_across
+* Between the gauge and the footbridge. -> missing_short
+
+=== missing_short
+@pose paper retry
+> One team walked from the gauge to the footbridge. Follow the line to where it ends.
+@goto missing_bridge
+
+=== missing_across
+@pose missing across
+@pose paper checkpoint
+@pose paper across
+> Two routes stop at the bridge. Neither goes past it.
+grace(neutral): I sent the next two over. You stayed here putting names down till it got dark.
+rook(thinking): I thought we'd got everyone covered then.
+grace(troubled): So did I.
+@pose paper clear
+> Rook turns towards the works. Through the gate, the cannery steps are in plain sight.
+rook(thinking): I keep following that line down from the bridge to the steps.
+grace(neutral): Other way round. The people on the steps walked up to the bridge.
+rook(neutral): And the team in the lane went west to the mill.
+grace(troubled): Who went in?
+@goto missing_deduction
+
+=== missing_deduction
+@pose paper conclusion
+@goto missing_answers
+
+=== missing_answers
+> What can Rook put in the case file from these three routes?
+* Nobody searched the cannery. -> missing_none
+* None of these routes took a team inside. -> missing_solve
+* Silas sent them away to hide something. -> missing_intent
+
+=== missing_none
+@pose paper retry
+> The map only shows three assignments. It can't account for every volunteer.
+grace(troubled): Silas was sending them out faster than I could put them down.
+@goto missing_answers
+
+=== missing_intent
+@pose paper retry
+> The map gives directions. It can't tell you what Silas intended.
+rook(thinking): I've written down why he did it. Where did I get that from?
+@goto missing_answers
+
+=== missing_solve
+@pose missing solve
+@pose paper solved
+> None of the three routes led inside the cannery. Grace sent two more people past the bridge.
+@pose paper clear
+grace(troubled): I stood here till dark. All that time I could see those steps.
+rook(concerned): Do you remember anyone coming out?
+grace(neutral): No. Do you?
+rook(neutral): No.
+grace(neutral): Then find me somebody who was working that night.
+> Grace lays the map on the back of Nell's poster.
+grace(soft): I'll keep the original. You can copy it while I hold it flat.
+@sound page
+> Rook copies the three routes and adds Grace's search beyond the bridge in pencil.
+rook(neutral): I'll come round when I've spoken to somebody who was on duty.
+grace(soft): When you've got a name, Rook. You don't have to wait till you've spoken to them.
+@card Chapter 3   /   End of preview
+@end
+
+=== missing_copy
+@pose paper conclusion
+> Rook's copy. Find the original search orders and someone who worked inside that night.
+@end
+
+=== missing_records_hint
+rook(neutral): Grace wants to stop at County Records before we head out to the marsh.
+@end
+
+=== missing_gauge_hint
+rook(neutral): The tide gauge is out on the salt marsh, just before the works.
+@end

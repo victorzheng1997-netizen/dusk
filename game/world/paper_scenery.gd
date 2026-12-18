@@ -28,10 +28,13 @@ func refresh(room: Harbour) -> void:
 func _build(room: Harbour) -> void:
 	var time: String = room.get_meta("paper_time","day")
 	var day := time == "day"
-	var inside := room.map_id in ["records","feed_room","kit_home","bedroom","cottage","office"]
+	var inside := room.map_id in ["barney_home","practice","records","feed_room","kit_home","bedroom","cottage","office"]
 	if day:
-		_daylight(room, inside, Game.state.has_flag("marsh_lead"))
+		_daylight(room, inside, Game.state.has_flag("marsh_lead") and not Game.state.has_flag("missing_started"))
 	match room.map_id:
+		"barney_home": _barney_home()
+		"practice": _practice()
+		"west_road": _west_road()
 		"records":
 			_records()
 			# A raised clerk's platform behind the public counter.
@@ -244,6 +247,54 @@ func _bank(x1: int, x2: int, z: float, foreground: bool) -> void:
 			var tree := _prop("marsh_willow",x,-0.24,z-0.18,i%2==0)
 			tree.scale *= rng.randf_range(0.72,1.29)
 			tree.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+func _west_road() -> void:
+	_yard(14,3.5)
+	_washhouse(-0.5,-1.9,9.6)
+	_window(-3.2,-1.78)
+	_window(2.2,-1.78)
+	_prop("cottage_clock",-1.65,1.53,-1.66)
+	_prop("enamel_bowl",-3.1,0,-0.84)
+	_prop("fingerpost",6.58,0,0.86)
+	_prop("wild_iris",4.39,0,-1.55)
+	_prop("wild_iris",-5.52,0,-1.56,true)
+	_box(Vector3(10,-0.1,2.1),Vector3(6.2,0.2,2.11),"decking","d5b784")
+
+
+func _barney_home() -> void:
+	_interior(10,6,"inn_panelling","e6c292")
+	_window(-1.48,-2.8)
+	_window(1.41,-2.8)
+	_prop("cottage_dresser",-4,0,-2.55)
+	_prop("room_jars",-4,2.2,-2.54)
+	_prop("room_herbs",0,2.18,-2.72)
+	_table(-3.75,-0.96,2.2)
+	_lamp(-4.45,0.83,-1.06,2.8)
+	_prop("tea_pair",-3.61,0.83,-0.8)
+	_prop("room_plant",2.82,0,-2.52)
+	_prop("enamel_bowl",2.55,0,-1.95)
+	_box(Vector3(4.08,1.17,-2.49),Vector3(1.32,2.34,1.0),"whitewash","aecdc0")
+	_box(Vector3(4.08,1.78,-1.97),Vector3(1.33,0.05,0.04),"planks","485454")
+	_box(Vector3(3.58,1.32,-1.92),Vector3(0.07,0.58,0.1),"planks","735043")
+	_prop("cottage_note",4.15,1.05,-1.87)
+	_floor_art("props/rug_rag",0.48,-0.53,Vector2(2.91,1.58)).name = "BarneyRug"
+
+
+func _practice() -> void:
+	_interior(10,6,"whitewash","bdd9ca")
+	_window(-1.78,-2.81)
+	_window(1.78,-2.81)
+	_prop("archive_shelf",-4,0,-2.54)
+	_table(0,-1,3.8)
+	_lamp(-1.43,0.83,-1.14,3.1)
+	_prop("cottage_note",-0.76,0.83,-0.81)
+	_prop("cannery_ledger",1.02,0.83,-0.93)
+	_table(4,-2.34,1.9)
+	_prop("flat_phone",3.62,0.83,-2.03)
+	_light(Vector3(3.61,1.54,-1.85),"ffe1aa",1.45,2.6)
+	_prop("room_jars",4.45,0.83,-2.55)
+	_prop("room_plant",-4.47,0,-1.98)
 
 
 func _records() -> void:
