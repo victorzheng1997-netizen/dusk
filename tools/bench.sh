@@ -4,7 +4,7 @@
 #   tools/bench.sh                          quick: 1920x1080, ten viewpoints
 #   tools/bench.sh full                     720p, 1080p, 1440p, 4K and native size
 #   tools/bench.sh --suite=quick|world|stress|all
-#                                           quick (10 views), world (all 14 maps),
+#                                           quick (10 views), world (all maps),
 #                                           stress (rain, walk, battle, title), all
 #   tools/bench.sh --only=a,b               filter viewpoints by substring
 #   tools/bench.sh --app                    exported build/Dusk/Dusk.app, not project

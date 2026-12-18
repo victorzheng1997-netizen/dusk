@@ -55,6 +55,7 @@ const EXTRA_WORLD_STATIONS := {
 	"marsh_pen": ["marsh_pen", Vector3(0, 0, 1.0)],
 	"feed_room": ["feed_room", Vector3(0, 0, 1.7)],
 	"kit_home": ["kit_home", Vector3(0, 0, 2.1)],
+	"barney_home": ["barney_home", Vector3(0, 0, 2.18)],
 }
 
 ## Expanded prologue scenes (LongOpening.MAPS), added to the world suite when installed.

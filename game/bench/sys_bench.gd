@@ -5,21 +5,28 @@ extends RefCounted
 ## Categories:
 ##   maps      Cold ResourceLoader.load + instantiate + node/mesh/light/memory stats
 ##   physics   Active Walker + Follower + CameraRig 60 Hz tick cost on outdoor maps
-##   battle    BattleRules + BattlePilot throughput across all six encounters
+##   battle    BattleRules + BattlePilot throughput across Chapters 1-3 encounters
 ##   story     DlgParser throughput on all .dlg scripts and GameData JSON decoding
 ##   save_case SaveSystem JSON round-trip and CasePages / CaseFile rebuild cost
 
-const CasePages := preload("res://case/case_pages.gd")
 const STORY_DIR := "res://story"
 
 const SUITES := ["maps", "physics", "battle", "story", "save_case"]
 const PHYSICS_MAPS := ["harbour", "marsh", "cannery"]
+const BATTLES := [
+	"lad_quay", "wild_tinclaw", "wild_haarmoth", "marsh_gate", "pike", "ring",
+	"marsh_driver", "spar_moss",
+]
 const DATA_FILES := ["battles.json", "clues.json", "deductions.json", "moves.json", "speakers.json", "species.json"]
 
 
-## Load LongOpening dynamically so --script runners compile before autoloads exist.
+## Load scripts that touch autoloads dynamically so --script runners compile before autoloads exist.
 static func _long_opening():
 	return load("res://world/long_opening.gd")
+
+
+static func _case_pages():
+	return load("res://case/case_pages.gd")
 
 
 static func physics_maps() -> Array[String]:
@@ -98,6 +105,9 @@ func run(tree: SceneTree, selected: Array[String] = []) -> Dictionary:
 func _bench_maps(tree: SceneTree) -> Array:
 	var game := tree.root.get_node("Game")
 	var ids: Array = game.MAPS.keys()
+	for id in game.VISITS:
+		if not ids.has(id):
+			ids.append(id)
 	var lo = _long_opening()
 	if lo and lo.installed:
 		for id in lo.MAPS:
@@ -210,18 +220,20 @@ func _bench_physics(tree: SceneTree) -> Array:
 
 
 func _bench_battles() -> Array:
-	var ids := ["lad_quay", "wild_tinclaw", "wild_haarmoth", "marsh_gate", "pike", "ring"]
 	var rows: Array = []
-	for id in ids:
+	for id in BATTLES:
 		var spec := GameData.battle(id)
 		if spec.is_empty():
 			continue
 		var turns := 0
 		var wins := 0
+		var wick_level := 14 if id in ["marsh_driver", "spar_moss"] else 12
 		var t0 := Time.get_ticks_usec()
 		for r in maxi(battle_runs, 1):
-			var party: Array = [Creature.create("wick", 12)]
-			if id in ["marsh_gate", "pike", "ring"]:
+			var party: Array = [Creature.create("wick", wick_level)]
+			if id in ["marsh_driver", "spar_moss"]:
+				party.append(Creature.create("gull", 12))
+			elif id in ["marsh_gate", "pike", "ring"]:
 				party.append(Creature.create("gull", 10))
 			var fight := BattleRules.create(spec, party, 1000 + r)
 			fight.events_on = false
@@ -238,7 +250,7 @@ func _bench_battles() -> Array:
 		var turns_per_sec := float(turns) / maxf(elapsed_ms / 1000.0, 0.000001)
 		rows.append({
 			"battle": id,
-			"foe": ", ".join(spec.enemies.map(func(d): return "%s lv%d" % [d.species, d.level])),
+			"foe": ", ".join(spec.enemies.map(func(d): return "%s lv%d" % [d.species, int(d.get("level", wick_level))])),
 			"runs": battle_runs,
 			"turns": turns,
 			"avg_turns": float(turns) / float(maxi(battle_runs, 1)),
@@ -337,13 +349,14 @@ func _bench_save_case() -> Dictionary:
 			file_bytes = f.get_length()
 			f.close()
 		DirAccess.remove_absolute(tmp_path)
+	var case_pages = _case_pages()
 	var pages_samples: Array = []
 	var people_count := 0
 	var places_count := 0
 	for i in maxi(case_iters, 1):
 		var t0 := Time.get_ticks_usec()
-		var people := CasePages.people(state)
-		var places := CasePages.places(state)
+		var people: Array = case_pages.people(state)
+		var places: Array = case_pages.places(state)
 		var t1 := Time.get_ticks_usec()
 		pages_samples.append((t1 - t0) / 1000.0)
 		if i == 0:
@@ -407,6 +420,15 @@ func _populated_state() -> GameStateData:
 		"wick_bus_ride", "met_bryony", "met_lettie", "lettie_truth", "bed_claimed",
 		"lad_quay_won", "lad_gone", "gull_befriended", "slice_complete", "marsh_arrived",
 		"marsh_gate_won", "pike_won", "ring_won", "chapter1_complete",
+		"fund_request", "paper_walk_home", "paper_slept", "records_next", "at_records",
+		"counter_ready", "sam_approved", "kennels_next", "sale_recorded", "marsh_lead",
+		"pen_open", "at_pen", "home_next", "chapter_two_done",
+		"missing_started", "missing_morning_done", "missing_letter_read", "missing_office",
+		"missing_collar", "missing_bill", "missing_transfers", "missing_practice_done",
+		"missing_hem_open", "missing_barney", "missing_trust_done", "missing_rug",
+		"missing_homes", "missing_visit_done", "missing_stitches", "missing_poster",
+		"missing_aligned", "missing_trace_steps", "missing_trace_gauge", "missing_trace_mill",
+		"missing_across", "missing_solved", "chapter_three_done",
 	]:
 		s.set_flag(flag)
 	for cid in _all_clue_ids():

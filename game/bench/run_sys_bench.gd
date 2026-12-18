@@ -20,6 +20,7 @@ func _run() -> void:
 	var game := root.get_node("Game")
 	game.save_path = "user://sysbench_guard_save.json"
 	game.options = Options.new()
+	var sys_bench = load("res://bench/sys_bench.gd")
 	var selected: Array[String] = []
 	var json_path := ""
 	var baseline_path := ""
@@ -29,7 +30,7 @@ func _run() -> void:
 		if a.begins_with("--only="):
 			for part in a.trim_prefix("--only=").split(",", false):
 				var s := part.strip_edges()
-				if not SysBench.SUITES.has(s):
+				if not sys_bench.SUITES.has(s):
 					print("SYSBENCH result: INVALID: unknown suite '%s'" % s)
 					quit(2)
 					return
@@ -42,7 +43,7 @@ func _run() -> void:
 			save_path = a.trim_prefix("--save=")
 		elif a.begins_with("--scale="):
 			scale = clampf(float(a.trim_prefix("--scale=")), 0.1, 10.0)
-	var bench := SysBench.new()
+	var bench = sys_bench.new()
 	if not is_equal_approx(scale, 1.0):
 		bench.map_iters = maxi(1, int(roundf(bench.map_iters * scale)))
 		bench.physics_ticks = maxi(20, int(roundf(bench.physics_ticks * scale)))
@@ -60,10 +61,10 @@ func _run() -> void:
 			return
 		baseline = all.get(cpu, {})
 	catcher.take()
-	var data := await bench.run(self, selected)
+	var data: Dictionary = await bench.run(self, selected)
 	var errs: Array = catcher.take()
-	var lines := SysBench.format_report(data, baseline)
-	var slow := SysBench.check_regressions(data.metrics, baseline) if not baseline.is_empty() else ([] as Array[String])
+	var lines: PackedStringArray = sys_bench.format_report(data, baseline)
+	var slow: Array[String] = sys_bench.check_regressions(data.metrics, baseline) if not baseline.is_empty() else ([] as Array[String])
 	var problems: Array[String] = []
 	for e in errs:
 		problems.append("engine error: " + str(e))

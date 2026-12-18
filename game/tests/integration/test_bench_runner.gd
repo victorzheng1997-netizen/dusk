@@ -77,6 +77,8 @@ func test_stations_stand_on_walkable_ground():
 		by_map[id].append(spec)
 	for id in Game.MAPS:
 		T.ok(by_map.has(id), "world suite covers map " + id)
+	for id in Game.VISITS:
+		T.ok(by_map.has(id), "world suite covers visit map " + id)
 	if LongOpening.installed:
 		for id in LongOpening.MAPS:
 			T.ok(by_map.has(id), "world suite covers prologue map " + id)
