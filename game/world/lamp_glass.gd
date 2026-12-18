@@ -6,8 +6,17 @@ extends Sprite3D
 
 @export var light_path: NodePath
 
+var _light: Light3D
+
+
+func _ready() -> void:
+	_light = get_node_or_null(light_path) as Light3D
+
 
 func _process(_delta: float) -> void:
-	var light := get_node_or_null(light_path) as Light3D
-	if light:
-		visible = light.is_visible_in_tree()
+	if _light == null:
+		_light = get_node_or_null(light_path) as Light3D
+	if _light:
+		var on := _light.is_visible_in_tree()
+		if visible != on:
+			visible = on

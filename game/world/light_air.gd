@@ -15,6 +15,7 @@ var dim := 1.0:
 	set(v):
 		dim = v
 		_last_energy = -1.0
+var _preset := "high"
 var _last_color := Color.BLACK
 var _last_energy := -1.0
 
@@ -73,8 +74,9 @@ func _ready() -> void:
 
 
 func quality(preset: String) -> void:
-	visible = preset != "low"
-	set_process(visible)
+	_preset = preset
+	var active := preset != "low"
+	set_process(active)
 	if window and preset == "high" and not dust:
 		_dust()
 	if dust:
@@ -83,7 +85,10 @@ func quality(preset: String) -> void:
 	var samples := 8 if window else 5
 	material.set_shader_parameter("steps", samples if preset == "high" else samples - 2)
 	_last_energy = -1.0
-	_process(0.0)
+	if active:
+		_process(0.0)
+	else:
+		visible = false
 
 
 func _process(_delta: float) -> void:
@@ -93,6 +98,7 @@ func _process(_delta: float) -> void:
 	_last_color = lamp.light_color
 	var c := lamp.light_color.srgb_to_linear()
 	var power := lamp.light_energy * intensity * dim
+	visible = _preset != "low" and power > 0.0001
 	material.set_shader_parameter("radiance", Vector3(c.r, c.g, c.b) * power)
 
 	if dust:

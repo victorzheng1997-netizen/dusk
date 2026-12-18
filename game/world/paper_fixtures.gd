@@ -1,17 +1,21 @@
 extends Node3D
 ## Shared world-scale props, surfaces and lighting for the walkable rooms and close-ups.
 const Air := preload("res://world/light_air.gd")
+const SWAY_SHADER := preload("res://world/shaders/sway.gdshader")
 const ART := "res://art/world/"
+static var _tex_cache := {}
+static var _normal_cache := {}
+static var _box_meshes := {}
+static var _sway_mats := {}
 var scenery: Node3D
 var van: Node3D
-var _textures := {}
 var _materials := {}
 
 
 func _tex(path: String) -> Texture2D:
-	if not _textures.has(path):
-		_textures[path] = load(ART + path + ".png")
-	return _textures[path]
+	if not _tex_cache.has(path):
+		_tex_cache[path] = load(ART + path + ".png")
+	return _tex_cache[path]
 
 
 func _box(at: Vector3, size: Vector3, finish := "planks", tint := "a57550") -> MeshInstance3D:
@@ -19,15 +23,19 @@ func _box(at: Vector3, size: Vector3, finish := "planks", tint := "a57550") -> M
 	if not _materials.has(key):
 		var mat := WorldScale.block_material(_tex("textures/" + finish))
 		mat.albedo_color = Color(tint)
-		if ResourceLoader.exists(ART + "normals/" + finish + ".png"):
+		if not _normal_cache.has(finish):
+			_normal_cache[finish] = ResourceLoader.exists(ART + "normals/" + finish + ".png")
+		if _normal_cache[finish]:
 			mat.normal_enabled = true
 			mat.normal_texture = _tex("normals/" + finish)
 			mat.normal_scale = 2.0
 		_materials[key] = mat
 	var block := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	block.mesh = mesh
+	if not _box_meshes.has(size):
+		var mesh := BoxMesh.new()
+		mesh.size = size
+		_box_meshes[size] = mesh
+	block.mesh = _box_meshes[size]
 	block.material_override = _materials[key]
 	block.position = at
 	scenery.add_child(block)
@@ -39,12 +47,14 @@ func _prop(key: String, x: float, y: float, z: float, flip := false) -> Sprite3D
 	sprite.position = Vector3(x,y,z)
 	sprite.flip_h = flip
 	if key in ["marsh_reed_a", "marsh_reed_b", "marsh_sedge", "marsh_willow", "wild_iris"]:
-		var wind := ShaderMaterial.new()
-		wind.shader = preload("res://world/shaders/sway.gdshader")
-		wind.set_shader_parameter("tex", sprite.texture)
-		wind.set_shader_parameter("amp_px", 2.0 if key == "marsh_willow" else 3.0)
-		wind.set_shader_parameter("speed", 0.65)
-		sprite.material_override = wind
+		if not _sway_mats.has(key):
+			var wind := ShaderMaterial.new()
+			wind.shader = SWAY_SHADER
+			wind.set_shader_parameter("tex", sprite.texture)
+			wind.set_shader_parameter("amp_px", 2.0 if key == "marsh_willow" else 3.0)
+			wind.set_shader_parameter("speed", 0.65)
+			_sway_mats[key] = wind
+		sprite.material_override = _sway_mats[key]
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	scenery.add_child(sprite)
 	return sprite
@@ -92,6 +102,7 @@ func _lamp(x: float, y: float, z: float, power := 3.4) -> void:
 	lamp.modulate = Color(1.8,1.45,1)
 	var key := _light(Vector3(x,y+0.42,z+0.16), "ffb260", power, 5.4, true)
 	key.shadow_enabled = Game.options.graphics != "low"
+	key.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	key.shadow_bias = 0.05
 
 

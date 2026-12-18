@@ -21,7 +21,9 @@ static func plan(r: BattleRules) -> Array:
 					for target: String in at.targets(who, d.id):
 						var trial := at.copy()
 						trial.act(who, d.id, target)
-						next.append([score(trial), trial, row[2] + [[who, d.id, target]]])
+						var moves: Array = row[2].duplicate()
+						moves.append([who, d.id, target])
+						next.append([score(trial), trial, moves])
 		next.sort_custom(func(a, b): return a[0] > b[0])
 		beam = next.slice(0, BEAM)
 		if not beam.is_empty() and beam[0][0] >= best[0]:
@@ -31,12 +33,14 @@ static func plan(r: BattleRules) -> Array:
 
 ## How good things look once the enemies have done what they showed.
 static func score(r: BattleRules) -> float:
+	if r.result == "won":
+		return 1000.0
 	var after := r.copy()
 	if after.result == "":
 		after._enemies_act()
 		if after.result == "":
 			after._tick([])
-	if after.result == "won" or r.result == "won":
+	if after.result == "won":
 		return 1000.0
 	var total := 1.5 * r.effort + 4.0 * r.patches
 	for u in after.units.values():

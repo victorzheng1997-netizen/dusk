@@ -34,20 +34,26 @@ void fragment() {
 	vec4 hit = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0);
 	float solid = length(hit.xyz / hit.w) - length(VERTEX);
 	float stride = max(0.0, min(span, solid)) / float(steps);
-	vec3 p = local - source + 0.5 * ray * stride;
 	float light = 0.0;
-	for (int i = 0; i < steps; i++) {
+	if (stride > 0.0) {
+		vec3 step_vec = ray * stride;
+		vec3 p = local - source + 0.5 * step_vec;
 		if (window) {
-			light += panes(p) * (1.0 - smoothstep(0.0, 4.7, p.z));
+			for (int i = 0; i < steps; i++) {
+				light += panes(p) * (1.0 - smoothstep(0.0, 4.7, p.z));
+				p += step_vec;
+			}
 		} else {
-			float fall = max(-p.y, 0.0);
-			float radius = 0.34 + 0.49 * fall;
-			float r = length(p.xz) / radius;
-			light += (1.0 - smoothstep(0.0, 1.0, r)) * (1.0 - smoothstep(0.0, 0.35, p.y)) / (1.0 + fall * 1.35);
+			for (int i = 0; i < steps; i++) {
+				float fall = max(-p.y, 0.0);
+				float radius = 0.34 + 0.49 * fall;
+				float r = length(p.xz) / radius;
+				light += (1.0 - smoothstep(0.0, 1.0, r)) * (1.0 - smoothstep(0.0, 0.35, p.y)) / (1.0 + fall * 1.35);
+				p += step_vec;
+			}
 		}
-		p += ray * stride;
+		light *= stride;
 	}
-	light *= stride;
 	if (window && solid < span) {
 		vec3 surface = local + ray * solid - source;
 		float floor_mask = 1.0 - smoothstep(0.09, 0.30, surface.y + source.y + extent.y);

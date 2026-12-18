@@ -36,6 +36,9 @@ var pose := ""
 ## standing up. Movement, interactions and Continue use the real facing.
 var pose_facing := ""
 
+static var _frame_cache := {}
+static var _exists_cache := {}
+static var _blank_tex: Texture2D
 var _sprite: Sprite3D
 var _lighting: ShaderMaterial
 var _frames := {}
@@ -330,15 +333,25 @@ func _show_frame(tex: Texture2D) -> void:
 func _frame(kind: String, dir: String, n: int) -> Texture2D:
 	var key := "%s_%s_%d" % [kind, dir, n]
 	if not _frames.has(key):
-		var tex: Texture2D = null
-		# Some townsfolk are only painted in profile.
-		for k in [key, "idle_%s_0" % dir, "idle_down_0", "idle_right_0"]:
-			var p := "%s/%s.png" % [frames_dir, k]
-			if frames_dir != "" and ResourceLoader.exists(p):
-				tex = load(p)
-				break
-		if tex == null:
-			var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
-			tex = ImageTexture.create_from_image(img)
-		_frames[key] = tex
+		var cache_key := "%s/%s" % [frames_dir, key]
+		if _frame_cache.has(cache_key):
+			_frames[key] = _frame_cache[cache_key]
+		else:
+			var tex: Texture2D = null
+			# Some townsfolk are only painted in profile.
+			if frames_dir != "":
+				for k in [key, "idle_%s_0" % dir, "idle_down_0", "idle_right_0"]:
+					var p := "%s/%s.png" % [frames_dir, k]
+					if not _exists_cache.has(p):
+						_exists_cache[p] = ResourceLoader.exists(p)
+					if _exists_cache[p]:
+						tex = load(p)
+						break
+			if tex == null:
+				if _blank_tex == null:
+					var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+					_blank_tex = ImageTexture.create_from_image(img)
+				tex = _blank_tex
+			_frame_cache[cache_key] = tex
+			_frames[key] = tex
 	return _frames[key]

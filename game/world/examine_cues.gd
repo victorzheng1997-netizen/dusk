@@ -69,6 +69,7 @@ var _stale := true
 var _target := {}
 var _time := 0.0
 var _tops := {}
+var _had_stars := false
 
 
 func _init(room: Harbour) -> void:
@@ -125,10 +126,17 @@ func update(delta: float) -> void:
 	_target = {} if Game.busy else _room._interaction_target()
 	plate.visible = not _target.is_empty()
 	if plate.visible:
-		word.text = _room.action_for(_target)
-		plate.reset_size()
+		var next_word := _room.action_for(_target)
+		if word.text != next_word:
+			word.text = next_word
+			plate.reset_size()
 		plate.position = _place(_anchor())
-	stars.queue_redraw()
+	if _stale and not Game.busy:
+		recheck()
+	var has_fresh := not Game.busy and not _fresh.is_empty()
+	if has_fresh or _had_stars:
+		stars.queue_redraw()
+		_had_stars = has_fresh
 
 
 func showing_for(spot: Trigger) -> bool:

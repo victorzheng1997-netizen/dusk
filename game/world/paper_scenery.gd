@@ -78,6 +78,9 @@ func _build(room: Harbour) -> void:
 				_box(Vector3(-2,-0.06,-17.44),Vector3(1.74,0.17,23.2),"decking","d1b28e")
 
 
+static var _water_normals := {}
+
+
 func _daylight(room: Harbour, indoor: bool, late := false) -> void:
 	var world := room.get_node("Environment") as WorldEnvironment
 	var sky := room.get_node_or_null("CameraRig/Camera/Sky") as Node3D
@@ -110,6 +113,7 @@ func _daylight(room: Harbour, indoor: bool, late := false) -> void:
 	sun.light_energy = 0.47 if indoor else (2.08 if late else 2.36)
 	sun.basis = Basis.looking_at(Vector3(-0.83 if late else 0.65,-0.48 if late else -0.86,-0.46).normalized())
 	sun.shadow_enabled = not indoor and Game.options.graphics != "low"
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 54.0
 	for lamp in room.get_node("Lights").get_children():
 		if lamp is OmniLight3D and lamp.name != "CharFill":
@@ -162,20 +166,23 @@ func _channel(center: Vector3, size: Vector2) -> void:
 	plane.size = size
 	surface.mesh = plane
 	surface.position = center
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://world/shaders/water.gdshader")
 	for key in ["normal_a","normal_b"]:
-		var noise := FastNoiseLite.new()
-		noise.seed = 11 if key == "normal_a" else 29
-		noise.frequency = 0.018 if key == "normal_a" else 0.032
-		var waves := NoiseTexture2D.new()
-		waves.width = 256
-		waves.height = 256
-		waves.seamless = true
-		waves.as_normal_map = true
-		waves.bump_strength = 6.0
-		waves.noise = noise
-		mat.set_shader_parameter(key,waves)
+		if not _water_normals.has(key):
+			var noise := FastNoiseLite.new()
+			noise.seed = 11 if key == "normal_a" else 29
+			noise.frequency = 0.018 if key == "normal_a" else 0.032
+			var waves := NoiseTexture2D.new()
+			waves.width = 256
+			waves.height = 256
+			waves.seamless = true
+			waves.as_normal_map = true
+			waves.bump_strength = 6.0
+			waves.noise = noise
+			_water_normals[key] = waves
+		mat.set_shader_parameter(key, _water_normals[key])
 	mat.set_shader_parameter("water_y",center.y)
 	_estuary(mat)
 	surface.material_override = mat
@@ -185,7 +192,7 @@ func _channel(center: Vector3, size: Vector2) -> void:
 func _interior(width: float, depth: float, wall: String, color: String, exit_x := 0.0) -> void:
 	var far := -depth/2
 	var near := depth/2
-	_box(Vector3(0,-0.21,0),Vector3(width,0.42,depth),"planks_quiet","d0ae8b")
+	_box(Vector3(0,-0.21,0),Vector3(width,0.42,depth),"planks_quiet","d0ae8b").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_box(Vector3(0,2.05,far-0.16),Vector3(width+0.56,4.1,0.32),wall,color)
 	for side in [-1,1]:
 		var edge: float = side*width/2
@@ -338,10 +345,10 @@ func _washhouse(x: float,z: float,width: float) -> void:
 
 func _yard(w: float, z: float) -> void:
 	_channel(Vector3(0,-0.48,1),Vector2(94,54))
-	_box(Vector3(0,-0.42,-1),Vector3(w+0.42,0.8,2*z+2.6),"grass_v2","dcd8b3")
-	_box(Vector3(0,-0.06,0),Vector3(w,0.12,2*z),"cobbles_wet","d9c8ac")
+	_box(Vector3(0,-0.42,-1),Vector3(w+0.42,0.8,2*z+2.6),"grass_v2","dcd8b3").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_box(Vector3(0,-0.06,0),Vector3(w,0.12,2*z),"cobbles_wet","d9c8ac").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bank(-int(w/2),int(w/2),z+0.18,true)
-	_box(Vector3(0,-0.44,-9),Vector3(w+24,0.87,9),"grass_v2","b2b696")
+	_box(Vector3(0,-0.44,-9),Vector3(w+24,0.87,9),"grass_v2","b2b696").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bank(-int(w/2)-5,int(w/2)+5,-6,false)
 	for i in range(-14,16,3):
 		_prop("marsh_willow",i,0,-11.1,i%2==0)

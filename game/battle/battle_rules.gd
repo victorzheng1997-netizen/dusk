@@ -95,11 +95,37 @@ class Unit:
 
 	func copy() -> Unit:
 		var u := Unit.new()
-		for key in ["id", "c", "foe", "hp", "top", "guard", "full_guard", "open", "status", "left", "fresh",
-				"steady", "marked", "known", "braced", "exposed", "might", "acts", "kit", "charge", "was_stopped", "alert", "trait_id"]:
-			u.set(key, get(key))
-		u.plans = plans.map(func(p): return p.duplicate())
-		u.spent = spent.duplicate()
+		u.id = id
+		u.c = c
+		u.foe = foe
+		u.hp = hp
+		u.top = top
+		u.guard = guard
+		u.full_guard = full_guard
+		u.open = open
+		u.status = status
+		u.left = left
+		u.fresh = fresh
+		u.steady = steady
+		u.marked = marked
+		u.known = known
+		u.braced = braced
+		u.exposed = exposed
+		u.might = might
+		u.acts = acts
+		u.kit = kit
+		u.charge = charge
+		u.was_stopped = was_stopped
+		u.alert = alert
+		u.trait_id = trait_id
+		if not plans.is_empty():
+			var copied: Array = []
+			copied.resize(plans.size())
+			for i in plans.size():
+				copied[i] = plans[i].duplicate()
+			u.plans = copied
+		if not spent.is_empty():
+			u.spent = spent.duplicate()
 		return u
 
 
@@ -207,9 +233,22 @@ static func reward(battle: Dictionary) -> int:
 
 func copy() -> BattleRules:
 	var r := BattleRules.new()
-	for key in ["effort", "patches", "round_no", "cover", "result", "wild", "spar", "withdraw", "friend_action", "owned",
-			"can_confront", "confronted", "helper", "helping", "opens", "tapped"]:
-		r.set(key, get(key))
+	r.effort = effort
+	r.patches = patches
+	r.round_no = round_no
+	r.cover = cover
+	r.result = result
+	r.wild = wild
+	r.spar = spar
+	r.withdraw = withdraw
+	r.friend_action = friend_action
+	r.owned = owned
+	r.can_confront = can_confront
+	r.confronted = confronted
+	r.helper = helper
+	r.helping = helping
+	r.opens = opens
+	r.tapped = tapped
 	r.field = field.duplicate()
 	r.acted = acted.duplicate()
 	r.again = again.duplicate()

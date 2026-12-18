@@ -64,6 +64,7 @@ var _post_cache: Array[Vector3] = []
 var _posts_found := false
 ## A temporary mark on the floor during a conversation in tight quarters.
 var story_mark := Vector3.INF
+var _ember_key := ""
 @onready var _tail_light := get_node_or_null("Flame") as OmniLight3D
 @onready var _embers := get_node_or_null("Embers") as GPUParticles3D
 
@@ -87,6 +88,10 @@ func _place_embers() -> void:
 		return
 	var look := pose_facing if pose_facing != "" and _walk_frame == -1 else facing
 	var dir := "right" if look == "left" else look
+	var key := "%s|%s|%d|%d|%s|%d" % [frames_dir, pose, _walk_frame, int(_sprite.flip_h), dir, _sprite.texture.get_rid().get_id()]
+	if key == _ember_key:
+		return
+	_ember_key = key
 	var city := frames_dir.ends_with("/wick_city")
 	var tips := CITY_FLAMES if city else FLAME_TEXELS
 	var poses := CITY_POSES if city else POSE_FLAMES

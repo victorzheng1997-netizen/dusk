@@ -58,13 +58,19 @@ void vertex() {
 		vec2 pixel = origin.xy / origin.w * (0.5 * VIEWPORT_SIZE);
 		PROJECTION_MATRIX[2].xy -= (round(pixel) - pixel) * 2.0 / VIEWPORT_SIZE;
 	}
-	vec2 w = MODEL_MATRIX[3].xz;
-	// A slow gust rolling in from the sea plus a quicker flutter.
-	float gust = sin(TIME * 0.7 * speed - w.x * 0.15 + w.y * 0.1);
-	float flutter = sin(TIME * 2.3 * speed + w.x * 1.7 + w.y * 2.9);
-	float lean = round((0.65 * gust + 0.35 * flutter) * amp_px) * TEXEL;
-	VERTEX.x += lean * (hang ? UV.y : 1.0 - UV.y);
-	VERTEX.y += round(sin(TIME * 1.1 + w.x * 0.7) * bob_px) * TEXEL;
+	if (amp_px != 0.0 || bob_px != 0.0) {
+		vec2 w = MODEL_MATRIX[3].xz;
+		if (amp_px != 0.0) {
+			// A slow gust rolling in from the sea plus a quicker flutter.
+			float gust = sin(TIME * 0.7 * speed - w.x * 0.15 + w.y * 0.1);
+			float flutter = sin(TIME * 2.3 * speed + w.x * 1.7 + w.y * 2.9);
+			float lean = round((0.65 * gust + 0.35 * flutter) * amp_px) * TEXEL;
+			VERTEX.x += lean * (hang ? UV.y : 1.0 - UV.y);
+		}
+		if (bob_px != 0.0) {
+			VERTEX.y += round(sin(TIME * 1.1 + w.x * 0.7) * bob_px) * TEXEL;
+		}
+	}
 }
 
 void fragment() {
@@ -73,38 +79,49 @@ void fragment() {
 	ALPHA = c.a * COLOR.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ROUGHNESS = 1.0;
-	float pulse = 1.0;
-	if (pulse_speed > 0.0) {
-		pulse = 0.3 + 0.7 * pow(max(cos(TIME * pulse_speed), 0.0), 6.0);
+	vec3 em = vec3(0.0);
+	if (glow_energy > 0.0) {
+		float pulse = 1.0;
+		if (pulse_speed > 0.0) {
+			pulse = 0.3 + 0.7 * pow(max(cos(TIME * pulse_speed), 0.0), 6.0);
+		}
+		em = texture(glow, UV).rgb * (glow_energy * pulse);
 	}
-	EMISSION = texture(glow, UV).rgb * glow_energy * pulse;
-	EMISSION += c.rgb * self_glow * step(self_glow_min, max(c.r, max(c.g, c.b)));
-	if (glass) {
+	if (self_glow > 0.0) {
+		if (glass) {
+			ALBEDO = vec3(0.0);
+			em = c.rgb * vec3(1.0, 0.76, 0.46) * self_glow;
+		} else {
+			em += c.rgb * self_glow * step(self_glow_min, max(c.r, max(c.g, c.b)));
+		}
+	} else if (glass) {
 		ALBEDO = vec3(0.0);
-		EMISSION = c.rgb * vec3(1.0, 0.76, 0.46) * self_glow;
+		em = vec3(0.0);
 	}
 	if (actor) {
 		if (dissolve > 0.0) {
-			vec2 px = 1.0 / vec2(textureSize(tex, 0));
-			vec2 cell = floor(UV / px);
+			vec2 cell = floor(UV * vec2(textureSize(tex, 0)));
 			float rank = fract(dot(cell, vec2(0.375, 0.6875)));
 			ALPHA *= step(dissolve, rank);
 		}
-		EMISSION += hit_flash * vec3(1.0, 0.68, 0.38);
+		if (hit_flash > 0.0) {
+			em += hit_flash * vec3(1.0, 0.68, 0.38);
+		}
 		// A lantern carried in the hand: its painted amber glass lights up.
 		// It used to glow only from its own light, now capped like the rest.
 		if (lantern_glow > 0.0 && distance(c.rgb, LANTERN_GLASS) < 0.02) {
-			EMISSION += c.rgb * lantern_glow;
+			em += c.rgb * lantern_glow;
 		}
 	}
 	if (candle) {
 		// Wick's hot golds, excluding the cream on the muzzle and chest.
 		float hot = step(0.8, c.r) * step(c.b, 0.26);
-		EMISSION += vec3(4.0, 1.3, 0.16) * hot * candle_energy;
+		em += vec3(4.0, 1.3, 0.16) * (hot * candle_energy);
 		float d = distance(UV * vec2(textureSize(tex, 0)), flame_texel);
 		float orb = 1.0 - smoothstep(1.0, FLAME_ORB_TEXELS, d);
-		EMISSION += c.rgb * vec3(1.0, 0.62, 0.3) * orb * orb * flame_orb * candle_energy;
+		em += c.rgb * vec3(1.0, 0.62, 0.3) * (orb * orb * flame_orb * candle_energy);
 	}
+	EMISSION = em;
 }
 
 #ifdef ACTOR_LIGHT
@@ -129,7 +146,10 @@ vec3 unroll(vec3 y) {
 }
 
 void light() {
-	vec3 l = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI;
-	DIFFUSE_LIGHT = roll_off(unroll(DIFFUSE_LIGHT) + l);
+	vec3 l = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * LIGHT_COLOR * (1.0 / PI);
+	vec3 knee = vec3(light_knee);
+	vec3 base = any(greaterThan(DIFFUSE_LIGHT, knee)) ? unroll(DIFFUSE_LIGHT) : DIFFUSE_LIGHT;
+	vec3 total = base + l;
+	DIFFUSE_LIGHT = any(greaterThan(total, knee)) ? roll_off(total) : total;
 }
 #endif
