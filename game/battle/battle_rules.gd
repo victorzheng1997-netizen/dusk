@@ -84,6 +84,7 @@ class Unit:
 	var acts := 1           # moves it makes each round
 	var kit := {}           # an enemy's moves and how often it plans each
 	var charge := ""        # what it has wound up for
+	var habits: Array = []  # how an enemy fights beyond its plans (BattlePlans)
 	var plans: Array = []   # [{move, place, stopped}], stopped is "", "open" or "asleep"
 	var was_stopped := false
 	var alert := false      # stopped last round, so it keeps its moves this one
@@ -115,6 +116,7 @@ class Unit:
 		u.acts = acts
 		u.kit = kit
 		u.charge = charge
+		u.habits = habits
 		u.was_stopped = was_stopped
 		u.alert = alert
 		u.trait_id = trait_id
@@ -204,6 +206,7 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 		u.acts = int(d.get("acts", 1))
 		u.might = float(d.get("might", 1.0)) * (1.0 + CROWD_MIGHT * crowd) * (SPAR_MIGHT if outnumbered else 1.0)
 		u.kit = d.get("plans", {})
+		u.habits = d.get("habits", [])
 		r.units[u.id] = u
 	if r.field.is_empty():
 		r.result = "lost"

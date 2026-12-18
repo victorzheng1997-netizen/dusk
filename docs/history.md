@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Moss charges the weaker friend | 18 December 2026
+
+Vic asked for a smarter Moss rather than a stronger one. Slate Charge now goes at whoever has the smaller share of their health left, and Moss's other action that round follows it. Both arrows show before the player acts, so covering, bracing, switching or stopping the charge all answer it. Enemies take habits like this from `battles.json` (`charges_the_weaker` in `battle_plans.gd`). A masher with Wick and Gull now wins 44% of first tries, down from 66%. A casual player and a planner still always win. Other fights are unchanged.
+
 ## A faster frame | 18 December 2026
 
 Neon cut the cost of every view without changing the look. Daylight in Chapters 2 and 3 uses an orthogonal sun shadow. The street lamps use dual-paraboloid shadows. Flat floors and water no longer cast shadows. Shadow atlases are 2048 and depth of field uses the cheapest bokeh, checked side by side on the harbour and the kennels. Meshes, textures, sway materials and water normal maps are cached and shared. Six world shaders skip work they never use. The battle rules copy fighters field by field instead of by reflection, which speeds up `tools/balance.sh`. The benchmark now covers 35 views at 1080p High, including Barney's home, the practice, the Marsh Road driver and Moss's spar. The slowest takes 2.24 ms on the M5 Max, 7.4 times faster than 60 fps needs (`tools/bench_baseline.json`). The headless benchmark runner now loads `SysBench` and `CasePages` after the autoloads, so the Chapter 2 and 3 controllers compile there.

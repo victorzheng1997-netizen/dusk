@@ -8,13 +8,23 @@ extends RefCounted
 const PICKS_ON_WEAKER := 0.4
 
 
-## [{move, place, stopped}], one for each move it makes.
+## [{move, place, stopped}], one for each move it makes. A fight can give an
+## enemy habits in battles.json. "charges_the_weaker": what it wound up for
+## goes at whoever looks worse off, and its other moves that round follow.
 static func choose(u: BattleRules.Unit, r: BattleRules) -> Array:
 	var out := []
+	var aim := -1
 	if u.charge != "":
-		out.append(_plan(u.charge, r))
+		var p := _plan(u.charge, r)
+		if "charges_the_weaker" in u.habits and p.place >= 0:
+			aim = _weaker(r)
+			p.place = aim
+		out.append(p)
 	while out.size() < u.acts:
-		out.append(_plan(_pick(u, r, out.map(func(p): return p.move)), r))
+		var p := _plan(_pick(u, r, out.map(func(q): return q.move)), r)
+		if aim >= 0 and p.place >= 0:
+			p.place = aim
+		out.append(p)
 	return out
 
 
@@ -61,6 +71,14 @@ static func _place(r: BattleRules) -> int:
 	if up.size() < 2:
 		return up[0] if not up.is_empty() else 0
 	if r.rng.randf() < PICKS_ON_WEAKER:
-		var share := func(i): return float(r.units[r.field[i]].hp) / r.units[r.field[i]].top
-		return up[0] if share.call(up[0]) <= share.call(up[1]) else up[1]
+		return _weaker(r)
 	return up[r.rng.randi_range(0, 1)]
+
+
+## The place of whoever has the smaller share of their health left.
+static func _weaker(r: BattleRules) -> int:
+	var up := range(r.field.size()).filter(func(i): return r.units[r.field[i]].up())
+	if up.size() < 2:
+		return up[0] if not up.is_empty() else 0
+	var share := func(i): return float(r.units[r.field[i]].hp) / r.units[r.field[i]].top
+	return up[0] if share.call(up[0]) <= share.call(up[1]) else up[1]

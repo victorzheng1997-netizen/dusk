@@ -136,3 +136,21 @@ func test_moss_full_health_pair_can_survive_both_hits():
 			var rush: int = r.hit(r.units.e0, "bramble_rush", friend).amount
 			T.ok(charge + rush < friend.top, friend.id + " at level " + str(friend.c.level))
 			T.ok(charge > rush)
+
+
+## Moss saves Slate Charge for whoever is worse off, and its other action that
+## round follows the charge. Both arrows show before the player acts.
+func test_moss_charges_the_weaker_and_follows_up():
+	T.eq(GameData.battle("spar_moss").enemies[0].habits, ["charges_the_weaker"])
+	for hurt in [0, 1]:
+		var r := _stamping({"effort": 5})
+		r.units.e0.acts = 2
+		r.units.e0.kit = {"stamp_twice": 1, "lunge": 1}
+		var friend: BattleRules.Unit = r.units[r.field[hurt]]
+		friend.hp = roundi(friend.top * 0.4)
+		r.end_round()
+		var plans: Array = r.units.e0.plans
+		T.eq(plans[0].move, "slate_charge")
+		T.eq(plans[0].place, hurt, "the charge goes at the one who's hurt")
+		T.eq(plans[1].move, "lunge")
+		T.eq(plans[1].place, hurt, "and the other action follows it")

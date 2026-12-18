@@ -91,13 +91,13 @@ Grounded in [chapter-3-preproduction.md](../story/chapter-3-preproduction.md) ("
 
 The encounter at the marsh gate is optional. Moss matches Wick's level. Health stays at 1.55 times base health, with the usual spar bonus against two friends. Guard stays at four. Moss now has two actions per round at 0.56 might each. The weights are four for Lunge, two for Bramble Rush, four for Stamp Twice and one for Hold Fast.
 
-Stamp Twice spends one action without dealing damage. Slate Charge takes the first action next round, so a guard break or sleep can cancel it unless Moss is alert. The second action can still land. Watch both targets. Wick can cover Gull with Behind Me, or the player can use Low Growl to weaken both attacks.
+Stamp Twice spends one action without dealing damage. Slate Charge takes the first action next round, so a guard break or sleep can cancel it unless Moss is alert. The second action can still land. Moss charges the weaker friend: Slate Charge goes at whoever has the smaller share of their health left, and the other action that round follows it (the `charges_the_weaker` habit in `battles.json`, from 18 December). Both arrows point at that friend before the player acts. Wick can cover Gull with Behind Me, or the player can use Low Growl to weaken both attacks.
 
 At level 15 against Wick and a level 14 Gull, Moss has 106 HP. With no other effects, Slate Charge and Bramble Rush together deal 26 of Wick's 41 HP or 35 of Gull's 38 HP. A healthy pair can survive both hits on the same target. Check this at Wick levels 14 through 16 in [the spar tests](../../game/tests/unit/test_moss_spar.gd).
 
 ### Balance check
 
-Run `tools/balance.sh --route=chapter3 --runs=1000` with the default seed. In the rested simulation, Wick and Gull won 66% of first attempts by repeating their strongest attacks, down from 99%. The casual strategy finished with 64% of party health on average and still won nearly every time. Both strategies won every simulated first attempt with four companions. The planner won all 100 trials per party. Fights lasted four to five turns. The casual and full-party win rates remain above the original targets below. Keep the added safety of reserves in mind during human playtesting.
+Run `tools/balance.sh --route=chapter3 --runs=1000` with the default seed. In the rested simulation, Wick and Gull won 44% of first attempts by repeating their strongest attacks, down from 66% before Moss charged the weaker friend and 99% before that. The casual strategy finished with 67% of party health on average and still won every time. Rook's patching keeps that player safe from anything Moss does. A heavier charge or more might left the casual player at 93% to 95% but dropped the masher to 7% to 11%, so neither was kept. Both strategies won every simulated first attempt with four companions. The planner won all 100 trials per party. Fights lasted four to five turns. The casual and full-party win rates remain above the original targets below. Keep the added safety of reserves in mind during human playtesting.
 
 ### Outcomes
 
