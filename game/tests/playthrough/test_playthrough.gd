@@ -1,6 +1,8 @@
 extends RefCounted
-## Two players take Chapter 1 from New Game to the end, the way a person
+## Players take Chapters 1 to 3 from New Game to the end, the way a person
 ## would (play_bot.gd). Run with tools/playthrough.sh, not in the normal suite.
+
+const MP := preload("res://core/missing_progress.gd")
 
 var bot: PlayBot
 
@@ -17,8 +19,8 @@ func test_mashing_player_gets_through_the_prologue():
 	bot.finish()
 
 
-## Straight to the end: no detours, every fight fought.
-func test_hasty_player_finishes_chapter_one():
+## Straight to the end of Chapter 3: no detours, every fight fought.
+func test_hasty_player_finishes_chapters_one_to_three():
 	bot = PlayBot.new("user://test_playthrough_hasty.json")
 	await bot.start(true)
 	bot.begin("quay")
@@ -62,12 +64,15 @@ func test_hasty_player_finishes_chapter_one():
 	T.ok(Game.state.has_flag("ring_won"), "past Drownbell")
 	await bot.enter("office_door", "office")
 	await _the_end()
+	await _hasty_chapter_two()
+	await _hasty_chapter_three()
 	bot.finish()
 
 
 ## Looks into everything, loses the first fight, upsets Gull once, takes
-## every peaceful way, and quits and continues after each autosave.
-func test_thorough_player_finishes_chapter_one():
+## every peaceful way, and quits and continues after each autosave, through
+## to the end of Chapter 3.
+func test_thorough_player_finishes_chapters_one_to_three():
 	bot = PlayBot.new("user://test_playthrough_thorough.json")
 	await bot.start()
 	bot.begin("quay")
@@ -155,6 +160,8 @@ func test_thorough_player_finishes_chapter_one():
 	await bot.relaunch()
 	await _the_end()
 	T.eq(Game.state.party.size(), 4)
+	await _thorough_chapter_two()
+	await _thorough_chapter_three()
 	bot.finish()
 
 
@@ -169,3 +176,295 @@ func _the_end() -> void:
 	T.ok(not Game.busy and not bot.h.dialogue.is_open(), "Rook can walk on")
 	await bot.relaunch()
 	T.ok(not bot.h.dialogue.is_open(), "nothing replays after Continue")
+
+
+## Chapter 2 straight through, from the ledger to the staff gate, walking
+## every door. The driver is fought.
+func _hasty_chapter_two() -> void:
+	bot.begin("ch2 ledger")
+	await bot.take("ledger", ["open_paper", "report", "writing", "compare"])
+	T.ok(Game.state.has_flag("fund_request"), "Chapter 2 opens")
+	bot.begin("ch2 night")
+	await bot.go_through("office_out", "cannery")
+	await bot.go_through("works_out", "marsh")
+	await bot.go_through("marsh_out", "harbour")
+	await bot.go_through("ada_door", "cottage")
+	T.ok(Game.state.has_flag("records_next"), "the morning plays")
+	bot.begin("ch2 records")
+	await bot.go_through("go_out", "harbour")
+	await bot.go_through("town_road", "records")
+	await bot.take("paper_sam", ["lunch", "matched"])
+	await bot.take("paper_kit")
+	await bot.take("paper_sam", ["ada_index", "compare_sam", "pike_entry", "send_question"])
+	await bot.take("paper_kit", ["pipe", "tickets"])
+	T.ok(Game.state.has_flag("kennels_next"), "the counter is done")
+	bot.begin("ch2 kennels")
+	await bot.go_through("records_out", "harbour")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("paper_kit", ["foreleg", "other_wire", "wire", "door_wound", "friday", "stay_kit", "knew",
+			"supported", "wick_pause", "marsh_plan"])
+	T.ok(Game.state.has_flag("marsh_lead"))
+	bot.begin("ch2 marsh road")
+	await bot.go_through("kennels_out", "harbour")
+	await bot.go_through("marsh_path", "marsh")
+	await bot.go_through("marsh_road", "marsh_road")
+	await bot.go(5.2, 0.5)
+	await bot.follow(["challenge", "road_fight"])
+	T.ok(Game.state.has_flag("pen_open"), "past the driver")
+	bot.begin("ch2 pen")
+	await bot.go_through("pen_path", "marsh_pen")
+	await bot.go_through("feed_door", "feed_room")
+	await bot.go_through("feed_out", "marsh_pen", ["wait_back", "help_corner"])
+	T.ok(Game.state.has_flag("home_next"))
+	bot.begin("ch2 home")
+	await bot.go_through("pen_out", "marsh_road")
+	await bot.go_through("road_marsh", "marsh")
+	await bot.go_through("marsh_out", "harbour")
+	await bot.go_through("ada_door", "cottage", ["kit_opens", "speech", "space_offer"])
+	await bot.take("paper_phone", ["view_collar"])
+	T.ok(Game.state.has_flag("paper_evening"))
+	bot.begin("ch2 staff gate")
+	await bot.go_through("go_out", "harbour")
+	await _up_the_hill()
+	await bot.go_through("kit_door", "kit_home")
+	await bot.go_through("kit_out", "harbour")
+	await bot.go_through("marsh_path", "marsh")
+	await bot.go_through("works_path", "cannery")
+	T.ok(Game.state.has_flag("chapter_two_done"), "Chapter 2 ends")
+
+
+## Chapter 3 straight through: the pups, the letter, the practice, Barney's
+## home, Grace and the search, then home past Moss without a spar.
+func _hasty_chapter_three() -> void:
+	bot.begin("ch3 morning")
+	await bot.talk_to_wick(["start"])
+	T.ok(Game.state.has_flag(MP.STARTED), "Chapter 3 opens")
+	bot.begin("ch3 kennel office")
+	await bot.go_through("go_out", "harbour")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("paper_kit")
+	T.eq(MP.step(Game.state), "practice", "off to the practice")
+	bot.begin("ch3 practice")
+	await bot.go_through("kennels_out", "harbour")
+	await bot.go_through("west_sign", "west_road")
+	await bot.go_through("practice_door", "practice")
+	await bot.take("missing_desk", ["bill_check", "collar_check"])
+	await bot.take("missing_phone")
+	await bot.go_through("practice_out", "west_road")
+	T.eq(MP.step(Game.state), "cupboard", "both checks and the photograph")
+	bot.begin("ch3 cupboard")
+	await bot.go_through("west_quay", "harbour")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("paper_kit", ["light", "sale", "quiet_chair"])
+	await bot.take("paper_kit", ["go"])
+	T.eq(bot.h.map_id, "barney_home", "off to Barney's")
+	bot.begin("ch3 barney")
+	await bot.take("missing_fridge")
+	await bot.take("missing_gate")
+	T.eq(bot.h.map_id, "kennels", "back from Barney's")
+	bot.begin("ch3 grace")
+	await bot.take("missing_guide", ["long"])
+	await bot.go_through("kennels_out", "harbour")
+	await bot.go_through("town_road", "records")
+	await bot.take("paper_sam")
+	T.eq(MP.step(Game.state), "gauge", "on to the tide gauge")
+	bot.begin("ch3 search")
+	await bot.go_through("records_out", "harbour")
+	await bot.go_through("marsh_path", "marsh")
+	await bot.take("tide_staff", ["align", "mill", "gauge", "steps", "across", "solve"])
+	T.eq(MP.step(Game.state), "homeward", "the search is solved")
+	bot.begin("ch3 home")
+	await bot.go_through("marsh_out", "harbour")
+	await bot.go_through("ada_door", "cottage", ["bowl"])
+	T.eq(MP.step(Game.state), "done", "Chapter 3 ends")
+	T.ok(not Game.busy, "Rook can walk on")
+
+
+## The foot of the stairs, then up them, the way a player goes. The bot's map
+## of the ground thinks the flights can be climbed from the side.
+func _up_the_hill() -> void:
+	await bot.go(0, -5.0)
+	await bot.walk([Vector3(0, 0, -16.0)])
+
+
+## Chapter 2 with every detour: Drownbell on the way out, the dock worker,
+## the washhouse and the kettle, the driver's fight lost and the papers shown
+## instead, the stair with Wick, and a quit and continue at every turn.
+func _thorough_chapter_two() -> void:
+	bot.begin("ch2 ledger")
+	await bot.take("ledger", ["open_paper"])
+	T.ok(Game.state.has_flag("fund_request"), "Chapter 2 opens")
+	await bot.relaunch()
+	bot.begin("ch2 night")
+	await bot.go_through("office_out", "cannery")
+	await bot.take("ring_rest")
+	await bot.go_through("works_out", "marsh")
+	await bot.go_through("marsh_out", "harbour")
+	await bot.go_through("ada_door", "cottage")
+	T.ok(Game.state.has_flag("records_next"), "the morning plays")
+	bot.begin("ch2 records")
+	await bot.go_through("go_out", "harbour")
+	await bot.relaunch()
+	await bot.go_through("town_road", "records")
+	await bot.take("paper_sam", ["lunch", "matched"])
+	await bot.relaunch()
+	await bot.take("paper_kit")
+	await bot.take("paper_sam", ["ada_index", "compare_sam", "pike_entry", "send_question"])
+	await bot.take("paper_kit", ["pipe", "tickets"])
+	T.ok(Game.state.has_flag("kennels_next"), "the counter is done")
+	await bot.take("paper_worker")
+	await bot.relaunch()
+	bot.begin("ch2 kennels")
+	await bot.go_through("records_out", "harbour")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("paper_kit", ["foreleg", "other_wire", "wire", "door_wound", "friday", "stay_kit", "knew",
+			"supported", "wick_pause", "marsh_plan"])
+	T.ok(Game.state.has_flag("marsh_lead"))
+	await bot.take("kennel_washhouse")
+	await bot.take("kennel_kettle", ["kettle_rest"])
+	await bot.relaunch()
+	bot.begin("ch2 marsh road")
+	await bot.go_through("kennels_out", "harbour")
+	await bot.go_through("marsh_path", "marsh")
+	await bot.go_through("marsh_road", "marsh_road")
+	await bot.go(5.2, 0.5)
+	await bot.follow(["challenge", "road_fight"], "lose")
+	T.ok(Game.state.has_flag("battle_lost"), "lost to the driver")
+	T.ok(Game.state.has_flag("pen_open"), "past the driver another way")
+	await bot.relaunch()
+	bot.begin("ch2 pen")
+	await bot.go_through("pen_path", "marsh_pen")
+	await bot.relaunch()
+	await bot.go_through("feed_door", "feed_room")
+	await bot.go_through("feed_out", "marsh_pen", ["wait_back", "help_corner"])
+	T.ok(Game.state.has_flag("home_next"))
+	await bot.relaunch()
+	bot.begin("ch2 home")
+	await bot.go_through("pen_out", "marsh_road")
+	await bot.go_through("road_marsh", "marsh")
+	await bot.go_through("marsh_out", "harbour")
+	await bot.go_through("ada_door", "cottage", ["kit_opens", "speech", "space_offer"])
+	await bot.take("paper_kit")
+	await bot.talk_to_wick()
+	T.ok(Game.state.has_flag("sat_stair"), "the stair with Wick")
+	await bot.take("paper_phone", ["view_collar"])
+	T.ok(Game.state.has_flag("paper_evening"))
+	bot.begin("ch2 staff gate")
+	await bot.go_through("go_out", "harbour")
+	await bot.relaunch()
+	await _up_the_hill()
+	await bot.go_through("kit_door", "kit_home")
+	await bot.relaunch()
+	await bot.go_through("kit_out", "harbour")
+	await bot.go_through("marsh_path", "marsh")
+	await bot.go_through("works_path", "cannery")
+	T.ok(Game.state.has_flag("chapter_two_done"), "Chapter 2 ends")
+	await bot.relaunch()
+
+
+## Chapter 3 the long way: started from the cottage phone, the collar, a
+## step outside, the phone tried too early, then the bill and the call, the visit
+## put off once, a wrong turn at every step of the search, the copy read
+## again, and Moss lost to, beaten and asked along.
+func _thorough_chapter_three() -> void:
+	bot.begin("ch3 morning")
+	# After Continue, Wick stands between Rook and the gate and answers
+	# confirm first. Walk a step so she falls in behind.
+	await bot.go(-6.5, 1.0)
+	await bot.go_through("works_out", "marsh")
+	await bot.go_through("marsh_out", "harbour")
+	await bot.go_through("ada_door", "cottage")
+	await bot.take("paper_phone", ["start"])
+	T.ok(Game.state.has_flag(MP.STARTED), "Chapter 3 opens from the phone")
+	await bot.follow()
+	await bot.relaunch()
+	for i in 4:
+		if MP.step(Game.state) in ["morning", "letter", "ring_grace"]:
+			await _morning_errand()
+	T.eq(MP.step(Game.state), "office", "the morning is done")
+	await bot.relaunch()
+	bot.begin("ch3 kennel office")
+	if bot.h.map_id != "harbour":
+		await bot.go_through("go_out", "harbour")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("paper_kit")
+	await bot.relaunch()
+	bot.begin("ch3 practice")
+	await bot.go_through("kennels_out", "harbour")
+	await bot.go_through("west_sign", "west_road")
+	await bot.go_through("practice_door", "practice")
+	await bot.take("missing_desk", ["collar_check", "pause"])
+	T.eq(MP.step(Game.state), "practice", "the bill is still to do")
+	await bot.go_through("practice_out", "west_road")
+	await bot.go_through("practice_door", "practice")
+	await bot.relaunch()
+	await bot.take("missing_phone")
+	T.ok(not Game.state.has_flag(MP.TRANSFERS_REQUESTED), "the county waits for the bill's date")
+	await bot.take("missing_desk")
+	await bot.take("missing_phone")
+	await bot.go_through("practice_out", "west_road")
+	T.eq(MP.step(Game.state), "cupboard", "both checks and the photograph")
+	await bot.relaunch()
+	bot.begin("ch3 cupboard")
+	await bot.go_through("west_quay", "harbour")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("paper_kit")
+	await bot.take("paper_kit", ["pause"])
+	T.eq(bot.h.map_id, "kennels", "the visit put off")
+	await bot.relaunch()
+	await bot.take("paper_kit", ["go"])
+	T.eq(bot.h.map_id, "barney_home", "off to Barney's")
+	bot.begin("ch3 barney")
+	await bot.relaunch()
+	await bot.take("missing_fridge")
+	await bot.take("missing_gate")
+	T.eq(bot.h.map_id, "kennels", "back from Barney's")
+	await bot.relaunch()
+	bot.begin("ch3 grace")
+	await bot.take("missing_guide")
+	await bot.go_through("kennels_out", "harbour")
+	await bot.go_through("town_road", "records")
+	await bot.take("paper_sam")
+	await bot.relaunch()
+	bot.begin("ch3 search")
+	await bot.go_through("records_out", "harbour")
+	await bot.go_through("marsh_path", "marsh")
+	await bot.take("tide_staff", ["wrong_star", "align", "mill", "gauge", "steps", "short", "across", "none",
+			"intent", "solve"])
+	T.eq(MP.step(Game.state), "homeward", "the search is solved")
+	await bot.relaunch()
+	await bot.take("tide_staff")
+	bot.begin("ch3 moss")
+	await bot.take("spar_moss", ["pause"], "lose")
+	T.ok(not Game.state.has_flag("spar_moss_won"), "lost the first spar")
+	await bot.relaunch()
+	await bot.take("spar_moss", ["moss_join"])
+	T.ok(Game.state.has_flag("cairnram_befriended"), "Moss comes along")
+	# Four were travelling, so the player picked who goes to rest at Ada's.
+	T.ok(Game.state.knows("cairnram") and Game.state.party.size() == 4 and Game.state.resting.size() == 1, "someone rests at Ada's")
+	await bot.relaunch()
+	bot.begin("ch3 home")
+	await bot.go_through("marsh_out", "harbour")
+	await bot.go_through("ada_door", "cottage")
+	T.eq(MP.step(Game.state), "done", "Chapter 3 ends")
+	await bot.relaunch()
+	T.ok(not bot.h.dialogue.is_open(), "nothing replays after Continue")
+
+
+## Whatever the morning asks for, by the notebook's step: the pups at Kit's
+## house, the letter at home, or ringing Grace.
+func _morning_errand() -> void:
+	match MP.step(Game.state):
+		"morning":
+			if bot.h.map_id == "cottage":
+				await bot.go_through("go_out", "harbour")
+			await _up_the_hill()
+			await bot.go_through("kit_door", "kit_home")
+			await bot.take("kit_pups", ["small"])
+			await bot.go_through("kit_out", "harbour")
+		_:
+			if bot.h.map_id != "cottage":
+				await bot.go_through("ada_door", "cottage")
+			await bot.follow()
+			if MP.step(Game.state) in ["letter", "ring_grace"]:
+				await bot.take("paper_phone")

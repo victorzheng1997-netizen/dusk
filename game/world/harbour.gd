@@ -222,7 +222,7 @@ func _restore_rook() -> void:
 	var state := Game.state
 	if state.map != map_id or not state.has_position():
 		return
-	var at := _footing(rook, state.position)
+	var at := _nearest_footing(state.position)
 	if not at.is_finite():
 		push_warning("saved position %s is no good, using the spawn" % state.position)
 		return
@@ -242,6 +242,21 @@ func _restore_rook() -> void:
 	wick.reset_physics_interpolation()
 	rig.global_position = rig._goal()
 	rig.reset_physics_interpolation()
+
+
+## Where Rook can stand at `p`, or as close to it as a step away. A scene
+## can leave Rook a hair inside a wall (the cottage's front door and phone),
+## which play allows but a fresh drop doesn't.
+func _nearest_footing(p: Vector3) -> Vector3:
+	var at := _footing(rook, p)
+	for reach in [0.1, 0.2, 0.3]:
+		if at.is_finite():
+			break
+		for side in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+			at = _footing(rook, p + side * reach)
+			if at.is_finite():
+				break
+	return at
 
 
 func _footing(who: Walker, p: Vector3) -> Vector3:

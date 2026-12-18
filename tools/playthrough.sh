@@ -1,7 +1,8 @@
 #!/bin/sh
-# Two bot players play Chapter 1 from New Game to the end, the way a player
-# would: hasty (the shortest path) and thorough (every detour, a lost fight,
-# and Continue after every autosave). Prints how long each section took and
+# Bot players play from New Game to the end of Chapter 3, the way a player
+# would, walking every door: hasty (the shortest path) and thorough (every
+# detour, lost fights, and Continue after every autosave). A third mashes
+# Confirm through the prologue. Prints how long each section took and
 # exits 1 if either player gets stuck or the story ends up wrong.
 # Usage: tools/playthrough.sh [--only=hasty|thorough] [--film]
 #   --film plays one player in a window and saves the run as a 720p clip at

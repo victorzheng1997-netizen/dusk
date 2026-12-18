@@ -80,7 +80,8 @@ func relaunch() -> void:
 	h.free()
 	await launch("Continue")
 	T.eq(h.map_id, map, "%s: Continue opens the same map" % _section)
-	T.ok(h.rook.global_position.distance_to(at) < 0.06, "%s: back at %s, got %s" % [_section, at, h.rook.global_position])
+	# Within the step Continue may take out of a wall a scene left Rook in.
+	T.ok(h.rook.global_position.distance_to(at) < 0.32, "%s: back at %s, got %s" % [_section, at, h.rook.global_position])
 	T.eq(h.rook.facing, facing)
 	T.eq(Game.state.case_file.clues, clues)
 	T.eq(Game.state.flags, flags)
@@ -477,6 +478,92 @@ func play_out(presses := 200) -> void:
 		else:
 			await steps([{"press": "confirm"}, {"wait": 0.3}])
 	T.ok(false, "%s: still playing after %d presses" % [_section, presses])
+
+
+## Plays whatever is on until Rook is free, the way a player reads it: the
+## next line on confirm, each planned choice as it comes up, otherwise the
+## first one offered, fights won (or as `how` says). A plan entry is a
+## choice's label with or without its "paper_" or "missing_" start. Follows
+## the story through any change of map. Earlier choices decide which menus
+## come up, so a planned choice that never does is printed, not failed.
+func follow(plan: Array = [], how := "win", presses := 400) -> void:
+	if stuck():
+		return
+	var left := plan.duplicate()
+	for p: String in plan:
+		T.ok([p, "paper_" + p, "missing_" + p].any(func(l): return Game.story.has(l)), "%s: a scene called %s" % [_section, p])
+	for i in presses:
+		await _settle()
+		if not _playing():
+			# A scene can queue the next one for the following frame.
+			for f in 8:
+				await _tree().process_frame
+			await _settle()
+		if not _playing():
+			if not left.is_empty():
+				print("ROUTE %s: %s not offered" % [_section, left])
+			return
+		var box := h.dialogue
+		if box.waiting_for_battle():
+			await steps([{"battle": [], "then": how, "beat": 0.0, "text_time": 0.01}])
+		elif box.choice_pending():
+			var pick := 0
+			for p: String in left:
+				var at := -1
+				for j in box._choice_options.size():
+					if box._choice_options[j].label in [p, "paper_" + p, "missing_" + p]:
+						at = j
+						break
+				if at >= 0:
+					pick = at
+					left.erase(p)
+					break
+			await steps([{"choose": pick, "beat": 0.0}])
+		elif box.is_open():
+			await steps([{"talk": true, "timeout": 3, "beat": 0.0}])
+		else:
+			await steps([{"press": "confirm"}, {"wait": 0.2}])
+	T.ok(false, "%s: still playing after %d presses" % [_section, presses])
+
+
+## Waits out a change of map and picks up the new room.
+func _settle() -> void:
+	for i in 3000:
+		var room := _tree().current_scene as Harbour
+		if room and not _tree().root.has_node("MapPassage"):
+			if room != h:
+				h = room
+				_listen()
+			return
+		await _tree().process_frame
+	T.ok(false, "%s: a change of map never finished" % _section)
+
+
+## Turns to Wick, who keeps close, and talks to her, then follows.
+func talk_to_wick(plan: Array = []) -> void:
+	if stuck():
+		return
+	for i in 120:
+		if h.wick.global_position.distance_to(h.rook.global_position) < Harbour.REACH * 0.9:
+			break
+		await _tree().physics_frame
+	asked.clear()
+	await turn_to(h.wick)
+	await steps([{"talk": true}])
+	T.eq(asked, ["wick_idle"], "%s: confirm at Wick" % _section)
+	await follow(plan)
+
+
+## talk_to, then follow.
+func take(label: String, plan: Array = [], how := "win") -> void:
+	await talk_to(label)
+	await follow(plan, how)
+
+
+## Through a door, then whatever plays on arrival.
+func go_through(label: String, destination: String, plan: Array = []) -> void:
+	await enter(label, destination)
+	await follow(plan)
 
 
 func connect_clues(a: String, b: String) -> void:
