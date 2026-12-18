@@ -312,7 +312,7 @@ func test_pip_shows_the_button_without_speaking():
 
 
 func test_everyone_with_a_face_has_a_large_portrait():
-	for id: String in ["ada", "young_rook", "puppy_wick", "rook", "wick", "gull", "kit", "keeper", "lad", "harrow", "sam", "driver", "grace", "bryony", "lettie", "pike", "ferris", "drownbell", "haarmoth", "tinclaw"]:
+	for id: String in ["ada", "young_rook", "puppy_wick", "rook", "wick", "gull", "kit", "keeper", "lad", "harrow", "sam", "driver", "grace", "bryony", "lettie", "pike", "ferris", "drownbell", "haarmoth", "tinclaw", "cairnram", "worker", "mum", "vet", "carer"]:
 		var found := false
 		for file in ResourceLoader.list_directory("res://art/busts"):
 			found = found or file.begins_with(id + "_")

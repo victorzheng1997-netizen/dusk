@@ -112,6 +112,10 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		notes.append(_person("haarmoth", "Haarmoth, Wind / Dark", "Feels like rain on the brim of my hat. I keep checking the sky."))
 	elif s.has_flag("saw_haarmoth"):
 		notes.append(_person("haarmoth", "Wind / Dark", "Flies off when I move.", "neutral", "Haarmoth"))
+	if "cairnram" in party:
+		notes.append(_person("cairnram", "Cairnram, Nature / Rock", "Wick keeps looking back to see if Moss is still copying her."))
+	elif s.has_flag("saw_cairnram"):
+		notes.append(_person("cairnram", "Nature / Rock", "On the bank by the marsh gate. Took a step every time Wick did.", "neutral", "Cairnram"))
 	if file.has_clue("punch_cards"):
 		var note := "Punched every card at six. Last saw half the crew at supper."
 		if s.has_flag("ded_shift"):

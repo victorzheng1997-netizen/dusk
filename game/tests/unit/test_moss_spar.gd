@@ -154,3 +154,22 @@ func test_moss_charges_the_weaker_and_follows_up():
 		T.eq(plans[0].place, hurt, "the charge goes at the one who's hurt")
 		T.eq(plans[1].move, "lunge")
 		T.eq(plans[1].place, hurt, "and the other action follows it")
+
+
+func test_moss_portraits_before_and_after_joining():
+	var s := GameStateData.new()
+	var pages := preload("res://case/case_pages.gd")
+	var entry := func(note): return note.id == "cairnram"
+	T.ok(pages.people(s).filter(entry).is_empty())
+	s.set_flag("saw_cairnram")
+	var sighting: Dictionary = pages.people(s).filter(entry).front()
+	T.eq(sighting.title, "Cairnram")
+	var moss := Creature.create("cairnram", 14)
+	s.resting.append(moss)
+	var joined := pages.people(s).filter(entry)
+	T.eq(joined.size(), 1)
+	T.eq(joined[0].title, "Moss")
+	var small := PartyRoster.portrait_of(moss)
+	T.eq(small.resource_path, sighting.portrait)
+	T.eq(small.get_size(), Vector2(160, 160))
+	T.eq(PartyRoster.Journal.bust("cairnram", true).get_size(), Vector2(640, 640))
