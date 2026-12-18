@@ -162,6 +162,8 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
 
 ## Open items
 
+- Revisit the [Max graphics preset](art/max-graphics.md) once more locations and weather are in place. Keep High as the default. Aim for 4K at 60 fps on the M5 Max.
+
 - Godot 4.7.2 reports three dummy shader allocations at headless shutdown.
   It is an engine bug in the headless (dummy) renderer, not Dusk code, and
   the game itself is unaffected (the Metal capture logs are clean). Each
