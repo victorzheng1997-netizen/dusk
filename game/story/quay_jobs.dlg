@@ -97,6 +97,9 @@ rook(warm): That's a very good beak.
 @if key_ticket -> stall_goods
 @if towel_ticket -> stall_goods
 @if count_ticket -> stall_goods
+@if tide_ticket -> stall_goods
+@if hedge_ticket -> stall_goods
+@if steam_ticket -> stall_goods
 > Rook checks both pockets. No tickets.
 @end
 
@@ -125,6 +128,21 @@ wick(happy): Want to see me do it again?
 === stall_pay
 @if key_ticket -> spend_key
 @if towel_ticket -> spend_towel
+@if count_ticket -> spend_count
+@if tide_ticket -> spend_tide
+@if hedge_ticket -> spend_hedge
+@clear steam_ticket
+@end
+
+=== spend_tide
+@clear tide_ticket
+@end
+
+=== spend_hedge
+@clear hedge_ticket
+@end
+
+=== spend_count
 @clear count_ticket
 @end
 
@@ -138,9 +156,65 @@ wick(happy): Want to see me do it again?
 
 === quay_practice
 > Two names on the slate. Both offer a practice bout by Ada's bowl. Everyone rests afterwards.
+@if missing_started -> quay_slate_matches
 * Tobias and the tide pair. -> quay_tide
 * Lettie and the hedge pair. -> quay_hedge
 * Leave the slate. -> jobs_end
+
+=== quay_slate_matches
+> Underneath, in fresher chalk: "Proper matches. One ticket to the winner."
+* Tobias and the tide pair. -> quay_tide
+* Lettie and the hedge pair. -> quay_hedge
+* Tobias wants a proper match. -> quay_match_tide
+* [fire_started] Lettie wants a proper match. -> quay_match_hedge
+* [trust_signed] Tobias has a new pair. -> quay_match_steam
+* Leave the slate. -> jobs_end
+
+=== quay_match_tide
+@if quay_match_tide_won -> quay_match_done
+keeper(fond): Not practice this time. Proper rules, and the winner gets a ticket.
+keeper(fond): Same pair. They've just stopped being polite about it.
+@battle quay_match_tide
+
+=== quay_match_hedge
+@if quay_match_hedge_won -> quay_match_done
+lettie(fond): A proper match? Go on. I've been saving something.
+@battle quay_match_hedge
+
+=== quay_match_steam
+@if quay_match_steam_won -> quay_match_done
+keeper(fond): Steam and a bell. My grandson says it's unbeatable. Let's find out.
+@battle quay_match_steam
+
+=== quay_match_done
+> There's a tick beside that match on the slate. The practice bouts are still open.
+@end
+
+=== quay_match_tide_win
+keeper(fond): That's me told. Here, the stall owes you this.
+@set tide_ticket
+> Tobias hands over a lunch ticket.
+@goto quay_finish
+
+=== quay_match_hedge_win
+lettie(fond): All right, it doesn't work twice. Take your ticket.
+@set hedge_ticket
+> Lettie hands over a lunch ticket.
+@goto quay_finish
+
+=== quay_match_steam_win
+keeper(fond): Unbeatable, he said. I'll tell him.
+@set steam_ticket
+> Tobias hands over a lunch ticket.
+@goto quay_finish
+
+=== quay_match_lose
+> Nobody minds. The slate stays up for another go.
+@goto quay_finish
+
+=== quay_match_leave
+> Both sides call it a draw for now.
+@goto quay_finish
 
 === quay_tide
 keeper(fond): Watch the one on the left. That's what the one on the right wants you to do.
@@ -151,6 +225,7 @@ lettie(fond): The little one's picked up a trick. I want to see whether it works
 @battle quay_hedge
 
 === quay_finish
+@heal
 > The two pairs share a bowl of water. Everyone has a rest.
 @end
 

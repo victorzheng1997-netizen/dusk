@@ -1,0 +1,56 @@
+# Chapter 5 | The People We Trust: Coyle's lad in the cannery yard.
+# Optional. Present after trust_signed until the fight is won or the chapter ends.
+
+=== trust_lad
+@if trust_lad_won -> trust_lad_after
+@if trust_lad_met -> trust_lad_again
+@set trust_lad_met
+@pose rivetusk sniff
+> Coyle's lad is hosing out a crate. A Rivetusk sniffs the water running between the stones.
+lad(sneer): You again. Mr Coyle said you were on leave.
+rook(neutral): I am. Whose crate is that?
+lad(sneer): Ward's. A dog came back from a family this morning. Van door, Mr Coyle says.
+> A ward card is folded into the lad's top pocket.
+rook(neutral): Can I see that card?
+lad(sneer): No. See those tusks? That's as close as you're getting.
+@goto trust_lad_choice
+
+=== trust_lad_again
+lad(sneer): Back again? He's been sharpening those tusks.
+@goto trust_lad_choice
+
+=== trust_lad_choice
+* Stand your ground. -> trust_lad_fight
+* Leave it for now. -> trust_lad_leave
+
+=== trust_lad_fight
+lad(sneer): Go on, then.
+@battle trust_lad
+
+=== trust_lad_leave
+lad(sneer): Thought so.
+@end
+
+=== trust_lad_lose
+lad(sneer): Told you. Off you go.
+> Rook takes a breather by the gate. Everyone recovers.
+@end
+
+=== trust_lad_stop
+rook(neutral): That's enough. Call him off.
+lad(rattled): He's off. Just go.
+@end
+
+=== trust_lad_win
+lad(rattled): All right! He's not even mine. I only walk him.
+> The card slips out of the lad's pocket. Rook picks it up.
+> Ward intake. Returned by family. Cut to the shoulder. "Van door." Initialled C.
+rook(thinking): Van door. The same words as Ada's note on K61.
+lad(rattled): Give that here. Mr Coyle counts them.
+> Rook hands the card back. The words are already in the notebook.
+@set trust_lad_card
+@end
+
+=== trust_lad_after
+lad(rattled): I never showed you anything. Got it?
+@end

@@ -730,7 +730,7 @@ func _describe(here: bool) -> String:
 		return "Let the enemies act now."
 	if _who == "leave":
 		if rules.withdraw:
-			return "Call everyone back. There are other ways past."
+			return "Call everyone back. You can try again later."
 		return "Call it off. Everyone gets a rest either way." if rules.spar else "Back away and leave it be."
 	if not here:
 		return _idle()

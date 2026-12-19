@@ -304,6 +304,8 @@ func _friday(thorough: bool) -> void:
 		await bot.relaunch()
 		await bot.take("spar_tug", ["trust_spar"])
 		T.ok(Game.state.has_flag("spar_tug_won"))
+		await bot.take("quay_stall", ["quay_practice", "quay_match_steam"])
+		T.ok(Game.state.has_flag("quay_match_steam_won") and Game.state.has_flag("steam_ticket"), "Tobias's new pair")
 	else:
 		await bot.take("spar_tug", ["trust_tug_walk"])
 		T.ok(not Game.state.has_flag("sparred_breakwater"))
@@ -365,6 +367,8 @@ func _friday_nell(thorough: bool) -> void:
 		await bot.go_through("office_out", "cannery")
 		await bot.take("trust_lane_steps", ["trust_nell_blind_top", "trust_nell_blind_right"])
 		T.ok(Game.state.has_flag("trust_nell_steps_done"))
+		await bot.take("trust_lad", ["trust_lad_fight"])
+		T.ok(Game.state.has_flag("trust_lad_card"), "Coyle's lad gives up the card")
 	else:
 		await bot.take("trust_lane_steps", ["trust_nell_blind_right"])
 		T.ok(Game.state.has_flag("trust_nell_steps_done"))

@@ -2,6 +2,12 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## The quay slate and Rivetusk | 19 December 2026
+
+Opus added three optional matches and the encounter with Coyle's lad. Each match on the slate pays one ticket and experience once. Astra brought Rivetusk A into the yard, gave it a field guide entry and a sniffing pose, and moved the fight east of Lane. The lad's ward card concerns the returning dog. The boar guards the yard.
+
+All four fights have a Withdraw option. The matches use the west quay to keep the fighters clear of Tug. The playthrough bot checks the Chapter 5 ticket and ward card and distinguishes the harbour with the grounded skiff from earlier visits.
+
 ## Tug on the east quay | 19 December 2026
 
 After Kit signs, a grounded skiff and a fish barrow flank the approach to the kennel drive. The deckhand wears a yellow oilskin. A coiled towline sits beside Tug, clear of the dialogue box. The three props stay on the quay after recruitment. They are static scenery.

@@ -166,6 +166,9 @@ func open() -> void:
 			_add_person("Lane", "trust_lane_steps", "lane", Vector3(-4.2, 0, -1.25), "left")
 		elif room.map_id == "office":
 			_add_person("Lane", "trust_lane_counter", "lane", Vector3(2.25, 0, -0.55), "left")
+	if room.map_id == "cannery" and s.has_flag("trust_signed") and not s.has_flag("chapter_five_done"):
+		_add_person("Lad", "trust_lad", "lad", Vector3(3.4, 0, 1.6), "left")
+		_add_person("Rivetusk", "", "rivetusk", Vector3(4.72, 0, 1.32), "left")
 	if s.has_flag("missing_visit_done"):
 		match room.map_id:
 			"kennels": _add_person("Grace", "missing_guide", "grace", Vector3(4.23, 0, -1.84), "right")
@@ -439,6 +442,8 @@ func presence(npc: Npc) -> int:
 		return 1 if s.has_flag("trust_signed") and not s.knows("breakwater") else 0
 	if npc.dlg_label == "trust_ferry":
 		return 1 if s.has_flag("trust_cards_ear") and not s.has_flag("trust_cards_reports") else 0
+	if npc.dlg_label == "trust_lad":
+		return 1 if s.has_flag("trust_signed") and not s.has_flag("chapter_five_done") else 0
 	if npc.dlg_label in ["trust_lane_steps", "trust_lane_counter"]:
 		return 1 if s.has_flag("trust_signed") and not s.has_flag("trust_nell_done") else 0
 	if room.map_id == "records" and npc.dlg_label == "paper_worker" and s.has_flag("trust_signed"):

@@ -230,6 +230,9 @@ func mouth(s: BattleFighter) -> Vector3:
 			height = 0.95
 			reach = 0.28
 		"thistlehop", "cindermoor": height = 0.71
+		"rivetusk":
+			height = 1.12
+			reach = 0.67
 		"briarhound": height = 1.39
 		"tinclaw": height = 0.65
 		"kilnback": height = 0.48

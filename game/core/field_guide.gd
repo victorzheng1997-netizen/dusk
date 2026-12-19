@@ -3,6 +3,7 @@ extends RefCounted
 ## story whenever the notebook opens, including for pre-guide saves.
 
 const HABITAT := {
+	"rivetusk": "Quarry crews used to follow its nose to find iron. The lumps above its eyes are iron ore.",
 	"breakwater": "The Friday fish barrow brings him up onto the quay below the kennels.",
 	"cairnram": "Stands on the bank by the marsh gate. Watch for a patch of moss moving against the wind.",
 	"reedveil": "Stands among the reeds with its crest turned into the wind. Look for the gold tip of the beak.",
@@ -19,6 +20,7 @@ const HABITAT := {
 	"drownbell": "Hauls out on low steps by the water. Watch the rim of the shell rise and fall with each breath.",
 }
 const TRAITS := {
+	"rivetusk": "Pry leaves a friend exposed. Two stamps mean a charge is coming. Brace or break its guard.",
 	"breakwater": "Frost on his shoulders means Breaker Wall is coming. Brace or break his guard.",
 	"cairnram": "Stamps twice before Slate Charge. Brace for the hit or break its guard.",
 	"reedveil": "Its call exposes an opponent. Watch for the next hit.",
@@ -53,6 +55,7 @@ const MOVE_NOTES := {
 	"toll": "A powerful call that hits every opponent.",
 }
 const SIGHTINGS := {
+	"trust_lad_met": ["rivetusk", "cannery"],
 	"saw_breakwater": ["breakwater", "harbour"],
 	"saw_cairnram": ["cairnram", "marsh"],
 	"saw_maplebur": ["maplebur", "marsh_road"],

@@ -156,5 +156,65 @@
     "chapter": 5,
     "enemies": [{"species": "breakwater", "health": 1.65, "might": 0.65, "guard": 4, "acts": 2, "plans": {"rime_shove": 4, "brine_spray": 2, "rime_swell": 4, "hold_fast": 1}}],
     "spar": true, "arena": "spar", "on_win": "trust_tug_win", "on_lose": "trust_tug_lose", "on_leave": "trust_tug_stop"
+  },
+  "quay_match_tide": {
+    "withdraw": true, "chapter": 3,
+    "enemies": [
+      {"species": "roseshore", "level": 15, "health": 1.45, "might": 1.1, "guard": 3, "plans": {"brine_spray": 4, "shell_up": 1, "lunge": 2}},
+      {"species": "tinclaw", "level": 15, "health": 1.45, "might": 1.1, "guard": 3, "plans": {"pinch": 4, "brine_spray": 4, "shell_up": 2}}],
+    "arena": "quay_match", "opponent": "keeper", "bust": "keeper_fond",
+    "remarks": [
+      {"when": "start", "say": "Don't go easy on an old man."},
+      {"when": "broken", "say": "Up you get. Shake it off."},
+      {"when": "losing", "say": "Ada's dog always was quicker."}],
+    "confront": {"nothing": "Tobias has nothing to hide.", "ways": []},
+    "on_win": "quay_match_tide_win", "on_lose": "quay_match_lose", "on_leave": "quay_match_leave"
+  },
+  "quay_match_hedge": {
+    "withdraw": true, "chapter": 4,
+    "enemies": [
+      {"species": "maplebur", "level": 17, "health": 1.6, "might": 1.2, "guard": 4, "plans": {"lunge": 4, "thornbound": 2, "hold_fast": 1}},
+      {"species": "reedveil", "level": 17, "health": 1.6, "might": 1.2, "guard": 4, "plans": {"gust": 4, "echo_chamber": 2, "hold_fast": 1}}],
+    "arena": "quay_match", "opponent": "lettie", "bust": "lettie_fond",
+    "remarks": [
+      {"when": "start", "say": "Saved this one for you."},
+      {"when": "broken", "say": "Breathe. You're all right."},
+      {"when": "losing", "say": "Oh, that's not fair. Do it again."}],
+    "confront": {"nothing": "Lettie has nothing to hide.", "ways": []},
+    "on_win": "quay_match_hedge_win", "on_lose": "quay_match_lose", "on_leave": "quay_match_leave"
+  },
+  "quay_match_steam": {
+    "withdraw": true, "chapter": 5,
+    "enemies": [
+      {"species": "steamussel", "level": 15, "health": 1.15, "might": 0.75, "guard": 3, "plans": {"brine_spray": 4, "scalding_jet": 3, "shell_up": 3}},
+      {"species": "bellfry", "level": 15, "health": 1.15, "might": 0.75, "guard": 3, "plans": {"gust": 4, "climb": 3, "echo_chamber": 3}}],
+    "arena": "quay_match", "opponent": "keeper", "bust": "keeper_fond",
+    "remarks": [
+      {"when": "start", "say": "Let's see how these two do."},
+      {"when": "broken", "say": "Steady. Plenty left in you."},
+      {"when": "losing", "say": "Well. Back to the drawing board."}],
+    "confront": {"nothing": "Tobias has nothing to hide.", "ways": []},
+    "on_win": "quay_match_steam_win", "on_lose": "quay_match_lose", "on_leave": "quay_match_leave"
+  },
+  "trust_lad": {
+    "withdraw": true, "chapter": 5,
+    "enemies": [
+      {"species": "rivetusk", "level": 17, "health": 1.6, "might": 1.22, "acts": 2, "guard": 4, "plans": {"lunge": 4, "pry": 2, "stamp_twice": 4, "low_growl": 2}}],
+    "arena": "trust_lad", "opponent": "lad", "bust": "lad_sneer",
+    "remarks": [
+      {"when": "start", "say": "Mr Coyle's going to hear about this."},
+      {"when": "broken", "say": "Come on. Up."},
+      {"when": "wick_hurt", "say": "Should've stayed on leave."},
+      {"when": "losing", "say": "He's not even mine!", "reply": "Then whose card is that?"}],
+    "confront": {
+      "nothing": "Rook has nothing that would rattle him.",
+      "ways": [
+        {"needs": "trust_cards_ear", "say": [
+          ["rook", "A family told Kit their dog left them healthy. He came back to the ward with a torn ear."],
+          ["lad", "Don't say that out here."]]},
+        {"needs": "door_found", "say": [
+          ["rook", "Van door. That's what the April cards said too."],
+          ["lad", "I only walk them."]]}]},
+    "on_win": "trust_lad_win", "on_lose": "trust_lad_lose", "on_leave": "trust_lad_stop"
   }
 }

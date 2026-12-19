@@ -14,12 +14,15 @@ const SPAWN := Vector3(0, 0, 1)
 ## Fights in the world. `owner` moves whoever is behind one out of the way.
 const ARENAS := {
 	"pike": {"centre": Vector3(-4.95,0,1.13), "spread": 2.23, "rook_back": 1.7, "owner": Vector3(4.72, 0, -0.25)},
+	"trust_lad": {"centre": Vector3(4.8, 0, 1.45), "spread": 2.15, "rook_back": 1.65, "owner": Vector3(3.91, 0, -0.22)},
 	"ring": {"centre": Vector3(4.72,0,1.25), "spread": 2.39, "rook_back": 1.7},
 	"wild_tinclaw": {"centre": Vector3(-13.5, 0, 2.35), "spread": 2.20, "rook_back": 1.7},
 	"wild_haarmoth": {"centre": Vector3(0, 0, -3.35), "spread": 2.20, "rook_back": 1.7},
 	"marsh_gate": {"centre": Vector3(13.5, 0, 2.0), "spread": 2.20, "rook_back": 1.7, "owner": Vector3(4.8, 0, 0)},
 	# Past Tobias and in front of the barrels.
 	"spar": {"centre": Vector3(13.25, 0, 1.2), "spread": 2.15, "rook_back": 1.7},
+	# Keep the slate matches by the stall, clear of Tug and the deckhand.
+	"quay_match": {"centre": Vector3(-13.5, 0, 1.4), "spread": 2.15, "rook_back": 1.7},
 	"lad_quay": {"centre": Vector3(14.0, 0, 1.4), "spread": 2.15, "rook_back": 1.75, "owner": Vector3(3.9, 0, -0.1)},
 	# Marsh Road (maps/marsh_road.tscn): the driver's fight and the wildlife.
 	"paper_road": {"centre": Vector3(2.0, 0, 0.3), "spread": 1.9, "rook_back": 1.5, "owner": Vector3(3.48, 0, -0.15)},

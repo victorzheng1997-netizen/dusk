@@ -107,7 +107,7 @@ A massive walrus with blunt tusks, weathered folds and barnacled shoulders crust
 
 A stocky boar with reddish bristles, iron-rich deposits across the brow and uneven metallic tusks. Stubborn and sociable. Quarry workers once used them to locate mineral deposits. A likely choice for Coyle's handlers.
 
-Vic chose [Rivetusk A](../art/reference/creatures/rivetusk_ab.png) on 19 December 2026. The [eight battle poses](../game/art/world/battle/rivetusk/) and [idle and sniff frames](../game/art/world/chars/rivetusk/) are ready. The optional cannery fight still uses Briarhound.
+Vic chose [Rivetusk A](../art/reference/creatures/rivetusk_ab.png) on 19 December 2026. The [eight battle poses](../game/art/world/battle/rivetusk/) and [idle and sniff frames](../game/art/world/chars/rivetusk/) are ready. Coyle's lad brings a level 17 Rivetusk to the optional cannery fight. It uses Pry and warns of Slate Charge with two stamps.
 
 **18. Ashmane** | Fire / Nature | Rare | Mixed attacker | Scorching Gallop
 

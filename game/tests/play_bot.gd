@@ -324,6 +324,9 @@ func hold(v: Vector2) -> void:
 
 func nav() -> Nav:
 	var here := h.map_id + str(h.npcs().filter(func(n): return n.visible).map(func(n): return n.dlg_label))
+	# Chapter 5 adds solid quay props even after Tug and the clerk leave.
+	if h.map_id == "harbour" and h.has_node("World/Solidtug_skiff"):
+		here += ":skiff"
 	if not _navs.has(here):
 		_navs[here] = Nav.new(h, h.rook.global_position)
 	return _navs[here]

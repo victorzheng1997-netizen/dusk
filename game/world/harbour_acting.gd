@@ -352,7 +352,7 @@ func cue(actor: Walker, action: String) -> void:
 		_rook_cue(action)
 	elif actor == _wick:
 		_wick_cue(action)
-	elif actor.name == "Tug":
+	elif actor.name in ["Tug", "Rivetusk"]:
 		_face(actor, "left" if _rook.position.x < actor.position.x else "right")
 		_hold(actor, action)
 	elif actor.name == "Moss":

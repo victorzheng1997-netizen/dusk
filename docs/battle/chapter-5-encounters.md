@@ -1,5 +1,11 @@
 # Chapter 5: The People We Trust | Encounter Plan
 
+## Implemented optional encounters
+
+The plan below predates the extra matches. Its level estimates assume the player skips them. Tobias offers Roseshore and Tinclaw from Chapter 3, Lettie offers Maplebur and Reedveil from Chapter 4, and Tobias brings Steamussel and Bellfry after Kit signs in Chapter 5. Each win awards experience and a lunch ticket once. Practice remains available.
+
+Coyle's lad waits east of the cannery gate from Kit's signature until the chapter ends. His level 17 Rock type, Rivetusk, can use Lunge, Pry, Low Growl and Stamp Twice into Slate Charge. The player can withdraw or lose and return. Only victory reveals the ward card. The card is optional on every route.
+
 **Status:** Preproduction encounter spec for Vic and implementation teams. Grounded in live code and data ([battles.json](../../game/data/battles.json), [species.json](../../game/data/species.json), [moves.json](../../game/data/moves.json), [type_chart.gd](../../game/battle/type_chart.gd), [battle_rules.gd](../../game/battle/battle_rules.gd), [game.gd](../../game/autoload/game.gd), [chapter_four.gd](../../game/world/chapter_four.gd)), the [fixed companion roster](../creature-roster.md), [weaknesses.md](weaknesses.md), [chapter-5-preproduction.md](../story/chapter-5-preproduction.md) and [chapter-5-rehearsal.html](../story/chapter-5-rehearsal.html).
 
 **Scope:** Nonvisual encounter design, pacing, Ice debut, recruitment, save contracts, QA targets and pose/asset hook requirements for **Tug (`breakwater`)**. Items marked **[Proposal]** await Vic's sign-off before locking data, scripts or art.

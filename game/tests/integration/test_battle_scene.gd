@@ -401,7 +401,7 @@ func test_people_speak_up_once_without_stopping_the_fight():
 
 
 func test_every_remark_fits_over_its_speaker():
-	for id in ["lad_quay", "marsh_gate", "pike"]:
+	for id in ["lad_quay", "marsh_gate", "pike", "quay_match_tide", "quay_match_hedge", "quay_match_steam", "trust_lad"]:
 		for r: Dictionary in GameData.battle(id).remarks:
 			T.ok(r.when in ["start", "broken", "down", "wick_hurt", "losing"], id)
 			T.ok(r.say.length() <= 38 and r.get("reply", "").length() <= 38, r.say)

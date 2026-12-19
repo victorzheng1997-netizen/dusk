@@ -187,6 +187,16 @@
     "xp_yield": 62,
     "learnset": [[1, "gust"], [1, "hold_fast"], [8, "echo_chamber"], [12, "low_growl"]]
   },
+  "rivetusk": {
+    "id": "rivetusk",
+    "name": "Rivetusk",
+    "types": ["Rock"],
+    "weak": ["Water", "Nature"],
+    "resists": ["Fire"],
+    "base": {"hp": 76, "atk": 81, "def": 73, "foc": 36, "res": 53, "spd": 43},
+    "xp_yield": 86,
+    "learnset": [[1, "lunge"], [1, "low_growl"], [10, "pry"], [14, "slate_charge"]]
+  },
   "briarhound": {
     "id": "briarhound",
     "name": "Briarhound",

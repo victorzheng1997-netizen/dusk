@@ -322,7 +322,7 @@ func test_puddles_splash_and_pieces_stop_at_the_ground():
 func test_early_creature_moves_recover_on_stage():
 	_load()
 	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "kilnback"})
-	for id in ["reedveil", "roseshore", "maplebur", "thistlehop", "bellfry", "briarhound", "sootmouse", "cindermoor", "steamussel"]:
+	for id in ["reedveil", "roseshore", "maplebur", "thistlehop", "bellfry", "briarhound", "rivetusk", "sootmouse", "cindermoor", "steamussel"]:
 		await _stage.send_in("p0", "p0", id)
 		var actor: BattleFighter = _stage.fighters.p0
 		for pose in BattleFighter.POSES:

@@ -34,9 +34,13 @@ func deduction_for(label: String) -> String:
 	return label
 
 
-func before_battle(_battle_id: String) -> void:
+func before_battle(battle_id: String) -> void:
 	room.acting.finish()
+	if battle_id == "trust_lad":
+		room.actor_named("rivetusk").hide()
 
 
 func after_battle(battle_id: String, _result: String) -> void:
+	if battle_id == "trust_lad":
+		room.actor_named("rivetusk").show()
 	room.acting.begin(battle_id)

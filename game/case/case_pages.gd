@@ -414,6 +414,8 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 						note.text = "Marked the blind spot behind the wall with Lane. Check the summer shift binder inside the weigh office."
 					else:
 						note.text = "Ask Lane by the cannery steps about the night Nell disappeared."
+					if s.has_flag("trust_lad_card"):
+						note.text += " Coyle's lad had a new ward card: \"van door\", initialled C."
 				"office":
 					if s.has_flag("trust_nell_done"):
 						note.text = "The 14 August shift sheet puts Lane on the quay and M. Croft in the ward."
