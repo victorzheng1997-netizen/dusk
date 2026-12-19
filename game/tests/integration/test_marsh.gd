@@ -236,6 +236,7 @@ func test_ferris_keeps_the_gate_choices_when_the_lamp_is_unpaired():
 		T.eq(s.has_flag("gate_open"), visit == 1)
 		T.eq(s.has_flag("ferris_confided"), visit == 1)
 		T.eq(s.case_file.has_clue("punch_cards"), visit == 1)
+		T.eq(s.has_flag("knows_ferris"), visit == 1)
 		s = GameStateData.from_dict(s.to_dict())
 		s.set_flag("ded_meeting")
 
@@ -252,6 +253,8 @@ func test_time_cards_and_chain_land_on_skip_and_clear_after_either_reply():
 		var chain := h.get_node("World/Chain") as Node3D
 		var prompts := 0
 		var beats := 0
+		h.cues.update(0.1)
+		T.eq(h.cues.who.text, "Night watchman", "Rook doesn't know his name yet")
 		T.ok(h.interact())
 		for i in 80:
 			if not h.dialogue.is_open():
@@ -282,4 +285,5 @@ func test_time_cards_and_chain_land_on_skip_and_clear_after_either_reply():
 		T.eq(h.rook.pose, "")
 		T.ok(not Game.busy and not ferris.visible)
 		T.ok(Game.state.has_flag("gate_open") and Game.state.case_file.has_clue("punch_cards"))
+		T.ok(Game.state.has_flag("knows_ferris"), "either reply learns his name")
 		_clean()

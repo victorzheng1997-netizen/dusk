@@ -224,7 +224,7 @@ func _wick_says(t: String) -> bool:
 
 func _introduce() -> void:
 	var names := rules.foes().map(func(u): return hud.name_of(u.id))
-	var boss: String = GameData.speaker(_battle.get("opponent", "")).get("name", "")
+	var boss := _boss()
 	if rules.spar:
 		await hud.say("%s want%s a game." % [" and ".join(names), "s" if names.size() == 1 else ""], "e0")
 	elif boss != "":
@@ -531,3 +531,12 @@ func _way() -> Dictionary:
 		if DlgRunner.holds(Game.state, way.needs):
 			return way
 	return {}
+
+
+## The opponent, as Rook knows them: "Ferris", or "The night watchman".
+func _boss() -> String:
+	var id: String = _battle.get("opponent", "")
+	if GameData.speaker(id).is_empty():
+		return ""
+	var said := GameData.speaker_phrase(id, Game.state)
+	return said.left(1).to_upper() + said.substr(1)

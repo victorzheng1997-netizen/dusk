@@ -28,6 +28,10 @@ young_rook: She looked up.
 === clue
 @clue keepers_lamp
 > Noted.
+=== stranger
+ferris: Night watch till six.
+@set knows_ferris
+ferris: It's Ferris. Write it down.
 """
 
 
@@ -371,4 +375,16 @@ func test_beats_hide_text_and_advance_independently():
 	T.eq(b.visible_text(), "After.")
 	b.advance()
 	T.ok(not Game.busy)
+	_done(b)
+
+
+func test_stranger_is_named_once_rook_learns_it():
+	var b := _box()
+	T.ok(b.begin("stranger"))
+	T.eq(b.speaker_name(), "Night watchman")
+	b.advance()
+	b.advance()
+	T.eq(b.speaker_name(), "Ferris")
+	var said: Array = Game.state.log.filter(func(e): return e.kind == "line").map(func(e): return e.who)
+	T.eq(said, ["Night watchman", "Ferris"], "the log keeps what Rook knew at the time")
 	_done(b)

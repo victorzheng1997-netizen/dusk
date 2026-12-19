@@ -439,6 +439,14 @@ func test_nobody_shares_a_name_across_the_field():
 	await _done(b)
 
 
+func test_an_unnamed_opponent_goes_by_what_rook_sees():
+	var b := await _open("marsh_gate")
+	T.eq(b.hud.full_name("e0"), "The night watchman's Haarmoth")
+	Game.state.set_flag("knows_ferris")
+	T.eq(b.hud.full_name("e0"), "Ferris's Haarmoth")
+	await _done(b)
+
+
 func test_story_fights_never_use_a_kind_everyone_travels_with():
 	for id: String in ["lad_quay", "marsh_gate", "pike", "ring"]:
 		for d: Dictionary in GameData.battle(id).enemies:

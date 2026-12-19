@@ -197,7 +197,7 @@ func name_of(id: String) -> String:
 func full_name(id: String) -> String:
 	if not rules.units.has(id) or not rules.units[id].foe:
 		return name_of(id)
-	var boss: String = GameData.speaker(_battle.get("opponent", "")).get("name", "")
+	var boss := _boss()
 	if boss != "":
 		return "%s's %s" % [boss, name_of(id)]
 	return "The " + name_of(id) if rules.wild or rules.spar else name_of(id)
@@ -1334,3 +1334,12 @@ func _caps(parent: Node, font_size: int) -> Label:
 	l.uppercase = true
 	l.add_theme_font_override("font", DialogueBox.type_face(DialogueBox.FONT, 640, 1))
 	return l
+
+
+## The opponent, as Rook knows them: "Ferris", or "The night watchman".
+func _boss() -> String:
+	var id: String = _battle.get("opponent", "")
+	if GameData.speaker(id).is_empty():
+		return ""
+	var said := GameData.speaker_phrase(id, Game.state)
+	return said.left(1).to_upper() + said.substr(1)

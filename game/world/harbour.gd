@@ -332,12 +332,23 @@ func action_for(target: Dictionary) -> String:
 		return "Rest"
 	if target.label == "inn_regulars":
 		return "Listen"
-	if target.label == "wick_idle":
-		return "Talk to Wick"
 	if target.label in ["gull", "ring", "paper_w42", "paper_dog", "spar_moss", "spar_tug"] or target.label.begins_with("wild_") \
 			or target.label.begins_with(Residents.LABEL):
 		return "Approach"
 	return "Talk" if target.actor else "Examine"
+
+
+## Who Confirm would talk to, as Rook knows them, for the line over the
+## prompt: "Kit", or "Night watchman" before Rook learns Ferris's name.
+## Empty for things, creatures and anyone without a speaker entry.
+func name_for(target: Dictionary) -> String:
+	var who: Walker = target.get("actor")
+	if who == null or action_for(target) != "Talk":
+		return ""
+	var id := "wick" if who == wick else GameData.speaker_for_sprite(who.frames_dir.get_file())
+	if who.has_meta("speaker"):
+		id = who.get_meta("speaker")
+	return GameData.speaker_name(id, Game.state) if id != "" else ""
 
 
 func _flat(v: Vector3) -> Vector2:

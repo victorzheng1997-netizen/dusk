@@ -35,6 +35,46 @@ static func speaker(id: String) -> Dictionary:
 	return _table("speakers").get(id, {})
 
 
+## What Rook calls someone right now. A speaker with a "stranger" description
+## goes by it until Rook learns their name: the flag knows_<id>, or any of the
+## speaker's own "known_flags" (older saves set those before knows_ existed).
+## Roles such as "Clerk" are just names.
+static func speaker_name(id: String, state: GameStateData) -> String:
+	var info := speaker(id)
+	if is_stranger(id, state):
+		return info.stranger
+	return info.get("name", id.capitalize())
+
+
+static func is_stranger(id: String, state: GameStateData) -> bool:
+	var info := speaker(id)
+	if not info.has("stranger") or state.has_flag("knows_" + id):
+		return false
+	return not info.get("known_flags", []).any(func(f): return state.has_flag(f))
+
+
+## The same inside a sentence: "the night watchman", or just "Ferris".
+static func speaker_phrase(id: String, state: GameStateData) -> String:
+	var said := speaker_name(id, state)
+	if is_stranger(id, state):
+		return "the " + said.left(1).to_lower() + said.substr(1)
+	return said
+
+
+## Who a person on the map is, from their sprite folder. Usually the same id;
+## a speaker whose sprite is named differently lists it as "sprite".
+static func speaker_for_sprite(sprite: String) -> String:
+	if sprite == "" or sprite == "rook":
+		return ""
+	var table := _table("speakers")
+	if table.has(sprite):
+		return sprite
+	for id: String in table:
+		if table[id].get("sprite", "") == sprite:
+			return id
+	return ""
+
+
 static func deductions() -> Array:
 	var d = _load("deductions")
 	return d if d is Array else []

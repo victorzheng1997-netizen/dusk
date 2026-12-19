@@ -64,6 +64,9 @@ var plate := PanelContainer.new()
 ## The button that uses it.
 var key := Label.new()
 var word := Label.new()
+## Who it is, over the key, in the dialogue's gold capitals. Strangers go by a
+## description until Rook learns their name.
+var who := Label.new()
 var stars := Control.new()
 
 var _room: Harbour
@@ -84,10 +87,28 @@ func _init(room: Harbour) -> void:
 func _ready() -> void:
 	stars.draw.connect(_draw_stars)
 	add_child(stars)
-	plate.add_theme_stylebox_override("panel", _box(Color("#171625e6"), 4, 7, 1))
+	# Only the key and its word sit on the dark plate. The name floats above,
+	# outlined, so it doesn't make the plate grow.
+	plate.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 0)
+	plate.add_child(stack)
+	who.uppercase = true
+	who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	who.add_theme_font_override("font", DialogueBox.type_face(DialogueBox.FONT, 640, 1))
+	who.add_theme_font_size_override("font_size", 10)
+	who.add_theme_color_override("font_color", DialogueBox.GOLD)
+	who.add_theme_color_override("font_outline_color", Color("#171625"))
+	who.add_theme_constant_override("outline_size", 4)
+	who.hide()
+	stack.add_child(who)
+	var backing := PanelContainer.new()
+	backing.add_theme_stylebox_override("panel", _box(Color("#171625e6"), 4, 7, 1))
+	backing.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stack.add_child(backing)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
-	plate.add_child(row)
+	backing.add_child(row)
 	key.add_theme_stylebox_override("normal", _box(DialogueBox.GOLD, 4, 4, 0))
 	for l: Label in [key, word]:
 		l.add_theme_font_override("font", DialogueBox.FONT)
@@ -130,8 +151,11 @@ func update(delta: float) -> void:
 	plate.visible = not _target.is_empty()
 	if plate.visible:
 		var next_word := _room.action_for(_target)
-		if word.text != next_word:
+		var next_who := _room.name_for(_target)
+		if word.text != next_word or who.text != next_who:
 			word.text = next_word
+			who.text = next_who
+			who.visible = next_who != ""
 			plate.reset_size()
 		plate.position = _place(_anchor())
 	if _stale and not Game.busy:

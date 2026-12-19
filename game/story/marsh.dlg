@@ -142,11 +142,11 @@ rook(thinking): Midnight. Hang on, Wick. Let's put Tobias's account beside Ada's
 @goto gate_decide
 
 === gate_decide
-* Fight your way past Ferris. -> gate_fight
+* Fight your way past the watchman. -> gate_fight
 * Come back later. -> marsh_pass
 
 === gate_witness
-* Fight your way past Ferris. -> gate_fight
+* Fight your way past the watchman. -> gate_fight
 * Come back later. -> marsh_pass
 * Ask about the midnight watch. -> gate_account
 
@@ -203,7 +203,8 @@ rook(neutral): So you clocked him out?
 @goto gate_admission
 
 === gate_signatures
-> The same signature on every card.
+> The same signature on every card. Ferris.
+@set knows_ferris
 rook(wary): Ferris, these are all yours.
 ferris(weary): My brother works with the kid on the steps. If I left his card blank, he'd lose a night's pay.
 rook(neutral): And the others?
@@ -220,10 +221,12 @@ ferris(weary): We had supper at half past nine. Didn't see half of them again ti
 @goto cards_found
 
 === cards_found
-@clue punch_cards
 rook(neutral): Why keep the cards?
 ferris(weary): Coyle told me to burn them. Told me to say my brother was running the clock.
 ferris(weary): If they go after him, I want my name on record.
+@set knows_ferris
+ferris(weary): It's Ferris. Write it down.
+@clue punch_cards
 @sound chain
 @pose ferris open
 @beat 700

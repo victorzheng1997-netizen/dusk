@@ -160,7 +160,8 @@ func open() -> void:
 			_add_person("Tug", "spar_tug", "breakwater", Vector3(13.6, 0, 1.38), "left")
 			_add_person("Deckhand", "trust_deckhand", "deckhand", Vector3(15.15, 0, 0.92), "left")
 		if not s.has_flag("trust_cards_reports"):
-			_add_person("FerryClerk", "trust_ferry", "worker", Vector3(-2.4, 0, 1.15), "left")
+			# Wears the dock worker's sprite, but it's the ferry clerk over the prompt.
+			_add_person("FerryClerk", "trust_ferry", "worker", Vector3(-2.4, 0, 1.15), "left").set_meta("speaker", "ferry_clerk")
 	if s.has_flag("trust_signed") and not s.has_flag("trust_nell_done"):
 		if room.map_id == "cannery":
 			_add_person("Lane", "trust_lane_steps", "lane", Vector3(-4.2, 0, -1.25), "left")
