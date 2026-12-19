@@ -30,6 +30,23 @@ func display(cue: String) -> void:
 		else:
 			Journal.rustle(self, true)
 		return
+	if cue in ["puppy", "fridge"]:
+		j.rect(0, 0, 640, 360, Color(Journal.NAVY, 0.52))
+		j.rect(194, 26, 258, 184, Color(Journal.NAVY, 0.6))
+		j.rect(191, 22, 258, 184, Journal.CREAM)
+		var print_image := TextureRect.new()
+		print_image.texture = preload("res://art/world/props/barney_photo.png")
+		print_image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		print_image.position = Vector2(200, 31)
+		page.add_child(print_image)
+		if cue == "fridge":
+			var pear := TextureRect.new()
+			pear.texture = preload("res://art/world/props/pear_magnet.png")
+			pear.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			pear.scale = Vector2(2, 2)
+			pear.position = Vector2(308, 9)
+			page.add_child(pear)
+		return
 	var leaves := _leaves(cue)
 	if leaves.is_empty():
 		return
@@ -50,10 +67,10 @@ func display(cue: String) -> void:
 			j.words(rows[row], x, 75 + (row - 1) * 21, 218, 21, 14, Journal.INK)
 	if cue == "fire_mark":
 		j.rect(85, 115, 57, 2, Journal.WINE)
-	elif cue == "fire_crossed":
+	elif cue in ["fire_crossed", "fire_route", "fire_rota"]:
 		j.rect(336, 83, 102, 2, Journal.WINE)
 		j.rect(336, 104, 78, 2, Journal.WINE)
-	if cue not in ["fire_mark", "fire_crossed", "fire_corrected"]:
+	if cue not in ["fire_mark", "fire_crossed", "fire_route", "fire_rota", "fire_corrected"]:
 		Journal.rustle(self, true)
 
 
@@ -65,9 +82,13 @@ func _leaves(cue: String) -> Array:
 		"fire_corrected":
 			return [["Correction on file", "The witness saw someone", "leaving by the back stairs.", "She recognised the green", "coat they wore."],
 				["Interview", "Rook    I know the man who", "owns that coat.", "Witness    How tall is he?"]]
-		"fire_notes", "fire_crossed":
-			return [["Grace’s map", "Steps to footbridge", "Tide gauge to footbridge", "Cannery lane to mill"],
-				["Night shift", "Who let Nell into", "the cannery?"]]
+		"fire_notes", "fire_crossed", "fire_route", "fire_rota":
+			var notes := ["Night shift", "Who let Nell into", "the cannery?"]
+			if cue == "fire_route":
+				notes.append_array(["Where were you working", "that night?"])
+			elif cue == "fire_rota":
+				notes.append("Who else was on with you?")
+			return [["Grace’s map", "Steps to footbridge", "Tide gauge to footbridge", "Cannery lane to mill"], notes]
 		"nell_poster":
 			return [["First search poster", "Nell Ashby", "Blue cardigan", "Grey socks"], ["Rook’s notes", "No mention of hair", "Original with Grace", "Copy at Records"]]
 		"collection":

@@ -56,7 +56,8 @@ static func surrounds(room: Node3D, place: String) -> void:
 		"office":
 			_prop(set_root, "cannery_tins", Vector3(4.65, 0, -2.41))
 		"city_walk":
-			for x in [-17.5, -6.1, 6.6, 14.7]:
+			# Keep the lane to the bus shelter clear between the garden walls.
+			for x in [-17.5, -11.3, 6.6, 14.7]:
 				_prop(set_root, "tree_a", Vector3(x, 0, 7.9), true)
 				_prop(set_root, "gorse", Vector3(x + 0.5, 0, 5.75), true)
 			_prop(set_root, "ivy", Vector3(-2.28, 3.34, -1.0), true)

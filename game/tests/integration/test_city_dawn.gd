@@ -13,6 +13,23 @@ func _luma(c: Color) -> float:
 	return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
 
 
+func test_city_garden_sprites_stay_clear_of_the_bus_lane():
+	var room := _walk()
+	preload("res://world/greyhallow_art.gd").surrounds(room, "city_walk")
+	var gardens: Array[AABB] = []
+	for wall: Node3D in room.get_node("World").find_children("GardenStop*", "Node3D", false):
+		var box := wall.get_node("Body/Shape").shape as BoxShape3D
+		gardens.append(AABB(wall.position - box.size * 0.5, box.size))
+	T.eq(gardens.size(), 2)
+	for plant: Sprite3D in room.get_node("World/Surrounds").get_children():
+		if plant.name == "ivy":
+			continue
+		var edge := Vector3.RIGHT * plant.texture.get_width() * plant.pixel_size * 0.5
+		T.ok(gardens.any(func(g: AABB): return g.has_point(plant.position - edge) and g.has_point(plant.position + edge)),
+			"%s at %s stays inside a fenced garden" % [plant.texture.resource_path, plant.position])
+	room.free()
+
+
 func test_dawn_warms_the_sun_and_pales_the_sky():
 	var room := _walk()
 	var sun := room.get_node("Lights/Moon") as DirectionalLight3D

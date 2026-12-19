@@ -466,11 +466,13 @@ func test_missing_height_marks_before_search():
 	var rig := Rig.new()
 	rig._start(END + [MP.STARTED, MP.MORNING_DONE])
 	var room := await rig._enter("cottage", Vector3(0, 0, 2.4), Vector2.UP)
-	T.ok(room.has_node("World/PaperScenery/WickHeight"))
+	var mark := room.get_node("World/PaperScenery/WickHeight") as Node3D
+	T.ok(not mark.visible, "the cutaway keeps the cottage entrance clear")
 	T.eq(_next_options(room), ["missing_open"])
 	room.dialogue.choose(0)
 	T.eq(_next_options(room), ["missing_marks", "missing_fold"])
 	room.dialogue.choose(0)
+	T.ok(mark.visible, "the height marks appear when Wick inspects them")
 	T.ok(room.dialogue._cast[false].ends_with("wick_neutral.png"))
 	for i in 8:
 		if room.wick.pose == "sit":
@@ -480,6 +482,7 @@ func test_missing_height_marks_before_search():
 	T.eq(room.wick.input_override, Vector2.ZERO)
 	T.ok(room.wick.footing(room.wick.position).is_finite())
 	await rig._play(room, [])
+	T.ok(not mark.visible, "the door clears the view after the letter")
 	T.ok(room.wick.input_override == null)
 	T.ok(not Game.busy)
 	rig._done()

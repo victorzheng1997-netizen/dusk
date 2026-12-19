@@ -241,7 +241,8 @@ for who in ("sam", "driver", "worker"):
     CONTRACT["chars/" + who] = {"idle_right_0": (128, 128)}
 CONTRACT["chars/worker"]["pose_carbon"] = (128, 128)
 CONTRACT["chars/kit_mum"] = {"pose_seated": (128, 128)}
-CONTRACT["chars/kit"].update(dict.fromkeys(("pose_wave", "pose_unlock", "pose_dial"), (128, 128)))
+CONTRACT["chars/rook"]["pose_hearing"] = (128, 128)
+CONTRACT["chars/kit"].update(dict.fromkeys(("pose_take", "pose_wave", "pose_unlock", "pose_dial"), (128, 128)))
 CONTRACT["chars/w42"] = dict.fromkeys(("pose_rest", "pose_step", "pose_tug"), (96, 96))
 CONTRACT["props"].update(travel_carrier=(80, 72), tea_pair=(56, 24))
 
@@ -253,6 +254,11 @@ CONTRACT["props"].update({
     "kennel_hut": (112, 120),
     "straw_bales": (96, 88),
     "enamel_bowl": (56, 44),
+    "barney_photo": (240, 160),
+    "barney_paw": (46, 24),
+    "pear_magnet": (12, 16),
+    "kit_pencil": (32, 10),
+    "wick_dish": (32, 23),
     "fingerpost": (96, 112),
     "wild_iris": (64, 64),
     "fern_wall": (144, 112),

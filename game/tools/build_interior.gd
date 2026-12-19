@@ -160,14 +160,14 @@ func _lamp(id: String, x: float, y: float, z: float, energy := 3.0, fixture := "
 	# Flames drawn over-bright so the glow pass puts a halo on them.
 	b._add_glass(room.get_node(id), flame)
 	var glass := room.get_node(id + "/Glass") as Sprite3D
-	(glass.material_override as ShaderMaterial).set_shader_parameter("self_glow", 2.6)
+	(glass.material_override as ShaderMaterial).set_shader_parameter("self_glow", 1.75)
 	glass.set_script(preload("res://world/lamp_glass.gd"))
 	glass.set("light_path", NodePath("../../../Lights/" + id))
 	var light := FlickerLight.new()
 	light.light_color = Color("#FFB368")
 	light.position = source
-	light.light_energy = energy
-	light.base_energy = energy
+	light.light_energy = energy * 0.58 if fixture == "lamp" else energy
+	light.base_energy = light.light_energy
 	light.flicker = 0.065
 	light.omni_range = 5.2
 	light.omni_attenuation = 0.85

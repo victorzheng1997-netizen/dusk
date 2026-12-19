@@ -11,7 +11,7 @@ wick(comforting): Do you want me to go in first?
 * We'll go in together. -> fire_together
 
 === fire_first
-> Rook opens the door a crack. Wick squeezes through.
+> Rook opens the door a crack. Wick noses through.
 reviewer: Oh. Hello down there.
 @goto fire_hearing
 
@@ -22,12 +22,12 @@ reviewer: Oh. Hello down there.
 === fire_hearing
 @pose fire seated
 > The woman conducting the review lifts her bag off the floor.
-> Wick squeezes under Rook's chair.
-reviewer: Is she all right under there?
+> Wick settles at Rook's feet.
+reviewer: Is she all right there?
 rook(wry): She likes to know when I'm getting up.
 reviewer: Right. If you need me to stop the tape, just say.
 rook(neutral): Have you got the correction I filed?
-reviewer: Yes, it's underneath. The top one's what you sent the night team.
+reviewer: Yes, it's underneath. The top one's the summary you sent the night team.
 > Rook holds the page by two corners.
 reviewer: Would you like me to read it?
 rook(neutral): I know it.
@@ -157,7 +157,8 @@ rook(grieving): There was a little pile of it on the pavement.
 rook(grieving): I got as far as “I'm the one who” and he told me to go away.
 reviewer: Did you?
 rook(neutral): Yes.
-> Under the chair, Wick's chin settles on the toe of Rook's shoe.
+@pose fire settle
+@beat 620
 reviewer: Can we go back to that first page?
 @sound paper
 > Rook turns the report face up again.
@@ -190,7 +191,7 @@ reviewer: Of course.
 === hearing_finish
 reviewer: You'll stay on full pay while you're on leave. We'll write to you when we've made a decision.
 > The reviewer checks the front of the file.
-reviewer: Still at number six?
+reviewer: Still at 6 Laundry Row?
 rook(neutral): Could you send it to Greyhallow?
 reviewer: Write it underneath. I'll make sure it goes there.
 @set fire_heard

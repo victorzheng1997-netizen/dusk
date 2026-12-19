@@ -398,7 +398,7 @@ shader_parameter/amp_px = 0.0
 shader_parameter/speed = null
 shader_parameter/glow_energy = null
 shader_parameter/pulse_speed = null
-shader_parameter/self_glow = 2.6
+shader_parameter/self_glow = 1.75
 shader_parameter/self_glow_min = 0.75
 shader_parameter/glass = true
 shader_parameter/actor = null
@@ -535,7 +535,7 @@ shader_parameter/amp_px = 0.0
 shader_parameter/speed = null
 shader_parameter/glow_energy = null
 shader_parameter/pulse_speed = null
-shader_parameter/self_glow = 2.6
+shader_parameter/self_glow = 1.75
 shader_parameter/self_glow_min = 0.75
 shader_parameter/glass = true
 shader_parameter/actor = null
@@ -567,29 +567,29 @@ texture_filter = 2
 size = Vector2(3.5, 2.25)
 orientation = 1
 
-[node name="Laundry" type="Node3D" unique_id=656330609]
+[node name="Laundry" type="Node3D" unique_id=701062922]
 script = ExtResource("1_dlf3x")
 metadata/map_id = "bedroom"
 metadata/walkable = AABB(-4.2, -0.05, -2.75, 8.4, 0.25, 5.5)
 
-[node name="Rook" type="CharacterBody3D" parent="." unique_id=931261898]
+[node name="Rook" type="CharacterBody3D" parent="." unique_id=634991530]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 1.2)
 collision_layer = 2
 script = ExtResource("2_gxqim")
 frames_dir = "res://art/world/chars/rook"
 foot_inset_px = 8
 
-[node name="Shape" type="CollisionShape3D" parent="Rook" unique_id=432281509]
+[node name="Shape" type="CollisionShape3D" parent="Rook" unique_id=112344287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_0gg2l")
 
-[node name="Shadow" type="MeshInstance3D" parent="Rook" unique_id=46735590]
+[node name="Shadow" type="MeshInstance3D" parent="Rook" unique_id=1295483282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 material_override = SubResource("StandardMaterial3D_7xy1u")
 cast_shadow = 0
 mesh = SubResource("QuadMesh_m20mh")
 
-[node name="Fill" type="OmniLight3D" parent="Rook" unique_id=74252160]
+[node name="Fill" type="OmniLight3D" parent="Rook" unique_id=1991812474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 2.4)
 light_color = Color(0.7268628, 0.69078434, 0.68784314, 1)
 light_energy = 1.55
@@ -599,7 +599,7 @@ light_cull_mask = 2
 omni_range = 4.0
 omni_attenuation = 0.6
 
-[node name="Wick" type="CharacterBody3D" parent="." unique_id=1949770327]
+[node name="Wick" type="CharacterBody3D" parent="." unique_id=303422947]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0, 1.2)
 collision_layer = 2
 script = ExtResource("4_ypogg")
@@ -608,17 +608,17 @@ frames_dir = "res://art/world/chars/wick"
 candle_flame = true
 foot_inset_px = 8
 
-[node name="Shape" type="CollisionShape3D" parent="Wick" unique_id=1563538828]
+[node name="Shape" type="CollisionShape3D" parent="Wick" unique_id=1550172460]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("CapsuleShape3D_keos2")
 
-[node name="Shadow" type="MeshInstance3D" parent="Wick" unique_id=1380501202]
+[node name="Shadow" type="MeshInstance3D" parent="Wick" unique_id=1165033149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 material_override = SubResource("StandardMaterial3D_bhhjj")
 cast_shadow = 0
 mesh = SubResource("QuadMesh_xp5ec")
 
-[node name="Embers" type="GPUParticles3D" parent="Wick" unique_id=1314929331]
+[node name="Embers" type="GPUParticles3D" parent="Wick" unique_id=1023268434]
 cast_shadow = 0
 amount = 2
 lifetime = 0.65
@@ -628,7 +628,7 @@ local_coords = true
 process_material = SubResource("ParticleProcessMaterial_uv0yb")
 draw_pass_1 = SubResource("QuadMesh_rdl8n")
 
-[node name="Flame" type="OmniLight3D" parent="Wick" unique_id=1055450388]
+[node name="Flame" type="OmniLight3D" parent="Wick" unique_id=951912015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 light_color = Color(0.93333334, 0.6627451, 0.39215687, 1)
 light_volumetric_fog_energy = 0.0
@@ -637,11 +637,11 @@ omni_range = 2.5
 script = ExtResource("9_lvprk")
 flicker = 0.09
 
-[node name="Npcs" type="Node3D" parent="." unique_id=1268310182]
+[node name="Npcs" type="Node3D" parent="." unique_id=1028035017]
 
-[node name="Triggers" type="Node3D" parent="." unique_id=1406087362]
+[node name="Triggers" type="Node3D" parent="." unique_id=1752387462]
 
-[node name="CameraRig" type="Node3D" parent="." unique_id=411096649]
+[node name="CameraRig" type="Node3D" parent="." unique_id=370600727]
 script = ExtResource("10_vwn4g")
 target_path = NodePath("../Rook")
 pitch_deg = 33.0
@@ -651,165 +651,165 @@ limits_x = Vector2(-0.2, 0.2)
 look_ahead_z = -1.1
 limits_z = Vector2(-1.15, -0.74)
 
-[node name="Camera" type="Camera3D" parent="CameraRig" unique_id=1562559938]
+[node name="Camera" type="Camera3D" parent="CameraRig" unique_id=1649030257]
 
-[node name="Environment" type="WorldEnvironment" parent="." unique_id=725602382]
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1723693589]
 environment = SubResource("Environment_ihgol")
 
-[node name="Grade" type="CanvasLayer" parent="." unique_id=940941654]
+[node name="Grade" type="CanvasLayer" parent="." unique_id=1331479345]
 layer = 5
 
-[node name="Rect" type="ColorRect" parent="Grade" unique_id=243664816]
+[node name="Rect" type="ColorRect" parent="Grade" unique_id=1421877099]
 material = SubResource("ShaderMaterial_thbe0")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="World" type="Node3D" parent="." unique_id=2076434172]
+[node name="World" type="Node3D" parent="." unique_id=930845748]
 
-[node name="Floor" type="MeshInstance3D" parent="World" unique_id=1786635161]
+[node name="Floor" type="MeshInstance3D" parent="World" unique_id=662955138]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
 material_override = SubResource("StandardMaterial3D_1an0e")
 mesh = SubResource("BoxMesh_oa7ja")
 
-[node name="Body" type="StaticBody3D" parent="World/Floor" unique_id=317437762]
+[node name="Body" type="StaticBody3D" parent="World/Floor" unique_id=1690265032]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Floor/Body" unique_id=216278525]
+[node name="Shape" type="CollisionShape3D" parent="World/Floor/Body" unique_id=1673223147]
 shape = SubResource("BoxShape3D_4xs05")
 
-[node name="Plaster" type="MeshInstance3D" parent="World" unique_id=1055595050]
+[node name="Plaster" type="MeshInstance3D" parent="World" unique_id=1520479396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -2.87)
 material_override = SubResource("StandardMaterial3D_a6sr3")
 mesh = SubResource("BoxMesh_3ukia")
 
-[node name="Body" type="StaticBody3D" parent="World/Plaster" unique_id=692183220]
+[node name="Body" type="StaticBody3D" parent="World/Plaster" unique_id=43064150]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Plaster/Body" unique_id=97104016]
+[node name="Shape" type="CollisionShape3D" parent="World/Plaster/Body" unique_id=1027767556]
 shape = SubResource("BoxShape3D_yrkg4")
 
-[node name="Panels" type="MeshInstance3D" parent="World" unique_id=1902411832]
+[node name="Panels" type="MeshInstance3D" parent="World" unique_id=821930484]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -2.72)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_n1sja")
 
-[node name="Rail" type="MeshInstance3D" parent="World" unique_id=2113401379]
+[node name="Rail" type="MeshInstance3D" parent="World" unique_id=1892188999]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, -2.67)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_mpg13")
 
-[node name="Skirt" type="MeshInstance3D" parent="World" unique_id=1860078540]
+[node name="Skirt" type="MeshInstance3D" parent="World" unique_id=1308581820]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, -2.67)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_s052e")
 
-[node name="Header" type="MeshInstance3D" parent="World" unique_id=1845592213]
+[node name="Header" type="MeshInstance3D" parent="World" unique_id=1826184639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.32, -2.75)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_jctep")
 
-[node name="Cap" type="MeshInstance3D" parent="World" unique_id=225411644]
+[node name="Cap" type="MeshInstance3D" parent="World" unique_id=1724225917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.54, -2.75)
 material_override = SubResource("StandardMaterial3D_thjr5")
 mesh = SubResource("BoxMesh_gtlmb")
 
-[node name="Upright-2" type="MeshInstance3D" parent="World" unique_id=33769438]
+[node name="Upright-2" type="MeshInstance3D" parent="World" unique_id=1137348659]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.6, -2.685)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_6xpjo")
 
-[node name="Upright-1" type="MeshInstance3D" parent="World" unique_id=30072465]
+[node name="Upright-1" type="MeshInstance3D" parent="World" unique_id=1903619279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.6, -2.685)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_e6316")
 
-[node name="Upright0" type="MeshInstance3D" parent="World" unique_id=189736770]
+[node name="Upright0" type="MeshInstance3D" parent="World" unique_id=1598284742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.6, -2.685)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_ob6rv")
 
-[node name="Upright1" type="MeshInstance3D" parent="World" unique_id=1439271351]
+[node name="Upright1" type="MeshInstance3D" parent="World" unique_id=1985511916]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.6, -2.685)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_lqodx")
 
-[node name="Upright2" type="MeshInstance3D" parent="World" unique_id=2013220484]
+[node name="Upright2" type="MeshInstance3D" parent="World" unique_id=84779661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.6, -2.685)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_kotbs")
 
-[node name="Front" type="Node3D" parent="World" unique_id=1246359505]
+[node name="Front" type="Node3D" parent="World" unique_id=1142100931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2.85)
 
-[node name="Body" type="StaticBody3D" parent="World/Front" unique_id=542686691]
+[node name="Body" type="StaticBody3D" parent="World/Front" unique_id=332615600]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Front/Body" unique_id=1139842572]
+[node name="Shape" type="CollisionShape3D" parent="World/Front/Body" unique_id=1461934919]
 shape = SubResource("BoxShape3D_soa3b")
 
-[node name="Return-1" type="MeshInstance3D" parent="World" unique_id=621536540]
+[node name="Return-1" type="MeshInstance3D" parent="World" unique_id=1971688192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.33, 1.65, 0)
 material_override = SubResource("StandardMaterial3D_a6sr3")
 mesh = SubResource("BoxMesh_mu814")
 
-[node name="Body" type="StaticBody3D" parent="World/Return-1" unique_id=3547382]
+[node name="Body" type="StaticBody3D" parent="World/Return-1" unique_id=659210331]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Return-1/Body" unique_id=2134753253]
+[node name="Shape" type="CollisionShape3D" parent="World/Return-1/Body" unique_id=353840773]
 shape = SubResource("BoxShape3D_tx5sv")
 
-[node name="Beam-1" type="MeshInstance3D" parent="World" unique_id=1073178831]
+[node name="Beam-1" type="MeshInstance3D" parent="World" unique_id=127786332]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 3.38, 0)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_00xi8")
 
-[node name="Post-1" type="MeshInstance3D" parent="World" unique_id=209582020]
+[node name="Post-1" type="MeshInstance3D" parent="World" unique_id=1002164686]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.27, 1.6200001, 2.77)
 material_override = SubResource("StandardMaterial3D_thjr5")
 mesh = SubResource("BoxMesh_43srx")
 
-[node name="Cut-1" type="MeshInstance3D" parent="World" unique_id=896461755]
+[node name="Cut-1" type="MeshInstance3D" parent="World" unique_id=1119967195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2499999, 0.11, 2.75)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_opyqx")
 
-[node name="Return1" type="MeshInstance3D" parent="World" unique_id=1705342607]
+[node name="Return1" type="MeshInstance3D" parent="World" unique_id=247312921]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.33, 1.65, 0)
 visible = false
 material_override = SubResource("StandardMaterial3D_a6sr3")
 mesh = SubResource("BoxMesh_kisrl")
 
-[node name="Body" type="StaticBody3D" parent="World/Return1" unique_id=1879317650]
+[node name="Body" type="StaticBody3D" parent="World/Return1" unique_id=1650479851]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Return1/Body" unique_id=1101242439]
+[node name="Shape" type="CollisionShape3D" parent="World/Return1/Body" unique_id=710997478]
 shape = SubResource("BoxShape3D_8vfix")
 
-[node name="Beam1" type="MeshInstance3D" parent="World" unique_id=353761416]
+[node name="Beam1" type="MeshInstance3D" parent="World" unique_id=1218302854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 3.38, 0)
 visible = false
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_a2eed")
 
-[node name="Post1" type="MeshInstance3D" parent="World" unique_id=2054793718]
+[node name="Post1" type="MeshInstance3D" parent="World" unique_id=1182328920]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.27, 1.6200001, 2.77)
 visible = false
 material_override = SubResource("StandardMaterial3D_thjr5")
 mesh = SubResource("BoxMesh_hatue")
 
-[node name="Cut1" type="MeshInstance3D" parent="World" unique_id=1932886351]
+[node name="Cut1" type="MeshInstance3D" parent="World" unique_id=1455169923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9499998, 0.11, 2.75)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_5iat8")
 
-[node name="Pane" type="MeshInstance3D" parent="World" unique_id=60581098]
+[node name="Pane" type="MeshInstance3D" parent="World" unique_id=844570372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35000002, 1.95, -2.71)
 material_override = SubResource("StandardMaterial3D_ucgvv")
 mesh = SubResource("BoxMesh_o2247")
 
-[node name="Sky" type="MeshInstance3D" parent="World" unique_id=753310236]
+[node name="Sky" type="MeshInstance3D" parent="World" unique_id=1545150882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35000002, 2.44, -2.676)
 material_override = SubResource("StandardMaterial3D_sviuj")
 mesh = SubResource("BoxMesh_ywwdq")
 
-[node name="Washing" type="Sprite3D" parent="World" unique_id=1076278041]
+[node name="Washing" type="Sprite3D" parent="World" unique_id=981041318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 2.03, -2.668)
 cast_shadow = 0
 modulate = Color(0.8, 0.8, 0.86, 1)
@@ -821,42 +821,42 @@ texture = ExtResource("20_x6hpo")
 region_enabled = true
 region_rect = Rect2(22, 0, 80, 60)
 
-[node name="Frame-1" type="MeshInstance3D" parent="World" unique_id=1846408252]
+[node name="Frame-1" type="MeshInstance3D" parent="World" unique_id=1779338690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.03, 1.95, -2.6)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_h2tqo")
 
-[node name="Cross-1" type="MeshInstance3D" parent="World" unique_id=824649850]
+[node name="Cross-1" type="MeshInstance3D" parent="World" unique_id=1260819889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35000002, 1.27, -2.6)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_bqqbv")
 
-[node name="Frame1" type="MeshInstance3D" parent="World" unique_id=1533670365]
+[node name="Frame1" type="MeshInstance3D" parent="World" unique_id=848372960]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 1.95, -2.6)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_yc1d7")
 
-[node name="Cross1" type="MeshInstance3D" parent="World" unique_id=973297335]
+[node name="Cross1" type="MeshInstance3D" parent="World" unique_id=517166801]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35000002, 2.63, -2.6)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_1yx8a")
 
-[node name="MeetingRail" type="MeshInstance3D" parent="World" unique_id=1962789487]
+[node name="MeetingRail" type="MeshInstance3D" parent="World" unique_id=2065868492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35000002, 1.96, -2.6)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_h7g5n")
 
-[node name="Latch" type="MeshInstance3D" parent="World" unique_id=1905792389]
+[node name="Latch" type="MeshInstance3D" parent="World" unique_id=1991606754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 2.01, -2.53)
 material_override = SubResource("StandardMaterial3D_irdrf")
 mesh = SubResource("BoxMesh_6c7rg")
 
-[node name="Sill" type="MeshInstance3D" parent="World" unique_id=411848079]
+[node name="Sill" type="MeshInstance3D" parent="World" unique_id=539023345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34999996, 1.22, -2.54)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_lga77")
 
-[node name="RainFall" type="GPUParticles3D" parent="World" unique_id=1755274849]
+[node name="RainFall" type="GPUParticles3D" parent="World" unique_id=1395382095]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 2.62, -2.655)
 cast_shadow = 0
 amount = 34
@@ -866,7 +866,7 @@ visibility_aabb = AABB(-4.16, -3.58, -3.564, 8.32, 7.16, 7.128)
 process_material = SubResource("ParticleProcessMaterial_ouclw")
 draw_pass_1 = SubResource("QuadMesh_mfi0q")
 
-[node name="RainSplash" type="GPUParticles3D" parent="World" unique_id=785601632]
+[node name="RainSplash" type="GPUParticles3D" parent="World" unique_id=1088839995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.31, -2.655)
 cast_shadow = 0
 amount = 7
@@ -876,7 +876,7 @@ visibility_aabb = AABB(-2.58, -2, -2.004, 5.16, 4, 4.008)
 process_material = SubResource("ParticleProcessMaterial_s3t3q")
 draw_pass_1 = SubResource("QuadMesh_st5ho")
 
-[node name="Quilt" type="Sprite3D" parent="World" unique_id=1924225556]
+[node name="Quilt" type="Sprite3D" parent="World" unique_id=1315438323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0, -1.3)
 offset = Vector2(0, 48)
 pixel_size = 0.015625
@@ -885,53 +885,53 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("27_e1xeb")
 
-[node name="BedBody" type="Node3D" parent="World" unique_id=1507714206]
+[node name="BedBody" type="Node3D" parent="World" unique_id=1810699824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0.48, -1.75)
 
-[node name="Body" type="StaticBody3D" parent="World/BedBody" unique_id=1440336874]
+[node name="Body" type="StaticBody3D" parent="World/BedBody" unique_id=1561607699]
 
-[node name="Shape" type="CollisionShape3D" parent="World/BedBody/Body" unique_id=1967746712]
+[node name="Shape" type="CollisionShape3D" parent="World/BedBody/Body" unique_id=995918459]
 shape = SubResource("BoxShape3D_p48t8")
 
-[node name="Table" type="MeshInstance3D" parent="World" unique_id=94967360]
+[node name="Table" type="MeshInstance3D" parent="World" unique_id=921410035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15000004, 0.77, -1.7)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_8w7gl")
 
-[node name="TableApron" type="MeshInstance3D" parent="World" unique_id=1617909770]
+[node name="TableApron" type="MeshInstance3D" parent="World" unique_id=1503575574]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14999999, 0.62, -1.7)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_kfps4")
 
-[node name="TableLeg-1-1" type="MeshInstance3D" parent="World" unique_id=1422669754]
+[node name="TableLeg-1-1" type="MeshInstance3D" parent="World" unique_id=688546615]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.31, -2.01)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_1htib")
 
-[node name="TableLeg-11" type="MeshInstance3D" parent="World" unique_id=519777272]
+[node name="TableLeg-11" type="MeshInstance3D" parent="World" unique_id=431464324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.31, -1.39)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_5ywuo")
 
-[node name="TableLeg1-1" type="MeshInstance3D" parent="World" unique_id=620896577]
+[node name="TableLeg1-1" type="MeshInstance3D" parent="World" unique_id=853495852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.675, 0.31, -2.01)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_6n4tp")
 
-[node name="TableLeg11" type="MeshInstance3D" parent="World" unique_id=728239247]
+[node name="TableLeg11" type="MeshInstance3D" parent="World" unique_id=1111414690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.675, 0.31, -1.39)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_a1e8k")
 
-[node name="TableBody" type="Node3D" parent="World" unique_id=1366514631]
+[node name="TableBody" type="Node3D" parent="World" unique_id=1866311561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.41, -1.7)
 
-[node name="Body" type="StaticBody3D" parent="World/TableBody" unique_id=1061020609]
+[node name="Body" type="StaticBody3D" parent="World/TableBody" unique_id=1008863510]
 
-[node name="Shape" type="CollisionShape3D" parent="World/TableBody/Body" unique_id=1869580623]
+[node name="Shape" type="CollisionShape3D" parent="World/TableBody/Body" unique_id=571958747]
 shape = SubResource("BoxShape3D_q0inr")
 
-[node name="TableLamp" type="Sprite3D" parent="World" unique_id=864528919]
+[node name="TableLamp" type="Sprite3D" parent="World" unique_id=1565159230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.83, -1.75)
 cast_shadow = 0
 offset = Vector2(0, 24)
@@ -941,7 +941,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("28_yv5aj")
 
-[node name="Glass" type="Sprite3D" parent="World/TableLamp" unique_id=624874240]
+[node name="Glass" type="Sprite3D" parent="World/TableLamp" unique_id=1433291883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.515625, 0.02)
 material_override = SubResource("ShaderMaterial_kijoo")
 cast_shadow = 0
@@ -955,160 +955,160 @@ region_rect = Rect2(7, 8, 18, 14)
 script = ExtResource("30_57tov")
 light_path = NodePath("../../../Lights/TableLamp")
 
-[node name="Wardrobe" type="MeshInstance3D" parent="World" unique_id=1892971946]
+[node name="Wardrobe" type="MeshInstance3D" parent="World" unique_id=566878144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.05, -2.3)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_s0l00")
 
-[node name="Body" type="StaticBody3D" parent="World/Wardrobe" unique_id=819732033]
+[node name="Body" type="StaticBody3D" parent="World/Wardrobe" unique_id=336150490]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Wardrobe/Body" unique_id=1648339004]
+[node name="Shape" type="CollisionShape3D" parent="World/Wardrobe/Body" unique_id=658759292]
 shape = SubResource("BoxShape3D_u60j3")
 
-[node name="Cornice" type="MeshInstance3D" parent="World" unique_id=273448019]
+[node name="Cornice" type="MeshInstance3D" parent="World" unique_id=71749458]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.1, -2.3)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_5bv5n")
 
-[node name="Door-1" type="MeshInstance3D" parent="World" unique_id=1113583646]
+[node name="Door-1" type="MeshInstance3D" parent="World" unique_id=752145064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 1.11, -1.94)
 material_override = SubResource("StandardMaterial3D_m8bev")
 mesh = SubResource("BoxMesh_3c57i")
 
-[node name="Pull-1" type="MeshInstance3D" parent="World" unique_id=1891722200]
+[node name="Pull-1" type="MeshInstance3D" parent="World" unique_id=1475605144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.91, 1, -1.88)
 material_override = SubResource("StandardMaterial3D_irdrf")
 mesh = SubResource("BoxMesh_eu4kg")
 
-[node name="Door1" type="MeshInstance3D" parent="World" unique_id=2027476803]
+[node name="Door1" type="MeshInstance3D" parent="World" unique_id=1585337768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.27, 1.11, -1.94)
 material_override = SubResource("StandardMaterial3D_m8bev")
 mesh = SubResource("BoxMesh_as63m")
 
-[node name="Pull1" type="MeshInstance3D" parent="World" unique_id=1841006737]
+[node name="Pull1" type="MeshInstance3D" parent="World" unique_id=1088766788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.09, 1, -1.88)
 material_override = SubResource("StandardMaterial3D_irdrf")
 mesh = SubResource("BoxMesh_v4tnr")
 
-[node name="Radiator0" type="MeshInstance3D" parent="World" unique_id=1020362602]
+[node name="Radiator0" type="MeshInstance3D" parent="World" unique_id=344422191]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.41999996, -2.52)
 material_override = SubResource("StandardMaterial3D_1qrp0")
 mesh = SubResource("BoxMesh_pi65g")
 
-[node name="Radiator1" type="MeshInstance3D" parent="World" unique_id=1969540209]
+[node name="Radiator1" type="MeshInstance3D" parent="World" unique_id=1627493096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.32, 0.41999996, -2.52)
 material_override = SubResource("StandardMaterial3D_1qrp0")
 mesh = SubResource("BoxMesh_p2vqt")
 
-[node name="Radiator2" type="MeshInstance3D" parent="World" unique_id=784896953]
+[node name="Radiator2" type="MeshInstance3D" parent="World" unique_id=1891813616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.19, 0.41999996, -2.52)
 material_override = SubResource("StandardMaterial3D_1qrp0")
 mesh = SubResource("BoxMesh_fbasb")
 
-[node name="Radiator3" type="MeshInstance3D" parent="World" unique_id=1597645114]
+[node name="Radiator3" type="MeshInstance3D" parent="World" unique_id=1658420116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 0.41999996, -2.52)
 material_override = SubResource("StandardMaterial3D_1qrp0")
 mesh = SubResource("BoxMesh_3ubr3")
 
-[node name="Radiator4" type="MeshInstance3D" parent="World" unique_id=1884375079]
+[node name="Radiator4" type="MeshInstance3D" parent="World" unique_id=491176734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 0.41999996, -2.52)
 material_override = SubResource("StandardMaterial3D_1qrp0")
 mesh = SubResource("BoxMesh_qsulx")
 
-[node name="Pipe" type="MeshInstance3D" parent="World" unique_id=1587826395]
+[node name="Pipe" type="MeshInstance3D" parent="World" unique_id=1193377849]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.18, 0.16, -2.53)
 material_override = SubResource("StandardMaterial3D_irdrf")
 mesh = SubResource("BoxMesh_jgytv")
 
-[node name="Shelf" type="MeshInstance3D" parent="World" unique_id=905032931]
+[node name="Shelf" type="MeshInstance3D" parent="World" unique_id=591133816]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 1.45, -2.55)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_iviks")
 
-[node name="Bracket0" type="MeshInstance3D" parent="World" unique_id=1276891625]
+[node name="Bracket0" type="MeshInstance3D" parent="World" unique_id=1929939613]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 1.31, -2.57)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_eyttm")
 
-[node name="Bracket1" type="MeshInstance3D" parent="World" unique_id=1037631064]
+[node name="Bracket1" type="MeshInstance3D" parent="World" unique_id=1320260394]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.68, 1.31, -2.57)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_ek5la")
 
-[node name="Mug" type="Node3D" parent="World" unique_id=654389436]
+[node name="Mug" type="Node3D" parent="World" unique_id=1690842916]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.12, 1.485, -2.5)
 
-[node name="Cup" type="MeshInstance3D" parent="World/Mug" unique_id=1991919681]
+[node name="Cup" type="MeshInstance3D" parent="World/Mug" unique_id=59525110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
 material_override = SubResource("StandardMaterial3D_1qrp0")
 mesh = SubResource("BoxMesh_h8nmk")
 
-[node name="Rim" type="MeshInstance3D" parent="World/Mug" unique_id=1915079079]
+[node name="Rim" type="MeshInstance3D" parent="World/Mug" unique_id=1110944340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, 0)
 material_override = SubResource("StandardMaterial3D_m8bev")
 mesh = SubResource("BoxMesh_0ui4a")
 
-[node name="Handle" type="MeshInstance3D" parent="World/Mug" unique_id=1683917900]
+[node name="Handle" type="MeshInstance3D" parent="World/Mug" unique_id=1367268586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115, 0.1, 0)
 material_override = SubResource("StandardMaterial3D_1qrp0")
 mesh = SubResource("BoxMesh_y25jp")
 
-[node name="BackReturn" type="MeshInstance3D" parent="World" unique_id=717613111]
+[node name="BackReturn" type="MeshInstance3D" parent="World" unique_id=1961664963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.33, 1.65, -1.56)
 material_override = SubResource("StandardMaterial3D_a6sr3")
 mesh = SubResource("BoxMesh_r8tgj")
 
-[node name="FrontReturn" type="MeshInstance3D" parent="World" unique_id=1838399210]
+[node name="FrontReturn" type="MeshInstance3D" parent="World" unique_id=760099363]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.33, 0.44, 2.12)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_hhvtj")
 
-[node name="Landing" type="MeshInstance3D" parent="World" unique_id=1750195932]
+[node name="Landing" type="MeshInstance3D" parent="World" unique_id=1392232605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.96, -0.15, 0.56)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_3w3r3")
 
-[node name="Step" type="MeshInstance3D" parent="World" unique_id=276438314]
+[node name="Step" type="MeshInstance3D" parent="World" unique_id=770076162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.22, 0.02, 0.56)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_aot72")
 
-[node name="HallWall" type="MeshInstance3D" parent="World" unique_id=919806378]
+[node name="HallWall" type="MeshInstance3D" parent="World" unique_id=559277241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 1.65, 0.56)
 material_override = SubResource("StandardMaterial3D_a6sr3")
 mesh = SubResource("BoxMesh_mw5ft")
 
-[node name="HallBack" type="MeshInstance3D" parent="World" unique_id=1393692905]
+[node name="HallBack" type="MeshInstance3D" parent="World" unique_id=978821099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.06, 1.65, -0.22)
 material_override = SubResource("StandardMaterial3D_a6sr3")
 mesh = SubResource("BoxMesh_gyy67")
 
-[node name="Jamb0" type="MeshInstance3D" parent="World" unique_id=832228670]
+[node name="Jamb0" type="MeshInstance3D" parent="World" unique_id=848617408]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.23, 1.16, -0.13)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_uqiwf")
 
-[node name="Jamb1" type="MeshInstance3D" parent="World" unique_id=516879324]
+[node name="Jamb1" type="MeshInstance3D" parent="World" unique_id=342579840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.23, 1.16, 1.27)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_a3bps")
 
-[node name="LandingRail" type="MeshInstance3D" parent="World" unique_id=790073982]
+[node name="LandingRail" type="MeshInstance3D" parent="World" unique_id=1543145980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.33, 0.89, 2.12)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_qckiv")
 
-[node name="BeamEnd" type="MeshInstance3D" parent="World" unique_id=358889054]
+[node name="BeamEnd" type="MeshInstance3D" parent="World" unique_id=900585917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 3.38, -1.56)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_vj7op")
 
-[node name="Sconce" type="MeshInstance3D" parent="World" unique_id=1066223428]
+[node name="Sconce" type="MeshInstance3D" parent="World" unique_id=1660669962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.03, 1.46, 0)
 material_override = SubResource("StandardMaterial3D_82nxy")
 mesh = SubResource("BoxMesh_wa7v2")
 
-[node name="HallLamp" type="Sprite3D" parent="World" unique_id=1207040551]
+[node name="HallLamp" type="Sprite3D" parent="World" unique_id=983375063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.03, 1.5, 0.03)
 cast_shadow = 0
 offset = Vector2(0, 24)
@@ -1118,7 +1118,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("28_yv5aj")
 
-[node name="Glass" type="Sprite3D" parent="World/HallLamp" unique_id=813903324]
+[node name="Glass" type="Sprite3D" parent="World/HallLamp" unique_id=1800898076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.515625, 0.02)
 material_override = SubResource("ShaderMaterial_vd834")
 cast_shadow = 0
@@ -1132,54 +1132,54 @@ region_rect = Rect2(7, 8, 18, 14)
 script = ExtResource("30_57tov")
 light_path = NodePath("../../../Lights/HallLamp")
 
-[node name="Casing" type="MeshInstance3D" parent="World" unique_id=800356052]
+[node name="Casing" type="MeshInstance3D" parent="World" unique_id=1187285348]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2.33, 0.56)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_7dcm0")
 
-[node name="PhoneBoard" type="MeshInstance3D" parent="World" unique_id=403918448]
+[node name="PhoneBoard" type="MeshInstance3D" parent="World" unique_id=1880093970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.09, 1.3, 1.25)
 material_override = SubResource("StandardMaterial3D_eodfg")
 mesh = SubResource("BoxMesh_dno5q")
 
-[node name="Rug" type="MeshInstance3D" parent="World" unique_id=18687062]
+[node name="Rug" type="MeshInstance3D" parent="World" unique_id=2128742900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.011, 0.55)
 material_override = SubResource("StandardMaterial3D_ywddy")
 cast_shadow = 0
 mesh = SubResource("QuadMesh_qegks")
 
-[node name="Lights" type="Node3D" parent="." unique_id=1703070628]
+[node name="Lights" type="Node3D" parent="." unique_id=1059122877]
 
-[node name="Window" type="OmniLight3D" parent="Lights" unique_id=1602964096]
+[node name="Window" type="OmniLight3D" parent="Lights" unique_id=917181346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 2.25, -2.07)
 light_color = Color(0.5254902, 0.6431373, 0.9098039, 1)
 light_energy = 2.8
 light_specular = 0.0
 omni_range = 4.5
 
-[node name="TableLamp" type="OmniLight3D" parent="Lights" unique_id=1168186306]
+[node name="TableLamp" type="OmniLight3D" parent="Lights" unique_id=1949481858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.25, -1.56)
 light_color = Color(1, 0.7019608, 0.40784314, 1)
-light_energy = 2.35
+light_energy = 1.363
 light_specular = 0.0
 shadow_bias = 0.05
 omni_range = 5.2
 omni_attenuation = 0.85
 script = ExtResource("9_lvprk")
-base_energy = 2.35
+base_energy = 1.363
 flicker = 0.065
 
-[node name="HallLamp" type="OmniLight3D" parent="Lights" unique_id=1653490346]
+[node name="HallLamp" type="OmniLight3D" parent="Lights" unique_id=109898774]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.78, 1.92, 0.22)
 light_color = Color(1, 0.7019608, 0.40784314, 1)
-light_energy = 1.7
+light_energy = 0.986
 light_specular = 0.0
 shadow_bias = 0.05
 omni_range = 2.9
 omni_attenuation = 0.85
 script = ExtResource("9_lvprk")
-base_energy = 1.7
+base_energy = 0.986
 flicker = 0.065
 
-[node name="Spawn" type="Marker3D" parent="." unique_id=1467502241]
+[node name="Spawn" type="Marker3D" parent="." unique_id=1542968342]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 1.2)

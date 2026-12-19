@@ -1067,9 +1067,10 @@ const NUDGE := 30.0
 func _keep_off_faces() -> void:
 	for side in ["rook", "owner"]:
 		var face := stage.face_of(side)
-		var mine: Array = _plates.keys().filter(func(id): return _plates[id].visible and stage.fighters.has(id) and rules.units[id].foe == (side == "owner"))
 		if not face.has_area():
 			continue
+		face = face.grow(12.0 if side == "rook" else 6.0)
+		var mine: Array = _plates.keys().filter(func(id): return _plates[id].visible and stage.fighters.has(id) and rules.units[id].foe == (side == "owner"))
 		for id: String in mine:
 			var p: Plate = _plates[id]
 			if plate_rect(id).intersects(face):
@@ -1154,7 +1155,17 @@ func _build() -> void:
 	_remark.add_theme_constant_override("line_spacing", -3)
 	_remark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_remark.size = Vector2(128, 18)
+	_remark.modulate.a = 0.0
 	_edge(_remark)
+	# The same line can sit over reeds, lamplight or a dark quay.
+	var backing := StyleBoxFlat.new()
+	backing.bg_color = Color(0.045,0.049,0.09,0.84)
+	backing.set_corner_radius_all(4)
+	backing.expand_margin_left = 4
+	backing.expand_margin_right = 4
+	backing.expand_margin_top = 2
+	backing.expand_margin_bottom = 2
+	_remark.add_theme_stylebox_override("normal",backing)
 	_effort_word = _label(self, 12, GOLD, 600)
 	_effort_word.text = "Effort"
 	_effort_word.position = Vector2(518, 230.5)

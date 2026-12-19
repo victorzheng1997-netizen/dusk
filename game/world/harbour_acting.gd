@@ -40,6 +40,7 @@ var _pike_move: Tween
 var _latch_tween: Tween
 var _latch_home_y := NAN
 var _latch_dropped := false
+var _props: Node3D
 var _cards: Sprite3D
 var _chain_drop: Tween
 
@@ -56,10 +57,24 @@ func begin(label: String) -> void:
 		_rig.cut_story(Vector3(0, 0.82, -0.82), 57, 8.5)
 	elif label in ["fire_hearing", "fire_after_tape"]:
 		_face(_rook, "down")
-		_close_up(Vector3(-0.11, 0.57, -1.28), 32, 15)
+		_close_up(Vector3(-0.85, 0.41, -0.48), 25, 15.5)
 	elif label == "fire_notebook":
 		_close_up(Vector3(-0.3, 0.25, -1.02), 44, 15)
-	elif label in ["missing_kitchen", "fire_morning"]:
+	elif label == "fire_morning":
+		if Game.state.has_flag("missing_offered_wick_stay"):
+			_pair(false, true, 14.0, 23.0)
+		else:
+			# The open case needs floor space away from the boots by the door.
+			_rook.position = Vector3(0.32, 0, 0.36)
+			_wick.position = Vector3(-1.43, 0, 0.36)
+			_rook.reset_physics_interpolation()
+			_wick.reset_physics_interpolation()
+			_pair(false, true, 14.0, 23.0, 112)
+	elif label == "paper_dial_vet":
+		_step_clear(Vector3(2.18,0,2.96))
+		_face(_rook,"right")
+		_close_up(Vector3(2.42,0.35,3.0),24,14)
+	elif label == "missing_kitchen":
 		_pair(false, true, 16.0, 24.0)
 	elif label == "spar_moss":
 		var moss: Walker = get_parent().find_npc("spar_moss")
@@ -91,7 +106,7 @@ func begin(label: String) -> void:
 		_close_up(Vector3(3.34, 0.67, -1.17), 22, 13)
 	elif label == "fire_photo":
 		_wick.story_mark = Vector3(-0.43, 0, 0.64)
-		_step_clear(Vector3(1.59, 0, 0.87))
+		_step_clear(Vector3(2.15, 0, 1.05))
 		_face(_rook, "left")
 		_close_up(Vector3(0.49, 0.12, 0.21), 32, 17)
 	elif label == "missing_doorway":
@@ -99,7 +114,12 @@ func begin(label: String) -> void:
 	elif label in ["missing_pups", "missing_office", "missing_cupboard", "missing_trust", "fire_kennels"]:
 		var person: Walker = get_parent().find_npc("paper_mum" if label == "missing_pups" else "paper_kit")
 		if person:
-			if label == "missing_pups":
+			if label == "fire_kennels":
+				var at := _step_clear(Vector3(6.54, 0, -1.43))
+				_face(_rook, "right" if at.x < person.position.x else "left")
+				_face(person, "left" if at.x < person.position.x else "right")
+				_close_up(Vector3(6.32, 0.23, -1.5), 27, 11.8)
+			elif label == "missing_pups":
 				_frame_witness(person)
 			else:
 				_frame_beside(person, Vector3(6.62, 0, -1.16), 34.0, 5.88)
@@ -677,6 +697,7 @@ func _wick_cue(action: String) -> void:
 		_hold(_wick, "sit")
 		return
 	if action == "heights":
+		get_parent().get_node("World/PaperScenery").show_door(true)
 		_close_up(Vector3(0.68, 0.22, 3.44), 18, 13.5)
 		_face(_rook, "right")
 		_wick.velocity = Vector3.ZERO
@@ -793,7 +814,26 @@ func land_beat() -> void:
 		get_parent().pip.land_beat()
 
 
+func props(cue_name: String) -> void:
+	land_beat()
+	if cue_name == "packed":
+		if _props:
+			_props.put_away()
+		return
+	if not _props:
+		_props = preload("res://world/fire_props.gd").new()
+		add_child(_props)
+	_props.play(cue_name)
+
+
 func finish() -> void:
+	if get_parent().map_id == "cottage" and get_parent().has_node("World/PaperScenery"):
+		get_parent().get_node("World/PaperScenery").show_door(false)
+	if _props:
+		_props.restore_receiver()
+		_props.hide()
+		_props.queue_free()
+		_props = null
 	if _chain_drop and _chain_drop.is_valid():
 		_chain_drop.custom_step(60.0)
 	_chain_drop = null

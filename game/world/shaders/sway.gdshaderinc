@@ -27,6 +27,7 @@ uniform float candle_energy = 1.0;
 uniform float hit_flash = 0.0;
 uniform float dissolve = 0.0;
 uniform float lantern_glow = 0.0;
+uniform bool cold_lantern = false;
 // Wick's flame, in texels from the texture's top left. The fur round it
 // glows warm. Her flame light used to burn this orb in from a few
 // centimetres away; the light cap now stops that, so it is painted here.
@@ -109,8 +110,12 @@ void fragment() {
 		}
 		// A lantern carried in the hand: its painted amber glass lights up.
 		// It used to glow only from its own light, now capped like the rest.
-		if (lantern_glow > 0.0 && distance(c.rgb, LANTERN_GLASS) < 0.02) {
-			em += c.rgb * lantern_glow;
+		if ((cold_lantern || lantern_glow > 0.0) && distance(c.rgb, LANTERN_GLASS) < 0.02) {
+			if (cold_lantern) {
+				ALBEDO = vec3(0.18, 0.21, 0.22);
+			} else {
+				em += c.rgb * lantern_glow;
+			}
 		}
 	}
 	if (candle) {

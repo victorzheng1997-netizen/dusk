@@ -275,6 +275,8 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 			if s.has_flag("chapter_four_done"):
 				city_note = "Who else was on with you?" if s.has_flag("fire_rota") else "Where were you working that night?"
 			notes.append(_place(s.map, PlaceNames.ALL[s.map], city_note))
+		if s.has_flag("fire_heard") and s.map != "fire_room":
+			notes.append(_place("fire_room", PlaceNames.ALL["fire_room"], "The review is over. They’ll send the decision to Greyhallow."))
 		for note in notes:
 			if note.id == "marsh" and s.has_flag("missing_solved"):
 				note.text = "Three routes, none inside the cannery. Find the search orders and the night shift."
@@ -309,7 +311,9 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 			leads.west_road[2] = "A yellow thread under the lining. The photograph shows where it caught."
 	if s.has_flag("missing_stitches"):
 		leads.kennels[2] = "Grace recognised her small stitches. Ada sewed the scrap into the coat."
-	if s.has_flag("fire_calls"):
+	if s.has_flag("fire_waiting"):
+		leads.kennels[2] = "The long-legged dog hasn’t arrived. Kit will ring the gatehouse, then call the woman back."
+	elif s.has_flag("fire_calls"):
 		leads.kennels[2] = "Kit will ring the flat from work tonight."
 		if s.has_flag("fire_helped"):
 			leads.kennels[2] += " The tall gate is up. Ring twice."

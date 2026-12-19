@@ -15,9 +15,10 @@ rook(warm): Go on then.
 === fire_morning
 > A few days later. Thursday morning, the day of Rook's hearing.
 @if missing_offered_wick_stay -> fire_alarm
-> Wick has her head in the overnight bag.
+@pose props unpack
+@beat 450
 @ifnot missing_invited_wick -> fire_old
-wick(skeptical): My bowl's on the table.
+wick(skeptical): You’ve left my bowl out.
 rook(neutral): The file won't fit in with it.
 wick(neutral): Then carry the file.
 @goto fire_bag
@@ -28,7 +29,9 @@ rook(warm): At the flat? Course we can.
 @goto fire_bag
 
 === fire_bag
-> Wick drops the bowl into the bag. Rook tucks the file under one arm.
+@pose props pack
+@beat 950
+> Rook tucks the file under one arm.
 @goto fire_table
 
 === fire_alarm
@@ -47,6 +50,7 @@ wick(happy): I can sleep on it like that.
 @goto fire_table
 
 === fire_table
+@pose props packed
 > The letter from the city lies under Grace's search map.
 * Read the notice. -> fire_read
 
@@ -94,23 +98,29 @@ wick(alert): Kit's waiting for us in the kennel office.
 @end
 
 === fire_kennels
-> Kit has Ada's list of foster homes pinned to the wall with her elbow.
+@pose props kit_phone
+> Kit has the receiver wedged under her chin. Ada's list of foster homes is slipping off the desk.
 kit(neutral): Can you hold this up where I can see it? Thanks.
 kit(neutral): Sorry, I'm here. Is he all right with stairs now?
+@pose props hang
 > Kit puts a tick against a name and hangs up.
-kit(neutral): He's been up to the bedroom about fifty times. Yesterday I had to carry him down three steps to the van.
+kit(neutral): He's been up to the bedroom about fifty times.
 @sound page
+@pose props pencil
 > Rook lifts the top sheet. There's another list underneath.
 rook(concerned): How long have you been at this?
 kit(neutral): Since breakfast. Here, give us the pencil.
 rook(concerned): Could you get somebody to cover tonight?
-kit(worried): You asked me that last time.
+kit(worried): You keep asking me that.
 rook(concerned): I know. I keep picturing you down those cellar steps with Coyle.
 kit(neutral): He hardly ever comes down to the lower ward.
 rook(concerned): Kit, if he finds out we've been through his books...
 kit(worried): I haven't said a word about that bill.
-> Kit holds out an empty hand. Rook's still got the pencil.
+@pose props ask
+> Kit holds out a hand.
 rook(neutral): Sorry. Here.
+@pose props pass
+@beat 620
 kit(worried): Last week I took one night off. Next morning there were three empty beds and nobody could tell me where they'd gone.
 kit(neutral): This one's going out tonight. I want to see him off.
 > Beside the number Kit's drawn a long, narrow nose.
@@ -119,11 +129,14 @@ kit(neutral): This one's going out tonight. I want to see him off.
 
 === fire_phone
 kit(neutral): Ask if she's still got the tall gate up. He cleared the little one standing still.
+@pose props rook_phone
+> Rook dials. A woman answers on the second ring.
 rook(neutral): Hello, I'm here with Kit at the kennels. Is tonight still all right for the dog?
 foster(neutral): Long legs, likes a bit of a run?
 rook(warm): That sounds like him. Kit was wondering about the gate.
 foster(neutral): Tell her I've put the big one back. I have to get on a box to see who's at the door.
 foster(neutral): Oh, tell the driver to ring twice, would you? The bell sticks.
+@pose props hang
 > Rook hangs up.
 rook(neutral): Big gate's up. Tell the driver to ring twice.
 kit(neutral): I'll put that on the sheet. Will you be at the flat tonight?
@@ -175,15 +188,22 @@ rook(neutral): West Road. There's a sign by the water at the far end of the quay
 === fire_photo
 > The carer comes to the door with a photograph in one hand.
 carer(neutral): Oh, good. You might know. How old was he here?
-> A pup lies asleep under a kitchen table, his front paws sticking out into the sun.
+@sound paper
+@pose paper puppy
+> A patch of sun just big enough for two paws.
 rook(warm): About four months. He could walk under that table without ducking.
-> The carer holds the picture level with Barney's front paws. Barney puts his chin on it.
+@pose paper clear
+@pose visit print
+@beat 570
+> Barney puts his chin on the photograph.
 * Ease the photo out. -> fire_ease
 * Sit down beside him. -> fire_sit
 
 === fire_ease
 @sound paper
-> An inch of white border slips free. A paw comes down on the corner.
+@pose visit catch
+@beat 650
+> An inch of white border. That’s as far as Barney will let it go.
 carer(neutral): I'd leave it. He'll be up in a minute.
 rook(thinking): How can you tell?
 carer(neutral): Next door's just opened a tin.
@@ -192,27 +212,38 @@ carer(neutral): Next door's just opened a tin.
 === fire_sit
 @pose rook beside_barney
 @beat 750
-> Rook sits on the rug. Barney slides one paw onto their knee.
+@pose visit paw
+@beat 430
 rook(warm): Weight of that.
 carer(neutral): Try having it on your bladder at six in the morning.
 @goto fire_tin
 
 === fire_tin
-> A spoon scrapes the inside of a tin. Barney turns an ear towards the wall.
+@pose visit listen
+> Next door, a spoon scrapes the inside of a tin.
 carer(neutral): He knows perfectly well they've only got a cat.
-> The photograph goes on the fridge, under a magnet shaped like a pear.
+@pose visit pin
+@sound paper
+@pose paper fridge
+> The carer puts the photograph up on the fridge.
+@pose paper clear
 @set fire_photo
 @end
 
 === fire_look
+@pose paper fridge
 rook(thinking): Hang on. That's my shoe under his ear.
-carer(neutral): You've had those shoes a good long while, then.
+carer(neutral): Your feet have come on a bit since then.
+@pose paper clear
+@pose rook watch
 > Rook looks down at their shoes.
 @set fire_shoe
 @end
 
 === fire_fridge
+@pose paper fridge
 > Four paws, one shoe and a pear holding the photograph up.
+@pose paper clear
 @end
 
 === fire_carer
@@ -237,7 +268,6 @@ carer(neutral): Tell Kit it's up on the fridge, will you?
 === fire_bus
 @set fire_bus
 > Rook sets the bag down at the bus stop. Wick settles between their feet.
-> Talk to Wick when you're ready to board.
 @end
 
 === fire_wait
@@ -253,7 +283,7 @@ wick(hopeful): Is that ours?
 === fire_street
 > That afternoon. The bus pulls away. Wick goes straight up the steps at number six.
 rook(warm): We've got an hour yet.
-wick(hopeful): Oh, good. I've got time to check.
+wick(hopeful): Oh, good. Then we've got time for Alder's.
 > Wick turns on the step. Down the street to the right, a tray of rolls goes into the window at Alder's Bread.
 @set fire_arrived
 @goto fire_directions
@@ -261,7 +291,7 @@ wick(hopeful): Oh, good. I've got time to check.
 === fire_directions
 rook(neutral): The station's down the lane to the left of the flat.
 @if fire_bread -> fire_stay
-wick(hopeful): We've got time for Alder's.
+wick(hopeful): I can smell the rolls from here.
 @end
 
 === fire_bakery

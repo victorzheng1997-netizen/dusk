@@ -2,6 +2,24 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Chapter 4 gestures and hearing | 19 December 2026
+
+Vic picked the reviewer in teal. Rook now sits on the near side of the desk so you can see Wick settle on their shoe. Lowered the kennel office floor and rug to keep Rook’s and Kit’s boots visible. Kit reaches for the pencil without turning away. The packing, phone and pencil gestures finish on Confirm. Barney’s paw follows the choice on the rug, and the puppy photo goes back under the pear magnet.
+
+After Opus’s dialogue review, clarified who rang the foster home and where the reviewer should send the decision. The case file now follows Kit’s calls. The notebook shows the player’s question under the one Rook crossed out. Checked both questions in Godot with dialogue open, both routes at Barney’s and the hearing after Continue. The 857 tests, three playthroughs and world art check passed.
+
+### Earlier chapters on screen
+
+Neon inspected rendered scenes from the prologue through Chapter 3, including the shared kennel wall, city lane and fridge. Young Rook reached away from the Sootmouse. Turned Rook toward the table and checked that the mouse stops clear of their knees. The reported extra handset did not reproduce. The pink base has two cradle prongs and the receiver is a separate sprite.
+
+A rendered New Game run on Metal reached the funeral without reproducing the reported uniform binding errors. The summer quay now keeps the glass visible with the lamps off. Tobias carries an unlit lantern in summer and in the chapel. The boots sit by the stairs for the storm and return to the mat before the later interaction. Wick lies clear of the bench. Added a second line of yews behind the churchyard and reduced glare from the altar and the indoor lamps.
+
+Rook steps to the cottage phone and lifts the receiver for the vet call. The cutaway shows the kitchen door while Wick checks the marks. Tests cover the door and the receiver after dialogue. Moved the records clock clear of the shelf, removed the outdoor clock and used frosted panes at the practice and Barney’s home.
+
+Moved signs, reeds and the overturned boat away from the characters. The key lies flat on the bank. Roots and lilies break up the waterline. Lowered the front rails and opened the sightline into the pens. Battle remarks have a dark backing and the health plates leave more space around hats. In the settled Reedveil battle the enemy and turn marker were already in position.
+
+The review sampled dialogue, exploration, puzzles and fights. It did not cover every pause or save screen, encounter state, ending card or alternate Chapter 3 ending.
+
 ## Chapter 4 playthrough and visual fixes | 19 December 2026
 
 Opus extended the hasty and thorough routes from New Game through both endings of *The Fire*. The [bot runner](../tools/playthrough.sh) also reports missed choices. Neon checked both routes on screen. Astra closed the kennel office wall, cleared the station lane, moved the doorway conversation inside the station and staged the rug, recorder, call and bedroom scenes. The integration tests cover the interview room entrance, the two hearing checkpoints and the water dish after Continue.

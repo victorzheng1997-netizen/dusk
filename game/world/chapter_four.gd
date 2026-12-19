@@ -99,7 +99,9 @@ static func scene_for(map: String, label: String) -> String:
 
 
 static func after_dialogue(room: Harbour, label: String) -> void:
-	if label == "fire_steps":
+	if label == "fire_fork" and Game.state.has_flag("fire_bus"):
+		Game.post_notice("Talk to Wick when you’re ready to board.")
+	elif label == "fire_steps":
 		Game.state.set_flag("fire_outside")
 		Game.post_notice("Number 6 is just east of the lane.")
 	elif label == "fire_evening":

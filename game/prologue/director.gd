@@ -477,7 +477,7 @@ func _slippers() -> void:
 	jean.hide()
 	# A fast player can outrun Wick. Wait for both actors instead of
 	# teleporting her to the bench after she has already answered.
-	await _lead([Vector3(-7.0, 0, 8.6), Vector3(-6.0, 0, 11.9), Vector3(0, 0, 12.3), Vector3(3.7, 0, 11.75)])
+	await _lead([Vector3(-7.0, 0, 8.6), Vector3(-6.0, 0, 11.9), Vector3(0, 0, 12.3), Vector3(3.7, 0, 12.25)])
 	wick.input_override = Vector2.ZERO
 	wick.velocity = Vector3.ZERO
 	wick.set_physics_process(false)

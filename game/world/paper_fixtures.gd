@@ -106,8 +106,10 @@ func _lamp(x: float, y: float, z: float, power := 3.4) -> void:
 	key.shadow_bias = 0.05
 
 
-func _window(x: float, z: float, day := true, dim := 1.0) -> void:
-	var pane := _prop("day_window" if day else "cottage_window", x, 0.96, z)
+func _window(x: float, z: float, day := true, dim := 1.0, inland := false) -> void:
+	var pane := _prop("cannery_window" if inland else ("day_window" if day else "cottage_window"), x, 0.96, z)
+	if inland:
+		pane.scale = Vector3(0.64,0.82,1)
 	pane.shaded = false
 	pane.modulate = Color(1.4,1.3,1.12) if day else Color(0.86,1.0,1.25)
 	_box(Vector3(x,0.92,z), Vector3(1.98,0.1,0.34))

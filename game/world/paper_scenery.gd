@@ -2,6 +2,9 @@ extends "res://world/paper_fixtures.gd"
 ## Walkable Chapter 2 sets. All materials changed for the time of day are
 ## private to the current map, so returning to an older save keeps its night.
 
+var _door: Array[Node3D] = []
+
+
 static func dress(room: Harbour) -> void:
 	if room.get_node_or_null("World/PaperScenery"):
 		return
@@ -153,6 +156,8 @@ static func day_exterior(room: Node3D) -> void:
 			var daytime := paint.duplicate() as ShaderMaterial
 			daytime.set_shader_parameter("glow_energy",0.0)
 			daytime.set_shader_parameter("self_glow",0.0)
+			# Keep the painted glass lit by the sun instead of the night blackout.
+			daytime.set_shader_parameter("glass",false)
 			sprite.material_override = daytime
 	var water := room.get_node_or_null("World/Water") as MeshInstance3D
 	if water and water.material_override is ShaderMaterial:
@@ -234,7 +239,7 @@ func _counter(x: float, z: float, width: float) -> void:
 	_prop("flat_phone",x+width*0.31,1.06,z+0.04)
 	_prop("cottage_books",x-width*0.41,1.06,z)
 	_lamp(x+width*0.43,1.06,z-0.04,2.0)
-	_lamp(x-width*0.32,1.06,z-0.07,1.2)
+	_lamp(x-width*0.38,1.06,z-0.07,0.65)
 
 
 func _fence(x1: float, x2: float, z: float) -> void:
@@ -253,6 +258,9 @@ func _bank(x1: int, x2: int, z: float, foreground: bool) -> void:
 	for i in range(x1,x2):
 		if foreground and ((z < 3.9 and i in [2,3,4,5]) or (z == 3.94 and i in [-8,-7,-5,-4])):
 			continue
+		# Leave the approach from the east bridge clear of tall reeds.
+		if foreground and x2 == 7 and i >= 5:
+			continue
 		var x := i+rng.randf_range(-0.23,0.23)
 		var depth := z + rng.randf_range(-0.19,0.19)
 		_prop(plants[rng.randi_range(0,5)],x,0,depth,i%2==0)
@@ -267,11 +275,10 @@ func _bank(x1: int, x2: int, z: float, foreground: bool) -> void:
 func _west_road() -> void:
 	_yard(14,3.5)
 	_washhouse(-0.5,-1.9,9.6)
-	_window(-3.2,-1.78)
-	_window(2.2,-1.78)
-	_prop("cottage_clock",-1.65,1.53,-1.66)
+	_window(-3.2,-1.78,true,1.0,true)
+	_window(2.2,-1.78,true,1.0,true)
 	_prop("enamel_bowl",-3.1,0,-0.84)
-	_prop("fingerpost",6.88,0,0.18)
+	_prop("fingerpost",6.62,0,-0.91)
 	_prop("bench",4.5,0,-0.56)
 	_prop("wild_iris",4.39,0,-1.55)
 	_prop("wild_iris",-5.52,0,-1.56,true)
@@ -280,8 +287,8 @@ func _west_road() -> void:
 
 func _barney_home() -> void:
 	_interior(10,6,"inn_panelling","e6c292")
-	_window(-1.48,-2.8)
-	_window(1.41,-2.8)
+	_window(-1.48,-2.8,true,1.0,true)
+	_window(1.41,-2.8,true,1.0,true)
 	_prop("cottage_dresser",-4,0,-2.55)
 	_prop("room_jars",-4,2.2,-2.54)
 	_prop("room_herbs",0,2.18,-2.72)
@@ -293,14 +300,23 @@ func _barney_home() -> void:
 	_box(Vector3(4.08,1.17,-2.49),Vector3(1.32,2.34,1.0),"whitewash","aecdc0")
 	_box(Vector3(4.08,1.78,-1.97),Vector3(1.33,0.05,0.04),"planks","485454")
 	_box(Vector3(3.58,1.32,-1.92),Vector3(0.07,0.58,0.1),"planks","735043")
-	_prop("cottage_note",4.15,1.05,-1.87)
+	_prop("cottage_note",4.15,1.05,-1.87).name = "ShoppingList"
+	if Game.state.has_flag("fire_started"):
+		var photo := _prop("barney_photo",4.15,1.08,-1.86)
+		photo.name = "PuppyPhoto"
+		photo.pixel_size = 0.0025
+		photo.visible = Game.state.has_flag("fire_photo")
+		var magnet := _prop("pear_magnet",4.15,1.37,-1.83)
+		magnet.name = "Pear"
+		magnet.visible = photo.visible
+		$ShoppingList.visible = not photo.visible
 	_floor_art("props/rug_rag",0.48,-0.53,Vector2(2.91,1.58)).name = "BarneyRug"
 
 
 func _practice() -> void:
 	_interior(10,6,"whitewash","bdd9ca")
-	_window(-1.78,-2.81)
-	_window(1.78,-2.81)
+	_window(-1.78,-2.81,true,1.0,true)
+	_window(1.78,-2.81,true,1.0,true)
 	_prop("archive_shelf",-4,0,-2.54)
 	_table(0,-1,3.8)
 	_lamp(-1.43,0.83,-1.14,3.1)
@@ -315,7 +331,7 @@ func _practice() -> void:
 
 func _records() -> void:
 	_interior(14,7.2,"inn_panelling","d5c2aa")
-	_window(-0.99,-3.39)
+	_window(-1.26,-3.39)
 	_window(-4.02,-3.39)
 	_prop("chapel_door",-5.83,0,-3.32).scale *= 0.72
 	_floor_art("props/cottage_mat",-5.83,-2.98,Vector2(1.53,0.76))
@@ -324,7 +340,7 @@ func _records() -> void:
 		_prop("chair_ladder",x,0,-2.95)
 	for x in [1.36,3.63,5.84]:
 		_prop("archive_shelf",x,0.6,-3.4)
-	_prop("county_clock",0.35,2.19,-3.22)
+	_prop("county_clock",0,2.12,-3.22).scale *= 0.68
 	_counter(2.5,-2.94,3.8)
 	_box(Vector3(5.7,0.48,-3.14),Vector3(1.8,0.96,0.89),"inn_panelling","c39871")
 	_box(Vector3(5.7,1,-3.14),Vector3(1.95,0.1,1.0),"planks","ebb58a")
@@ -363,7 +379,13 @@ func _yard(w: float, z: float, office := false) -> void:
 		_prop("marsh_willow",i,0,-11.1,i%2==0)
 	# The gate opens onto the path home, across the tidal channel.
 	_box(Vector3(-w/2-3,-0.1,2.21),Vector3(6.2,0.2,2.11),"decking","d5b784")
+	# Break the straight lip of the bank below the walking surface.
+	for i in range(-int(w/2),int(w/2),2):
+		_prop("bank_shelf" if i%3 else "bank_roots",i+0.65,-0.45,z+0.33,i%4==0)
 	for x in [-w/2,w/2]:
+		for i in 3:
+			_prop("bank_roots" if i==1 else "bank_shelf",x,-0.44,-2.4+i*1.45,x>0)
+		_prop("marsh_lilies",x+signf(x)*0.6,-0.46,z+0.75,x<0)
 		_prop("marsh_willow",x,0,-4.6,x>0)
 		if not office or x < 0:
 			_prop("bush",x,0,-2.9)
@@ -397,10 +419,10 @@ func _bay(x: float, z: float, w: float, hut: bool, last := false) -> void:
 	add_child(panel)
 	if last:
 		panel.name = "BayGate"
-	for y in [0.14,1.06]:
+	for y in [0.14,0.51]:
 		_box(Vector3(0,y,0),Vector3(w,0.08,0.1),"planks","b5824a").reparent(panel,false)
-	for i in 6:
-		_box(Vector3(w*((i+0.5)/6-0.5),0.59,0),Vector3(0.037,0.92,0.055),"rock","47505b").reparent(panel,false)
+	for fraction in [-0.39,-0.23,0.23,0.39]:
+		_box(Vector3(w*fraction,0.325,0),Vector3(0.037,0.37,0.055),"rock","47505b").reparent(panel,false)
 
 
 func _kennels() -> void:
@@ -411,24 +433,26 @@ func _kennels() -> void:
 	_prop("washing_line",-0.44,2.21,-2.02)
 	_prop("laundry_pile",-1.89,0,-2.24).name = "Laundry"
 	_prop("wicker_basket",0.98,0,-2.18)
-	_box(Vector3(5.84,0.03,-2.4),Vector3(6.27,0.06,3.29),"planks_quiet","ffdbb4")
+	# The yard's walking surface is y=0. Separate the wood and rug by
+	# fractions of a texel so neither hides the boots on a held pose.
+	_box(Vector3(5.84,-0.028,-2.4),Vector3(6.27,0.06,3.29),"planks_quiet","ffdbb4")
 	_box(Vector3(5.84,1.84,-4.14),Vector3(6.44,3.68,0.28),"whitewash","edd7b4")
 	_box(Vector3(2.73,1.65,-2.4),Vector3(0.23,3.3,3.2),"stone_wall","bba499")
 	# A return outside the walking boundary, flush with the yard edge.
 	_box(Vector3(9.115,1.65,-2.4),Vector3(0.23,3.3,3.2),"stone_wall","bba499")
-	_window(5.71,-3.89,true,0.25)
-	_prop("archive_shelf",8,0.06,-3.52)
+	_window(5.71,-3.89,true,0.12)
+	_prop("archive_shelf",8,0.002,-3.52)
 	_table(6,-2.62,2.4)
 	_prop("cannery_ledger",6,0.83,-2.39)
-	_prop("flat_phone",6.91,0.83,-2.49)
-	_prop("flat_handset",6.91,0.96,-2.47)
-	_lamp(5.14,0.83,-2.62,2.6)
+	_prop("flat_phone",7.03,0.83,-2.49)
+	_prop("flat_handset",7.03,1.02,-2.47).name = "DeskReceiver"
+	_lamp(5.14,0.83,-2.62,1.35)
 	_box(Vector3(3.61,0.53,-3.83),Vector3(1,1.06,0.46),"inn_panelling","c08852")
 	_prop("cottage_kettle",3.61,1.06,-3.74)
 	_prop("room_herbs",3.64,2.47,-3.76)
-	_floor_art("props/rug_rag",6,-1.23).position.y += 0.065
+	_floor_art("props/rug_rag",6,-1.23).position.y = 0.005
 	_fence(-9,9,4.22)
-	_prop("fingerpost",-8.85,0,1.2)
+	_prop("fingerpost",-8.86,0,0.13)
 	_prop("fern_wall",7.61,0,3.99)
 	_prop("wild_iris",-6.34,0,3.76)
 
@@ -463,8 +487,11 @@ func _road() -> void:
 	for x in [-11.0,-4.2,5.65,12.41]:
 		_floor_art("props/puddle_b",x,0.75*sin(x))
 	_prop("marsh_skiff",-7.4,-0.32,4.69)
-	_prop("house_key",-7.4,0.04,3.61).name = "LostKey"
-	_prop("fingerpost",-15.92,0,-1.61)
+	_floor_art("props/house_key",-7.4,3.28,Vector2(0.56,0.48)).name = "LostKey"
+	$LostKey.position.y = 0.012
+	$LostKey.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	$LostKey.material_override.albedo_color = Color(1.85,1.66,1.3)
+	_prop("fingerpost",-16.88,0,-1.47)
 	_prop("fingerpost",15.58,0,0.31,true)
 	_prop("marsh_marker",5.77,0,-3.21)
 	_van()
@@ -489,7 +516,7 @@ func _pen() -> void:
 	_prop("bollard",4.91,0,3.68)
 	_prop("room_crates",-7.14,0,-3.25)
 	_prop("straw_bales",-6.06,0,-3.14)
-	_prop("fingerpost",-7.67,0,0.61)
+	_prop("fingerpost",-7.77,0,-0.56)
 	_prop("travel_carrier",2.07,0.09,-2.43).name = "Carrier"
 	_prop("lantern_hanging",3.12,1.63,-2.02).shaded = false
 	_air(_light(Vector3(3.14,2.04,-1.89),"ffc471",2.63,4.75,true),false)
@@ -537,6 +564,11 @@ func _home(day: bool) -> void:
 
 ## The kitchen door stands open against the cutaway wall. Keep the foot
 ## of the jamb visible from the mat when Rook crouches to look at it.
+func show_door(shown: bool) -> void:
+	for part in _door:
+		part.visible = shown
+
+
 func _kitchen_door() -> void:
 	_box(Vector3(1.18,1.22,3.36),Vector3(0.19,2.44,0.22),"planks","895a41")
 	_box(Vector3(1.57,1.16,3.58),Vector3(1.08,2.32,0.12),"planks_quiet","805138")
@@ -555,9 +587,17 @@ func _kitchen_door() -> void:
 
 func _cottage(room: Harbour, day: bool) -> void:
 	if Game.state.has_flag("missing_started"):
+		# The cutaway front wall comes into view only for the height marks.
+		var first := get_child_count()
 		_kitchen_door()
+		for i in range(first,get_child_count()):
+			_door.append(get_child(i))
+		show_door(false)
 	_box(Vector3(2.92,0.39,3.2),Vector3(0.7,0.78,0.5),"inn_panelling","bc8958")
-	_prop("flat_phone",2.92,0.78,3.2)
+	_box(Vector3(2.92,0.8,3.2),Vector3(0.78,0.06,0.57),"planks","e5b680")
+	_prop("flat_phone",2.92,0.83,3.2)
+	_prop("flat_handset",2.92,1.02,3.22).name = "DeskReceiver"
+	_light(Vector3(2.76,1.12,4.1),"ffdba6",2.6,2.7)
 	if day:
 		for id in ["WestWindow","EastWindow"]:
 			var pane := room.get_node("World/"+id) as Sprite3D
@@ -593,16 +633,17 @@ func _interview() -> void:
 	_prop("archive_shelf", -3.64, 0, -2.52)
 	_prop("county_clock", 1.03, 1.82, -2.78)
 	_prop("room_plant", 3.94, 0, -2.44)
-	_prop("chair_ladder", -0.47, 0, -2.35)
+	_prop("chair_ladder", 2.41, 0, -2.49)
 	_table(0, -1, 3.6)
 	_lamp(1.41, 0.83, -1.32, 2.25)
-	_prop("cottage_note", -0.77, 0.83, -0.94)
-	_prop("tea_pair", -1.4, 0.83, -0.73)
+	_prop("cottage_note", -0.43, 0.83, -0.72)
+	_prop("tea_pair", 0.05, 0.83, -1.27)
 	_prop("cannery_ledger", 0.95, 0.83, -0.66).scale = Vector3.ONE * 0.74
 	# A portable open reel machine. Two spindles and a bank of transport keys.
-	var deck := _box(Vector3(0.12, 0.91, -1.02), Vector3(0.85, 0.16, 0.61), "whitewash", "343844")
-	_box(Vector3(0.12, 1, -1.02), Vector3(0.79, 0.04, 0.56), "whitewash", "c6bba0")
-	for x in [-0.07, 0.31]:
+	const DECK_X := -1.21
+	var deck := _box(Vector3(DECK_X, 0.91, -1.02), Vector3(0.85, 0.16, 0.61), "whitewash", "343844")
+	_box(Vector3(DECK_X, 1, -1.02), Vector3(0.79, 0.04, 0.56), "whitewash", "c6bba0")
+	for x in [DECK_X - 0.19, DECK_X + 0.19]:
 		var reel := Node3D.new()
 		scenery.add_child(reel)
 		reel.add_to_group("fire_reels")
@@ -621,6 +662,6 @@ func _interview() -> void:
 			spoke.position.y = 0.025
 			spoke.rotation.y = angle
 	for i in 5:
-		var key := _box(Vector3(-0.11 + i * 0.116, 1.04, -0.815), Vector3(0.093, 0.045, 0.09), "whitewash", "b44536" if i == 0 else "343844")
+		var key := _box(Vector3(DECK_X - 0.23 + i * 0.116, 1.04, -0.815), Vector3(0.093, 0.045, 0.09), "whitewash", "b44536" if i == 0 else "343844")
 		if i == 1:
 			key.name = "PlayKey"

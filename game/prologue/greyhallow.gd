@@ -81,6 +81,7 @@ func _scenery(place: String, summer := false) -> void:
 		var front := stage.get_node("World/CottageFront") as MeshInstance3D
 		front.material_override = stage.get_node("World/WestHouseFront").material_override
 		stage.get_node("World/CottageFrontTrim").hide()
+		stage.get_node("Props/AdaBowl").hide()
 	if summer:
 		# The same architecture ten years earlier, with late afternoon sun
 		# and no night reflections baked into the wet quay or the water.
@@ -121,9 +122,13 @@ func _storm() -> void:
 	mouse = _actor("sootmouse", Vector3(-4.45, 0, 1.51))
 	d._kitchen_mark(Vector3(3.2, 0, 1.6), d.ada.position)
 	await d._lift_curtain()
+	var boots := room.get_node("World/Boots") as Sprite3D
+	var mat := boots.position
+	boots.position = Vector3(4.55, 0, 0.88)
 	await d._say("d1_storm")
 	await _task("d1_string", Vector3(-3.27, 0, 2.14), "Sit with Ada")
 	await d._drop_curtain()
+	boots.position = mat
 	rain.stop()
 	room.dialogue.portrait_cast.erase("young_rook")
 	d._pose(room.rook, "")
@@ -135,7 +140,8 @@ func _summer() -> void:
 	_scenery("harbour", true)
 	d.ada = _actor("ada", Vector3(8.5, 0, -3.33), true)
 	_actor("bryony", Vector3(-9.0, 0, -3.28))
-	_actor("tobias", Vector3(-3.1, 0, 1.82), false, "idle_down_0")
+	var keeper := _actor("tobias", Vector3(-3.1, 0, 1.82), false, "idle_down_0")
+	keeper.material_override.set_shader_parameter("cold_lantern", true)
 	room.dialogue.portrait_cast["kit"] = "young_kit"
 	kit = _actor("young_kit", Vector3(4.5, 0, 2.27), true)
 	pup = _actor("litter_0", Vector3(3.5, 0, 2.2), false, "idle_down_0")
@@ -210,11 +216,11 @@ func act(what: String) -> void:
 	match what:
 		"small_rook":
 			r.position = Vector3(-3.1, 0, 2.09)
-			d._pose(r, "tap", "right")
+			d._pose(r, "tap", "left")
 			d._close_up(Vector3(-3.22, 0.33, 1.53), 25, 17)
 		"mouse_out":
 			var t: Tween = d._begin_gesture()
-			t.tween_property(mouse, "position", Vector3(-3.48, 0, 2.24), 1.12).set_trans(Tween.TRANS_SINE)
+			t.tween_property(mouse, "position", Vector3(-3.76, 0, 2.18), 1.12).set_trans(Tween.TRANS_SINE)
 			t.tween_callback(d._frame.bind(mouse, "warm"))
 			t.tween_callback(d.tune.play)
 			# Lightning reaches the glass before the room fills with blue.

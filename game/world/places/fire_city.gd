@@ -45,6 +45,9 @@ func pose(actor: String, cue: String) -> bool:
 	if actor == "fire" and room.map_id == "fire_flat":
 		_flat(cue)
 		return true
+	if actor == "fire" and room.map_id == "fire_room" and cue == "settle":
+		room.acting._frames(room.acting._track(room.wick), room.wick, ["lower", "sprawl"], 0.26)
+		return true
 	if actor != "fire" or room.map_id != "fire_room" or cue not in ["play", "stop", "seated"]:
 		return false
 	if playback:
@@ -53,12 +56,12 @@ func pose(actor: String, cue: String) -> bool:
 		_seat_pair()
 	room.get_node("World/PaperScenery/PlayKey").position.y = 1.02 if cue == "play" else 1.04
 	if cue == "play":
-		room.rig.frame_story(Vector3(0.12, 0.84, -0.81), 74, 5.2)
+		room.rig.frame_story(Vector3(-1.21, 0.84, -0.81), 74, 5.2)
 		playback = room.create_tween().set_parallel().set_loops()
 		for reel in room.get_tree().get_nodes_in_group("fire_reels"):
 			playback.tween_property(reel, "rotation:y", -TAU, 1.65).as_relative()
 	else:
-		room.rig.frame_story(Vector3(-0.11, 0.57, -1.28), 32, 15)
+		room.rig.frame_story(Vector3(-0.85, 0.41, -0.48), 25, 15.5)
 	return true
 
 
@@ -123,8 +126,10 @@ func _seat_pair() -> void:
 	room.rook.show()
 	room.wick.show()
 	room.acting._face(room.rook, "right")
-	room.acting._hold(room.rook, "sit")
-	room.wick.position = Vector3(0.49, 0, -1.89)
+	room.rook.position = Vector3(-2.08, 0, -0.27)
+	room.rook.reset_physics_interpolation()
+	room.acting._hold(room.rook, "hearing")
+	room.wick.position = Vector3(-1.17, 0, 0.04)
 	room.wick.input_override = Vector2.ZERO
 	room.acting._face(room.wick, "left")
 	room.acting._hold(room.wick, "sit")

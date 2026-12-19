@@ -31,6 +31,8 @@ func _ready() -> void:
 	var lantern := get_node_or_null("Lantern") as OmniLight3D
 	if lantern:
 		_lighting.set_shader_parameter("lantern_glow", LANTERN_GLOW * lantern.light_energy)
+	elif frames_dir.ends_with("/tobias"):
+		_lighting.set_shader_parameter("cold_lantern", true)
 	# NPCs never walk; their bodies only block.
 	set_physics_process(false)
 	set_process(_uses_battle_art())

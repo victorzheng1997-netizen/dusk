@@ -463,6 +463,9 @@ func presence(npc: Npc) -> int:
 ## Runs after every conversation, with the dialogue's flags settled.
 func refresh() -> void:
 	var s := Game.state
+	if room.map_id == "kennels" and s.has_flag("fire_started"):
+		# Both sides of the handoff need the same depth, clear of the desk.
+		room.get_node("Npcs/Kit").position = Vector3(7.78, 0, -1.5)
 	var art := room.get_node_or_null("World/PaperScenery")
 	if art:
 		art.refresh(room)

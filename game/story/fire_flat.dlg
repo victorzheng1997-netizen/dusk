@@ -59,6 +59,7 @@ kit(neutral): Oh, good. You're in.
 === fire_flat_miss
 @set fire_call_missed
 @clear fire_call_answered
+> The answering machine clicks on.
 kit(neutral): It's Kit. I'm on the ward phone. Ring me back here when you get in, will you?
 @pose fire message
 > Rook goes to the phone. The red light is blinking.
@@ -163,6 +164,7 @@ rook(concerned): Grace told me she could see the steps. That's all.
 @sound pen
 @set fire_route
 @clear fire_rota
+@pose paper fire_route
 > Rook writes the question down and leaves room below for a sketch.
 @goto fire_flat_close
 
@@ -170,6 +172,7 @@ rook(concerned): Grace told me she could see the steps. That's all.
 @sound pen
 @set fire_rota
 @clear fire_route
+@pose paper fire_rota
 > Rook writes the question down and rules a column down the side of the page for names.
 @goto fire_flat_close
 

@@ -1294,6 +1294,7 @@ wick(sad): Give me a minute.
 @set placed_call
 @pose paper call
 > Rook dials the number on the card.
+@pose props rook_phone
 vet(neutral): Surgery. Can you hold on a moment?
 > A drawer slides shut at the other end.
 vet(neutral): Sorry. Go ahead.
@@ -1321,6 +1322,7 @@ rook(wary): She's left her things to me. Who's collecting them?
 vet(neutral): No name on the message. Just “Council”. I'll want a name before I hand anything over.
 rook(neutral): Will you put my name down to see it first?
 vet(neutral): I'll put you down for opening time.
+@pose props hang
 @pose paper notebook
 > Rook writes “Practice, opening time” in the notebook. Under it, “Council pickup” and “Date of bill 906”.
 @clue council_pickup

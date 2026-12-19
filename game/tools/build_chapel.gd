@@ -56,7 +56,7 @@ func build(builder, root: Node3D, inside: bool) -> void:
 		service.light_energy = 2.0
 		for candle in lights.get_children():
 			if world.has_node(NodePath(candle.name)) and candle.flicker > 0.1:
-				(world.get_node(NodePath(candle.name)).material_override as ShaderMaterial).set_shader_parameter("self_glow", 2.6)
+				(world.get_node(NodePath(candle.name)).material_override as ShaderMaterial).set_shader_parameter("self_glow", 1.55)
 	else:
 		rig.fov = 27.0
 		rig.distance = 26.0
@@ -227,7 +227,7 @@ func _front() -> void:
 
 func _yard(root: Node3D) -> void:
 	_bounds(root, 14, 7)
-	_box("Downs", Vector3(0,-0.6,-3), Vector3(64,1.2,37), b._block_mat("grass_v2", 0.94), true)
+	_box("Downs", Vector3(0,-0.6,-3), Vector3(86,1.2,78), b._block_mat("grass_v2", 0.94), true)
 	_box("Lane", Vector3(0,0,2.43), Vector3(54,0.026,3.15), road)
 	_box("Walk", Vector3(0,0,1.8), Vector3(3,0.046,15), road)
 	_box("Path", Vector3(4.65,0,-0.28), Vector3(6.3,0.034,1.66), road)
@@ -247,6 +247,11 @@ func _yard(root: Node3D) -> void:
 		_box("Kerb%d" % side, Vector3(side*1.53,0,5.58), Vector3(0.17,0.13,3.16), cap)
 		_prop("Shrub%d" % side, "bush", Vector3(side*4.7,0,-4.72), 1.4)
 		_votive("Welcome%d" % side, Vector3(side*1.5,0.09,-4.84))
+		# Stagger a second line of yews behind the gaps at the edge of the yard.
+		for i in 10:
+			var far := _prop("Grove%d_%d" % [side,i], "chapel_yew", Vector3(side*(5+i*2.8),-0.45,-14.4-cos(i*1.7)*2), 1.6)
+			far.scale *= 0.78 + 0.18*cos(i*2.3)
+			far.flip_h = i%2 == 0
 		for i in 8:
 			var tree := _prop("Yew%d_%d" % [side,i], "chapel_yew", Vector3(side*(6.3+i*2.35),0,-8.2-absf(sin(i*2))*3), 2.2)
 			tree.flip_h = i%3 == 2
@@ -327,7 +332,7 @@ func _nave(root: Node3D) -> void:
 		_box("Trim%d"%side,Vector3(1.32*side,0.016,1.42),Vector3(0.071,0.012,8.78),brass)
 		_prop("Glass%d"%side,"chapel_window",Vector3(x,1.75,-5.69))
 		_light("Glass%d"%side,Vector3(x,2.63,-4.8),2.8,6,false,Color("#A1ADC9"))
-		_votive("Altar%d"%side,Vector3(1.48*side,1.03,-4.55),2.45)
+		_votive("Altar%d"%side,Vector3(1.48*side,1.03,-4.55),1.25)
 		_prop("Flowers%d"%side,"flowers_b",Vector3(0.83*side,1.03,-4.21))
 		for j in 2:
 			var col := "Column%d_%d"%[side,j]

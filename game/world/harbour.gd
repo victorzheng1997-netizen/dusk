@@ -359,6 +359,9 @@ func dialogue_pose(actor: String, pose: String) -> void:
 	if actor == "fire" and pose in ["barney_home", "west_road", "fire_city", "fire_room", "fire_flat"]:
 		set_meta("fire_trip", pose)
 		return
+	if actor == "props":
+		acting.props(pose)
+		return
 	if actor == "missing":
 		ChapterThree.pose(self, pose)
 		return
