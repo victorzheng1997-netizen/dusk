@@ -70,6 +70,18 @@ CONTRACT = {
         "flowers_a": (30, 24), "flowers_b": (36, 20), "weeds_wall": (128, 28), "pebbles": (32, 16),
         # Look pass 3: set dressing, foreground occluders, puddles.
         "string_lanterns": (384, 96), "washing_line": (320, 128), "lobster_pots": (128, 80),
+        "ada_sealed": (22, 14), "ada_open": (22, 21), "ada_letter": (20, 21),
+        "k72_photo": (18, 16), "k72_reverse": (18, 14), "grace_glasses": (14, 7),
+        "repair_claim": (25, 24), "ward_rota": (23, 28), "green_blankets": (45, 36),
+        "ward_latch": (24, 14), "ward_latch_tied": (24, 15), "ward_bell": (23, 25),
+        "lead_hooks": (52, 48), "wash_pail": (26, 27), "first_aid": (37, 46),
+        "ward_bed": (72, 46), "ward_bowl": (22, 14), "repair_tools": (34, 33),
+        "van_manifest": (22, 24), "foster_claim": (21, 21), "transport_tag": (13, 5),
+        "gingham": (24, 23), "ward_keys": (15, 15), "council_finding": (22, 21),
+        "dock_gloves": (22, 20), "pier_splinter": (57, 33), "storm_lantern": (19, 33),
+        "sea_thrift": (35, 30), "cow_parsley": (56, 53), "heather_rock": (52, 43),
+        "fern_stones": (48, 45), "marram": (58, 48), "foxgloves": (67, 74),
+        "driftwood": (81, 47), "mussel_rock": (39, 28), "bladderwrack": (50, 32),
         "tug_skiff": (208, 88), "fish_barrow": (124, 64), "towline": (69, 32),
         "moored_boat": (256, 128), "fg_post_rope": (64, 256), "fg_net_hanging": (128, 192),
         "puddle_a": (128, 48), "puddle_b": (96, 40),
@@ -127,6 +139,17 @@ CONTRACT["textures"].update({
 CONTRACT["heights"]["marsh_bank_side"] = (128, 14)
 CONTRACT["normals"] = CONTRACT["heights"].copy()
 CONTRACT["textures"].update(slate_roof_v2=TEX, decking=TEX, repairs=(128, 96))
+CONTRACT["inspection"] = {
+    "ada_sealed": (152, 99), "ada_open": (152, 145), "ada_letter": (142, 148),
+    "k72_photo": (180, 158), "k72_reverse": (180, 141), "grace_glasses": (106, 52),
+    "repair_claim": (142, 139), "ward_rota": (132, 158),
+
+    "ward_latch": (152, 91), "ward_latch_tied": (152, 93), "ward_bell": (114, 126),
+
+    "van_manifest": (144, 156), "foster_claim": (132, 133), "transport_tag": (160, 66),
+    "gingham": (124, 116), "ward_keys": (112, 112), "council_finding": (146, 136),
+    "dock_gloves": (122, 113), "pier_splinter": (184, 107), "storm_lantern": (90, 155),
+}
 CONTRACT["battle/placeholder/tinclaw"] = {pose: (96, 96) for pose in ["idle", "attack", "hurt"]}
 BATTLE_POSES = "idle breathe windup attack cast guard hurt faint".split()
 for species in ("wick", "tinclaw", "gull", "haarmoth", "drownbell", "kilnback", "fenlure", "cairnram"):
