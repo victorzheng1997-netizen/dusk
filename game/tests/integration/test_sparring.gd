@@ -4,7 +4,7 @@ extends RefCounted
 
 const SAVE := "user://test_sparring.json"
 const FIGHTS := ["spar_sootmouse", "spar_cindermoor", "spar_steamussel", "spar_tinclaw", "spar_haarmoth",
-	"spar_bellfry", "spar_hearth", "spar_tide", "spar_rafters"]
+	"spar_bellfry", "spar_cairnram", "spar_hearth", "spar_tide", "spar_rafters"]
 
 var tree := Engine.get_main_loop() as SceneTree
 
@@ -75,6 +75,13 @@ func test_visitors_come_once_rook_has_met_them():
 	T.ok(not "spar_rafters" in await _offers(h))
 	await _pick(h, "bowl_fill")
 	Game.state.guide.encounter("bellfry", "cannery")
+	await _pick(h, "bowl_others")
+	T.ok(not "spar_cairnram" in await _offers(h), "no Cairnram before sparring Moss")
+	Game.state.set_flag("sparred_cairnram")
+	await _pick(h, "bowl_fill")
+	await _pick(h, "bowl_others")
+	T.ok("spar_cairnram" in await _offers(h), "Cairnram unlocks after sparred_cairnram")
+	await _pick(h, "bowl_fill")
 	await _pick(h, "bowl_two")
 	T.ok("spar_rafters" in await _offers(h))
 	await _pick(h, "bowl_fill")

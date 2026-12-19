@@ -260,8 +260,8 @@ func _bank(x1: int, x2: int, z: float, foreground: bool) -> void:
 	for i in range(x1,x2):
 		if foreground and ((z < 3.9 and i in [2,3,4,5]) or (z == 3.94 and i in [-8,-7,-5,-4])):
 			continue
-		# Leave the approach from the east bridge clear of tall reeds.
-		if foreground and x2 == 7 and i >= 5:
+		# Leave the approach from the east bridge and the battle lane clear of tall reeds.
+		if foreground and x2 == 7 and (i >= 5 or i in [-4, -3, -2]):
 			continue
 		var x := i+rng.randf_range(-0.23,0.23)
 		var depth := z + rng.randf_range(-0.19,0.19)
@@ -280,10 +280,15 @@ func _west_road() -> void:
 	_window(-3.2,-1.78,true,1.0,true)
 	_window(2.2,-1.78,true,1.0,true)
 	_prop("enamel_bowl",-3.1,0,-0.84)
-	_prop("fingerpost",6.62,0,-0.91)
-	_prop("bench",4.5,0,-0.56)
+	_prop("fingerpost",6.72,0,0.85)
+	_prop("bench",3.55,0,-1.48)
 	_prop("wild_iris",4.39,0,-1.55)
 	_prop("wild_iris",-5.52,0,-1.56,true)
+	_box(Vector3(4.725,0.56,-2.02),Vector3(0.85,1.12,0.38),"stone_wall","b5a594")
+	_box(Vector3(6.75,0.56,-2.02),Vector3(0.8,1.12,0.38),"stone_wall","b5a594")
+	_box(Vector3(5.75,0.16,-2.05),Vector3(1.2,0.32,0.34),"stone_wall","a89888")
+	_prop("rock_small",4.92,0,-1.85)
+	_prop("weeds_wall",6.32,0,-1.82)
 	_box(Vector3(10,-0.1,2.1),Vector3(6.2,0.2,2.11),"decking","d5b784")
 
 

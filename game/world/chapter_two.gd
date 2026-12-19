@@ -469,6 +469,8 @@ func presence(npc: Npc) -> int:
 		return 1 if room.map_id == "kennels" else 0
 	if npc.dlg_label == "spar_moss":
 		return 1 if s.has_flag("missing_solved") and not s.knows("cairnram") else 0
+	if npc.dlg_label == "west_road_wall":
+		return 1 if s.has_flag("missing_office") and not s.has_flag("west_road_wall_won") else 0
 	if npc.dlg_label == "missing_guide":
 		var next := preload("res://world/chapter_three.gd").destination(s)
 		return 1 if next.get("map") == room.map_id and not s.has_flag("missing_solved") else 0
@@ -644,3 +646,7 @@ func after_battle(battle_id: String, result: String) -> void:
 		if animal:
 			animal.set_meta("resting", true)
 			animal.set_present(false)
+	elif result == "won" and battle_id == "west_road_wall":
+		for n: Npc in room.npcs():
+			if n.dlg_label == battle_id:
+				n.set_present(false)

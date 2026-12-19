@@ -230,7 +230,7 @@ func _introduce() -> void:
 	elif boss != "":
 		await hud.say("%s sends out %s." % [boss, " and ".join(names.map(func(n): return "a " + n))], "boss")
 	else:
-		await hud.say("%s blocks the way." % names[0], "e0")
+		await hud.say("%s block%s the way." % [" and ".join(names), "s" if names.size() == 1 else ""], "e0")
 	await _hint("pair_lesson", rules.field.size() > 1, PAIR_HINT)
 	await _hint("switch_hint_seen", not rules.reserves().is_empty(), SWITCH_HINT)
 	await _hint("wild_lesson", rules.wild, WILD_HINT)

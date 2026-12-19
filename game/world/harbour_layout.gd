@@ -29,6 +29,8 @@ const ARENAS := {
 	"wild_reedveil": {"centre": Vector3(-9.0, 0, 0.2), "spread": 2.20, "rook_back": 1.7},
 	"wild_roseshore": {"centre": Vector3(-4.0, 0, 0.2), "spread": 2.20, "rook_back": 1.7},
 	"wild_maplebur": {"centre": Vector3(1.0, 0, 0.2), "spread": 2.20, "rook_back": 1.7},
+	# West Road (maps/west_road.tscn): the dry-stone wall skirmish.
+	"west_road": {"centre": Vector3(0.65, 0, 0.95), "spread": 2.0, "rook_back": 1.5},
 }
 
 ## {name, min, max, tex, rough, solid}. tex is relative to res://art/world/textures.

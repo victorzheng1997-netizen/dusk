@@ -200,6 +200,7 @@ rook(wry): A rough one. Ada always called it off if anybody yelped.
 * Biscuit crumbs, for a Tinclaw -> spar_tinclaw
 * [seen_haarmoth] Honey, for a Haarmoth -> spar_haarmoth
 * [seen_bellfry] Bacon rind, for a Bellfry -> spar_bellfry
+* [sparred_cairnram] A carrot, for a Cairnram -> spar_cairnram
 * Back -> bowl_fill
 
 === bowl_two
@@ -237,6 +238,9 @@ rook(wry): A rough one. Ada always called it off if anybody yelped.
 
 === spar_rafters
 @battle spar_rafters
+
+=== spar_cairnram
+@battle spar_cairnram
 
 === spar_win
 > They all eat out of the one bowl. Everyone's had a rest.

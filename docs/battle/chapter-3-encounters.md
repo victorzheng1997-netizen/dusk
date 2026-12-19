@@ -1,6 +1,6 @@
 # Chapter 3: The Missing | Encounter Plan
 
-**Playable version.** Moss uses the existing marsh gate arena after Grace leaves the gauge. Two stamps warn of Slate Charge. Winning unlocks a permanent invitation on the bank. Stopping, losing and walking past all leave the route home open. The player may return after the chapter ends. Run `tools/balance.sh --route=chapter3 --quick --runs=300` for the two party setups. The other encounters below remain proposals.
+**Playable version.** All three Chapter 3 encounters are built. The optional West Road dry-stone wall skirmish (`west_road_wall`, Lv 15 Bellfry and Lv 15 Cindermoor) sits east of the practice frontage from `#4 The kennel office` onward, allows withdraw and retry, and pays experience once on the first win. Moss (`spar_moss`) uses the marsh gate arena after Grace leaves the gauge, with two stamps warning of Slate Charge; winning unlocks a permanent invitation on the bank, while stopping, losing and walking past leave the route home open. Once `sparred_cairnram` is set, Ada's bowl offers a zero-stakes Cairnram practice spar (`spar_cairnram`) so a player who befriended Moss can test it before Chapter 4. Run `tools/balance.sh --route=chapter3` and `tools/balance.sh --route=sparring` to check every setup.
 
 
 **Status:** Preproduction encounter spec for Vic and implementation teams. Grounded in live Chapter 1 and 2 data ([battles.json](../../game/data/battles.json), [species.json](../../game/data/species.json), [moves.json](../../game/data/moves.json), [traits.json](../../game/data/traits.json), [battle_rules.gd](../../game/battle/battle_rules.gd)), the [fixed companion roster](../creature-roster.md), [chapter-3-preproduction.md](../story/chapter-3-preproduction.md) and the [current dialogue rehearsal](../story/chapter-3-rehearsal.html).
@@ -105,53 +105,57 @@ Stopping or losing heals the party and offers a rematch. Winning sets `spar_moss
 
 ---
 
-## 4. Optional Encounter 2 and Sandbox Spar `[Proposals]`
+## 4. Optional Encounter 2 and Sandbox Spar `[Built]`
 
-### Encounter 2: West Road Wall Skirmish (`west_road_wall`) `[Proposal]`
+### Encounter 2: West Road Wall Skirmish (`west_road_wall`) `[Built]`
 
 - **Placement:** An opt-in gap in the dry-stone wall on the west road between the quay and the vet frontage, well clear of the practice door and Grace's waiting spot. Available during free walking from `#4 The kennel office` onward. Always presents an explicit opt-out (*Leave them be*).
 - **Species (100% live assets, non-roster):** **Bellfry** (Lv 15, Wind / Rock, weak Water/Dark, resists Wind) + **Cindermoor** (Lv 15, Fire / Nature, weak Water/Wind, resists Nature). Both fit the west road's slate eaves and stone wall gaps per [field_guide.gd](../../game/core/field_guide.gd). Neither is recruitable.
 - **Mechanical purpose:**
-  - Foreshadows Moss's telegraphing earlier in the chapter via Bellfry's `climb` -> `dive` two-turn wind-up (rewarding Gull's `lookout`, guard breaks and `behind_me` / `Cover`).
-  - Rewards `swoop` (unbraces Cindermoor's `smouldercoat`), Wick's `black_flame` (+1 guard on Dark-weak Bellfry) and Wind hits into Cindermoor.
+  - Foreshadows Moss's telegraphing earlier in the chapter via Bellfry's `climb` -> `dive` two-turn wind-up with `charges_the_weaker` (rewarding Gull's `lookout`, guard breaks and `behind_me` / `Cover`).
+  - Pairs Cindermoor's `ember_flick` burn with Bellfry's `gust` Flare combo and rewards `swoop` (unbraces Cindermoor's `smouldercoat`), Wick's `black_flame` (+1 guard on Dark-weak Bellfry) and Wind hits into Cindermoor.
   - Gives players who skipped Chapter 2's `marsh_driver` XP (including the `paper_follow` path) an optional catch-up bout before leaving Greyhallow.
 
 ```json
 "west_road_wall": {
+  "withdraw": true, "chapter": 3,
   "enemies": [
     {
       "species": "bellfry",
       "level": 15,
-      "health": 1.45,
-      "might": 0.95,
-      "guard": 3,
-      "plans": {"gust": 4, "climb": 3, "echo_chamber": 3}
+      "health": 1.85,
+      "might": 0.9,
+      "guard": 4,
+      "plans": {"gust": 5, "climb": 4, "echo_chamber": 3},
+      "habits": ["charges_the_weaker"]
     },
     {
       "species": "cindermoor",
       "level": 15,
-      "health": 1.4,
-      "might": 0.95,
-      "guard": 3,
-      "plans": {"ember_flick": 4, "smouldercoat": 3, "bramble_rush": 3}
+      "health": 1.8,
+      "might": 0.88,
+      "guard": 4,
+      "plans": {"ember_flick": 5, "bramble_rush": 4, "smouldercoat": 1}
     }
   ],
-  "withdraw": true,
   "arena": "west_road",
+  "confront": {"nothing": "Nobody's directing them.", "ways": []},
   "on_win": "west_road_wall_win",
   "on_lose": "west_road_wall_retry",
   "on_leave": "west_road_wall_retry"
 }
 ```
 
-- **Verified Lv 15 tuning:** Bellfry 57 HP, Cindermoor 62 HP. `dive` hits Wick for 23 (56%; braced 11) and Gull for 18 (47%; braced 9); `echo_chamber` hits Gull for 12 (32%, Exposed); `ember_flick` hits Wick for 5 (resisted) and Gull for 8; `bramble_rush` hits Wick for 11 and Gull for 8.
-- **One-time clear:** Winning sets `west_road_wall_won`, pays one-time XP (456 XP under live `BattleRules.reward`), and clears the pair for the rest of Chapter 3 (no repeatable XP farming). Withdrawing or losing heals everyone (`handle_battle_end`) and leaves the nook available to retry or ignore.
+- **Verified Lv 15 tuning:** Bellfry 72 HP (guard 4), Cindermoor 79 HP (guard 4). Against Wick Lv 15 / Gull Lv 14: `dive` hits Wick for 22 (54%) and Gull for 17 (45%); `echo_chamber` hits Gull for 11 (29%, Exposed); `ember_flick` hits Wick for 4 (resisted) and Gull for 7; `bramble_rush` hits Wick for 10 and Gull for 8. Even against healthy Lv 14 Wick (39 HP) or Lv 13 Gull (36 HP), no single round knocks either out (`test_west_road_wall_data_and_single_round_survival`).
+- **Balance check (`tools/balance.sh --route=chapter3 --runs=500`):** With Wick Lv 15 and Gull Lv 14 (rested), casual wins 92% of first tries in 6 turns (down from 100% before adding `charges_the_weaker`, guard 4 and tuned plans), masher wins 18% (down from 70%) and planner wins 100% in 4 turns. With four companions, all three strategies win 100% in 4 to 6 turns.
+- **One-time clear:** Winning sets `west_road_wall_won`, pays one-time XP (456 XP under live `BattleRules.reward`), and clears the pair permanently (no repeatable XP farming). Withdrawing or losing heals everyone (`handle_battle_end`) and leaves the wall gap available to retry or ignore.
 
-### Post-Meeting Sandbox Spar (`spar_cairnram`) `[Proposal]`
+### Post-Meeting Sandbox Spar (`spar_cairnram`) `[Built]`
 
-- **Placement:** Unlocks as a zero-stakes practice bout at Ada's bowl (or quay practice slate) once `sparred_cairnram` is set.
+- **Placement:** Unlocks as a zero-stakes practice bout at Ada's bowl (`bowl_others` in `game/story/harbour.dlg`) once `sparred_cairnram` is set.
 - **Purpose:** Lets players who recruit Moss at Scene #12 immediately test Moss's moves (`lunge`, `hold_fast`, `bramble_rush`, `slate_charge`) in a safe bout before ending Chapter 3 at `#13 The kitchen door`.
 - **Rules:** Standard `spar: true`, 0 XP, heals before and after, `Stop` enabled, reuses `spar_moss` enemy block with `"arena": "spar"` and default `spar_win` / `spar_loss` / `spar_stop` flow.
+- **Balance check (`tools/balance.sh --route=sparring --only=spar_cairnram --runs=500`):** With Wick and Gull (rested), casual wins 100% in 4 turns, planner 100% in 4 turns, masher 78% in 5 turns. With four companions, all three strategies win 100% in 4 to 5 turns.
 
 ---
 
@@ -226,7 +230,7 @@ Stopping or losing heals the party and offers a rematch. Winning sets `spar_moss
 
 ## 7. Open Proposals for Vic
 
-1. **Encounter count:** Keep **2 optional encounters** (`spar_moss` + `west_road_wall`) plus the post-meeting Ada's bowl unlock, or trim Chapter 3 to **1 optional encounter** (`spar_moss` only)?
+1. **Encounter count (decided, built):** Vic approved both optional encounters (`west_road_wall` and `spar_moss`) plus the Ada's bowl unlock (`spar_cairnram`). All three are now built and tested (`game/tests/integration/test_chapter_three_extras.gd`).
 2. **Moss's level rule:** Keep `spar: true` (matches Wick's Lv 14 to 16, 0 XP, `Stop` button, auto-heal) or switch Moss to fixed Lv 15?
 3. **Chapter 2 `paper_follow` XP quirk:** Confirm whether `paper_follow` in Chapter 2 should stay 0 XP or call `@reward marsh_driver` like `paper_papers` (affects the Lv 14 vs Lv 15 floor entering Chapter 3).
 4. **Traits timing:** Keep Cairnram's proposed traits (`sure_footed`, `headlong`) deferred until the next traits pass, or add them alongside Moss's debut?

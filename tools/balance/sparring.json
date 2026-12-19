@@ -31,7 +31,9 @@
 			{"heal": "a rest"},
 			{"fight": "spar_tide"},
 			{"heal": "a rest"},
-			{"fight": "spar_rafters"}
+			{"fight": "spar_rafters"},
+			{"heal": "a rest"},
+			{"fight": "spar_cairnram"}
 		],
 		"All four companions": [
 			{"join": "gull", "level": 12},
@@ -54,7 +56,9 @@
 			{"heal": "a rest"},
 			{"fight": "spar_tide"},
 			{"heal": "a rest"},
-			{"fight": "spar_rafters"}
+			{"fight": "spar_rafters"},
+			{"heal": "a rest"},
+			{"fight": "spar_cairnram"}
 		]
 	}
 }
