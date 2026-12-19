@@ -26,6 +26,11 @@ var in_battle := false:
 		in_battle = value
 		_settled = false
 var _settled := false
+## Places that want the score out from under them for a while, such as the
+## lower ward. Runtime only: whoever holds it sets it again on setup.
+var _holds := {}
+## The bed is coming back from a hold. Let it return more slowly than it left.
+var _returning := false
 var leaving := false
 var _dialogue: DialogueBox
 var _phrase: AudioStreamPlayer
@@ -39,18 +44,19 @@ static func theme(id: String, state: GameStateData) -> AudioStreamOggVorbis:
 	var morning := state.has_flag("prologue_pending")
 	match id:
 		"cottage", "bedroom": return ADA if morning else _house(state)
-		"city_flat": return ADA
+		"city_flat", "fire_flat": return ADA
 		"churchyard": return TITLE if morning else FAREWELL
 		"chapel", "last_bus": return FAREWELL
-		"city_walk": return CITY
+		"city_walk", "fire_city": return CITY
 		"inn": return TAPROOM
 		"marsh", "marsh_road", "west_road", "practice", "records": return INQUIRY
 		"kennels": return ADA
 		"marsh_pen", "feed_room": return WICK
-		"barney_home", "kit_home": return HOME
+		"barney_home", "kit_home", "vale_home": return HOME
 		"cannery": return CANNERY
 		"office": return OFFICE
-		"laundry_row", "inn_room": return null # Let the room settle first.
+		"laundry_row", "inn_room", "fire_room": return null # Let the room settle first.
+		"grace_home": return null # Grace hears it in her own front room.
 		_: return HARBOUR
 
 
@@ -75,6 +81,22 @@ func bind(room: Harbour, phrase: AudioStreamPlayer) -> void:
 		_start(bed, _next)
 
 
+## Take the score out from under a scene, or let it back. Holds from
+## different reasons stack, so one release never ends another's silence.
+func hold(reason: StringName, on: bool) -> void:
+	if on:
+		_holds[reason] = true
+	else:
+		_holds.erase(reason)
+
+
+## A held room, or a line the script has asked to hear without music. The
+## script's flag only counts while dialogue is open, so a skip, an
+## interrupted scene or Continue can never leave the next room silent.
+func hushed() -> bool:
+	return not _holds.is_empty() or (_dialogue != null and _dialogue.is_open() and Game.state.has_flag("score_hush"))
+
+
 ## The fight is over, though Rook is still in the arena. "" is a quiet end.
 func settle(piece: String) -> void:
 	_settled = true
@@ -92,6 +114,11 @@ func _after(label: String) -> void:
 		"d6_call": _next = null # Four nights later, only the telephone.
 		"d6_saturday": _next = FAREWELL
 		"ada_homecoming": _next = HOME
+	if label.begins_with("knew_"):
+		Game.state.set_flag("score_hush", false)
+	# After Grace marks the gate, the works stay quiet until Rook leaves.
+	if label == "knew_walk" and Game.state.has_flag("chapter_six_done"):
+		_next = null
 
 
 func _start(player: AudioStreamPlayer, piece: AudioStreamOggVorbis) -> void:
@@ -117,10 +144,20 @@ func _process(delta: float) -> void:
 	if in_battle and not _settled and not fight.playing:
 		_start(fight, BATTLE)
 	var combat := in_battle and not solo and not _settled
-	var gain := 0.0 if solo or in_battle or not _next else (0.29 if _dialogue.is_open() else 0.45)
+	var hush := hushed()
+	var gain := 0.0 if solo or in_battle or hush or not _next else (0.29 if _dialogue.is_open() else 0.45)
 	if _current != _next:
 		gain = 0.0
 	var rate := 3.0 if solo or in_battle else 0.52
+	if hush and not solo and not in_battle:
+		# Ease out so the silence reads as a choice, not a cut.
+		rate = 0.3
+		_returning = true
+	elif _returning:
+		if bed.volume_linear >= gain:
+			_returning = false
+		else:
+			rate = 0.2
 	bed.volume_linear = move_toward(bed.volume_linear, gain, rate * delta)
 	if bed.volume_linear < 0.0001 and not in_battle and not solo:
 		if not _next:

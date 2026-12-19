@@ -38,7 +38,45 @@ var rain := false
 var windy := false
 var day_quay := false
 var gulls := false
+var under_roof := false
 var _gull_wait := 6.0
+var _roof_filter: AudioEffectLowPassFilter
+var _roof_cutoff := 20500.0
+
+
+## Muffle outdoor ambience under the lower ward roof (~900 Hz low-pass, -8 dB)
+## and restore the open-air bus when returning outside.
+func set_under_roof(on: bool) -> void:
+	under_roof = on
+	if on:
+		_ensure_roof_filter()
+
+
+func roof_cutoff() -> float:
+	return _roof_filter.cutoff_hz if _roof_filter != null else 20500.0
+
+
+func _ensure_roof_filter() -> void:
+	if _roof_filter != null:
+		return
+	var bus_idx := AudioServer.get_bus_index(&"Ambience")
+	if bus_idx < 0:
+		return
+	_roof_filter = AudioEffectLowPassFilter.new()
+	_roof_filter.cutoff_hz = _roof_cutoff
+	AudioServer.add_bus_effect(bus_idx, _roof_filter)
+
+
+func _remove_roof_filter() -> void:
+	if _roof_filter == null:
+		return
+	var bus_idx := AudioServer.get_bus_index(&"Ambience")
+	if bus_idx >= 0:
+		for i in range(AudioServer.get_bus_effect_count(bus_idx) - 1, -1, -1):
+			if AudioServer.get_bus_effect(bus_idx, i) == _roof_filter:
+				AudioServer.remove_bus_effect(bus_idx, i)
+	_roof_filter = null
+	_roof_cutoff = 20500.0
 
 
 func _init() -> void:
@@ -134,6 +172,7 @@ func tick_gulls(delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	_remove_roof_filter()
 	score.bed.stop()
 	score.fight.stop()
 	air.stop()
@@ -152,8 +191,8 @@ func _process(delta: float) -> void:
 	if _capture_end > 0 and Engine.get_process_frames() >= _capture_end:
 		queue_free()
 		return
-	# Ada's clock ticks once Rook has wound it, after the key stops turning.
-	if has_clock and not clock.playing and (terrain == "records" or Game.state.has_flag("clock_wound")) and not foley.is_playing():
+	# Public wall clocks tick on their own; Ada's clock ticks once Rook winds it.
+	if has_clock and not clock.playing and (terrain in ["records", "fire_room"] or Game.state.has_flag("clock_wound")) and not foley.is_playing():
 		clock.play()
 	# The tide rises in the mix on the pier and recedes uphill. Leave space
 	# for the piano while it is audible, even if the player skips a line.
@@ -172,7 +211,19 @@ func _process(delta: float) -> void:
 	var quay := not (indoors or works or marsh or tavern or hilltop or city_street)
 	if (piano.playing and Game.options.music > 0.0) or (quay and Game.busy):
 		db -= 4.0
+	if under_roof:
+		db -= 8.0
 	water.volume_db = move_toward(water.volume_db, db, 25.0 * delta)
+	if under_roof or _roof_filter != null:
+		var goal := 900.0 if under_roof else 20500.0
+		var t := 1.0 - exp(-delta * 6.5)
+		_roof_cutoff = exp(lerpf(log(_roof_cutoff), log(goal), t))
+		if absf(_roof_cutoff - goal) < 12.0:
+			_roof_cutoff = goal
+		if _roof_filter != null:
+			_roof_filter.cutoff_hz = _roof_cutoff
+		if not under_roof and _roof_cutoff >= 20400.0:
+			_remove_roof_filter()
 	if air.playing:
 		air.volume_db = move_toward(air.volume_db, air_target(), 25.0 * delta)
 	tick_gulls(delta)

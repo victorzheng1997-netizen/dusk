@@ -59,6 +59,7 @@ const EXTRA_WORLD_STATIONS := {
 	"feed_room": ["feed_room", Vector3(0, 0, 1.7)],
 	"kit_home": ["kit_home", Vector3(0, 0, 2.1)],
 	"barney_home": ["barney_home", Vector3(0, 0, 2.18)],
+	"grace_home": ["grace_home", Vector3(0, 0, 2.18)],
 	"vale_home": ["vale_home", Vector3(0, 0, 2.18)],
 }
 

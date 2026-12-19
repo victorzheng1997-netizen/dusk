@@ -2,6 +2,18 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Chapter 6 sound, pacing and Chapters 1 to 6 consistency | 19 December 2026
+
+Opus and Neon completed the Chapter 6 sound pass: `grace_home` settles without music, `Score.hold` and `score_hush` ease Ada's theme out during Kit's reading and hold silence inside the lower ward and through Grace's walk, `HarbourSound` applies a 900 Hz under-roof low-pass filter and 8 dB attenuation inside the ward with clean bus cleanup, `ward_set.gd` syncs a 0.94 s wire-pulled wall bell and three puddle-drop variants to their visuals, `ward_motion.gd` wires footsteps and paws with Grace slower and 4 dB softer, and three CC0 contact clips (`glasses.wav`, `door_wind.wav`, `paper_soft.wav`) plus `pencil_mark` were added and documented in [foley.md](audio/foley.md). Opus then completed a Chapter 6 pacing and balance pass, extending Kit's first read to 1500 ms, cutting straight from Grace's room to the cannery after telling her, adding a player choice to turn the latch claim over, and confirming Chapter 6 stays battle-free with the three quay matches open. Neon ran a Chapters 1 through 6 consistency pass, fixing missing `Score.theme` mappings for `fire_city`, `fire_room`, `fire_flat` and `vale_home`, ensuring the interview room wall clock ticks without `clock_wound`, and fixing Chapter 6 case-file continuity (removing the pre-tell `grace_home` spoiler, preserving `trust_lad_card` in `cannery`, and refreshing `kennels`, `harrow` and `marsh` notes).
+
+## The lower ward | 19 December 2026
+
+Opus built the lower ward scenery. Neon staged the characters, paper handoff, glasses and map. Astra added the gate and camera direction, animated the bell, made Croft’s reading, pointing and bowed poses and the walking frames for Croft and Kit, and wired both visits into the dialogue. The [interruption test](../game/tests/integration/test_knew.gd) checks that skipping the movements returns the camera without changing the player's position or story flags.
+
+## What Ada Knew, first playable | 19 December 2026
+
+Opus adapted the Chapter 6 rehearsal for Godot. Neon staged the letter, the yard and Grace's room. Astra integrated the route, generated Grace's front room, wired the photograph and case notes, and extended the tests. The [chapter checks](../game/tests/integration/test_knew.gd) exercise both records orders, wrong answers, leaving early, Continue and the other family call. The hasty and thorough players now walk through Chapter 6.
+
 ## The quay slate and Rivetusk | 19 December 2026
 
 Opus added three optional matches and the encounter with Coyle's lad. Each match on the slate pays one ticket and experience once. Astra brought Rivetusk A into the yard, gave it a field guide entry and a sniffing pose, and moved the fight east of Lane. The lad's ward card concerns the returning dog. The boar guards the yard.

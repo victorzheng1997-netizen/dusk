@@ -107,6 +107,7 @@ const WHO := {
 	"missing_vet": "vet", "paper_driver": "driver", "paper_kit": "kit", "paper_mum": "kit_mum",
 	"paper_sam": "sam", "paper_worker": "worker", "trust_deckhand": "deckhand",
 	"trust_ferry": "ferry_clerk", "trust_lad": "lad", "trust_lane_counter": "lane",
+	"knew_grace": "grace", "knew_grace_kit": "kit", "knew_croft": "croft",
 	"trust_lane_steps": "lane", "trust_vale": "mrs_vale", "trust_vale_kit": "kit",
 }
 

@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What Ada Knew | Chapter 6 dialogue rehearsal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6ee;color:#24383b;font:15px/1.5 system-ui}main{max-width:730px;margin:auto;padding:16px}header,footer,#bar{display:flex;align-items:center;justify-content:space-between;gap:8px}small,#speaker,#bar{font-size:12px;letter-spacing:.09em;text-transform:uppercase}h1,h2{font:normal 34px Georgia;margin:5px 0 12px}button,select{font:inherit;color:inherit;border:1px solid #927f67;border-radius:6px;background:transparent;padding:8px 13px;cursor:pointer}select{display:block;width:100%;color-scheme:light}button:hover,button:focus-visible,#setup button{background:#265953;color:white}button:disabled{opacity:.45;cursor:default}summary{cursor:pointer;font-size:14px}details{padding:10px 0;border-top:1px solid #97836980}#setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:10px;align-items:end}#bar{background:#1b373d;color:#f8e6c9;border-radius:8px 8px 0 0;padding:12px 18px}article{background:#f5e8d2;color:#332c30;padding:20px;min-height:154px;border-left:4px solid #b78652;border-radius:0 0 7px 7px}#line{font:22px/1.38 Georgia;margin:9px 0 0}#speaker{color:#7a3847}#actions{display:grid;gap:7px;margin:12px 0}#actions button{text-align:left}#actions button:only-child{background:#255852;color:white;border-color:#255852}footer{margin-bottom:14px}#sound,footer button{white-space:nowrap;font-size:13px;padding:6px 10px}dialog{width:min(94%,540px);background:#f7eddb;color:#26333a;border:1px solid #ba9264;border-radius:10px}dialog::backdrop{background:#0d2026ab}#entries p,#pastLines p{padding-bottom:10px;border-bottom:1px solid #a5978166}#signal{padding:9px 14px;background:#d7efe2;color:#154b3a;font-weight:600}#signal.retry{background:#ffe1b9;color:#733716}#pastLines{max-height:320px;overflow:auto}#counter{white-space:nowrap}#log summary{margin-bottom:6px}
+label{min-width:0}select{min-width:0}#actions button{min-height:44px}#actions button:before{content:attr(data-key);opacity:.7;margin-right:8px}#actions button:only-child:before{display:none}</style>
+<main>
+<header><small>DUSK &nbsp; / &nbsp; CHAPTER 6 &nbsp; / &nbsp; DIALOGUE REHEARSAL</small><button id="sound" aria-pressed="false">Puzzle sound off</button></header>
+<h1>What Ada Knew</h1>
+<details id="routes"><summary>Choose your history or jump to a scene</summary>
+<form id="setup">
+<label>First family<select name="call"><option value="green">By the school</option><option value="blue">Above the bakery</option></select></label>
+<label>Other family<select name="other"><option value="waiting">Still to ring</option><option value="rang">Already called</option></select></label>
+<label>Visit to Barney<select name="photo"><option value="photo">Saw the puppy picture</option><option value="away">Skipped the visit</option></select></label>
+<label>Start at<select id="jump"></select></label><button>Start this reading</button></form>
+<p>Use the right arrow to advance, the left arrow to go back and number keys to choose. Starting here clears this reading. Scene jumps use sample progress. Your reading resets when you close this page. No game saves are used.</p></details>
+<div id="bar"><b id="place"></b><span id="counter"></span></div>
+<div id="signal" role="status" hidden></div>
+<article aria-live="polite"><strong id="speaker"></strong><p id="line"></p></article>
+<div id="actions"></div>
+<footer><button id="back">Back</button><button id="book">Notes</button><button id="reset">Restart</button></footer>
+<details id="log"><summary>Read back the conversation</summary><div id="pastLines"></div></details>
+<dialog id="notes"><h2>Rook’s notebook</h2><div id="entries"></div><form method="dialog"><button>Close</button></form></dialog>
+</main>
+<script type="text/plain" id="script">
+#1 The washhouse · next morning
+@start
+Scene|Kit stops in the washhouse doorway with the envelope. Wick goes ahead to sniff the drain.
+Kit|I thought it'd be how to run the place. I've been putting it off since we got the will.
+*ch6_stay Want me to go?
+*ch6_kettle I'll put the kettle on.
+@ch6_stay
+Kit|Stay. Just don't watch me read it.
+Scene|Rook turns to face the yard. Wick sits against their boots.
+>ch6_read
+@ch6_kettle
+Kit|Two sugars. I'll be a minute.
+Scene|Rook gets halfway across the yard.
+Kit|Rook. Come back. It's not long.
+>ch6_read
+@ch6_read
+Scene|Kit sits on the step and reads. Paper turns once.
+Kit|She's put the boiler man at the top.
+Rook|Has he changed his number?
+Kit|No. I gave it to her.
+Kit|Can I read you a bit?
+Kit (reading)|You asked me to ring the driver on the Thursday. I said, "He's signed it, Kit." He hadn't. I went over on the ferry and asked him.
+Kit (reading)|I'm sorry I made you feel daft. I should have waited with you till Monday.
+Kit (reading)|I meant to say this on a morning we were both up. I've written it down in case I start explaining myself again.
+Kit (reading)|I went looking for the pup you made that bed for. I found his family. He's still with them. They sent me this.
+Scene|A photograph slips out onto Kit's knee. Kit hands it over.
+Scene|A grown dog asleep on a kitchen floor, wrapped round a bath towel.
+*ch6_turn Turn it over.
+@ch6_turn
+Scene|In Ada's hand: "K72. Still won't eat fish."
++letter
+Kit|Somebody's given him a towel.
+Scene|Kit smiles. Rook hands the photograph back.
+*ch6_listened She did listen.
+*ch6_quiet Say nothing.
+@ch6_listened
+Kit|She did. I'd rather she'd said it to my face.
+>ch6_away
+@ch6_quiet
+Scene|Kit tips her head against the door frame.
+Kit|She'd have hated writing that. All of it.
+>ch6_away
+@ch6_away
+Scene|Kit slides the photograph inside the envelope and folds the flap twice.
+Kit|Right. Grace wanted a name. Go and ring her.
+
+
+#2 The kennel office · Saturday
+Scene|Kit sets the phone between the two of them. Rook opens the notebook at the map.
+Rook|I told Grace I'd give her a name as soon as I had one.
+Kit|Go on. I'll see if I've still got Croft's number.
+Scene|The phone rings twice.
+Grace|Hello?
+Rook|Grace, it's Rook. I've got two names for you.
+Grace|Hang on. I've got the crossword on my knee.
+Scene|Paper crackles against the receiver.
+Grace|Go on.
+Rook|Lane was on the ice deliveries by the steps. M. Croft had the ward.
+Grace|How do you spell that?
+Rook|C, R, O, F, T.
+Grace|And what did Croft say?
+*delay I haven't asked yet. You wanted the name first.
+*lane I've only spoken to Lane.
+@delay
+Grace|I did. Thank you.
+>visit
+@lane
+Grace|Did Lane see her?
+Rook|No. There’s a bend in the path. You lose sight of the steps when you go up to the bridge.
+Grace|I know the bend.
+@visit
+Grace|Come round afterwards. I want to hear it from you.
++called
+Scene|Kit comes in with a number on the back of a feed order.
+Kit|Croft's on days now. Used to do my nights. Mum's still on the Christmas card list.
+Rook|Will you ask if we can meet down there?
+Kit|I'll ring from the house. Do you want the phone again?
+@phone
+Scene|The ferry timetable lies open beside the phone.
+*other!rang Ring the other family on the timetable.
+*papers Go through the copy of the night shift.
+@other
++rang
+?green >bakery
+Scene|Somebody turns down a television.
+Rook|Hello, it's Rook. Kit said Ada brought him round to you.
+Man by the school|Yes. You can tell her he's worked out the cat flap.
+Rook|Can he fit through it?
+Man by the school|No. He puts his head out and waits for somebody to open the door.
+>phone
+@bakery
+Scene|A bell jingles at the other end.
+Woman at the bakery|Sorry, I've got flour all over the phone.
+Rook|It's Rook. How's the girl Ada brought round?
+Woman at the bakery|Asleep by the ovens. Same as the day she came.
+>phone
+@papers
+Scene|Rook lays the shift sheet over the search map.
+Wick|You've got your thumb on Lane.
+Rook|I can only find one name for the whole ward.
+Wick|How many should there be?
+Rook|Let's find out.
+#3 Greyhallow · Two people on nights
+@hub
+?latch >check
+>menu
+@check
+?staff >compare
+@menu
+Notebook|14 August. What did the council agree to pay for at the works?
+*records!latch Look up repairs at County Records.
+*office!staff Check the night staffing agreement at the weigh office.
+@records
+Scene|The clerk sets down a thick folder. A strip of old tape holds the spine together.
+Clerk|You'll have to go in from the back. All the new stuff's on top.
+Scene|Rook turns back ten years to a claim dated the week before the search.
+Claim|Lower yard gate. Supply and fit replacement latch. Payment approved by Sam Harrow, Town Clerk.
+Rook|That's the gate round the bend from Lane's steps. Is there a date for the fitting?
+Clerk|If there is, it'll be on the back.
++latch
+Scene|Rook turns the sheet over. It's blank.
+>hub
+@office
+Scene|At the weigh office Rook copies two lines from the council agreement for that summer.
+Agreement|Animal ward. Two attendants per night. Payment approved by Sam Harrow, Town Clerk.
+@posts
+Shift sheet · 14 August|Ice deliveries, T. Lane, 6 pm to 6 am. Ward, M. Croft, 6 pm to 6 am. Ward, R. Shaw, 6 am to 6 pm.
+*ice Put Lane and Croft on ward nights.
+*shaw Put Croft and Shaw on ward nights.
+*blank Put Croft on ward nights. Leave the second space blank.
+@ice
+Wick|Who was out on the steps, then?
+Retry|Lane checked the ice store lock up by the bridge.
+>posts
+@shaw
+Retry|Shaw took over at six the next morning.
+>posts
+@blank
++staff
+Correct|Two ward places in the agreement. Only Croft on the night sheet.
+>hub
+@compare
++asked
+Solved|Sam approved a new latch and two night posts. The papers don't say how the money was spent.
+Rook|One night worker for the ward. One for the ice.
+Wick|What if somebody came in who wasn't on the list?
+Rook|That's what I want to ask.
+Scene|Kit waves from the cannery steps.
+Kit|Croft's got ten minutes before the four o'clock feed. Come on.
+#4 The lower ward · Yard gate
+Scene|Kit takes them through the works to a yard below the steps. A worker in oilskins slides a bolt home.
+Worker|Mind the bottom step. It's slick.
+Kit|This is Rook. Rook, this is Croft.
+Croft|Kit said it was about the night they were looking for the little girl.
+Rook|Yes. Could you show me where you were working?
+Scene|Croft lets them in. The stairs run up the outside wall. A bell sounds above them. Croft turns towards the landing.
+@ask
+?tie >checkbell
+>askmenu
+@checkbell
+?bell >cover
+@askmenu
+?tie >lastbell
+?bell >lasttie
+Scene|Croft rests a hand on the gatepost.
+*tie Was that bolt here then?
+*bell Was that the ward bell?
+@lastbell
+Scene|Croft looks up towards the landing.
+*bell Was that the ward bell?
+@lasttie
+Scene|Rook runs a finger along the bolt.
+*tie Was that bolt here then?
+@tie
++tie
+Croft|No. The latch was broken.
+Rook|What did you use?
+Croft|Bit of washing line. You had to pull the gate towards you to get it round the post.
+>ask
+@bell
++bell
+Croft|Yes. You can hear it right down here. I used to take the stairs two at a time.
+Rook|Did it go that night?
+Croft|That's why I was upstairs.
+>ask
+@cover
+Scene|Rook follows Croft to the foot of the stairs.
+*alone Who stayed down here when you went up?
+@alone
++alone
+Croft|Nobody. I did both floors.
+Rook|The council approved money for two of you. And a new latch.
+Croft|Can I see that?
+Scene|Rook hands over the copies. Croft reads the same line twice.
+Croft|I asked Coyle for somebody. He said there wasn't the money.
+Scene|Rook shuts the notebook.
+*stairs What could you see coming down?
+*wait Give Croft a minute.
+@wait
+Scene|A drop of water falls from the landing onto Croft's sleeve. They move out from under it.
+Croft|I got about halfway down.
+>pen
+@stairs
+Croft|From the top? Just the roof. Halfway down you can see the pens.
+@pen
+Croft|I heard barking. There was a little girl right up against the open pen.
+Croft|He was backed into the corner. He was terrified.
+Croft|He went for her. I got him off her, but she died.
+Scene|Wick sits down on the bottom step.
+Croft|All those years I thought if I'd just let the bloody bell ring.
+Rook|What happened after?
+Croft|Coyle came down. Picked her up and carried her out through there.
+Scene|Croft points across the yard.
+Croft|He turned towards the marsh path. I stayed to shut the pen. That's as far as I saw.
+Rook|And when she came in?
+Croft|I didn't see her come in. The line was hanging off the post when I went across.
+Kit|Grace has been looking for her for ten years.
+Croft|I know. I thought they'd ask why I'd left the ward on its own. I was scared.
+Rook|How did you know which dog it was?
+Croft|I rang the practice about him that night. I signed for him. K03. One of Ada's.
+Scene|Rook opens the notebook at the copy of the practice entry.
+Daybook|14 August, night shift. Lower ward, Coyle's Works. Kennel mark K03. Signed M. Croft.
+Rook|Barney.
+Croft|Is he still alive?
+Rook|He's fourteen. He's got a home.
+?photo Rook|His carer's got a picture of him on the fridge. When he was little enough to walk under the table.
+Croft|Good.
++account
+Scene|Back at the steps, Rook unfolds the copy of Grace's map.
+@mark
+Notebook|What can Rook add beside the bend?
+*saw Croft saw Nell come through the gate.
+*possible The open gate was one way Nell could have got in.
+@saw
+Notebook|Croft first saw her at the pen. The way in is still a question.
+>mark
+@possible
++route
+Scene|Rook draws a dotted line and puts a question mark beside it.
+Kit|Do you want me to come in to Grace's with you?
+Rook|Please.
+#5 Grace's front room
+Scene|Grace opens the door to Rook and Kit. Wick follows them in. The pencil from the search map sits by the darts flights on the sideboard.
+Grace|You've been to see them.
+*ch6_partial I don't know all of it.
+*ch6_direct Nell died in the lower ward.
+@ch6_partial
+Grace|Then tell me the bit you do.
+Rook|Nell died the night she went missing. In the lower ward under the cannery.
+>ch6_tell
+@ch6_direct
+Scene|Grace sits down.
+>ch6_tell
+@ch6_tell
+Rook|Croft was coming down the stairs. Nell was already at the open pen. The dog in it was frightened. He went for her.
+Rook|Croft didn't see her come in. The yard gate was open afterwards.
+Grace|Where is she?
+Rook|Croft saw Coyle carry her towards the marsh path. I don't know where she is now.
+Grace|Coyle.
+Scene|Grace takes her time folding the crossword. She presses the crease flat with her thumbnail.
+Grace|Where's the dog now?
+Rook|He lives with a carer outside town. Ada bought him back. Barney.
+Grace|How old is he?
+Kit|Fourteen.
+Scene|Grace takes her glasses off.
+Grace|He was four.
+Scene|Grace puts her glasses down beside the pencil.
+Grace|I want to go down there. Show me the gate.
+Kit|I'll ring Croft.
+Scene|Grace slips the pencil into her pocket and picks up her glasses and coat.
+*ch6_arm Offer her an arm.
+*ch6_door Go ahead and get the door.
+@ch6_arm
++arm
+Scene|Grace hands Rook her glasses and does her buttons one-handed.
+>ch6_out
+@ch6_door
+Scene|Rook opens the door onto the wind.
+Grace|Rook. Hold these. I can't do buttons in them.
+>ch6_out
+@ch6_out
++told
+
+#6 The gate again
+Scene|Croft waits at the works. Grace walks first. Nobody overtakes her.
+?arm Scene|Grace takes Rook's arm on the wet stones.
+?!arm Scene|Rook holds the works door open until Grace is through.
+Scene|At Lane's bend Grace stops and looks back towards the tide gauge.
+Grace|That's the back of the wall I could see.
+Rook|From the gauge?
+Grace|Yes. Can I have my glasses?
+*glasses Hand Grace her glasses.
+@glasses
+Scene|Grace puts them on and walks down to the yard.
+Scene|At the yard gate Croft puts a hand on the post.
+Croft|Here.
+Croft|I should have said, years ago.
+Grace|Ten years.
+Scene|Croft looks down. Grace doesn't add anything.
+Scene|Wick lies down across the gateway, nose towards the stairs.
+Grace|Hold it flat for me, Rook.
+Scene|Grace unfolds her original map and takes the pencil from her pocket.
+*corner Hold the corner for Grace.
+@corner
+Scene|Rook holds the corner. Grace marks the gate. She writes nothing beside it.
+Scene|Grace folds the map along its old creases.
+Grace|You can walk me as far as the steps.
+End of Chapter 6|What Ada Knew
+</script>
+
+<script>
+const el=id=>document.getElementById(id)
+let audio,enabled=false
+el('sound').onclick=()=>{
+ enabled=!enabled
+ if(enabled){
+  try{
+   audio??=new AudioContext()
+   audio.resume().catch(disableSound)
+  }catch{disableSound();return}
+ }
+ el('sound').textContent=enabled?'Puzzle sound on':'Puzzle sound off'
+ el('sound').setAttribute('aria-pressed',String(enabled))
+}
+function disableSound(){
+ enabled=false
+ el('sound').textContent='Sound unavailable'
+ el('sound').setAttribute('aria-pressed','false')
+ el('sound').disabled=true
+}
+function cue(kind){
+ const notes={ok:[523,784],retry:[392,294],solved:[523,659,784,1047]}[kind]
+ if(!enabled||!notes)return
+ const start=audio.currentTime
+ notes.forEach((pitch,i)=>{
+  const t=start+i*.1,voice=audio.createOscillator(),gain=audio.createGain()
+  voice.frequency.value=pitch
+  gain.gain.setValueAtTime(0,t)
+  gain.gain.linearRampToValueAtTime(.045,t+.012)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.19)
+  voice.connect(gain).connect(audio.destination)
+  voice.start(t);voice.stop(t+.2)
+ })
+}
+const notes={
+ green:"We rang the family by the school first.",
+ blue:"We rang the family above the bakery first.",
+ rang:"Both households have heard from us.",
+ letter:"K72 · Friday 12 April. Ada found his family. They sent a photograph.",
+ called:"Grace has both names. Go to hers after speaking to Croft.",
+ latch:"Yard gate · Sam approved a replacement latch. No fitting date on the claim.",
+ staff:"Ward · Sam approved two people each night. On 14 August Lane covered ice deliveries, Croft the ward. Shaw started at six next morning.",
+ asked:"Ask Croft who covered the other floor.",
+ alone:"Croft says they worked both floors alone and tied the gate with washing line.",
+ account:"Croft saw Nell at the pen. The treatment book puts Barney in Croft’s care that night. It says nothing about Nell.",
+ route:"The yard gate is a possible way in. Croft did not see her come through it.",
+ told:"Grace wants to see the way in. Let her lead."
+}
+const lines=el('script').textContent.trim().split('\n').map(s=>s.trim())
+const labels=new Map(),chapters=[]
+lines.forEach((s,i)=>{
+ if(s.startsWith('@')){if(labels.has(s.slice(1)))throw Error(s);labels.set(s.slice(1),i+1)}
+ if(s.startsWith('#')){chapters.push(i);el('jump').add(new Option(s.replace(/^#\d+ /,''),i))}
+})
+const tones={Retry:'retry',Correct:'ok',Solved:'solved'}
+let stack=[],opening
+function optionsAt(i,flags){
+ const choices=[]
+ while(lines[i]?.startsWith('*')){
+  const split=lines[i].indexOf(' ')
+  const [dest,hide]=lines[i].slice(1,split).split('!')
+  if(!flags.has(hide))choices.push({label:lines[i].slice(split+1),to:labels.get(dest)})
+  i++
+ }
+ return choices
+}
+function read(start,flags){
+ let i=start,section=stack.at(-1)?.section||0
+ for(let safety=0;safety<80;safety++,i++){
+  let s=lines[i]
+  if(s===undefined)throw Error('Missing dialogue at '+i)
+  if(s.startsWith('#')){section=i;continue}
+  if(s.startsWith('@')||!s)continue
+  if(s.startsWith('?')){
+   const split=s.indexOf(' ')
+   if(!s.slice(1,split).split(',').some(f=>f.startsWith('!')?!flags.has(f.slice(1)):flags.has(f)))continue
+   s=s.slice(split+1)
+  }
+  if(s.startsWith('>')){i=labels.get(s.slice(1))-1;continue}
+  if(s.startsWith('+')){flags.add(s.slice(1));continue}
+  const [who,words]=s.split('|')
+  if(!words)throw Error('Unexpected line '+s)
+  const choices=optionsAt(i+1,flags)
+  if(!choices.length&&i+1<lines.length)choices.push({label:'Continue',to:i+1})
+  return {i,section,flags,who,words,choices}
+ }
+ throw Error('Dialogue loop')
+}
+function step(index,quiet=false){
+ const old=stack.at(-1),choice=old.choices[index],flags=new Set(old.flags)
+ const next=read(choice.to,flags)
+ next.answer=choice.label==='Continue'?'':choice.label
+ stack.push(next)
+ if(!quiet){render();cue(tones[next.who])}
+}
+function start(flags,target=0){
+ opening=new Set(flags)
+ const state=new Set(opening)
+ const before=[[],['letter'],['called'],['latch','staff','asked'],['alone','account','route'],['told']]
+ for(const group of before.slice(0,chapters.indexOf(target)+1))for(const flag of group)state.add(flag)
+ stack=[]
+ stack.push(read(target,state))
+ el('routes').open=false
+ el('log').open=false
+ render()
+}
+function entry(parent,text){
+ const p=document.createElement('p')
+ p.textContent=text
+ parent.append(p)
+}
+function log(){
+ const box=el('pastLines')
+ box.replaceChildren()
+ for(const s of stack){
+  if(s.answer)entry(box,'› '+s.answer)
+  entry(box,s.who+'   '+s.words)
+ }
+ box.scrollTop=box.scrollHeight
+}
+function render(){
+ const s=stack.at(-1)
+ el('place').textContent=lines[s.section].replace(/^#\d+ /,'')
+ el('counter').textContent=(chapters.indexOf(s.section)+1)+' / '+chapters.length+' scenes'
+ el('speaker').textContent=({Retry:'↺  Try again',Correct:'✓  Correct',Solved:'✓  Puzzle solved'})[s.who]||s.who
+ el('line').textContent=s.words
+ const kind=tones[s.who]
+ el('signal').hidden=!kind
+ el('signal').className=kind||''
+ el('signal').textContent=kind==='retry'?'↺  Check your answer. '+s.answer:kind==='solved'?'✓  Evidence matched':'✓  Checked'
+ el('actions').replaceChildren()
+ s.choices.forEach((c,i)=>{
+  const b=document.createElement('button')
+  b.dataset.key=String(i+1);b.textContent=c.label
+  b.onclick=()=>step(i)
+  el('actions').append(b)
+ })
+ el('back').disabled=stack.length===1
+ if(el('log').open)log()
+}
+el('setup').onsubmit=e=>{e.preventDefault();start(new FormData(e.target).values(),Number(el('jump').value))}
+el('back').onclick=()=>{if(stack.length>1){stack.pop();render()}}
+el('reset').onclick=()=>start(opening)
+el('log').ontoggle=()=>{if(el('log').open)log()}
+el('book').onclick=()=>{
+ const box=el('entries')
+ box.replaceChildren()
+ const flags=stack.at(-1).flags
+ for(const f of flags){
+  if(f==='asked'&&flags.has('alone')||f==='called'&&flags.has('told'))continue
+  if(notes[f])entry(box,notes[f])
+ }
+
+
+ el('notes').showModal()
+}
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||el('notes').open||el('routes').open||el('log').open)return
+ const n=stack.at(-1).choices.length
+ if(e.key==='ArrowLeft'){e.preventDefault();el('back').click()}
+ else if(e.key==='ArrowRight'&&n===1){e.preventDefault();step(0)}
+ else if(/^[1-9]$/.test(e.key)&&Number(e.key)<=n)step(Number(e.key)-1)
+})
+start(new FormData(el('setup')).values())
+</script></html>

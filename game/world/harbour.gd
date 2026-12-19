@@ -18,6 +18,7 @@ const PLACES := {
 	"fire_room": preload("res://world/places/fire_city.gd"),
 	"fire_flat": preload("res://world/places/fire_city.gd"),
 	"barney_home": preload("res://world/places/barney_home.gd"),
+	"grace_home": preload("res://world/places/paper_place.gd"),
 	"vale_home": preload("res://world/places/paper_place.gd"),
 	"harbour": preload("res://world/places/quay.gd"),
 	"churchyard": preload("res://world/places/churchyard.gd"),
@@ -60,6 +61,8 @@ var dev_args := PackedStringArray()
 
 var place: Place
 ## Chapter 2 on this map. Asked before the Place.
+const KnewStage := preload("res://world/knew_stage.gd")
+
 var chapter_two: ChapterTwo
 var encounters: Encounters
 ## Kit's otter, on the quay.
@@ -105,6 +108,8 @@ func _ready() -> void:
 	refresh()
 	place.furnish()
 	chapter_two.furnish()
+	if run_dialogue:
+		KnewStage.setup(self)
 	preload("res://world/light_air.gd").dress(self)
 	if not run_dialogue:
 		return
@@ -408,6 +413,8 @@ func dialogue_pose(actor: String, pose: String) -> void:
 	if actor == "fire" and pose in ["barney_home", "west_road", "fire_city", "fire_room", "fire_flat"]:
 		set_meta("fire_trip", pose)
 		return
+	if actor == "knew" and KnewStage.pose(self, pose):
+		return
 	if actor == "trust" and pose in ["vale_home", "records"]:
 		set_meta("trust_trip", pose)
 		return
@@ -451,11 +458,16 @@ func play_scene(label: String) -> void:
 	label = chapter_scene if chapter_scene != "" else place.scene_for(label)
 	acting.begin(label)
 	place.before_dialogue(label)
+	KnewStage.before_dialogue(self, label)
 	await dialogue.run(label)
 	acting.finish()
+	if label.begins_with("knew_"):
+		KnewStage.after_dialogue(self, label)
 	await place.after_dialogue(label)
 	chapter_two.after_dialogue(label)
 	ChapterThree.after_dialogue(self, label)
+	if label == "trust_close" and Game.state.has_flag("chapter_five_done"):
+		Game.post_notice("Check the kennel books to start Chapter 6.")
 	if not finished_two and Game.state.has_flag("chapter_two_done"):
 		Game.post_notice("Talk to Wick to start Chapter 3.")
 	if not finished_three and Game.state.has_flag("chapter_three_done"):

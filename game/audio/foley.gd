@@ -37,6 +37,9 @@ const CLIPS := {
 	"two_taps": [preload("res://audio/foley/two_taps.wav")],
 	"chain": [preload("res://audio/foley/chain.wav")],
 	"paper": [preload("res://audio/foley/paper.wav")],
+	"paper_soft": [preload("res://audio/foley/paper_soft.wav")],
+	"glasses": [preload("res://audio/foley/glasses.wav")],
+	"door_wind": [preload("res://audio/foley/door_wind.wav")],
 	"confirm": [preload("res://audio/foley/confirm.wav")],
 }
 
@@ -64,6 +67,9 @@ func clips_for(cue: String) -> Array:
 			"ada_whistle": _generated[cue] = [Calls.whistle()]
 			"telephone": _generated[cue] = [Calls.ring()]
 			"pen": _generated[cue] = [Calls.pen()]
+			"pencil_mark": _generated[cue] = [Calls.pencil_mark()]
+			"ward_bell": _generated[cue] = [Calls.ward_bell()]
+			"drip": _generated[cue] = [Calls.drip(0), Calls.drip(1), Calls.drip(2)]
 			_: return []
 	return _generated[cue]
 
@@ -72,7 +78,15 @@ func is_playing() -> bool:
 	return _players.any(func(p: AudioStreamPlayer) -> bool: return p.playing)
 
 
-func play_cue(cue: String) -> void:
+func active_voices() -> int:
+	var n := 0
+	for p in _players:
+		if p.playing:
+			n += 1
+	return n
+
+
+func play_cue(cue: String, gain_db := 0.0) -> void:
 	var clips := clips_for(cue)
 	if clips.is_empty():
 		return
@@ -81,6 +95,7 @@ func play_cue(cue: String) -> void:
 		if not player.playing:
 			var index: int = _next.get(cue, 0)
 			player.stream = clips[index]
+			player.volume_db = 8.0 + gain_db
 			_next[cue] = (index + 1) % clips.size()
 			player.play()
 			return

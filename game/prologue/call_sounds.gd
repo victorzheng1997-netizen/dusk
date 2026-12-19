@@ -70,6 +70,92 @@ static func pen() -> AudioStreamWAV:
 	return _clip(samples)
 
 
+## A single firm graphite stroke for marking a map without writing a note.
+static func pencil_mark() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 629
+	var samples := PackedFloat32Array()
+	samples.resize(roundi(0.24 * RATE))
+	var at := roundi(0.02 * RATE)
+	var n := roundi(0.19 * RATE)
+	var previous := 0.0
+	var current := 0.0
+	var pitch := 1480.0
+	for i in n:
+		var w := float(i) / n
+		var pressure := sin(PI * w)
+		var speed := 0.75 + 0.55 * pressure
+		var grain := rng.randf_range(-1.0, 1.0)
+		var next := 1.78 * cos(TAU * pitch * speed / RATE) * current - 0.81 * previous + grain
+		previous = current
+		current = next
+		samples[at + i] = (0.022 * next + 0.044 * grain) * pressure
+	return _clip(samples)
+
+
+## Small wire-pulled wall call bell above the lower ward stairs.
+## Five quick clapper strikes and a short bronze ring, finishing under 1 s.
+static func ward_bell() -> AudioStreamWAV:
+	var samples := PackedFloat32Array()
+	samples.resize(roundi(0.94 * RATE))
+	var strikes := [0.0, 0.072, 0.146, 0.228, 0.318]
+	var weights := [0.92, 1.0, 0.88, 0.72, 0.50]
+	var partials := [
+		[1.0, 0.55, 6.2],
+		[2.03, 0.36, 10.5],
+		[2.79, 0.22, 16.0],
+		[3.88, 0.12, 24.0],
+		[5.12, 0.06, 34.0],
+	]
+	var base := 1175.0
+	for s_idx in strikes.size():
+		var start := roundi(float(strikes[s_idx]) * RATE)
+		var weight: float = weights[s_idx]
+		var tail := mini(samples.size() - start, roundi(0.62 * RATE))
+		for i in tail:
+			var t := float(i) / RATE
+			var env_in := minf(t * 1400.0, 1.0)
+			var tone := 0.0
+			for p in partials:
+				tone += sin(TAU * base * float(p[0]) * t) * float(p[1]) * exp(-float(p[2]) * t)
+			var clapper := sin(TAU * 4320.0 * t) * exp(-260.0 * t) * 0.24
+			samples[start + i] += (tone + clapper) * env_in * weight * 0.115
+	# Smooth tail fade over the last 60 ms so the clip ends cleanly at zero.
+	var fade_n := roundi(0.06 * RATE)
+	for i in fade_n:
+		var idx := samples.size() - fade_n + i
+		samples[idx] *= 1.0 - float(i) / float(fade_n)
+	return _clip(samples)
+
+
+## Water drop hitting a shallow stone puddle, with three seeded pitch variants.
+static func drip(variant: int = 0) -> AudioStreamWAV:
+	var idx := posmod(variant, 3)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 710 + idx * 17
+	var base: float = [890.0, 1060.0, 780.0][idx]
+	var samples := PackedFloat32Array()
+	samples.resize(roundi(0.16 * RATE))
+	var phase := 0.0
+	var reflection := roundi(0.021 * RATE)
+	for i in samples.size():
+		var t := float(i) / RATE
+		# Upward bubble-detachment chirp characteristic of a drop hitting water.
+		var freq := base * (1.0 + 0.78 * (1.0 - exp(-t / 0.016)))
+		phase += TAU * freq / RATE
+		var bubble := sin(phase) * minf(t * 750.0, 1.0) * exp(-36.0 * t) * 0.15
+		var splash := rng.randf_range(-1.0, 1.0) * exp(-420.0 * t) * 0.032
+		var direct := bubble + splash
+		samples[i] += direct
+		if i + reflection < samples.size():
+			samples[i + reflection] += direct * 0.24
+	var fade_n := roundi(0.015 * RATE)
+	for i in fade_n:
+		var k := samples.size() - fade_n + i
+		samples[k] *= 1.0 - float(i) / float(fade_n)
+	return _clip(samples)
+
+
 ## Both appearances use the same breath and three falling notes.
 static func whistle() -> AudioStreamWAV:
 	var rng := RandomNumberGenerator.new()

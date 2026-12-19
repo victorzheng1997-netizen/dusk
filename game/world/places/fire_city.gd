@@ -22,6 +22,7 @@ func open() -> void:
 
 
 func tune(sound: HarbourSound) -> void:
+	sound.terrain = room.map_id
 	sound.city_street = room.map_id == "fire_city"
 	sound.indoors = not sound.city_street
 	sound.has_clock = room.map_id == "fire_room"

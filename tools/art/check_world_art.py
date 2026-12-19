@@ -177,12 +177,14 @@ CONTRACT["battle/effects"] = {
 CHAR_CANVAS = {"rook": (128, 128), "wick": (96, 96), "tobias": (128, 128), "lad": (128, 128), "gull": (64, 64)}
 
 
-for who, gestures in [("kit", ["hesitate", "fidget", "key"]),
+for who, gestures in [("kit", ["hesitate", "fidget", "key", "stride_0", "stride_1"]),
                       ("harrow", ["notes", "adjust", "open"]), ("grace", ["fold", "look"]),
                       ("bryony", ["polish", "key"]), ("lettie", ["brooch", "lower"]),
                       ("pike", ["report", "clutch", "lower"]), ("ferris", ["stop", "downcast"])]:
     CONTRACT["chars/" + who] = {n: (128, 128) for n in
                                ["idle_down_0", "idle_up_0", "idle_right_0"] + ["pose_" + g for g in gestures]}
+CONTRACT["chars/croft"] = dict.fromkeys(
+    ("idle_right_0", "pose_read", "pose_point", "pose_bow", "pose_stride_0", "pose_stride_1"), (128, 128))
 POSES = {
     "rook": "ready bend lower crouch kneel lift tap offer reach pet sit beckon lock key insert turn handle bow phone phone_sit unbutton "
             "fight_0 fight_1 study_0 study_1 encourage_0 encourage_1 cover_0 cover_1 patch_0 patch_1 "

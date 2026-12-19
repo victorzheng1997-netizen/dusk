@@ -37,6 +37,14 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			harrow = "Signed my request for the accounts. The signature alone proves nothing."
 		if s.has_flag("sam_approved"):
 			harrow = "His brother Sam approved Pike's payment. What did it buy?"
+		if s.has_flag("knew_latch") and s.has_flag("knew_staff"):
+			harrow = "His brother Sam approved a yard gate latch and two night ward posts. Neither reached the lower ward." \
+					if s.has_flag("knew_account") \
+					else "His brother Sam approved a new yard gate latch and two night ward posts. Only Croft was on the night sheet."
+		elif s.has_flag("knew_latch"):
+			harrow = "His brother Sam approved a replacement yard gate latch the week before Nell disappeared. No fitting date."
+		elif s.has_flag("knew_staff"):
+			harrow = "His brother Sam approved two night ward posts for that summer. Only Croft was on the night sheet."
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))
 	if s.has_flag("spoke_grace") or s.has_flag("grace_called") or s.has_flag("missing_grace_rang") or s.has_flag("missing_trust_done"):
 		var grace := "She kept my map. Last week Ada asked what Nell wore in her hair."
@@ -55,6 +63,12 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			grace = "Grace agreed to look at the stitches in Ada's coat at the kennels."
 		if s.has_flag("missing_stitches"):
 			grace = "Grace made the ribbon for Nell. She doesn't know when Nell last wore it."
+		if s.has_flag("knew_called"):
+			grace = "I gave Grace both names. She wants me to come round after I speak to Croft."
+		if s.has_flag("knew_told"):
+			grace = "She wants to see the yard gate for herself."
+		if s.has_flag("chapter_six_done"):
+			grace = "She marked the gate on the map she kept for ten years."
 		notes.append(_person("grace", "From Nell's search", grace))
 	if s.has_flag("spoke_keeper") or s.has_flag("met_keeper") or file.has_clue("keepers_lamp"):
 		var keeper := "Brought flowers from his window box. Ada dug them up for him."
@@ -77,6 +91,8 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			kit = "Ada left her the kennels. She wants somewhere they can get better."
 		if s.has_flag("missing_trust_done") and preload("res://core/missing_progress.gd").pier_known(s):
 			kit = "In private, Kit confirmed she told Coyle when and where Ada would be."
+		if s.has_flag("knew_letter"):
+			kit = "Kit showed me a photograph of K72. Ada found his family before she died."
 		notes.append(_person("kit", "Helped at Ada's", kit))
 	if file.has_clue("working_late"):
 		notes.append(_person("lad", "Cannery crew",
@@ -120,6 +136,9 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		notes.append(_person("cairnram", "Cairnram, Nature / Rock", "Wick keeps looking back to see if Moss is still copying her."))
 	elif s.has_flag("saw_cairnram"):
 		notes.append(_person("cairnram", "Nature / Rock", "On the bank by the marsh gate. Took a step every time Wick did.", "neutral", "Cairnram"))
+	if s.has_flag("knew_account"):
+		notes.append(_person("croft", "Ward attendant",
+				"Saw Nell at Barney's pen and Coyle carry her towards the marsh. Didn't see how she came in."))
 	if s.has_flag("trust_nell_met_porter"):
 		var lane := "Worked the cannery steps and quay the night Nell disappeared."
 		if s.has_flag("trust_nell_steps_done") and s.has_flag("trust_nell_counter_done"):
@@ -426,6 +445,44 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 					else:
 						note.text = "Check the 14 August shift binder with Lane in the weigh office."
 		where = "vale_home" if s.map == "vale_home" else ""
+	if s.has_flag("knew_started"):
+		where = next.get("map", "")
+		if s.has_flag("chapter_six_done"):
+			leads.kennels[2] = "Kit put Ada's letter in the drawer and K72's picture up by the phone."
+		elif s.has_flag("knew_called"):
+			leads.kennels[2] = "Kit showed me K72's photograph. I rang Grace from the desk with both names."
+		elif s.has_flag("knew_letter"):
+			leads.kennels[2] = "Ada found K72's family before she died. Ring Grace from the desk."
+		else:
+			leads.kennels[2] = "Kit still has Ada's letter sealed. Meet her at the washhouse door."
+		if not s.has_flag("trust_other_family_rang"):
+			var other := "by the school" if s.has_flag("trust_family_blue") else "above the bakery"
+			leads.kennels[2] += " Kit still has the number for the family %s." % other
+		if s.has_flag("knew_latch"):
+			leads.records[2] = "Sam approved a new latch for the yard gate. No fitting date on the claim."
+		elif s.has_flag("knew_called"):
+			leads.records[2] = "Check the old repair claims for the yard gate."
+		if s.has_flag("knew_account"):
+			var grace_place := "Grace asked me to come round after I spoke to Croft."
+			if s.has_flag("chapter_six_done"):
+				grace_place = "She marked the gate on the map she kept for ten years."
+			elif s.has_flag("knew_told"):
+				grace_place = "Grace asked to see the yard gate."
+			leads.grace_home = ["Grace’s house", "knew_account", grace_place]
+		for note in notes:
+			if note.id == "office" and s.has_flag("knew_called"):
+				note.text = "Compare the staffing agreement with the night shift sheet."
+				if s.has_flag("knew_staff"):
+					note.text = "Two ward staff approved. Only Croft on the ward sheet for 14 August."
+			if note.id == "cannery" and s.has_flag("knew_account"):
+				note.text = "Croft worked both floors alone. The gate was tied with washing line."
+				if s.has_flag("trust_lad_card"):
+					note.text += " Coyle's lad had a new ward card: \"van door\", initialled C."
+			if note.id == "marsh":
+				if s.has_flag("knew_account"):
+					note.text = "Croft saw Coyle carry Nell out of the yard towards the marsh path. Where he went after is still open."
+				else:
+					note.text = "Lane lost sight of the steps on the walk to the bridge."
 	for id in leads:
 		var lead: Array = leads[id]
 		if s.has_flag(lead[1]) or where == id:

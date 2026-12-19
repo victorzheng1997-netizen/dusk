@@ -1,0 +1,589 @@
+# Chapter 6 | What Ada Knew
+# From docs/story/chapter-6-rehearsal.html. Entry labels are separate
+# interactions: knew_offer, knew_letter, knew_phone, knew_latch, knew_staff,
+# knew_croft, knew_grace, knew_walk, knew_hint, knew_done. Routing, travel and
+# repeats live in the world script.
+
+# === Offer: Kit at the kennel desk after Chapter 5 =========================
+
+=== knew_offer
+@if knew_started -> knew_offer_done
+kit(neutral): I've still got Ada's letter at home. I haven't opened it.
+kit(neutral): Will you come round in the morning? I'd like somebody there when I do.
+@goto knew_offer_menu
+
+=== knew_offer_menu
+* Start Chapter 6. -> knew_offer_start
+* [!trust_other_family_rang] Ring the other family first. -> knew_offer_family
+* Stay a little longer. -> knew_offer_wait
+
+=== knew_offer_wait
+kit(neutral): It'll keep. It's kept this long.
+@end
+
+=== knew_offer_family
+@set trust_other_family_rang
+@if trust_family_green -> knew_family_bakery
+@goto knew_family_school
+
+=== knew_offer_start
+@set knew_started
+@card Chapter 6   /   What Ada Knew
+@end
+
+=== knew_offer_done
+kit(neutral): Washhouse. First thing.
+@end
+
+# === The washhouse ==========================================================
+
+=== knew_letter
+@if knew_letter -> knew_letter_done
+@card Saturday morning   /   The kennels
+> Kit stops in the washhouse doorway with the envelope. Wick goes ahead to sniff the drain.
+kit(guarded): I thought it'd be how to run the place. I've been putting it off since we got the will.
+* Want me to go? -> knew_letter_stay
+* I'll put the kettle on. -> knew_letter_kettle
+
+=== knew_letter_stay
+kit(neutral): Stay. Just don't watch me read it.
+> Rook turns to face the yard. Wick sits against their boots.
+@goto knew_letter_read
+
+=== knew_letter_kettle
+kit(neutral): Two sugars. I'll be a minute.
+> Rook gets halfway across the yard.
+kit(sheepish): Rook. Come back. It's not long.
+@goto knew_letter_read
+
+=== knew_letter_read
+@pose knew open
+@sound paper
+> Kit reads in the doorway. The page turns once.
+@beat 1500
+kit(neutral): She's put the boiler man at the top.
+rook(neutral): Has he changed his number?
+kit(neutral): No. I gave it to her.
+kit(neutral): Can I read you a bit?
+@set score_hush
+> Kit reads it out in her own voice.
+kit(neutral): “You asked me to ring the driver on the Thursday.”
+kit(sad): “I said, ‘He's signed it, Kit.’ He hadn't. I went over on the ferry and asked him.”
+kit(sad): “I'm sorry I made you feel daft. I should have waited with you till Monday.”
+kit(neutral): “I meant to say this on a morning we were both up. I've written it down in case I start explaining myself again.”
+kit(neutral): “I went looking for the pup you made that bed for.”
+kit(neutral): “I found his family. He's still with them. They sent me this.”
+@pose knew photo
+> Kit slips a photograph out of the envelope and hands it over.
+> A grown dog in a garden, a striped towel in his mouth.
+* Turn it over. -> knew_letter_turn
+
+=== knew_letter_turn
+@pose knew reverse
+@sound paper
+> In Ada's hand: “K72. Still won't eat fish.”
+@set knew_letter
+kit(delighted): Somebody's given him a towel.
+@pose knew away
+> Kit smiles. Rook hands the photograph back.
+* She did listen. -> knew_letter_listened
+* Say nothing. -> knew_letter_quiet
+
+=== knew_letter_listened
+kit(sad): She did. I'd rather she'd said it to my face.
+@goto knew_letter_away
+
+=== knew_letter_quiet
+> Kit tips her head against the door frame.
+kit(sad): She'd have hated writing that. All of it.
+@goto knew_letter_away
+
+=== knew_letter_away
+@clear score_hush
+> Kit slides the photograph inside the envelope and folds the flap twice.
+kit(neutral): Right. Grace wanted a name. Go and ring her.
+@end
+
+=== knew_letter_done
+kit(neutral): The phone's free. Grace'll be up.
+@end
+
+# === The kennel office: Grace's name and the other family ==================
+
+=== knew_phone
+@if knew_called -> knew_phone_menu
+> Kit sets the phone between the two of them. Rook opens the notebook at the map.
+rook(neutral): I told Grace I'd give her a name as soon as I had one.
+kit(neutral): Go on. I'll see if I've still got Croft's number.
+@sound telephone
+> The phone rings twice.
+grace(neutral): Hello?
+rook(neutral): Grace, it's Rook. I've got two names for you.
+grace(neutral): Hang on. I've got the crossword on my knee.
+@sound paper
+> Paper crackles against the receiver.
+grace(neutral): Go on.
+rook(neutral): Lane was on the ice deliveries by the steps. M. Croft had the ward.
+grace(neutral): How do you spell that?
+rook(neutral): C, R, O, F, T.
+grace(neutral): And what did Croft say?
+* I haven't asked yet. You wanted the name. -> knew_phone_delay
+* I've only spoken to Lane. -> knew_phone_lane
+
+=== knew_phone_delay
+grace(soft): I did. Thank you.
+@goto knew_phone_visit
+
+=== knew_phone_lane
+grace(troubled): Did Lane see her?
+rook(concerned): No. There's a bend in the path. You lose sight of the steps going up to the bridge.
+grace(neutral): I know the bend.
+@goto knew_phone_visit
+
+=== knew_phone_visit
+grace(neutral): Come round afterwards. I want to hear it from you.
+@set knew_called
+> Kit comes in with a number on the back of a feed order.
+kit(neutral): Croft's on days now. Used to do my nights. Mum's still on their Christmas card list.
+rook(neutral): Will you ask if we can meet down there?
+kit(neutral): I'll ring from the house. Do you want the phone again?
+@goto knew_phone_menu
+
+=== knew_phone_menu
+> The ferry timetable lies open beside the phone.
+* [!trust_other_family_rang] Ring the other family. -> knew_phone_family
+* [!chapter_six_done] Go through the night shift. -> knew_phone_papers
+* Leave the phone. -> knew_phone_leave
+
+=== knew_phone_leave
+@end
+
+=== knew_phone_family
+@set trust_other_family_rang
+@if trust_family_green -> knew_family_bakery
+@goto knew_family_school
+
+=== knew_family_school
+@sound telephone
+@goto knew_family_school_call
+
+=== knew_family_school_call
+> Somebody turns down a television.
+rook(neutral): Hello, it's Rook. Kit said Ada brought him round to you.
+family_man(neutral): Yes. You can tell Kit he's worked out the cat flap.
+rook(wry): Can he fit through it?
+family_man(neutral): No. He puts his head out and waits for somebody to open the door.
+@end
+
+=== knew_family_bakery
+@sound telephone
+@goto knew_family_bakery_call
+
+=== knew_family_bakery_call
+> A bell jingles at the other end.
+bakery_woman(neutral): Sorry, I've got flour all over the phone.
+rook(neutral): It's Rook. How's the girl Ada brought round?
+bakery_woman(neutral): Asleep by the ovens. Same as the day she came.
+@end
+
+=== knew_phone_papers
+@sound paper
+> Rook lays the shift sheet over the search map.
+wick(curious): You've got your thumb on Lane.
+rook(thinking): I can only find one name for the whole ward.
+wick(curious): How many should there be?
+rook(neutral): Let's find out. County Records, then the weigh office.
+@end
+
+# === Two people on nights: County Records and the weigh office =============
+
+=== knew_latch
+@if knew_latch -> knew_latch_done
+> The records clerk sets down a thick folder. A strip of old tape holds the spine together.
+records_clerk(neutral): You'll have to go in from the back. All the new stuff's on top.
+@sound page
+> Rook turns back ten years to a claim dated the week before the search.
+> “Lower yard gate. Supply and fit replacement latch. Payment approved by Sam Harrow, Town Clerk.”
+rook(thinking): That's the gate round the bend from Lane's steps. Is there a date for the fitting?
+records_clerk(neutral): If there is, it'll be on the back.
+* Turn the sheet over. -> knew_latch_turn
+
+=== knew_latch_turn
+@sound paper
+> The back of the claim is blank. No fitter, no date.
+@set knew_latch
+@if knew_staff -> knew_compare
+@end
+
+=== knew_latch_done
+> The latch claim is copied into the notebook. The back of the sheet was blank.
+@end
+
+=== knew_staff
+@if knew_staff -> knew_staff_done
+@sound page
+> At the weigh office Rook copies two lines from the council agreement for that summer.
+> “Animal ward. Two attendants per night. Payment approved by Sam Harrow, Town Clerk.”
+@goto knew_staff_posts
+
+=== knew_staff_posts
+> Shift sheet, 14 August. Ice deliveries, T. Lane, 6 pm to 6 am. Ward, M. Croft, 6 pm to 6 am. Ward, R. Shaw, 6 am to 6 pm.
+* Lane and Croft on the ward that night. -> knew_staff_ice
+* Croft and Shaw on the ward that night. -> knew_staff_shaw
+* Croft alone. One ward post blank. -> knew_staff_blank
+
+=== knew_staff_ice
+wick(curious): Who was out on the steps, then?
+> Lane checked the ice store lock up by the bridge.
+@goto knew_staff_posts
+
+=== knew_staff_shaw
+> Shaw took over at six the next morning.
+@goto knew_staff_posts
+
+=== knew_staff_blank
+@sound pen
+> Two ward places in the agreement. Only Croft on the night sheet.
+@set knew_staff
+@if knew_latch -> knew_compare
+@end
+
+=== knew_staff_done
+> Two ward places paid for. One name on the night sheet.
+@end
+
+=== knew_compare
+> Rook lays the latch claim beside the two names on the night shift.
+> Sam approved a new latch and two night posts. The papers don't say how the money was spent.
+rook(thinking): One night worker for the ward. One for the ice.
+wick(uneasy): What if somebody came in who wasn't on the list?
+rook(neutral): That's what I want to ask.
+> Kit is waiting outside.
+kit(neutral): Croft's got ten minutes before the four o'clock feed. Cannery steps. Come on.
+@end
+
+# === The lower ward: Croft's account ======================================
+
+=== knew_croft
+@if knew_account -> knew_croft_done
+> Beyond the bend, a worker in oilskins waits by the lower yard gate.
+croft(neutral): Mind the bottom step. It's slick.
+@set knows_croft
+kit(neutral): This is Rook. Rook, this is Croft.
+croft(neutral): Kit said it was about the night they were looking for the little girl.
+rook(neutral): Yes. Could you show me where you were working?
+@sound creak
+@pose knew open
+@beat 700
+@pose knew enter
+@beat 1800
+@pose knew bell
+@beat 1200
+> The bell above the stairs rings.
+@goto knew_croft_ask
+
+=== knew_croft_ask
+@if knew_croft_tie -> knew_croft_after_tie
+@if knew_croft_bell -> knew_croft_last_tie
+@pose knew yard
+> Croft looks back at the gate.
+* Was that bolt here then? -> knew_croft_tie
+* Was that the ward bell? -> knew_croft_bell
+
+=== knew_croft_after_tie
+@if knew_croft_bell -> knew_croft_cover
+> Croft looks up towards the landing.
+* Was that the ward bell? -> knew_croft_bell
+
+=== knew_croft_last_tie
+> The bolt catches the light.
+* Was that bolt here then? -> knew_croft_tie
+
+=== knew_croft_tie
+@set knew_croft_tie
+croft(neutral): No. The latch was broken.
+rook(neutral): What did you use?
+croft(neutral): Bit of washing line. You had to pull the gate towards you to get it round the post.
+@goto knew_croft_ask
+
+=== knew_croft_bell
+@set knew_croft_bell
+croft(neutral): Yes. You can hear it right down here. I used to take the stairs two at a time.
+rook(neutral): Did it go that night?
+croft(neutral): That's why I was upstairs.
+@goto knew_croft_ask
+
+=== knew_croft_cover
+@pose knew stairs
+@beat 1000
+> The stairs turn up the outside wall.
+* Who stayed down here when you went up? -> knew_croft_alone
+
+=== knew_croft_alone
+croft(neutral): Nobody. I did both floors.
+rook(neutral): The council approved money for two of you. And a new latch.
+croft(neutral): Can I see that?
+@sound paper
+@pose knew papers
+@beat 650
+> Croft reads the same line twice.
+croft(neutral): I asked Coyle for somebody. He said there wasn't the money.
+@pose knew listen
+> Rook shuts the notebook.
+* What could you see coming down? -> knew_croft_stairs
+* Give Croft a minute. -> knew_croft_wait
+
+=== knew_croft_wait
+@pose knew drip
+> Water drips from the beam above them.
+@beat 1150
+croft(neutral): I got about halfway down.
+@goto knew_croft_pen
+
+=== knew_croft_stairs
+croft(neutral): From the top? Just the roof. Halfway down you can see the pens.
+@goto knew_croft_pen
+
+=== knew_croft_pen
+@pose knew sightline
+@beat 1500
+croft(neutral): I heard barking. There was a little girl right up against the open pen.
+croft(neutral): He was backed into the corner. He was terrified.
+croft(neutral): He went for her. I got him off her, but she died.
+@pose knew account
+@beat 1200
+croft(neutral): All those years I thought, if I'd just let the bloody bell ring.
+rook(concerned): What happened after?
+croft(neutral): Coyle came down. Picked her up and carried her out through there.
+@pose knew point
+@beat 1080
+croft(neutral): He turned towards the marsh path. I stayed to shut the pen. That's as far as I saw.
+rook(neutral): And when she came in?
+croft(neutral): I didn't see her come in. The line was hanging off the post when I went across.
+kit(sad): Grace has been looking for her for ten years.
+croft(neutral): I know. I thought they'd ask why I'd left the ward on its own. I was scared.
+rook(neutral): How did you know which dog it was?
+croft(neutral): I rang the practice about him that night. I signed for him. K03. One of Ada's.
+@sound page
+> Rook opens the notebook at the copy of the practice entry.
+> “14 August, night shift. Lower ward, Coyle's Works. Kennel mark K03. Signed: M. Croft.”
+rook(grieving): Barney.
+croft(neutral): Is he still alive?
+rook(neutral): He's fourteen. He's got a home.
+@if fire_photo -> knew_croft_photo
+@goto knew_croft_good
+
+=== knew_croft_photo
+rook(warm): His carer's got a picture of him on the fridge. When he was little enough to walk under the table.
+@goto knew_croft_good
+
+=== knew_croft_good
+croft(neutral): Good.
+@set knew_account
+@pose knew return
+> Back at the steps, Rook unfolds the copy of Grace's map.
+@goto knew_croft_mark
+
+=== knew_croft_mark
+> What can Rook add beside the bend?
+* Croft saw Nell come through the gate. -> knew_croft_saw
+* The open gate was one way in. -> knew_croft_possible
+
+=== knew_croft_saw
+> Croft first saw her at the pen. The way in is still a question.
+@goto knew_croft_mark
+
+=== knew_croft_possible
+@set knew_route
+@sound pen
+> Rook draws a dotted line from the gate and puts a question mark beside it.
+kit(neutral): Do you want me to come in to Grace's with you?
+rook(neutral): Please.
+@end
+
+=== knew_croft_done
+croft(neutral): I've got the feed to do. Kit knows where to find me.
+@end
+
+# === Grace's front room ====================================================
+
+=== knew_grace_kit
+@goto knew_grace
+
+=== knew_grace
+@if knew_told -> knew_grace_done
+> Grace opens the door to Rook and Kit. Wick follows them in.
+> The pencil from the search map sits by the darts flights on the sideboard.
+grace(neutral): You've been to see them.
+* I don't know all of it. -> knew_grace_partial
+* Nell died in the lower ward. -> knew_grace_direct
+
+=== knew_grace_partial
+grace(neutral): Then tell me the bit you do.
+rook(grieving): Nell died the night she went missing. In the lower ward under the cannery.
+@goto knew_grace_tell
+
+=== knew_grace_direct
+> Grace sits down.
+@goto knew_grace_tell
+
+=== knew_grace_tell
+rook(grieving): Croft was coming down the stairs. Nell was already at the open pen.
+rook(grieving): The dog in it was frightened. He went for her.
+rook(neutral): Croft didn't see her come in. The yard gate was open afterwards.
+grace(troubled): Where is she?
+rook(concerned): Croft saw Coyle carry her towards the marsh path. I don't know where she is now.
+grace(troubled): Coyle.
+> Grace takes her time folding the crossword. She presses the crease flat with her thumbnail.
+@beat 1200
+grace(neutral): Where's the dog now?
+rook(neutral): He lives with a carer outside town. Ada bought him back. Barney.
+grace(neutral): How old is he?
+kit(sad): Fourteen.
+> Grace takes her glasses off.
+@beat 900
+grace(soft): He was four.
+@sound glasses
+> Grace puts her glasses down beside the pencil.
+grace(neutral): I want to go down there. Show me the gate.
+kit(neutral): I'll ring Croft.
+@pose knew glasses
+> Grace slips the pencil into her pocket and picks up her glasses and coat.
+* Offer an arm. -> knew_grace_arm
+* Go ahead and get the door. -> knew_grace_door
+
+=== knew_grace_arm
+@set knew_arm
+> Grace hands Rook the glasses and does up the buttons one-handed.
+@goto knew_grace_out
+
+=== knew_grace_door
+@clear knew_arm
+@sound door_wind
+> Rook opens the door onto the wind.
+grace(neutral): Rook. Hold these. I can't do buttons in them.
+@goto knew_grace_out
+
+=== knew_grace_out
+@set knew_told
+@end
+
+=== knew_grace_done
+grace(neutral): I've got my coat on. Let's go.
+@end
+
+# === The gate again ========================================================
+
+=== knew_walk
+@set knows_croft
+@if chapter_six_done -> knew_walk_done
+> Croft waits at the works. Grace walks first. Nobody overtakes her.
+@if knew_arm -> knew_walk_arm
+> Rook holds the works door open until Grace is through.
+@goto knew_walk_bend
+
+=== knew_walk_arm
+> Grace takes Rook's arm on the wet stones.
+@goto knew_walk_bend
+
+=== knew_walk_bend
+@pose knew bend
+@beat 850
+grace(neutral): That's the back of the wall I could see.
+rook(neutral): From the gauge?
+grace(neutral): Yes. Can I have my glasses?
+* Hand Grace her glasses. -> knew_walk_glasses
+
+=== knew_walk_glasses
+@pose knew glasses
+@beat 950
+@pose knew gate
+@beat 1300
+croft(neutral): Here.
+croft(neutral): I should have said, years ago.
+grace(troubled): Ten years.
+@pose knew bow
+@beat 1200
+@pose knew rest
+@beat 800
+grace(neutral): Hold it flat for me, Rook.
+@sound paper
+@pose knew map
+@beat 850
+> Grace still has the pencil.
+* Hold the corner for Grace. -> knew_walk_corner
+
+=== knew_walk_corner
+@pose knew mark
+@sound pencil_mark
+> Grace marks the gate and writes nothing beside it.
+@beat 900
+@sound paper_soft
+> Grace folds the map along its old creases.
+grace(soft): You can walk me as far as the steps.
+@set chapter_six_done
+@card End of Chapter 6   /   What Ada Knew
+@end
+
+=== knew_walk_done
+wick(neutral): Grace walked right to the steps. She didn't need the arm.
+@end
+
+# === Wick's hint and after the chapter ====================================
+
+=== knew_hint
+@if chapter_six_done -> knew_hint_home
+@if knew_told -> knew_hint_walk
+@if knew_account -> knew_hint_grace
+@if knew_latch -> knew_hint_latch
+@if knew_staff -> knew_hint_staff
+@if knew_called -> knew_hint_papers
+@if knew_letter -> knew_hint_phone
+@if knew_started -> knew_hint_letter
+wick(neutral): Kit's still got that envelope.
+@end
+
+=== knew_hint_letter
+wick(neutral): Let's take the letter over to the washhouse.
+@end
+
+=== knew_hint_phone
+wick(neutral): You said you'd ring Grace.
+@end
+
+=== knew_hint_papers
+wick(curious): Who was meant to be in the ward with Croft?
+rook(thinking): The council paid for it. County Records, or the weigh office.
+@end
+
+=== knew_hint_latch
+@if knew_staff -> knew_hint_croft
+wick(curious): You've got the gate. What about the people?
+rook(thinking): The weigh office. The staffing agreement.
+@end
+
+=== knew_hint_staff
+wick(curious): You've got the people. What about the gate?
+rook(thinking): County Records. The repairs.
+@end
+
+=== knew_hint_croft
+wick(alert): Four o'clock. Kit said the cannery steps.
+@end
+
+=== knew_hint_grace
+wick(neutral): Grace said to come round after.
+@end
+
+=== knew_hint_walk
+wick(neutral): Grace wants to see the gate.
+@end
+
+=== knew_hint_home
+wick(hopeful): Can we go home now?
+@end
+
+=== knew_done
+kit(neutral): I've put the letter in the bottom drawer.
+kit(delighted): His picture's going up by the phone.
+@end

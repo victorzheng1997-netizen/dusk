@@ -2,12 +2,15 @@ extends RefCounted
 ## The Fire. Chapter 3 owns the evening walk until the player accepts.
 ## Hearing checkpoints resume at the last question. Travel requests stay on the departing room.
 
+const Six := preload("res://world/chapter_six.gd")
 const Five := preload("res://world/chapter_five.gd")
 
 
 static func destination(s: GameStateData) -> Dictionary:
 	if not s.has_flag("chapter_three_done"):
 		return {}
+	if s.has_flag("chapter_five_done"):
+		return Six.destination(s)
 	if s.has_flag("trust_signed"):
 		return Five.destination(s)
 	if s.has_flag("trust_friday"):
@@ -91,6 +94,10 @@ static func scene_for(map: String, label: String) -> String:
 	if not s.has_flag("fire_started"):
 		return "fire_offer" if wick else ""
 	if s.has_flag("trust_signed"):
+		if s.has_flag("chapter_five_done"):
+			var scene := Six.scene_for(map, label)
+			if scene != "":
+				return scene
 		return Five.scene_for(map, label)
 	if map == "fire_city" and wick:
 		return "fire_home_hint" if s.has_flag("fire_heard") else "fire_directions"
@@ -120,6 +127,9 @@ static func scene_for(map: String, label: String) -> String:
 
 
 static func after_dialogue(room: Harbour, label: String) -> void:
+	if label.begins_with("knew_"):
+		Six.after_dialogue(room, label)
+		return
 	if Game.state.has_flag("trust_signed") and label != "trust_morning":
 		Five.after_dialogue(room, label)
 		return

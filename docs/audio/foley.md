@@ -37,3 +37,15 @@ SpliceSound's [Short call whistles.wav](https://freesound.org/people/SpliceSound
 
 - `foley/whistle.wav` joins two of the whistles, 0.17 to 0.53 s and 7.31 to 7.64 s (the second 2 dB quieter), with 110 ms between them. Each has a 10 ms fade in and an 80 ms fade out. Filtered below 350 Hz and above 7.5 kHz, then set to a peak of -15.2 dBFS, mono 44.1 kHz 16-bit PCM.
 - It plays when the driver whistles before the Marsh Road fight, each time he whistles during it, and when the fight ends with him still whistling (`helper.sound` in `battles.json`).
+
+## Chapter 6 contact Foley
+
+All three WAV files below are built offline from CC0 recordings already credited in `CREDITS.md` (ValentinPetiteau's glass contact, Kenney's cloth/click/book flips, Sandwichbill's door creak and Écrivain's coastal wind), rendered as mono 44.1 kHz 16-bit PCM with zero-valued endpoints.
+
+| File | Material and treatment | Duration | Loudest 50 ms RMS | Sample peak | Peak after +8 dB (4x) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `glasses.wav` | `glass.wav` sped up to 165% (420 Hz to 6.2 kHz, trimmed to 0.19 s) layered with a soft cloth touch from `paw_1.wav` (+14 ms) for spectacles set gently on wood. | 0.22 s | -34.9 | -20.20 | -12.20 |
+| `door_wind.wav` | Soft latch click from `confirm.wav`, a quiet wood start from `creak.wav` (0.78 to 1.18 s) and a 1.16 s coastal wind gust cut from `wind.ogg` (1.00 to 2.18 s, 120 Hz to 4.5 kHz) with a smooth swell and exhale. | 1.25 s | -29.4 | -22.00 | -13.91 |
+| `paper_soft.wav` | `paper.wav` slowed to 82%, band-limited 140 Hz to 4.2 kHz, eased in over 35 ms and out over 115 ms for the final map fold. | 0.30 s | -39.3 | -22.60 | -14.55 |
+
+Three short procedural cues in `game/prologue/call_sounds.gd` complete the Chapter 6 set (`ward_bell`, 0.94 s five-strike wire-pulled call bell; `drip`, three seeded puddle-drop variants; `pencil_mark`, 0.24 s single graphite stroke).

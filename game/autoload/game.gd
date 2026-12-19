@@ -18,6 +18,7 @@ const START_MAP := "harbour"
 ## Visits beyond Greyhallow are saveable but have no town map pin.
 const VISITS := {
 	"barney_home": "res://maps/barney_home.tscn",
+	"grace_home": "res://maps/grace_home.tscn",
 	"vale_home": "res://maps/vale_home.tscn",
 	"fire_city": "res://maps/fire_city.tscn",
 	"fire_room": "res://maps/fire_room.tscn",

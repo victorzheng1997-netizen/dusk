@@ -1,5 +1,5 @@
 extends RefCounted
-## Players take Chapters 1 to 4 from New Game to the end, the way a person
+## Players take Chapters 1 to 6 from New Game to the end, the way a person
 ## would (play_bot.gd). Run with tools/playthrough.sh, not in the normal suite.
 
 const MP := preload("res://core/missing_progress.gd")
@@ -19,8 +19,8 @@ func test_mashing_player_gets_through_the_prologue():
 	bot.finish()
 
 
-## Straight to the end of Chapter 4: no detours, every fight fought.
-func test_hasty_player_finishes_chapters_one_to_four():
+## Straight to the end of Chapter 6: no detours, every fight fought.
+func test_hasty_player_finishes_chapters_one_to_six():
 	bot = PlayBot.new("user://test_playthrough_hasty.json")
 	await bot.start(true)
 	bot.begin("quay")
@@ -68,13 +68,14 @@ func test_hasty_player_finishes_chapters_one_to_four():
 	await _hasty_chapter_three()
 	await _hasty_chapter_four()
 	await _friday(false)
+	await _saturday(false)
 	bot.finish()
 
 
 ## Looks into everything, loses the first fight, upsets Gull once, takes
 ## every peaceful way, and quits and continues after each autosave, through
-## to the end of Chapter 4.
-func test_thorough_player_finishes_chapters_one_to_four():
+## to the end of Chapter 6.
+func test_thorough_player_finishes_chapters_one_to_six():
 	bot = PlayBot.new("user://test_playthrough_thorough.json")
 	await bot.start()
 	bot.begin("quay")
@@ -166,6 +167,7 @@ func test_thorough_player_finishes_chapters_one_to_four():
 	await _thorough_chapter_three()
 	await _thorough_chapter_four()
 	await _friday(true)
+	await _saturday(true)
 	bot.finish()
 
 
@@ -698,3 +700,36 @@ func _morning_errand() -> void:
 			await bot.follow()
 			if MP.step(Game.state) in ["letter", "ring_grace"]:
 				await bot.take("paper_phone")
+
+
+func _saturday(thorough: bool) -> void:
+	bot.begin("ch6 letter")
+	await bot.take("kennel_books", ["knew_offer_start"])
+	await bot.take("kennel_washhouse", ["knew_letter_stay" if thorough else "knew_letter_kettle",
+			"knew_letter_turn", "knew_letter_listened" if thorough else "knew_letter_quiet"])
+	await bot.relaunch()
+	await bot.take("kennel_books", ["knew_phone_lane" if thorough else "knew_phone_delay",
+			"knew_phone_family" if thorough else "knew_phone_papers"])
+	T.ok(Game.state.has_flag("knew_called"))
+	bot.begin("ch6 records")
+	await bot.go_through("kennels_out", "harbour")
+	await bot.go_through("town_road", "records")
+	await bot.take("paper_sam", ["knew_latch_turn"])
+	await bot.go_through("records_out", "harbour")
+	await bot.go_through("marsh_path", "marsh")
+	await bot.go_through("works_path", "cannery")
+	await bot.go_through("office_door", "office")
+	await bot.take("ledger", ["knew_staff_blank"])
+	T.ok(Game.state.has_flag("knew_staff") and Game.state.has_flag("knew_latch"))
+	await bot.go_through("office_out", "cannery")
+	bot.begin("ch6 ward")
+	await bot.take("knew_croft", ["knew_croft_tie", "knew_croft_bell", "knew_croft_alone",
+			"knew_croft_wait" if thorough else "knew_croft_stairs", "knew_croft_possible"])
+	T.eq(bot.h.map_id, "grace_home")
+	await bot.relaunch()
+	await bot.take("knew_grace", ["knew_grace_partial" if thorough else "knew_grace_direct",
+			"knew_grace_arm" if thorough else "knew_grace_door"])
+	T.eq(bot.h.map_id, "cannery", "Telling Grace goes straight out to the works")
+	await bot.take("knew_croft", ["knew_walk_glasses", "knew_walk_corner"])
+	await bot.relaunch()
+	T.ok(Game.state.has_flag("chapter_six_done") and not Game.busy, "Chapter 6 ends")

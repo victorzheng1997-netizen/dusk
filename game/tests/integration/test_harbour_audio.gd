@@ -159,6 +159,9 @@ func test_every_approved_piece_has_a_place():
 		["cottage", later, Score.ADA], ["bedroom", later, Score.ADA],
 		["marsh", later, Score.INQUIRY], ["cannery", later, Score.CANNERY],
 		["office", later, Score.OFFICE],
+		["fire_city", later, Score.CITY], ["fire_room", later, null],
+		["fire_flat", later, Score.ADA], ["vale_home", later, Score.HOME],
+		["grace_home", later, null],
 	]
 	# These two follow a story beat or a fight instead of a room.
 	var used := [Score.WICK, Score.BATTLE]
@@ -310,3 +313,22 @@ func test_gulls_call_only_when_nobody_is_talking():
 	T.ok(sound.gull.volume_db <= -20.0, "and a distant one")
 	Game.busy = old_busy
 	sound.free()
+
+
+func test_interview_room_clock_ticks_without_cottage_clock_flag():
+	var old_state := Game.state
+	var old_path := Game.save_path
+	Game.save_path = "user://test_fire_clock.json"
+	Game.new_game()
+	Game.state.set_flag("fire_started")
+	T.ok(not Game.state.has_flag("clock_wound"))
+	var room: Harbour = load(Game.map_path("fire_room")).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(room)
+	var sound := room.get_node("HarbourSound") as HarbourSound
+	T.ok(sound.has_clock and sound.terrain == "fire_room")
+	sound._process(0.1)
+	T.ok(sound.clock.playing, "Interview room wall clock ticks even if Ada's clock was never wound")
+	room.free()
+	DirAccess.remove_absolute(Game.save_path)
+	Game.save_path = old_path
+	Game.state = old_state

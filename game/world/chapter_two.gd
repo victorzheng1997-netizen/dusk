@@ -213,7 +213,7 @@ func open() -> void:
 
 ## Everyone is in place: the art side dresses the map for the time of day.
 func furnish() -> void:
-	var own := room.map_id in MAPS or room.map_id in ["practice", "west_road", "vale_home"]
+	var own := room.map_id in MAPS or room.map_id in ["practice", "west_road", "grace_home", "vale_home"]
 	# Chapter 1's maps keep their own look on the title and in the benchmark.
 	if not own and not (room.run_dialogue and room.map_id in REUSED and active(Game.state)):
 		return
@@ -445,6 +445,8 @@ func presence(npc: Npc) -> int:
 		return 1 if s.has_flag("trust_cards_ear") and not s.has_flag("trust_cards_reports") else 0
 	if npc.dlg_label == "trust_lad":
 		return 1 if s.has_flag("trust_signed") and not s.has_flag("chapter_five_done") else 0
+	if npc.dlg_label == "knew_croft":
+		return 0 if s.has_flag("chapter_six_done") else 1
 	if npc.dlg_label in ["trust_lane_steps", "trust_lane_counter"]:
 		return 1 if s.has_flag("trust_signed") and not s.has_flag("trust_nell_done") else 0
 	if room.map_id == "records" and npc.dlg_label == "paper_worker" and s.has_flag("trust_signed"):

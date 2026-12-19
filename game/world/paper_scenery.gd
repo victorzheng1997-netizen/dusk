@@ -31,7 +31,7 @@ func refresh(room: Harbour) -> void:
 func _build(room: Harbour) -> void:
 	var time: String = room.get_meta("paper_time","day")
 	var day := time == "day"
-	var inside := room.map_id in ["fire_room","fire_flat","barney_home","vale_home","practice","records","feed_room","kit_home","bedroom","cottage","office"]
+	var inside := room.map_id in ["fire_room","fire_flat","barney_home","grace_home", "vale_home","practice","records","feed_room","kit_home","bedroom","cottage","office"]
 	if day:
 		_daylight(room, inside, Game.state.has_flag("marsh_lead") and not Game.state.has_flag("missing_started"))
 	match room.map_id:
@@ -44,6 +44,7 @@ func _build(room: Harbour) -> void:
 			_prop("enamel_bowl",1.92,0,-0.54,true).name = "WaterDish"
 			$WaterDish.visible = Game.state.has_flag("fire_waiting") and Game.state.has_flag("missing_invited_wick")
 		"barney_home": _barney_home()
+		"grace_home": _grace_home()
 		"vale_home": _vale_home()
 		"practice": _practice()
 		"west_road": _west_road()
@@ -312,6 +313,19 @@ func _barney_home() -> void:
 		magnet.visible = photo.visible
 		$ShoppingList.visible = not photo.visible
 	_floor_art("props/rug_rag",0.48,-0.53,Vector2(2.91,1.58)).name = "BarneyRug"
+
+
+func _grace_home() -> void:
+	_interior(9.2,6,"whitewash","b8cdbe")
+	_window(-2.8,-2.8,true,1.1,true)
+	_window(-0.6,-2.8,true,1.0,true)
+	_prop("cottage_dresser",3.55,0,-2.55)
+	_prop("room_plant",2.55,0,-2.51)
+	_table(-2.8,-0.81,2.2)
+	_lamp(-3.55,0.83,-0.92,2.6)
+	_prop("cottage_note",-2.25,0.83,-0.64)
+	_prop("flat_phone",-2.9,0.83,-0.94)
+	_floor_art("props/rug_rag",0.35,-0.35,Vector2(3.2,1.8))
 
 
 func _vale_home() -> void:
