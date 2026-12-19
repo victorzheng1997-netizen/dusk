@@ -38,7 +38,7 @@ records_clerk(neutral): Twice. You'll want the backs as well.
 @goto trust_bill_vouchers
 
 === trust_bill_one
-> The receipt tells us what the vet took. Who received the money on both vouchers?
+rook(thinking): The receipt only shows what the vet took. Who got the money on the vouchers?
 @goto trust_bill_vouchers
 
 === trust_bill_two
@@ -50,7 +50,7 @@ records_clerk(neutral): Twice. You'll want the backs as well.
 @goto trust_bill_unread
 
 === trust_bill_unread
-> A replacement can be filed without paying out again. Check the back of each claim.
+rook(thinking): A replacement doesn't always mean a second payment. I need the back of each claim.
 @goto trust_bill_vouchers
 
 === trust_bill_solved
@@ -80,7 +80,7 @@ records_clerk(neutral): The copies are stamped if you need them again.
 @if trust_vale_done -> trust_vale_after
 kit(neutral): Coyle's put down a full week at yours. Could we check the dates?
 > A small grey muzzle rests in Mrs Vale's palm. She opens the arrivals book.
-kit(neutral): I'm looking for the week of the fourteenth.
+kit(neutral): I'm looking for the second week in March.
 * Hold the book steady for her. -> trust_vale_page
 
 === trust_vale_page
@@ -100,11 +100,11 @@ mrs_vale(neutral): Mind the step on your way back, both of you.
 
 === trust_vale_kit
 @if trust_vale_done -> trust_vale_kit_leave
-kit(neutral): Ask Mrs Vale about the week of the fourteenth.
+kit(neutral): Ask Mrs Vale about the second week in March.
 @end
 
 === trust_vale_kit_leave
-kit(neutral): I've got the pages copied. Let's head back to County Records.
+kit(neutral): I've got the pages copied. The treasurer's envelope has to go back to County Records.
 @end
 
 === trust_worker_ticket
@@ -151,7 +151,7 @@ worker(neutral): Not in here. Somewhere quieter later.
 === trust_cards_kennels
 @if trust_cards_ear -> trust_cards_kennels_wait
 > Kit lays the May ledger on the floor. The ward cards fill the desk.
-kit(neutral): Can you see any more from Coyle after Ada went to see the front pens?
+kit(neutral): After Ada saw the front pens, did Coyle bring her any more hurt animals?
 * Look down the May column. -> trust_cards_may
 
 === trust_cards_may
@@ -163,6 +163,7 @@ kit(neutral): Can you see any more from Coyle after Ada went to see the front pe
 === trust_cards_later
 @sound page
 > Dressings, stitches, a broken foreleg. The dates go on for years.
+rook(thinking): They stopped coming back to Ada. The ward kept taking them in.
 kit(worried): Wait. I know that number.
 > Kit takes a Christmas card from the drawer. A dog fills a sofa. Both ears stand up.
 kit(sad): He came back with his ear torn. Coyle said that's how they gave him back.
@@ -246,21 +247,21 @@ kit(neutral): Meet me at Ada's kitchen table. Bring that timetable.
 @goto trust_ferry_short
 
 === trust_ferry_short
-> Check both reports against the island sheets and the vehicle log.
+rook(thinking): One day isn't enough. Both reports have to match the log.
 @goto trust_ferry_dates
 
 === trust_ferry_sign
 > What can Rook put in writing?
 * Coyle signed the driver's name. -> trust_ferry_over
-* Driver denies signing; van stayed on island. -> trust_ferry_support
+* He never signed, and the van stayed put. -> trust_ferry_support
 
 === trust_ferry_over
-> We know whose name is on the page. Who saw somebody write it?
+rook(thinking): We know whose name is on the page. Who saw somebody write it?
 @goto trust_ferry_sign
 
 === trust_ferry_support
 @set trust_cards_reports
-> The driver disputes both reports. We can't identify the handwriting.
+> The driver disputes both reports. Nobody can say whose handwriting it is.
 > The Marsh Road driver didn't take over till years later.
 @sound paper
 > A return ticket slips from the folded timetable. Three weeks before Ada died.
@@ -300,7 +301,7 @@ kit(delighted): They both said to ring back after tea to hear how those two sett
 
 === trust_kitchen_circled
 @set trust_cards_done
-> Ring from the kennels after tea. Ask how the first night went.
+kit(neutral): We'll ring from the kennels after tea, once everything else is done.
 @end
 
 === trust_kitchen_done
@@ -396,7 +397,7 @@ lane(neutral): Soon as I passed that pipe, I couldn't see the steps for five min
 > Rook whistles. Wick comes bounding round the wall.
 @if trust_nell_counter_done -> trust_nell_steps_both
 > Rook shades the blind spot behind the wall onto Grace's map.
-rook(neutral): That doesn't mean anyone went through the doorway.
+rook(neutral): That doesn't mean anyone went in at the top of the steps.
 lane(neutral): No. Only means I couldn't swear nobody did.
 lane(neutral): Come inside the weigh office when you're ready. I'll pull the summer binder.
 @end
@@ -437,12 +438,12 @@ lane(neutral): I was on nights then. I never saw her. Only the search lamps on t
 
 === trust_nell_counter_rota
 rook(neutral): I'm not asking if you saw her. I'm asking who else was on shift with you.
-lane(neutral): M. Croft worked the ward. I was on the quay taking ice. Let me pull the binder.
+lane(neutral): Someone from the ward was on with me. I can't give you the name now. Let me pull the binder.
 @goto trust_nell_pull_binder
 
 === trust_nell_counter_route
 rook(neutral): I'm not asking if you saw her. Where were you working that night?
-lane(neutral): Steps and quay round. M. Croft worked the ward downstairs. Let me get the binder.
+lane(neutral): Steps and quay round. Somebody had the ward downstairs. Let me get the binder.
 @goto trust_nell_pull_binder
 
 === trust_nell_counter_second
@@ -457,7 +458,8 @@ lane(neutral): Lane. That's me. You've got the quay and the ward on the same she
 @goto trust_nell_sheet_ask
 
 === trust_nell_sheet_ask
-> 14 Aug. J. Aldridge 6am-6pm. T. Lane 6pm-6am. M. Croft 6pm-6am. R. Shaw 6am-6pm.
+> 14 August. J. Aldridge, 6 am to 6 pm. T. Lane, 6 pm to 6 am.
+> M. Croft, 6 pm to 6 am. R. Shaw, 6 am to 6 pm. Which two worked the night?
 * J. Aldridge and T. Lane. -> trust_nell_sheet_day
 * T. Lane and M. Croft. -> trust_nell_sheet_right
 * M. Croft and R. Shaw. -> trust_nell_sheet_morning
@@ -475,7 +477,7 @@ lane(neutral): Shaw didn't set foot in the yard till morning. Look for the night
 === trust_nell_sheet_right
 @set trust_nell_counter_done
 > Both Lane and M. Croft worked 6 pm to 6 am on 14 August. Rook copies the sheet.
-rook(thinking): Beside Croft's name there's a stamp. "Emergency treatments at Greyhallow Practice."
+> Beside Croft's name there's a stamp. "Emergency treatments at Greyhallow Practice."
 lane(neutral): I used to file the bills. The practice kept a book for those night calls.
 @if trust_nell_steps_done -> trust_nell_counter_both
 > Rook writes M. Croft's name into the notebook.
@@ -492,7 +494,7 @@ lane(neutral): That sheet makes it look like I stood on the steps all night. I d
 lane(neutral): Step outside by the cannery steps and I'll show you the bend by the wall.
 @end
 
-=== trust_nell_counter_done
+=== trust_nell_binder_closed
 > The summer shift binder sits closed on the corner of the desk.
 @end
 
@@ -607,8 +609,8 @@ rook(warm): Thanks for telling me.
 @sound telephone
 @if trust_family_blue -> trust_close_bakery
 > Somebody turns the television down at the other end.
-rook(neutral): Hello, it's Rook, Ada's friend. Did Ada say when she'd bring him round?
-family_man(neutral): After breakfast. I said we'd have to get him something to sleep on.
+rook(neutral): Hello, it's Rook, Ada's friend. Kit says Ada brought him round to you.
+family_man(neutral): After breakfast. I'd said we'd have to get him something to sleep on.
 rook(neutral): Did you?
 family_man(neutral): I got as far as the front door. There she was with an armful of blankets.
 kit(neutral): Ask him if she wanted them back.

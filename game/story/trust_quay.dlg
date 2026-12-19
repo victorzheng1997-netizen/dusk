@@ -2,12 +2,12 @@
 @if saw_breakwater -> trust_bout
 @set saw_breakwater
 @pose tug low
-> A walrus shoulders a skiff off the shingle. Ice breaks away in white curls.
+> A Breakwater shoulders a skiff off the shingle. Ice breaks away in white curls.
 deckhand(neutral): Good lad, Tug. Here you go.
 > A fish lands by his whiskers. Tug noses it aside.
 wick(curious): He's forgotten something.
 * Follow his gaze. -> trust_rope
-* Pick up the fish. -> trust_fish
+* Look at the fish. -> trust_fish
 
 === trust_fish
 > Wick sits very straight.
@@ -64,7 +64,7 @@ wick(happy): He wants me to do his belly.
 
 === trust_tug_walk
 @pose tug rise
-> Rook stops. Behind them, several hundredweight of walrus comes to a stop too.
+> Rook stops. Behind them, several hundredweight of Breakwater comes to a stop too.
 rook(neutral): How far does he usually come?
 deckhand(neutral): Depends where you're going.
 deckhand(neutral): Tell him his fish'll be here every Friday.

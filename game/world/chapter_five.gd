@@ -82,7 +82,7 @@ static func scene_for(map: String, label: String) -> String:
 	elif map == "cannery" and label == "trust_lane_steps":
 		return "trust_nell_steps"
 	elif map == "office" and label in ["trust_lane_counter", "ledger"]:
-		return "trust_nell_counter" if not s.has_flag("trust_nell_done") else "trust_nell_counter_done"
+		return "trust_nell_counter" if not s.has_flag("trust_nell_done") else "trust_nell_binder_closed"
 	elif map == "practice" and label in ["missing_vet", "missing_desk"]:
 		if s.has_flag("trust_nell_steps_done") and s.has_flag("trust_nell_counter_done"):
 			return "trust_nell_practice"

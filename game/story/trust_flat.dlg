@@ -108,7 +108,7 @@ rook(warm): In a minute.
 wick(happy): I'll warm your side up.
 @pose fire goodnight
 @sound bedding
-> Wick stretches out on Rook’s side of the bed.
+> Wick stretches out on Rook's side of the bed.
 @set trust_callback
 @end
 

@@ -8,7 +8,7 @@ foster_yard(neutral): Go on. Down you come.
 > Three steps down the ramp. At the bottom he turns and waits.
 @pose friday wait
 foster_yard(neutral): I'm here. I'm right behind you.
-kit(delighted): Looks like he’s made up his mind.
+kit(delighted): Looks like he's made up his mind.
 foster_yard(neutral): He slept on the landing outside my door. I nearly fell over him at six.
 @pose friday lead
 foster_yard(neutral): This is yours. I didn't want you short.
@@ -18,7 +18,7 @@ kit(neutral): Thanks for bringing him round.
 @sound paper
 > Works gate. Van out 8.00. In 8.10.
 > On the back, in pencil. Couldn't take him. Left him in the wash bay. Sorry.
-kit(sad): That's the driver's writing. He left it on my desk.
+kit(sad): That's the driver's writing. I found it under the phone after you rang off.
 rook(thinking): Couldn't take him. He doesn't say why.
 kit(sad): No.
 @if trust_wash_key -> trust_spare
@@ -113,6 +113,3 @@ wick(happy): It's Friday.
 wick(alert): The barrow's by the water. Just down from the kennels.
 @end
 
-=== trust_kit_signed
-kit(neutral): The gate slip's in there too. I kept a copy.
-@end

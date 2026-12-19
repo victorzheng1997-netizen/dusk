@@ -268,7 +268,7 @@ func test_lead_c_both_orders_and_routes():
 				T.ok(NELL_ALLOWED.any(func(ok): return ok in line), "%s: nothing puts Nell on the page: %s" % [why, line])
 			T.ok(Game.state.has_flag("trust_nell_done"))
 			T.ok(Fire.Previous.new()._lead("practice", "Nothing on the page mentions Nell"), "%s: practice lead" % why)
-			T.eq(Five.scene_for("office", "ledger"), "trust_nell_counter_done", "%s: the office binder stays closed" % why)
+			T.eq(Five.scene_for("office", "ledger"), "trust_nell_binder_closed", "%s: the office binder stays closed" % why)
 			rig._done()
 
 
