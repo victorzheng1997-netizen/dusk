@@ -371,6 +371,9 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 	if s.has_flag("chapter_five_done"):
 		var fam := "above the bakery" if s.has_flag("trust_family_blue") else "by the school"
 		leads.kennels[2] = "Kit told me about the shift swap. We rang the family %s; Ada's green blanket is still with them." % fam
+		if not s.has_flag("trust_other_family_rang"):
+			var other := "by the school" if s.has_flag("trust_family_blue") else "above the bakery"
+			leads.kennels[2] += " Kit still has the number for the family %s." % other
 	elif s.has_flag("trust_signed") and preload("res://world/chapter_five.gd").ready_to_close(s):
 		leads.kennels[2] = "Meet Kit at the kennels to make the call after tea."
 	elif s.has_flag("trust_cards_done"):

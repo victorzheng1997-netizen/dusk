@@ -319,8 +319,28 @@ func test_close_plays_the_swap_and_the_call():
 
 		room = await _continue(rig, "%s chapter finished" % family)
 		T.eq(room.map_id, "kennels")
+		var other := "by the school" if family == "blue" else "above the bakery"
+		T.ok(lead._lead("kennels", "Kit still has the number for the family " + other), "%s: the other family waits" % family)
+
+		# The other family stays a phone call away, and the close never replays.
 		Game.state.log.clear()
-		await _talk(rig, room, "paper_kit", [])
+		var later := "trust_close_later"
+		var menus := await _talk(rig, room, "paper_kit", [later])
+		var ring := "trust_other_school" if family == "blue" else "trust_other_bakery"
+		T.eq(menus, [[ring, later]], "%s: only the other family is offered" % family)
 		T.ok(not _said(SWAP), "%s: the close never replays" % family)
+		T.ok(not Game.state.has_flag("trust_other_family_rang"), "%s: not now rings nobody" % family)
+
+		Game.state.log.clear()
+		await _talk(rig, room, "paper_kit", [ring])
+		T.ok(Game.state.has_flag("trust_other_family_rang"))
+		T.ok(_said("That sounds about right"), "%s: the other family's call plays" % family)
+		T.ok(not _said(GREEN_CALL) and not _said(BLUE_CALL), "%s: only one family has the green blanket" % family)
+		T.ok(not lead._lead("kennels", "Kit still has the number"), "%s: case file drops the other number" % family)
+
+		Game.state.log.clear()
+		menus = await _talk(rig, room, "paper_kit", [])
+		T.eq(menus, [], "%s: nothing more to ring" % family)
+		T.ok(_said("The green blanket. Of all things."))
 		T.ok(Game.state.has_flag("chapter_five_done"))
 		rig._done()

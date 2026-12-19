@@ -640,6 +640,39 @@ kit(neutral): We looked everywhere for that.
 @end
 
 === trust_close_done
+@if trust_other_family_rang -> trust_close_after
+kit(neutral): The other number's still on the timetable. Shall we ring them too?
+* [trust_family_green] Ring the family above the bakery. -> trust_other_bakery
+* [trust_family_blue] Ring the family by the school. -> trust_other_school
+* Not now. -> trust_close_later
+
+=== trust_close_later
+kit(neutral): It'll keep. They're not going anywhere.
+@end
+
+=== trust_other_school
+@set trust_other_family_rang
+@sound telephone
+> Somebody turns the television down at the other end.
+rook(neutral): Hello, it's Rook, Ada's friend. Kit says Ada brought him round to you.
+family_man(neutral): After breakfast. She had an armful of blankets for him.
+kit(neutral): Was there a green one?
+family_man(neutral): Grey ones. He's chewed the corner off one already.
+kit(delighted): That sounds about right.
+@end
+
+=== trust_other_bakery
+@set trust_other_family_rang
+@sound telephone
+> A bell jingles at the other end of the line.
+bakery_woman(neutral): Sorry, I've got flour all over the phone. What did you want to know?
+rook(neutral): Hello, it's Rook. How did she settle in that first night?
+bakery_woman(neutral): Slept through. Ada brought a pile of old towels before breakfast.
+bakery_woman(neutral): She sleeps on them by the ovens now. Warmest spot in the house.
+kit(delighted): That sounds about right.
+@end
+
+=== trust_close_after
 kit(delighted): The green blanket. Of all things.
 @end
 
