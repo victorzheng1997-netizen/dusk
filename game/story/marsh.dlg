@@ -154,7 +154,7 @@ rook(thinking): Midnight. Hang on, Wick. Let's put Tobias's account beside Ada's
 rook(neutral): The night Ada died, were you here at midnight?
 ferris(neutral): Ten till six, same as tonight. Why?
 rook(neutral): Someone saw a light on the pier at midnight. That's the time Ada wrote down. Look.
-> Ferris reads Ada's note twice before handing it back.
+> He reads Ada's note twice before handing it back.
 ferris(weary): Someone else saw it?
 rook(neutral): You saw the lamp?
 @pose ferris watch_works
@@ -203,8 +203,8 @@ rook(neutral): So you clocked him out?
 @goto gate_admission
 
 === gate_signatures
-> The same signature on every card. Ferris.
 @set knows_ferris
+> The same signature on every card. Ferris.
 rook(wary): Ferris, these are all yours.
 ferris(weary): My brother works with the kid on the steps. If I left his card blank, he'd lose a night's pay.
 rook(neutral): And the others?

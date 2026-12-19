@@ -53,6 +53,7 @@ func test_friends_at_home_stand_about_the_kitchen_and_can_come_along():
 	h.rook.face_toward(here[0].global_position)
 	T.eq(h._interaction_target().label, "home_tinclaw")
 	T.eq(h.action_for(h._interaction_target()), "Approach")
+	T.eq(h.name_for(h._interaction_target()), "Crumb", "friends go by their own names")
 	h.play_scene("home_tinclaw")
 	for i in 400:
 		if h.pause_menu.is_open():

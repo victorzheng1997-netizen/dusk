@@ -319,6 +319,10 @@ func _interaction_target() -> Dictionary:
 	return {} if best_label == "" else {"label": best_label, "actor": best_actor, "spot": best_spot}
 
 
+## Creatures and animals in the story: Confirm walks up to them.
+const APPROACH := ["gull", "ring", "paper_w42", "paper_dog", "spar_moss", "spar_tug"]
+
+
 ## The word beside the key: what Confirm does to this target.
 func action_for(target: Dictionary) -> String:
 	if target.label == "west_sign" and Game.state.has_flag("fire_calls"):
@@ -332,7 +336,7 @@ func action_for(target: Dictionary) -> String:
 		return "Rest"
 	if target.label == "inn_regulars":
 		return "Listen"
-	if target.label in ["gull", "ring", "paper_w42", "paper_dog", "spar_moss", "spar_tug"] or target.label.begins_with("wild_") \
+	if target.label in APPROACH or target.label.begins_with("wild_") \
 			or target.label.begins_with(Residents.LABEL):
 		return "Approach"
 	return "Talk" if target.actor else "Examine"
@@ -340,15 +344,48 @@ func action_for(target: Dictionary) -> String:
 
 ## Who Confirm would talk to, as Rook knows them, for the line over the
 ## prompt: "Kit", or "Night watchman" before Rook learns Ferris's name.
-## Empty for things, creatures and anyone without a speaker entry.
+## Friends at Ada's go by their own names and wild ones by their kind, once
+## it's in the Field Guide. Empty for things and anyone without a name.
 func name_for(target: Dictionary) -> String:
 	var who: Walker = target.get("actor")
-	if who == null or action_for(target) != "Talk":
+	if who == null:
 		return ""
-	var id := "wick" if who == wick else GameData.speaker_for_sprite(who.frames_dir.get_file())
+	match action_for(target):
+		"Talk":
+			var id := speaker_of(who)
+			return GameData.speaker_name(id, Game.state) if id != "" else ""
+		"Approach":
+			return _creature_name(target.label, who)
+	return ""
+
+
+## Their entry in speakers.json: set as meta "speaker" where someone wears
+## another person's sprite, otherwise found from the sprite folder.
+func speaker_of(who: Walker) -> String:
+	if who == wick:
+		return "wick"
 	if who.has_meta("speaker"):
-		id = who.get_meta("speaker")
-	return GameData.speaker_name(id, Game.state) if id != "" else ""
+		return who.get_meta("speaker")
+	return GameData.speaker_for_sprite(who.frames_dir.get_file())
+
+
+func _creature_name(label: String, who: Walker) -> String:
+	var home := Residents.species_at(label)
+	if home != "":
+		for c: Creature in Game.state.resting:
+			if c.species_id == home:
+				return c.own_name()
+		return ""
+	if label.begins_with("spar_"):
+		var id := speaker_of(who)
+		return GameData.speaker_name(id, Game.state) if id != "" else ""
+	# The ring and the dogs in the pens stay unnamed: what they are is the story.
+	var kind: String = who._species() if who is Npc else ""
+	if label == "gull":
+		kind = "gull"
+	if kind == "" or not DlgRunner.holds(Game.state, "seen_" + kind):
+		return ""
+	return GameData.species(kind).get("name", kind.capitalize())
 
 
 func _flat(v: Vector3) -> Vector2:

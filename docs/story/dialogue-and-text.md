@@ -19,7 +19,7 @@ That answers the practical question and leaves the player to imagine Ada negotia
 
 * Put essential facts on every route that needs them. A player can wonder who carried the lamp. They should understand where it was seen and why the time matters.
 * Let people name things. Introduce a local through a relationship, such as “Ada's cousin. Lettie Morrow.” Give an unfamiliar form number a human meaning on first use.
-* Someone Rook has never met goes by what Rook can see, such as “Night watchman”, until their name comes up. Give them a `"stranger"` description in `game/data/speakers.json` and write `@set knows_<id>` on the line where Rook learns the name. The dialogue label and the name over the Talk prompt change from that line on. Most of the town knew Rook as a child, so check the character sheet before making someone a stranger.
+* Someone Rook has never met goes by what Rook can see, such as “Night watchman”, until their name comes up. Give them a `"stranger"` description in `game/data/speakers.json` and write `@set knows_<id>` on the line where Rook learns the name. The dialogue label and the name over the Talk prompt change from that line on. Most of the town knew Rook as a child, so check the character sheet before making someone a stranger. A test fails if a line, narration, menu option or clue names them before that `@set`.
 * Use the town's everyday vocabulary. Quay, kennels, shift bell and biscuit tin belong here. Test any word that a player needs to understand to act. Keep the place specific without forcing an accent, period diction or fashionable slang.
 * Rook is gender-neutral. Use Rook or they/them. Wick is she/her. Keep names consistent across portraits, dialogue, objects, clues and menus. No em or en dashes in project writing.
 

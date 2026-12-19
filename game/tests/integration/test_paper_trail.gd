@@ -609,6 +609,10 @@ func test_marsh_road_wildlife():
 		T.eq(npc._species(), id)
 		T.ok(HarbourLayout.ARENAS.has("wild_" + id), id)
 		T.eq(h.action_for({"label": "wild_" + id, "actor": npc}), "Approach")
+		T.eq(h.name_for({"label": "wild_" + id, "actor": npc}), "", "%s isn't in the Field Guide yet" % id)
+		Game.state.set_flag("saw_" + id)
+		T.eq(h.name_for({"label": "wild_" + id, "actor": npc}), GameData.species(id).name, "then it goes by its kind")
+		Game.state.set_flag("saw_" + id, false)
 	h.battle.autoplay = "win"
 	h.battle.text_time = 0
 	h.battle.battle_seed = 2
