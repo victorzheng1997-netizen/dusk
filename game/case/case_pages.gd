@@ -112,10 +112,26 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		notes.append(_person("haarmoth", "Haarmoth, Wind / Dark", "Feels like rain on the brim of my hat. I keep checking the sky."))
 	elif s.has_flag("saw_haarmoth"):
 		notes.append(_person("haarmoth", "Wind / Dark", "Flies off when I move.", "neutral", "Haarmoth"))
+	if "breakwater" in party:
+		notes.append(_person("breakwater", "Breakwater, Ice", "The crew still bring Tug a fish every Friday."))
+	elif s.has_flag("saw_breakwater"):
+		notes.append(_person("breakwater", "Ice", "By the water below the kennels.", "neutral", "Breakwater"))
 	if "cairnram" in party:
 		notes.append(_person("cairnram", "Cairnram, Nature / Rock", "Wick keeps looking back to see if Moss is still copying her."))
 	elif s.has_flag("saw_cairnram"):
 		notes.append(_person("cairnram", "Nature / Rock", "On the bank by the marsh gate. Took a step every time Wick did.", "neutral", "Cairnram"))
+	if s.has_flag("trust_nell_met_porter"):
+		var lane := "Worked the cannery steps and quay the night Nell disappeared."
+		if s.has_flag("trust_nell_steps_done") and s.has_flag("trust_nell_counter_done"):
+			lane = "Marked the blind spot behind the wall and pulled the 14 August shift sheet with M. Croft."
+		elif s.has_flag("trust_nell_steps_done"):
+			lane = "Marked the blind spot behind the yard wall where the cannery steps vanish."
+		elif s.has_flag("trust_nell_counter_done"):
+			lane = "Worked the 14 August night shift on the quay while M. Croft worked the ward."
+		notes.append(_person("lane", "Former night porter", lane))
+	if s.has_flag("trust_vale_done"):
+		notes.append(_person("mrs_vale", "Foster carer",
+				"Her arrivals book is blank for the week Coyle claimed seven nights. She was in hospital."))
 	if file.has_clue("punch_cards"):
 		var note := "Punched every card at six. Last saw half the crew at supper."
 		if s.has_flag("ded_shift"):
@@ -311,7 +327,11 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 			leads.west_road[2] = "A yellow thread under the lining. The photograph shows where it caught."
 	if s.has_flag("missing_stitches"):
 		leads.kennels[2] = "Grace recognised her small stitches. Ada sewed the scrap into the coat."
-	if s.has_flag("fire_waiting"):
+	if s.has_flag("trust_signed"):
+		leads.kennels[2] = "The dog went home with his carer. Kit signed her statement for the county inspector."
+	elif s.has_flag("trust_callback"):
+		leads.kennels[2] = "The dog is safe with Kit. The woman is bringing a ramp to collect him."
+	elif s.has_flag("fire_waiting"):
 		leads.kennels[2] = "The long-legged dog hasn’t arrived. Kit will ring the gatehouse, then call the woman back."
 	elif s.has_flag("fire_calls"):
 		leads.kennels[2] = "Kit will ring the flat from work tonight."
@@ -321,6 +341,27 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 		leads.barney_home[2] = "Barney's puppy picture is on the fridge."
 	if s.has_flag("missing_poster"):
 		leads.records[2] = "Nell's first poster lists a blue cardigan and grey socks. Nothing about her hair."
+	if s.has_flag("trust_bill_done"):
+		leads.records[2] = "Bill 906 was reimbursed twice (transfers 2146 and 2381). Mrs Vale's week was blank. Kit copied blue ticket 318."
+	elif s.has_flag("trust_vale_done"):
+		leads.records[2] = "Bill 906 was reimbursed twice. Mrs Vale's arrivals book is blank for the week Coyle claimed."
+	elif s.has_flag("trust_bill_paid"):
+		leads.records[2] = "Bill 906 paid once to the practice, reimbursed twice to Coyle (2146 and 2381). Check Mrs Vale's book."
+	if s.has_flag("trust_vale_done") or s.map == "vale_home":
+		leads.vale_home = ["Mrs Vale’s house", "trust_vale_done",
+				"Arrivals book blank for the week Coyle claimed seven nights. She was in hospital."]
+	if s.has_flag("trust_nell_done"):
+		leads.practice[2] = "14 August daybook: M. Croft treated K03 (Barney) in the lower ward. Nothing on the page mentions Nell."
+	if s.has_flag("chapter_five_done"):
+		var fam := "above the bakery" if s.has_flag("trust_family_blue") else "by the school"
+		leads.kennels[2] = "Kit told me about the shift swap. We rang the family %s; Ada's green blanket is still with them." % fam
+	elif s.has_flag("trust_cards_done"):
+		var fam := "above the bakery" if s.has_flag("trust_family_blue") else "by the school"
+		leads.kennels[2] = "Torn ear disputed, April driver on the island both days, and cancelled orders matched. Ring the family %s after tea." % fam
+	elif s.has_flag("trust_cards_reports"):
+		leads.kennels[2] = "Former driver denies signing 3 and 11 April; his van stayed on the island. Ada's timetable matches Barney's fridge list."
+	elif s.has_flag("trust_cards_ear"):
+		leads.kennels[2] = "Family surrendered their dog healthy on Tuesday, not Friday. Former driver denies signing both April reports."
 	for id in leads:
 		var lead: Array = leads[id]
 		if s.has_flag(lead[1]) or where == id:

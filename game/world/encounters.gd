@@ -24,7 +24,7 @@ func fight(battle_id: String) -> void:
 		sound.score.in_battle = true
 		room.battle.settled.connect(sound.score.settle, CONNECT_ONE_SHOT)
 		# A creature standing in the yard becomes the fighter itself.
-		var is_animal: bool = battle_id in ["ring", "spar_moss"] or data.get("wild", false)
+		var is_animal: bool = battle_id in ["ring", "spar_moss", "spar_tug"] or data.get("wild", false)
 		var npc := room.find_npc(battle_id) if is_animal else room.actor_named(data.get("opponent", "")) as Npc
 		if npc and is_animal:
 			npc.hide()
@@ -32,7 +32,7 @@ func fight(battle_id: String) -> void:
 		result = await room.battle.start(room.stage)
 		sound.score.in_battle = false
 		await room.stage.exit()
-		if npc and is_animal and (battle_id in ["ring", "spar_moss"] or result in ["left", "lost"]):
+		if npc and is_animal and (battle_id in ["ring", "spar_moss", "spar_tug"] or result in ["left", "lost"]):
 			npc.show()
 	var label := Game.handle_battle_end(battle_id, result)
 	if result == "lost":

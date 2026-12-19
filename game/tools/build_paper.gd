@@ -24,6 +24,16 @@ const MAPS := {
 			{"name": "Barney", "label": "missing_dog", "frames": "barney", "pos": Vector3(-0.36, 0, -0.58), "facing": "right", "shadow": "creature"},
 		],
 	},
+	"vale_home": {
+		"bounds": [-4.6, -3.0, 4.6, 3.0], "spawn": Vector3(0, 0, 2.18), "outdoor": false,
+		"camera": {"fov": 22.5, "distance": 18.5, "pitch": 33.0, "x": Vector2(-0.4, 0.4), "z": Vector2(-1.1, -0.5), "ahead": -1.2},
+		"solids": [["Dresser", -4.6, -3.0, -2.6, -2.27, 2.1], ["Table", -4.2, -1.5, -2.0, -0.42, 0.83]],
+		"spots": [["vale_out", 0, 2.9, 2.1, 0.5]],
+		"cast": [
+			{"name": "MrsVale", "label": "trust_vale", "frames": "carer", "pos": Vector3(-1.15, 0, -0.95), "facing": "right"},
+			{"name": "Kit", "label": "trust_vale_kit", "frames": "kit", "pos": Vector3(2.1, 0, 0.72), "facing": "left"},
+		],
+	},
 	"west_road": {
 		"bounds": [-7.0, -3.5, 7.0, 3.5], "spawn": Vector3(5.7, 0, 2.1), "facing": "left", "outdoor": true,
 		"camera": {"fov": 24.0, "distance": 22.0, "pitch": 30.0, "x": Vector2(-1.7, 1.7), "z": Vector2(-1.6, -0.4), "ahead": -1.3},

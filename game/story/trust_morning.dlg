@@ -1,0 +1,114 @@
+=== trust_morning
+@card Friday morning   /   Greyhallow
+@pose friday yard
+> By the time the bus pulls in, there's a car outside Ada's kennels.
+foster_yard(neutral): Go on. Down you come.
+@pose friday steps
+@beat 1200
+> Three steps down the ramp. At the bottom he turns and waits.
+@pose friday wait
+foster_yard(neutral): I'm here. I'm right behind you.
+kit(delighted): Looks like he’s made up his mind.
+foster_yard(neutral): He slept on the landing outside my door. I nearly fell over him at six.
+@pose friday lead
+foster_yard(neutral): This is yours. I didn't want you short.
+kit(neutral): Thanks for bringing him round.
+@pose friday office
+> After the car goes, Kit takes a folded slip from her coat pocket.
+@sound paper
+> Works gate. Van out 8.00. In 8.10.
+> On the back, in pencil. Couldn't take him. Left him in the wash bay. Sorry.
+kit(sad): That's the driver's writing. He left it on my desk.
+rook(thinking): Couldn't take him. He doesn't say why.
+kit(sad): No.
+@if trust_wash_key -> trust_spare
+rook(neutral): Ten minutes. Same as the gatehouse said.
+@goto trust_walk
+
+=== trust_spare
+@pose kit key
+> There's a new key on Kit's ring.
+kit(neutral): Wash bay. I took the spare off the board this morning.
+@goto trust_walk
+
+=== trust_walk
+kit(neutral): Will you walk up to the works with me?
+rook(concerned): I'm not supposed to be working.
+kit(neutral): I'm not asking you to work. I want somebody with me when I write it down.
+@if kit_private_note -> trust_known_pier
+@if missing_private_account -> trust_known_pier
+@if kit_partial -> trust_partial
+kit(guarded): The day Ada died she rang me. She wanted me at the pier at midnight. She didn't say why.
+@goto trust_coyle
+
+=== trust_partial
+kit(guarded): You know Ada wanted me at the pier. I didn't tell you what I did after she rang.
+@goto trust_coyle
+
+=== trust_coyle
+kit(guarded): I went to Coyle for an hour off. He asked how long I'd be.
+kit(sad): I told him where she'd be waiting. I told him what time.
+kit(sad): He said no. I rang her back. I couldn't get her to pick up.
+rook(concerned): Have you told anyone else?
+kit(neutral): Nobody who wrote it down.
+kit(neutral): I signed in that night. There's a register at the counter.
+rook(neutral): Then I'll go and ask for it.
+kit(neutral): I'm not waiting for you to say it's all right. I'm going to start writing.
+rook(warm): I wasn't going to stop you.
+@card At the works
+> The clerk covers the other names with a ruler.
+> Ward register. The night Ada died. Kit signed in at ten. The next line is the morning shift.
+@set trust_counter
+@goto trust_statement
+
+=== trust_known_pier
+@sound page
+> Kit takes the ward register out of a bag.
+kit(guarded): I'm putting it back before he notices.
+rook(concerned): Kit, that's his book.
+kit(neutral): It's the ward's book.
+rook(neutral): I've still got what you told me.
+kit(neutral): You wrote that. I want this one in my words.
+> The night Ada died. Kit's signature at ten. The next line is the morning shift.
+rook(neutral): It puts you at the desk at ten. It doesn't say where you were after.
+kit(neutral): I know. That's why I'm writing the rest.
+@card At the works
+> Kit slides the register back across the counter.
+@set trust_returned
+@goto trust_statement
+
+=== trust_statement
+@sound paper
+> Kit picks up an envelope for the county inspector.
+@card Back at the kennels
+@pose kit fidget
+> Kit pushes a sheet of paper across the desk.
+kit(neutral): Would you read that back to me?
+rook(neutral): “I told Coyle that Ada was meeting me at the end of the pier at midnight. He wouldn't let me leave the ward.”
+kit(neutral): Go on.
+rook(neutral): “Last night I saw a dog into the van. I didn't know he'd come back till the woman who was expecting him rang.”
+@pose props pencil
+kit(worried): I've put that wrong. I still didn't know then.
+@pose props ask
+* Hand Kit the pencil. -> trust_sign
+
+=== trust_sign
+@pose props pass
+@beat 620
+@sound pen
+kit(neutral): “The man on the gate found him in the wash bay after I rang.”
+> Kit signs the page and seals the envelope.
+kit(neutral): I'll post it on my way home. Go on, you've got company.
+wick(alert): I can hear the fish barrow.
+rook(wry): You can hear that from here?
+wick(happy): It's Friday.
+@set trust_signed
+@end
+
+=== trust_quay_hint
+wick(alert): The barrow's by the water. Just down from the kennels.
+@end
+
+=== trust_kit_signed
+kit(neutral): The gate slip's in there too. I kept a copy.
+@end

@@ -10,7 +10,7 @@ signal pose_reached(pose: String)
 const WINDUP := 0.16
 const FLIGHT := 0.4
 const LUNGE := 0.22
-const STRIKES := ["lunge", "pinch", "peck", "kiln_heave", "bramble_rush", "slate_charge", "springheel", "thornbound", "dive", "swoop", "pry"]
+const STRIKES := ["lunge", "pinch", "peck", "kiln_heave", "bramble_rush", "slate_charge", "springheel", "thornbound", "dive", "swoop", "pry", "rime_shove", "breaker_wall"]
 const BRACES := ["hold_fast", "shell_up", "smouldercoat", "shelter"]
 const FILL := 4.4
 ## Where two on a side stand, from the centre of the arena. The first friend
@@ -361,8 +361,8 @@ func _attack(s: BattleFighter, target: BattleFighter, move: String, hit: bool) -
 			t.tween_callback(_scuff.bind(s, -s.forward, 5, 0.6))
 		t.tween_property(s, "position", s.home + s.forward * reach, travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		var hop := 0.0
-		if move not in ["pinch", "kiln_heave", "pry"] and not DROPS.has(move):
-			hop = 0.42 if move in ["peck", "springheel"] else (0.12 if move == "slate_charge" else 0.15)
+		if move not in ["pinch", "kiln_heave", "pry", "rime_shove"] and not DROPS.has(move):
+			hop = 0.42 if move in ["peck", "springheel"] else (0.12 if move in ["slate_charge", "breaker_wall"] else 0.15)
 		t.parallel().tween_method(func(u: float): s.lift(hop * 4.0 * u * (1.0 - u) + height * (1.0 - u * u)), 0.0, 1.0, travel)
 		t.tween_callback(_scuff.bind(s, s.forward, 4))
 	t.tween_callback(pose_reached.emit.bind(s.tag("attack")))

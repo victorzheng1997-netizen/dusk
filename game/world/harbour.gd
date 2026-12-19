@@ -18,6 +18,7 @@ const PLACES := {
 	"fire_room": preload("res://world/places/fire_city.gd"),
 	"fire_flat": preload("res://world/places/fire_city.gd"),
 	"barney_home": preload("res://world/places/barney_home.gd"),
+	"vale_home": preload("res://world/places/paper_place.gd"),
 	"harbour": preload("res://world/places/quay.gd"),
 	"churchyard": preload("res://world/places/churchyard.gd"),
 	"chapel": preload("res://world/places/chapel.gd"),
@@ -333,7 +334,7 @@ func action_for(target: Dictionary) -> String:
 		return "Listen"
 	if target.label == "wick_idle":
 		return "Talk to Wick"
-	if target.label in ["gull", "ring", "paper_w42", "paper_dog", "spar_moss"] or target.label.begins_with("wild_") \
+	if target.label in ["gull", "ring", "paper_w42", "paper_dog", "spar_moss", "spar_tug"] or target.label.begins_with("wild_") \
 			or target.label.begins_with(Residents.LABEL):
 		return "Approach"
 	return "Talk" if target.actor else "Examine"
@@ -358,6 +359,16 @@ func step_on(body: Node3D, t: Trigger) -> void:
 func dialogue_pose(actor: String, pose: String) -> void:
 	if actor == "fire" and pose in ["barney_home", "west_road", "fire_city", "fire_room", "fire_flat"]:
 		set_meta("fire_trip", pose)
+		return
+	if actor == "trust" and pose in ["vale_home", "records"]:
+		set_meta("trust_trip", pose)
+		return
+	if actor == "friday":
+		if pose == "yard":
+			var yard := preload("res://world/friday_yard.gd").new()
+			yard.name = "FridayYard"
+			add_child(yard)
+		get_node("FridayYard").play(self, pose)
 		return
 	if actor == "props":
 		acting.props(pose)

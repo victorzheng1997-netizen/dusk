@@ -10,7 +10,7 @@ const PACE := {
 	"toll": [0.24, 0.6], "shelter": [0.16, 0.3], "thick_fog": [0.24, 0.56], "drowse": [0.24, 0.56],
 }
 ## How long the first half of a two-round move takes.
-const WIND_UP := {"climb": 0.45, "deep_breath": 0.6, "stamp_twice": 0.86}
+const WIND_UP := {"climb": 0.45, "deep_breath": 0.6, "stamp_twice": 0.86, "rime_swell": 0.72}
 ## These carry the only light, so the soft fill drops back further.
 const DARK := ["black_flame", "toll"]
 const RISE := 0.22          # how far it pulls up before a dive, in metres
@@ -54,6 +54,10 @@ func gather(s: BattleFighter, move: String, time: float) -> void:
 			_fx.scuff(s.position, s.forward, 5, false, 0.6)
 		"thick_fog", "drowse":
 			_draw_in(["@dust"], s.position + Vector3.UP * 0.5 + FRONT, 8, 0.6, time)
+		"rime_swell":
+			_draw_in(["@splash_2", "@dust", "@splash_1"], s.position + Vector3.UP * 0.58 + FRONT, 11, 0.85, time)
+			_fx.scuff(s.position + s.forward * 0.35, s.forward, 6, true, 0.55)
+			_fx._glow(mouth, mouth + s.forward * 0.2, BattleEffects.SEA, 1.3, time)
 
 
 func _draw_in(keys: Array, at: Vector3, count: int, from: float, time: float) -> void:

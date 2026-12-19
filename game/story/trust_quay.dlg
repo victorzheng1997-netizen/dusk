@@ -1,0 +1,78 @@
+=== spar_tug
+@if saw_breakwater -> trust_bout
+@set saw_breakwater
+@pose tug low
+> A walrus shoulders a skiff off the shingle. Ice breaks away in white curls.
+deckhand(neutral): Good lad, Tug. Here you go.
+> A fish lands by his whiskers. Tug noses it aside.
+wick(curious): He's forgotten something.
+* Follow his gaze. -> trust_rope
+* Pick up the fish. -> trust_fish
+
+=== trust_fish
+> Wick sits very straight.
+rook(wry): Don't even think about it.
+wick(neutral): I was going to point out the rope.
+@goto trust_rope
+
+=== trust_rope
+> A loose towline trails in the water. Tug lifts it between his tusks.
+* Make the line fast. -> trust_moor
+
+=== trust_moor
+@pose tug rise
+> Tug noses the knot. Only then does he take the fish.
+deckhand(neutral): Used to do six of those before lunch. Fridays he comes down to see if we're coping.
+rook(neutral): And are you?
+deckhand(neutral): You saw us.
+@goto trust_bout
+
+=== trust_bout
+@pose tug rise
+deckhand(neutral): Fancy giving him a round? He'll be asking till tea.
+* Try a practice bout. -> trust_spar
+* Take him for a walk instead. -> trust_tug_walk
+* Come back later. -> trust_later
+
+=== trust_later
+wick(neutral): Save us a fish.
+@end
+
+=== trust_spar
+@set sparred_breakwater
+@battle spar_tug
+
+=== trust_tug_lose
+> Tug tows Wick back by the collar.
+wick(uneasy): I had him until the swimming bit.
+@goto trust_retry
+
+=== trust_tug_stop
+rook(warm): Enough for today?
+wick(neutral): Ask me when I've got the water out of my ears.
+@goto trust_retry
+
+=== trust_retry
+* Try again. -> trust_spar
+* Take him for a walk instead. -> trust_tug_walk
+
+=== trust_tug_win
+@pose tug low
+> Tug rolls onto his side. Wick noses a patch of frost off his shoulder.
+wick(happy): He wants me to do his belly.
+@goto trust_tug_walk
+
+=== trust_tug_walk
+@pose tug rise
+> Rook stops. Behind them, several hundredweight of walrus comes to a stop too.
+rook(neutral): How far does he usually come?
+deckhand(neutral): Depends where you're going.
+deckhand(neutral): Tell him his fish'll be here every Friday.
+@befriend breakwater 14
+@set breakwater_befriended
+@set tug_done
+@end
+
+=== trust_after_tug
+wick(curious): Would Tug notice if we had a little bit of his fish?
+@end

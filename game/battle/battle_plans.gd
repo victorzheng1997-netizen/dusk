@@ -60,6 +60,8 @@ static func _worth_it(id: String, u: BattleRules.Unit, r: BattleRules, already: 
 	if m.get("then", "") != "":
 		return not m.then in already
 	if m.get("self", "") == "Braced":
+		if already.any(func(a): return GameData.move(a).get("self", "") == "Braced"):
+			return false
 		return r.round_no > 1 and u.open == 0 and u.guard < u.full_guard
 	if m.get("gives", "") != "":
 		return r.friends().any(func(f): return f.status != m.gives)

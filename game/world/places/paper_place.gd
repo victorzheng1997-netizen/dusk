@@ -4,7 +4,7 @@ extends Place
 ## ChapterTwo, which every map asks first. This sets the sound and what
 ## Wick talks about, and handles the fights.
 
-const INDOORS := ["practice", "records", "feed_room", "kit_home"]
+const INDOORS := ["practice", "records", "feed_room", "kit_home", "vale_home"]
 
 
 func _init(harbour: Harbour) -> void:

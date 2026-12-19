@@ -45,6 +45,7 @@ const DOORS := {
 	"pen_out": ["marsh_road", Vector3(14.6, 0, 2.2), Vector2.LEFT, "Marsh Road"],
 	"feed_door": ["feed_room", Vector3.INF, Vector2.UP, "Feed room"],
 	"feed_out": ["marsh_pen", Vector3(6.9, 0, 0.5), Vector2.DOWN, "Outside"],
+	"vale_out": ["records", Vector3(0.0, 0, 2.2), Vector2.UP, "County Records"],
 }
 
 

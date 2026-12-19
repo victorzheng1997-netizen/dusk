@@ -235,6 +235,9 @@ func mouth(s: BattleFighter) -> Vector3:
 		"kilnback": height = 0.48
 		"fenlure": height = 1.28
 		"cairnram": height = 1.08
+		"breakwater":
+			height = 0.94
+			reach = 0.48
 	return s.position + s.forward * reach + Vector3.UP * height + FRONT
 
 
@@ -330,7 +333,7 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 		return
 	var p := s.position + s.forward * 0.39 + Vector3.UP * 0.52 + FRONT
 	var away := -s.forward
-	var cool := move in ["gust", "brine_spray", "pinch", "undertow", "springheel", "echo_chamber", "scalding_jet", "swoop", "pry", "downdraft"]
+	var cool := move in ["gust", "brine_spray", "pinch", "undertow", "springheel", "echo_chamber", "scalding_jet", "swoop", "pry", "downdraft", "rime_shove", "breaker_wall"]
 	var marsh := move in ["marsh_snare", "bramble_rush", "thornbound"]
 	var tint := MOSS if marsh else (SEA if cool else WARM)
 	if move == "burn":
@@ -346,7 +349,7 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 		_fly("cut", p + Vector3.DOWN * 0.13, p + Vector3.UP * 0.27, 0.17, 0, 0, tint, not s.flip_h)
 	if move in ["peck", "gust", "swoop", "downdraft"]:
 		_fly("feather", p, p + away * 0.48 + Vector3.DOWN * 0.37, 0.46, 0.32)
-	if move in ["kiln_heave", "slate_charge", "echo_chamber", "pry"]:
+	if move in ["kiln_heave", "slate_charge", "echo_chamber", "pry", "rime_shove", "breaker_wall"]:
 		_fly("shards", p, p + away * 0.35 + Vector3.UP * 0.35, 0.32, 0.18)
 	var count := roundi(lerpf(6, 15, force))
 	var power := lerpf(0.65, 1.15, force)
@@ -371,6 +374,8 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 			_shed(["@leaf_0", "@splash_1", "@leaf_1", "@dust"], p, away, count + 2, MOSS, power, true)
 		"kiln_heave":
 			_shed(["@dust", "@ember_a", "@dust"], p, away, count + 2, WARM, power)
+		"rime_shove", "breaker_wall":
+			_shed(["@splash_2", "@dust", "@splash_1"], p, away, count + (5 if move == "breaker_wall" else 2), SEA, power * (1.15 if move == "breaker_wall" else 1.0), true)
 		_:
 			_shed(["@dust", "@ember_a"] if not cool else ["@dust"], p, away, count, tint, power)
 	_land(p, tint, lerpf(0.8, 1.5, force), 0.46 if move in ["ember_flick", "banked_coal", "cinder_scatter", "kindle"] else 0.26)

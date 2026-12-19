@@ -5,7 +5,7 @@ extends RefCounted
 
 const LABEL := "home_"
 ## Clear of the doors, the stairs and the things Rook can look at.
-const SPOTS := [Vector3(1.35, 0, -0.85), Vector3(-2.35, 0, 1.75), Vector3(2.95, 0, 0.85),
+const SPOTS := [Vector3(1.35, 0, -0.85), Vector3(-3.8, 0, 2.35), Vector3(2.95, 0, 0.85),
 	Vector3(-3.1, 0, -1.45), Vector3(2.3, 0, 2.35), Vector3(-0.5, 0, -1.65)]
 
 var room: Harbour

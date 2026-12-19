@@ -247,5 +247,13 @@
     "base": {"hp": 59, "atk": 65, "def": 74, "foc": 36, "res": 49, "spd": 53},
     "xp_yield": 64,
     "learnset": [[1, "lunge"], [1, "hold_fast"], [8, "thornbound"], [13, "bramble_rush"]]
+  },
+  "breakwater": {
+    "favour": "breaker_wall",
+    "id": "breakwater", "name": "Breakwater",
+    "types": ["Ice"], "weak": ["Fire", "Water"], "resists": ["Ice"],
+    "base": {"hp": 88, "atk": 78, "def": 82, "foc": 42, "res": 58, "spd": 30},
+    "xp_yield": 98,
+    "learnset": [[1, "rime_shove"], [1, "hold_fast"], [9, "brine_spray"], [14, "breaker_wall"]]
   }
 }

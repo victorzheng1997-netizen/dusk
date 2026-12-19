@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The People We Trust | Chapter 5 dialogue rehearsal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6ee;color:#24383b;font:15px/1.5 system-ui}main{max-width:730px;margin:auto;padding:16px}header,footer,#bar{display:flex;align-items:center;justify-content:space-between;gap:8px}small,#speaker,#bar{font-size:12px;letter-spacing:.09em;text-transform:uppercase}h1,h2{font:normal 34px Georgia;margin:5px 0 12px}button,select{font:inherit;color:inherit;border:1px solid #927f67;border-radius:6px;background:transparent;padding:8px 13px;cursor:pointer}select{display:block;width:100%;color-scheme:light}button:hover,button:focus-visible,#setup button{background:#265953;color:white}button:disabled{opacity:.45;cursor:default}summary{cursor:pointer;font-size:14px}details{padding:10px 0;border-top:1px solid #97836980}#setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:10px;align-items:end}#bar{background:#1b373d;color:#f8e6c9;border-radius:8px 8px 0 0;padding:12px 18px}article{background:#f5e8d2;color:#332c30;padding:20px;min-height:154px;border-left:4px solid #b78652;border-radius:0 0 7px 7px}#line{font:22px/1.38 Georgia;margin:9px 0 0}#speaker{color:#7a3847}#actions{display:grid;gap:7px;margin:12px 0}#actions button{text-align:left}#actions button:only-child{background:#255852;color:white;border-color:#255852}footer{margin-bottom:14px}#sound,footer button{white-space:nowrap;font-size:13px;padding:6px 10px}dialog{width:min(94%,540px);background:#f7eddb;color:#26333a;border:1px solid #ba9264;border-radius:10px}dialog::backdrop{background:#0d2026ab}#entries p,#pastLines p{padding-bottom:10px;border-bottom:1px solid #a5978166}#signal{padding:9px 14px;background:#d7efe2;color:#154b3a;font-weight:600}#signal.retry{background:#ffe1b9;color:#733716}#pastLines{max-height:320px;overflow:auto}#counter{white-space:nowrap}#log summary{margin-bottom:6px}
+label{min-width:0}select{min-width:0}#actions button{min-height:44px}#actions button:before{content:attr(data-key);opacity:.7;margin-right:8px}#actions button:only-child:before{display:none}</style>
+<main>
+<header><small>DUSK &nbsp; / &nbsp; CHAPTER 5 &nbsp; / &nbsp; DIALOGUE REHEARSAL</small><button id="sound" aria-pressed="false">Sound off</button></header>
+<h1>The People We Trust</h1>
+<details id="routes"><summary>Choose your history or jump to a scene</summary>
+<form id="setup">
+<label>Notebook<select name="lead"><option value="fire_route">Where were you working?</option><option value="fire_rota">Who else was on?</option><option value="blank">Choose in the yard</option></select></label>
+<label>Kit’s account<select name="kit"><option value="kit_private_note">Told Rook in Chapter 2</option><option value="missing_private_account">Told Rook in Chapter 3</option><option value="kit_partial">Only the meeting</option><option value="far">Still private</option></select></label>
+<label>Foster call<select name="call"><option value="fire_helped">Rook called</option><option value="kit_called">Kit called</option></select></label>
+<label>Wick<select name="wick"><option value="missing_invited_wick">Invited along</option><option value="stay">Offered a stay</option></select></label>
+<label>Ticket 318<select name="ticket"><option value="ticket_request">Requested the original</option><option value="no_request">Noted the number</option></select></label>
+<label>Start at<select id="jump"></select></label><button>Start this reading</button></form>
+<p>Use the right arrow to advance, the left arrow to go back and number keys to choose. Starting here clears this reading. Scene jumps use sample progress. Your reading resets when you close this page. No game saves are used.</p></details>
+<div id="bar"><b id="place"></b><span id="counter"></span></div>
+<div id="signal" role="status" hidden></div>
+<article aria-live="polite"><strong id="speaker"></strong><p id="line"></p></article>
+<div id="actions"></div>
+<footer><button id="back">Back</button><button id="book">Notes</button><button id="reset">Restart</button></footer>
+<details id="log"><summary>Read back the conversation</summary><div id="pastLines"></div></details>
+<dialog id="notes"><h2>Rook’s notebook</h2><div id="entries"></div><form method="dialog"><button>Close</button></form></dialog>
+</main>
+<script type="text/plain" id="script">
+#1 Number 6 · Thursday night
+@start
+Scene|Rook and Wick are on the floor by the bedroom door. The cord is pulled tight.
+Scene|The telephone rings on the floor beside Rook.
+Rook|Kit?
+Kit|I rang her back first. She's got the torch out again. She's going to wait by her gate.
+Rook|What did the gatehouse say?
+Kit|The van went out at eight. It was back in at ten past.
+Rook|With the dog in it?
+Kit|I asked him that. He's gone out to have a look. I've got his radio here on the desk.
+Scene|Rook opens the notebook on their knee.
+*ch5_far How far is it to hers?
+*ch5_wash_bay Where would they put him?
+@ch5_far
++ch5_slip
+Kit|Twenty minutes, if you're not stopping.
+Rook|Twenty there, twenty back.
+Scene|Rook writes 8.00 and 8.10 side by side and draws a line under them.
+Kit|He never got there, did he?
+>ch5_radio
+@ch5_wash_bay
++ch5_key
+Kit|The wash bay, if the ward's locked up.
+Rook|Who's got the key to that?
+Kit|Whoever's on the gate. There's a spare on the ward board.
+Kit|It's still there. I'm looking at it.
+>ch5_radio
+@ch5_radio
+Scene|A voice crackles over the radio. Kit puts the receiver down.
+Scene|The line goes quiet. A door bangs somewhere behind Kit.
+Scene|Through the open line, two quick knocks and a long scrape.
+?!missing_invited_wick >ch5_radio_lift
+Scene|Wick looks across the room at her bowl.
+>ch5_radio_back
+@ch5_radio_lift
+Scene|Wick lifts her head and listens.
+>ch5_radio_back
+@ch5_radio_back
+Kit|Can you hear that?
+Rook|A bit. What is it?
+Kit|His dish. He stands on the edge to get the last bit out.
+Rook|Is he there with you?
+Kit|He's here. They had him in the wash bay.
+Kit|Hang on, love. Let me get your foot out of it.
+Kit|He’ll clear a gate from a standing start, but he won’t put his back feet on that van step.
+?fire_helped >ch5_ring_known
+>ch5_ring_number
+@ch5_ring_known
+Rook|I'll ring her. You stay with him.
+Kit|Would you? Thanks.
+>ch5_dial
+@ch5_ring_number
+Rook|I'll ring her. You stay with him.
+Kit|Have you got a pen? I'll read you the number.
+Scene|Rook writes it in the margin.
+>ch5_dial
+@ch5_dial
+Scene|The woman picks up before the second ring.
+?fire_helped >ch5_woman_known
+>ch5_woman_new
+@ch5_woman_known
+Foster|Hello?
+Rook|It's Rook. I rang you this morning about the gate.
+Foster|Oh, thank goodness. Is he there?
+Rook|He's at the ward with Kit. He's just had his supper.
+>ch5_woman_collect
+@ch5_woman_new
+Foster|Hello?
+Rook|Hello. My name's Rook, I'm a friend of Kit's. She asked me to ring you about the dog.
+Foster|Has something happened to him?
+Rook|He's at the ward with Kit. He's just had his supper.
+Foster|Thank goodness. I've had the tall gate up since four o'clock.
+>ch5_woman_collect
+@ch5_woman_collect
+Foster|Can I come and get him?
+Rook|Can you help him up into the car? It's his back legs.
+Foster|I've still got a ramp from my old girl. I'll put it in the back.
+Scene|Rook hangs up and rings the ward again to tell Kit. This time Kit picks up on the first ring.
+Rook|She’s coming for him. She’s got a ramp.
+Wick|Are we going to bed?
+Rook|In a minute.
+Wick|I'll warm your side up.
+Scene|Wick stretches out on Rook’s side of the bed.
+>ch5_morning
+@ch5_morning
+#2 The kennels · Friday morning
+Scene|Friday. The bus drops Rook on West Road. Wick walks ahead up the lane to the kennels.
+Scene|A car is parked by the gate with its boot open and a ramp down.
+Foster|Go on. Down you come.
+Scene|The long-legged dog takes the ramp in three steps. At the bottom he turns and looks back up at her. He waits until she’s beside him.
+Foster|I'm here. I'm right behind you.
+Kit|He's chosen you, then.
+Foster|He slept on the landing outside my door. I nearly fell over him at six.
+Scene|She keeps his new lead in one hand and offers Kit the old one, rolled up.
+Foster|This is yours. I didn't want you short.
+Kit|Thanks for bringing him round.
+Scene|The car goes down the lane. Kit takes a gate slip out of her coat pocket.
+Scene|Works gate. Van out 8.00. In 8.10. On the back, in pencil: Couldn't take him. Left him in the wash bay. Sorry.
+Kit|That's the driver's writing. He left it on my desk.
+Rook|Couldn't take him. He doesn't say why.
+Kit|No.
++gate_slip
+?ch5_slip >ch5_morning_slip
+?ch5_key >ch5_morning_key
+>ch5_statement
+@ch5_morning_slip
+Rook|Ten minutes. Same as the gatehouse said.
+>ch5_statement
+@ch5_morning_key
+Scene|Kit has a second key on her ring, newer than the others.
+Kit|Wash bay. I took the spare off the board this morning.
+>ch5_statement
+@ch5_statement
+Kit|Will you walk up to the works with me?
+Rook|I'm not supposed to be working.
+Kit|I'm not asking you to work. I want somebody with me when I write it down.
+?pier_known >ch5_known
+>ch5_account
+@ch5_known
+Scene|They walk up to the works. Kit stops outside the counter window.
+Scene|Kit takes a hardback book out of her bag. On the spine, in marker: Ward night register.
+Kit|I brought this out with me. If anyone asks, I took it for the feed times.
+Rook|Kit, that's his book.
+Kit|It's the ward's book. I’m putting it back before he notices.
+Scene|Rook reaches for the notebook. The page with what Kit told them before is folded at the corner.
+Rook|You've already told me.
+Kit|You wrote that. I want this one in my words.
+Scene|Rook leaves the notebook in their pocket.
+Scene|The night Ada died. Kit's signature at sign-in, 10 pm. The next line is the morning shift.
+Kit|That's me. That's all it says.
+Rook|It puts you at the desk at ten. It doesn't say where you were after.
+Kit|I know. That's why I'm writing the rest.
++ch5_register
++ch5_statement_started
+>signing
+@ch5_account
+Kit|You never asked me why I keep looking at the works.
+Rook|I thought you'd tell me when you wanted to.
+?kit_partial Kit|You know Ada wanted me at the pier. I didn’t tell you what I did after she rang.
+?!kit_partial Kit|The day Ada died she rang me. She wanted me at the pier at midnight. She didn't say why.
+Kit|I went to Coyle for an hour off. He asked how long I’d be. I told him. Where she'd be and when.
+Kit|He said no. I rang her back. I couldn't get her to pick up.
+Rook|Have you told anyone else?
+Kit|Nobody who wrote it down.
+Kit|I signed in that night. There's a register at the counter.
+Rook|Then I'll go and ask for it.
+Kit|I'm not waiting for you to say it's all right. I'm going to start writing.
+Rook|I wasn't going to stop you.
++ch5_account_given
++ch5_statement_started
++ch5_register_counter
+Scene|At the works counter, Rook asks to see Kit’s entry while she starts writing. The clerk covers the other names with a ruler.
+Register|The night Ada died. Kit signed in at ten. There’s no record of where she went after that.
+>signing
+
+@signing
+?pier_known At the works|Kit slides the register back across the counter.
+At the works|Kit writes at the end of the counter. She slides the sheet across to Rook.
+Kit|Would you read that back to me?
+Rook|“I told Coyle that Ada was meeting me at the end of the pier at midnight. He wouldn’t let me leave the ward.”
+Kit|Go on.
+Rook|“Last night I saw a dog into the van. I didn’t know he’d come back till the woman who was expecting him rang to ask where he was.”
+Kit|I’ve put that wrong. I still didn’t know then.
+*fix Hand Kit the pencil.
+@fix
+Kit|“The man on the gate found him in the wash bay after I rang.”
+Scene|Kit signs the page. She takes an envelope from the counter and writes “County Inspector” across the front.
++signed
+>hub
+@hub
+#3 The quay
+?tug_done >desk
+On the quay|A barrow rattles past. Wick turns and trots after it.
+Rook|Wick. You’ve had breakfast.
+Wick|I know what day it is.
+At the slip|A walrus heaves a shoulder under a grounded skiff. Ice cracks off his back in great white plates. The boat slides free.
+Deckhand|Good lad, Tug. Here you go.
+On the water|A fish lands by his whiskers. Tug swims straight past it.
+Wick|He’s forgotten something.
+*rope Follow his wake.
+*fish Pick the fish out of the shallows.
+@fish
+On the slip|Rook picks it up by the tail. Wick sits very straight.
+Rook|Don’t even think about it.
+Wick|I was going to show you where he went.
+>rope
+@rope
+At the slip|Tug comes back with the loose towline between his tusks. He waits below the iron ring.
+*moor Take the line and make it fast.
+@moor
+At the ring|Tug noses the knot. Only then does he take his fish.
+Deckhand|Used to do six of those before lunch. Fridays he comes down to see if we’re coping.
+Rook|And are you?
+Deckhand|You saw us.
+Deckhand|Fancy giving him a round? He’ll be asking till tea.
+*spar Try a practice bout.
+*walk Take him for a walk instead.
+@spar
+Practice bout|Frost creeps over Tug’s shoulders. He digs both flippers into the shingle.
+*study Study the frost.
+*rush Go straight in.
+@rush
+On the slip|A sheet of ice sends Wick skidding across the boards. Tug catches her by the scruff.
+Wick|I think I’d like a walk.
+>walk
+@study
+Study|Breakwater · Ice. Weak to Fire and Water. Tug braces for a heavy hit.
+*win Step aside and let Wick use Fire.
+*lose Brace for the hit.
+@lose
+On the slip|The wave lifts Wick clean off her feet. Tug tows her back by the collar.
+Wick|I had him until the swimming bit.
+>walk
+@win
+On the slip|Tug’s tusks lodge in the shingle. Wick melts the crust on his shoulders. He rolls over, all four flippers in the air.
+Wick|He wants me to do his belly.
+@walk
+At the top of the slip|Rook stops. Behind them, several hundredweight of walrus comes to a stop too.
+Rook|How far does he usually come?
+Deckhand|Depends where you’re going.
++tug_done
+Party|Tug joins the walk. The deckhand tosses Rook the last fish.
+@desk
+?nell_done >checkbill
+>leads
+@checkbill
+?bill_done >checkcards
+>leads
+@checkcards
+?cards_done >swap
+@leads
+#4 Greyhallow
+Notebook|Where next?
+*nell!nell_done Follow up on Nell’s search.
+*bill!bill_done Collect the treasurer’s reply at County Records.
+*cards!cards_done Take the ward cards to Kit at the kennels.
+@bill
+#5 County Records
+Clerk|You’re the one who wanted both quarters?
+Rook|Yes. Sorry, did you have to go down to the cellar?
+Clerk|Twice. You’ll want the backs as well.
+At the counter|Kit reads over Rook’s shoulder. One receipt from the practice. Bill 906, paid in full by Coyle. The treasurer’s envelope holds two council vouchers.
+@vouchers
+Case file|How many times did the council reimburse Coyle?
+*original Turn over the original claim.
+*copy Turn over the replacement copy.
+*one Once. The practice only took one payment.
+*two Twice. Check the transfers.
+@original
++first
+Original · 906|“I have not previously claimed this expense.” Signed by Coyle. Cleared by Sam Harrow. Full amount settled to Coyle, transfer 2146.
+>vouchers
+@copy
++second
+Replacement · 906|“I have not previously claimed this expense.” Signed by Coyle. Cleared by Sam Harrow. Full amount settled to Coyle, transfer 2381.
+>vouchers
+@one
+Retry|The receipt tells us what the vet took. Who received the money on the two vouchers?
+>vouchers
+@two
+?first >checksecond
+>unread
+@checksecond
+?second >paid
+@unread
+Retry|A replacement can be filed without paying out again. Check the back of each claim.
+>vouchers
+@paid
++paid
+Solved|Two different transfers. Coyle signed both declarations and received the full amount twice. Sam cleared both.
+At the counter|Kit unfolds a claim for seven nights of foster care. She taps the address.
+Kit|Mrs Vale keeps a book. She’ll know who stayed with her.
+#6 The spare room
+Kit|Coyle’s put down a full week at yours. Could we check the dates?
+By the chair|A small grey muzzle rests in her palm. She opens the arrivals book with her free hand.
+Kit|I’m looking for the week before this one.
+*page Hold the book steady for her.
+@page
+By the chair|She turns back one page.
+Arrivals|The week is blank. Coyle claimed all seven nights at this address.
+Mrs Vale|I was in hospital. I had the beds folded up in the shed. Nobody came here that week.
+Kit|Can I copy this page?
+Mrs Vale|You’ll want the ones either side as well or you’ll just have a bit of white paper.
++empty
+At the works window|On the way back, a dock worker waves Kit over. A blue slip lies flat under their hand.
+?ticket_request Worker|You asked for the white one, didn’t you? Still waiting?
+?ticket_request Rook|Yes.
+?!ticket_request Rook|Did you ever get your night rate?
+Worker|You can copy mine. I’m keeping it.
+At the ledge|Kit copies ticket 318. Pier repairs. Wednesday night. The worker watches the reflection in the glass.
+*askworker Ask what they heard on the pier.
+*leaveworker Give them room to leave.
+@askworker
+Worker|In here? With that window open?
+Rook|Sorry.
+>workerend
+@leaveworker
+Kit|You know where to find us.
+Worker|I’ll talk to you somewhere else.
+@workerend
++bill_done
+At the window|The worker folds the blue slip along its old creases and slips it inside a cuff.
+>hub
+@cards
+#7 The Christmas photograph
+Kennel office|Kit lays the May ledger on the floor. The ward cards fill the desk.
+Kit|Can you see any more from Coyle after that Monday Ada went to see the front pens?
+*may Look down the May column.
+@may
+Ledger|May. K75, sold to Coyle. More sales follow. No more injured animals back from him. The next year’s column is empty too.
+*later Check the ward cards for the same years.
+@later
+Ward cards|Dressings, stitches, a broken foreleg. The dates go on for years.
+Kit|Wait. I know that number.
+At the desk|Kit takes a Christmas card out of the drawer. Inside, a dog takes up a whole sofa. Both ears stand up.
+Kit|He came back with his ear torn. Coyle told me that’s how they gave him back.
+*ringfamily Pass Kit the phone.
+@ringfamily
+Kit|I’ve still got that picture you sent me at Christmas.
+Woman|Oh, with him on the sofa?
+Kit|Yeah. Was his ear like that when you gave him back?
+Woman|What happened to his ear?
+At the desk|Kit holds the receiver against her cheek.
+Kit|Who came to collect him?
+Woman|Coyle did. Is this about that date again?
+Kit|Which date?
+Woman|He’d put us down for the Friday. I rang Ada to get it changed. We’d handed the keys back on the Tuesday.
+Kit|When did you ring her?
+Woman|A few weeks before she died. She rang straight back to ask who else was in the van.
+Kit|Sorry, I’m still on about his ear. Was he all right when he left you?
+Woman|He was fine. We’d have taken him with us if the new place allowed it.
++ear
+Kit|I’m sorry. I should’ve rung you when he came back.
+Woman|Have you got a minute? I’d like to know how he is.
+At the desk|Rook takes the ledgers out to the yard. When they come back, Kit is tucking the photograph inside the card. The phone rings again.
+Kit|Hello? Yes, I did ask. Have you got a pencil there, Rook?
+#8 First boat out
+At the desk|The island office has found the man who drove for Coyle back then. Rook writes down his number. Kit opens Ada’s file to the two April reports and dials.
+Kit|Would you mind if I asked you about a couple of forms? Your name’s on both. Third of April and the eleventh.
+Kit|Did you sign either of them?
+Former driver|No. I told Ada that when she came over. She brought both forms with her.
+Kit|She got on the ferry?
+Former driver|First boat out. Had me out of bed at half seven.
+Kit|That sounds like her.
+Former driver|She rang the night before to arrange it. I gave her my sheets for both days. She took the clip as well.
+At the desk|Kit finds the clip at the back of Ada’s file. Two run sheets and a folded timetable.
+*ferry Walk down to the ferry office.
+@ferry
+At the ferry office|Rook unclips the run sheets. The clerk slides the vehicle log under the glass.
+@dates
+Ferry log|Which dates can you rule out for a mainland run by his van?
+*third!third Look up 3 April, K16.
+*eleven!eleven Look up 11 April, K61.
+*both Both days.
+@third
++third
+3 April|W08, K16. The van was on the island run from morning to close. No crossing in the vehicle log.
+>dates
+@eleven
++eleven
+11 April|W11, K61. The island sheet lists the van all day. No crossing in the vehicle log.
+>dates
+@both
+?third >otherdate
+>short
+@otherdate
+?eleven >sign
+@short
+Retry|Check both reports against the island sheets and the vehicle log.
+>dates
+@sign
+Notebook|What can Rook put in writing?
+*over Coyle signed the driver’s name.
+*support The driver denies signing. His van stayed on the island both days.
+@over
+Retry|We know whose name is on the page. Who saw somebody write it?
+>sign
+@support
++reports
+Solved|The driver disputes both reports. We can’t identify the handwriting.
+Kit|The man you met on Marsh Road didn’t take over till years later.
+At the counter|A return ticket slips out of the folded timetable. Ada made the trip three weeks before she died.
+*turn Turn the timetable over.
+@turn
+Rook|She’s done her sums on the back.
+Kit|That’s a phone number. Look, I copied that one off the fridge at Barney’s.
+#9 Ada’s kitchen
+At the table|Kit lays her copy of the list from Barney’s beside the timetable. Two numbers match.
+*orders Open Ada’s order book to the day after her trip.
+@orders
+Order book|Every family on the timetable has a cancelled order. Coyle returned their deposits.
+Kit|I’ll start at the top. You can have the ones that take an hour to say goodbye.
+At the table|One by one the families confirm Ada rang them herself. She was giving up breeding. Two agreed to take surrendered animals directly.
+Kit|They both said to ring back after tea if we wanted to know how it went.
+*green Circle the family by the school.
+*blue Circle the family above the bakery.
+@green
++green
+>circled
+@blue
++blue
+@circled
++cards_done
+Notebook|Call from the kennels after tea. Ask how the first night went.
+>hub
+@nell
+#10 Nell’s night
+?nell_page_found >nell_compare_cards
+?nell_practice_open >nell_practice_dates
+?nell_steps_done >nell_check_both
+?nell_counter_done >nell_place_menu
+?nell_opened >nell_place_menu
+?fire_route >nell_open_route
+?fire_rota >nell_open_rota
+Scene|Rook opens the notebook beside Grace's search map. One pencil line runs through yesterday’s question. "Who let Nell into the cannery?"
+Scene|Underneath it, half a page is still blank below the heading "Night shift".
+Rook|Grace could see the steps from the tide gauge. Nobody ever established that Nell went inside.
+*nell_pick_route Write "Where were you working that night?"
+*nell_pick_rota Write "Who else was on with you?"
+@nell_pick_route
++fire_route
++nell_opened
+Scene|Rook writes the question down and leaves room below for a sketch. Last night's gate slip and the pier repairs stay on their own pages.
+Wick|Are we going back to the works?
+Rook|Yes. I want to ask the old night porter where they worked.
+>nell_place_menu
+@nell_pick_rota
++fire_rota
++nell_opened
+Scene|Rook writes the question down and rules a column down the side of the page for names. Last night's gate slip and the pier repairs stay on their own pages.
+Wick|Are we going back to the works?
+Rook|Yes. I want to ask the old night porter who worked with them.
+>nell_place_menu
+@nell_open_route
++nell_opened
+Scene|Rook opens the notebook beside Grace's search map. Below the crossed-out line, the question reads "Where were you working that night?"
+Scene|Room is left below for a sketch. Last night's gate slip and the pier repairs stay on their own pages.
+Wick|Are we going back to the works?
+Rook|Yes. I want to ask the old night porter where they worked.
+>nell_place_menu
+@nell_open_rota
++nell_opened
+Scene|Rook opens the notebook beside Grace's search map. Below the crossed-out line, the question reads "Who else was on with you?"
+Scene|A column is ruled down the margin for names. Last night's gate slip and the pier repairs stay on their own pages.
+Wick|Are we going back to the works?
+Rook|Yes. I want to ask the old night porter who worked with them.
+>nell_place_menu
+@nell_check_both
+?nell_counter_done >nell_to_practice
+>nell_place_menu
+@nell_place_menu
+?nell_steps_done >nell_only_counter
+?nell_counter_done >nell_only_steps
+?fire_rota >nell_menu_rota_first
+Scene|Both the cannery steps and the works counter are open from the yard.
+*nell_steps Go to the cannery steps with Grace's sketch.
+*nell_counter Go to the works counter for the old shift sheets.
+*hub Put the notebook away for now.
+@nell_menu_rota_first
+Scene|Both the works counter and the cannery steps are open from the yard.
+*nell_counter Go to the works counter for the old shift sheets.
+*nell_steps Go to the cannery steps with Grace's sketch.
+*hub Put the notebook away for now.
+@nell_only_counter
+Scene|The blind spot behind the wall is marked in the notebook. The old shift sheets are kept behind the works counter.
+*nell_counter Go to the works counter.
+*hub Put the notebook away for now.
+@nell_only_steps
+Scene|The shift sheet is copied into the notebook. The cannery steps and the path up to the footbridge are just outside.
+*nell_steps Go to the cannery steps.
+*hub Put the notebook away for now.
+@nell_steps
+?nell_counter_done >nell_steps_after_counter
++nell_met_porter
+Scene|At the bottom of the cannery steps, the former night porter is stacking empty fish boxes onto a hand truck. Wick slows down to sniff a slat.
+Porter|Careful, love. Those had herring in them till seven.
+Scene|The porter nudges the lid shut with a boot and looks up at Rook.
+Porter|You're Ada's Rook, aren't you? I’m on days now. You’ll find me at the counter most mornings.
+Rook|I’m asking about ten years ago. The night Nell Ashby went missing.
+Porter|Oh.
+Scene|The porter lets the hand truck settle back onto its feet.
+Porter|I never saw her. I told the searchers that at the time. All I saw were the lamps out on the marsh.
+?fire_rota >nell_steps_out_of_order
+Rook|I know. I'm not asking if she came in. I'm trying to work out where you were working that night.
+Scene|Rook unfolds Grace's search sketch.
+Porter|Right here, top of these steps, taking late ice for the quay. Give us the pencil.
+Scene|The porter puts a neat cross by the cannery steps on Grace's sketch.
+Porter|Only I didn't stand on that flagstone for twelve hours straight. Every couple of hours I had to walk up to the footbridge to check the lock on the ice store.
+Rook|Could you still see the steps from the path?
+Porter|Come and look for yourself. Easier than pointing at paper.
+>nell_walk_round
+@nell_steps_out_of_order
+Rook|Nobody's saying you saw her. I've got a page for who was on shift with you, but I thought I’d start here.
+Scene|Rook opens Grace's sketch beside the ruled column in the notebook.
+Porter|The names are in the book indoors. Give us your pencil a minute.
+Scene|The porter puts a neat cross at the top of the cannery steps on Grace's sketch.
+Porter|That's where I stood for the ice deliveries. Every couple of hours I walked up toward the footbridge to check the lock on the ice store.
+Rook|Could you still see the steps from the lane?
+Porter|Come up to the bend and have a look.
+>nell_walk_round
+@nell_steps_after_counter
+?fire_route >nell_steps_after_counter_route
+Scene|Outside by the cannery steps, the porter wipes a smudge of ink off their thumb and nods up the lane.
+Porter|You've got both names in that column now. Come and see what the two posts actually look like on the ground.
+Scene|The porter points to the top of the steps, then down toward the low cellar doorway behind the rail.
+Porter|I worked the steps and the quay round. Croft was down in the ward. Every couple of hours I walked up to the footbridge for the lock on the ice store.
+>nell_walk_round
+@nell_steps_after_counter_route
+Scene|Outside by the cannery steps, the porter taps the post beside Croft’s name in Rook’s notebook.
+Porter|Every couple of hours I had to check the lock on the ice store by the bridge. Come and see.
+Scene|The porter puts a cross at the top of the steps on Grace's sketch, then points up the path toward the footbridge.
+>nell_walk_round
+@nell_walk_round
+Scene|Wick waits on the top step. Rook walks towards the bridge. For the first few paces, Rook can still see her paws on the stone.
+Scene|The lane bends round the yard wall. Before Rook reaches the first plank of the bridge, Wick is out of sight.
+Porter|Look back from here. Tell me where the steps went.
+>nell_blindspot_ask
+@nell_blindspot_ask
+Scene|Looking back along the lane, mark where the cannery steps drop out of sight.
+*nell_blind_wrong_top Right at the top of the steps.
+*nell_blind_right At the bend, where the yard wall cuts across the lane.
+*nell_blind_wrong_bridge Only once you cross onto the footbridge.
+@nell_blind_wrong_top
+Scene|Rook traces the first few paces on the sketch. Wick’s paws were still in view there.
+Porter|You'd have to shut your eyes to miss them there. Walk it back a few paces past the wall.
+>nell_blindspot_ask
+@nell_blind_wrong_bridge
+Scene|By the time Rook reaches the bridge planks, the steps have already been hidden for twenty paces.
+Porter|Too far. They went long before the timber. Look at the stonework on the bend.
+>nell_blindspot_ask
+@nell_blind_right
++nell_steps_done
+Scene|Right at the bend, the corner of the yard wall slices across the lane. One step past the drainpipe, the cannery steps vanish completely.
+Porter|There. Soon as I passed that pipe, I couldn't see the steps for five minutes at a stretch.
+Scene|Rook whistles. Wick comes bounding round the wall.
+?nell_counter_done >nell_steps_finish_with_names
+Scene|Rook shades the blind spot behind the wall onto Grace's sketch.
+Rook|That doesn't mean anyone went through the doorway.
+Porter|No. Only means I couldn't swear nobody did.
+Scene|A bell rings twice inside the works. The porter glances back toward the counter door.
+Porter|That's the afternoon haul. Come round the counter when you're ready and I'll get the old summer binder down for you.
+>nell_place_menu
+@nell_steps_finish_with_names
+?fire_rota >nell_draw_gap_names
+Scene|Rook shades the blind spot behind the wall beside the post and M. Croft's name.
+>nell_steps_both_note
+@nell_draw_gap_names
+Scene|Rook draws the bend and the blind spot right beside the two names in the ruled column.
+>nell_steps_both_note
+@nell_steps_both_note
+Rook|So while you walked to the bridge, the steps were out of sight. And you had Croft down for the ward.
+Porter|That's all I can tell you, Rook. If Croft had an animal in trouble that night, the vet’s daybook should have an entry.
+Scene|The porter heads back down the lane toward the works. Wick nudges Rook's hand.
+>nell_to_practice
+@nell_counter
+?nell_steps_done >nell_counter_after_steps
++nell_met_porter
+Scene|Behind the works counter, the former night porter is clipping fish dockets onto a spike. Wick sets her chin on the lower ledge.
+Porter|Sorry, girl, nothing down here but dry paper.
+Scene|The porter looks up at Rook.
+Porter|You're Ada's Rook. What are you after?
+Rook|I’m looking ten years back, to the night Nell Ashby went missing.
+Porter|Oh.
+Scene|The porter sets the clip down.
+Porter|I was on nights then. I never saw her, Rook. Only the search lamps out on the marsh.
+?fire_route >nell_counter_out_of_order
+Rook|I'm not asking if you saw her. I'm asking who else was on shift with you that night.
+Scene|Rook opens the notebook to the ruled column.
+Porter|M. Croft. Worked the animal ward. I was on the quay, taking ice.
+Porter|Hang on. I've still got that summer's binder under the shelf.
+>nell_pull_binder
+@nell_counter_out_of_order
+Rook|I'm not asking if you saw her. Where were you working that night?
+Porter|I worked the steps and the quay round. M. Croft worked the ward downstairs. Let me get that summer's binder down while you're standing here.
+>nell_pull_binder
+@nell_counter_after_steps
+Scene|Behind the works counter, the porter looks up as Rook lays the open notebook on the ledge.
+?fire_rota >nell_counter_after_steps_rota
+Scene|The porter taps the cross by the cannery steps and the shaded bend on Grace's sketch.
+Porter|There's that drainpipe corner. Looks even narrower on paper, doesn't it?
+Porter|Give me a second. I'll pull that summer's binder out so you can see who was on the shift sheet with me.
+>nell_pull_binder
+@nell_counter_after_steps_rota
+Scene|The porter eyes the shaded wall already drawn on Grace's sketch beside Rook's ruled column.
+Porter|You’ve got the bend marked already. Let’s put some names in that column.
+>nell_pull_binder
+@nell_pull_binder
+Scene|The porter hauls a salt-warped binder onto the counter and turns to the night of the search: 14 August, ten years ago.
+Scene|Works shift sheet, 14 August.
+Porter|Lane. That’s me, there. You’ve got the quay and the ward on the same page.
+>nell_sheet_ask
+@nell_sheet_ask
+Scene|14 August · Aldridge, 6 am to 6 pm. Lane, night porter, 6 pm to 6 am. Croft, ward, 6 pm to 6 am. Shaw, 6 am next morning. Which two worked the night?
+*nell_sheet_wrong_day J. Aldridge and the night porter.
+*nell_sheet_right The night porter and M. Croft.
+*nell_sheet_wrong_morning M. Croft and R. Shaw.
+@nell_sheet_wrong_day
+Scene|J. Aldridge signed off at 6 pm, right as the night porter came on.
+Porter|Aldridge went home for his tea. Check the hours.
+>nell_sheet_ask
+@nell_sheet_wrong_morning
+Scene|R. Shaw came on at 6 am the next morning, as M. Croft's shift ended.
+Porter|Shaw didn't set foot in the yard till morning. Look for the two lines running through the dark.
+>nell_sheet_ask
+@nell_sheet_right
++nell_counter_done
+Scene|Both the night porter and M. Croft worked 6 pm to 6 am on 14 August. Rook copies the sheet. Beside Croft’s name there’s a rubber stamp.
+Rook|"Emergency treatments logged at Greyhallow Practice."
+Porter|I used to file the bills. The practice kept a book for those night calls.
+?nell_steps_done >nell_counter_finish_with_steps
+Scene|Rook writes M. Croft's name into the notebook.
+Porter|Before you go chasing Croft's old entries at the vet's, come outside for two minutes. That sheet makes it look like I stood on the steps all night. I didn't.
+>nell_place_menu
+@nell_counter_finish_with_steps
+?fire_rota >nell_counter_finish_rota_ooo
+Scene|Rook writes M. Croft's name beside the marked post and the shaded bend on Grace's sketch.
+>nell_to_practice
+@nell_counter_finish_rota_ooo
+Scene|Rook writes both names into the ruled column beside the blind spot already sketched from the steps.
+>nell_to_practice
+@nell_to_practice
+?nell_vet_ready >nell_vet_return
++nell_vet_ready
+Scene|Rook underlines the name of the practice. Wick looks up.
+Wick|Are we going to the vet's?
+Rook|Just to look at an old book. Nobody's getting their nails clipped.
+Wick|You said that last time.
+*nell_practice_enter Go to Greyhallow Practice.
+*hub Put the notebook away for now.
+@nell_vet_return
+Notebook|Check the emergency treatment book at Greyhallow Practice for 14 August.
+*nell_practice_enter Go to Greyhallow Practice.
+*hub Put the notebook away for now.
+@nell_practice_enter
++nell_practice_open
+Scene|At Greyhallow Practice, the vet looks up from a tray of glass bottles and waves Rook in.
+Vet|Back again? Is Wick all right?
+Wick|Tell them I’m fine.
+Rook|No, she's fine. I'm hoping you still keep the old emergency daybooks. Ten years back, August.
+Scene|Rook lays the copied shift sheet on the counter, pointing to the line under M. Croft's name.
+Vet|Ten years? My predecessor kept every one of those in the back cupboard. Wait there.
+Scene|The vet returns with a thick cloth-bound ledger, wipes a line of dust off the cover and sets it open on the counter.
+Vet|Shout if you can't make out his handwriting. I've got a terrier's bandage to check out back.
+>nell_practice_dates
+@nell_practice_dates
+Scene|Emergency treatment daybook, ten years ago. Choose the date from the shift sheet and turn the page.
+*nell_date_july Turn to 12 July.
+*nell_date_august Turn to 14 August.
+*nell_date_late Turn to 29 August.
+*hub Step away for now.
+@nell_date_july
+Scene|12 July. Working spaniel, split pad. Brought in by a local carer. No entry from Coyle's Works.
+Rook|Wrong month. Check the date on the shift sheet.
+>nell_practice_dates
+@nell_date_late
+Scene|29 August. Towline graze on a harbour hound. Signed by a boatman. Nothing from the works.
+Rook|Two weeks too late. The search was 14 August.
+>nell_practice_dates
+@nell_date_august
++nell_page_found
+Scene|Rook turns the page to 14 August. Near the bottom of the right-hand leaf, an entry is squeezed below the ruling in hurried ink.
+Scene|"14 August, night shift. Lower ward, Coyle's Works. Kennel mark K03. Emergency treatment. Signed: M. Croft."
+Scene|Rook reads to the bottom margin. Nothing else on the page comes from the works. Nothing on the page mentions Nell.
+Rook|K03. That's one of Ada's kennel marks.
+>nell_compare_cards
+@nell_compare_cards
+Scene|M. Croft's signed entry stays open at 14 August, kennel mark K03. Rook lays three records beside the book.
+*nell_match_k03 Match the buy-back card and the older breeding book (K03).
+*nell_match_k72 Match Friday's sale in the April ledger (K72).
+*nell_match_w42 Match the Marsh Road ward slip (W42).
+*hub Leave the book open and step away for now.
+@nell_match_k72
+Scene|Both numbers remain open side by side on the counter.
+Scene|M. Croft's treatment entry (14 August): kennel mark K03.
+Scene|Ada's April ledger: kennel mark K72 (Friday 12 April, weighed after breakfast, no fish).
+Rook|K03 on the treatment page. K72 in the April ledger. That's a different dog.
+>nell_compare_cards
+@nell_match_w42
+Scene|Both numbers remain open side by side on the counter.
+Scene|M. Croft's treatment entry (14 August): kennel mark K03.
+Scene|Marsh Road ward list: W42 (marsh pen pickup).
+Rook|W42 is a ward number from the marsh run. Croft wrote a kennel mark starting with K.
+>nell_compare_cards
+@nell_match_k03
+Scene|Rook sets Ada's buy-back card directly below M. Croft's line. Both read K03.
+Scene|Beside them, the copy from the older breeding book, fourteen years back: K03. Barney.
+Scene|Rook's thumb rests under the treatment line. 14 August, night shift. Lower ward. Kennel mark K03. Signed: M. Croft.
+Rook|Barney was in M. Croft's care the night Nell disappeared.
+Scene|Rook checks the whole page again. Every line, every margin. Not a word about Nell.
+Scene|Wick slips her nose under Rook's wrist.
+Rook|Sorry. Am I leaning on you?
+Wick|No. You've read that bit three times.
+Scene|Rook closes the treatment book and slides it neatly back across the counter.
+Scene|Outside, the afternoon air is cool off the water. Wick stays right beside Rook's knee.
++nell_done
+>hub
+@swap
+#11 Back at the kennels
+Scene|Kit tries to hang the returned lead on the hook behind the door. It slips off twice.
+Kit|Someone offered to do that shift for me.
+Rook|The night with Ada?
+Kit|That morning. Before she rang. Someone from days said she'd swap.
+Kit|I'd already made my sandwiches. It was my first night with the keys.
+Scene|She gets the lead over the hook and keeps hold of it.
+Kit|I said no before Ada even asked me for anything.
+Scene|Wick leans against Kit's legs.
+Rook|You didn't know she'd ring.
+Kit|I know. I wanted you to know I could've been there.
+Rook|Thanks for telling me.
+Scene|Kit lets go of the lead.
+>ending
+@ending
+#12 After tea
+At the kennels|Kit slides the phone along the desk. Rook unfolds the timetable.
+?blue >bakery
+By the school|Somebody turns the television down.
+Rook|Did Ada say when she’d bring him round?
+Man|After breakfast. I said we’d have to get him something to sleep on.
+Rook|Did you?
+Man|I got as far as the front door. There she was with an armful of blankets.
+Kit|Ask him if she wanted them back.
+Man|Is that Kit? Tell her I’ve still got the green one.
+>hook
+@bakery
+Above the bakery|A bell jingles at the other end.
+Woman|Sorry, I’ve got flour all over the phone. What was it you wanted to know?
+Rook|How did she get on that first night?
+Woman|Slept through. I was the one up at five. Ada turned up before breakfast with an armful of blankets. I aired them over the ovens.
+Kit|Was there a green one?
+Woman|With the little boats on? She’s curled up on it now.
+@hook
+At the desk|Kit looks at the bare peg beside the lead.
+Kit|We looked everywhere for that.
+*hang Hang up.
+@hang
+At the kennels|Kit runs a finger round the little loop in the lead. Wick rests her chin on Kit’s knee.
+End of Chapter 5|The People We Trust
+</script>
+
+<script>
+const el=id=>document.getElementById(id)
+let audio,enabled=false
+el('sound').onclick=()=>{
+ enabled=!enabled
+ if(enabled){
+  try{
+   audio??=new AudioContext()
+   audio.resume().catch(disableSound)
+  }catch{disableSound();return}
+ }
+ el('sound').textContent=enabled?'Sound on':'Sound off'
+ el('sound').setAttribute('aria-pressed',String(enabled))
+}
+function disableSound(){
+ enabled=false
+ el('sound').textContent='Sound unavailable'
+ el('sound').setAttribute('aria-pressed','false')
+ el('sound').disabled=true
+}
+function cue(kind){
+ const notes={ok:[523,784],retry:[392,294],solved:[523,659,784,1047]}[kind]
+ if(!enabled||!notes)return
+ const start=audio.currentTime
+ notes.forEach((pitch,i)=>{
+  const t=start+i*.1,voice=audio.createOscillator(),gain=audio.createGain()
+  voice.frequency.value=pitch
+  gain.gain.setValueAtTime(0,t)
+  gain.gain.linearRampToValueAtTime(.045,t+.012)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.19)
+  voice.connect(gain).connect(audio.destination)
+  voice.start(t);voice.stop(t+.2)
+ })
+}
+const notes={
+ gate_slip:'The driver left the dog in the wash bay. We still don’t know why.',
+ signed:'Kit signed her own account. The register only establishes sign-in.',
+ fire_route:'Nell’s night · Where were you working that night?',
+ fire_rota:'Nell’s night · Who else was on with you?',
+ tug_done:'Friday · Tug has come along from the slip.',
+ nell_counter_done:'14 August · Lane on the quay and Croft on the ward, 6 pm to 6 am. Emergency entries at the practice.',
+ nell_steps_done:'The bend hides the steps from the porter on the bridge round.',
+ nell_done:'K03 · The handler had Barney in their care that night. The entry says nothing about Nell.',
+ first:'906 · Original, paid in full to Coyle. Transfer 2146.',
+ second:'906 · Replacement, paid in full to Coyle. Transfer 2381.',
+ paid:'Both claims signed by Coyle and cleared by Sam. One practice payment.',
+ empty:'Mrs Vale had no arrivals during a week claimed in full.',
+ bill_done:'Ticket 318 · Kit copied the blue slip. Pier repairs, Wednesday night.',
+ ear:'The family gave him to Coyle healthy. They handed back the keys on Tuesday.',
+ third:'3 April · W08, K16. Van on the island.',
+ eleven:'11 April · W11, K61. Van on the island.',
+ reports:'The former driver denies both signatures. Ada visited three weeks before she died.',
+ cards_done:'Ada cancelled the orders. Coyle refunded the deposits. Two direct placements.',
+ green:'After tea · Call the family by the school.',
+ blue:'After tea · Call the family above the bakery.'
+}
+const lines=el('script').textContent.trim().split('\n').map(s=>s.trim())
+const labels=new Map(),chapters=[]
+lines.forEach((s,i)=>{
+ if(s.startsWith('@')){if(labels.has(s.slice(1)))throw Error(s);labels.set(s.slice(1),i+1)}
+ if(s.startsWith('#')){chapters.push(i);el('jump').add(new Option(s.replace(/^#\d+ /,''),i))}
+})
+const tones={Retry:'retry',Correct:'ok',Solved:'solved'}
+let stack=[],opening
+function optionsAt(i,flags){
+ const choices=[]
+ while(lines[i]?.startsWith('*')){
+  const split=lines[i].indexOf(' ')
+  const [dest,hide]=lines[i].slice(1,split).split('!')
+  if(!flags.has(hide))choices.push({label:lines[i].slice(split+1),to:labels.get(dest)})
+  i++
+ }
+ return choices
+}
+function read(start,flags){
+ let i=start,section=stack.at(-1)?.section||0
+ for(let safety=0;safety<80;safety++,i++){
+  let s=lines[i]
+  if(s===undefined)throw Error('Missing dialogue at '+i)
+  if(s.startsWith('#')){section=i;continue}
+  if(s.startsWith('@')||!s)continue
+  if(s.startsWith('?')){
+   const split=s.indexOf(' ')
+   if(!s.slice(1,split).split(',').some(f=>f.startsWith('!')?!flags.has(f.slice(1)):flags.has(f)))continue
+   s=s.slice(split+1)
+  }
+  if(s.startsWith('>')){i=labels.get(s.slice(1))-1;continue}
+  if(s.startsWith('+')){flags.add(s.slice(1));continue}
+  const [who,words]=s.split('|')
+  if(!words)throw Error('Unexpected line '+s)
+  const choices=optionsAt(i+1,flags)
+  if(!choices.length&&i+1<lines.length)choices.push({label:'Continue',to:i+1})
+  return {i,section,flags,who,words,choices}
+ }
+ throw Error('Dialogue loop')
+}
+function step(index,quiet=false){
+ const old=stack.at(-1),choice=old.choices[index],flags=new Set(old.flags)
+ const next=read(choice.to,flags)
+ next.answer=choice.label==='Continue'?'':choice.label
+ stack.push(next)
+ if(!quiet){render();cue(tones[next.who])}
+}
+function start(flags,target=0){
+ opening=new Set(flags)
+ if(opening.has('kit_private_note')||opening.has('missing_private_account'))opening.add('pier_known')
+ const state=new Set(opening)
+ const chapter=lines[target].split(' ')[0]
+ if(chapter!=='#1'&&chapter!=='#2'){state.add('signed');state.add('gate_slip')}
+ if(!['#1','#2','#3'].includes(chapter))state.add('tug_done')
+ if(chapter==='#2')state.add('ch5_slip')
+ if(chapter==='#8'||chapter==='#9')state.add('ear')
+ if(['#11','#12'].includes(chapter))for(const f of ['nell_done','bill_done','cards_done','green'])state.add(f)
+ if(chapter==='#6')for(const f of ['first','second','paid'])state.add(f)
+ if(state.has('bill_done'))for(const f of ['paid','empty'])state.add(f)
+ if(state.has('nell_done'))for(const f of ['nell_steps_done','nell_counter_done'])state.add(f)
+ if(state.has('cards_done'))state.add('ear')
+ if(chapter==='#9'||state.has('cards_done'))for(const f of ['third','eleven','reports'])state.add(f)
+ stack=[]
+ stack.push(read(target,state))
+ el('routes').open=false
+ el('log').open=false
+ render()
+}
+function entry(parent,text){
+ const p=document.createElement('p')
+ p.textContent=text
+ parent.append(p)
+}
+function log(){
+ const box=el('pastLines')
+ box.replaceChildren()
+ for(const s of stack){
+  if(s.answer)entry(box,'› '+s.answer)
+  entry(box,s.who+'   '+s.words)
+ }
+ box.scrollTop=box.scrollHeight
+}
+function render(){
+ const s=stack.at(-1)
+ el('place').textContent=lines[s.section].replace(/^#\d+ /,'')
+ el('counter').textContent=['nell_done','bill_done','cards_done'].filter(f=>s.flags.has(f)).length+' / 3 leads'
+ el('speaker').textContent=({Retry:'↺  Try again',Correct:'✓  Correct',Solved:'✓  Puzzle solved'})[s.who]||s.who
+ el('line').textContent=s.words
+ const kind=tones[s.who]
+ el('signal').hidden=!kind
+ el('signal').className=kind||''
+ el('signal').textContent=kind==='retry'?'↺  Check your answer. '+s.answer:kind==='solved'?'✓  Evidence matched':'✓  Checked'
+ el('actions').replaceChildren()
+ s.choices.forEach((c,i)=>{
+  const b=document.createElement('button')
+  b.dataset.key=String(i+1);b.textContent=c.label
+  b.onclick=()=>step(i)
+  el('actions').append(b)
+ })
+ el('back').disabled=stack.length===1
+ if(el('log').open)log()
+}
+el('setup').onsubmit=e=>{e.preventDefault();start(new FormData(e.target).values(),Number(el('jump').value))}
+el('back').onclick=()=>{if(stack.length>1){stack.pop();render()}}
+el('reset').onclick=()=>start(opening)
+el('log').ontoggle=()=>{if(el('log').open)log()}
+el('book').onclick=()=>{
+ const box=el('entries')
+ box.replaceChildren()
+ for(const f of stack.at(-1).flags)if(notes[f])entry(box,notes[f])
+ if(!box.childElementCount)entry(box,'Night shift · Leave room for a question about Nell’s search.')
+
+ el('notes').showModal()
+}
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||el('notes').open||el('routes').open||el('log').open)return
+ const n=stack.at(-1).choices.length
+ if(e.key==='ArrowLeft'){e.preventDefault();el('back').click()}
+ else if(e.key==='ArrowRight'&&n===1){e.preventDefault();step(0)}
+ else if(/^[1-9]$/.test(e.key)&&Number(e.key)<=n)step(Number(e.key)-1)
+})
+start(new FormData(el('setup')).values())
+</script></html>

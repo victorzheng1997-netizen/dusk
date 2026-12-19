@@ -40,6 +40,10 @@ func _init(key: String, socket: Vector3, desk: bool) -> void:
 		_cord.append(bit)
 
 
+func move_socket(at: Vector3) -> void:
+	_socket = at
+
+
 func hang(off_hook: bool) -> void:
 	var to := to_global(Vector3(0.13 if _desk else -0.13, -0.055, 0))
 	var slack := 1.5 if off_hook else 0.25

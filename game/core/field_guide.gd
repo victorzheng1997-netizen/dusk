@@ -3,6 +3,7 @@ extends RefCounted
 ## story whenever the notebook opens, including for pre-guide saves.
 
 const HABITAT := {
+	"breakwater": "The Friday fish barrow brings him up onto the quay below the kennels.",
 	"cairnram": "Stands on the bank by the marsh gate. Watch for a patch of moss moving against the wind.",
 	"reedveil": "Stands among the reeds with its crest turned into the wind. Look for the gold tip of the beak.",
 	"roseshore": "Hauls out on warm stones at low tide. The pink plates dry first.",
@@ -18,6 +19,7 @@ const HABITAT := {
 	"drownbell": "Hauls out on low steps by the water. Watch the rim of the shell rise and fall with each breath.",
 }
 const TRAITS := {
+	"breakwater": "Frost on his shoulders means Breaker Wall is coming. Brace or break his guard.",
 	"cairnram": "Stamps twice before Slate Charge. Brace for the hit or break its guard.",
 	"reedveil": "Its call exposes an opponent. Watch for the next hit.",
 	"roseshore": "Tucks its flippers under the crystals to soften a blow.",
@@ -33,6 +35,7 @@ const TRAITS := {
 	"drownbell": "A deep breath gives away a coming attack that reaches the whole party.",
 }
 const FRIEND := {
+	"breakwater": "He checked my knot before he took the fish. I tied it twice.",
 	"cairnram": "Wick took a step. Moss took a step. They kept it up all the way home.",
 	"reedveil": "It followed me as long as I walked slowly. Wick had to come back for us twice.",
 	"roseshore": "Wick showed it how to shake the water off. I was standing between them.",
@@ -50,6 +53,7 @@ const MOVE_NOTES := {
 	"toll": "A powerful call that hits every opponent.",
 }
 const SIGHTINGS := {
+	"saw_breakwater": ["breakwater", "harbour"],
 	"saw_cairnram": ["cairnram", "marsh"],
 	"saw_maplebur": ["maplebur", "marsh_road"],
 	"saw_reedveil": ["reedveil", "marsh_road"],
@@ -128,7 +132,7 @@ func restore(data: Variant) -> void:
 func pages(s: GameStateData) -> Array[Dictionary]:
 	var known := observations.duplicate(true)
 	var friends := {}
-	const HOMES := {"cairnram": "marsh", "gull": "harbour", "tinclaw": "marsh", "haarmoth": "marsh"}
+	const HOMES := {"breakwater": "harbour", "cairnram": "marsh", "gull": "harbour", "tinclaw": "marsh", "haarmoth": "marsh"}
 	for c: Creature in s.party + s.resting:
 		friends[c.species_id] = c
 		_add(known, c.species_id, HOMES.get(c.species_id, ""))

@@ -67,6 +67,7 @@ func test_hasty_player_finishes_chapters_one_to_four():
 	await _hasty_chapter_two()
 	await _hasty_chapter_three()
 	await _hasty_chapter_four()
+	await _friday(false)
 	bot.finish()
 
 
@@ -164,6 +165,7 @@ func test_thorough_player_finishes_chapters_one_to_four():
 	await _thorough_chapter_two()
 	await _thorough_chapter_three()
 	await _thorough_chapter_four()
+	await _friday(true)
 	bot.finish()
 
 
@@ -284,6 +286,126 @@ func _hasty_chapter_three() -> void:
 
 ## Chapter 4 the short way: Kit rings later, no Barney, no bread, the
 ## hearing answered right first time, the phone picked up.
+func _friday(thorough: bool) -> void:
+	bot.begin("ch5 callback")
+	await bot.take("fire_notebook", ["trust_call", "trust_key" if thorough else "trust_slip"])
+	T.ok(Game.state.has_flag("trust_callback"))
+	await bot.relaunch()
+	bot.begin("ch5 ramp")
+	await bot.talk_to_wick(["trust_leave", "trust_sign"])
+	T.ok(Game.state.has_flag("trust_signed"))
+	T.eq(bot.h.map_id, "kennels")
+	await bot.relaunch()
+	bot.begin("ch5 quay")
+	await bot.go_through("kennels_out", "harbour")
+	if thorough:
+		await bot.take("spar_tug", ["trust_fish", "trust_later"])
+		await bot.relaunch()
+		await bot.take("spar_tug", ["trust_spar"])
+		T.ok(Game.state.has_flag("spar_tug_won"))
+	else:
+		await bot.take("spar_tug", ["trust_tug_walk"])
+		T.ok(not Game.state.has_flag("sparred_breakwater"))
+	T.ok(Game.state.knows("breakwater"))
+	await bot.relaunch()
+	T.ok(Game.state.has_flag("tug_done"))
+	T.ok(not bot.h.find_npc("spar_tug"))
+	T.ok(not bot.h.find_npc("trust_deckhand"))
+	if thorough:
+		await _friday_bill(true)
+		await _friday_nell(true)
+		await _friday_cards(true)
+	else:
+		await _friday_nell(false)
+		await _friday_cards(false)
+		await _friday_bill(false)
+	bot.begin("ch5 close")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("paper_kit", ["trust_close_hang"])
+	T.ok(Game.state.has_flag("chapter_five_done"), "Chapter 5 ends")
+	T.eq(Game.state.has_flag("trust_family_blue"), thorough)
+	T.eq(Game.state.has_flag("trust_family_green"), not thorough)
+	await bot.relaunch()
+	T.eq(bot.h.map_id, "kennels")
+	T.ok(not bot.h.dialogue.is_open())
+	T.ok(not Game.busy, "Rook can walk on")
+
+
+func _friday_bill(thorough: bool) -> void:
+	bot.begin("ch5 bill")
+	await bot.go_through("town_road", "records")
+	if thorough:
+		await bot.take("paper_sam", ["trust_bill_one", "trust_bill_two", "trust_bill_original", "trust_step_away"])
+		T.ok(Game.state.has_flag("trust_bill_first") and not Game.state.has_flag("trust_bill_paid"))
+		await bot.relaunch()
+		await bot.take("paper_sam", ["trust_bill_copy", "trust_bill_two", "trust_bill_visit_vale"])
+	else:
+		await bot.take("paper_sam", ["trust_bill_original", "trust_bill_copy", "trust_bill_two", "trust_bill_visit_vale"])
+	T.eq(bot.h.map_id, "vale_home")
+	await bot.take("trust_vale", ["trust_vale_page"])
+	T.ok(Game.state.has_flag("trust_vale_done"))
+	if thorough:
+		await bot.relaunch()
+		T.eq(bot.h.map_id, "vale_home")
+	await bot.go_through("vale_out", "records")
+	await bot.take("paper_worker", ["trust_worker_ask" if thorough else "trust_worker_leave"])
+	T.ok(Game.state.has_flag("trust_bill_done"))
+	await bot.go_through("records_out", "harbour")
+
+
+func _friday_nell(thorough: bool) -> void:
+	bot.begin("ch5 nell")
+	await bot.go_through("marsh_path", "marsh")
+	await bot.go_through("works_path", "cannery")
+	if thorough:
+		await bot.go_through("office_door", "office")
+		await bot.take("trust_lane_counter", ["trust_nell_sheet_day", "trust_nell_sheet_right"])
+		T.ok(Game.state.has_flag("trust_nell_counter_done"))
+		await bot.go_through("office_out", "cannery")
+		await bot.take("trust_lane_steps", ["trust_nell_blind_top", "trust_nell_blind_right"])
+		T.ok(Game.state.has_flag("trust_nell_steps_done"))
+	else:
+		await bot.take("trust_lane_steps", ["trust_nell_blind_right"])
+		T.ok(Game.state.has_flag("trust_nell_steps_done"))
+		await bot.go_through("office_door", "office")
+		await bot.take("trust_lane_counter", ["trust_nell_sheet_right"])
+		T.ok(Game.state.has_flag("trust_nell_counter_done"))
+		await bot.go_through("office_out", "cannery")
+	await bot.go_through("works_out", "marsh")
+	await bot.go_through("marsh_out", "harbour")
+	await bot.go_through("west_sign", "west_road")
+	await bot.go_through("practice_door", "practice")
+	if thorough:
+		await bot.take("missing_desk", ["trust_nell_july", "trust_nell_august", "trust_step_away"])
+		T.ok(Game.state.has_flag("trust_nell_page_found") and not Game.state.has_flag("trust_nell_done"))
+		await bot.relaunch()
+		await bot.take("missing_desk", ["trust_nell_k72", "trust_nell_k03"])
+	else:
+		await bot.take("missing_desk", ["trust_nell_august", "trust_nell_k03"])
+	T.ok(Game.state.has_flag("trust_nell_done"))
+	await bot.go_through("practice_out", "west_road")
+	await bot.go_through("west_quay", "harbour")
+
+
+func _friday_cards(thorough: bool) -> void:
+	bot.begin("ch5 cards")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("paper_kit", ["trust_cards_may", "trust_cards_later", "trust_cards_ring"])
+	T.ok(Game.state.has_flag("trust_cards_ear"))
+	await bot.go_through("kennels_out", "harbour")
+	if thorough:
+		await bot.take("trust_ferry", ["trust_ferry_third_check", "trust_ferry_both", "trust_ferry_eleven_check",
+			"trust_ferry_both", "trust_ferry_over", "trust_ferry_support", "trust_ferry_turn"])
+	else:
+		await bot.take("trust_ferry", ["trust_ferry_third_check", "trust_ferry_eleven_check",
+			"trust_ferry_both", "trust_ferry_support", "trust_ferry_turn"])
+	T.ok(Game.state.has_flag("trust_cards_reports"))
+	await bot.go_through("ada_door", "cottage")
+	await bot.take("paper_kit", ["trust_kitchen_orders", "trust_kitchen_blue" if thorough else "trust_kitchen_green"])
+	T.ok(Game.state.has_flag("trust_cards_done"))
+	await bot.go_through("go_out", "harbour")
+
+
 func _hasty_chapter_four() -> void:
 	bot.begin("ch4 morning")
 	await bot.talk_to_wick(["start"])

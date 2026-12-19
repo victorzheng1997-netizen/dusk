@@ -2,9 +2,18 @@ extends RefCounted
 ## The Fire. Chapter 3 owns the evening walk until the player accepts.
 ## Hearing checkpoints resume at the last question. Travel requests stay on the departing room.
 
+const Five := preload("res://world/chapter_five.gd")
+
+
 static func destination(s: GameStateData) -> Dictionary:
 	if not s.has_flag("chapter_three_done"):
 		return {}
+	if s.has_flag("trust_signed"):
+		return Five.destination(s)
+	if s.has_flag("trust_friday"):
+		return {"map": "kennels", "scene": "trust_morning", "goal": "Meet Kit by the kennel gate."}
+	if s.has_flag("trust_callback"):
+		return {"map": "fire_flat", "scene": "trust_goodnight", "goal": "Talk to Wick to take the first bus home."}
 	if not s.has_flag("fire_started"):
 		return {"map": "cottage", "scene": "fire_offer", "goal": "Talk to Wick to start Chapter 4."}
 	if not s.has_flag("fire_notice"):
@@ -31,6 +40,16 @@ static func destination(s: GameStateData) -> Dictionary:
 static func arrive(room: Harbour) -> bool:
 	var s := Game.state
 	if not s.has_flag("fire_started"):
+		return false
+	if s.has_flag("trust_signed"):
+		return Five.arrive(room)
+	if s.has_flag("trust_friday"):
+		if room.map_id == "fire_flat":
+			_travel(room, "kennels")
+			return true
+		if room.map_id == "kennels" and not s.has_flag("trust_signed"):
+			room.play_scene("trust_morning")
+			return true
 		return false
 	match room.map_id:
 		"fire_city":
@@ -71,13 +90,15 @@ static func scene_for(map: String, label: String) -> String:
 	var wick := label == "wick_idle" or (map == "cottage" and label == "paper_phone")
 	if not s.has_flag("fire_started"):
 		return "fire_offer" if wick else ""
+	if s.has_flag("trust_signed"):
+		return Five.scene_for(map, label)
 	if map == "fire_city" and wick:
 		return "fire_home_hint" if s.has_flag("fire_heard") else "fire_directions"
 	if map == "fire_room" and (wick or label == "fire_record"):
 		return "fire_after_tape" if s.has_flag("fire_played") else "fire_hearing"
 	if map == "fire_flat" and (wick or label == "fire_notebook"):
 		if s.has_flag("chapter_four_done"):
-			return "fire_done_hint"
+			return "trust_goodnight" if s.has_flag("trust_callback") else "trust_offer"
 		return "fire_page_hint" if wick else "fire_notebook"
 	if map == "barney_home":
 		match label:
@@ -99,6 +120,9 @@ static func scene_for(map: String, label: String) -> String:
 
 
 static func after_dialogue(room: Harbour, label: String) -> void:
+	if Game.state.has_flag("trust_signed") and label != "trust_morning":
+		Five.after_dialogue(room, label)
+		return
 	if label == "fire_fork" and Game.state.has_flag("fire_bus"):
 		Game.post_notice("Talk to Wick when you’re ready to board.")
 	elif label == "fire_steps":
@@ -109,7 +133,11 @@ static func after_dialogue(room: Harbour, label: String) -> void:
 	elif label == "fire_street":
 		Game.post_notice("Left for the station. Right for Alder's Bread.")
 	var to := ""
-	if label == "fire_offer" and Game.state.has_flag("fire_started"):
+	if label == "trust_goodnight" and Game.state.has_flag("trust_friday"):
+		to = "kennels"
+	elif label == "trust_morning":
+		Game.post_notice("Meet the crew on the quay below the kennels.")
+	elif label == "fire_offer" and Game.state.has_flag("fire_started"):
 		to = "cottage"
 	elif room.has_meta("fire_trip"):
 		to = room.get_meta("fire_trip")

@@ -6,6 +6,7 @@ extends RefCounted
 const ALL := {
 	"fire_city": "The city", "fire_room": "Interview room 2", "fire_flat": "Rook's flat",
 	"barney_home": "Barney’s home",
+	"vale_home": "Mrs Vale’s house",
 	"cottage": "Ada's cottage", "bedroom": "Rook's old room",
 	"laundry_row": "Laundry Row", "city_walk": "The city",
 	"city_flat": "The flat", "last_bus": "The last bus",

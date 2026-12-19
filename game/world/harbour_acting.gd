@@ -49,7 +49,7 @@ func begin(label: String) -> void:
 	_stop_rise()
 	if label == "eulogy":
 		_close_up(Vector3(0, 0.18, -1.43), 22.0, 19.0)
-	elif label in ["fire_street", "fire_bakery", "fire_lane", "fire_steps", "fire_evening"]:
+	elif label in ["fire_street", "fire_bakery", "fire_lane", "fire_steps", "fire_evening", "trust_offer", "trust_goodnight"]:
 		_pair(false, true, 17.0, 26.0)
 	elif label == "fire_corridor":
 		_face(_rook, "down")
@@ -76,6 +76,10 @@ func begin(label: String) -> void:
 		_close_up(Vector3(2.42,0.35,3.0),24,14)
 	elif label == "missing_kitchen":
 		_pair(false, true, 16.0, 24.0)
+	elif label == "spar_tug":
+		var tug: Walker = get_parent().find_npc("spar_tug")
+		if tug:
+			_frame_beside(tug, Vector3(12.25, 0, 1.15))
 	elif label == "spar_moss":
 		var moss: Walker = get_parent().find_npc("spar_moss")
 		if moss:
@@ -348,6 +352,9 @@ func cue(actor: Walker, action: String) -> void:
 		_rook_cue(action)
 	elif actor == _wick:
 		_wick_cue(action)
+	elif actor.name == "Tug":
+		_face(actor, "left" if _rook.position.x < actor.position.x else "right")
+		_hold(actor, action)
 	elif actor.name == "Moss":
 		_face(actor, "left" if _rook.position.x < actor.position.x else "right")
 		if action == "stamp":

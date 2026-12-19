@@ -1,0 +1,127 @@
+=== trust_offer
+wick(neutral): I'll hear it if she rings.
+* Start Chapter 5. -> trust_call
+* Stay a little longer. -> trust_wait
+
+=== trust_wait
+rook(warm): I know you will.
+@end
+
+=== trust_call
+@card Chapter 5   /   The People We Trust
+@pose fire sit
+@sound telephone
+> The telephone rings on the floor beside Rook.
+@pose fire callback
+rook(concerned): Kit?
+kit(worried): I rang her back first. She's got the torch out again. She's going to wait by her gate.
+rook(neutral): What did the gatehouse say?
+kit(worried): The van went out at eight. It was back in at ten past.
+rook(concerned): With the dog in it?
+kit(worried): I asked him that. He's gone out to have a look. I've got his radio here on the desk.
+> Rook opens the notebook on their knee.
+* How far is it to hers? -> trust_slip
+* Where would they put him? -> trust_key
+
+=== trust_slip
+@set trust_gate_slip
+@clear trust_wash_key
+kit(neutral): Twenty minutes, if you're not stopping.
+rook(thinking): Twenty there, twenty back.
+@sound pen
+> Rook writes 8.00 and 8.10 side by side and draws a line under them.
+kit(worried): He never got there, did he?
+@goto trust_radio
+
+=== trust_key
+@set trust_wash_key
+@clear trust_gate_slip
+kit(neutral): The wash bay, if the ward's locked up.
+rook(thinking): Who's got the key to that?
+kit(neutral): Whoever's on the gate. There's a spare on the ward board.
+kit(worried): It's still there. I'm looking at it.
+@goto trust_radio
+
+=== trust_radio
+> A voice crackles over the radio. Kit puts the receiver down.
+@beat 500
+> The line goes quiet. A door bangs somewhere behind Kit.
+@sound dish_knocks
+@pose fire listening
+> Through the open line, two quick knocks and a long scrape.
+@ifnot missing_invited_wick -> trust_lift
+> Wick looks across the room at her bowl.
+@goto trust_found
+
+=== trust_lift
+> Wick lifts her head and listens.
+@goto trust_found
+
+=== trust_found
+kit(neutral): Can you hear that?
+rook(neutral): A bit. What is it?
+kit(delighted): His dish. He stands on the edge to get the last bit out.
+rook(concerned): Is he there with you?
+kit(delighted): He's here. They had him in the wash bay.
+kit(neutral): Hang on, love. Let me get your foot out of it.
+kit(neutral): He'll clear a gate from a standing start, but he won't put his back feet on that van step.
+rook(warm): I'll ring her. You stay with him.
+@if fire_helped -> trust_known
+kit(neutral): Have you got a pen? I'll read you the number.
+@sound pen
+> Rook writes it in the margin.
+@goto trust_dial
+
+=== trust_known
+kit(neutral): Would you? Thanks.
+@goto trust_dial
+
+=== trust_dial
+@pose fire sit
+> The woman picks up before the second ring.
+@pose fire callback
+foster(neutral): Hello?
+@if fire_helped -> trust_again
+rook(neutral): Hello. My name's Rook. I'm a friend of Kit's. She asked me to ring you about the dog.
+foster(neutral): Has something happened to him?
+rook(warm): He's at the ward with Kit. He's just had his supper.
+foster(neutral): Thank goodness. I've had the tall gate up since four o'clock.
+@goto trust_collect
+
+=== trust_again
+rook(neutral): It's Rook. I rang you this morning about the gate.
+foster(neutral): Oh, thank goodness. Is he there?
+rook(warm): He's at the ward with Kit. He's just had his supper.
+@goto trust_collect
+
+=== trust_collect
+foster(neutral): Can I come and get him?
+rook(neutral): Can you help him up into the car? It's his back legs.
+foster(neutral): I've still got a ramp from my old girl. I'll put it in the back.
+@pose fire sit
+> Rook rings the ward again. Kit picks up on the first ring.
+@pose fire callback
+rook(warm): She's coming for him. She's got a ramp.
+@pose fire sit
+wick(hopeful): Are we going to bed?
+rook(warm): In a minute.
+wick(happy): I'll warm your side up.
+@pose fire goodnight
+@sound bedding
+> Wick stretches out on Rook’s side of the bed.
+@set trust_callback
+@end
+
+=== trust_goodnight
+wick(hopeful): Can you get the light?
+* Take the first bus home. -> trust_leave
+* Stay a little longer. -> trust_stay
+
+=== trust_leave
+rook(warm): I'll set the alarm for the first bus.
+@set trust_friday
+@end
+
+=== trust_stay
+rook(warm): Just a minute.
+@end

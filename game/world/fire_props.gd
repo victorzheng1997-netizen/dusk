@@ -91,6 +91,7 @@ func play(cue: String) -> void:
 			restore_receiver()
 			acting._hold(rook, "")
 		"pencil":
+			kit = room.find_npc("paper_kit")
 			acting._hold(rook, "ready")
 			pencil = _prop(PENCIL, rook.position + Vector3(-side * 0.08, 0.61, 0.14))
 			pencil.rotation.z = side * 0.78

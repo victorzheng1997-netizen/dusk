@@ -70,7 +70,8 @@ func _cradle() -> void:
 		playback.kill()
 	body.modulate = Color.WHITE
 	receiver.rotation.z = 0
-	receiver.global_position = Phone.BASE + Phone.CRADLE
+	receiver.move_socket(body.position + Vector3(-0.17, 0.05, 0.05))
+	receiver.global_position = body.position + Phone.CRADLE
 	receiver.hang(false)
 
 
@@ -82,6 +83,8 @@ func _flat(cue: String) -> void:
 		"drink":
 			room.get_node("World/PaperScenery/WaterDish").show()
 			_stage(Vector3(2.63, 0, -0.56), Vector3(1.03, 0, -0.56), "bend", "lower")
+		"goodnight":
+			_stage(Vector3(-1.84, 0, -0.71), Vector3(-2.97, 0.68, -1.32), "bend", "sprawl")
 		"bed":
 			_stage(Vector3(-1.84, 0, -0.71), Vector3(-2.97, 0.68, -1.32), "bend", "sit")
 		"ring", "message":
@@ -100,12 +103,16 @@ func _flat(cue: String) -> void:
 			receiver.global_position = Phone.STAND + Vector3(WorldScale.px(Phone.EAR[0].x), WorldScale.px(Phone.EAR[0].y), 0.1)
 			receiver.rotation.z = deg_to_rad(Phone.EAR[1])
 			receiver.hang(true)
+		"callback", "listening":
+			_stage(Vector3(-1.43, 0, -0.42), Vector3(-2.59, 0, -0.35), "phone_sit", "listen" if cue == "listening" else "sit")
+			receiver.global_position = room.rook.position + Vector3(WorldScale.px(Phone.SAT_EAR[0].x), WorldScale.px(Phone.SAT_EAR[0].y), 0.1)
+			receiver.rotation.z = deg_to_rad(Phone.SAT_EAR[1])
+			receiver.hang(true)
 		"stretch", "sit":
 			var seated := cue == "sit"
 			_stage(Vector3(-1.43, 0, -0.42), Vector3(-2.59, 0, -0.35), "sit" if seated else "reach", "sit" if seated else "listen")
 			body.position = Vector3(-0.79, 0.02, -0.28) if seated else room.rook.position + Vector3(0.49, 0.74, 0.1)
-			receiver.global_position = body.position + Phone.CRADLE
-			receiver.hang(false)
+			_cradle()
 
 
 func _stage(at: Vector3, beside: Vector3, pose_name: String, wick_pose: String) -> void:
@@ -148,6 +155,6 @@ func before_dialogue(label: String) -> void:
 
 
 func after_dialogue(label: String) -> void:
-	if label == "fire_notebook":
+	if label in ["fire_notebook", "trust_offer"]:
 		body.position = Phone.BASE
 		_cradle()

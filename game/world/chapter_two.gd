@@ -151,6 +151,17 @@ func open() -> void:
 			_add_spot(d[0], d[1], d[2], "paper_morning")
 	if not active(s):
 		return
+	if room.map_id == "harbour" and s.has_flag("trust_signed"):
+		if not s.knows("breakwater"):
+			_add_person("Tug", "spar_tug", "breakwater", Vector3(13.6, 0, 1.38), "left")
+			_add_person("Deckhand", "trust_deckhand", "worker", Vector3(15.15, 0, 0.92), "left")
+		if not s.has_flag("trust_cards_reports"):
+			_add_person("FerryClerk", "trust_ferry", "worker", Vector3(-2.4, 0, 1.15), "left")
+	if s.has_flag("trust_signed") and not s.has_flag("trust_nell_done"):
+		if room.map_id == "cannery":
+			_add_person("Lane", "trust_lane_steps", "worker", Vector3(-4.2, 0, -1.25), "left")
+		elif room.map_id == "office":
+			_add_person("Lane", "trust_lane_counter", "worker", Vector3(2.25, 0, -0.55), "left")
 	if s.has_flag("missing_visit_done"):
 		match room.map_id:
 			"kennels": _add_person("Grace", "missing_guide", "grace", Vector3(4.23, 0, -1.84), "right")
@@ -194,7 +205,7 @@ func open() -> void:
 
 ## Everyone is in place: the art side dresses the map for the time of day.
 func furnish() -> void:
-	var own := room.map_id in MAPS or room.map_id in ["practice", "west_road"]
+	var own := room.map_id in MAPS or room.map_id in ["practice", "west_road", "vale_home"]
 	# Chapter 1's maps keep their own look on the title and in the benchmark.
 	if not own and not (room.run_dialogue and room.map_id in REUSED and active(Game.state)):
 		return
@@ -411,6 +422,23 @@ func presence(npc: Npc) -> int:
 	var f := func(flag: String) -> bool: return s.has_flag(flag)
 	if npc.dlg_label == "missing_guest" and s.has_flag("fire_started"):
 		return 0
+	if npc.dlg_label in ["spar_tug", "trust_deckhand"]:
+		return 1 if s.has_flag("trust_signed") and not s.knows("breakwater") else 0
+	if npc.dlg_label == "trust_ferry":
+		return 1 if s.has_flag("trust_cards_ear") and not s.has_flag("trust_cards_reports") else 0
+	if npc.dlg_label in ["trust_lane_steps", "trust_lane_counter"]:
+		return 1 if s.has_flag("trust_signed") and not s.has_flag("trust_nell_done") else 0
+	if room.map_id == "records" and npc.dlg_label == "paper_worker" and s.has_flag("trust_signed"):
+		if not s.has_flag("trust_vale_done"):
+			return 0
+		if not s.has_flag("trust_bill_done"):
+			return 1
+	if s.has_flag("trust_signed") and npc.dlg_label in ["kit", "paper_kit"]:
+		if room.map_id == "cottage":
+			return 1 if s.has_flag("trust_cards_reports") and not s.has_flag("trust_cards_done") else 0
+		if room.map_id == "records":
+			return 1 if not s.has_flag("trust_bill_done") else 0
+		return 1 if room.map_id == "kennels" else 0
 	if npc.dlg_label == "spar_moss":
 		return 1 if s.has_flag("missing_solved") and not s.knows("cairnram") else 0
 	if npc.dlg_label == "missing_guide":

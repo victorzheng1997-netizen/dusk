@@ -1,0 +1,646 @@
+# Chapter 5 | The People We Trust: the three investigations and the ending.
+# Playable in any order after trust_signed, alongside Tug on the quay.
+
+# === Lead A: Who got paid? (County Records -> Mrs Vale -> Works window) =====
+
+=== trust_bill_counter
+@if trust_bill_paid -> trust_bill_go_vale
+@if trust_bill_opened -> trust_bill_vouchers
+@set trust_bill_opened
+> The county treasurer's reply is waiting at the records counter.
+records_clerk(neutral): You're the one who wanted both quarters?
+rook(neutral): Yes. Sorry, did you have to go down to the cellar?
+records_clerk(neutral): Twice. You'll want the backs as well.
+> Kit reads over Rook's shoulder. One receipt from the practice for bill 906.
+> Paid in full by Coyle. The treasurer's envelope holds two council vouchers.
+@goto trust_bill_vouchers
+
+=== trust_bill_vouchers
+> How many times did the council reimburse Coyle?
+* Turn over the original claim. -> trust_bill_original
+* Turn over the replacement copy. -> trust_bill_copy
+* Once. The practice only took one payment. -> trust_bill_one
+* Twice. Check the transfers. -> trust_bill_two
+* Step back for now. -> trust_step_away
+
+=== trust_bill_original
+@sound page
+@set trust_bill_first
+> Original, bill 906. "I have not previously claimed this expense."
+> Signed by Coyle. Cleared by Sam Harrow. Settled in full, transfer 2146.
+@goto trust_bill_vouchers
+
+=== trust_bill_copy
+@sound page
+@set trust_bill_second
+> Replacement, bill 906. "I have not previously claimed this expense."
+> Signed by Coyle. Cleared by Sam Harrow. Settled in full, transfer 2381.
+@goto trust_bill_vouchers
+
+=== trust_bill_one
+> The receipt tells us what the vet took. Who received the money on both vouchers?
+@goto trust_bill_vouchers
+
+=== trust_bill_two
+@if trust_bill_first -> trust_bill_check_second
+@goto trust_bill_unread
+
+=== trust_bill_check_second
+@if trust_bill_second -> trust_bill_solved
+@goto trust_bill_unread
+
+=== trust_bill_unread
+> A replacement can be filed without paying out again. Check the back of each claim.
+@goto trust_bill_vouchers
+
+=== trust_bill_solved
+@set trust_bill_paid
+> Two different transfers. Coyle signed both declarations and took the full amount twice.
+> Sam Harrow cleared both.
+@sound paper
+> In the same envelope, Kit unfolds a claim for seven nights of foster care.
+kit(neutral): Mrs Vale keeps a book. She'll know who stayed with her.
+@goto trust_bill_go_vale
+
+=== trust_bill_go_vale
+@if trust_vale_done -> trust_bill_counter_done
+kit(neutral): Shall we walk round to Mrs Vale's now?
+* Walk to Mrs Vale's house. -> trust_bill_visit_vale
+* Stay here for a minute. -> trust_step_away
+
+=== trust_bill_visit_vale
+@pose trust vale_home
+@end
+
+=== trust_bill_counter_done
+records_clerk(neutral): The copies are stamped if you need them again.
+@end
+
+=== trust_vale_visit
+@if trust_vale_done -> trust_vale_after
+kit(neutral): Coyle's put down a full week at yours. Could we check the dates?
+> A small grey muzzle rests in Mrs Vale's palm. She opens the arrivals book.
+kit(neutral): I'm looking for the week of the fourteenth.
+* Hold the book steady for her. -> trust_vale_page
+
+=== trust_vale_page
+@sound page
+> She turns back one page. The whole week is blank.
+> Coyle claimed all seven nights at this address.
+mrs_vale(neutral): I was in hospital. I had the beds folded up in the shed.
+mrs_vale(neutral): Nobody came here that week.
+kit(neutral): Can I copy this page?
+mrs_vale(neutral): Take the ones either side as well, or you've just got white paper.
+@set trust_vale_done
+@end
+
+=== trust_vale_after
+mrs_vale(neutral): Mind the step on your way back, both of you.
+@end
+
+=== trust_vale_kit
+@if trust_vale_done -> trust_vale_kit_leave
+kit(neutral): Ask Mrs Vale about the week of the fourteenth.
+@end
+
+=== trust_vale_kit_leave
+kit(neutral): I've got the pages copied. Let's head back to County Records.
+@end
+
+=== trust_worker_ticket
+@if trust_bill_done -> trust_worker_done
+> The dock worker waves Kit over to the works ledge. A blue slip lies under their hand.
+@if ticket_request -> trust_worker_requested
+rook(neutral): Did you ever get your night rate?
+@goto trust_worker_slip
+
+=== trust_worker_requested
+worker(neutral): You asked for the white one, didn't you? Still waiting?
+rook(neutral): Yes.
+@goto trust_worker_slip
+
+=== trust_worker_slip
+worker(neutral): You can copy mine. I'm keeping it.
+@sound pen
+> Kit copies blue ticket 318. Pier repairs. Wednesday night.
+> The worker watches the reflection in the glass.
+* Ask what they heard on the pier. -> trust_worker_ask
+* Give them room to leave. -> trust_worker_leave
+
+=== trust_worker_ask
+worker(neutral): In here? With that window open?
+rook(concerned): Sorry.
+@goto trust_worker_end
+
+=== trust_worker_leave
+kit(neutral): You know where to find us.
+worker(neutral): I'll talk to you somewhere else.
+@goto trust_worker_end
+
+=== trust_worker_end
+@set trust_bill_done
+> The worker folds the blue slip along its old creases and slips it inside a cuff.
+@end
+
+=== trust_worker_done
+worker(neutral): Not in here. Somewhere quieter later.
+@end
+
+# === Lead B: Who took them home? (Kennels -> Ferry clerk -> Ada's kitchen) ===
+
+=== trust_cards_kennels
+@if trust_cards_ear -> trust_cards_kennels_wait
+> Kit lays the May ledger on the floor. The ward cards fill the desk.
+kit(neutral): Can you see any more from Coyle after Ada went to see the front pens?
+* Look down the May column. -> trust_cards_may
+
+=== trust_cards_may
+@sound page
+> May. K75, sold to Coyle. More sales follow. No more injured animals back from him.
+> The next year's column is empty too.
+* Check the ward cards for the same years. -> trust_cards_later
+
+=== trust_cards_later
+@sound page
+> Dressings, stitches, a broken foreleg. The dates go on for years.
+kit(worried): Wait. I know that number.
+> Kit takes a Christmas card from the drawer. A dog fills a sofa. Both ears stand up.
+kit(sad): He came back with his ear torn. Coyle said that's how they gave him back.
+* Pass Kit the phone. -> trust_cards_ring
+
+=== trust_cards_ring
+@sound telephone
+kit(neutral): I've still got that picture you sent me at Christmas.
+family_woman(neutral): Oh, with him on the sofa?
+kit(neutral): Yeah. Was his ear like that when he left?
+family_woman(neutral): What happened to his ear?
+> Kit holds the receiver against her cheek.
+kit(sad): Who came to collect him?
+family_woman(neutral): Coyle did. Is this about that date again?
+kit(neutral): Which date?
+family_woman(neutral): He put us down for the Friday. We handed the keys back Tuesday.
+family_woman(neutral): I rang Ada to get it changed, a few weeks before she died.
+family_woman(neutral): She rang straight back to ask who else was in the van.
+kit(sad): Sorry, I'm still on about his ear. Was he all right when he left?
+family_woman(neutral): He was fine. We'd have taken him if the new place allowed it.
+kit(sad): I'm sorry. I should've rung back when he came in.
+family_woman(neutral): Have you got a minute? I'd like to know how the poor lad is.
+> Rook takes the ledgers to the yard. When they return, Kit tucks the photo away.
+@sound telephone
+kit(neutral): Hello? Yes, I did ask. Have you got a pencil there, Rook?
+> The island office has found the man who drove for Coyle back then.
+> Kit opens Ada's file to the two April reports and dials.
+kit(neutral): Could I ask about two forms? Your name's on both. Third and eleventh of April.
+kit(neutral): Did you sign either of them?
+former_driver(neutral): No. I told Ada that when she came over with both forms.
+kit(neutral): She got on the ferry?
+former_driver(neutral): First boat out. Had me out of bed at half seven.
+kit(neutral): That sounds like her.
+former_driver(neutral): I gave her my run sheets for both days. She took the bulldog clip too.
+@sound paper
+> Kit finds the bulldog clip at the back of Ada's file. Two run sheets and a timetable.
+@set trust_cards_ear
+kit(neutral): Take those down to the ferry clerk on the quay. Check the vehicle log.
+@end
+
+=== trust_cards_kennels_wait
+@if trust_cards_reports -> trust_cards_kennels_kitchen
+kit(neutral): The ferry clerk on the quay has the vehicle log for those April runs.
+@end
+
+=== trust_cards_kennels_kitchen
+@if trust_cards_done -> trust_kit_waiting
+kit(neutral): Meet me at Ada's kitchen table. Bring that timetable.
+@end
+
+=== trust_ferry_office
+@if trust_cards_reports -> trust_ferry_done
+> Rook unclips the run sheets. The ferry clerk slides the vehicle log across.
+@goto trust_ferry_dates
+
+=== trust_ferry_dates
+> Which dates rule out a mainland run by the driver's van?
+* [!trust_ferry_third] Look up 3 April, K16. -> trust_ferry_third_check
+* [!trust_ferry_eleven] Look up 11 April, K61. -> trust_ferry_eleven_check
+* Both days. -> trust_ferry_both
+* Step back for now. -> trust_step_away
+
+=== trust_ferry_third_check
+@sound page
+@set trust_ferry_third
+> 3 April. W08, K16. The van was on the island run all day. No crossing in the log.
+@goto trust_ferry_dates
+
+=== trust_ferry_eleven_check
+@sound page
+@set trust_ferry_eleven
+> 11 April. W11, K61. The island sheet lists the van all day. No crossing in the log.
+@goto trust_ferry_dates
+
+=== trust_ferry_both
+@if trust_ferry_third -> trust_ferry_check_eleven
+@goto trust_ferry_short
+
+=== trust_ferry_check_eleven
+@if trust_ferry_eleven -> trust_ferry_sign
+@goto trust_ferry_short
+
+=== trust_ferry_short
+> Check both reports against the island sheets and the vehicle log.
+@goto trust_ferry_dates
+
+=== trust_ferry_sign
+> What can Rook put in writing?
+* Coyle signed the driver's name. -> trust_ferry_over
+* Driver denies signing; van stayed on island. -> trust_ferry_support
+
+=== trust_ferry_over
+> We know whose name is on the page. Who saw somebody write it?
+@goto trust_ferry_sign
+
+=== trust_ferry_support
+@set trust_cards_reports
+> The driver disputes both reports. We can't identify the handwriting.
+> The Marsh Road driver didn't take over till years later.
+@sound paper
+> A return ticket slips from the folded timetable. Three weeks before Ada died.
+* Turn the timetable over. -> trust_ferry_turn
+
+=== trust_ferry_turn
+rook(thinking): She's done her sums on the back.
+rook(shocked): That's a phone number. I think one's on Kit's list from Barney's.
+@end
+
+=== trust_ferry_done
+ferry_clerk(neutral): First boat leaves at six-fifteen if you ever need it.
+@end
+
+=== trust_kitchen_table
+@if trust_cards_done -> trust_kitchen_done
+> Kit lays her copy of the list from Barney's beside the timetable. Two numbers match.
+* Open Ada's order book to the next day. -> trust_kitchen_orders
+
+=== trust_kitchen_orders
+@sound page
+> Every family on the timetable has a cancelled order. Coyle returned their deposits.
+kit(neutral): I'll start at the top. You can have the ones that take an hour to say goodbye.
+> One by one the families confirm Ada rang them herself before she died.
+> She was giving up breeding. Two had taken surrendered animals straight from her.
+kit(delighted): They both said to ring back after tea to hear how those two settled in.
+* Circle the family by the school. -> trust_kitchen_green
+* Circle the family above the bakery. -> trust_kitchen_blue
+
+=== trust_kitchen_green
+@set trust_family_green
+@goto trust_kitchen_circled
+
+=== trust_kitchen_blue
+@set trust_family_blue
+@goto trust_kitchen_circled
+
+=== trust_kitchen_circled
+@set trust_cards_done
+> Ring from the kennels after tea. Ask how the first night went.
+@end
+
+=== trust_kitchen_done
+kit(neutral): We'll ring them from the kennels once everything else is done.
+@end
+
+# === Lead C: Nell's night (Cannery steps + Works counter -> Practice) =======
+
+=== trust_nell_steps
+@if trust_nell_steps_done -> trust_nell_steps_after
+@if trust_nell_counter_done -> trust_nell_steps_second
+@set trust_nell_met_porter
+> At the cannery steps, Lane is stacking empty fish boxes onto a hand truck.
+> Wick slows down to sniff a slat.
+lane(neutral): Careful, love. Those had herring in them till seven.
+lane(neutral): You're Ada's Rook, aren't you? I'm on days now, usually at the counter.
+rook(neutral): I'm asking about ten years ago. The night Nell Ashby went missing.
+lane(neutral): Oh. I never saw her. Only the lamps out on the marsh.
+@if fire_route -> trust_nell_steps_route
+@if fire_rota -> trust_nell_steps_rota
+> Rook opens the notebook beside Grace's search map. Half a page is blank.
+* Ask where Lane was working that night. -> trust_nell_pick_route_steps
+* Ask who else was on shift with Lane. -> trust_nell_pick_rota_steps
+
+=== trust_nell_pick_route_steps
+@set fire_route
+@goto trust_nell_steps_route
+
+=== trust_nell_pick_rota_steps
+@set fire_rota
+@goto trust_nell_steps_rota
+
+=== trust_nell_steps_route
+rook(neutral): I'm not asking if she came in. I'm checking where you worked that night.
+> Rook unfolds Grace's search sketch.
+lane(neutral): Top of these steps, taking late ice for the quay. Give us the pencil.
+> Lane puts a neat cross by the cannery steps on Grace's sketch.
+lane(neutral): Every couple of hours I walked up to the bridge to check the ice store lock.
+rook(thinking): Could you still see the steps from the path?
+lane(neutral): Come up to the bend and look for yourself. Easier than pointing at paper.
+@goto trust_nell_walk_round
+
+=== trust_nell_steps_rota
+rook(neutral): Nobody's saying you saw her. I came down to look at the steps first.
+lane(neutral): The names are in the binder inside the office. Give us your pencil a minute.
+> Lane puts a neat cross by the cannery steps on Grace's sketch.
+lane(neutral): I worked the ice deliveries here. Every couple of hours I checked the bridge lock.
+rook(thinking): Could you still see the steps from the path?
+lane(neutral): Come up to the bend and have a look.
+@goto trust_nell_walk_round
+
+=== trust_nell_steps_second
+@if fire_route -> trust_nell_steps_second_route
+> Outside by the steps, Lane wipes ink off a thumb and nods up the path.
+lane(neutral): You've got both names in that column now. Come see the mark on the ground.
+lane(neutral): I worked the steps and quay. Croft was in the ward. I walked up to the bridge lock.
+@goto trust_nell_walk_round
+
+=== trust_nell_steps_second_route
+> Outside by the steps, Lane taps the cross beside Croft's name in Rook's notebook.
+lane(neutral): Every couple of hours I checked the lock by the bridge. Come and see.
+> Lane puts a cross at the top of the steps on Grace's sketch and points up the path.
+@goto trust_nell_walk_round
+
+=== trust_nell_walk_round
+> Wick waits on the top step. Rook walks toward the footbridge.
+> The path bends past a drainpipe on the yard wall. Before the first plank, Wick is out of sight.
+lane(neutral): Look back from here. Tell me where the steps went.
+@goto trust_nell_blindspot
+
+=== trust_nell_blindspot
+> Looking back along the path, mark where the cannery steps drop out of sight.
+* Right at the top of the steps. -> trust_nell_blind_top
+* At the bend behind the yard wall. -> trust_nell_blind_right
+* Only once you reach the footbridge. -> trust_nell_blind_bridge
+
+=== trust_nell_blind_top
+> Rook traces the first few paces. Wick's paws were still in view there.
+lane(neutral): You'd have to shut your eyes to miss them there. Walk past the wall.
+@goto trust_nell_blindspot
+
+=== trust_nell_blind_bridge
+> By the bridge planks, the steps have already been hidden for twenty paces.
+lane(neutral): Too far. They went long before the timber. Look at the stonework on the bend.
+@goto trust_nell_blindspot
+
+=== trust_nell_blind_right
+@set trust_nell_steps_done
+> Right at the bend, the yard wall cuts across the path. One step past the pipe, they vanish.
+lane(neutral): Soon as I passed that pipe, I couldn't see the steps for five minutes.
+> Rook whistles. Wick comes bounding round the wall.
+@if trust_nell_counter_done -> trust_nell_steps_both
+> Rook shades the blind spot behind the wall onto Grace's sketch.
+rook(neutral): That doesn't mean anyone went through the doorway.
+lane(neutral): No. Only means I couldn't swear nobody did.
+lane(neutral): Come inside the weigh office when you're ready. I'll pull the summer binder.
+@end
+
+=== trust_nell_steps_both
+> Rook shades the blind spot beside the cross and M. Croft's name.
+rook(neutral): While you checked the lock, the steps were hidden. And Croft had the ward.
+lane(neutral): If Croft had an animal in trouble that night, the vet's daybook will say so.
+@goto trust_nell_practice_hint
+
+=== trust_nell_steps_after
+@if trust_nell_counter_done -> trust_nell_practice_short
+lane(neutral): Come inside the weigh office and I'll show you that summer's shift binder.
+@end
+
+=== trust_nell_counter
+@if trust_nell_counter_done -> trust_nell_counter_after
+@if trust_nell_steps_done -> trust_nell_counter_second
+@set trust_nell_met_porter
+> Inside the weigh office, Lane clips fish dockets onto a spike. Wick rests her chin on the ledge.
+lane(neutral): Sorry, girl, nothing down here but dry paper. What are you after, Rook?
+rook(neutral): Ten years back. The night Nell Ashby went missing.
+lane(neutral): I was on nights then. I never saw her. Only the search lamps on the marsh.
+@if fire_route -> trust_nell_counter_route
+@if fire_rota -> trust_nell_counter_rota
+> Rook opens the notebook beside Grace's search map. Half a page is blank.
+* Ask who else was on shift with Lane. -> trust_nell_pick_rota_counter
+* Ask where Lane was working that night. -> trust_nell_pick_route_counter
+
+=== trust_nell_pick_rota_counter
+@set fire_rota
+@goto trust_nell_counter_rota
+
+=== trust_nell_pick_route_counter
+@set fire_route
+@goto trust_nell_counter_route
+
+=== trust_nell_counter_rota
+rook(neutral): I'm not asking if you saw her. I'm asking who else was on shift with you.
+lane(neutral): M. Croft worked the ward. I was on the quay taking ice. Let me pull the binder.
+@goto trust_nell_pull_binder
+
+=== trust_nell_counter_route
+rook(neutral): I'm not asking if you saw her. Where were you working that night?
+lane(neutral): Steps and quay round. M. Croft worked the ward downstairs. Let me get the binder.
+@goto trust_nell_pull_binder
+
+=== trust_nell_counter_second
+> Inside the office, Lane eyes the shaded drainpipe bend on Grace's sketch.
+lane(neutral): Looks even narrower on paper. Let me pull that summer's binder down.
+@goto trust_nell_pull_binder
+
+=== trust_nell_pull_binder
+@sound page
+> Lane hauls a salt-warped binder onto the desk and turns to 14 August, ten years ago.
+lane(neutral): Lane. That's me. You've got the quay and the ward on the same sheet.
+@goto trust_nell_sheet_ask
+
+=== trust_nell_sheet_ask
+> 14 Aug. J. Aldridge 6am-6pm. T. Lane 6pm-6am. M. Croft 6pm-6am. R. Shaw 6am-6pm.
+* J. Aldridge and T. Lane. -> trust_nell_sheet_day
+* T. Lane and M. Croft. -> trust_nell_sheet_right
+* M. Croft and R. Shaw. -> trust_nell_sheet_morning
+
+=== trust_nell_sheet_day
+> J. Aldridge signed off at 6 pm, right as Lane came on.
+lane(neutral): Aldridge went home for his tea. Check the hours.
+@goto trust_nell_sheet_ask
+
+=== trust_nell_sheet_morning
+> R. Shaw came on at 6 am next morning, as M. Croft's shift ended.
+lane(neutral): Shaw didn't set foot in the yard till morning. Look for the night lines.
+@goto trust_nell_sheet_ask
+
+=== trust_nell_sheet_right
+@set trust_nell_counter_done
+> Both Lane and M. Croft worked 6 pm to 6 am on 14 August. Rook copies the sheet.
+rook(thinking): Beside Croft's name there's a stamp. "Emergency treatments at Greyhallow Practice."
+lane(neutral): I used to file the bills. The practice kept a book for those night calls.
+@if trust_nell_steps_done -> trust_nell_counter_both
+> Rook writes M. Croft's name into the notebook.
+lane(neutral): Before you head to the vet's, step outside by the cannery steps with me.
+lane(neutral): That sheet makes it look like I stood on the steps all night. I didn't.
+@end
+
+=== trust_nell_counter_both
+> Rook writes M. Croft's name beside the cross and shaded bend.
+@goto trust_nell_practice_hint
+
+=== trust_nell_counter_after
+@if trust_nell_steps_done -> trust_nell_practice_short
+lane(neutral): Step outside by the cannery steps and I'll show you the bend by the wall.
+@end
+
+=== trust_nell_counter_done
+> The summer shift binder sits closed on the corner of the desk.
+@end
+
+=== trust_nell_practice_early
+vet(neutral): Wick looks well. Shout if you need the old daybooks from out back.
+@end
+
+=== trust_nell_practice_hint
+wick(uneasy): Are we going to the vet's?
+rook(warm): Just to look at an old book. Nobody's getting their nails clipped.
+wick(neutral): You said that last time.
+@end
+
+=== trust_nell_practice_short
+lane(neutral): Greyhallow Practice kept a daybook for Croft's emergency night calls.
+@end
+
+=== trust_nell_practice
+@if trust_nell_done -> trust_nell_practice_done
+@if trust_nell_page_found -> trust_nell_compare
+@if trust_nell_practice_open -> trust_nell_dates
+@set trust_nell_practice_open
+vet(neutral): Back again? Is Wick all right?
+rook(neutral): She's fine. I'm hoping you still keep the old emergency daybooks. Ten years back.
+> Rook lays the copied shift sheet on the counter, pointing under M. Croft's name.
+vet(neutral): My predecessor kept every one of those in the back cupboard. Wait there.
+@sound page
+> The vet sets a dusty cloth-bound ledger open on the counter.
+vet(neutral): Shout if the handwriting's hard to read. I've a terrier to check out back.
+@goto trust_nell_dates
+
+=== trust_nell_dates
+> Emergency treatment daybook, ten years ago. Choose the date from the shift sheet.
+* Turn to 12 July. -> trust_nell_july
+* Turn to 14 August. -> trust_nell_august
+* Turn to 29 August. -> trust_nell_late
+* Step away for now. -> trust_step_away
+
+=== trust_nell_july
+@sound page
+> 12 July. Working spaniel, split pad. No entry from Coyle's Works.
+rook(thinking): Wrong month. Check the date on the shift sheet.
+@goto trust_nell_dates
+
+=== trust_nell_late
+@sound page
+> 29 August. Towline graze on a harbour hound. Nothing from the works.
+rook(thinking): Two weeks too late. The search was 14 August.
+@goto trust_nell_dates
+
+=== trust_nell_august
+@sound page
+@set trust_nell_page_found
+> 14 August, squeezed at the foot of the page in hurried ink.
+> "14 August, night shift. Lower ward, Coyle's Works. Kennel mark K03. Signed: M. Croft."
+> Nothing else on the page comes from the works. Nothing on the page mentions Nell.
+rook(shocked): K03. I've seen that number before.
+@goto trust_nell_compare
+
+=== trust_nell_compare
+> M. Croft's signed entry stays open at 14 August, kennel mark K03.
+* Match the buy-back card (K03). -> trust_nell_k03
+* Match the April ledger (K72). -> trust_nell_k72
+* Match the Marsh Road slip (W42). -> trust_nell_w42
+* Leave the book open for now. -> trust_step_away
+
+=== trust_nell_k72
+> Treatment entry (14 August): kennel mark K03. April ledger: K72 (Friday 12 April).
+rook(thinking): K03 on the treatment page. K72 in the April ledger. Different dog.
+@goto trust_nell_compare
+
+=== trust_nell_w42
+> Treatment entry (14 August): kennel mark K03. Marsh Road ward list: W42.
+rook(thinking): W42 is a ward number from the marsh run. Croft wrote a kennel mark with K.
+@goto trust_nell_compare
+
+=== trust_nell_k03
+> Rook sets Ada's buy-back card below M. Croft's line. Both read K03.
+> Beside them, the copy from the breeding book, fourteen years back: K03. Barney.
+rook(concerned): Barney was in M. Croft's care the night Nell disappeared.
+> Rook checks every line and every margin. Not a word about Nell.
+> Wick nudges a cold nose under Rook's wrist.
+rook(warm): Sorry. Am I leaning on you?
+wick(neutral): No. You've read that bit three times.
+> Rook closes the treatment book and slides it neatly back across the counter.
+@set trust_nell_done
+@end
+
+=== trust_nell_practice_done
+vet(neutral): I'll leave that old daybook on the top shelf if you ever need it again.
+@end
+
+# === Close: The swap and the bedding (Kennels) ==============================
+
+=== trust_close
+@if chapter_five_done -> trust_close_done
+@card Back at the kennels
+> Kit tries to hang the returned lead on the hook behind the door. It slips off twice.
+kit(sad): Someone offered to do that shift for me.
+rook(concerned): The night with Ada?
+kit(sad): That morning. Before she rang. Someone from days said she'd swap.
+kit(sad): I'd already made my sandwiches. I'd only just been put in charge of the ward.
+> She gets the lead over the hook and keeps hold of it.
+kit(sad): I said no before Ada even asked me for anything.
+> Wick leans against Kit's legs.
+rook(warm): You didn't know she'd ring.
+kit(neutral): I know. I wanted you to know I could've been there.
+rook(warm): Thanks for telling me.
+> Kit lets go of the lead.
+@card After tea
+> Kit slides the phone along the desk. Rook unfolds the timetable.
+@sound telephone
+@if trust_family_blue -> trust_close_bakery
+> Somebody turns the television down at the other end.
+rook(neutral): Hello, it's Rook, Ada's friend. Did Ada say when she'd bring him round?
+family_man(neutral): After breakfast. I said we'd have to get him something to sleep on.
+rook(neutral): Did you?
+family_man(neutral): I got as far as the front door. There she was with an armful of blankets.
+kit(neutral): Ask him if she wanted them back.
+family_man(neutral): Is that Kit? Tell her I've still got the green one.
+@goto trust_close_hook
+
+=== trust_close_bakery
+> A bell jingles at the other end of the line.
+bakery_woman(neutral): Sorry, I've got flour all over the phone. What did you want to know?
+rook(neutral): Hello, it's Rook. How did she settle in that first night?
+bakery_woman(neutral): Slept through. Ada turned up before breakfast with an armful of blankets.
+bakery_woman(neutral): I aired them over the ovens.
+kit(neutral): Was there a green one?
+bakery_woman(neutral): With the little boats on? She's curled up on it now.
+@goto trust_close_hook
+
+=== trust_close_hook
+> Kit looks at the bare peg beside the lead.
+kit(neutral): We looked everywhere for that.
+* Hang up. -> trust_close_hang
+
+=== trust_close_hang
+@sound confirm
+> Kit runs a finger round the little loop in the lead. Wick rests her chin on Kit's knee.
+@set chapter_five_done
+@card End of Chapter 5   /   The People We Trust
+@end
+
+=== trust_close_done
+kit(delighted): The green blanket. Of all things.
+@end
+
+=== trust_kit_waiting
+kit(neutral): Meet me back here once we've checked the rest of those leads.
+@end
+
+=== trust_step_away
+@end

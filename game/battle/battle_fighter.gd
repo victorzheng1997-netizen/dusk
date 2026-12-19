@@ -166,6 +166,7 @@ func _physics_process(delta: float) -> void:
 		"kilnback": period = 1.48
 		"fenlure": period = 0.96
 		"cairnram": period = 1.18
+		"breakwater": period = 1.55
 	if condition == "Asleep":
 		period *= 1.8
 	elif health < 0.3 or condition == "Shaken":

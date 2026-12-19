@@ -190,6 +190,11 @@ CONTRACT["chars/gull_bird"] = dict.fromkeys(
 CONTRACT["chars/pip"] = dict.fromkeys(("idle_right_0", "pose_show", "pose_hide"), (96, 96))
 CONTRACT["chars/kilnback"] = dict.fromkeys(("idle_right_0", "pose_brace", "pose_rest"), (128, 128))
 CONTRACT["chars/fenlure"] = dict.fromkeys(("idle_right_0", "pose_lure", "pose_coil"), (128, 128))
+CONTRACT["battle/breakwater"] = dict.fromkeys(BATTLE_POSES, (128, 128))
+CONTRACT["chars/breakwater"] = dict.fromkeys(("idle_right_0", "pose_low", "pose_rise"), (144, 144))
+CONTRACT["chars/lurcher"] = dict.fromkeys(("idle_right_0", "walk_right_0", "walk_right_1", "pose_turn"), (96, 96))
+CONTRACT["chars/foster"] = dict.fromkeys(("idle_right_0", "pose_lead"), (128, 128))
+CONTRACT["props"]["foster_car"] = (320, 160)
 CONTRACT["chars/cairnram"] = dict.fromkeys(("idle_right_0", "pose_watch", "pose_graze"), (128, 128))
 CONTRACT["chars/wick"].update({f"pose_{n}": (160, 96) for n in
                                ("sleep", "sleep_breathe", "peek", "sprawl")})

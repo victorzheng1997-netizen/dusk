@@ -32,6 +32,8 @@ const CLIPS := {
 		preload("res://audio/foley/paw_3.wav"),
 	],
 	"clock_wind": [preload("res://audio/foley/clock_wind.wav")],
+	# The dish is heard down the phone. Only two_taps triggers Rook’s kneeling gesture.
+	"dish_knocks": [preload("res://audio/foley/two_taps.wav")],
 	"two_taps": [preload("res://audio/foley/two_taps.wav")],
 	"chain": [preload("res://audio/foley/chain.wav")],
 	"paper": [preload("res://audio/foley/paper.wav")],
