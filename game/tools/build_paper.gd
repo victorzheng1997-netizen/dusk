@@ -30,7 +30,7 @@ const MAPS := {
 		"solids": [["Dresser", -4.6, -3.0, -2.6, -2.27, 2.1], ["Table", -4.2, -1.5, -2.0, -0.42, 0.83]],
 		"spots": [["vale_out", 0, 2.9, 2.1, 0.5]],
 		"cast": [
-			{"name": "MrsVale", "label": "trust_vale", "frames": "carer", "pos": Vector3(-1.15, 0, -0.95), "facing": "right"},
+			{"name": "MrsVale", "label": "trust_vale", "frames": "mrs_vale", "pos": Vector3(-1.15, 0, -0.95), "facing": "right"},
 			{"name": "Kit", "label": "trust_vale_kit", "frames": "kit", "pos": Vector3(2.1, 0, 0.72), "facing": "left"},
 		],
 	},

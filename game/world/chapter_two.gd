@@ -152,16 +152,20 @@ func open() -> void:
 	if not active(s):
 		return
 	if room.map_id == "harbour" and s.has_flag("trust_signed"):
+		# Keep the kennel drive open between the bow and the barrow.
+		_quay_prop("tug_skiff", Vector3(11.78, 0, -1.65), Vector3(2.94, 1, 0.78))
+		_quay_prop("fish_barrow", Vector3(15.56, 0, -1.1), Vector3(1.73, 0.85, 0.58))
+		_quay_prop("towline", Vector3(14.42, 0, 1.85))
 		if not s.knows("breakwater"):
 			_add_person("Tug", "spar_tug", "breakwater", Vector3(13.6, 0, 1.38), "left")
-			_add_person("Deckhand", "trust_deckhand", "worker", Vector3(15.15, 0, 0.92), "left")
+			_add_person("Deckhand", "trust_deckhand", "deckhand", Vector3(15.15, 0, 0.92), "left")
 		if not s.has_flag("trust_cards_reports"):
 			_add_person("FerryClerk", "trust_ferry", "worker", Vector3(-2.4, 0, 1.15), "left")
 	if s.has_flag("trust_signed") and not s.has_flag("trust_nell_done"):
 		if room.map_id == "cannery":
-			_add_person("Lane", "trust_lane_steps", "worker", Vector3(-4.2, 0, -1.25), "left")
+			_add_person("Lane", "trust_lane_steps", "lane", Vector3(-4.2, 0, -1.25), "left")
 		elif room.map_id == "office":
-			_add_person("Lane", "trust_lane_counter", "worker", Vector3(2.25, 0, -0.55), "left")
+			_add_person("Lane", "trust_lane_counter", "lane", Vector3(2.25, 0, -0.55), "left")
 	if s.has_flag("missing_visit_done"):
 		match room.map_id:
 			"kennels": _add_person("Grace", "missing_guide", "grace", Vector3(4.23, 0, -1.84), "right")
@@ -239,6 +243,15 @@ func _add_spot(label: String, at: Vector3, size: Vector3, requires := "") -> Tri
 	t.add_child(shape)
 	room.get_node("Triggers").add_child(t)
 	return t
+
+
+func _quay_prop(id: String, at: Vector3, size := Vector3.ZERO) -> void:
+	var prop := WorldScale.sprite(load("res://art/world/props/%s.png" % id))
+	prop.name = id
+	prop.position = at
+	room.get_node("Props").add_child(prop)
+	if size != Vector3.ZERO:
+		_add_solid(id, at + Vector3.UP * size.y * 0.5, size)
 
 
 func _add_solid(id: String, centre: Vector3, size: Vector3) -> void:

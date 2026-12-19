@@ -2,6 +2,14 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Tug on the east quay | 19 December 2026
+
+After Kit signs, a grounded skiff and a fish barrow flank the approach to the kennel drive. The deckhand wears a yellow oilskin. A coiled towline sits beside Tug, clear of the dialogue box. The three props stay on the quay after recruitment. They are static scenery.
+
+## Chapter 5 witness sprites | 19 December 2026
+
+Lane wears her green work jacket and pencil at both stops. Mrs Vale wears her plum cardigan with her hair pinned up at home. Both use a single profile like the other stationary witnesses. Checked the palette and rendered both beside Rook in Godot.
+
 ## Chapter 4 gestures and hearing | 19 December 2026
 
 Vic picked the reviewer in teal. Rook now sits on the near side of the desk so you can see Wick settle on their shoe. Lowered the kennel office floor and rug to keep Rook’s and Kit’s boots visible. Kit reaches for the pencil without turning away. The packing, phone and pencil gestures finish on Confirm. Barney’s paw follows the choice on the rug, and the puppy photo goes back under the pear magnet.

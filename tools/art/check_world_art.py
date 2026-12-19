@@ -70,6 +70,7 @@ CONTRACT = {
         "flowers_a": (30, 24), "flowers_b": (36, 20), "weeds_wall": (128, 28), "pebbles": (32, 16),
         # Look pass 3: set dressing, foreground occluders, puddles.
         "string_lanterns": (384, 96), "washing_line": (320, 128), "lobster_pots": (128, 80),
+        "tug_skiff": (208, 88), "fish_barrow": (124, 64), "towline": (69, 32),
         "moored_boat": (256, 128), "fg_post_rope": (64, 256), "fg_net_hanging": (128, 192),
         "puddle_a": (128, 48), "puddle_b": (96, 40),
         "chimney_smoke_0": (64, 128), "chimney_smoke_1": (64, 128), "chimney_smoke_2": (64, 128), "chimney_smoke_3": (64, 128),
@@ -242,7 +243,7 @@ CONTRACT["props"].update(
 CONTRACT["props"].update(day_window=(112, 112), wicker_basket=(80, 48), wicker_front=(80, 48))
 
 
-for who in ("sam", "driver", "worker"):
+for who in ("sam", "driver", "worker", "deckhand", "lane", "mrs_vale"):
     CONTRACT["chars/" + who] = {"idle_right_0": (128, 128)}
 CONTRACT["chars/worker"]["pose_carbon"] = (128, 128)
 CONTRACT["chars/kit_mum"] = {"pose_seated": (128, 128)}
