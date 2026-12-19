@@ -108,6 +108,57 @@ kit(neutral): Right. Grace wanted a name. Go and ring her.
 kit(neutral): The phone's free. Grace'll be up.
 @end
 
+# === Ada's vegetable patch: Clover (optional, from the letter on) ===========
+
+=== garden_clover
+@if saw_thistlehop -> garden_clover_back
+@set saw_thistlehop
+@pose clover nibble
+> A Thistlehop sits in Ada's vegetable patch with a cabbage leaf in its mouth.
+wick(skeptical): That's Ada's cabbage.
+rook(neutral): Nobody's picked anything since the funeral. Somebody may as well.
+@pose rook kneel
+> Every row has a net pegged over it except the one nearest the path.
+rook(wry): She knew exactly who was eating her greens.
+wick(curious): So why leave that row open?
+rook(warm): I think it was for them.
+@goto garden_clover_menu
+
+=== garden_clover_back
+@pose clover nibble
+> The Thistlehop is back in the open row. Its ears swing round when Rook stops.
+@goto garden_clover_menu
+
+=== garden_clover_menu
+* Pull a leaf and hold it out. -> garden_clover_offer
+* Let it eat. -> garden_clover_leave
+
+=== garden_clover_offer
+@pose rook hold
+@pose clover hop
+> Rook holds a leaf out low. The Thistlehop hops over and eats it out of their hand.
+wick(happy): It's not scared of you at all.
+rook(warm): Ada must have done this.
+* Ask it to come along. -> garden_clover_join
+* Let it get back to the patch. -> garden_clover_leave
+
+=== garden_clover_join
+@pose rook rise
+@pose clover hop
+> Rook stands. The Thistlehop hops after them.
+@befriend thistlehop 15
+@set thistlehop_befriended
+wick(neutral): It smells of clover.
+rook(warm): Clover, then. Come on. You can watch the patch from the kitchen window.
+@end
+
+=== garden_clover_leave
+@pose rook rise
+> The Thistlehop goes back to the open row.
+wick(neutral): Should we net that one too?
+rook(neutral): No. Leave it the way she had it.
+@end
+
 # === The kennel office: Grace's name and the other family ==================
 
 === knew_phone

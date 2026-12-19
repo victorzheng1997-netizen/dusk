@@ -17,7 +17,7 @@ Vic chose a fixed cast on 13 December 2026, after a first draft by Astra. Ten cr
 | 3 | Moss | Cairnram | Nature / Rock | Can be missed | Met while retracing the old search |
 | 4 | Sparks | Gutterjack | Electric | Story | From the station near Rook's city flat |
 | 5 | Tug | Breakwater | Ice | Story | A former working animal the harbour crews know |
-| 6 | Clover | Thistlehop | Nature / Wind | Can be missed | The vegetable thief from Ada's garden |
+| 6 | Clover | Thistlehop | Nature / Wind | Can be missed | The vegetable thief from Ada's garden. Built: `garden_clover` in Chapter 6, no fight |
 
 Only these ten need full move sets, traits and scenes of their own. Opponents need a few good moves each.
 

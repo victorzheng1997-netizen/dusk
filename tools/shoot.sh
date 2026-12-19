@@ -34,6 +34,9 @@ if [ "$#" -lt 2 ]; then
 	exit 2
 fi
 
+# SHOOT_ARGS adds launch flags, e.g. SHOOT_ARGS="--dev-flags=knew_letter,ada_key"
+# to start the shot further into the story.
+
 # Collect shot JSONs (all args except the last) and out_dir (the last arg).
 out_dir=""
 for arg in "$@"; do
@@ -95,7 +98,7 @@ stills="$tmp/stills"
 cd "$repo"
 godot --path game --resolution "$res" --disable-vsync \
 	--write-movie "$movie" --fixed-fps 60 -- \
-	$start "--dev-shot=$shot_abs" \
+	$start ${SHOOT_ARGS:-} "--dev-shot=$shot_abs" \
 	"--dev-shot-report=$report" \
 	"--dev-shot-stills=$stills" \
 	>"$tmp/godot.log" 2>&1 &

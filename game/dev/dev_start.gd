@@ -23,6 +23,16 @@ func _init() -> void:
 	process_physics_priority = -1
 
 
+## Sets the story flags from --dev-flags before the map places anyone.
+static func set_flags(room: Harbour) -> void:
+	if not OS.is_debug_build():
+		return
+	for a in (room.dev_args if not room.dev_args.is_empty() else OS.get_cmdline_user_args()):
+		if a.begins_with("--dev-flags="):
+			for f in a.trim_prefix("--dev-flags=").split(",", false):
+				Game.state.set_flag(f)
+
+
 ## Reads the flags and puts the map in the state they ask for.
 func apply(room: Harbour) -> void:
 	if not OS.is_debug_build():

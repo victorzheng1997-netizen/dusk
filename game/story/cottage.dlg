@@ -321,6 +321,10 @@ tinclaw(neutral): Crumb's pushed the biscuit tin into the corner and backed in b
 haarmoth(neutral): Brim's hanging off the lampshade, asleep. Half the kitchen's gone dim.
 @end
 
+=== home_thistlehop
+> Clover's on the windowsill with its nose to the glass, watching the vegetable patch.
+@end
+
 === home_someone
 > They look up at Rook, then over at the door.
 @end

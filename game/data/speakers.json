@@ -35,6 +35,7 @@
   "family_man": {"name": "Man on the phone", "voice": 0.88},
   "bakery_woman": {"name": "Woman above the bakery", "voice": 1.01},
   "cairnram": {"name": "Moss", "portrait_dir": "res://art/portraits/cairnram"},
+  "thistlehop": {"name": "Clover"},
   "ferris": {"name": "Ferris", "stranger": "Night watchman", "known_flags": ["gate_open"], "voice": 0.86, "portrait_dir": "res://art/portraits/ferris"},
   "bryony": {"name": "Bryony Hale", "voice": 0.8, "portrait_dir": "res://art/portraits/bryony"},
   "lettie": {"name": "Lettie Morrow", "voice": 1.04, "portrait_dir": "res://art/portraits/lettie"},

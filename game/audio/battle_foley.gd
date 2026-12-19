@@ -46,6 +46,8 @@ const CLIPS := {
 	"rime_shove": preload("res://audio/battle/kiln_heave.wav"),
 	"rime_swell": preload("res://audio/battle/thick_fog.wav"),
 	"breaker_wall": preload("res://audio/battle/slate_charge.wav"),
+	"snatch": preload("res://audio/battle/pinch.wav"),
+	"scatterseed": preload("res://audio/battle/marsh_snare.wav"),
 	"impact": preload("res://audio/battle/impact.wav"),
 	"impact_strong": preload("res://audio/battle/impact_strong.wav"),
 	"impact_weak": preload("res://audio/battle/impact_weak.wav"),

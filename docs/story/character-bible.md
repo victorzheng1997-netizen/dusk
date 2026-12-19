@@ -192,6 +192,8 @@ Character drafts awaiting Vic’s approval include [Gull](gull.html), [Drownbell
 
 Vic approved [Sam Harrow](sam.html) and [Option D](chapter-2-options.md#d-the-brothers). The town clerk lives with Silas and wants a flat over the bakery. He counts on his brother to protect him again.
 
+The [dock worker](worker.html) has a draft history waiting for Vic: the only witness to Sam's order, heard through the works window.
+
 The middle column anchors the relationship. The last gives a possible scene to play. Keep unfamiliar people unfamiliar until they've met.
 
 | Person | What connects them | Direction to try |

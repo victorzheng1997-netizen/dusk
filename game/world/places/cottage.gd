@@ -21,7 +21,7 @@ func refresh() -> void:
 ## Somebody without words of their own still looks up.
 func scene_for(label: String) -> String:
 	_visiting = Residents.species_at(label)
-	if _visiting != "" and not _visiting in ["gull", "tinclaw", "haarmoth"]:
+	if _visiting != "" and not _visiting in ["gull", "tinclaw", "haarmoth", "thistlehop"]:
 		return "home_someone"
 	return super(label)
 

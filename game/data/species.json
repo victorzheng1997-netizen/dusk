@@ -175,7 +175,8 @@
     "resists": ["Nature"],
     "base": {"hp": 46, "atk": 57, "def": 38, "foc": 39, "res": 48, "spd": 88},
     "xp_yield": 55,
-    "learnset": [[1, "lunge"], [1, "gust"], [7, "springheel"], [11, "hold_fast"]]
+    "traits": ["skittish", "first_bite"],
+    "learnset": [[1, "lunge"], [1, "gust"], [7, "springheel"], [11, "snatch"], [14, "hold_fast"], [16, "scatterseed"]]
   },
   "bellfry": {
     "id": "bellfry",

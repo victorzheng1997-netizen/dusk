@@ -119,6 +119,8 @@ const PROPS := [
 	{"name": "LandingPots", "tex": "lobster_pots", "pos": Vector3(23.4, 0, -2.6)},
 	{"name": "LandingNet", "tex": "net", "pos": Vector3(24.4, 0, -2.7)},
 	{"name": "AdaBowl", "tex": "inn_bowl", "pos": Vector3(7.1, 0, -3.75)},
+	# Ada's vegetable patch, where Harrow hauled the seaweed. Clover eats from it in Chapter 6.
+	{"name": "AdaVegetables", "tex": "veg_patch", "pos": Vector3(3.0, 0, -7.0), "solid": Vector2(2.4, 0.7)},
 	{"name": "Fence", "tex": "fence", "pos": Vector3(13.4, 0, -4.7)},
 	{"name": "BushPath", "tex": "bush", "pos": Vector3(2.4, 0, -5.2)},
 	{"name": "BushHill", "tex": "bush", "pos": Vector3(-3.4, 2.0, -11.0)},

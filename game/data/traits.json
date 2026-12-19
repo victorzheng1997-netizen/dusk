@@ -6,5 +6,7 @@
   "hard_shell": {"id": "hard_shell", "name": "Hard Shell", "note": "Takes 20% less from the first hit each fight."},
   "salvager": {"id": "salvager", "name": "Salvager", "note": "The first broken guard each fight gives the team 1 effort."},
   "soft_wings": {"id": "soft_wings", "name": "Soft Wings", "note": "Takes 15% less from physical hits above half health."},
-  "dust": {"id": "dust", "name": "Dust", "note": "Its first weakening move each fight lasts a round longer."}
+  "dust": {"id": "dust", "name": "Dust", "note": "Its first weakening move each fight lasts a round longer."},
+  "skittish": {"id": "skittish", "name": "Skittish", "note": "Takes 15% less once it has moved this round."},
+  "first_bite": {"id": "first_bite", "name": "First Bite", "note": "Hits 20% harder in the first round of a fight."}
 }

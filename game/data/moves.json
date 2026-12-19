@@ -39,5 +39,7 @@
   "drowse": {"id": "drowse", "name": "Drowse", "type": "Dark", "category": "status", "power": 0, "cost": 2, "gives": "Asleep", "note": "Puts one enemy to sleep, so it loses its next move. Any hit wakes it.", "plan": "puts %s to sleep"},
   "rime_shove": {"id": "rime_shove", "name": "Rime Shove", "type": "Ice", "category": "physical", "power": 45, "gain": 1, "note": "A heavy shoulder check that chills the air."},
   "rime_swell": {"id": "rime_swell", "name": "Rime Swell", "type": "Ice", "category": "status", "power": 0, "then": "breaker_wall"},
-  "breaker_wall": {"id": "breaker_wall", "name": "Breaker Wall", "type": "Ice", "category": "physical", "power": 68, "cost": 3, "self": "Braced", "note": "A heavy Ice heave that braces Tug for the rest of the round."}
+  "breaker_wall": {"id": "breaker_wall", "name": "Breaker Wall", "type": "Ice", "category": "physical", "power": 68, "cost": 3, "self": "Braced", "note": "A heavy Ice heave that braces Tug for the rest of the round."},
+  "snatch": {"id": "snatch", "name": "Snatch", "type": "Nature", "category": "physical", "power": 50, "cost": 2, "unbraces": true, "note": "A quick grab. Ends Braced before it lands."},
+  "scatterseed": {"id": "scatterseed", "name": "Scatterseed", "type": "Nature", "category": "focus", "power": 40, "cost": 2, "all": true, "note": "Hits every enemy."}
 }

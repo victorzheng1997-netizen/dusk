@@ -6,6 +6,7 @@ const HABITAT := {
 	"rivetusk": "Quarry crews used to follow its nose to find iron. The lumps above its eyes are iron ore.",
 	"breakwater": "The Friday fish barrow brings him up onto the quay below the kennels.",
 	"cairnram": "Stands on the bank by the marsh gate. Watch for a patch of moss moving against the wind.",
+	"thistlehop": "Raids vegetable patches at first light. Leaves the stalks and takes the leaves.",
 	"reedveil": "Stands among the reeds with its crest turned into the wind. Look for the gold tip of the beak.",
 	"roseshore": "Hauls out on warm stones at low tide. The pink plates dry first.",
 	"maplebur": "Sleeps under the hedge. A patch of autumn leaves in spring is a good clue.",
@@ -23,6 +24,7 @@ const TRAITS := {
 	"rivetusk": "Pry leaves a friend exposed. Two stamps mean a charge is coming. Brace or break its guard.",
 	"breakwater": "Frost on his shoulders means Breaker Wall is coming. Brace or break his guard.",
 	"cairnram": "Stamps twice before Slate Charge. Brace for the hit or break its guard.",
+	"thistlehop": "Very quick. It's usually moved before anything can catch it, and a brace won't stop its grab.",
 	"reedveil": "Its call exposes an opponent. Watch for the next hit.",
 	"roseshore": "Tucks its flippers under the crystals to soften a blow.",
 	"maplebur": "Rolls into a ball to brace itself. Watch for the thorns when it uncurls.",
@@ -39,6 +41,7 @@ const TRAITS := {
 const FRIEND := {
 	"breakwater": "He checked my knot before he took the fish. I tied it twice.",
 	"cairnram": "Wick took a step. Moss took a step. They kept it up all the way home.",
+	"thistlehop": "Ada left one row without a net. I've left it that way.",
 	"reedveil": "It followed me as long as I walked slowly. Wick had to come back for us twice.",
 	"roseshore": "Wick showed it how to shake the water off. I was standing between them.",
 	"maplebur": "It kept the biscuit. I got a leaf in exchange.",
@@ -58,6 +61,7 @@ const SIGHTINGS := {
 	"trust_lad_met": ["rivetusk", "cannery"],
 	"saw_breakwater": ["breakwater", "harbour"],
 	"saw_cairnram": ["cairnram", "marsh"],
+	"saw_thistlehop": ["thistlehop", "harbour"],
 	"saw_maplebur": ["maplebur", "marsh_road"],
 	"saw_reedveil": ["reedveil", "marsh_road"],
 	"saw_roseshore": ["roseshore", "marsh_road"],
@@ -135,7 +139,7 @@ func restore(data: Variant) -> void:
 func pages(s: GameStateData) -> Array[Dictionary]:
 	var known := observations.duplicate(true)
 	var friends := {}
-	const HOMES := {"breakwater": "harbour", "cairnram": "marsh", "gull": "harbour", "tinclaw": "marsh", "haarmoth": "marsh"}
+	const HOMES := {"breakwater": "harbour", "cairnram": "marsh", "thistlehop": "harbour", "gull": "harbour", "tinclaw": "marsh", "haarmoth": "marsh"}
 	for c: Creature in s.party + s.resting:
 		friends[c.species_id] = c
 		_add(known, c.species_id, HOMES.get(c.species_id, ""))

@@ -91,6 +91,9 @@ func _ready() -> void:
 	place = PLACES[map_id].new(self)
 	chapter_two = ChapterTwo.new(self)
 	encounters = Encounters.new(self)
+	if not get_tree().root.has_node("MapPassage"):
+		# Launch flags first, so the map is set out for that point in the story.
+		DevStart.set_flags(self)
 	congregation = Game.state.has_flag("funeral_pending") and not Game.state.has_flag("service_done")
 	place.open()
 	chapter_two.open()
@@ -325,7 +328,7 @@ func _interaction_target() -> Dictionary:
 
 
 ## Creatures and animals in the story: Confirm walks up to them.
-const APPROACH := ["gull", "ring", "paper_w42", "paper_dog", "spar_moss", "spar_tug"]
+const APPROACH := ["gull", "ring", "paper_w42", "paper_dog", "spar_moss", "spar_tug", "garden_clover"]
 
 
 ## The word beside the key: what Confirm does to this target.

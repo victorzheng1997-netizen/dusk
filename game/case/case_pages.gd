@@ -136,6 +136,10 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		notes.append(_person("cairnram", "Cairnram, Nature / Rock", "Wick keeps looking back to see if Moss is still copying her."))
 	elif s.has_flag("saw_cairnram"):
 		notes.append(_person("cairnram", "Nature / Rock", "On the bank by the marsh gate. Took a step every time Wick did.", "neutral", "Cairnram"))
+	if "thistlehop" in party:
+		notes.append(_person("thistlehop", "Thistlehop, Nature / Wind", "Clover sleeps in my hat when I leave it on the chair."))
+	elif s.has_flag("saw_thistlehop"):
+		notes.append(_person("thistlehop", "Nature / Wind", "In the open row of Ada's vegetable patch.", "neutral", "Thistlehop"))
 	if s.has_flag("knew_account"):
 		notes.append(_person("croft", "Ward attendant",
 				"Saw Nell at Barney's pen and Coyle carry her towards the marsh. Didn't see how she came in."))

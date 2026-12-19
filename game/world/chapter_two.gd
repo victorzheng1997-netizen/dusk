@@ -40,6 +40,9 @@ const DOORS := {
 	"marsh": [["marsh_road", Vector3(-2.0, 0, -6.7), Vector3(2.0, 2, 0.5)]],
 }
 
+## Clover, at the open row of Ada's vegetable patch.
+const CLOVER := Vector3(3.55, 0, -6.55)
+
 var room: Harbour
 var desk: Desk
 var cinema: Node3D
@@ -162,6 +165,8 @@ func open() -> void:
 		if not s.has_flag("trust_cards_reports"):
 			# Wears the dock worker's sprite, but it's the ferry clerk over the prompt.
 			_add_person("FerryClerk", "trust_ferry", "worker", Vector3(-2.4, 0, 1.15), "left").set_meta("speaker", "ferry_clerk")
+	if room.map_id == "harbour" and s.has_flag("knew_letter") and not s.knows("thistlehop"):
+		_add_person("Clover", "garden_clover", "thistlehop", CLOVER, "right").set_pose("nibble")
 	if s.has_flag("trust_signed") and not s.has_flag("trust_nell_done"):
 		if room.map_id == "cannery":
 			_add_person("Lane", "trust_lane_steps", "lane", Vector3(-4.2, 0, -1.25), "left")
@@ -441,6 +446,8 @@ func presence(npc: Npc) -> int:
 		return 0
 	if npc.dlg_label in ["spar_tug", "trust_deckhand"]:
 		return 1 if s.has_flag("trust_signed") and not s.knows("breakwater") else 0
+	if npc.dlg_label == "garden_clover":
+		return 1 if s.has_flag("knew_letter") and not s.knows("thistlehop") else 0
 	if npc.dlg_label == "trust_ferry":
 		return 1 if s.has_flag("trust_cards_ear") and not s.has_flag("trust_cards_reports") else 0
 	if npc.dlg_label == "trust_lad":

@@ -713,6 +713,16 @@ func _saturday(thorough: bool) -> void:
 	T.ok(Game.state.has_flag("knew_called"))
 	bot.begin("ch6 records")
 	await bot.go_through("kennels_out", "harbour")
+	if thorough:
+		# Clover in Ada's vegetable patch: leave it once, then come back for it.
+		await bot.take("garden_clover", ["garden_clover_leave"])
+		await bot.relaunch()
+		await bot.take("garden_clover", ["garden_clover_offer", "garden_clover_join"])
+		T.ok(Game.state.knows("thistlehop"), "Clover joins")
+		# Back down onto the cobbles before heading for the town road.
+		T.ok(await bot.go(5.0, -3.0), "out of the garden")
+	else:
+		T.ok(bot.h.find_npc("garden_clover") != null, "the hasty bot walks past Clover")
 	await bot.go_through("town_road", "records")
 	await bot.take("paper_sam", ["knew_latch_turn"])
 	await bot.go_through("records_out", "harbour")

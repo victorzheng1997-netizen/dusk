@@ -865,3 +865,39 @@ func test_traits_only_work_on_the_field():
 	var team := [_friend("wick", 13, WICK), _friend("gull", 12, GULL), _with(_friend("tinclaw", 12, ["pinch", "shell_up"]), "salvager")]
 	var r := _rules([_foe("tinclaw", {"pinch": 1}, {"guard": 1})], team)
 	T.eq(_told(r.act("p0", "lunge", "e0")), [], "Crumb is in reserve")
+
+
+## Clover (Chapter 6): Snatch gets past a brace, Scatterseed reaches everyone,
+## Skittish once it has moved, First Bite in the opening round.
+func test_clover_moves_and_traits():
+	var c := Creature.create("thistlehop", 15)
+	T.eq(c.moves, ["lunge", "gust", "springheel", "snatch"], "joins bringing Snatch")
+	T.ok("hold_fast" in c.known and not "scatterseed" in c.known)
+	c.gain_xp(16 ** 3 - c.xp)
+	T.ok("scatterseed" in c.known, "Scatterseed at 16")
+	T.eq(c.traits(), ["skittish", "first_bite"])
+	for t in c.traits():
+		T.ok(GameData.trait_of(t).get("note", "") != "", t)
+	T.ok(GameData.move("scatterseed").all)
+
+	var r := _rules([_foe("tinclaw", {"pinch": 1})], [_with(_friend("thistlehop", 15, ["snatch", "lunge"]), "skittish")])
+	var clover: BattleRules.Unit = r.units.p0
+	var foe: BattleRules.Unit = r.units.e0
+	var open_snatch: int = r.hit(clover, "snatch", foe).amount
+	var open_lunge: int = r.hit(clover, "lunge", foe).amount
+	foe.braced = true
+	T.eq(r.hit(clover, "snatch", foe).amount, open_snatch, "a brace doesn't stop Snatch")
+	T.ok(r.hit(clover, "lunge", foe).amount < open_lunge, "it does stop Lunge")
+	foe.braced = false
+	var fresh: int = r.hit(foe, "pinch", clover).amount
+	r.acted[clover.id] = true
+	T.ok(r.hit(foe, "pinch", clover).amount < fresh, "Skittish once it has moved")
+
+	var b := _rules([_foe("tinclaw", {"pinch": 1})], [_with(_friend("thistlehop", 15, ["lunge"]), "first_bite")])
+	var plain := _rules([_foe("tinclaw", {"pinch": 1})], [_with(_friend("thistlehop", 15, ["lunge"]), "skittish")])
+	var opening: int = b.hit(b.units.p0, "lunge", b.units.e0).amount
+	T.ok(opening > plain.hit(plain.units.p0, "lunge", plain.units.e0).amount, "First Bite in round one")
+	b.end_round()
+	plain.end_round()
+	T.eq(b.hit(b.units.p0, "lunge", b.units.e0).amount, plain.hit(plain.units.p0, "lunge", plain.units.e0).amount,
+			"and only round one")

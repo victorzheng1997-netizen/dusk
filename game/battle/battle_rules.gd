@@ -41,6 +41,8 @@ const LOOKOUT := 1.2
 const FAITHFUL := 0.85
 const SOFT_WINGS := 0.85
 const HARD_SHELL := 0.8
+const SKITTISH := 0.85
+const FIRST_BITE := 1.2
 const BREATHER := 0.3       # health everyone gets back after a win
 ## Only one of these at a time. Braced and Exposed sit beside them.
 const LASTS := {"Burned": 3, "Soaked": 3, "Shaken": 2, "Asleep": 1}
@@ -659,6 +661,11 @@ func hit(u: Unit, id: String, target: Unit) -> Dictionary:
 	# Something winding up has its mind on what it's about to do.
 	if _has(u, "lookout") and target.charge != "":
 		f *= LOOKOUT
+	# Already on the move, so harder to pin down.
+	if _has(target, "skittish") and acted.has(target.id):
+		f *= SKITTISH
+	if _has(u, "first_bite") and round_no <= 1:
+		f *= FIRST_BITE
 	if _has(target, "hard_shell") and not target.spent.has("hard_shell"):
 		f *= HARD_SHELL
 		fired.append([target.id, "hard_shell"])
