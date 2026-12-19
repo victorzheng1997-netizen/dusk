@@ -25,7 +25,7 @@ static func destination(s: GameStateData) -> Dictionary:
 		if s.has_flag("fire_rota") and not s.has_flag("trust_nell_counter_done"):
 			return {"map": "office", "scene": "trust_lane_counter", "goal": "Check the old shift sheets with Lane in Coyle's weigh office."}
 		if not s.has_flag("trust_nell_steps_done"):
-			return {"map": "cannery", "scene": "trust_lane_steps", "goal": "Meet Lane at the cannery steps with Grace's search sketch."}
+			return {"map": "cannery", "scene": "trust_lane_steps", "goal": "Meet Lane at the cannery steps with Grace's search map."}
 		return {"map": "office", "scene": "trust_lane_counter", "goal": "Check the old shift sheets with Lane in Coyle's weigh office."}
 	if not s.has_flag("trust_bill_done"):
 		if s.has_flag("trust_vale_done"):

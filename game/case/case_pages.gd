@@ -318,7 +318,12 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 	if s.has_flag("missing_office"):
 		leads.kennels[2] = "Kit left a message for the van driver with the ferry office."
 		if s.has_flag("missing_practice_done"):
-			notes.append(_place("ferry_office", "Island ferry office", "Kit left the kennel number for Coyle's old van driver. His name is on both reports."))
+			var ferry_note := "Kit left the kennel number for Coyle's old van driver. His name is on both reports."
+			if s.has_flag("trust_cards_reports"):
+				ferry_note = "The former driver denied signing 3 and 11 April. The vehicle log shows his van stayed on the island both days."
+			elif s.has_flag("trust_cards_ear"):
+				ferry_note = "The former driver rang back and denied signing either April report. Check his run sheets at the quay."
+			notes.append(_place("ferry_office", "Island ferry office", ferry_note))
 		leads.west_road = ["West Road", "missing_office", "Take the signpost by the water at the west end of the quay."]
 		leads.practice = ["Veterinary practice", "missing_office", "The vet kept the collar. Bill 906 was paid once. County reply pending."]
 		if s.has_flag("missing_barney"):
@@ -328,7 +333,7 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 	if s.has_flag("missing_stitches"):
 		leads.kennels[2] = "Grace recognised her small stitches. Ada sewed the scrap into the coat."
 	if s.has_flag("trust_signed"):
-		leads.kennels[2] = "The dog went home with his carer. Kit signed her statement for the county inspector."
+		leads.kennels[2] = "Kit signed her statement. Look through the May ledger and ward cards in her drawer here."
 	elif s.has_flag("trust_callback"):
 		leads.kennels[2] = "The dog is safe with Kit. The woman is bringing a ramp to collect him."
 	elif s.has_flag("fire_waiting"):
@@ -341,27 +346,79 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 		leads.barney_home[2] = "Barney's puppy picture is on the fridge."
 	if s.has_flag("missing_poster"):
 		leads.records[2] = "Nell's first poster lists a blue cardigan and grey socks. Nothing about her hair."
+	if s.has_flag("trust_signed"):
+		leads.records[2] = "Finish comparing the two vouchers for bill 906 at County Records." \
+				if s.has_flag("trust_bill_opened") \
+				else "Collect the county treasurer's reply on bill 906 at County Records."
+		if leads.has("practice"):
+			if s.has_flag("trust_nell_steps_done") and s.has_flag("trust_nell_counter_done"):
+				leads.practice[2] = "Check the emergency treatment daybook at Greyhallow Practice for 14 August."
+			elif s.has_flag("trust_bill_opened"):
+				leads.practice[2] = "The vet kept the collar and confirmed bill 906 was paid once."
+			else:
+				leads.practice[2] = "The vet kept the collar and confirmed bill 906 was paid once. The county's reply is waiting at County Records."
 	if s.has_flag("trust_bill_done"):
 		leads.records[2] = "Bill 906 was reimbursed twice (transfers 2146 and 2381). Mrs Vale's week was blank. Kit copied blue ticket 318."
 	elif s.has_flag("trust_vale_done"):
-		leads.records[2] = "Bill 906 was reimbursed twice. Mrs Vale's arrivals book is blank for the week Coyle claimed."
+		leads.records[2] = "Bill 906 was reimbursed twice. Mrs Vale's arrivals book is blank for the week Coyle claimed. Check back at the works ledge."
 	elif s.has_flag("trust_bill_paid"):
-		leads.records[2] = "Bill 906 paid once to the practice, reimbursed twice to Coyle (2146 and 2381). Check Mrs Vale's book."
+		leads.records[2] = "Bill 906 paid once to the practice, reimbursed twice to Coyle (2146 and 2381). Walk with Kit to Mrs Vale's house."
 	if s.has_flag("trust_vale_done") or s.map == "vale_home":
 		leads.vale_home = ["Mrs Vale’s house", "trust_vale_done",
 				"Arrivals book blank for the week Coyle claimed seven nights. She was in hospital."]
-	if s.has_flag("trust_nell_done"):
+	if s.has_flag("trust_nell_done") and leads.has("practice"):
 		leads.practice[2] = "14 August daybook: M. Croft treated K03 (Barney) in the lower ward. Nothing on the page mentions Nell."
 	if s.has_flag("chapter_five_done"):
 		var fam := "above the bakery" if s.has_flag("trust_family_blue") else "by the school"
 		leads.kennels[2] = "Kit told me about the shift swap. We rang the family %s; Ada's green blanket is still with them." % fam
+	elif s.has_flag("trust_signed") and preload("res://world/chapter_five.gd").ready_to_close(s):
+		leads.kennels[2] = "Meet Kit at the kennels to make the call after tea."
 	elif s.has_flag("trust_cards_done"):
 		var fam := "above the bakery" if s.has_flag("trust_family_blue") else "by the school"
-		leads.kennels[2] = "Torn ear disputed, April driver on the island both days, and cancelled orders matched. Ring the family %s after tea." % fam
+		leads.kennels[2] = "Torn ear disputed, April driver on the island both days, and cancelled orders matched. Ring the family %s after tea once the other leads are done." % fam
 	elif s.has_flag("trust_cards_reports"):
-		leads.kennels[2] = "Former driver denies signing 3 and 11 April; his van stayed on the island. Ada's timetable matches Barney's fridge list."
+		leads.kennels[2] = "Former driver denies signing 3 and 11 April; his van stayed on the island. Meet Kit at Ada's cottage with the timetable."
 	elif s.has_flag("trust_cards_ear"):
-		leads.kennels[2] = "Family surrendered their dog healthy on Tuesday, not Friday. Former driver denies signing both April reports."
+		leads.kennels[2] = "Family surrendered their dog healthy on Tuesday, not Friday. Check the former driver's April run sheets on the quay."
+	if s.has_flag("trust_signed"):
+		# Chapter 5 pins every active lead simultaneously so the player chooses the order.
+		for note in notes:
+			match note.id:
+				"harbour":
+					if not s.has_flag("tug_done") and s.has_flag("trust_cards_ear") and not s.has_flag("trust_cards_reports"):
+						note.text = "Meet the fishing crew and Tug below the kennels, and check the April run sheets with the ferry clerk."
+					elif not s.has_flag("tug_done"):
+						note.text = "Meet the fishing crew and Tug on the quay below the kennels."
+					elif s.has_flag("trust_cards_ear") and not s.has_flag("trust_cards_reports"):
+						note.text = "Check the April run sheets against the ferry clerk's vehicle log on the quay."
+					else:
+						note.text = "Tug walked up from the quay with us. The crew still bring his Friday fish."
+				"cottage":
+					if s.has_flag("trust_cards_reports") and not s.has_flag("trust_cards_done"):
+						note.text = "Meet Kit at Ada's kitchen table to match the timetable against Barney's fridge list."
+					elif s.has_flag("trust_cards_done"):
+						note.text = "Ada's order book matched the cancelled calls to Barney's fridge list. She was giving up breeding."
+					else:
+						note.text = "Ada left me the cottage. Friends who aren't travelling rest here."
+				"cannery":
+					if s.has_flag("trust_nell_done"):
+						note.text = "Lane showed me the blind spot behind the yard wall where the cannery steps vanish."
+					elif s.has_flag("trust_nell_steps_done") and s.has_flag("trust_nell_counter_done"):
+						note.text = "Blind spot marked and 14 August shift sheet copied. Check the daybook at Greyhallow Practice."
+					elif s.has_flag("trust_nell_steps_done"):
+						note.text = "Marked the blind spot behind the wall with Lane. Check the summer shift binder inside the weigh office."
+					else:
+						note.text = "Ask Lane by the cannery steps about the night Nell disappeared."
+				"office":
+					if s.has_flag("trust_nell_done"):
+						note.text = "The 14 August shift sheet puts Lane on the quay and M. Croft in the ward."
+					elif s.has_flag("trust_nell_steps_done") and s.has_flag("trust_nell_counter_done"):
+						note.text = "14 August shift sheet copied: Lane and M. Croft worked nights. Check the daybook at Greyhallow Practice."
+					elif s.has_flag("trust_nell_counter_done"):
+						note.text = "Copied the 14 August shift sheet (Lane and M. Croft). Meet Lane outside by the cannery steps."
+					else:
+						note.text = "Check the 14 August shift binder with Lane in the weigh office."
+		where = "vale_home" if s.map == "vale_home" else ""
 	for id in leads:
 		var lead: Array = leads[id]
 		if s.has_flag(lead[1]) or where == id:

@@ -318,6 +318,7 @@ kit(neutral): We'll ring them from the kennels once everything else is done.
 lane(neutral): Careful, love. Those had herring in them till seven.
 lane(neutral): You're Ada's Rook, aren't you? I'm on days now, usually at the counter.
 rook(neutral): I'm asking about ten years ago. The night Nell Ashby went missing.
+rook(neutral): Fourteenth of August. It's written in the corner of Grace's search map.
 lane(neutral): Oh. I never saw her. Only the lamps out on the marsh.
 @if fire_route -> trust_nell_steps_route
 @if fire_rota -> trust_nell_steps_rota
@@ -335,9 +336,9 @@ lane(neutral): Oh. I never saw her. Only the lamps out on the marsh.
 
 === trust_nell_steps_route
 rook(neutral): I'm not asking if she came in. I'm checking where you worked that night.
-> Rook unfolds Grace's search sketch.
+> Rook unfolds Grace's search map.
 lane(neutral): Top of these steps, taking late ice for the quay. Give us the pencil.
-> Lane puts a neat cross by the cannery steps on Grace's sketch.
+> Lane puts a neat cross by the cannery steps on Grace's map.
 lane(neutral): Every couple of hours I walked up to the bridge to check the ice store lock.
 rook(thinking): Could you still see the steps from the path?
 lane(neutral): Come up to the bend and look for yourself. Easier than pointing at paper.
@@ -346,7 +347,7 @@ lane(neutral): Come up to the bend and look for yourself. Easier than pointing a
 === trust_nell_steps_rota
 rook(neutral): Nobody's saying you saw her. I came down to look at the steps first.
 lane(neutral): The names are in the binder inside the office. Give us your pencil a minute.
-> Lane puts a neat cross by the cannery steps on Grace's sketch.
+> Lane puts a neat cross by the cannery steps on Grace's map.
 lane(neutral): I worked the ice deliveries here. Every couple of hours I checked the bridge lock.
 rook(thinking): Could you still see the steps from the path?
 lane(neutral): Come up to the bend and have a look.
@@ -354,15 +355,16 @@ lane(neutral): Come up to the bend and have a look.
 
 === trust_nell_steps_second
 @if fire_route -> trust_nell_steps_second_route
-> Outside by the steps, Lane wipes ink off a thumb and nods up the path.
-lane(neutral): You've got both names in that column now. Come see the mark on the ground.
-lane(neutral): I worked the steps and quay. Croft was in the ward. I walked up to the bridge lock.
+> Outside by the steps, Lane wipes ink off a thumb and borrows Rook's pencil.
+> Lane puts a neat cross by the cannery steps on Grace's map.
+lane(neutral): You've got both names in that column now. I worked here and Croft had the ward.
+lane(neutral): Every couple of hours I walked up to the bridge lock. Come and see.
 @goto trust_nell_walk_round
 
 === trust_nell_steps_second_route
-> Outside by the steps, Lane taps the cross beside Croft's name in Rook's notebook.
+> Outside by the steps, Lane taps M. Croft's name in Rook's notebook and borrows the pencil.
+> Lane puts a neat cross at the top of the steps on Grace's map and points up the path.
 lane(neutral): Every couple of hours I checked the lock by the bridge. Come and see.
-> Lane puts a cross at the top of the steps on Grace's sketch and points up the path.
 @goto trust_nell_walk_round
 
 === trust_nell_walk_round
@@ -393,7 +395,7 @@ lane(neutral): Too far. They went long before the timber. Look at the stonework 
 lane(neutral): Soon as I passed that pipe, I couldn't see the steps for five minutes.
 > Rook whistles. Wick comes bounding round the wall.
 @if trust_nell_counter_done -> trust_nell_steps_both
-> Rook shades the blind spot behind the wall onto Grace's sketch.
+> Rook shades the blind spot behind the wall onto Grace's map.
 rook(neutral): That doesn't mean anyone went through the doorway.
 lane(neutral): No. Only means I couldn't swear nobody did.
 lane(neutral): Come inside the weigh office when you're ready. I'll pull the summer binder.
@@ -417,6 +419,7 @@ lane(neutral): Come inside the weigh office and I'll show you that summer's shif
 > Inside the weigh office, Lane clips fish dockets onto a spike. Wick rests her chin on the ledge.
 lane(neutral): Sorry, girl, nothing down here but dry paper. What are you after, Rook?
 rook(neutral): Ten years back. The night Nell Ashby went missing.
+rook(neutral): Fourteenth of August. It's written in the corner of Grace's search map.
 lane(neutral): I was on nights then. I never saw her. Only the search lamps on the marsh.
 @if fire_route -> trust_nell_counter_route
 @if fire_rota -> trust_nell_counter_rota
@@ -443,7 +446,7 @@ lane(neutral): Steps and quay round. M. Croft worked the ward downstairs. Let me
 @goto trust_nell_pull_binder
 
 === trust_nell_counter_second
-> Inside the office, Lane eyes the shaded drainpipe bend on Grace's sketch.
+> Inside the office, Lane eyes the cross and shaded drainpipe bend on Grace's map.
 lane(neutral): Looks even narrower on paper. Let me pull that summer's binder down.
 @goto trust_nell_pull_binder
 

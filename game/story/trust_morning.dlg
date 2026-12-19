@@ -98,7 +98,11 @@ kit(worried): I've put that wrong. I still didn't know then.
 @sound pen
 kit(neutral): “The man on the gate found him in the wash bay after I rang.”
 > Kit signs the page and seals the envelope.
-kit(neutral): I'll post it on my way home. Go on, you've got company.
+kit(neutral): I'll post it at dinner. County Records rang: your treasurer's reply is in.
+kit(neutral): And the old ward cards are in my drawer here, whenever you want to look.
+rook(thinking): Is anyone still at the works from the night Nell went missing?
+kit(neutral): Lane worked the steps and quay back then. You'll find Lane at the counter most days.
+kit(neutral): Go on, you've got company.
 wick(alert): I can hear the fish barrow.
 rook(wry): You can hear that from here?
 wick(happy): It's Friday.
