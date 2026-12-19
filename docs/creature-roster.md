@@ -107,6 +107,8 @@ A massive walrus with blunt tusks, weathered folds and barnacled shoulders crust
 
 A stocky boar with reddish bristles, iron-rich deposits across the brow and uneven metallic tusks. Stubborn and sociable. Quarry workers once used them to locate mineral deposits. A likely choice for Coyle's handlers.
 
+Vic chose [Rivetusk A](../art/reference/creatures/rivetusk_ab.png) on 19 December 2026. The [eight battle poses](../game/art/world/battle/rivetusk/) and [idle and sniff frames](../game/art/world/chars/rivetusk/) are ready. The optional cannery fight still uses Briarhound.
+
 **18. Ashmane** | Fire / Nature | Rare | Mixed attacker | Scorching Gallop
 
 A dark working horse with copper hair, a mane like burnt autumn grass and heat rising from its hooves. Show a well-kept cart horse on the farm road early so players recognize the condition of one they later find in a transport stable.

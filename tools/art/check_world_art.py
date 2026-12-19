@@ -134,11 +134,11 @@ for species in ("wick", "tinclaw", "gull", "haarmoth", "drownbell", "kilnback", 
 for species in ("reedveil", "roseshore", "maplebur"):
     CONTRACT[f"battle/{species}"] = dict.fromkeys(BATTLE_POSES + ["forage"], (128, 128))
 for species, gesture in {
-    "thistlehop": "nibble", "bellfry": "roost", "briarhound": "rest",
+    "thistlehop": "nibble", "bellfry": "roost", "briarhound": "rest", "rivetusk": "sniff",
     "sootmouse": "warm", "cindermoor": "sniff", "steamussel": "vent",
 }.items():
     CONTRACT[f"battle/{species}"] = dict.fromkeys(BATTLE_POSES, (128, 128))
-    size = (128, 128) if species == "briarhound" else (96, 96)
+    size = (128, 128) if species in ("briarhound", "rivetusk") else (96, 96)
     CONTRACT[f"chars/{species}"] = dict.fromkeys(("idle_right_0", "idle_right_1", f"pose_{gesture}"), size)
 CONTRACT["battle/effects"] = {
     "fire": (68, 40), "brine": (72, 48), "wind": (72, 44), "hit": (52, 48),
