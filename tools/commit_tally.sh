@@ -15,6 +15,7 @@ total=$(git log --format=%an HEAD | grep -vc 'github-actions\[bot\]' || true)
 # Names that refer to the same model. Each commit counts once per model.
 aliases='
 s/^Gemini 4 Hydrogen \(Google Antigravity\)$/Gemini 4 Neon (Google Antigravity)/
+s/^Gemini 4 Neon \((Google|Antigravity)\)$/Gemini 4 Neon (Google Antigravity)/
 s/^Codex built-in image generation \(OpenAI\)$/Codex Image Generation (OpenAI)/
 '
 table=$(
