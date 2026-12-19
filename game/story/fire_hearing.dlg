@@ -1,0 +1,205 @@
+# Chapter 4, scenes 5 and 6: Interview room 2. The night team's copy, the
+# recording, and what Rook says after the stop key.
+# Arrive at fire_corridor and enter at fire_hearing. A save made after the first playback resumes at
+# fire_after_tape, which picks up the puzzle where it was left.
+# Flags: hearing_marked (the owner underlined), fire_solved, fire_heard.
+
+=== fire_corridor
+> Interview room 2. Through the glass Rook can see their report laid out on the table.
+wick(comforting): Do you want me to go in first?
+* Yes, please. -> fire_first
+* We'll go in together. -> fire_together
+
+=== fire_first
+> Rook opens the door a crack. Wick squeezes through.
+reviewer: Oh. Hello down there.
+@goto fire_hearing
+
+=== fire_together
+> They try to get through the same half of the doorway. Rook backs up to let Wick past.
+@goto fire_hearing
+
+=== fire_hearing
+@pose fire seated
+> The woman conducting the review lifts her bag off the floor.
+> Wick squeezes under Rook's chair.
+reviewer: Is she all right under there?
+rook(wry): She likes to know when I'm getting up.
+reviewer: Right. If you need me to stop the tape, just say.
+rook(neutral): Have you got the correction I filed?
+reviewer: Yes, it's underneath. The top one's what you sent the night team.
+> Rook holds the page by two corners.
+reviewer: Would you like me to read it?
+rook(neutral): I know it.
+reviewer: All right.
+@sound paper
+> Rook turns the page over.
+rook(concerned): Could you read it?
+reviewer: “The witness recognised the owner of the green coat leaving by the back stairs.”
+> The reviewer turns the recorder so Rook can reach the stop key.
+* Play the recording. -> hearing_tape
+
+=== hearing_tape
+@pose paper clear
+@pose fire play
+> The reels turn. A woman's voice, then Rook's.
+witness: I was on the landing. Somebody came past me and went down the back stairs.
+witness: I knew that green coat straight away.
+> Rook, on the tape: “What was it about the coat?”
+witness: Well, I do alterations. I put the lining in myself.
+witness: I ran short, see, so inside the cuff I used a bit of red. I saw it when they reached for the rail.
+> Rook, on the tape: “I know the man who owns that coat.”
+witness: How tall is he?
+> Rook, on the tape: “A little taller than me.”
+@pose fire stop
+@set fire_played
+@pose paper checkpoint
+@goto fire_after_tape
+
+# Resume point: the puzzle, at whichever question is still open.
+=== fire_after_tape
+@if fire_solved -> hearing_stop_key
+@if hearing_marked -> hearing_piece
+@goto hearing_summary
+
+=== hearing_summary
+@pose paper fire_report
+> The night team's copy: “The witness recognised the owner of the green coat leaving by the back stairs.”
+> Which words go beyond what she said?
+* The owner -> hearing_owner
+* The green coat -> hearing_coat
+* The back stairs -> hearing_stairs
+* Play the recording again. -> hearing_tape
+* Ask for a pointer. -> hearing_hint
+
+=== hearing_hint
+> Look for the difference between “somebody” and what Rook wrote.
+@goto hearing_summary
+
+=== hearing_coat
+> Try again. She knew her own repair inside the cuff. What else did the report say she recognised?
+@goto hearing_summary
+
+=== hearing_stairs
+> Try again. She saw somebody take those stairs. Read the description of that person again.
+@goto hearing_summary
+
+=== hearing_owner
+@pose paper fire_mark
+@set hearing_marked
+@pose paper checkpoint
+@sound confirm
+> Correct. Rook draws a line under “the owner”.
+@goto hearing_piece
+
+=== hearing_piece
+@pose paper fire_mark
+> Where does the owner first come into the conversation?
+* “Somebody came past me.” -> hearing_landing
+* “I put the lining in myself.” -> hearing_cuff
+* “I know the man who owns that coat.” -> hearing_solve
+* Read the full transcript again. -> hearing_transcript
+* Ask for a pointer. -> hearing_pointer
+
+=== hearing_pointer
+> Read the speaker names. Who first mentions knowing the owner?
+@goto hearing_piece
+
+=== hearing_transcript
+@pose paper clear
+@sound paper
+> Witness: “I was on the landing. Somebody came past me and went down the back stairs.”
+> Witness: “I knew that green coat straight away.”
+> Rook: “What was it about the coat?”
+> Witness: “Well, I do alterations. I put the lining in myself.”
+> Witness: “I ran short, see, so inside the cuff I used a bit of red. I saw it when they reached for the rail.”
+> Rook: “I know the man who owns that coat.”
+> Witness: “How tall is he?”
+> Rook: “A little taller than me.”
+@goto hearing_piece
+
+=== hearing_cuff
+> Try again. That tells us how she knew the coat. Who spoke next?
+@goto hearing_piece
+
+=== hearing_landing
+> Try again. “Somebody” leaves the person unnamed. Find the first mention of who owned the coat.
+@goto hearing_piece
+
+=== hearing_solve
+@pose paper fire_corrected
+@set fire_solved
+@pose paper checkpoint
+@sound confirm
+> Puzzle solved. The owner first comes up in “I know the man who owns that coat.” The witness never said it.
+> Correction already on file: “The witness saw someone leaving by the back stairs. She recognised the green coat they wore.”
+@pose paper clear
+@goto hearing_stop_key
+
+=== hearing_stop_key
+> Rook's thumb stays on the stop key.
+rook(grieving): That's where she stopped it too.
+reviewer: When you went back to see the witness?
+rook(neutral): Yes. By then we'd seen him on the bus camera. Other side of town, right when the fire started.
+rook(concerned): I went round to tell her we'd got the wrong man. She wanted to hear the tape.
+> Rook lifts their thumb.
+rook(concerned): She reached right across me. Stopped it there.
+rook(grieving): She said, “There. Can you hear me asking you how tall he is?”
+rook(grieving): I'd even answered her.
+@sound paper
+> The reviewer turns to the next page.
+rook(wary): Does it say in there that I went to his shop?
+reviewer: It says you went to apologise.
+rook(neutral): I went to. I didn't get to.
+rook(concerned): Somebody'd painted his name right across the shop window. White paint.
+rook(concerned): He'd spent all night in a cell, and by the time I got there he'd scraped the whole lot off.
+rook(grieving): There was a little pile of it on the pavement.
+rook(grieving): I got as far as “I'm the one who” and he told me to go away.
+reviewer: Did you?
+rook(neutral): Yes.
+> Under the chair, Wick's chin settles on the toe of Rook's shoe.
+reviewer: Can we go back to that first page?
+@sound paper
+> Rook turns the report face up again.
+reviewer: When you wrote that line, what were you thinking?
+* I kept thinking about the families. -> hearing_families
+* I knew who owned the coat. -> hearing_knew
+
+=== hearing_knew
+reviewer: You knew. Did you think the witness did too?
+rook(wary): I didn't ask her.
+rook(thinking): I remember thinking I could go back to the hall. They'd taken the families over there, across from the flats.
+@goto hearing_hall
+
+=== hearing_families
+rook(concerned): They'd opened up the hall across the road. I had to walk through it to get to the phone.
+@goto hearing_hall
+
+=== hearing_hall
+rook(grieving): There was a man trying to get two little girls to sleep on a row of chairs.
+rook(grieving): Every time I went past he'd ask if we'd got anybody yet.
+> Rook smooths the corner of the report against the table.
+rook(grieving): I wanted to go back in there and tell him yes.
+@beat 1200
+> The reviewer waits. Wick's weight shifts onto Rook's other foot.
+rook(concerned): Could we leave it there for a minute?
+reviewer: Of course.
+> The reviewer takes the tape out. For a while the only sound is a teaspoon going round in a cup next door.
+* Pick up the report. -> hearing_finish
+
+=== hearing_finish
+reviewer: You'll stay on full pay while you're on leave. We'll write to you when we've made a decision.
+> The reviewer checks the front of the file.
+reviewer: Still at number six?
+rook(neutral): Could you send it to Greyhallow?
+reviewer: Write it underneath. I'll make sure it goes there.
+@set fire_heard
+@end
+
+# Outside, once travel has put Rook and Wick on the station steps.
+=== fire_steps
+> Outside, Rook stands with the file under one arm.
+wick(hopeful): Can we go and sit under one of those trees?
+rook(neutral): Which one?
+wick(comforting): Whichever one you like.
+@end

@@ -14,6 +14,9 @@ const CaseFileScene := preload("res://case/case_file_ui.tscn")
 const PauseScene := preload("res://ui/pause_menu.tscn")
 ## The script for each map id. Upstairs and downstairs share one.
 const PLACES := {
+	"fire_city": preload("res://world/places/fire_city.gd"),
+	"fire_room": preload("res://world/places/fire_city.gd"),
+	"fire_flat": preload("res://world/places/fire_city.gd"),
 	"barney_home": preload("res://world/places/barney_home.gd"),
 	"harbour": preload("res://world/places/quay.gd"),
 	"churchyard": preload("res://world/places/churchyard.gd"),
@@ -146,6 +149,7 @@ func _add_screens() -> void:
 	dialogue.request_befriend.connect(_on_befriend)
 	case_ui = CaseFileScene.instantiate()
 	add_child(case_ui)
+	case_ui.opened.connect(dialogue.dismiss_toast)
 	case_ui.deduction_dialogue.connect(_on_deduction_dialogue)
 	pause_menu = PauseScene.instantiate()
 	add_child(pause_menu)
@@ -316,6 +320,8 @@ func _interaction_target() -> Dictionary:
 
 ## The word beside the key: what Confirm does to this target.
 func action_for(target: Dictionary) -> String:
+	if target.label == "west_sign" and Game.state.has_flag("fire_calls"):
+		return "West Road"
 	if MapPassage.available(target.label):
 		return MapPassage.DOORS[target.label][3]
 	var spot: Trigger = target.get("spot")
@@ -350,6 +356,9 @@ func step_on(body: Node3D, t: Trigger) -> void:
 
 
 func dialogue_pose(actor: String, pose: String) -> void:
+	if actor == "fire" and pose in ["barney_home", "west_road", "fire_city", "fire_room", "fire_flat"]:
+		set_meta("fire_trip", pose)
+		return
 	if actor == "missing":
 		ChapterThree.pose(self, pose)
 		return
@@ -373,6 +382,7 @@ func play_scene(label: String) -> void:
 	if dialogue.is_open():
 		return
 	var finished_two := Game.state.has_flag("chapter_two_done")
+	var finished_three := Game.state.has_flag("chapter_three_done")
 	var chapter_scene := ChapterThree.scene_for(map_id, label)
 	if chapter_scene == "":
 		chapter_scene = chapter_two.scene_for(label)
@@ -386,6 +396,8 @@ func play_scene(label: String) -> void:
 	ChapterThree.after_dialogue(self, label)
 	if not finished_two and Game.state.has_flag("chapter_two_done"):
 		Game.post_notice("Talk to Wick to start Chapter 3.")
+	if not finished_three and Game.state.has_flag("chapter_three_done"):
+		Game.post_notice("Talk to Wick to start Chapter 4.")
 	if label == "deduce_d_sabotage":
 		wick.input_override = null
 	encounters.see_off()

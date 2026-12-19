@@ -10,7 +10,7 @@ var motion: Tween
 
 func open() -> void:
 	room.get_node("Triggers/MissingGate").action_text = "Leave"
-	room.get_node("Triggers/MissingFridge").action_text = "Read list"
+	room.get_node("Triggers/MissingFridge").action_text = "Photograph" if Game.state.has_flag("fire_started") else "Read list"
 	wick_chat = "missing_dog"
 
 

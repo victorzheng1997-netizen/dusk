@@ -79,7 +79,7 @@ def main() -> int:
             text = log.read()
             log.close()
             for line in text.splitlines():
-                if line.startswith("FAIL ") or (extra and line.startswith(("SECTION ", "STUCK "))):
+                if line.startswith("FAIL ") or (extra and line.startswith(("SECTION ", "STUCK ", "ROUTE "))):
                     print(line)
                 elif line.startswith("TIME "):
                     _, ms, name = line.split(" ", 2)

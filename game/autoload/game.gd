@@ -16,7 +16,12 @@ const STORY_DIR := "res://story"
 const START_MAP := "harbour"
 ## Map ids as saves store them, and the scene each one opens.
 ## Visits beyond Greyhallow are saveable but have no town map pin.
-const VISITS := {"barney_home": "res://maps/barney_home.tscn"}
+const VISITS := {
+	"barney_home": "res://maps/barney_home.tscn",
+	"fire_city": "res://maps/fire_city.tscn",
+	"fire_room": "res://maps/fire_room.tscn",
+	"fire_flat": "res://maps/fire_flat.tscn",
+}
 const MAPS := {
 	"marsh": "res://maps/marsh.tscn",
 	"cannery": "res://maps/cannery.tscn",

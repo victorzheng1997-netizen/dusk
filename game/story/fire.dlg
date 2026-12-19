@@ -1,0 +1,330 @@
+=== fire_offer
+wick(hopeful): One more time round?
+* Start Chapter 4. -> fire_start
+* Keep walking. -> fire_walk
+
+=== fire_walk
+rook(warm): Go on then.
+@end
+
+=== fire_start
+@card Chapter 4   /   The Fire
+@set fire_started
+@end
+
+=== fire_morning
+> A few days later. Thursday morning, the day of Rook's hearing.
+@if missing_offered_wick_stay -> fire_alarm
+> Wick has her head in the overnight bag.
+@ifnot missing_invited_wick -> fire_old
+wick(skeptical): My bowl's on the table.
+rook(neutral): The file won't fit in with it.
+wick(neutral): Then carry the file.
+@goto fire_bag
+
+=== fire_old
+wick(hopeful): I'd like to come with you. Can we sleep at ours tonight?
+rook(warm): At the flat? Course we can.
+@goto fire_bag
+
+=== fire_bag
+> Wick drops the bowl into the bag. Rook tucks the file under one arm.
+@goto fire_table
+
+=== fire_alarm
+@pose wick notice
+> A cold nose finds Rook's ear.
+rook(neutral): I set the alarm.
+wick(neutral): I know. It's going to go off in a minute.
+> Rook reaches over Wick. The clock gives half a ring.
+wick(hopeful): I've been thinking. I want to come.
+rook(warm): I thought you might like a day here with Kit.
+wick(uneasy): Can we go home afterwards?
+rook(thinking): Which one?
+wick(hopeful): Ours. I want a night in our bed.
+rook(wry): I stripped the bed before we left.
+wick(happy): I can sleep on it like that.
+@goto fire_table
+
+=== fire_table
+> The letter from the city lies under Grace's search map.
+* Read the notice. -> fire_read
+
+=== fire_read
+@sound paper
+> City police. Review of compulsory leave. Thursday, 2 pm. Interview room 2.
+> We'll play your interview with the witness to the fire at the flats. Please bring your report.
+wick(uneasy): Do you have to listen to it again?
+rook(concerned): They want to know why I wrote what I did about the fire.
+@sound page
+> Rook goes through the file a second time.
+rook(thinking): I had a copy of the correction.
+wick(neutral): You folded it up small.
+rook(neutral): That was the letter about my leave.
+wick(curious): Look inside it.
+@sound paper
+> Inside the folds, a carbon copy with Rook's signature.
+rook(warm): How do you remember that?
+wick(neutral): I was waiting for you to finish so we could go out.
+> Rook slides the copy into the file. A thumb follows the pencil line on the map back to the cannery steps.
+wick(curious): Are we taking that too?
+rook(thinking): I said I'd find Grace someone who was on shift the night Nell went missing.
+rook(thinking): If she went in there, somebody must've let her in.
+* Start a page for the night shift. -> fire_question
+
+=== fire_question
+@sound pen
+> Rook's notebook. Who let Nell into the cannery?
+@sound telephone
+@pose wick notice
+> The telephone rings.
+kit(neutral): Are you still here?
+rook(neutral): Just about.
+kit(sheepish): Can you come down to the kennels?
+kit(sheepish): I need a hand and Mum's got both of hers in the bath with a spaniel.
+@set fire_notice
+@end
+
+=== fire_home
+rook(neutral): I left the notice on the kitchen table at Ada's.
+@end
+
+=== fire_office
+wick(alert): Kit's waiting for us in the kennel office.
+@end
+
+=== fire_kennels
+> Kit has Ada's list of foster homes pinned to the wall with her elbow.
+kit(neutral): Can you hold this up where I can see it? Thanks.
+kit(neutral): Sorry, I'm here. Is he all right with stairs now?
+> Kit puts a tick against a name and hangs up.
+kit(neutral): He's been up to the bedroom about fifty times. Yesterday I had to carry him down three steps to the van.
+@sound page
+> Rook lifts the top sheet. There's another list underneath.
+rook(concerned): How long have you been at this?
+kit(neutral): Since breakfast. Here, give us the pencil.
+rook(concerned): Could you get somebody to cover tonight?
+kit(worried): You asked me that last time.
+rook(concerned): I know. I keep picturing you down those cellar steps with Coyle.
+kit(neutral): He hardly ever comes down to the lower ward.
+rook(concerned): Kit, if he finds out we've been through his books...
+kit(worried): I haven't said a word about that bill.
+> Kit holds out an empty hand. Rook's still got the pencil.
+rook(neutral): Sorry. Here.
+kit(worried): Last week I took one night off. Next morning there were three empty beds and nobody could tell me where they'd gone.
+kit(neutral): This one's going out tonight. I want to see him off.
+> Beside the number Kit's drawn a long, narrow nose.
+* I can make that call. -> fire_phone
+* Ring me at the flat tonight, will you? -> fire_later
+
+=== fire_phone
+kit(neutral): Ask if she's still got the tall gate up. He cleared the little one standing still.
+rook(neutral): Hello, I'm here with Kit at the kennels. Is tonight still all right for the dog?
+foster(neutral): Long legs, likes a bit of a run?
+rook(warm): That sounds like him. Kit was wondering about the gate.
+foster(neutral): Tell her I've put the big one back. I have to get on a box to see who's at the door.
+foster(neutral): Oh, tell the driver to ring twice, would you? The bell sticks.
+> Rook hangs up.
+rook(neutral): Big gate's up. Tell the driver to ring twice.
+kit(neutral): I'll put that on the sheet. Will you be at the flat tonight?
+rook(warm): Yes. Ring me from work, will you?
+@set fire_helped
+@goto fire_invitation
+
+=== fire_later
+kit(neutral): Soon as I get a break. Have you still got the same number?
+rook(wry): You rang me there every Sunday.
+kit(sheepish): Ada dialled it. I just got handed the phone.
+> Rook writes the number in the margin. Kit puts a finger in the dial, then stops.
+@set fire_kit_called
+@goto fire_invitation
+
+=== fire_invitation
+kit(neutral): Going past Barney's on your way to the bus?
+rook(warm): I could do.
+kit(neutral): They said to call in. I sent them a picture of him as a pup.
+kit(neutral): Wait till you see those feet.
+@if fire_helped -> fire_road
+> As Rook leaves, Kit gets through.
+kit(neutral): Hello, it's Kit. Are you still expecting that long-legged dog tonight?
+@goto fire_road
+
+=== fire_road
+@set fire_calls
+> The city bus stops on West Road, past the west end of the quay.
+@end
+
+=== fire_goodbye
+kit(neutral): I'll ring you tonight. Go on, you'll miss your bus.
+@end
+
+=== fire_west
+rook(neutral): West Road. There's a sign by the water at the far end of the quay.
+@end
+
+=== fire_fork
+@if fire_photo -> fire_bus
+> There's time before the bus.
+* Call in on Barney. -> fire_visit
+* Go straight to the stop. -> fire_bus
+
+=== fire_visit
+@pose fire barney_home
+@end
+
+=== fire_photo
+> The carer comes to the door with a photograph in one hand.
+carer(neutral): Oh, good. You might know. How old was he here?
+> A pup lies asleep under a kitchen table, his front paws sticking out into the sun.
+rook(warm): About four months. He could walk under that table without ducking.
+> The carer holds the picture level with Barney's front paws. Barney puts his chin on it.
+* Ease the photo out. -> fire_ease
+* Sit down beside him. -> fire_sit
+
+=== fire_ease
+@sound paper
+> An inch of white border slips free. A paw comes down on the corner.
+carer(neutral): I'd leave it. He'll be up in a minute.
+rook(thinking): How can you tell?
+carer(neutral): Next door's just opened a tin.
+@goto fire_tin
+
+=== fire_sit
+@pose rook beside_barney
+@beat 750
+> Rook sits on the rug. Barney slides one paw onto their knee.
+rook(warm): Weight of that.
+carer(neutral): Try having it on your bladder at six in the morning.
+@goto fire_tin
+
+=== fire_tin
+> A spoon scrapes the inside of a tin. Barney turns an ear towards the wall.
+carer(neutral): He knows perfectly well they've only got a cat.
+> The photograph goes on the fridge, under a magnet shaped like a pear.
+@set fire_photo
+@end
+
+=== fire_look
+rook(thinking): Hang on. That's my shoe under his ear.
+carer(neutral): You've had those shoes a good long while, then.
+> Rook looks down at their shoes.
+@set fire_shoe
+@end
+
+=== fire_fridge
+> Four paws, one shoe and a pear holding the photograph up.
+@end
+
+=== fire_carer
+carer(neutral): Tell Kit it's up on the fridge, will you?
+@end
+
+=== fire_dog
+> Barney's nose is tucked back into the frayed corner of the rug.
+@end
+
+=== fire_leave
+* Head for the bus. -> fire_return
+* Stay a little longer. -> fire_stay
+
+=== fire_stay
+@end
+
+=== fire_return
+@pose fire west_road
+@end
+
+=== fire_bus
+@set fire_bus
+> Rook sets the bag down at the bus stop. Wick settles between their feet.
+> Talk to Wick when you're ready to board.
+@end
+
+=== fire_wait
+wick(hopeful): Is that ours?
+* Take the bus to the city. -> fire_board
+* Wait a little longer. -> fire_stay
+
+=== fire_board
+@sound bus
+@pose fire fire_city
+@end
+
+=== fire_street
+> That afternoon. The bus pulls away. Wick goes straight up the steps at number six.
+rook(warm): We've got an hour yet.
+wick(hopeful): Oh, good. I've got time to check.
+> Wick turns on the step. Down the street to the right, a tray of rolls goes into the window at Alder's Bread.
+@set fire_arrived
+@goto fire_directions
+
+=== fire_directions
+rook(neutral): The station's down the lane to the left of the flat.
+@if fire_bread -> fire_stay
+wick(hopeful): We've got time for Alder's.
+@end
+
+=== fire_bakery
+@if fire_heard -> fire_closed
+@if fire_bread -> fire_crust
+* Follow Wick into Alder's. -> fire_roll
+* Stay outside. -> fire_stay
+
+=== fire_roll
+> Wick waits under the little shelf by the till. A hand comes over the edge with a piece of crust.
+wick(happy): Still warm.
+rook(wry): I thought you were checking whether they remembered you.
+wick(neutral): They remembered me last time. The bread was cold.
+@sound paper
+> Rook breaks a roll in two and puts half in the bag for later.
+@set fire_bread
+@end
+
+=== fire_crust
+rook(warm): I'm saving the other half for tonight.
+@end
+
+=== fire_closed
+> The trays are stacked against the glass. The shop's shut for the day.
+@end
+
+=== fire_lane
+@if fire_heard -> fire_home_hint
+* Go to the station. -> fire_station
+* Stay on the street. -> fire_stay
+
+=== fire_station
+@if fire_bread -> fire_enter
+rook(concerned): I don't think I could eat. Let's get it over with.
+wick(uneasy): Can we walk slowly, then?
+> They take the long side of the square. Wick stops at every tree.
+@goto fire_enter
+
+=== fire_enter
+@pose fire fire_room
+@end
+
+=== fire_door
+@ifnot fire_heard -> fire_directions
+* Go up to the flat. -> fire_upstairs
+* Stay outside. -> fire_stay
+
+=== fire_upstairs
+@pose fire fire_flat
+@end
+
+=== fire_home_hint
+rook(warm): Let's go home. Number six, just past the lane.
+@end
+
+=== fire_record
+> The night team's copy of Rook's report.
+@end
+
+=== fire_page_hint
+rook(thinking): I left the notebook on the table by the window.
+@end
+
+=== fire_done_hint
+wick(neutral): I'll hear it if she rings.
+@end

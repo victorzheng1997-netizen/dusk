@@ -28,10 +28,18 @@ func refresh(room: Harbour) -> void:
 func _build(room: Harbour) -> void:
 	var time: String = room.get_meta("paper_time","day")
 	var day := time == "day"
-	var inside := room.map_id in ["barney_home","practice","records","feed_room","kit_home","bedroom","cottage","office"]
+	var inside := room.map_id in ["fire_room","fire_flat","barney_home","practice","records","feed_room","kit_home","bedroom","cottage","office"]
 	if day:
 		_daylight(room, inside, Game.state.has_flag("marsh_lead") and not Game.state.has_flag("missing_started"))
 	match room.map_id:
+		"fire_room": _interview()
+		"fire_city": _prop("fingerpost",-5.16,0,3.78,true)
+		"fire_flat":
+			for z in [0.18, 1.32]:
+				_box(Vector3(4.04, 1.14, z), Vector3(0.16, 2.28, 0.1), "planks_quiet", "94593d")
+			_box(Vector3(4.04, 2.28, 0.75), Vector3(0.16, 0.12, 1.26), "planks_quiet", "94593d")
+			_prop("enamel_bowl",1.92,0,-0.54,true).name = "WaterDish"
+			$WaterDish.visible = Game.state.has_flag("fire_waiting") and Game.state.has_flag("missing_invited_wick")
 		"barney_home": _barney_home()
 		"practice": _practice()
 		"west_road": _west_road()
@@ -263,7 +271,8 @@ func _west_road() -> void:
 	_window(2.2,-1.78)
 	_prop("cottage_clock",-1.65,1.53,-1.66)
 	_prop("enamel_bowl",-3.1,0,-0.84)
-	_prop("fingerpost",6.58,0,0.86)
+	_prop("fingerpost",6.88,0,0.18)
+	_prop("bench",4.5,0,-0.56)
 	_prop("wild_iris",4.39,0,-1.55)
 	_prop("wild_iris",-5.52,0,-1.56,true)
 	_box(Vector3(10,-0.1,2.1),Vector3(6.2,0.2,2.11),"decking","d5b784")
@@ -343,7 +352,7 @@ func _washhouse(x: float,z: float,width: float) -> void:
 	_floor_art("props/cottage_mat",x,z+0.48)
 
 
-func _yard(w: float, z: float) -> void:
+func _yard(w: float, z: float, office := false) -> void:
 	_channel(Vector3(0,-0.48,1),Vector2(94,54))
 	_box(Vector3(0,-0.42,-1),Vector3(w+0.42,0.8,2*z+2.6),"grass_v2","dcd8b3").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_box(Vector3(0,-0.06,0),Vector3(w,0.12,2*z),"cobbles_wet","d9c8ac").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -356,7 +365,8 @@ func _yard(w: float, z: float) -> void:
 	_box(Vector3(-w/2-3,-0.1,2.21),Vector3(6.2,0.2,2.11),"decking","d5b784")
 	for x in [-w/2,w/2]:
 		_prop("marsh_willow",x,0,-4.6,x>0)
-		_prop("bush",x,0,-2.9)
+		if not office or x < 0:
+			_prop("bush",x,0,-2.9)
 		_prop("bollard",x,0,z)
 	_floor_art("props/puddle_a",-1.8,1.41)
 	_floor_art("props/puddle_b",3.76,0.6)
@@ -394,7 +404,7 @@ func _bay(x: float, z: float, w: float, hut: bool, last := false) -> void:
 
 
 func _kennels() -> void:
-	_yard(18,4)
+	_yard(18,4,true)
 	for i in 3:
 		_bay(-7.86+i*1.86,-1.6,1.86,true)
 	_washhouse(-0.4,-2.4,4)
@@ -404,11 +414,14 @@ func _kennels() -> void:
 	_box(Vector3(5.84,0.03,-2.4),Vector3(6.27,0.06,3.29),"planks_quiet","ffdbb4")
 	_box(Vector3(5.84,1.84,-4.14),Vector3(6.44,3.68,0.28),"whitewash","edd7b4")
 	_box(Vector3(2.73,1.65,-2.4),Vector3(0.23,3.3,3.2),"stone_wall","bba499")
+	# A return outside the walking boundary, flush with the yard edge.
+	_box(Vector3(9.115,1.65,-2.4),Vector3(0.23,3.3,3.2),"stone_wall","bba499")
 	_window(5.71,-3.89,true,0.25)
 	_prop("archive_shelf",8,0.06,-3.52)
 	_table(6,-2.62,2.4)
 	_prop("cannery_ledger",6,0.83,-2.39)
-	_prop("cottage_books",6.78,0.83,-2.49)
+	_prop("flat_phone",6.91,0.83,-2.49)
+	_prop("flat_handset",6.91,0.96,-2.47)
 	_lamp(5.14,0.83,-2.62,2.6)
 	_box(Vector3(3.61,0.53,-3.83),Vector3(1,1.06,0.46),"inn_panelling","c08852")
 	_prop("cottage_kettle",3.61,1.06,-3.74)
@@ -543,8 +556,8 @@ func _kitchen_door() -> void:
 func _cottage(room: Harbour, day: bool) -> void:
 	if Game.state.has_flag("missing_started"):
 		_kitchen_door()
-	_box(Vector3(2.4,0.39,3.2),Vector3(0.7,0.78,0.5),"inn_panelling","bc8958")
-	_prop("flat_phone",2.4,0.78,3.2)
+	_box(Vector3(2.92,0.39,3.2),Vector3(0.7,0.78,0.5),"inn_panelling","bc8958")
+	_prop("flat_phone",2.92,0.78,3.2)
 	if day:
 		for id in ["WestWindow","EastWindow"]:
 			var pane := room.get_node("World/"+id) as Sprite3D
@@ -567,3 +580,47 @@ func _stall() -> void:
 	_prop("room_jars",-18.91,0.84,-3.62)
 	_prop("cannery_ledger",-17.81,0.84,-3.41)
 	_prop("chars/worker/idle_right_0",-18.36,0.24,-4.16)
+
+
+func _interview() -> void:
+	_interior(9.2, 6, "whitewash", "91aca8")
+	# Frosted interior glass in a painted timber frame.
+	_box(Vector3(-1.32, 1.95, -2.86), Vector3(2.15, 1.57, 0.14), "planks_quiet", "785543")
+	for x in [-1.81, -0.83]:
+		_box(Vector3(x, 1.95, -2.78), Vector3(0.91, 1.34, 0.04), "whitewash", "bad6d2")
+	_box(Vector3(-1.32, 1.17, -2.8), Vector3(2.27, 0.09, 0.25))
+	_light(Vector3(-1.32, 2.0, -2.37), "ffe1aa", 3.4, 5.6)
+	_prop("archive_shelf", -3.64, 0, -2.52)
+	_prop("county_clock", 1.03, 1.82, -2.78)
+	_prop("room_plant", 3.94, 0, -2.44)
+	_prop("chair_ladder", -0.47, 0, -2.35)
+	_table(0, -1, 3.6)
+	_lamp(1.41, 0.83, -1.32, 2.25)
+	_prop("cottage_note", -0.77, 0.83, -0.94)
+	_prop("tea_pair", -1.4, 0.83, -0.73)
+	_prop("cannery_ledger", 0.95, 0.83, -0.66).scale = Vector3.ONE * 0.74
+	# A portable open reel machine. Two spindles and a bank of transport keys.
+	var deck := _box(Vector3(0.12, 0.91, -1.02), Vector3(0.85, 0.16, 0.61), "whitewash", "343844")
+	_box(Vector3(0.12, 1, -1.02), Vector3(0.79, 0.04, 0.56), "whitewash", "c6bba0")
+	for x in [-0.07, 0.31]:
+		var reel := Node3D.new()
+		scenery.add_child(reel)
+		reel.add_to_group("fire_reels")
+		reel.position = Vector3(x, 1.035, -1.08)
+		var disc := MeshInstance3D.new()
+		var cylinder := CylinderMesh.new()
+		cylinder.top_radius = 0.165
+		cylinder.bottom_radius = 0.165
+		cylinder.height = 0.04
+		disc.mesh = cylinder
+		disc.material_override = deck.material_override
+		reel.add_child(disc)
+		for angle in [0.0, PI / 2]:
+			var spoke := _box(Vector3.ZERO, Vector3(0.26, 0.014, 0.034), "whitewash", "dbbb8f")
+			spoke.reparent(reel, false)
+			spoke.position.y = 0.025
+			spoke.rotation.y = angle
+	for i in 5:
+		var key := _box(Vector3(-0.11 + i * 0.116, 1.04, -0.815), Vector3(0.093, 0.045, 0.09), "whitewash", "b44536" if i == 0 else "343844")
+		if i == 1:
+			key.name = "PlayKey"

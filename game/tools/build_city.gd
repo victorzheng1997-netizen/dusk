@@ -37,8 +37,8 @@ const CLUMP_KINDS := ["tuft_a", "tuft_b", "tuft_b", "tuft_c", "flowers_a", "flow
 ## by the verge wall where it can't hide anyone on the street.
 const BEDS := [Vector2(-14.4, 5.0), Vector2(-1.2, 5.1), Vector2(5.0, 5.0), Vector2(12.6, 5.1), Vector2(-20.2, 5.0)]
 const STONES := [Vector3(-10.4, 0, 7.9), Vector3(3.6, 0, 6.9), Vector3(16.8, 0, 8.1)]
-const GORSE := [Vector3(-19.6, 0, 8.6), Vector3(-8.2, 0, 8.7), Vector3(3.0, 0, 8.7), Vector3(13.2, 0, 8.6), Vector3(21.0, 0, 8.7)]
-const BUSHES := [Vector3(-22.4, 0, 6.8), Vector3(-7.4, 0, 5.4), Vector3(4.2, 0, 7.4), Vector3(9.2, 0, 5.2), Vector3(17.8, 0, 6.6), Vector3(-0.6, 0, 8.2)]
+const GORSE := [Vector3(-19.6, 0, 8.6), Vector3(-10.45, 0, 8.7), Vector3(3.0, 0, 8.7), Vector3(13.2, 0, 8.6), Vector3(21.0, 0, 8.7)]
+const BUSHES := [Vector3(-22.4, 0, 6.8), Vector3(-10.35, 0, 5.4), Vector3(4.2, 0, 7.4), Vector3(9.2, 0, 5.2), Vector3(17.8, 0, 6.6), Vector3(-0.6, 0, 8.2)]
 ## Lit windows and lamps the wet cobbles catch: x, z, energy, spread.
 const STREET_GLINTS := [Vector4(15, -0.72, 1.6, 1.6), Vector4(-1.8, -1.1, 1.0, 1.2), Vector4(2.1, -1.1, 1.0, 1.2),
 	Vector4(7.0, -1.1, 0.8, 1.1), Vector4(-9.8, -1.1, 0.8, 1.1), Vector4(-4.2, 3.6, 1.4, 1.3),

@@ -59,6 +59,8 @@ static func active(s: GameStateData) -> bool:
 static func time_of_day(s: GameStateData) -> String:
 	if not active(s):
 		return ""
+	if s.has_flag("fire_started"):
+		return "day"
 	if s.has_flag("missing_solved"):
 		return "evening"
 	if s.has_flag("missing_started"):
@@ -178,8 +180,8 @@ func open() -> void:
 	match room.map_id:
 		"cottage":
 			_add_person("Kit", "paper_kit", "kit", Vector3(-2.75, 0, 1.0), "left")
-			_add_solid("PhoneTable", Vector3(2.4, 0.4, 3.2), Vector3(0.7, 0.8, 0.5))
-			_add_spot("paper_phone", Vector3(2.4, 0, 2.8), Vector3(0.9, 1.8, 0.5)).action_text = "Use the phone"
+			_add_solid("PhoneTable", Vector3(2.92, 0.4, 3.2), Vector3(0.7, 0.8, 0.5))
+			_add_spot("paper_phone", Vector3(2.92, 0, 2.8), Vector3(0.9, 1.8, 0.5)).action_text = "Use the phone"
 		"cannery":
 			_add_person("Kit", "paper_kit", "kit", Vector3(-6.6, 0, -0.4), "left")
 	var kettle := room.get_node_or_null("Triggers/KennelKettle") as Trigger
@@ -407,6 +409,8 @@ func _kit() -> String:
 func presence(npc: Npc) -> int:
 	var s := Game.state
 	var f := func(flag: String) -> bool: return s.has_flag(flag)
+	if npc.dlg_label == "missing_guest" and s.has_flag("fire_started"):
+		return 0
 	if npc.dlg_label == "spar_moss":
 		return 1 if s.has_flag("missing_solved") and not s.knows("cairnram") else 0
 	if npc.dlg_label == "missing_guide":

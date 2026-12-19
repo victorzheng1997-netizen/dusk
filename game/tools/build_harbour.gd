@@ -76,6 +76,18 @@ func _init() -> void:
 		if id in ["cannery", "churchyard"]:
 			_night_pools(_root.get_node("Lights"), id)
 		ok = _save_map("res://maps/" + id + ".tscn") and ok
+	# The return uses the same sets, with its own Place and save identity.
+	for base in ["city", "flat"]:
+		var id: String = "fire_" + base
+		var wrapper := FileAccess.open("res://maps/" + id + ".tscn", FileAccess.WRITE)
+		if not wrapper:
+			ok = false
+			continue
+		wrapper.store_line("[gd_scene load_steps=2 format=3]\n")
+		wrapper.store_line('[ext_resource type="PackedScene" path="res://prologue/%s.tscn" id="1"]\n' % base)
+		wrapper.store_line('[node name="%s" instance=ExtResource("1")]' % id.to_pascal_case())
+		wrapper.store_line('metadata/map_id = "%s"' % id)
+		wrapper.close()
 	quit(0 if ok else 1)
 
 

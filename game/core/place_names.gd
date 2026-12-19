@@ -4,6 +4,7 @@ extends RefCounted
 ## loads it, and that can't compile anything that uses an autoload.
 
 const ALL := {
+	"fire_city": "The city", "fire_room": "Interview room 2", "fire_flat": "Rook's flat",
 	"barney_home": "Barney’s home",
 	"cottage": "Ada's cottage", "bedroom": "Rook's old room",
 	"laundry_row": "Laundry Row", "city_walk": "The city",

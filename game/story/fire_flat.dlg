@@ -1,0 +1,187 @@
+=== fire_evening
+> Evening. Rook has to lift the door by the handle to get the key to turn.
+@if fire_heard -> fire_flat_file
+@goto fire_flat_bread_check
+
+=== fire_flat_file
+> Rook sets the hearing file down by the door.
+@goto fire_flat_bread_check
+
+=== fire_flat_bread_check
+@if fire_bread -> fire_flat_bread
+@goto fire_flat_settle
+
+=== fire_flat_bread
+> The paper bag crackles. Wick looks up.
+rook(warm): You can have the end.
+wick(hopeful): The crusty end?
+> Rook turns the half roll round and breaks off the crust.
+@goto fire_flat_settle
+
+=== fire_flat_settle
+@if missing_invited_wick -> fire_flat_water
+@goto fire_flat_bed
+
+=== fire_flat_water
+wick(hopeful): Can I have my water now?
+rook(neutral): There's a dish here somewhere.
+wick(neutral): I brought one.
+@pose fire drink
+> Rook unpacks the bowl and fills it. Wick drinks with one foot on the edge.
+rook(wry): You're going to tip it.
+> Rook puts a foot on the other side.
+@goto fire_flat_ring
+
+=== fire_flat_bed
+@pose fire bed
+> Rook gets a clean sheet halfway over the mattress. Wick climbs onto it.
+rook(wry): I need you off there for a second.
+wick(happy): I've left you the bit by the wall.
+rook(warm): I can see that.
+> Rook gets in beside Wick and pulls the loose half of the sheet over them both.
+@goto fire_flat_ring
+
+=== fire_flat_ring
+@pose fire ring
+@sound telephone
+> The telephone rings in the other room.
+* Pick up. -> fire_flat_answer
+* Let it ring. -> fire_flat_miss
+
+=== fire_flat_answer
+@set fire_call_answered
+@clear fire_call_missed
+@pose fire answer
+rook(neutral): Hello?
+kit(neutral): Oh, good. You're in.
+@goto fire_flat_call
+
+=== fire_flat_miss
+@set fire_call_missed
+@clear fire_call_answered
+kit(neutral): It's Kit. I'm on the ward phone. Ring me back here when you get in, will you?
+@pose fire message
+> Rook goes to the phone. The red light is blinking.
+* Ring the ward. -> fire_flat_return
+
+=== fire_flat_return
+@pose fire answer
+kit(neutral): Hello?
+rook(neutral): It's me. I'm in.
+@goto fire_flat_call
+
+=== fire_flat_call
+kit(neutral): How'd it go?
+* I got through it. I'm glad Wick came. -> fire_flat_honest
+* Can I tell you tomorrow? -> fire_flat_defer
+
+=== fire_flat_honest
+kit(neutral): Did they let Wick in with you?
+rook(wry): She sat on my feet the whole time. I nearly went over when I stood up.
+> A dog barks down the line. Kit shuts a door.
+rook(concerned): Kit?
+@goto fire_flat_waiting
+
+=== fire_flat_defer
+kit(neutral): Course you can. I'm sorry, I've only got a minute.
+@goto fire_flat_waiting
+
+=== fire_flat_waiting
+@if fire_helped -> fire_flat_helped
+@goto fire_flat_kit_called
+
+=== fire_flat_helped
+kit(worried): That woman you spoke to this morning, the one with the bell that sticks.
+kit(worried): She just rang me.
+rook(neutral): Did they forget to ring twice?
+@goto fire_flat_missing_dog
+
+=== fire_flat_kit_called
+kit(worried): You know the long-legged dog I rang about this morning?
+kit(worried): The woman who's taking him just rang.
+rook(neutral): How's he settling in?
+@goto fire_flat_missing_dog
+
+=== fire_flat_missing_dog
+kit(worried): He hasn't got there.
+kit(worried): She's been up and down the lane with a torch in case they left him tied up somewhere.
+rook(concerned): Could he still be with you?
+kit(worried): I helped him into the van. I had to lift his back legs up over the step.
+rook(concerned): Have you got the driver's number?
+kit(worried): She's tried him twice. I'm going to ring the gatehouse, see what time he went out.
+kit(worried): I said I'd ring her back in ten minutes.
+kit(worried): Can you stay by the phone?
+rook(warm): Of course.
+> Rook pulls the pencil out of the spine of the notebook.
+rook(thinking): You've got my number there?
+@if fire_call_missed -> fire_flat_number_missed
+@goto fire_flat_number_answered
+
+=== fire_flat_number_answered
+kit(neutral): I just rang you on it.
+rook(wry): Right. Sorry.
+kit(neutral): I'm glad you picked up.
+@goto fire_flat_wait_end
+
+=== fire_flat_number_missed
+kit(neutral): I just left a message on it.
+rook(wry): Right. Sorry.
+kit(neutral): Thanks for ringing straight back.
+@goto fire_flat_wait_end
+
+=== fire_flat_wait_end
+@pose fire hang
+@set fire_waiting
+@end
+
+=== fire_notebook
+> Rook pulls a chair up to the telephone and opens the notebook to a clean page.
+> The pencil marks from the other side have come through.
+* Turn back to this morning. -> fire_flat_turn
+
+=== fire_flat_turn
+@pose paper fire_notes
+@sound page
+> Rook's notebook. Who let Nell into the cannery?
+wick(curious): What are you doing?
+rook(thinking): Trying to think who told me Nell went in.
+@sound paper
+> Rook unfolds the map. A pencil line climbs from the cannery steps to the bridge.
+rook(concerned): Grace told me she could see the steps. That's all.
+* Cross out the question. -> fire_flat_strike
+
+=== fire_flat_strike
+@sound pen
+@pose paper fire_crossed
+@set fire_struck
+> Rook draws one line through the question. Underneath it there's half a page left.
+> Rook's notebook. Night shift.
+* Where were you working that night? -> fire_flat_route
+* Who else was on with you? -> fire_flat_rota
+
+=== fire_flat_route
+@sound pen
+@set fire_route
+@clear fire_rota
+> Rook writes the question down and leaves room below for a sketch.
+@goto fire_flat_close
+
+=== fire_flat_rota
+@sound pen
+@set fire_rota
+@clear fire_route
+> Rook writes the question down and rules a column down the side of the page for names.
+@goto fire_flat_close
+
+=== fire_flat_close
+@pose paper clear
+wick(uneasy): Do we have to stay in here till she rings?
+rook(warm): How far do you think this cord goes?
+@pose fire stretch
+> Wick follows Rook as far as the bedroom door. The cord draws tight.
+wick(happy): That'll do.
+@pose fire sit
+> Rook puts the phone and notebook on the floor and sits down beside Wick.
+@set chapter_four_done
+@card End of Chapter 4   /   The Fire
+@end

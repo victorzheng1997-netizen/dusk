@@ -12,12 +12,16 @@ func test_walking_surfaces_match_the_map():
 
 func test_story_cues_have_audio():
 	var nodes: Dictionary = Game.story
+	var foley := HarbourFoley.new()
 	for cue in ["timber", "bus", "bell", "warning"]:
 		T.ok(HarbourFoley.CLIPS.has(cue), cue)
 	for label in nodes:
 		for command in nodes[label]:
 			if command.op == "sound":
-				T.ok(command.arg in ["skyline", "bus_memory"] or HarbourFoley.CLIPS.has(command.arg), command.arg)
+				if command.arg not in ["skyline", "bus_memory"]:
+					var clips := foley.clips_for(command.arg)
+					T.ok(not clips.is_empty() and clips[0].get_length() > 0.0, command.arg)
+	foley.free()
 	for cue in HarbourFoley.CLIPS:
 		for clip in HarbourFoley.CLIPS[cue]:
 			T.ok(clip.get_length() > 0.0, cue)

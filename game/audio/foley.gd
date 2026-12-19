@@ -40,7 +40,7 @@ const CLIPS := {
 
 var _players: Array[AudioStreamPlayer] = []
 var _next := {}
-var _whistled: AudioStreamWAV
+var _generated := {}
 
 
 func _ready() -> void:
@@ -52,9 +52,18 @@ func _ready() -> void:
 		_players.append(player)
 
 
-## Ada's three falling notes, as they sound in the prologue.
-static func _whistle() -> AudioStreamWAV:
-	return preload("res://prologue/call_sounds.gd").whistle()
+## Reuse the opening's handsets and pencil. Generate each cue only when needed.
+func clips_for(cue: String) -> Array:
+	if CLIPS.has(cue):
+		return CLIPS[cue]
+	if not _generated.has(cue):
+		const Calls := preload("res://prologue/call_sounds.gd")
+		match cue:
+			"ada_whistle": _generated[cue] = [Calls.whistle()]
+			"telephone": _generated[cue] = [Calls.ring()]
+			"pen": _generated[cue] = [Calls.pen()]
+			_: return []
+	return _generated[cue]
 
 
 func is_playing() -> bool:
@@ -62,14 +71,12 @@ func is_playing() -> bool:
 
 
 func play_cue(cue: String) -> void:
-	if cue == "ada_whistle" and not _whistled:
-		_whistled = _whistle()
-	if not CLIPS.has(cue) and cue != "ada_whistle":
+	var clips := clips_for(cue)
+	if clips.is_empty():
 		return
 	# Skip overflow so a burst of inputs cannot cut off a playing story cue.
 	for player in _players:
 		if not player.playing:
-			var clips: Array = CLIPS.get(cue, [_whistled])
 			var index: int = _next.get(cue, 0)
 			player.stream = clips[index]
 			_next[cue] = (index + 1) % clips.size()

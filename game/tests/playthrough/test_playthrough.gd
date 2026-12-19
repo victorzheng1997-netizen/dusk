@@ -1,5 +1,5 @@
 extends RefCounted
-## Players take Chapters 1 to 3 from New Game to the end, the way a person
+## Players take Chapters 1 to 4 from New Game to the end, the way a person
 ## would (play_bot.gd). Run with tools/playthrough.sh, not in the normal suite.
 
 const MP := preload("res://core/missing_progress.gd")
@@ -19,8 +19,8 @@ func test_mashing_player_gets_through_the_prologue():
 	bot.finish()
 
 
-## Straight to the end of Chapter 3: no detours, every fight fought.
-func test_hasty_player_finishes_chapters_one_to_three():
+## Straight to the end of Chapter 4: no detours, every fight fought.
+func test_hasty_player_finishes_chapters_one_to_four():
 	bot = PlayBot.new("user://test_playthrough_hasty.json")
 	await bot.start(true)
 	bot.begin("quay")
@@ -66,13 +66,14 @@ func test_hasty_player_finishes_chapters_one_to_three():
 	await _the_end()
 	await _hasty_chapter_two()
 	await _hasty_chapter_three()
+	await _hasty_chapter_four()
 	bot.finish()
 
 
 ## Looks into everything, loses the first fight, upsets Gull once, takes
 ## every peaceful way, and quits and continues after each autosave, through
-## to the end of Chapter 3.
-func test_thorough_player_finishes_chapters_one_to_three():
+## to the end of Chapter 4.
+func test_thorough_player_finishes_chapters_one_to_four():
 	bot = PlayBot.new("user://test_playthrough_thorough.json")
 	await bot.start()
 	bot.begin("quay")
@@ -162,6 +163,7 @@ func test_thorough_player_finishes_chapters_one_to_three():
 	T.eq(Game.state.party.size(), 4)
 	await _thorough_chapter_two()
 	await _thorough_chapter_three()
+	await _thorough_chapter_four()
 	bot.finish()
 
 
@@ -278,6 +280,105 @@ func _hasty_chapter_three() -> void:
 	await bot.go_through("ada_door", "cottage", ["bowl"])
 	T.eq(MP.step(Game.state), "done", "Chapter 3 ends")
 	T.ok(not Game.busy, "Rook can walk on")
+
+
+## Chapter 4 the short way: Kit rings later, no Barney, no bread, the
+## hearing answered right first time, the phone picked up.
+func _hasty_chapter_four() -> void:
+	bot.begin("ch4 morning")
+	await bot.talk_to_wick(["start"])
+	T.ok(Game.state.has_flag("fire_started"), "Chapter 4 opens")
+	T.ok(Game.state.has_flag("fire_notice"), "the notice is read")
+	bot.begin("ch4 kennels")
+	await bot.go_through("go_out", "harbour")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("paper_kit", ["later"])
+	T.ok(Game.state.has_flag("fire_kit_called") and Game.state.has_flag("fire_calls"), "Kit will ring tonight")
+	bot.begin("ch4 bus")
+	await bot.go_through("kennels_out", "harbour")
+	await bot.go_through("west_sign", "west_road", ["bus"])
+	T.ok(Game.state.has_flag("fire_bus") and not Game.state.has_flag("fire_photo"), "straight to the stop")
+	await bot.talk_to_wick(["board"])
+	T.eq(bot.h.map_id, "fire_city", "in the city")
+	bot.begin("ch4 hearing")
+	await bot.take("fire_lane", ["station", "first", "tape", "owner", "solve", "families", "finish"])
+	T.ok(Game.state.has_flag("fire_solved") and Game.state.has_flag("fire_heard"), "the hearing is done")
+	T.eq(bot.h.map_id, "fire_city", "back out on the street")
+	bot.begin("ch4 flat")
+	await bot.take("fire_door", ["upstairs", "flat_answer", "flat_honest"])
+	T.eq(bot.h.map_id, "fire_flat", "home to number 6")
+	T.ok(Game.state.has_flag("fire_waiting"), "Kit's call")
+	await bot.take("fire_notebook", ["flat_route"])
+	T.ok(Game.state.has_flag("fire_struck") and Game.state.has_flag("fire_route"), "the question is crossed out")
+	T.ok(Game.state.has_flag("chapter_four_done"), "Chapter 4 ends")
+	T.ok(not Game.busy, "Rook can walk on")
+
+
+## Chapter 4 the long way: Wick offered a stay, Rook makes Kit's call,
+## Barney and the photograph, a wait at the stop, bread, every wrong answer
+## and pointer at the hearing, the phone missed and rung back, and Continue
+## after every autosave.
+func _thorough_chapter_four() -> void:
+	bot.begin("ch4 morning")
+	await bot.talk_to_wick(["walk"])
+	T.ok(not Game.state.has_flag("fire_started"), "the chapter waits")
+	await bot.talk_to_wick(["start"])
+	T.ok(Game.state.has_flag("fire_notice"), "the notice is read")
+	T.ok(Game.state.log.any(func(l): return l.text == "Ours. I want a night in our bed."), "Wick decided to come")
+	await bot.relaunch()
+	bot.begin("ch4 kennels")
+	await bot.go_through("go_out", "harbour")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("paper_kit", ["phone"])
+	T.ok(Game.state.has_flag("fire_helped"), "Rook made the call")
+	await bot.relaunch()
+	await bot.take("paper_kit")
+	bot.begin("ch4 barney")
+	await bot.go_through("kennels_out", "harbour")
+	# The photograph plays as soon as the door shuts behind them.
+	await bot.go_through("west_sign", "west_road", ["visit", "ease"])
+	T.eq(bot.h.map_id, "barney_home", "calling in on Barney")
+	T.ok(Game.state.log.any(func(l): return l.text.begins_with("An inch of white border")), "eased the photo out")
+	T.ok(Game.state.has_flag("fire_photo"), "the photograph")
+	await bot.relaunch()
+	await bot.take("missing_fridge")
+	await bot.take("missing_fridge")
+	T.ok(Game.state.has_flag("fire_shoe"), "a second look")
+	await bot.take("missing_gate", ["stay"])
+	T.eq(bot.h.map_id, "barney_home", "stayed a little longer")
+	await bot.take("missing_gate", ["return"])
+	T.eq(bot.h.map_id, "west_road", "back for the bus")
+	T.ok(Game.state.has_flag("fire_bus"))
+	await bot.relaunch()
+	bot.begin("ch4 bus")
+	await bot.talk_to_wick(["stay"])
+	T.eq(bot.h.map_id, "west_road", "waited a little longer")
+	await bot.talk_to_wick(["board"])
+	T.eq(bot.h.map_id, "fire_city", "in the city")
+	await bot.relaunch()
+	bot.begin("ch4 city")
+	await bot.take("fire_bakery", ["roll"])
+	T.ok(Game.state.has_flag("fire_bread"), "a roll from Alder's")
+	await bot.take("fire_lane", ["stay"])
+	await bot.relaunch()
+	bot.begin("ch4 hearing")
+	await bot.take("fire_lane", ["station", "together", "tape", "coat", "stairs", "hint", "tape", "owner",
+			"landing", "cuff", "pointer", "transcript", "solve", "knew", "finish"])
+	T.ok(Game.state.has_flag("fire_solved") and Game.state.has_flag("fire_heard"), "the hearing is done")
+	T.eq(bot.h.map_id, "fire_city", "back out on the street")
+	await bot.relaunch()
+	await bot.take("fire_bakery")
+	bot.begin("ch4 flat")
+	await bot.take("fire_door", ["stay"])
+	T.eq(bot.h.map_id, "fire_city", "not home yet")
+	await bot.take("fire_door", ["upstairs", "flat_miss", "flat_return", "flat_defer"])
+	T.ok(Game.state.has_flag("fire_call_missed") and Game.state.has_flag("fire_waiting"), "rang Kit back")
+	await bot.relaunch()
+	await bot.take("fire_notebook", ["flat_rota"])
+	T.ok(Game.state.has_flag("fire_rota") and Game.state.has_flag("chapter_four_done"), "Chapter 4 ends")
+	await bot.relaunch()
+	T.ok(not bot.h.dialogue.is_open(), "nothing replays after Continue")
+	T.eq(SaveSlots.describe(Game.save_path).part, "Chapter 4 finished")
 
 
 ## The foot of the stairs, then up them, the way a player goes. The bot's map

@@ -2,6 +2,18 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Chapter 4 playthrough and visual fixes | 19 December 2026
+
+Opus extended the hasty and thorough routes from New Game through both endings of *The Fire*. The [bot runner](../tools/playthrough.sh) also reports missed choices. Neon checked both routes on screen. Astra closed the kennel office wall, cleared the station lane, moved the doorway conversation inside the station and staged the rug, recorder, call and bedroom scenes. The integration tests cover the interview room entrance, the two hearing checkpoints and the water dish after Continue.
+
+## The Fire through the last question | 19 December 2026
+
+Astra connected the city, interview room and flat, staged the recorder and paper comparisons, and tested both final questions. Opus wrote and tested the [hearing](../game/story/fire_hearing.dlg). Neon wrote and tested the [flat](../game/story/fire_flat.dlg). Rook can stop at Alder's, replay the witness interview and correct the question for the night shift. The last choice carries into Chapter 5. See [production notes](story/chapter-4-preproduction.md#the-city-and-the-flat).
+
+## Chapter 4 to the bus stop | 19 December 2026
+
+The first section of *The Fire* carries Wick's choice into Thursday morning at Ada's cottage. Kit checks foster homes before work. Rook can help with the last call and stop at Barney's on the way to the city bus. The case file follows the route and the save slot reads Chapter 4. The city hearing and evening at the flat remain in the [dialogue rehearsal](story/chapter-4-rehearsal.html).
+
 ## Bots through Chapter 3 | 18 December 2026
 
 The hasty and thorough bots now play from New Game to the end of Chapter 3, walking every door with the movement keys instead of jumping between maps like the chapter tests. The thorough player takes Drownbell's rest, the dock worker, the washhouse and kettle, loses to the driver and shows the papers instead, sits on the stair with Wick, starts Chapter 3 from the cottage phone, tries the practice phone before the bill is dated, puts off the visit to Barney, makes a wrong turn at every step of the search, rereads the copy, loses to Moss, then wins and asks Moss along, which sends a friend to rest at Ada's. It quits and continues after most autosaves. The runs found two Continue problems. A save made by the cottage's front door or phone left Rook a few centimetres inside the wall, so Continue dropped them back at the room's default spawn; `Harbour._nearest_footing` now steps up to 0.3 m clear instead. After Continue at the cannery, Wick can stand between Rook and the works gate, so confirm there offers Chapter 3 instead of opening the gate; the player can choose Keep walking. The bots also need to walk to the foot of the harbour stairs first, because the ground map they plan with thinks the flights can be climbed from the side.

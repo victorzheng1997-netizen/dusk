@@ -2,10 +2,13 @@ extends RefCounted
 ## The Missing. The cottage and West Road start scenes on entry.
 ## The player can revisit the other rooms without repeating a conversation.
 
+const Fire := preload("res://world/chapter_four.gd")
 const MP := preload("res://core/missing_progress.gd")
 
 
 static func destination(s: GameStateData) -> Dictionary:
+	if s.has_flag(MP.DONE):
+		return Fire.destination(s)
 	if not MP.active(s):
 		return {}
 	if not s.has_flag(MP.STARTED):
@@ -57,6 +60,8 @@ static func destination(s: GameStateData) -> Dictionary:
 
 static func arrive(room: Harbour) -> bool:
 	var s := Game.state
+	if s.has_flag(MP.DONE):
+		return Fire.arrive(room)
 	if room.map_id == "barney_home":
 		if s.has_flag(MP.VISIT_DONE):
 			_travel(room, "kennels")
@@ -85,6 +90,10 @@ static func arrive(room: Harbour) -> bool:
 
 static func scene_for(map: String, label: String) -> String:
 	var s := Game.state
+	if s.has_flag(MP.DONE):
+		var scene := Fire.scene_for(map, label)
+		if scene != "":
+			return scene
 	if not MP.active(s):
 		return ""
 	var next := destination(s)
@@ -162,6 +171,9 @@ static func pose(room: Harbour, cue: String) -> void:
 
 
 static func after_dialogue(room: Harbour, label: String) -> void:
+	if Game.state.has_flag(MP.DONE):
+		Fire.after_dialogue(room, label)
+		return
 	if label == "missing_offer" and Game.state.has_flag(MP.STARTED):
 		_travel(room, "cottage")
 	elif room.has_meta("visit_barney"):

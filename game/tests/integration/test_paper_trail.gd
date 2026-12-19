@@ -56,7 +56,7 @@ func _enter(id: String, at := Vector3.INF, toward := Vector2.DOWN) -> Harbour:
 func _take(options: Array, plan: Array) -> int:
 	for p in plan:
 		for i in options.size():
-			if options[i].label in ["paper_" + p, "missing_" + p]:
+			if options[i].label in ["paper_" + p, "missing_" + p, "fire_" + p, "hearing_" + p]:
 				plan.erase(p)
 				return i
 	return 0

@@ -1622,29 +1622,29 @@ shader_parameter/by_age = false
 material = SubResource("ShaderMaterial_sd4dr")
 size = Vector2(0.1875, 0.1875)
 
-[node name="City" type="Node3D" unique_id=305744067]
+[node name="City" type="Node3D" unique_id=34763921]
 script = ExtResource("1_5nnug")
 metadata/map_id = "bedroom"
 metadata/walkable = AABB(-20, -0.1, -2, 44, 0.4, 18)
 
-[node name="Rook" type="CharacterBody3D" parent="." unique_id=548254065]
+[node name="Rook" type="CharacterBody3D" parent="." unique_id=1853117805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
 collision_layer = 2
 script = ExtResource("2_nql80")
 frames_dir = "res://art/world/chars/rook"
 foot_inset_px = 8
 
-[node name="Shape" type="CollisionShape3D" parent="Rook" unique_id=754445193]
+[node name="Shape" type="CollisionShape3D" parent="Rook" unique_id=1571472044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_4jwqn")
 
-[node name="Shadow" type="MeshInstance3D" parent="Rook" unique_id=1396351656]
+[node name="Shadow" type="MeshInstance3D" parent="Rook" unique_id=239566671]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 material_override = SubResource("StandardMaterial3D_1hd8k")
 cast_shadow = 0
 mesh = SubResource("QuadMesh_tx4h4")
 
-[node name="Fill" type="OmniLight3D" parent="Rook" unique_id=1165809312]
+[node name="Fill" type="OmniLight3D" parent="Rook" unique_id=1281421123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 2.4)
 light_color = Color(0.7268628, 0.69078434, 0.68784314, 1)
 light_energy = 2.25
@@ -1654,7 +1654,7 @@ light_cull_mask = 2
 omni_range = 4.0
 omni_attenuation = 0.6
 
-[node name="Wick" type="CharacterBody3D" parent="." unique_id=720847431]
+[node name="Wick" type="CharacterBody3D" parent="." unique_id=928573402]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0.6)
 collision_layer = 2
 script = ExtResource("4_356uf")
@@ -1663,17 +1663,17 @@ frames_dir = "res://art/world/chars/wick"
 candle_flame = true
 foot_inset_px = 8
 
-[node name="Shape" type="CollisionShape3D" parent="Wick" unique_id=1365007930]
+[node name="Shape" type="CollisionShape3D" parent="Wick" unique_id=551067218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("CapsuleShape3D_ng1wl")
 
-[node name="Shadow" type="MeshInstance3D" parent="Wick" unique_id=2073398470]
+[node name="Shadow" type="MeshInstance3D" parent="Wick" unique_id=1349145639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 material_override = SubResource("StandardMaterial3D_0ejmk")
 cast_shadow = 0
 mesh = SubResource("QuadMesh_vxvi3")
 
-[node name="Embers" type="GPUParticles3D" parent="Wick" unique_id=435168969]
+[node name="Embers" type="GPUParticles3D" parent="Wick" unique_id=1211974760]
 cast_shadow = 0
 amount = 2
 lifetime = 0.65
@@ -1683,7 +1683,7 @@ local_coords = true
 process_material = SubResource("ParticleProcessMaterial_ehlwe")
 draw_pass_1 = SubResource("QuadMesh_hf22l")
 
-[node name="Flame" type="OmniLight3D" parent="Wick" unique_id=1209985651]
+[node name="Flame" type="OmniLight3D" parent="Wick" unique_id=1545774890]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 light_color = Color(0.93333334, 0.6627451, 0.39215687, 1)
 light_volumetric_fog_energy = 0.0
@@ -1692,11 +1692,11 @@ omni_range = 2.5
 script = ExtResource("9_wgd15")
 flicker = 0.09
 
-[node name="Npcs" type="Node3D" parent="." unique_id=944831454]
+[node name="Npcs" type="Node3D" parent="." unique_id=566350237]
 
-[node name="Triggers" type="Node3D" parent="." unique_id=884470]
+[node name="Triggers" type="Node3D" parent="." unique_id=942615790]
 
-[node name="CameraRig" type="Node3D" parent="." unique_id=992406299]
+[node name="CameraRig" type="Node3D" parent="." unique_id=1802817529]
 script = ExtResource("10_0qeu0")
 target_path = NodePath("../Rook")
 pitch_deg = 31.0
@@ -1706,294 +1706,294 @@ limits_x = Vector2(-14.5, 14.5)
 look_ahead_z = -1.6
 limits_z = Vector2(-1.5, 12)
 
-[node name="Camera" type="Camera3D" parent="CameraRig" unique_id=919910348]
+[node name="Camera" type="Camera3D" parent="CameraRig" unique_id=670811914]
 
-[node name="Environment" type="WorldEnvironment" parent="." unique_id=606671816]
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=7848448]
 environment = SubResource("Environment_xve1q")
 
-[node name="Grade" type="CanvasLayer" parent="." unique_id=745308595]
+[node name="Grade" type="CanvasLayer" parent="." unique_id=985887259]
 layer = 5
 
-[node name="Rect" type="ColorRect" parent="Grade" unique_id=1846163359]
+[node name="Rect" type="ColorRect" parent="Grade" unique_id=1936739122]
 material = SubResource("ShaderMaterial_whx62")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="World" type="Node3D" parent="." unique_id=804442278]
+[node name="World" type="Node3D" parent="." unique_id=1223831963]
 
-[node name="Ground" type="MeshInstance3D" parent="World" unique_id=514456654]
+[node name="Ground" type="MeshInstance3D" parent="World" unique_id=1948735690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19999999, 6)
 material_override = SubResource("StandardMaterial3D_l46ce")
 mesh = SubResource("BoxMesh_o45fq")
 
-[node name="Body" type="StaticBody3D" parent="World/Ground" unique_id=146610331]
+[node name="Body" type="StaticBody3D" parent="World/Ground" unique_id=2061654760]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Ground/Body" unique_id=812363114]
+[node name="Shape" type="CollisionShape3D" parent="World/Ground/Body" unique_id=1995230333]
 shape = SubResource("BoxShape3D_7pvel")
 
-[node name="Street" type="MeshInstance3D" parent="World" unique_id=2104303604]
+[node name="Street" type="MeshInstance3D" parent="World" unique_id=631796205]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.10000001, 1.5)
 material_override = SubResource("ShaderMaterial_6f8bv")
 mesh = SubResource("BoxMesh_1njvv")
 
-[node name="Body" type="StaticBody3D" parent="World/Street" unique_id=363109969]
+[node name="Body" type="StaticBody3D" parent="World/Street" unique_id=1092363064]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Street/Body" unique_id=934413421]
+[node name="Shape" type="CollisionShape3D" parent="World/Street/Body" unique_id=128871246]
 shape = SubResource("BoxShape3D_mo4qt")
 
-[node name="Lane" type="MeshInstance3D" parent="World" unique_id=689892227]
+[node name="Lane" type="MeshInstance3D" parent="World" unique_id=189782420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -0.10000001, 7)
 material_override = SubResource("ShaderMaterial_ud63f")
 mesh = SubResource("BoxMesh_2b7ma")
 
-[node name="Body" type="StaticBody3D" parent="World/Lane" unique_id=1404435440]
+[node name="Body" type="StaticBody3D" parent="World/Lane" unique_id=1415595796]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Lane/Body" unique_id=2125835864]
+[node name="Shape" type="CollisionShape3D" parent="World/Lane/Body" unique_id=705461886]
 shape = SubResource("BoxShape3D_vdyym")
 
-[node name="Road" type="MeshInstance3D" parent="World" unique_id=704421832]
+[node name="Road" type="MeshInstance3D" parent="World" unique_id=2011846896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.10000001, 12.6)
 material_override = SubResource("ShaderMaterial_fimsl")
 mesh = SubResource("BoxMesh_opb4p")
 
-[node name="Body" type="StaticBody3D" parent="World/Road" unique_id=1270079919]
+[node name="Body" type="StaticBody3D" parent="World/Road" unique_id=881670444]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Road/Body" unique_id=1556555579]
+[node name="Shape" type="CollisionShape3D" parent="World/Road/Body" unique_id=91379436]
 shape = SubResource("BoxShape3D_0n3j4")
 
-[node name="Gutter-17" type="MeshInstance3D" parent="World" unique_id=1445258197]
+[node name="Gutter-17" type="MeshInstance3D" parent="World" unique_id=345650248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 3.42)
 material_override = SubResource("StandardMaterial3D_6abrf")
 mesh = SubResource("BoxMesh_wqkji")
 
-[node name="Kerb-17_3" type="MeshInstance3D" parent="World" unique_id=1654385259]
+[node name="Kerb-17_3" type="MeshInstance3D" parent="World" unique_id=1806869289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.01, 3.08)
 material_override = SubResource("StandardMaterial3D_wktas")
 mesh = SubResource("BoxMesh_02ra0")
 
-[node name="Kerb-17_9" type="MeshInstance3D" parent="World" unique_id=221294750]
+[node name="Kerb-17_9" type="MeshInstance3D" parent="World" unique_id=1465608189]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.01, 9.98)
 material_override = SubResource("StandardMaterial3D_wktas")
 mesh = SubResource("BoxMesh_5fkqa")
 
-[node name="Gutter10" type="MeshInstance3D" parent="World" unique_id=2125976319]
+[node name="Gutter10" type="MeshInstance3D" parent="World" unique_id=1843872117]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 3.42)
 material_override = SubResource("StandardMaterial3D_6abrf")
 mesh = SubResource("BoxMesh_ud0fq")
 
-[node name="Kerb10_3" type="MeshInstance3D" parent="World" unique_id=1915100999]
+[node name="Kerb10_3" type="MeshInstance3D" parent="World" unique_id=961498271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.01, 3.08)
 material_override = SubResource("StandardMaterial3D_wktas")
 mesh = SubResource("BoxMesh_uv60j")
 
-[node name="Kerb10_9" type="MeshInstance3D" parent="World" unique_id=176524701]
+[node name="Kerb10_9" type="MeshInstance3D" parent="World" unique_id=610977875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.01, 9.98)
 material_override = SubResource("StandardMaterial3D_wktas")
 mesh = SubResource("BoxMesh_nrba6")
 
-[node name="House0" type="MeshInstance3D" parent="World" unique_id=436130647]
+[node name="House0" type="MeshInstance3D" parent="World" unique_id=93711341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_kww0o")
 mesh = SubResource("QuadMesh_t7yfx")
 
-[node name="House0Body" type="MeshInstance3D" parent="World" unique_id=1598784716]
+[node name="House0Body" type="MeshInstance3D" parent="World" unique_id=551717241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_et4jt")
 
-[node name="House0Roof" type="MeshInstance3D" parent="World" unique_id=193123353]
+[node name="House0Roof" type="MeshInstance3D" parent="World" unique_id=1214481000]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_83ok8")
 
-[node name="House-258" type="MeshInstance3D" parent="World" unique_id=626140013]
+[node name="House-258" type="MeshInstance3D" parent="World" unique_id=1732423909]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_1e1as")
 mesh = SubResource("QuadMesh_csvdo")
 
-[node name="House-258Body" type="MeshInstance3D" parent="World" unique_id=40717558]
+[node name="House-258Body" type="MeshInstance3D" parent="World" unique_id=1391485784]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_yjm00")
 
-[node name="House-258Roof" type="MeshInstance3D" parent="World" unique_id=1741728083]
+[node name="House-258Roof" type="MeshInstance3D" parent="World" unique_id=1279582391]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25.8, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_tpy2a")
 
-[node name="House-218" type="MeshInstance3D" parent="World" unique_id=147307382]
+[node name="House-218" type="MeshInstance3D" parent="World" unique_id=475617142]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_2hij0")
 mesh = SubResource("QuadMesh_jua56")
 
-[node name="House-218Body" type="MeshInstance3D" parent="World" unique_id=600698711]
+[node name="House-218Body" type="MeshInstance3D" parent="World" unique_id=67248809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_tgkg6")
 
-[node name="House-218Roof" type="MeshInstance3D" parent="World" unique_id=1936013145]
+[node name="House-218Roof" type="MeshInstance3D" parent="World" unique_id=425978175]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -21.8, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_l1k0p")
 
-[node name="House-178" type="MeshInstance3D" parent="World" unique_id=798673602]
+[node name="House-178" type="MeshInstance3D" parent="World" unique_id=1154423791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_d5whv")
 mesh = SubResource("QuadMesh_ys4df")
 
-[node name="House-178Body" type="MeshInstance3D" parent="World" unique_id=16697570]
+[node name="House-178Body" type="MeshInstance3D" parent="World" unique_id=550338955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_svuye")
 
-[node name="House-178Roof" type="MeshInstance3D" parent="World" unique_id=1464549924]
+[node name="House-178Roof" type="MeshInstance3D" parent="World" unique_id=1795044672]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -17.8, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_ypd6t")
 
-[node name="House-138" type="MeshInstance3D" parent="World" unique_id=1611580825]
+[node name="House-138" type="MeshInstance3D" parent="World" unique_id=1888458693]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_i0mvb")
 mesh = SubResource("QuadMesh_2oin3")
 
-[node name="House-138Body" type="MeshInstance3D" parent="World" unique_id=1106256384]
+[node name="House-138Body" type="MeshInstance3D" parent="World" unique_id=1810853652]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_hq80v")
 
-[node name="House-138Roof" type="MeshInstance3D" parent="World" unique_id=552000217]
+[node name="House-138Roof" type="MeshInstance3D" parent="World" unique_id=1102789606]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.8, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_wviml")
 
-[node name="House-98" type="MeshInstance3D" parent="World" unique_id=1308375431]
+[node name="House-98" type="MeshInstance3D" parent="World" unique_id=2063121685]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_y8qbo")
 mesh = SubResource("QuadMesh_jmesl")
 
-[node name="House-98Body" type="MeshInstance3D" parent="World" unique_id=1631506281]
+[node name="House-98Body" type="MeshInstance3D" parent="World" unique_id=1546777315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_25g8w")
 
-[node name="House-98Roof" type="MeshInstance3D" parent="World" unique_id=1701935430]
+[node name="House-98Roof" type="MeshInstance3D" parent="World" unique_id=1045477236]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.8, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_vwrn1")
 
-[node name="House70" type="MeshInstance3D" parent="World" unique_id=78830476]
+[node name="House70" type="MeshInstance3D" parent="World" unique_id=460835572]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_4swq5")
 mesh = SubResource("QuadMesh_ph5ed")
 
-[node name="House70Body" type="MeshInstance3D" parent="World" unique_id=1472771458]
+[node name="House70Body" type="MeshInstance3D" parent="World" unique_id=837496551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_05ej3")
 
-[node name="House70Roof" type="MeshInstance3D" parent="World" unique_id=1159208939]
+[node name="House70Roof" type="MeshInstance3D" parent="World" unique_id=388107834]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_crla5")
 
-[node name="House110" type="MeshInstance3D" parent="World" unique_id=56335987]
+[node name="House110" type="MeshInstance3D" parent="World" unique_id=67557620]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_tym34")
 mesh = SubResource("QuadMesh_51u3j")
 
-[node name="House110Body" type="MeshInstance3D" parent="World" unique_id=1999741505]
+[node name="House110Body" type="MeshInstance3D" parent="World" unique_id=1171928565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_n2mll")
 
-[node name="House110Roof" type="MeshInstance3D" parent="World" unique_id=2109175419]
+[node name="House110Roof" type="MeshInstance3D" parent="World" unique_id=553462057]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_0gs6x")
 
-[node name="House150" type="MeshInstance3D" parent="World" unique_id=310197182]
+[node name="House150" type="MeshInstance3D" parent="World" unique_id=1315826136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_uqfgh")
 mesh = SubResource("QuadMesh_oi20e")
 
-[node name="House150Body" type="MeshInstance3D" parent="World" unique_id=1931556159]
+[node name="House150Body" type="MeshInstance3D" parent="World" unique_id=1898338356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_7cag2")
 
-[node name="House150Roof" type="MeshInstance3D" parent="World" unique_id=184009373]
+[node name="House150Roof" type="MeshInstance3D" parent="World" unique_id=829321452]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 15, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_v860j")
 
-[node name="House190" type="MeshInstance3D" parent="World" unique_id=142562810]
+[node name="House190" type="MeshInstance3D" parent="World" unique_id=1666053943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_qiu8u")
 mesh = SubResource("QuadMesh_jrbrl")
 
-[node name="House190Body" type="MeshInstance3D" parent="World" unique_id=6396112]
+[node name="House190Body" type="MeshInstance3D" parent="World" unique_id=1542823235]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_vjq4o")
 
-[node name="House190Roof" type="MeshInstance3D" parent="World" unique_id=1995466771]
+[node name="House190Roof" type="MeshInstance3D" parent="World" unique_id=100915792]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 19, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_71cxf")
 
-[node name="House230" type="MeshInstance3D" parent="World" unique_id=851596517]
+[node name="House230" type="MeshInstance3D" parent="World" unique_id=2088592664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_e6ovo")
 mesh = SubResource("QuadMesh_5igp1")
 
-[node name="House230Body" type="MeshInstance3D" parent="World" unique_id=547991478]
+[node name="House230Body" type="MeshInstance3D" parent="World" unique_id=1993777753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_rb5xp")
 
-[node name="House230Roof" type="MeshInstance3D" parent="World" unique_id=1102149738]
+[node name="House230Roof" type="MeshInstance3D" parent="World" unique_id=338925777]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 23, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_0un8i")
 
-[node name="House270" type="MeshInstance3D" parent="World" unique_id=1505764329]
+[node name="House270" type="MeshInstance3D" parent="World" unique_id=606586257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 3, -1.1)
 material_override = SubResource("StandardMaterial3D_bkjki")
 mesh = SubResource("QuadMesh_cj5vg")
 
-[node name="House270Body" type="MeshInstance3D" parent="World" unique_id=1837943627]
+[node name="House270Body" type="MeshInstance3D" parent="World" unique_id=2056082271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 3, -3.2)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_8jfkb")
 
-[node name="House270Roof" type="MeshInstance3D" parent="World" unique_id=188304052]
+[node name="House270Roof" type="MeshInstance3D" parent="World" unique_id=687340816]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 27, 7.1, -3.1)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_lxg7o")
 
-[node name="House-64" type="MeshInstance3D" parent="World" unique_id=1585635187]
+[node name="House-64" type="MeshInstance3D" parent="World" unique_id=1250345250]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 3, -3)
 material_override = SubResource("StandardMaterial3D_cayxe")
 mesh = SubResource("QuadMesh_s2d8s")
 
-[node name="House-64Body" type="MeshInstance3D" parent="World" unique_id=2118353598]
+[node name="House-64Body" type="MeshInstance3D" parent="World" unique_id=929847948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3999996, 3, -5.1)
 material_override = SubResource("StandardMaterial3D_yed4y")
 mesh = SubResource("BoxMesh_ai4ww")
 
-[node name="House-64Roof" type="MeshInstance3D" parent="World" unique_id=743125485]
+[node name="House-64Roof" type="MeshInstance3D" parent="World" unique_id=727886855]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.4, 7.1, -5)
 material_override = SubResource("StandardMaterial3D_eah5f")
 mesh = SubResource("PrismMesh_ydwe2")
 
-[node name="Yard" type="MeshInstance3D" parent="World" unique_id=1390069233]
+[node name="Yard" type="MeshInstance3D" parent="World" unique_id=353336194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, -2)
 material_override = SubResource("StandardMaterial3D_idkvn")
 mesh = SubResource("BoxMesh_4md2s")
 
-[node name="fence-68-1" type="Sprite3D" parent="World" unique_id=1529289618]
+[node name="fence-68-1" type="Sprite3D" parent="World" unique_id=1924400556]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.85, 0, -1.26)
 offset = Vector2(0, 32)
 pixel_size = 0.015625
@@ -2002,7 +2002,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("31_3kk54")
 
-[node name="crates-56-1" type="Sprite3D" parent="World" unique_id=827595061]
+[node name="crates-56-1" type="Sprite3D" parent="World" unique_id=1974627590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.62, 0, -1.55)
 offset = Vector2(0, 48)
 pixel_size = 0.015625
@@ -2011,7 +2011,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("32_vwp44")
 
-[node name="washing_line-64-1" type="Sprite3D" parent="World" unique_id=1739479950]
+[node name="washing_line-64-1" type="Sprite3D" parent="World" unique_id=217634185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45, 2.1, -1.6)
 material_override = SubResource("ShaderMaterial_swo7j")
 offset = Vector2(0, 64)
@@ -2021,7 +2021,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("34_5l0pq")
 
-[node name="ivy34-1" type="Sprite3D" parent="World" unique_id=525036339]
+[node name="ivy34-1" type="Sprite3D" parent="World" unique_id=1395144694]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 3.95, -1.02)
 material_override = SubResource("ShaderMaterial_xlwrm")
 offset = Vector2(0, 40)
@@ -2031,7 +2031,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("35_qceex")
 
-[node name="ivy-133-1" type="Sprite3D" parent="World" unique_id=438964569]
+[node name="ivy-133-1" type="Sprite3D" parent="World" unique_id=930087696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 3.75, -1.02)
 material_override = SubResource("ShaderMaterial_pgjx0")
 offset = Vector2(0, 40)
@@ -2041,7 +2041,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("35_qceex")
 
-[node name="weeds_wall-860" type="Sprite3D" parent="World" unique_id=64117429]
+[node name="weeds_wall-860" type="Sprite3D" parent="World" unique_id=1106609120]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.65, 0, -0.93)
 material_override = SubResource("ShaderMaterial_7eopw")
 offset = Vector2(0, 14)
@@ -2051,7 +2051,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("36_8dggy")
 
-[node name="weeds_wall450" type="Sprite3D" parent="World" unique_id=1313185419]
+[node name="weeds_wall450" type="Sprite3D" parent="World" unique_id=577155831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 0, -0.93)
 material_override = SubResource("ShaderMaterial_7eopw")
 offset = Vector2(0, 14)
@@ -2061,57 +2061,57 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("36_8dggy")
 
-[node name="AlderCanopy" type="MeshInstance3D" parent="World" unique_id=1818722736]
+[node name="AlderCanopy" type="MeshInstance3D" parent="World" unique_id=600560914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.56, -0.74)
 material_override = SubResource("StandardMaterial3D_lkf52")
 mesh = SubResource("BoxMesh_j2o7p")
 
-[node name="AlderValance" type="MeshInstance3D" parent="World" unique_id=545443562]
+[node name="AlderValance" type="MeshInstance3D" parent="World" unique_id=325704852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.44, -0.42)
 material_override = SubResource("StandardMaterial3D_lkf52")
 mesh = SubResource("BoxMesh_cgmgm")
 
-[node name="AlderTrim" type="MeshInstance3D" parent="World" unique_id=2065125564]
+[node name="AlderTrim" type="MeshInstance3D" parent="World" unique_id=818416315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.34, -0.42)
 material_override = SubResource("StandardMaterial3D_2pjf5")
 mesh = SubResource("BoxMesh_u20y2")
 
-[node name="AlderBracket-1" type="MeshInstance3D" parent="World" unique_id=1500874285]
+[node name="AlderBracket-1" type="MeshInstance3D" parent="World" unique_id=537677852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.28, 2.24, -0.96)
 material_override = SubResource("StandardMaterial3D_lkf52")
 mesh = SubResource("BoxMesh_sdh6a")
 
-[node name="AlderBracket1" type="MeshInstance3D" parent="World" unique_id=128033051]
+[node name="AlderBracket1" type="MeshInstance3D" parent="World" unique_id=1613020537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.72, 2.24, -0.96)
 material_override = SubResource("StandardMaterial3D_lkf52")
 mesh = SubResource("BoxMesh_o4skl")
 
-[node name="CafeCanopy" type="MeshInstance3D" parent="World" unique_id=1327062066]
+[node name="CafeCanopy" type="MeshInstance3D" parent="World" unique_id=1167492952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 2.56, -0.74)
 material_override = SubResource("StandardMaterial3D_tw5gj")
 mesh = SubResource("BoxMesh_4qyun")
 
-[node name="CafeValance" type="MeshInstance3D" parent="World" unique_id=1956849050]
+[node name="CafeValance" type="MeshInstance3D" parent="World" unique_id=188757867]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 2.44, -0.42)
 material_override = SubResource("StandardMaterial3D_tw5gj")
 mesh = SubResource("BoxMesh_esdfo")
 
-[node name="CafeTrim" type="MeshInstance3D" parent="World" unique_id=461933515]
+[node name="CafeTrim" type="MeshInstance3D" parent="World" unique_id=658768911]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 2.34, -0.42)
 material_override = SubResource("StandardMaterial3D_2pjf5")
 mesh = SubResource("BoxMesh_ftov0")
 
-[node name="CafeBracket-1" type="MeshInstance3D" parent="World" unique_id=1411829958]
+[node name="CafeBracket-1" type="MeshInstance3D" parent="World" unique_id=1785199282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.52, 2.24, -0.96)
 material_override = SubResource("StandardMaterial3D_tw5gj")
 mesh = SubResource("BoxMesh_an2pu")
 
-[node name="CafeBracket1" type="MeshInstance3D" parent="World" unique_id=1153313805]
+[node name="CafeBracket1" type="MeshInstance3D" parent="World" unique_id=1159242063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.08, 2.24, -0.96)
 material_override = SubResource("StandardMaterial3D_tw5gj")
 mesh = SubResource("BoxMesh_g0luc")
 
-[node name="Loaves" type="Sprite3D" parent="World" unique_id=460827412]
+[node name="Loaves" type="Sprite3D" parent="World" unique_id=204926033]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.72, 0.02, -0.59)
 offset = Vector2(0, 24)
 pixel_size = 0.015625
@@ -2120,7 +2120,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("39_g3cdr")
 
-[node name="Pot-164" type="Sprite3D" parent="World" unique_id=958317791]
+[node name="Pot-164" type="Sprite3D" parent="World" unique_id=378468497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.45, 0.02, -0.68)
 offset = Vector2(0, 16)
 pixel_size = 0.015625
@@ -2129,7 +2129,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("40_52aq1")
 
-[node name="Pot-13" type="Sprite3D" parent="World" unique_id=1252301648]
+[node name="Pot-13" type="Sprite3D" parent="World" unique_id=640408751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.02, -0.68)
 offset = Vector2(0, 16)
 pixel_size = 0.015625
@@ -2138,7 +2138,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("40_52aq1")
 
-[node name="Pot84" type="Sprite3D" parent="World" unique_id=411275580]
+[node name="Pot84" type="Sprite3D" parent="World" unique_id=762816240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.45, 0.02, -0.68)
 offset = Vector2(0, 16)
 pixel_size = 0.015625
@@ -2147,7 +2147,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("40_52aq1")
 
-[node name="Pot174" type="Sprite3D" parent="World" unique_id=246629380]
+[node name="Pot174" type="Sprite3D" parent="World" unique_id=2064270334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48, 0.02, -0.68)
 offset = Vector2(0, 16)
 pixel_size = 0.015625
@@ -2156,7 +2156,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("40_52aq1")
 
-[node name="CafeHangingSign" type="Sprite3D" parent="World" unique_id=1897163658]
+[node name="CafeHangingSign" type="Sprite3D" parent="World" unique_id=2004050514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.26, 2.51, -0.89)
 offset = Vector2(0, 32)
 pixel_size = 0.015625
@@ -2165,17 +2165,17 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("41_kkt4p")
 
-[node name="CafeMoulding" type="MeshInstance3D" parent="World" unique_id=285346422]
+[node name="CafeMoulding" type="MeshInstance3D" parent="World" unique_id=1980992578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 3.05, -1.01)
 material_override = SubResource("StandardMaterial3D_18oe2")
 mesh = SubResource("BoxMesh_sqwsc")
 
-[node name="CafeBoard" type="MeshInstance3D" parent="World" unique_id=1522333935]
+[node name="CafeBoard" type="MeshInstance3D" parent="World" unique_id=1475043757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 3.05, -0.99)
 material_override = SubResource("StandardMaterial3D_b1dot")
 mesh = SubResource("BoxMesh_urouh")
 
-[node name="CafeShadow" type="Label3D" parent="World" unique_id=1555837162]
+[node name="CafeShadow" type="Label3D" parent="World" unique_id=1219997135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.76875, 3.01875, -0.945)
 pixel_size = 0.015625
 alpha_cut = 1
@@ -2186,7 +2186,7 @@ font = ExtResource("42_ltyk7")
 font_size = 20
 outline_size = 0
 
-[node name="CafeSign" type="Label3D" parent="World" unique_id=1830568701]
+[node name="CafeSign" type="Label3D" parent="World" unique_id=98542256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 3.05, -0.94)
 pixel_size = 0.015625
 alpha_cut = 1
@@ -2197,7 +2197,7 @@ font = ExtResource("42_ltyk7")
 font_size = 20
 outline_size = 0
 
-[node name="NearHangingSign" type="Sprite3D" parent="World" unique_id=689208337]
+[node name="NearHangingSign" type="Sprite3D" parent="World" unique_id=1535118897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.54, 2.51, -0.89)
 offset = Vector2(0, 32)
 pixel_size = 0.015625
@@ -2206,17 +2206,17 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("43_x8fge")
 
-[node name="NearMoulding" type="MeshInstance3D" parent="World" unique_id=136349525]
+[node name="NearMoulding" type="MeshInstance3D" parent="World" unique_id=433715827]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3.05, -1.01)
 material_override = SubResource("StandardMaterial3D_18oe2")
 mesh = SubResource("BoxMesh_al2wt")
 
-[node name="NearBoard" type="MeshInstance3D" parent="World" unique_id=1566298023]
+[node name="NearBoard" type="MeshInstance3D" parent="World" unique_id=555005206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3.05, -0.99)
 material_override = SubResource("StandardMaterial3D_edmee")
 mesh = SubResource("BoxMesh_wuhie")
 
-[node name="NearShadow" type="Label3D" parent="World" unique_id=1830745238]
+[node name="NearShadow" type="Label3D" parent="World" unique_id=237178840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.03125, 3.01875, -0.945)
 pixel_size = 0.015625
 alpha_cut = 1
@@ -2227,7 +2227,7 @@ font = ExtResource("42_ltyk7")
 font_size = 20
 outline_size = 0
 
-[node name="NearSign" type="Label3D" parent="World" unique_id=2067279848]
+[node name="NearSign" type="Label3D" parent="World" unique_id=311826683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3.05, -0.94)
 pixel_size = 0.015625
 alpha_cut = 1
@@ -2238,7 +2238,7 @@ font = ExtResource("42_ltyk7")
 font_size = 20
 outline_size = 0
 
-[node name="GoodHangingSign" type="Sprite3D" parent="World" unique_id=368803268]
+[node name="GoodHangingSign" type="Sprite3D" parent="World" unique_id=1024228106]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.54, 2.51, -0.89)
 offset = Vector2(0, 32)
 pixel_size = 0.015625
@@ -2247,17 +2247,17 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("44_8tgat")
 
-[node name="GoodMoulding" type="MeshInstance3D" parent="World" unique_id=917025793]
+[node name="GoodMoulding" type="MeshInstance3D" parent="World" unique_id=10227312]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.05, -1.01)
 material_override = SubResource("StandardMaterial3D_18oe2")
 mesh = SubResource("BoxMesh_fcd65")
 
-[node name="GoodBoard" type="MeshInstance3D" parent="World" unique_id=1590106239]
+[node name="GoodBoard" type="MeshInstance3D" parent="World" unique_id=1449738700]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.05, -0.99)
 material_override = SubResource("StandardMaterial3D_wy85b")
 mesh = SubResource("BoxMesh_okdil")
 
-[node name="GoodShadow" type="Label3D" parent="World" unique_id=1091128027]
+[node name="GoodShadow" type="Label3D" parent="World" unique_id=634232933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.03125, 3.01875, -0.945)
 pixel_size = 0.015625
 alpha_cut = 1
@@ -2268,7 +2268,7 @@ font = ExtResource("42_ltyk7")
 font_size = 20
 outline_size = 0
 
-[node name="GoodSign" type="Label3D" parent="World" unique_id=1894067330]
+[node name="GoodSign" type="Label3D" parent="World" unique_id=264591583]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.05, -0.94)
 pixel_size = 0.015625
 alpha_cut = 1
@@ -2279,12 +2279,12 @@ font = ExtResource("42_ltyk7")
 font_size = 20
 outline_size = 0
 
-[node name="HomeBoard" type="MeshInstance3D" parent="World" unique_id=1100159302]
+[node name="HomeBoard" type="MeshInstance3D" parent="World" unique_id=2042355020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 2, -1)
 material_override = SubResource("StandardMaterial3D_7owbw")
 mesh = SubResource("BoxMesh_vat0t")
 
-[node name="HomeSign" type="Label3D" parent="World" unique_id=268756506]
+[node name="HomeSign" type="Label3D" parent="World" unique_id=1518491152]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 2, -0.965)
 pixel_size = 0.015625
 alpha_cut = 1
@@ -2295,95 +2295,95 @@ font = ExtResource("42_ltyk7")
 font_size = 20
 outline_size = 0
 
-[node name="Back" type="Node3D" parent="World" unique_id=363935761]
+[node name="Back" type="Node3D" parent="World" unique_id=527532841]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1)
 
-[node name="Body" type="StaticBody3D" parent="World/Back" unique_id=1951697203]
+[node name="Body" type="StaticBody3D" parent="World/Back" unique_id=932785632]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Back/Body" unique_id=684111443]
+[node name="Shape" type="CollisionShape3D" parent="World/Back/Body" unique_id=947001515]
 shape = SubResource("BoxShape3D_wujev")
 
-[node name="West" type="Node3D" parent="World" unique_id=600120053]
+[node name="West" type="Node3D" parent="World" unique_id=1780344207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, 1, 6)
 
-[node name="Body" type="StaticBody3D" parent="World/West" unique_id=1975002415]
+[node name="Body" type="StaticBody3D" parent="World/West" unique_id=2143069724]
 
-[node name="Shape" type="CollisionShape3D" parent="World/West/Body" unique_id=1196864135]
+[node name="Shape" type="CollisionShape3D" parent="World/West/Body" unique_id=426275160]
 shape = SubResource("BoxShape3D_6wv6e")
 
-[node name="East" type="Node3D" parent="World" unique_id=1740805343]
+[node name="East" type="Node3D" parent="World" unique_id=769515683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.2, 1, 6)
 
-[node name="Body" type="StaticBody3D" parent="World/East" unique_id=201130473]
+[node name="Body" type="StaticBody3D" parent="World/East" unique_id=609144845]
 
-[node name="Shape" type="CollisionShape3D" parent="World/East/Body" unique_id=2110990434]
+[node name="Shape" type="CollisionShape3D" parent="World/East/Body" unique_id=405185283]
 shape = SubResource("BoxShape3D_krnqn")
 
-[node name="South" type="Node3D" parent="World" unique_id=67968744]
+[node name="South" type="Node3D" parent="World" unique_id=1240258798]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 15.1)
 
-[node name="Body" type="StaticBody3D" parent="World/South" unique_id=1938651134]
+[node name="Body" type="StaticBody3D" parent="World/South" unique_id=1075106180]
 
-[node name="Shape" type="CollisionShape3D" parent="World/South/Body" unique_id=1827318360]
+[node name="Shape" type="CollisionShape3D" parent="World/South/Body" unique_id=1155425323]
 shape = SubResource("BoxShape3D_23qlq")
 
-[node name="Garden-17" type="MeshInstance3D" parent="World" unique_id=1312990702]
+[node name="Garden-17" type="MeshInstance3D" parent="World" unique_id=712449594]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.3, 4.1)
 material_override = SubResource("StandardMaterial3D_uyoae")
 mesh = SubResource("BoxMesh_y6dgn")
 
-[node name="Body" type="StaticBody3D" parent="World/Garden-17" unique_id=919750778]
+[node name="Body" type="StaticBody3D" parent="World/Garden-17" unique_id=926600119]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Garden-17/Body" unique_id=230926335]
+[node name="Shape" type="CollisionShape3D" parent="World/Garden-17/Body" unique_id=62955828]
 shape = SubResource("BoxShape3D_4363o")
 
-[node name="GardenStop-17" type="Node3D" parent="World" unique_id=1959703724]
+[node name="GardenStop-17" type="Node3D" parent="World" unique_id=379285673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 1, 6.6)
 
-[node name="Body" type="StaticBody3D" parent="World/GardenStop-17" unique_id=1175194123]
+[node name="Body" type="StaticBody3D" parent="World/GardenStop-17" unique_id=2013421225]
 
-[node name="Shape" type="CollisionShape3D" parent="World/GardenStop-17/Body" unique_id=1034391847]
+[node name="Shape" type="CollisionShape3D" parent="World/GardenStop-17/Body" unique_id=706458757]
 shape = SubResource("BoxShape3D_4de0o")
 
-[node name="Verge-17" type="MeshInstance3D" parent="World" unique_id=1523029792]
+[node name="Verge-17" type="MeshInstance3D" parent="World" unique_id=878102705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.3, 9.3)
 material_override = SubResource("StandardMaterial3D_uyoae")
 mesh = SubResource("BoxMesh_nwpiy")
 
-[node name="Body" type="StaticBody3D" parent="World/Verge-17" unique_id=2050564839]
+[node name="Body" type="StaticBody3D" parent="World/Verge-17" unique_id=959916845]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Verge-17/Body" unique_id=365009563]
+[node name="Shape" type="CollisionShape3D" parent="World/Verge-17/Body" unique_id=2058736902]
 shape = SubResource("BoxShape3D_f407c")
 
-[node name="Garden10" type="MeshInstance3D" parent="World" unique_id=623417978]
+[node name="Garden10" type="MeshInstance3D" parent="World" unique_id=376909578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.3, 4.1)
 material_override = SubResource("StandardMaterial3D_uyoae")
 mesh = SubResource("BoxMesh_p4vw2")
 
-[node name="Body" type="StaticBody3D" parent="World/Garden10" unique_id=1481345051]
+[node name="Body" type="StaticBody3D" parent="World/Garden10" unique_id=1270530684]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Garden10/Body" unique_id=2026610421]
+[node name="Shape" type="CollisionShape3D" parent="World/Garden10/Body" unique_id=1735630196]
 shape = SubResource("BoxShape3D_brncp")
 
-[node name="GardenStop10" type="Node3D" parent="World" unique_id=662927204]
+[node name="GardenStop10" type="Node3D" parent="World" unique_id=1216120395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1, 6.6)
 
-[node name="Body" type="StaticBody3D" parent="World/GardenStop10" unique_id=1113267375]
+[node name="Body" type="StaticBody3D" parent="World/GardenStop10" unique_id=528037791]
 
-[node name="Shape" type="CollisionShape3D" parent="World/GardenStop10/Body" unique_id=739602464]
+[node name="Shape" type="CollisionShape3D" parent="World/GardenStop10/Body" unique_id=1100463639]
 shape = SubResource("BoxShape3D_27u4c")
 
-[node name="Verge10" type="MeshInstance3D" parent="World" unique_id=1509065160]
+[node name="Verge10" type="MeshInstance3D" parent="World" unique_id=1853260091]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.3, 9.3)
 material_override = SubResource("StandardMaterial3D_uyoae")
 mesh = SubResource("BoxMesh_vlrxu")
 
-[node name="Body" type="StaticBody3D" parent="World/Verge10" unique_id=853118859]
+[node name="Body" type="StaticBody3D" parent="World/Verge10" unique_id=1817930362]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Verge10/Body" unique_id=1285947278]
+[node name="Shape" type="CollisionShape3D" parent="World/Verge10/Body" unique_id=445824808]
 shape = SubResource("BoxShape3D_i5l4q")
 
-[node name="bush-1206" type="Sprite3D" parent="World" unique_id=32193606]
+[node name="bush-1206" type="Sprite3D" parent="World" unique_id=1449008305]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 6.4)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2393,7 +2393,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush-1557" type="Sprite3D" parent="World" unique_id=1760269635]
+[node name="bush-1557" type="Sprite3D" parent="World" unique_id=266380035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, 7.6)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2403,7 +2403,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush-256" type="Sprite3D" parent="World" unique_id=682006071]
+[node name="bush-256" type="Sprite3D" parent="World" unique_id=902468280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 6.2)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2413,7 +2413,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush157" type="Sprite3D" parent="World" unique_id=785160060]
+[node name="bush157" type="Sprite3D" parent="World" unique_id=869838002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 7.7)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2423,7 +2423,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush606" type="Sprite3D" parent="World" unique_id=227338648]
+[node name="bush606" type="Sprite3D" parent="World" unique_id=1972067044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 6.5)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2433,7 +2433,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush1107" type="Sprite3D" parent="World" unique_id=776093266]
+[node name="bush1107" type="Sprite3D" parent="World" unique_id=1326830297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 7.4)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2443,7 +2443,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush1506" type="Sprite3D" parent="World" unique_id=1983819754]
+[node name="bush1506" type="Sprite3D" parent="World" unique_id=191139278]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 6.2)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2453,7 +2453,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="lamp_post-413" type="Sprite3D" parent="World" unique_id=1272398683]
+[node name="lamp_post-413" type="Sprite3D" parent="World" unique_id=1416175746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 3.6)
 offset = Vector2(0, 112)
 pixel_size = 0.015625
@@ -2462,7 +2462,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("48_iae71")
 
-[node name="lamp_post1013" type="Sprite3D" parent="World" unique_id=654734359]
+[node name="lamp_post1013" type="Sprite3D" parent="World" unique_id=616645495]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, 3.6)
 offset = Vector2(0, 112)
 pixel_size = 0.015625
@@ -2471,7 +2471,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("48_iae71")
 
-[node name="lamp_post-1263" type="Sprite3D" parent="World" unique_id=994085888]
+[node name="lamp_post-1263" type="Sprite3D" parent="World" unique_id=1711663421]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 0, 3.6)
 offset = Vector2(0, 112)
 pixel_size = 0.015625
@@ -2480,7 +2480,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("48_iae71")
 
-[node name="lamp_post-3210" type="Sprite3D" parent="World" unique_id=686781727]
+[node name="lamp_post-3210" type="Sprite3D" parent="World" unique_id=115519287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, 10.1)
 offset = Vector2(0, 112)
 pixel_size = 0.015625
@@ -2489,7 +2489,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("48_iae71")
 
-[node name="lamp_post11510" type="Sprite3D" parent="World" unique_id=1059415125]
+[node name="lamp_post11510" type="Sprite3D" parent="World" unique_id=2059498406]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 10.1)
 offset = Vector2(0, 112)
 pixel_size = 0.015625
@@ -2498,7 +2498,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("48_iae71")
 
-[node name="bush-1655" type="Sprite3D" parent="World" unique_id=1211039866]
+[node name="bush-1655" type="Sprite3D" parent="World" unique_id=1133941103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0, 5.65)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2508,7 +2508,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush-1165" type="Sprite3D" parent="World" unique_id=1372423327]
+[node name="bush-1165" type="Sprite3D" parent="World" unique_id=1281458342]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, 5.65)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2518,7 +2518,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush-345" type="Sprite3D" parent="World" unique_id=123590663]
+[node name="bush-345" type="Sprite3D" parent="World" unique_id=1929132153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, 5.65)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2528,7 +2528,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush25" type="Sprite3D" parent="World" unique_id=1162867772]
+[node name="bush25" type="Sprite3D" parent="World" unique_id=1214638634]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 5.65)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2538,7 +2538,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush875" type="Sprite3D" parent="World" unique_id=234241277]
+[node name="bush875" type="Sprite3D" parent="World" unique_id=1695265097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0, 5.65)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2548,7 +2548,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush1335" type="Sprite3D" parent="World" unique_id=278367022]
+[node name="bush1335" type="Sprite3D" parent="World" unique_id=2028079822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.4, 0, 5.65)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -2558,7 +2558,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="flowers_a706" type="Sprite3D" parent="World" unique_id=1313413438]
+[node name="flowers_a706" type="Sprite3D" parent="World" unique_id=119822499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.03319, 0, 6.1887727)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -2568,7 +2568,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_a736" type="Sprite3D" parent="World" unique_id=413357938]
+[node name="tuft_a736" type="Sprite3D" parent="World" unique_id=1573027046]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.362699, 0, 6.2897906)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -2578,7 +2578,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="flowers_a756" type="Sprite3D" parent="World" unique_id=695711775]
+[node name="flowers_a756" type="Sprite3D" parent="World" unique_id=1006071437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.566357, 0, 6.3694057)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -2588,7 +2588,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_a-1968" type="Sprite3D" parent="World" unique_id=47735435]
+[node name="tuft_a-1968" type="Sprite3D" parent="World" unique_id=248682870]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.676361, 0, 8.279957)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -2598,7 +2598,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="flowers_a-1998" type="Sprite3D" parent="World" unique_id=584940262]
+[node name="flowers_a-1998" type="Sprite3D" parent="World" unique_id=1773862038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.962223, 0, 8.194691)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -2608,7 +2608,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_a2318" type="Sprite3D" parent="World" unique_id=581509751]
+[node name="flowers_a2318" type="Sprite3D" parent="World" unique_id=216939424]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.179604, 0, 8.718386)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -2618,7 +2618,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_b2298" type="Sprite3D" parent="World" unique_id=1190506411]
+[node name="tuft_b2298" type="Sprite3D" parent="World" unique_id=1225633581]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.935843, 0, 8.634926)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2628,7 +2628,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_b2308" type="Sprite3D" parent="World" unique_id=501179242]
+[node name="flowers_b2308" type="Sprite3D" parent="World" unique_id=1457797754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.022614, 0, 8.632919)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -2638,7 +2638,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_b-1537" type="Sprite3D" parent="World" unique_id=298476475]
+[node name="tuft_b-1537" type="Sprite3D" parent="World" unique_id=1658571487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.306362, 0, 7.4324584)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2648,7 +2648,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_b-1567" type="Sprite3D" parent="World" unique_id=37516784]
+[node name="flowers_b-1567" type="Sprite3D" parent="World" unique_id=1055932341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.603919, 0, 7.656268)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -2658,7 +2658,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_c-1517" type="Sprite3D" parent="World" unique_id=1388336808]
+[node name="tuft_c-1517" type="Sprite3D" parent="World" unique_id=1772705194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.175009, 0, 7.4422646)
 material_override = SubResource("ShaderMaterial_pf553")
 offset = Vector2(0, 14)
@@ -2668,7 +2668,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("53_c3edo")
 
-[node name="tuft_b-2047" type="Sprite3D" parent="World" unique_id=1832715075]
+[node name="tuft_b-2047" type="Sprite3D" parent="World" unique_id=535275467]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.426165, 0, 7.181335)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2678,7 +2678,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_a1287" type="Sprite3D" parent="World" unique_id=1320075784]
+[node name="flowers_a1287" type="Sprite3D" parent="World" unique_id=845954607]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.867127, 0, 7.424782)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -2688,7 +2688,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b1287" type="Sprite3D" parent="World" unique_id=887324403]
+[node name="flowers_b1287" type="Sprite3D" parent="World" unique_id=1661492223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.891026, 0, 7.242039)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -2698,7 +2698,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_b1247" type="Sprite3D" parent="World" unique_id=592535146]
+[node name="tuft_b1247" type="Sprite3D" parent="World" unique_id=379928428]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.481732, 0, 7.425318)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2708,7 +2708,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="tuft_b1896" type="Sprite3D" parent="World" unique_id=1319122027]
+[node name="tuft_b1896" type="Sprite3D" parent="World" unique_id=818874686]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.975054, 0, 6.3318214)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2718,7 +2718,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="pebbles1926" type="Sprite3D" parent="World" unique_id=1379425166]
+[node name="pebbles1926" type="Sprite3D" parent="World" unique_id=1955120987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.26826, 0, 6.348235)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -2727,7 +2727,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="@Sprite3D@2" type="Sprite3D" parent="World" unique_id=2015163926]
+[node name="@Sprite3D@2" type="Sprite3D" parent="World" unique_id=1723442284]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.916618, 0, 6.2390614)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2737,7 +2737,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="pebbles1197" type="Sprite3D" parent="World" unique_id=56754319]
+[node name="pebbles1197" type="Sprite3D" parent="World" unique_id=1785906426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.970149, 0, 7.0139155)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -2746,7 +2746,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="tuft_b1237" type="Sprite3D" parent="World" unique_id=1972923886]
+[node name="tuft_b1237" type="Sprite3D" parent="World" unique_id=1942200304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.310266, 0, 7.1675324)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2756,7 +2756,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_a1045" type="Sprite3D" parent="World" unique_id=603898789]
+[node name="flowers_a1045" type="Sprite3D" parent="World" unique_id=2113870420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.462772, 0, 5.1747723)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -2766,7 +2766,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_b1055" type="Sprite3D" parent="World" unique_id=1564257440]
+[node name="tuft_b1055" type="Sprite3D" parent="World" unique_id=1296766218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.572576, 0, 5.1059036)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2776,7 +2776,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="tuft_b1085" type="Sprite3D" parent="World" unique_id=1685272545]
+[node name="tuft_b1085" type="Sprite3D" parent="World" unique_id=1310217226]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.827009, 0, 5.0630517)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2786,7 +2786,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="pebbles-1978" type="Sprite3D" parent="World" unique_id=1092354413]
+[node name="pebbles-1978" type="Sprite3D" parent="World" unique_id=939687025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.706453, 0, 8.06826)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -2795,7 +2795,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="flowers_a-2008" type="Sprite3D" parent="World" unique_id=79858202]
+[node name="flowers_a-2008" type="Sprite3D" parent="World" unique_id=1870178817]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.046043, 0, 8.164053)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -2805,7 +2805,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="pebbles-1998" type="Sprite3D" parent="World" unique_id=1533659463]
+[node name="pebbles-1998" type="Sprite3D" parent="World" unique_id=824966414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.999622, 0, 8.101161)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -2814,7 +2814,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="tuft_b1518" type="Sprite3D" parent="World" unique_id=1435332129]
+[node name="tuft_b1518" type="Sprite3D" parent="World" unique_id=2017180435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.121514, 0, 8.092858)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2824,7 +2824,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_a1488" type="Sprite3D" parent="World" unique_id=1399129981]
+[node name="flowers_a1488" type="Sprite3D" parent="World" unique_id=224615013]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.813509, 0, 8.293067)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -2834,7 +2834,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_b1478" type="Sprite3D" parent="World" unique_id=2122779854]
+[node name="tuft_b1478" type="Sprite3D" parent="World" unique_id=1834044661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.764951, 0, 8.204517)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2844,7 +2844,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="tuft_b-1606" type="Sprite3D" parent="World" unique_id=853372222]
+[node name="tuft_b-1606" type="Sprite3D" parent="World" unique_id=827491266]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.044798, 0, 6.7211156)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2854,7 +2854,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="tuft_b-1576" type="Sprite3D" parent="World" unique_id=681893066]
+[node name="tuft_b-1576" type="Sprite3D" parent="World" unique_id=521553571]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.795107, 0, 6.916521)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2864,7 +2864,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="pebbles-1606" type="Sprite3D" parent="World" unique_id=12446055]
+[node name="pebbles-1606" type="Sprite3D" parent="World" unique_id=1946572280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.077465, 0, 6.882248)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -2873,7 +2873,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="flowers_a-2246" type="Sprite3D" parent="World" unique_id=587571544]
+[node name="flowers_a-2246" type="Sprite3D" parent="World" unique_id=650039975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.463207, 0, 6.2018595)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -2883,7 +2883,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_a-2206" type="Sprite3D" parent="World" unique_id=701188664]
+[node name="flowers_a-2206" type="Sprite3D" parent="World" unique_id=1108886432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.079407, 0, 6.1550474)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -2893,7 +2893,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_a-2226" type="Sprite3D" parent="World" unique_id=770309456]
+[node name="tuft_a-2226" type="Sprite3D" parent="World" unique_id=1275271550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.232712, 0, 6.1271706)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -2903,7 +2903,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="flowers_b-1607" type="Sprite3D" parent="World" unique_id=476944765]
+[node name="flowers_b-1607" type="Sprite3D" parent="World" unique_id=488306789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.070637, 0, 7.1330233)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -2913,7 +2913,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="@Sprite3D@3" type="Sprite3D" parent="World" unique_id=1618145998]
+[node name="@Sprite3D@3" type="Sprite3D" parent="World" unique_id=674270920]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.058126, 0, 7.0720534)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -2923,7 +2923,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_c-1567" type="Sprite3D" parent="World" unique_id=809324550]
+[node name="tuft_c-1567" type="Sprite3D" parent="World" unique_id=282294796]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.65453, 0, 7.1701617)
 material_override = SubResource("ShaderMaterial_pf553")
 offset = Vector2(0, 14)
@@ -2933,7 +2933,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("53_c3edo")
 
-[node name="tuft_b-1374" type="Sprite3D" parent="World" unique_id=170294963]
+[node name="tuft_b-1374" type="Sprite3D" parent="World" unique_id=768185576]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.755476, 0, 4.955359)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2943,7 +2943,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="tuft_c-1334" type="Sprite3D" parent="World" unique_id=964964996]
+[node name="tuft_c-1334" type="Sprite3D" parent="World" unique_id=889756945]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.386467, 0, 4.765553)
 material_override = SubResource("ShaderMaterial_pf553")
 offset = Vector2(0, 14)
@@ -2953,7 +2953,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("53_c3edo")
 
-[node name="tuft_b-1365" type="Sprite3D" parent="World" unique_id=299503589]
+[node name="tuft_b-1365" type="Sprite3D" parent="World" unique_id=38943690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.681397, 0, 5.0048137)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2963,7 +2963,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="pebbles-2248" type="Sprite3D" parent="World" unique_id=1925121506]
+[node name="pebbles-2248" type="Sprite3D" parent="World" unique_id=1782035940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.477184, 0, 8.746455)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -2972,7 +2972,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="tuft_b-2238" type="Sprite3D" parent="World" unique_id=976239425]
+[node name="tuft_b-2238" type="Sprite3D" parent="World" unique_id=2073404500]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.384008, 0, 8.634039)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -2982,7 +2982,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="tuft_a-2218" type="Sprite3D" parent="World" unique_id=1492340810]
+[node name="tuft_a-2218" type="Sprite3D" parent="World" unique_id=659034755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.18093, 0, 8.543904)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -2992,7 +2992,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="flowers_a-1444" type="Sprite3D" parent="World" unique_id=1215809643]
+[node name="flowers_a-1444" type="Sprite3D" parent="World" unique_id=253446517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.4558325, 0, 4.601421)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3002,7 +3002,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_b-1404" type="Sprite3D" parent="World" unique_id=839438732]
+[node name="tuft_b-1404" type="Sprite3D" parent="World" unique_id=1727653447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.041907, 0, 4.9651093)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3012,7 +3012,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="tuft_b-1406" type="Sprite3D" parent="World" unique_id=790192667]
+[node name="tuft_b-1406" type="Sprite3D" parent="World" unique_id=1245823872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.071379, 0, 6.216616)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3022,7 +3022,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_b1466" type="Sprite3D" parent="World" unique_id=1983994049]
+[node name="flowers_b1466" type="Sprite3D" parent="World" unique_id=1822126508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.601235, 0, 6.005267)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3032,7 +3032,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_b1445" type="Sprite3D" parent="World" unique_id=985109206]
+[node name="tuft_b1445" type="Sprite3D" parent="World" unique_id=786700678]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.405353, 0, 5.813374)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3042,7 +3042,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_b1465" type="Sprite3D" parent="World" unique_id=1474243827]
+[node name="flowers_b1465" type="Sprite3D" parent="World" unique_id=163920936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.615302, 0, 5.8884897)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3052,7 +3052,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="pebbles218" type="Sprite3D" parent="World" unique_id=136396504]
+[node name="pebbles218" type="Sprite3D" parent="World" unique_id=636243851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1888802, 0, 8.225269)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3061,7 +3061,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="tuft_b586" type="Sprite3D" parent="World" unique_id=1895553725]
+[node name="tuft_b586" type="Sprite3D" parent="World" unique_id=358110634]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8297462, 0, 6.691961)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3071,7 +3071,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="pebbles566" type="Sprite3D" parent="World" unique_id=1485066281]
+[node name="pebbles566" type="Sprite3D" parent="World" unique_id=172794232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6454654, 0, 6.981499)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3080,7 +3080,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="tuft_c-2185" type="Sprite3D" parent="World" unique_id=1346611158]
+[node name="tuft_c-2185" type="Sprite3D" parent="World" unique_id=1541210442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.847328, 0, 5.9459076)
 material_override = SubResource("ShaderMaterial_pf553")
 offset = Vector2(0, 14)
@@ -3090,7 +3090,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("53_c3edo")
 
-[node name="tuft_b-2215" type="Sprite3D" parent="World" unique_id=1457170847]
+[node name="tuft_b-2215" type="Sprite3D" parent="World" unique_id=634433427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.180584, 0, 5.988261)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3100,7 +3100,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_a-2205" type="Sprite3D" parent="World" unique_id=359206104]
+[node name="flowers_a-2205" type="Sprite3D" parent="World" unique_id=1357512884]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.029404, 0, 5.961718)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3110,7 +3110,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_c-144" type="Sprite3D" parent="World" unique_id=1271400785]
+[node name="tuft_c-144" type="Sprite3D" parent="World" unique_id=557316480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4735225, 0, 4.894146)
 material_override = SubResource("ShaderMaterial_pf553")
 offset = Vector2(0, 14)
@@ -3120,7 +3120,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("53_c3edo")
 
-[node name="pebbles-174" type="Sprite3D" parent="World" unique_id=252903764]
+[node name="pebbles-174" type="Sprite3D" parent="World" unique_id=875539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7735509, 0, 4.892107)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3129,7 +3129,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="pebbles-165" type="Sprite3D" parent="World" unique_id=2079292167]
+[node name="pebbles-165" type="Sprite3D" parent="World" unique_id=1302254879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6933838, 0, 5.23487)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3138,7 +3138,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="flowers_b-1427" type="Sprite3D" parent="World" unique_id=1666425049]
+[node name="flowers_b-1427" type="Sprite3D" parent="World" unique_id=545461405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.28997, 0, 7.5544925)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3148,7 +3148,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_a-1407" type="Sprite3D" parent="World" unique_id=24626703]
+[node name="tuft_a-1407" type="Sprite3D" parent="World" unique_id=681961282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.00382, 0, 7.608071)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -3158,7 +3158,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="flowers_a-1427" type="Sprite3D" parent="World" unique_id=1475202595]
+[node name="flowers_a-1427" type="Sprite3D" parent="World" unique_id=894704552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.22088, 0, 7.5912037)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3168,7 +3168,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_a-1235" type="Sprite3D" parent="World" unique_id=1092845600]
+[node name="flowers_a-1235" type="Sprite3D" parent="World" unique_id=1493430489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.380779, 0, 5.7730317)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3178,7 +3178,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_a-1215" type="Sprite3D" parent="World" unique_id=1841296135]
+[node name="flowers_a-1215" type="Sprite3D" parent="World" unique_id=177220643]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.130412, 0, 5.706986)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3188,7 +3188,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_b1486" type="Sprite3D" parent="World" unique_id=1860525982]
+[node name="tuft_b1486" type="Sprite3D" parent="World" unique_id=2058212964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.877603, 0, 6.48725)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3198,7 +3198,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_b1486" type="Sprite3D" parent="World" unique_id=1442527670]
+[node name="flowers_b1486" type="Sprite3D" parent="World" unique_id=247527731]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.84651, 0, 6.5604444)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3208,7 +3208,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_a1436" type="Sprite3D" parent="World" unique_id=7343634]
+[node name="tuft_a1436" type="Sprite3D" parent="World" unique_id=757117389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.352789, 0, 6.5066543)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -3218,7 +3218,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="tuft_b-1737" type="Sprite3D" parent="World" unique_id=640467622]
+[node name="tuft_b-1737" type="Sprite3D" parent="World" unique_id=634830794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.391916, 0, 7.0303164)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3228,7 +3228,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_b-1747" type="Sprite3D" parent="World" unique_id=962825176]
+[node name="flowers_b-1747" type="Sprite3D" parent="World" unique_id=1981690119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.405926, 0, 7.2707996)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3238,7 +3238,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_a2376" type="Sprite3D" parent="World" unique_id=1128043060]
+[node name="tuft_a2376" type="Sprite3D" parent="World" unique_id=438678159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.704071, 0, 6.6840777)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -3248,7 +3248,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="flowers_b2346" type="Sprite3D" parent="World" unique_id=1941546128]
+[node name="flowers_b2346" type="Sprite3D" parent="World" unique_id=586915009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.447727, 0, 6.5596685)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3258,7 +3258,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_b858" type="Sprite3D" parent="World" unique_id=217637306]
+[node name="tuft_b858" type="Sprite3D" parent="World" unique_id=886625068]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.568945, 0, 8.934836)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3268,7 +3268,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_a888" type="Sprite3D" parent="World" unique_id=486529714]
+[node name="flowers_a888" type="Sprite3D" parent="World" unique_id=932112247]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.810127, 0, 8.939628)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3278,7 +3278,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-1144" type="Sprite3D" parent="World" unique_id=808219447]
+[node name="flowers_b-1144" type="Sprite3D" parent="World" unique_id=771107880]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.476094, 0, 4.8351593)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3288,7 +3288,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_a976" type="Sprite3D" parent="World" unique_id=461064397]
+[node name="tuft_a976" type="Sprite3D" parent="World" unique_id=121952249]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.725899, 0, 6.0116534)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -3298,7 +3298,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="tuft_b-2397" type="Sprite3D" parent="World" unique_id=1560522662]
+[node name="tuft_b-2397" type="Sprite3D" parent="World" unique_id=1363316667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.955439, 0, 7.3644776)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3308,7 +3308,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="tuft_b-2427" type="Sprite3D" parent="World" unique_id=777052867]
+[node name="tuft_b-2427" type="Sprite3D" parent="World" unique_id=1831164871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.261097, 0, 7.217385)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3318,7 +3318,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_b1574" type="Sprite3D" parent="World" unique_id=1392547529]
+[node name="flowers_b1574" type="Sprite3D" parent="World" unique_id=682758263]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.766171, 0, 4.9866624)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3328,7 +3328,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="pebbles1565" type="Sprite3D" parent="World" unique_id=742625720]
+[node name="pebbles1565" type="Sprite3D" parent="World" unique_id=1716178819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.655008, 0, 5.0367293)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3337,7 +3337,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="tuft_a-1814" type="Sprite3D" parent="World" unique_id=1399048294]
+[node name="tuft_a-1814" type="Sprite3D" parent="World" unique_id=159639936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.125307, 0, 4.6568084)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -3347,7 +3347,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="flowers_b-1814" type="Sprite3D" parent="World" unique_id=382674329]
+[node name="flowers_b-1814" type="Sprite3D" parent="World" unique_id=1192579453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.15322, 0, 4.923506)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3357,7 +3357,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_b-1854" type="Sprite3D" parent="World" unique_id=1898680810]
+[node name="tuft_b-1854" type="Sprite3D" parent="World" unique_id=1447814212]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.592941, 0, 4.830698)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3367,7 +3367,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_a-2117" type="Sprite3D" parent="World" unique_id=796663566]
+[node name="flowers_a-2117" type="Sprite3D" parent="World" unique_id=1742515175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.18784, 0, 7.8894978)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3377,7 +3377,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_a-2098" type="Sprite3D" parent="World" unique_id=1444532296]
+[node name="flowers_a-2098" type="Sprite3D" parent="World" unique_id=801755752]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.979744, 0, 8.086642)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3387,7 +3387,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="pebbles-2108" type="Sprite3D" parent="World" unique_id=1093923833]
+[node name="pebbles-2108" type="Sprite3D" parent="World" unique_id=1668612389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.076788, 0, 8.718852)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3396,7 +3396,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="pebbles-2158" type="Sprite3D" parent="World" unique_id=1146987119]
+[node name="pebbles-2158" type="Sprite3D" parent="World" unique_id=1435264756]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.552063, 0, 8.954996)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3405,7 +3405,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="flowers_a-2129" type="Sprite3D" parent="World" unique_id=597658173]
+[node name="flowers_a-2129" type="Sprite3D" parent="World" unique_id=728755512]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.26842, 0, 9.074673)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3415,7 +3415,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_a-2186" type="Sprite3D" parent="World" unique_id=1659168525]
+[node name="tuft_a-2186" type="Sprite3D" parent="World" unique_id=1119275421]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.883495, 0, 6.4174495)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -3425,7 +3425,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="flowers_b1628" type="Sprite3D" parent="World" unique_id=1951943912]
+[node name="flowers_b1628" type="Sprite3D" parent="World" unique_id=19941877]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.276463, 0, 8.279816)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3435,7 +3435,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_b-338" type="Sprite3D" parent="World" unique_id=73897993]
+[node name="tuft_b-338" type="Sprite3D" parent="World" unique_id=1977554588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3118844, 0, 8.081111)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3445,7 +3445,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="pebbles-357" type="Sprite3D" parent="World" unique_id=1643770483]
+[node name="pebbles-357" type="Sprite3D" parent="World" unique_id=2080667487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5633857, 0, 7.998409)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3454,7 +3454,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="flowers_a-368" type="Sprite3D" parent="World" unique_id=1438440540]
+[node name="flowers_a-368" type="Sprite3D" parent="World" unique_id=1330816967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6857285, 0, 8.155651)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3464,7 +3464,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_a-1475" type="Sprite3D" parent="World" unique_id=2098554225]
+[node name="flowers_a-1475" type="Sprite3D" parent="World" unique_id=414710403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.748983, 0, 5.8261857)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3474,7 +3474,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_c-1465" type="Sprite3D" parent="World" unique_id=2055455491]
+[node name="tuft_c-1465" type="Sprite3D" parent="World" unique_id=1209428991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.694134, 0, 5.730505)
 material_override = SubResource("ShaderMaterial_pf553")
 offset = Vector2(0, 14)
@@ -3484,7 +3484,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("53_c3edo")
 
-[node name="tuft_a-1425" type="Sprite3D" parent="World" unique_id=736632010]
+[node name="tuft_a-1425" type="Sprite3D" parent="World" unique_id=840413448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2401495, 0, 5.673656)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -3494,7 +3494,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="flowers_a-1596" type="Sprite3D" parent="World" unique_id=1715000791]
+[node name="flowers_a-1596" type="Sprite3D" parent="World" unique_id=1902215103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.933337, 0, 6.000611)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3504,7 +3504,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_b-1595" type="Sprite3D" parent="World" unique_id=313079800]
+[node name="tuft_b-1595" type="Sprite3D" parent="World" unique_id=1237799249]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.93255, 0, 5.843088)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3514,7 +3514,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_a-1605" type="Sprite3D" parent="World" unique_id=646516682]
+[node name="flowers_a-1605" type="Sprite3D" parent="World" unique_id=1864464486]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.01369, 0, 5.853397)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3524,7 +3524,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="tuft_a-156" type="Sprite3D" parent="World" unique_id=386254248]
+[node name="tuft_a-156" type="Sprite3D" parent="World" unique_id=1881980023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5702951, 0, 6.186964)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -3534,7 +3534,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="tuft_b1695" type="Sprite3D" parent="World" unique_id=319762753]
+[node name="tuft_b1695" type="Sprite3D" parent="World" unique_id=686551028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.91413, 0, 5.7120743)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3544,7 +3544,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="tuft_c1655" type="Sprite3D" parent="World" unique_id=1508446432]
+[node name="tuft_c1655" type="Sprite3D" parent="World" unique_id=551462023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.54374, 0, 5.6040974)
 material_override = SubResource("ShaderMaterial_pf553")
 offset = Vector2(0, 14)
@@ -3554,7 +3554,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("53_c3edo")
 
-[node name="pebbles1645" type="Sprite3D" parent="World" unique_id=2045261434]
+[node name="pebbles1645" type="Sprite3D" parent="World" unique_id=110920780]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.434605, 0, 5.5541863)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3563,7 +3563,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="pebbles-2055" type="Sprite3D" parent="World" unique_id=251605794]
+[node name="pebbles-2055" type="Sprite3D" parent="World" unique_id=985639315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5166, 0, 5.810264)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3572,7 +3572,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="tuft_b-2085" type="Sprite3D" parent="World" unique_id=940955110]
+[node name="tuft_b-2085" type="Sprite3D" parent="World" unique_id=1310444116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.851181, 0, 5.6316357)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3582,7 +3582,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="tuft_b-2005" type="Sprite3D" parent="World" unique_id=1215456997]
+[node name="tuft_b-2005" type="Sprite3D" parent="World" unique_id=655415059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.027739, 0, 5.355271)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3592,7 +3592,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_a-2134" type="Sprite3D" parent="World" unique_id=1790219183]
+[node name="flowers_a-2134" type="Sprite3D" parent="World" unique_id=1823829614]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.33767, 0, 4.8186355)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3602,7 +3602,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-1915" type="Sprite3D" parent="World" unique_id=634009463]
+[node name="flowers_b-1915" type="Sprite3D" parent="World" unique_id=174929711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.110218, 0, 5.7466426)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3612,7 +3612,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="tuft_a-428" type="Sprite3D" parent="World" unique_id=1303429910]
+[node name="tuft_a-428" type="Sprite3D" parent="World" unique_id=2136015069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.28843, 0, 8.219224)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -3622,7 +3622,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="pebbles-458" type="Sprite3D" parent="World" unique_id=661735329]
+[node name="pebbles-458" type="Sprite3D" parent="World" unique_id=1890831647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5268793, 0, 8.010162)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3631,7 +3631,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="pebbles796" type="Sprite3D" parent="World" unique_id=998883272]
+[node name="pebbles796" type="Sprite3D" parent="World" unique_id=956980626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9098372, 0, 6.0588584)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3640,7 +3640,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="tuft_a776" type="Sprite3D" parent="World" unique_id=1421511418]
+[node name="tuft_a776" type="Sprite3D" parent="World" unique_id=475849951]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.774528, 0, 6.0073695)
 material_override = SubResource("ShaderMaterial_b6nna")
 offset = Vector2(0, 11)
@@ -3650,7 +3650,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("50_i5tdb")
 
-[node name="tuft_b-2077" type="Sprite3D" parent="World" unique_id=602972615]
+[node name="tuft_b-2077" type="Sprite3D" parent="World" unique_id=1147221094]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.725578, 0, 7.994539)
 material_override = SubResource("ShaderMaterial_042bt")
 offset = Vector2(0, 10)
@@ -3660,7 +3660,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("51_hffuj")
 
-[node name="flowers_a-395" type="Sprite3D" parent="World" unique_id=2089855709]
+[node name="flowers_a-395" type="Sprite3D" parent="World" unique_id=1602673493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9273415, 0, 5.1835995)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3670,7 +3670,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="pebbles-2217" type="Sprite3D" parent="World" unique_id=2014122974]
+[node name="pebbles-2217" type="Sprite3D" parent="World" unique_id=1595260374]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.15063, 0, 7.336269)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3679,7 +3679,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="pebbles-2177" type="Sprite3D" parent="World" unique_id=1976236264]
+[node name="pebbles-2177" type="Sprite3D" parent="World" unique_id=1537477474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.744001, 0, 7.196599)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -3688,7 +3688,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("54_s8aaq")
 
-[node name="flowers_a-1525" type="Sprite3D" parent="World" unique_id=1369017354]
+[node name="flowers_a-1525" type="Sprite3D" parent="World" unique_id=1611734326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.299999, 0, 5)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3698,7 +3698,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-1485" type="Sprite3D" parent="World" unique_id=701465580]
+[node name="flowers_b-1485" type="Sprite3D" parent="World" unique_id=2110831400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.879999, 0, 5)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3708,7 +3708,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-1445" type="Sprite3D" parent="World" unique_id=1061511766]
+[node name="flowers_a-1445" type="Sprite3D" parent="World" unique_id=783720278]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.46, 0, 5)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3718,7 +3718,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-1405" type="Sprite3D" parent="World" unique_id=298066493]
+[node name="flowers_b-1405" type="Sprite3D" parent="World" unique_id=980442407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.04, 0, 5)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3728,7 +3728,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-1365" type="Sprite3D" parent="World" unique_id=261412486]
+[node name="flowers_a-1365" type="Sprite3D" parent="World" unique_id=705495906]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.62, 0, 5)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3738,7 +3738,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-1505" type="Sprite3D" parent="World" unique_id=1787809615]
+[node name="flowers_b-1505" type="Sprite3D" parent="World" unique_id=976455291]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.099999, 0, 5.34)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3748,7 +3748,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-1465" type="Sprite3D" parent="World" unique_id=1024679283]
+[node name="flowers_a-1465" type="Sprite3D" parent="World" unique_id=548463858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.679999, 0, 5.34)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3758,7 +3758,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-1425" type="Sprite3D" parent="World" unique_id=684959783]
+[node name="flowers_b-1425" type="Sprite3D" parent="World" unique_id=289160076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.259999, 0, 5.34)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3768,7 +3768,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-1385" type="Sprite3D" parent="World" unique_id=1032770304]
+[node name="flowers_a-1385" type="Sprite3D" parent="World" unique_id=738321105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.839999, 0, 5.34)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3778,7 +3778,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_a-215" type="Sprite3D" parent="World" unique_id=1718512533]
+[node name="flowers_a-215" type="Sprite3D" parent="World" unique_id=848132889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1000001, 0, 5.1)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3788,7 +3788,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-165" type="Sprite3D" parent="World" unique_id=184269540]
+[node name="flowers_b-165" type="Sprite3D" parent="World" unique_id=2034331525]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6800001, 0, 5.1)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3798,7 +3798,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-125" type="Sprite3D" parent="World" unique_id=1282327927]
+[node name="flowers_a-125" type="Sprite3D" parent="World" unique_id=527521845]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.26, 0, 5.1)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3808,7 +3808,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-85" type="Sprite3D" parent="World" unique_id=811681892]
+[node name="flowers_b-85" type="Sprite3D" parent="World" unique_id=123589785]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84000003, 0, 5.1)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3818,7 +3818,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-45" type="Sprite3D" parent="World" unique_id=1525200295]
+[node name="flowers_a-45" type="Sprite3D" parent="World" unique_id=943955455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42000005, 0, 5.1)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3828,7 +3828,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-195" type="Sprite3D" parent="World" unique_id=1025867125]
+[node name="flowers_b-195" type="Sprite3D" parent="World" unique_id=664179366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9000001, 0, 5.44)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3838,7 +3838,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-145" type="Sprite3D" parent="World" unique_id=80651945]
+[node name="flowers_a-145" type="Sprite3D" parent="World" unique_id=1587339520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.48, 0, 5.44)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3848,7 +3848,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-105" type="Sprite3D" parent="World" unique_id=1766058891]
+[node name="flowers_b-105" type="Sprite3D" parent="World" unique_id=134925860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0600001, 0, 5.44)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3858,7 +3858,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-65" type="Sprite3D" parent="World" unique_id=503159991]
+[node name="flowers_a-65" type="Sprite3D" parent="World" unique_id=543473346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.64000005, 0, 5.44)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3868,7 +3868,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_a405" type="Sprite3D" parent="World" unique_id=587647087]
+[node name="flowers_a405" type="Sprite3D" parent="World" unique_id=25839562]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, 5)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3878,7 +3878,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b455" type="Sprite3D" parent="World" unique_id=1929820805]
+[node name="flowers_b455" type="Sprite3D" parent="World" unique_id=364973943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.52, 0, 5)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3888,7 +3888,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a495" type="Sprite3D" parent="World" unique_id=1781143234]
+[node name="flowers_a495" type="Sprite3D" parent="World" unique_id=583266788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.94, 0, 5)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3898,7 +3898,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b535" type="Sprite3D" parent="World" unique_id=65214205]
+[node name="flowers_b535" type="Sprite3D" parent="World" unique_id=741022875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.36, 0, 5)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3908,7 +3908,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a575" type="Sprite3D" parent="World" unique_id=680425251]
+[node name="flowers_a575" type="Sprite3D" parent="World" unique_id=54725973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.78, 0, 5)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3918,7 +3918,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b435" type="Sprite3D" parent="World" unique_id=1473905804]
+[node name="flowers_b435" type="Sprite3D" parent="World" unique_id=1713209742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, 5.34)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3928,7 +3928,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a475" type="Sprite3D" parent="World" unique_id=848547526]
+[node name="flowers_a475" type="Sprite3D" parent="World" unique_id=474979363]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.72, 0, 5.34)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3938,7 +3938,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b515" type="Sprite3D" parent="World" unique_id=267860057]
+[node name="flowers_b515" type="Sprite3D" parent="World" unique_id=616405646]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.14, 0, 5.34)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3948,7 +3948,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a555" type="Sprite3D" parent="World" unique_id=259723706]
+[node name="flowers_a555" type="Sprite3D" parent="World" unique_id=1983249068]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.56, 0, 5.34)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3958,7 +3958,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_a1175" type="Sprite3D" parent="World" unique_id=771865934]
+[node name="flowers_a1175" type="Sprite3D" parent="World" unique_id=104787727]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.700001, 0, 5.1)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3968,7 +3968,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b1215" type="Sprite3D" parent="World" unique_id=1416443014]
+[node name="flowers_b1215" type="Sprite3D" parent="World" unique_id=1149445702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.120001, 0, 5.1)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3978,7 +3978,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a1255" type="Sprite3D" parent="World" unique_id=2038270228]
+[node name="flowers_a1255" type="Sprite3D" parent="World" unique_id=1653794672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.54, 0, 5.1)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -3988,7 +3988,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b1295" type="Sprite3D" parent="World" unique_id=1935793062]
+[node name="flowers_b1295" type="Sprite3D" parent="World" unique_id=1441790877]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.96, 0, 5.1)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -3998,7 +3998,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a1335" type="Sprite3D" parent="World" unique_id=2113364491]
+[node name="flowers_a1335" type="Sprite3D" parent="World" unique_id=489656737]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.38, 0, 5.1)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -4008,7 +4008,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b1195" type="Sprite3D" parent="World" unique_id=75976666]
+[node name="flowers_b1195" type="Sprite3D" parent="World" unique_id=1837538218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.900001, 0, 5.44)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -4018,7 +4018,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a1235" type="Sprite3D" parent="World" unique_id=1041555914]
+[node name="flowers_a1235" type="Sprite3D" parent="World" unique_id=654347539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.320001, 0, 5.44)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -4028,7 +4028,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b1275" type="Sprite3D" parent="World" unique_id=14432555]
+[node name="flowers_b1275" type="Sprite3D" parent="World" unique_id=191385153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.740001, 0, 5.44)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -4038,7 +4038,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a1315" type="Sprite3D" parent="World" unique_id=1007590005]
+[node name="flowers_a1315" type="Sprite3D" parent="World" unique_id=1549820180]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.160001, 0, 5.44)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -4048,7 +4048,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_a-2115" type="Sprite3D" parent="World" unique_id=1897138855]
+[node name="flowers_a-2115" type="Sprite3D" parent="World" unique_id=628529812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.1, 0, 5)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -4058,7 +4058,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-2065" type="Sprite3D" parent="World" unique_id=1177748734]
+[node name="flowers_b-2065" type="Sprite3D" parent="World" unique_id=656165656]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.68, 0, 5)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -4068,7 +4068,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-2025" type="Sprite3D" parent="World" unique_id=927704433]
+[node name="flowers_a-2025" type="Sprite3D" parent="World" unique_id=473276722]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.26, 0, 5)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -4078,7 +4078,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-1985" type="Sprite3D" parent="World" unique_id=1566240959]
+[node name="flowers_b-1985" type="Sprite3D" parent="World" unique_id=1932351698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.84, 0, 5)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -4088,7 +4088,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-1945" type="Sprite3D" parent="World" unique_id=428465927]
+[node name="flowers_a-1945" type="Sprite3D" parent="World" unique_id=973772054]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.42, 0, 5)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -4098,7 +4098,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-2095" type="Sprite3D" parent="World" unique_id=298625380]
+[node name="flowers_b-2095" type="Sprite3D" parent="World" unique_id=157634724]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.900002, 0, 5.34)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -4108,7 +4108,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-2045" type="Sprite3D" parent="World" unique_id=325722677]
+[node name="flowers_a-2045" type="Sprite3D" parent="World" unique_id=1814758276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.480001, 0, 5.34)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -4118,7 +4118,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="flowers_b-2005" type="Sprite3D" parent="World" unique_id=322774496]
+[node name="flowers_b-2005" type="Sprite3D" parent="World" unique_id=810736690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.060001, 0, 5.34)
 material_override = SubResource("ShaderMaterial_rfmuf")
 offset = Vector2(0, 10)
@@ -4128,7 +4128,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("52_8bo7j")
 
-[node name="flowers_a-1965" type="Sprite3D" parent="World" unique_id=913726057]
+[node name="flowers_a-1965" type="Sprite3D" parent="World" unique_id=658847582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.640001, 0, 5.34)
 material_override = SubResource("ShaderMaterial_v2dg6")
 offset = Vector2(0, 12)
@@ -4138,7 +4138,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("49_my6fq")
 
-[node name="bush-2236" type="Sprite3D" parent="World" unique_id=159416912]
+[node name="bush-2236" type="Sprite3D" parent="World" unique_id=585420794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.4, 0, 6.8)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -4148,8 +4148,8 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush-745" type="Sprite3D" parent="World" unique_id=248322894]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0, 5.4)
+[node name="bush-1035" type="Sprite3D" parent="World" unique_id=1451925478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.35, 0, 5.4)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
 pixel_size = 0.015625
@@ -4158,7 +4158,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush417" type="Sprite3D" parent="World" unique_id=1093203025]
+[node name="bush417" type="Sprite3D" parent="World" unique_id=402577949]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 7.4)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -4168,7 +4168,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush915" type="Sprite3D" parent="World" unique_id=1515830232]
+[node name="bush915" type="Sprite3D" parent="World" unique_id=1584905462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 5.2)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -4178,7 +4178,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush1776" type="Sprite3D" parent="World" unique_id=1465969861]
+[node name="bush1776" type="Sprite3D" parent="World" unique_id=398999975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0, 6.6)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -4188,7 +4188,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="bush-68" type="Sprite3D" parent="World" unique_id=1169609305]
+[node name="bush-68" type="Sprite3D" parent="World" unique_id=1004211803]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 8.2)
 material_override = SubResource("ShaderMaterial_wv364")
 offset = Vector2(0, 32)
@@ -4198,7 +4198,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("47_ycip6")
 
-[node name="rock_small-1037" type="Sprite3D" parent="World" unique_id=214544501]
+[node name="rock_small-1037" type="Sprite3D" parent="World" unique_id=1831857413]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0, 7.9)
 offset = Vector2(0, 24)
 pixel_size = 0.015625
@@ -4207,7 +4207,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("55_m7jkb")
 
-[node name="rock_small356" type="Sprite3D" parent="World" unique_id=893114964]
+[node name="rock_small356" type="Sprite3D" parent="World" unique_id=1259660122]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 6.9)
 offset = Vector2(0, 24)
 pixel_size = 0.015625
@@ -4216,7 +4216,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("55_m7jkb")
 
-[node name="rock_small1678" type="Sprite3D" parent="World" unique_id=345393509]
+[node name="rock_small1678" type="Sprite3D" parent="World" unique_id=761078471]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0, 8.1)
 offset = Vector2(0, 24)
 pixel_size = 0.015625
@@ -4225,7 +4225,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("55_m7jkb")
 
-[node name="gorse-1968" type="Sprite3D" parent="World" unique_id=1578110541]
+[node name="gorse-1968" type="Sprite3D" parent="World" unique_id=1398912873]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6, 0, 8.6)
 material_override = SubResource("ShaderMaterial_lttai")
 offset = Vector2(0, 48)
@@ -4235,8 +4235,8 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("56_xxq1t")
 
-[node name="gorse-818" type="Sprite3D" parent="World" unique_id=244125426]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0, 8.7)
+[node name="gorse-1048" type="Sprite3D" parent="World" unique_id=193804071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.45, 0, 8.7)
 material_override = SubResource("ShaderMaterial_lttai")
 offset = Vector2(0, 48)
 pixel_size = 0.015625
@@ -4245,7 +4245,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("56_xxq1t")
 
-[node name="gorse308" type="Sprite3D" parent="World" unique_id=1063041090]
+[node name="gorse308" type="Sprite3D" parent="World" unique_id=1952177877]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 8.7)
 material_override = SubResource("ShaderMaterial_lttai")
 offset = Vector2(0, 48)
@@ -4255,7 +4255,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("56_xxq1t")
 
-[node name="gorse1318" type="Sprite3D" parent="World" unique_id=1899582418]
+[node name="gorse1318" type="Sprite3D" parent="World" unique_id=12778108]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 0, 8.6)
 material_override = SubResource("ShaderMaterial_lttai")
 offset = Vector2(0, 48)
@@ -4265,7 +4265,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("56_xxq1t")
 
-[node name="gorse2108" type="Sprite3D" parent="World" unique_id=1812532061]
+[node name="gorse2108" type="Sprite3D" parent="World" unique_id=502884632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 8.7)
 material_override = SubResource("ShaderMaterial_lttai")
 offset = Vector2(0, 48)
@@ -4275,57 +4275,57 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("56_xxq1t")
 
-[node name="Post29" type="MeshInstance3D" parent="World" unique_id=612139837]
+[node name="Post29" type="MeshInstance3D" parent="World" unique_id=21930082]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 1.15, 10.75)
 material_override = SubResource("StandardMaterial3D_w57m1")
 mesh = SubResource("BoxMesh_guscn")
 
-[node name="Post44" type="MeshInstance3D" parent="World" unique_id=1411523307]
+[node name="Post44" type="MeshInstance3D" parent="World" unique_id=65176203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.45, 1.15, 10.75)
 material_override = SubResource("StandardMaterial3D_w57m1")
 mesh = SubResource("BoxMesh_vix8x")
 
-[node name="Post63" type="MeshInstance3D" parent="World" unique_id=1878618990]
+[node name="Post63" type="MeshInstance3D" parent="World" unique_id=891413610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.35, 1.15, 10.75)
 material_override = SubResource("StandardMaterial3D_w57m1")
 mesh = SubResource("BoxMesh_tl1u0")
 
-[node name="Roof" type="MeshInstance3D" parent="World" unique_id=655891474]
+[node name="Roof" type="MeshInstance3D" parent="World" unique_id=1411812244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 2.36, 11.05)
 material_override = SubResource("StandardMaterial3D_w57m1")
 mesh = SubResource("BoxMesh_y034q")
 
-[node name="Bench" type="MeshInstance3D" parent="World" unique_id=89979743]
+[node name="Bench" type="MeshInstance3D" parent="World" unique_id=1329785334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 0.45, 10.95)
 material_override = SubResource("StandardMaterial3D_b6h66")
 mesh = SubResource("BoxMesh_cc6f0")
 
-[node name="Body" type="StaticBody3D" parent="World/Bench" unique_id=2133113394]
+[node name="Body" type="StaticBody3D" parent="World/Bench" unique_id=792996322]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Bench/Body" unique_id=1768436494]
+[node name="Shape" type="CollisionShape3D" parent="World/Bench/Body" unique_id=434200817]
 shape = SubResource("BoxShape3D_xp4f4")
 
-[node name="BenchLeg-1" type="MeshInstance3D" parent="World" unique_id=2015303508]
+[node name="BenchLeg-1" type="MeshInstance3D" parent="World" unique_id=2063133285]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0.2, 10.95)
 material_override = SubResource("StandardMaterial3D_b6h66")
 mesh = SubResource("BoxMesh_ldh48")
 
-[node name="BenchLeg1" type="MeshInstance3D" parent="World" unique_id=1892086405]
+[node name="BenchLeg1" type="MeshInstance3D" parent="World" unique_id=661388175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.2, 10.95)
 material_override = SubResource("StandardMaterial3D_b6h66")
 mesh = SubResource("BoxMesh_qadjn")
 
-[node name="Advert" type="MeshInstance3D" parent="World" unique_id=2006158334]
+[node name="Advert" type="MeshInstance3D" parent="World" unique_id=213100621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 1.28, 10.75)
 material_override = SubResource("StandardMaterial3D_12jl6")
 mesh = SubResource("BoxMesh_njcrb")
 
-[node name="Body" type="StaticBody3D" parent="World/Advert" unique_id=1650385559]
+[node name="Body" type="StaticBody3D" parent="World/Advert" unique_id=716327218]
 
-[node name="Shape" type="CollisionShape3D" parent="World/Advert/Body" unique_id=1898817805]
+[node name="Shape" type="CollisionShape3D" parent="World/Advert/Body" unique_id=1439153670]
 shape = SubResource("BoxShape3D_8njqf")
 
-[node name="Poster" type="Sprite3D" parent="World" unique_id=1989321625]
+[node name="Poster" type="Sprite3D" parent="World" unique_id=1526311746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.77, 10.81)
 offset = Vector2(0, 44)
 pixel_size = 0.015625
@@ -4334,7 +4334,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("57_k1chm")
 
-[node name="AdvertText" type="Label3D" parent="World" unique_id=321800865]
+[node name="AdvertText" type="Label3D" parent="World" unique_id=2010959360]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.56, 10.82)
 pixel_size = 0.015625
 alpha_cut = 1
@@ -4345,15 +4345,15 @@ font = ExtResource("42_ltyk7")
 font_size = 20
 outline_size = 0
 
-[node name="ShelterStop" type="Node3D" parent="World" unique_id=1209677497]
+[node name="ShelterStop" type="Node3D" parent="World" unique_id=621798625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1, 10.1)
 
-[node name="Body" type="StaticBody3D" parent="World/ShelterStop" unique_id=1433883860]
+[node name="Body" type="StaticBody3D" parent="World/ShelterStop" unique_id=1443115120]
 
-[node name="Shape" type="CollisionShape3D" parent="World/ShelterStop/Body" unique_id=1063318214]
+[node name="Shape" type="CollisionShape3D" parent="World/ShelterStop/Body" unique_id=1924005443]
 shape = SubResource("BoxShape3D_5hwl8")
 
-[node name="chapel_stop7411" type="Sprite3D" parent="World" unique_id=1478799112]
+[node name="chapel_stop7411" type="Sprite3D" parent="World" unique_id=321716483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 11.6)
 offset = Vector2(0, 88)
 pixel_size = 0.015625
@@ -4362,7 +4362,7 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("58_fmjj8")
 
-[node name="Slipper" type="Sprite3D" parent="World" unique_id=425510923]
+[node name="Slipper" type="Sprite3D" parent="World" unique_id=1141264071]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 10.5)
 offset = Vector2(0, 8)
 pixel_size = 0.015625
@@ -4372,9 +4372,9 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("59_dbfg5")
 
-[node name="Lights" type="Node3D" parent="." unique_id=1493271376]
+[node name="Lights" type="Node3D" parent="." unique_id=714403371]
 
-[node name="Moon" type="DirectionalLight3D" parent="Lights" unique_id=944370667]
+[node name="Moon" type="DirectionalLight3D" parent="Lights" unique_id=1424607791]
 transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
 light_color = Color(0.7764706, 0.79607844, 0.9019608, 1)
 light_energy = 0.5
@@ -4384,7 +4384,7 @@ directional_shadow_mode = 1
 directional_shadow_blend_splits = true
 directional_shadow_max_distance = 52.0
 
-[node name="BakeryWindow" type="OmniLight3D" parent="Lights" unique_id=1176569462]
+[node name="BakeryWindow" type="OmniLight3D" parent="Lights" unique_id=2057393819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1.32, -0.72)
 light_color = Color(1, 0.7019608, 0.39607844, 1)
 light_energy = 1.6
@@ -4394,7 +4394,7 @@ script = ExtResource("9_wgd15")
 base_energy = 1.6
 flicker = 0.12
 
-[node name="Lamp-413" type="OmniLight3D" parent="Lights" unique_id=1521802783]
+[node name="Lamp-413" type="OmniLight3D" parent="Lights" unique_id=1867446995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 2.9, 3.8)
 light_color = Color(1, 0.7137255, 0.42352942, 1)
 light_energy = 1.8
@@ -4403,7 +4403,7 @@ script = ExtResource("9_wgd15")
 base_energy = 1.8
 flicker = 0.06
 
-[node name="Pool" type="SpotLight3D" parent="Lights/Lamp-413" unique_id=140703715]
+[node name="Pool" type="SpotLight3D" parent="Lights/Lamp-413" unique_id=69872204]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
 light_color = Color(1, 0.7137255, 0.42352942, 1)
 light_energy = 1.8
@@ -4413,7 +4413,7 @@ spot_attenuation = -1.5
 spot_angle = 48.0
 spot_angle_attenuation = 2.2
 
-[node name="Lamp1013" type="OmniLight3D" parent="Lights" unique_id=430454067]
+[node name="Lamp1013" type="OmniLight3D" parent="Lights" unique_id=28617144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 2.9, 3.8)
 light_color = Color(1, 0.7137255, 0.42352942, 1)
 light_energy = 1.8
@@ -4422,7 +4422,7 @@ script = ExtResource("9_wgd15")
 base_energy = 1.8
 flicker = 0.06
 
-[node name="Pool" type="SpotLight3D" parent="Lights/Lamp1013" unique_id=1061111494]
+[node name="Pool" type="SpotLight3D" parent="Lights/Lamp1013" unique_id=1216271589]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
 light_color = Color(1, 0.7137255, 0.42352942, 1)
 light_energy = 1.8
@@ -4432,7 +4432,7 @@ spot_attenuation = -1.5
 spot_angle = 48.0
 spot_angle_attenuation = 2.2
 
-[node name="Lamp-1263" type="OmniLight3D" parent="Lights" unique_id=451648510]
+[node name="Lamp-1263" type="OmniLight3D" parent="Lights" unique_id=803929537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 2.9, 3.8)
 light_color = Color(1, 0.7137255, 0.42352942, 1)
 light_energy = 1.8
@@ -4441,7 +4441,7 @@ script = ExtResource("9_wgd15")
 base_energy = 1.8
 flicker = 0.06
 
-[node name="Pool" type="SpotLight3D" parent="Lights/Lamp-1263" unique_id=36384420]
+[node name="Pool" type="SpotLight3D" parent="Lights/Lamp-1263" unique_id=1596699916]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
 light_color = Color(1, 0.7137255, 0.42352942, 1)
 light_energy = 1.8
@@ -4451,7 +4451,7 @@ spot_attenuation = -1.5
 spot_angle = 48.0
 spot_angle_attenuation = 2.2
 
-[node name="Lamp-3210" type="OmniLight3D" parent="Lights" unique_id=1677555102]
+[node name="Lamp-3210" type="OmniLight3D" parent="Lights" unique_id=215891063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.9, 10.3)
 light_color = Color(1, 0.7137255, 0.42352942, 1)
 light_energy = 1.8
@@ -4460,7 +4460,7 @@ script = ExtResource("9_wgd15")
 base_energy = 1.8
 flicker = 0.06
 
-[node name="Pool" type="SpotLight3D" parent="Lights/Lamp-3210" unique_id=1395122373]
+[node name="Pool" type="SpotLight3D" parent="Lights/Lamp-3210" unique_id=1799506319]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
 light_color = Color(1, 0.7137255, 0.42352942, 1)
 light_energy = 1.8
@@ -4470,7 +4470,7 @@ spot_attenuation = -1.5
 spot_angle = 48.0
 spot_angle_attenuation = 2.2
 
-[node name="Lamp11510" type="OmniLight3D" parent="Lights" unique_id=1028531045]
+[node name="Lamp11510" type="OmniLight3D" parent="Lights" unique_id=1258698930]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 2.9, 10.3)
 light_color = Color(1, 0.7137255, 0.42352942, 1)
 light_energy = 1.8
@@ -4479,7 +4479,7 @@ script = ExtResource("9_wgd15")
 base_energy = 1.8
 flicker = 0.06
 
-[node name="Pool" type="SpotLight3D" parent="Lights/Lamp11510" unique_id=1206731104]
+[node name="Pool" type="SpotLight3D" parent="Lights/Lamp11510" unique_id=934188886]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
 light_color = Color(1, 0.7137255, 0.42352942, 1)
 light_energy = 1.8
@@ -4489,12 +4489,12 @@ spot_attenuation = -1.5
 spot_angle = 48.0
 spot_angle_attenuation = 2.2
 
-[node name="Spawn" type="Marker3D" parent="." unique_id=915490844]
+[node name="Spawn" type="Marker3D" parent="." unique_id=438360555]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
 
-[node name="Air" type="Node3D" parent="." unique_id=761227961]
+[node name="Air" type="Node3D" parent="." unique_id=975136080]
 
-[node name="Moths-413" type="GPUParticles3D" parent="Air" unique_id=979015757]
+[node name="Moths-413" type="GPUParticles3D" parent="Air" unique_id=1510492876]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 2.9, 3.8)
 cast_shadow = 0
 amount = 3
@@ -4504,7 +4504,7 @@ visibility_aabb = AABB(-2.81, -2.77, -2.77, 5.62, 5.54, 5.54)
 process_material = SubResource("ParticleProcessMaterial_heevo")
 draw_pass_1 = SubResource("QuadMesh_3y23g")
 
-[node name="Dust-413" type="GPUParticles3D" parent="Air" unique_id=1446955889]
+[node name="Dust-413" type="GPUParticles3D" parent="Air" unique_id=20080302]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.5000001, 4.1)
 cast_shadow = 0
 amount = 5
@@ -4514,7 +4514,7 @@ visibility_aabb = AABB(-2.9499998, -3.1, -2.9499998, 5.8999996, 6.2, 5.8999996)
 process_material = SubResource("ParticleProcessMaterial_b14j7")
 draw_pass_1 = SubResource("QuadMesh_eb0pi")
 
-[node name="Moths1013" type="GPUParticles3D" parent="Air" unique_id=1228156466]
+[node name="Moths1013" type="GPUParticles3D" parent="Air" unique_id=675283253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 2.9, 3.8)
 cast_shadow = 0
 amount = 3
@@ -4524,7 +4524,7 @@ visibility_aabb = AABB(-2.81, -2.77, -2.77, 5.62, 5.54, 5.54)
 process_material = SubResource("ParticleProcessMaterial_bm1uy")
 draw_pass_1 = SubResource("QuadMesh_ogptf")
 
-[node name="Dust1013" type="GPUParticles3D" parent="Air" unique_id=1581348380]
+[node name="Dust1013" type="GPUParticles3D" parent="Air" unique_id=1514563834]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 1.5000001, 4.1)
 cast_shadow = 0
 amount = 5
@@ -4534,7 +4534,7 @@ visibility_aabb = AABB(-2.9499998, -3.1, -2.9499998, 5.8999996, 6.2, 5.8999996)
 process_material = SubResource("ParticleProcessMaterial_sdsha")
 draw_pass_1 = SubResource("QuadMesh_olih0")
 
-[node name="Moths-1263" type="GPUParticles3D" parent="Air" unique_id=136709099]
+[node name="Moths-1263" type="GPUParticles3D" parent="Air" unique_id=1048364662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 2.9, 3.8)
 cast_shadow = 0
 amount = 3
@@ -4544,7 +4544,7 @@ visibility_aabb = AABB(-2.81, -2.77, -2.77, 5.62, 5.54, 5.54)
 process_material = SubResource("ParticleProcessMaterial_02ldj")
 draw_pass_1 = SubResource("QuadMesh_wf55m")
 
-[node name="Dust-1263" type="GPUParticles3D" parent="Air" unique_id=1817661165]
+[node name="Dust-1263" type="GPUParticles3D" parent="Air" unique_id=315268321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 1.5000001, 4.1)
 cast_shadow = 0
 amount = 5
@@ -4554,7 +4554,7 @@ visibility_aabb = AABB(-2.9499998, -3.1, -2.9499998, 5.8999996, 6.2, 5.8999996)
 process_material = SubResource("ParticleProcessMaterial_kbx2n")
 draw_pass_1 = SubResource("QuadMesh_jaitr")
 
-[node name="Moths-3210" type="GPUParticles3D" parent="Air" unique_id=1146840722]
+[node name="Moths-3210" type="GPUParticles3D" parent="Air" unique_id=725185896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.9, 10.3)
 cast_shadow = 0
 amount = 3
@@ -4564,7 +4564,7 @@ visibility_aabb = AABB(-2.81, -2.77, -2.77, 5.62, 5.54, 5.54)
 process_material = SubResource("ParticleProcessMaterial_56qbu")
 draw_pass_1 = SubResource("QuadMesh_q5yn4")
 
-[node name="Dust-3210" type="GPUParticles3D" parent="Air" unique_id=167410642]
+[node name="Dust-3210" type="GPUParticles3D" parent="Air" unique_id=1911355336]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 1.5000001, 10.6)
 cast_shadow = 0
 amount = 5
@@ -4574,7 +4574,7 @@ visibility_aabb = AABB(-2.9499998, -3.1, -2.9499998, 5.8999996, 6.2, 5.8999996)
 process_material = SubResource("ParticleProcessMaterial_pj4la")
 draw_pass_1 = SubResource("QuadMesh_s5vsf")
 
-[node name="Moths11510" type="GPUParticles3D" parent="Air" unique_id=1836718484]
+[node name="Moths11510" type="GPUParticles3D" parent="Air" unique_id=1292101981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 2.9, 10.3)
 cast_shadow = 0
 amount = 3
@@ -4584,7 +4584,7 @@ visibility_aabb = AABB(-2.81, -2.77, -2.77, 5.62, 5.54, 5.54)
 process_material = SubResource("ParticleProcessMaterial_30b0g")
 draw_pass_1 = SubResource("QuadMesh_nkqpv")
 
-[node name="Dust11510" type="GPUParticles3D" parent="Air" unique_id=128375812]
+[node name="Dust11510" type="GPUParticles3D" parent="Air" unique_id=165234740]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 1.5000001, 10.6)
 cast_shadow = 0
 amount = 5
@@ -4594,7 +4594,7 @@ visibility_aabb = AABB(-2.9499998, -3.1, -2.9499998, 5.8999996, 6.2, 5.8999996)
 process_material = SubResource("ParticleProcessMaterial_fxsdu")
 draw_pass_1 = SubResource("QuadMesh_5u42n")
 
-[node name="LaundrySteam" type="GPUParticles3D" parent="Air" unique_id=498900762]
+[node name="LaundrySteam" type="GPUParticles3D" parent="Air" unique_id=1259859252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.6, -1.7)
 cast_shadow = 0
 amount = 5
@@ -4604,7 +4604,7 @@ visibility_aabb = AABB(-4.28, -3.78, -3.98, 8.56, 7.56, 7.96)
 process_material = SubResource("ParticleProcessMaterial_ifpcv")
 draw_pass_1 = SubResource("QuadMesh_2h50v")
 
-[node name="BakerySteam" type="GPUParticles3D" parent="Air" unique_id=1166190823]
+[node name="BakerySteam" type="GPUParticles3D" parent="Air" unique_id=1919684727]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.2, -0.45)
 cast_shadow = 0
 amount = 4
@@ -4614,7 +4614,7 @@ visibility_aabb = AABB(-4.45, -3.3, -3.35, 8.9, 6.6, 6.7)
 process_material = SubResource("ParticleProcessMaterial_25biy")
 draw_pass_1 = SubResource("QuadMesh_u7qaw")
 
-[node name="GutterMist" type="GPUParticles3D" parent="Air" unique_id=658578414]
+[node name="GutterMist" type="GPUParticles3D" parent="Air" unique_id=327843048]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 3.5)
 cast_shadow = 0
 amount = 12
@@ -4624,7 +4624,7 @@ visibility_aabb = AABB(-26, -8.04, -8.5, 52, 16.08, 17)
 process_material = SubResource("ParticleProcessMaterial_tds5g")
 draw_pass_1 = SubResource("QuadMesh_bny7v")
 
-[node name="StreetMist" type="GPUParticles3D" parent="Air" unique_id=730597411]
+[node name="StreetMist" type="GPUParticles3D" parent="Air" unique_id=1147611851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 1.2)
 cast_shadow = 0
 lifetime = 34.0
@@ -4633,7 +4633,7 @@ visibility_aabb = AABB(-25.44, -7.4700003, -8.84, 50.88, 14.940001, 17.68)
 process_material = SubResource("ParticleProcessMaterial_5t6oq")
 draw_pass_1 = SubResource("QuadMesh_c4syk")
 
-[node name="Leaves" type="GPUParticles3D" parent="Air" unique_id=1104752445]
+[node name="Leaves" type="GPUParticles3D" parent="Air" unique_id=70391982]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.5, 2)
 cast_shadow = 0
 amount = 4

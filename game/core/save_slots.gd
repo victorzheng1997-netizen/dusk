@@ -43,6 +43,10 @@ static func describe(path: String) -> Dictionary:
 	out.part = "Chapter 1"
 	if s.has_flag("prologue_pending"):
 		out.part = "Prologue"
+	elif s.has_flag("chapter_four_done"):
+		out.part = "Chapter 4 finished"
+	elif s.has_flag("fire_started"):
+		out.part = "Chapter 4"
 	elif s.has_flag("chapter_three_done"):
 		out.part = "Chapter 3 finished"
 	elif s.has_flag("missing_started"):

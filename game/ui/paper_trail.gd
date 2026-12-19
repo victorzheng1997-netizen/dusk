@@ -34,6 +34,12 @@ func display(cue: String) -> void:
 	if leaves.is_empty():
 		return
 	j.rect(0, 0, 640, 360, Color(Journal.NAVY, 0.58))
+	# Lift the binding and the ink together above the five hearing choices.
+	if cue in ["fire_report", "fire_mark"]:
+		var sheets := Control.new()
+		sheets.position.y = -16
+		page.add_child(sheets)
+		j = Journal.new(sheets)
 	j.spread(60, 35, 520, 141, 320, 117)
 	for i in 2:
 		var x := 85 + i * 253
@@ -42,11 +48,26 @@ func display(cue: String) -> void:
 		j.rect(x, 70, 216, 1, Journal.RULE)
 		for row in range(1, rows.size()):
 			j.words(rows[row], x, 75 + (row - 1) * 21, 218, 21, 14, Journal.INK)
-	Journal.rustle(self, true)
+	if cue == "fire_mark":
+		j.rect(85, 115, 57, 2, Journal.WINE)
+	elif cue == "fire_crossed":
+		j.rect(336, 83, 102, 2, Journal.WINE)
+		j.rect(336, 104, 78, 2, Journal.WINE)
+	if cue not in ["fire_mark", "fire_crossed", "fire_corrected"]:
+		Journal.rustle(self, true)
 
 
 func _leaves(cue: String) -> Array:
 	match cue:
+		"fire_report", "fire_mark":
+			return [["Night team’s copy", "The witness recognised", "the owner of the green coat", "leaving by the back stairs."],
+				["Witness interview", "Somebody came past me", "and went down the back stairs.", "I knew that green coat", "straight away."]]
+		"fire_corrected":
+			return [["Correction on file", "The witness saw someone", "leaving by the back stairs.", "She recognised the green", "coat they wore."],
+				["Interview", "Rook    I know the man who", "owns that coat.", "Witness    How tall is he?"]]
+		"fire_notes", "fire_crossed":
+			return [["Grace’s map", "Steps to footbridge", "Tide gauge to footbridge", "Cannery lane to mill"],
+				["Night shift", "Who let Nell into", "the cannery?"]]
 		"nell_poster":
 			return [["First search poster", "Nell Ashby", "Blue cardigan", "Grey socks"], ["Rook’s notes", "No mention of hair", "Original with Grace", "Copy at Records"]]
 		"collection":

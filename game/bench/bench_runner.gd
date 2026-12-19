@@ -41,6 +41,9 @@ const STATIONS := {
 
 ## Remaining Greyhallow maps for the world suite.
 const EXTRA_WORLD_STATIONS := {
+	"fire_city": ["fire_city", Vector3(0, 0, 1)],
+	"fire_room": ["fire_room", Vector3(-0.47, 0, -2.02)],
+	"fire_flat": ["fire_flat", Vector3(1, 0, 0.4)],
 	"cottage": ["cottage", Vector3(0, 0, 2.4)],
 	"bedroom": ["bedroom", Vector3(3.3, 0, 1.55)],
 	"churchyard": ["churchyard", Vector3(-7, 0, 3.7)],

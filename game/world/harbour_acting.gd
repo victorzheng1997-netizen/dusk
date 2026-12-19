@@ -48,7 +48,18 @@ func begin(label: String) -> void:
 	_stop_rise()
 	if label == "eulogy":
 		_close_up(Vector3(0, 0.18, -1.43), 22.0, 19.0)
-	elif label == "missing_kitchen":
+	elif label in ["fire_street", "fire_bakery", "fire_lane", "fire_steps", "fire_evening"]:
+		_pair(false, true, 17.0, 26.0)
+	elif label == "fire_corridor":
+		_face(_rook, "down")
+		_framed = true
+		_rig.cut_story(Vector3(0, 0.82, -0.82), 57, 8.5)
+	elif label in ["fire_hearing", "fire_after_tape"]:
+		_face(_rook, "down")
+		_close_up(Vector3(-0.11, 0.57, -1.28), 32, 15)
+	elif label == "fire_notebook":
+		_close_up(Vector3(-0.3, 0.25, -1.02), 44, 15)
+	elif label in ["missing_kitchen", "fire_morning"]:
 		_pair(false, true, 16.0, 24.0)
 	elif label == "spar_moss":
 		var moss: Walker = get_parent().find_npc("spar_moss")
@@ -74,15 +85,24 @@ func begin(label: String) -> void:
 		_close_up(Vector3(-1.38, 0.24, -0.45), 23, 17.5)
 	elif label in ["missing_desk", "missing_vet"]:
 		_close_up(Vector3(0, 0.15, -0.74), 29, 16.5)
+	elif label in ["fire_look", "fire_fridge"]:
+		_step_clear(Vector3(3.18, 0, -1.13))
+		_face(_rook, "right")
+		_close_up(Vector3(3.34, 0.67, -1.17), 22, 13)
+	elif label == "fire_photo":
+		_wick.story_mark = Vector3(-0.43, 0, 0.64)
+		_step_clear(Vector3(1.59, 0, 0.87))
+		_face(_rook, "left")
+		_close_up(Vector3(0.49, 0.12, 0.21), 32, 17)
 	elif label == "missing_doorway":
 		_close_up(Vector3(0.15, 0.05, 0.64), 39, 20)
-	elif label in ["missing_pups", "missing_office", "missing_cupboard", "missing_trust"]:
+	elif label in ["missing_pups", "missing_office", "missing_cupboard", "missing_trust", "fire_kennels"]:
 		var person: Walker = get_parent().find_npc("paper_mum" if label == "missing_pups" else "paper_kit")
 		if person:
 			if label == "missing_pups":
 				_frame_witness(person)
 			else:
-				_frame_beside(person, Vector3(6.62, 0, -1.16), 40.0)
+				_frame_beside(person, Vector3(6.62, 0, -1.16), 34.0, 5.88)
 	elif label in ["pike", "pike_after", "pike_loss", "pike_release", "ring", "ferris", "wild_tinclaw", "wild_haarmoth"]:
 		var witness_id := "pike" if label in ["pike_after", "pike_loss", "pike_release"] else label
 		var witness: Walker = get_parent().find_npc(witness_id)
@@ -158,13 +178,15 @@ func _step_clear(mark: Vector3) -> Vector3:
 	return at
 
 
-func _frame_beside(person: Walker, mark: Vector3, pitch := 26.0) -> void:
+func _frame_beside(person: Walker, mark: Vector3, pitch := 26.0, max_x := INF) -> void:
 	var at := _rook.position
 	if absf(at.x - person.position.x) < 0.84:
 		at = _step_clear(mark)
 	_face(person, "right" if person.position.x < at.x else "left")
 	_face(_rook, "left" if person.position.x < at.x else "right")
-	_close_up(at.lerp(person.position, 0.46) + Vector3.UP * 0.14, pitch, 17.0)
+	var aim := at.lerp(person.position, 0.46) + Vector3.UP * 0.14
+	aim.x = minf(aim.x, max_x)
+	_close_up(aim, pitch, 13.3 if is_finite(max_x) else 17.0)
 
 
 ## Keep the brim clear of Grace, Sam at the window and the tide gauge.
@@ -567,6 +589,15 @@ func _kneel_from_here() -> Array:
 
 
 func _rook_cue(action: String) -> void:
+	if action == "beside_barney":
+		land_beat()
+		_face(_rook, "left")
+		_leaning = true
+		var move := _track(_rook)
+		_rook.step_to(move, Vector3(2.06, 0, 0.02))
+		_frames(move, _rook, ["bend", "kneel", "sit"], 0.13)
+		_close_up(Vector3(1.11, 0.43, 0.35), 23, 11.1)
+		return
 	if action == "hinge":
 		_face(_rook, "right")
 		_close_up(Vector3(0.57, 0.02, 3.31), 21, 11.5)

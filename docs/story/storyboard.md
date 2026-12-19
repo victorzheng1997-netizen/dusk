@@ -68,6 +68,8 @@ At the practice, make sure Rook asks for bill 906 before leaving. The vet dates 
 
 ## 4 | The Fire
 
+[Full dialogue rehearsal](chapter-4-rehearsal.html), [working scene plan](chapter-4-preproduction.md) and [isolated hearing puzzle](chapter-4-hearing.html). All three are drafts.
+
 Kit already knows about the duplicate entry for bill 906 when Rook asks her to stay away from the works during the hearing. Kit goes to her shift. She’s checking that the animals reach the people expecting them. One hasn’t arrived.
 
 The player can visit the old dog again before the hearing. Nothing needed for the case depends on going.

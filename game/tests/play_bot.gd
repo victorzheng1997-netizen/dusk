@@ -491,7 +491,7 @@ func follow(plan: Array = [], how := "win", presses := 400) -> void:
 		return
 	var left := plan.duplicate()
 	for p: String in plan:
-		T.ok([p, "paper_" + p, "missing_" + p].any(func(l): return Game.story.has(l)), "%s: a scene called %s" % [_section, p])
+		T.ok(_labels(p).any(func(l): return Game.story.has(l)), "%s: a scene called %s" % [_section, p])
 	for i in presses:
 		await _settle()
 		if not _playing():
@@ -511,7 +511,7 @@ func follow(plan: Array = [], how := "win", presses := 400) -> void:
 			for p: String in left:
 				var at := -1
 				for j in box._choice_options.size():
-					if box._choice_options[j].label in [p, "paper_" + p, "missing_" + p]:
+					if box._choice_options[j].label in _labels(p):
 						at = j
 						break
 				if at >= 0:
@@ -552,6 +552,11 @@ func talk_to_wick(plan: Array = []) -> void:
 	await steps([{"talk": true}])
 	T.eq(asked, ["wick_idle"], "%s: confirm at Wick" % _section)
 	await follow(plan)
+
+
+## The scene a plan step names, with or without its chapter's prefix.
+static func _labels(p: String) -> Array:
+	return [p, "paper_" + p, "missing_" + p, "fire_" + p, "hearing_" + p]
 
 
 ## talk_to, then follow.

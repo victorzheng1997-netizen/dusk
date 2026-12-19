@@ -270,6 +270,11 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 	var next := ChapterTwo.step(s)
 	if s.has_flag("chapter_two_done"):
 		next = preload("res://world/chapter_three.gd").destination(s)
+		if s.map in ["fire_city", "fire_room", "fire_flat"]:
+			var city_note: String = next.get("goal", "Waiting for Kit to ring back.")
+			if s.has_flag("chapter_four_done"):
+				city_note = "Who else was on with you?" if s.has_flag("fire_rota") else "Where were you working that night?"
+			notes.append(_place(s.map, PlaceNames.ALL[s.map], city_note))
 		for note in notes:
 			if note.id == "marsh" and s.has_flag("missing_solved"):
 				note.text = "Three routes, none inside the cannery. Find the search orders and the night shift."
@@ -304,6 +309,12 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 			leads.west_road[2] = "A yellow thread under the lining. The photograph shows where it caught."
 	if s.has_flag("missing_stitches"):
 		leads.kennels[2] = "Grace recognised her small stitches. Ada sewed the scrap into the coat."
+	if s.has_flag("fire_calls"):
+		leads.kennels[2] = "Kit will ring the flat from work tonight."
+		if s.has_flag("fire_helped"):
+			leads.kennels[2] += " The tall gate is up. Ring twice."
+	if s.has_flag("fire_photo") and leads.has("barney_home"):
+		leads.barney_home[2] = "Barney's puppy picture is on the fridge."
 	if s.has_flag("missing_poster"):
 		leads.records[2] = "Nell's first poster lists a blue cardigan and grey socks. Nothing about her hair."
 	for id in leads:

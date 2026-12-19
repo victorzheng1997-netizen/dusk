@@ -6,6 +6,12 @@ extends RefCounted
 ## Per map: bounds (x0, z0, x1, z1), spawn and facing, camera, whether the
 ## map is outdoors, solids [name, x0, z0, x1, z1, height], triggers and cast.
 const MAPS := {
+	"fire_room": {
+		"bounds": [-4.6, -3.0, 4.6, 3.0], "spawn": Vector3(-0.47, 0, -2.02), "outdoor": false,
+		"camera": {"fov": 21.0, "distance": 18.5, "pitch": 31.0, "x": Vector2(-0.3, 0.3), "z": Vector2(-0.9, -0.35), "ahead": -0.8},
+		"solids": [["Desk", -1.8, -1.54, 1.8, -0.46, 0.83], ["Shelf", -4.6, -3.0, -2.7, -2.2, 2.0]],
+		"spots": [["fire_record", 0, -0.35, 3.6, 0.4]], "cast": [],
+	},
 	"barney_home": {
 		"bounds": [-5.0, -3.0, 5.0, 3.0], "spawn": Vector3(0, 0, 2.18), "outdoor": false,
 		"camera": {"fov": 23.0, "distance": 18.5, "pitch": 33.0, "x": Vector2(-0.5, 0.5), "z": Vector2(-1.1, -0.5), "ahead": -1.25},

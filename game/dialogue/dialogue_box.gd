@@ -480,6 +480,11 @@ static func _choice_bar(on: bool) -> StyleBox:
 	return bar
 
 
+func dismiss_toast() -> void:
+	_toast_left = 0
+	_toast.hide()
+
+
 func show_toast(message: String, seconds := TOAST_TIME) -> void:
 	Controls.prompt(_toast, message)
 	_toast.visible = true
