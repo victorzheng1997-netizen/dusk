@@ -261,7 +261,7 @@ func _bank(x1: int, x2: int, z: float, foreground: bool) -> void:
 		if foreground and ((z < 3.9 and i in [2,3,4,5]) or (z == 3.94 and i in [-8,-7,-5,-4])):
 			continue
 		# Leave the approach from the east bridge and the battle lane clear of tall reeds.
-		if foreground and x2 == 7 and (i >= 5 or i in [-4, -3, -2]):
+		if foreground and x2 == 7 and (i >= 5 or i in [-4, -3, -2, -1]):
 			continue
 		var x := i+rng.randf_range(-0.23,0.23)
 		var depth := z + rng.randf_range(-0.19,0.19)

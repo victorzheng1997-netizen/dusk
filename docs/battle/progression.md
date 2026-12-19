@@ -157,7 +157,7 @@ The first team build excludes traits. The following 28 ideas cover the first two
 | Kilnback | **Firebrick**, stops the first Burned per battle | **Banked Heat**, its first Fire hit after being hit deals 15% more |
 | Fenlure | **Patient**, deals 15% more if it acts after its ally | **Reedbed**, ally takes 15% less after Fenlure uses a support move, until round end |
 | Cairnram | **Sure Footed**, stops the first Exposed per battle | **Headlong**, deals 15% more to an open foe |
-| Thistlehop | **Skittish**, takes 15% less if it has already acted | **Seedfall**, its first support move each battle costs 1 less effort |
+| Thistlehop | **Skittish**, takes 15% less if it has already acted | **First Bite**, hits 20% harder in the first round (Vic, 19 December, in place of Seedfall, which Clover's free support move could never trigger) |
 | Bellfry | **Roost**, its first support move each battle costs 1 less effort | **Resonance**, its first damaging hit after support wears 1 extra guard, once per round |
 | Briarhound | **Watchful**, stops the first Weakened per battle | **Hold On**, deals 15% more to Exposed foes |
 | Sootmouse | **Warm Cheeks**, first hit on an unburned foe deals 15% more | **Scurry**, after a support move, takes 15% less until round end |

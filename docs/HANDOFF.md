@@ -29,7 +29,7 @@ Updated 19 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 - Chapter 2 has a [preproduction plan](story/chapter-2-preproduction.md), [The Latch & Breakfast](story/latch-and-breakfast.html), [County Records](story/latch-and-breakfast.html#records), [Ada’s kennel book](story/latch-and-breakfast.html#kennels), [Marsh Road and the holding pen](story/latch-and-breakfast.html#road), [the will and collar call](story/latch-and-breakfast.html#will) and an [interactive desk rehearsal](story/chapter-2-rehearsal.html). Save the rehearsals until after the blind playtest. The [final review](story/chapter-2-review.md) is complete. All three follow-up decisions are approved and the rehearsal passed 192 scripted runs. The [Godot script](../game/story/paper_trail.dlg) now runs from the office ledger through the collar call and both endings. See the [production notes](story/chapter-2-preproduction.md#first-playable-section) for locations and checkpoints.
 
-- Clover joins from Ada's vegetable patch after Kit reads the letter in Chapter 6, with no fight. Snatch, Scatterseed, Skittish and First Bite are new. Clover still needs a portrait and bust. The [dock worker's history](story/worker.html) is a draft waiting for Vic. See the [history](history.md).
+- Clover joins from Ada's vegetable patch after Kit reads the letter in Chapter 6, with no fight. Snatch, Scatterseed, Skittish and First Bite are new. Clover still needs a portrait and bust. The [dock worker's history](story/worker.html) is a draft. Vic chose the tide board at first light for their Chapter 7 meeting. The name is still provisional. See the [history](history.md).
 
 ## Waiting
 

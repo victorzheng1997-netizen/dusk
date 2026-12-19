@@ -234,3 +234,4 @@ Stopping or losing heals the party and offers a rematch. Winning sets `spar_moss
 2. **Moss's level rule:** Keep `spar: true` (matches Wick's Lv 14 to 16, 0 XP, `Stop` button, auto-heal) or switch Moss to fixed Lv 15?
 3. **Chapter 2 `paper_follow` XP quirk:** Confirm whether `paper_follow` in Chapter 2 should stay 0 XP or call `@reward marsh_driver` like `paper_papers` (affects the Lv 14 vs Lv 15 floor entering Chapter 3).
 4. **Traits timing:** Keep Cairnram's proposed traits (`sure_footed`, `headlong`) deferred until the next traits pass, or add them alongside Moss's debut?
+5. **Decided by Vic, 19 December:** the West Road wall stays open in later chapters until it is won. The Cairnram keeps its carrot at Ada's bowl. The reed in front of Wick at the start of the West Road fight is cleared.
