@@ -65,7 +65,9 @@ rook(concerned): Is he there with you?
 kit(delighted): He's here. They had him in the wash bay.
 kit(neutral): Hang on, love. Let me get your foot out of it.
 kit(neutral): He'll clear a gate from a standing start, but he won't put his back feet on that van step.
-rook(warm): I'll ring her. You stay with him.
+* I'll ring her. You stay with him. -> trust_ring_her
+
+=== trust_ring_her
 @if fire_helped -> trust_known
 kit(neutral): Have you got a pen? I'll read you the number.
 @sound pen

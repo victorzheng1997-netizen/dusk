@@ -383,6 +383,8 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 		leads.kennels[2] = "Former driver denies signing 3 and 11 April; his van stayed on the island. Meet Kit at Ada's cottage with the timetable."
 	elif s.has_flag("trust_cards_ear"):
 		leads.kennels[2] = "Family surrendered their dog healthy on Tuesday, not Friday. Check the former driver's April run sheets on the quay."
+	elif s.has_flag("trust_cards_family"):
+		leads.kennels[2] = "The torn-ear dog's family say Coyle collected him healthy. Go back to Kit when she's off the phone."
 	if s.has_flag("trust_signed"):
 		# Chapter 5 pins every active lead simultaneously so the player chooses the order.
 		for note in notes:

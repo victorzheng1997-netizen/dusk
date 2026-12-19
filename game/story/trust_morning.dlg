@@ -35,6 +35,15 @@ kit(neutral): Wash bay. I took the spare off the board this morning.
 kit(neutral): Will you walk up to the works with me?
 rook(concerned): I'm not supposed to be working.
 kit(neutral): I'm not asking you to work. I want somebody with me when I write it down.
+* Walk up to the works with Kit. -> trust_walk_go
+* Ask what she's going to write. -> trust_walk_ask
+
+=== trust_walk_ask
+rook(neutral): What are you going to put?
+kit(neutral): What I did. You can tell me if it reads like an excuse.
+@goto trust_walk_go
+
+=== trust_walk_go
 @if kit_private_note -> trust_known_pier
 @if missing_private_account -> trust_known_pier
 @if kit_partial -> trust_partial

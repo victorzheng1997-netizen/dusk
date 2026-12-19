@@ -288,12 +288,13 @@ func _hasty_chapter_three() -> void:
 ## hearing answered right first time, the phone picked up.
 func _friday(thorough: bool) -> void:
 	bot.begin("ch5 callback")
-	await bot.take("fire_notebook", ["trust_call", "trust_key" if thorough else "trust_slip"])
+	await bot.take("fire_notebook", ["trust_call", "trust_key" if thorough else "trust_slip", "trust_ring_her"])
 	T.ok(Game.state.has_flag("trust_callback"))
 	await bot.relaunch()
 	bot.begin("ch5 ramp")
-	await bot.talk_to_wick(["trust_leave", "trust_sign"])
+	await bot.talk_to_wick(["trust_leave", "trust_walk_ask" if thorough else "trust_walk_go", "trust_sign"])
 	T.ok(Game.state.has_flag("trust_signed"))
+	T.eq(Game.state.log.any(func(e): return "reads like an excuse" in e.text), thorough)
 	T.eq(bot.h.map_id, "kennels")
 	await bot.relaunch()
 	bot.begin("ch5 quay")
@@ -391,6 +392,8 @@ func _friday_cards(thorough: bool) -> void:
 	bot.begin("ch5 cards")
 	await bot.go_through("kennel_drive", "kennels")
 	await bot.take("paper_kit", ["trust_cards_may", "trust_cards_later", "trust_cards_ring"])
+	T.ok(Game.state.has_flag("trust_cards_family") and not Game.state.has_flag("trust_cards_ear"))
+	await bot.take("paper_kit")
 	T.ok(Game.state.has_flag("trust_cards_ear"))
 	await bot.go_through("kennels_out", "harbour")
 	if thorough:

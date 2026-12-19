@@ -175,7 +175,15 @@ func test_lead_b_cards_ferry_and_kitchen():
 		rig._start(Fire.END + BASE + ["fire_rota"])
 		var room: Harbour = await rig._enter("kennels")
 		await _talk(rig, room, "paper_kit", ["trust_cards_may", "trust_cards_later", "trust_cards_ring"])
-		T.ok(Game.state.has_flag("trust_cards_ear"), "%s: the family rang back" % family)
+		T.ok(Game.state.has_flag("trust_cards_family"), "%s: the family's call" % family)
+		T.ok(not Game.state.has_flag("trust_cards_ear"), "%s: control comes back before the driver rings" % family)
+		room = await _continue(rig, "%s after the family's call" % family)
+		T.eq(room.map_id, "kennels")
+		Game.state.log.clear()
+		await _talk(rig, room, "paper_kit", [])
+		T.ok(_said("the phone rings again"), "%s: the driver rings next" % family)
+		T.ok(not _said("What happened to his ear?"), "%s: the family's call doesn't replay" % family)
+		T.ok(Game.state.has_flag("trust_cards_ear"), "%s: the driver's call" % family)
 
 		# The clerk's dates: "both" before both are checked is a retry.
 		room = await rig._enter("harbour")

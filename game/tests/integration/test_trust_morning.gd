@@ -93,9 +93,8 @@ func test_friday_morning_through_kit_signing():
 		var menus := await _play_through(rig)
 		room = rig.tree.current_scene as Harbour
 		T.eq(room.map_id, "kennels", "%s: ends at the kennels" % [history])
-		T.eq(menus.size(), 1, "%s: only the pencil, got %s" % [history, menus])
-		if menus.size() == 1:
-			T.eq(menus[0].size(), 1, "%s: the pencil has no alternative" % [history])
+		T.eq(menus, [["trust_walk_go", "trust_walk_ask"], ["trust_sign"]],
+				"%s: the walk up to the works, then the pencil" % [history])
 		T.ok(not room.dialogue.is_open(), "%s: control returns" % [history])
 		T.ok(not Game.busy, "%s: not busy" % [history])
 

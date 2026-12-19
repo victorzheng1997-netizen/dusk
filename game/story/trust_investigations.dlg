@@ -150,6 +150,7 @@ worker(neutral): Not in here. Somewhere quieter later.
 
 === trust_cards_kennels
 @if trust_cards_ear -> trust_cards_kennels_wait
+@if trust_cards_family -> trust_cards_driver
 > Kit lays the May ledger on the floor. The ward cards fill the desk.
 kit(neutral): After Ada saw the front pens, did Coyle bring her any more hurt animals?
 * Look down the May column. -> trust_cards_may
@@ -186,7 +187,12 @@ kit(sad): Sorry, I'm still on about his ear. Was he all right when he left?
 family_woman(neutral): He was fine. We'd have taken him if the new place allowed it.
 kit(sad): I'm sorry. I should've rung back when he came in.
 family_woman(neutral): Have you got a minute? I'd like to know how the poor lad is.
-> Rook takes the ledgers to the yard. When they return, Kit tucks the photo away.
+@set trust_cards_family
+> Rook gathers up the ledgers and steps away to give Kit some room.
+@end
+
+=== trust_cards_driver
+> Kit has put the photo away. Before Rook can ask, the phone rings again.
 @sound telephone
 kit(neutral): Hello? Yes, I did ask. Have you got a pencil there, Rook?
 > The island office has found the man who drove for Coyle back then.

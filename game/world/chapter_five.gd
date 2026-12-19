@@ -98,6 +98,8 @@ static func after_dialogue(room: Harbour, label: String) -> void:
 		return
 	if label == "trust_vale_visit" and s.has_flag("trust_vale_done"):
 		Game.post_notice("Head back to County Records.")
+	elif label == "trust_cards_kennels" and s.has_flag("trust_cards_family") and not s.has_flag("trust_cards_ear"):
+		Game.post_notice("Go back to Kit when she's off the phone.")
 	elif label == "trust_cards_kennels" and s.has_flag("trust_cards_ear"):
 		Game.post_notice("Check the April run sheets with the ferry clerk on the quay.")
 	elif label == "trust_ferry_office" and s.has_flag("trust_cards_reports"):
