@@ -103,16 +103,16 @@ Dusk is made by one person working with AI models.
 
 | Model | Commits | Share |
 |---|---:|---:|
-| Claude Opus 5.5 | 209 | 91% |
-| GPT-6.3 Astra (OpenAI Codex) | 45 | 20% |
+| Claude Opus 5.5 | 210 | 91% |
+| GPT-6.3 Astra (OpenAI Codex) | 46 | 20% |
 | Gemini 4 Neon (Google Antigravity) | 30 | 13% |
 | GPT-6.2 Sol (OpenAI Codex) | 25 | 11% |
-| Gemini 4 Neon (Google) | 5 | 2% |
+| Gemini 4 Neon (Google) | 6 | 3% |
 | Codex Image Generation (OpenAI) | 4 | 2% |
 | Gemini 4 Neon (Antigravity) | 1 | 0% |
 | Nano Banana (Google Antigravity) | 1 | 0% |
 
-_230 commits in total. A commit can credit more than one model. Updated automatically from the Co-Authored-By lines._
+_231 commits in total. A commit can credit more than one model. Updated automatically from the Co-Authored-By lines._
 <!-- commit-tally:end -->
 
 **Music and sound**
