@@ -325,7 +325,7 @@ func _interaction_target() -> Dictionary:
 
 
 ## Creatures and animals in the story: Confirm walks up to them.
-const APPROACH := ["gull", "ring", "paper_w42", "paper_dog", "spar_moss", "spar_tug"]
+const APPROACH := ["gull", "ring", "paper_w42", "paper_dog", "spar_moss", "spar_tug", "west_road_wall"]
 
 
 ## The word beside the key: what Confirm does to this target.
@@ -388,6 +388,8 @@ func _creature_name(label: String, who: Walker) -> String:
 	var kind: String = who._species() if who is Npc else ""
 	if label == "gull":
 		kind = "gull"
+	elif label == "west_road_wall":
+		kind = who.frames_dir.get_file()
 	if kind == "" or not DlgRunner.holds(Game.state, "seen_" + kind):
 		return ""
 	return GameData.species(kind).get("name", kind.capitalize())

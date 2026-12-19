@@ -24,16 +24,18 @@ func fight(battle_id: String) -> void:
 		sound.score.in_battle = true
 		room.battle.settled.connect(sound.score.settle, CONNECT_ONE_SHOT)
 		# A creature standing in the yard becomes the fighter itself.
-		var is_animal: bool = battle_id in ["ring", "spar_moss", "spar_tug"] or data.get("wild", false)
-		var npc := room.find_npc(battle_id) if is_animal else room.actor_named(data.get("opponent", "")) as Npc
-		if npc and is_animal:
-			npc.hide()
-		await room.stage.enter(data.get("arena", battle_id), room.battle.lineup(false), room.battle.lineup(true), null if is_animal else npc)
+		var is_animal: bool = battle_id in ["ring", "spar_moss", "spar_tug", "west_road_wall"] or data.get("wild", false)
+		var beasts: Array = room.npcs().filter(func(n): return n.dlg_label == battle_id) if is_animal else []
+		var npc: Npc = null if is_animal else room.actor_named(data.get("opponent", "")) as Npc
+		for b: Npc in beasts:
+			b.hide()
+		await room.stage.enter(data.get("arena", battle_id), room.battle.lineup(false), room.battle.lineup(true), npc)
 		result = await room.battle.start(room.stage)
 		sound.score.in_battle = false
 		await room.stage.exit()
-		if npc and is_animal and (battle_id in ["ring", "spar_moss", "spar_tug"] or result in ["left", "lost"]):
-			npc.show()
+		if is_animal and (battle_id in ["ring", "spar_moss", "spar_tug"] or result in ["left", "lost"]):
+			for b: Npc in beasts:
+				b.show()
 	var label := Game.handle_battle_end(battle_id, result)
 	if result == "lost":
 		place_after_loss(battle_id)

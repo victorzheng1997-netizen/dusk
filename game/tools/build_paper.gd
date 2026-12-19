@@ -45,13 +45,15 @@ const MAPS := {
 		],
 	},
 	"west_road": {
-		"bounds": [-7.0, -3.5, 7.0, 3.5], "spawn": Vector3(5.7, 0, 2.1), "facing": "left", "outdoor": true,
+		"bounds": [-7.0, -3.5, 7.0, 3.5], "spawn": Vector3(5.7, 0, 2.1), "facing": "left", "outdoor": true, "stage": true,
 		"camera": {"fov": 24.0, "distance": 22.0, "pitch": 30.0, "x": Vector2(-1.7, 1.7), "z": Vector2(-1.6, -0.4), "ahead": -1.3},
 		"solids": [["Practice", -7.0, -3.5, 7.0, -1.9, 3.0]],
 		"spots": [["west_quay", 6.8, 2.1, 0.5, 2.2], ["practice_door", -0.5, -1.68, 1.6, 0.6]],
 		"cast": [
 			{"name": "Grace", "label": "missing_grace", "frames": "grace", "pos": Vector3(2.4, 0, -1.25), "facing": "left"},
 			{"name": "Kit", "label": "missing_kit", "frames": "kit", "pos": Vector3(-3.9, 0, -0.95), "facing": "right"},
+			{"name": "WallBellfry", "label": "west_road_wall", "frames": "bellfry", "pos": Vector3(5.38, 0, -1.48), "facing": "left", "shadow": "small", "pose": "roost"},
+			{"name": "WallCindermoor", "label": "west_road_wall", "frames": "cindermoor", "pos": Vector3(6.14, 0, -1.42), "facing": "left", "shadow": "small", "pose": "sniff"},
 		],
 	},
 	"practice": {
