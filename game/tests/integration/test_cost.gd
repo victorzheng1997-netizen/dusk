@@ -20,7 +20,7 @@ func test_cost_visits_and_resume():
 				"cost_j7_voice" if van else "cost_j7_who", "cost_j7_sit" if van else "cost_j7_write"]],
 			["records", "paper_sam", ["cost_air", "cost_two", "cost_one", "cost_sig", "cost_staff"]],
 			["kennels", "kennel_books", ["cost_plain"]],
-			["office", "ledger", ["cost_read", "cost_wrong", "cost_pair"]],
+			["kennels", "kennel_books", ["cost_read", "cost_wrong", "cost_pair"]],
 			["records", "cost_silas", ["cost_why", "cost_copy"]],
 			["harbour", "cost_pike", ["cost_hand", "cost_alone", "cost_meant"]],
 			["kennels", "paper_kit", ["cost_handkit", "cost_night", "cost_pause", "cost_again",
@@ -127,9 +127,9 @@ func test_cost_joss_music_and_privacy():
 func test_cost_paper_cues_do_not_stack():
 	var rig := Fire.Rig.new()
 	rig._start(END + ["cost_started", "cost_testimony", "cost_timber", "cost_told"])
-	for id in ["office", "records"]:
+	for id in ["kennels", "records"]:
 		var room := await rig._enter(id)
-		var props := ["Manifest", "Claims"] if id == "office" else ["Finding"]
+		var props := ["Manifest", "Claims"] if id == "kennels" else ["Finding"]
 		for prop: String in props:
 			for i in 2:
 				room.dialogue_pose("cost", prop.to_lower())

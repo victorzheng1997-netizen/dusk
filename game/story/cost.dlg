@@ -204,11 +204,13 @@ kit(neutral): I was going to ring him.
 rook(thinking): Sam?
 kit(neutral): For a van. I've got the whole ward to move and I was going to ask him for a van.
 @set cost_told
+> Out on the drive, a van door slams. Something drops through the letterbox.
 @end
 
 === cost_manifest
 @sound paper
-> At the weigh office, a sheet slides under the hatch. The driver taps the glass and walks back to the yard.
+> Kit brings the sheet in from the hall. The van is already pulling out of the drive.
+kit(neutral): That's the driver's list. He leaves one every morning for me to check.
 kit(neutral): Read me the numbers. I wrote down every tag in the yard.
 * Read the driver's list aloud. -> cost_read
 
@@ -654,7 +656,7 @@ wick(neutral): Kit's by the phone at the kennels.
 @end
 
 === cost_hint_office
-wick(neutral): The driver's list should be at the weigh office.
+wick(neutral): Something came through the letterbox. Kit's got it at the desk.
 @end
 
 === cost_hint_silas

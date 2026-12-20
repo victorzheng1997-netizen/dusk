@@ -23,8 +23,8 @@ const PIKE_AT := Vector3(-3.6, 0, 1.05)
 ## County Records, by the notices, clear of the counter and the works ledge.
 const SILAS_AT := Vector3(-3.0, 0, -2.45)
 const CLERK_AT := Vector3(6.85, 0, -2.45)
-## Weigh office, beside the desk.
-const OFFICE_KIT_AT := Vector3(1.45, 0, -0.2)
+## The front edge of the kennel desk top, where the driver's list is read.
+const KENNEL_DESK := Vector3(6.0, 0.81, -2.18)
 ## The ward gate in the cannery yard (crew route).
 const GATE := Vector3(0.2, 0, 0.8)
 ## The ferry slip is the landing steps at the east end of the quay (van route).
@@ -51,8 +51,6 @@ static func setup(room: Harbour) -> void:
 			_setup_harbour(room, s, next)
 		"records":
 			_setup_records(room, s, next)
-		"office":
-			_setup_office(room, s, next)
 		"cannery":
 			_setup_ramp(room, s, next, false)
 	room.refresh()
@@ -62,7 +60,7 @@ static func before_dialogue(room: Harbour, label: String) -> void:
 	if not label.begins_with("cost_"):
 		return
 	match [room.map_id, label]:
-		["kennels", "cost_offer"], ["kennels", "cost_tell"], ["kennels", "cost_choice"], ["kennels", "cost_kit"]:
+		["kennels", "cost_offer"], ["kennels", "cost_tell"], ["kennels", "cost_manifest"], ["kennels", "cost_choice"], ["kennels", "cost_kit"]:
 			var kit := _find_frames(room, "kit")
 			if kit:
 				Knew._place(kit, Vector3(7.2, 0, -1.75), "left")
@@ -89,10 +87,6 @@ static func before_dialogue(room: Harbour, label: String) -> void:
 			Knew._place(room.rook, SILAS_AT + Vector3(1.2, 0, 0.25), "left")
 			Knew._hold_wick(room, SILAS_AT + Vector3(2.05, 0, 0.7), "left", "sit")
 			Knew._frame(room, SILAS_AT + Vector3(0.6, 0.2, -0.05), 28.0, 18.0, true)
-		["office", "cost_manifest"]:
-			Knew._place(room.rook, Vector3(0.1, 0, -0.15), "up")
-			Knew._hold_wick(room, Vector3(-1.0, 0, 0.35), "right", "sit")
-			Knew._frame(room, Vector3(0.55, 0.4, -0.7), 30.0, 18.0, true)
 		["cannery", "cost_ramp"], ["cannery", "cost_finale"]:
 			Knew._place(room.rook, GATE + Vector3(-0.35, 0, 0.75), "right")
 			Knew._hold_wick(room, GATE + Vector3(-1.1, 0, 0.95), "right", "")
@@ -207,9 +201,9 @@ static func pose(room: Harbour, cue: String) -> bool:
 		"finding":
 			_prop(_ensure_stage(room), "Finding", "council_finding", SILAS_AT + Vector3(0.6, 1.0, -0.15))
 		"manifest":
-			_prop(_ensure_stage(room), "Manifest", "van_manifest", Vector3(0.55, 1.31, -0.85))
+			_prop(_ensure_stage(room), "Manifest", "van_manifest", KENNEL_DESK + Vector3(-0.45, 0, 0))
 		"claims":
-			_prop(_ensure_stage(room), "Claims", "foster_claim", Vector3(-0.5, 1.31, -0.85))
+			_prop(_ensure_stage(room), "Claims", "foster_claim", KENNEL_DESK + Vector3(0.45, 0, 0))
 		"stamp":
 			var beast := _find_frames(room, "rivetusk")
 			if beast:
@@ -253,13 +247,6 @@ static func _setup_records(room: Harbour, s: GameStateData, next: Dictionary) ->
 	if next.get("label") == "cost_silas":
 		var silas := _person(room, "Silas", "cost_silas", "harrow", SILAS_AT, "right", "harrow")
 		silas.hidden_if_flag = "cost_finding"
-
-
-static func _setup_office(room: Harbour, s: GameStateData, next: Dictionary) -> void:
-	if next.get("label") != "cost_manifest":
-		return
-	var kit := _person(room, "Kit", "cost_office_kit", "kit", OFFICE_KIT_AT, "left", "kit")
-	kit.hidden_if_flag = "cost_manifest"
 
 
 ## The rescue. Crew route at the cannery gate, van route at the slip.

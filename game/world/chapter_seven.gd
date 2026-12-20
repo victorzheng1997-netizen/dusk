@@ -5,7 +5,7 @@ const VISITS := [
 	["cost_testimony", "harbour", "cost_joss", "cost_joss", "Meet the dock worker by the pier steps at first light."],
 	["cost_timber", "records", "paper_sam", "cost_dispatch", "Ask for ticket 318 at the County Records counter."],
 	["cost_told", "kennels", "kennel_books", "cost_tell", "Talk to Kit in private at the kennel desk."],
-	["cost_manifest", "office", "ledger", "cost_manifest", "Check the driver's list at the weigh office desk."],
+	["cost_manifest", "kennels", "kennel_books", "cost_manifest", "Check the driver's list with Kit at the kennel desk."],
 	["cost_finding", "records", "cost_silas", "cost_silas", "Show the timber order to Mayor Harrow at County Records."],
 	["cost_pike", "harbour", "cost_pike", "cost_pike", "Take the signed finding and the manifest to Pike on the quay."],
 	["cost_decided", "kennels", "kennel_books", "cost_choice", "Go back to Kit at the kennel desk to arrange the rescue."],
@@ -37,8 +37,6 @@ static func scene_for(map: String, label: String) -> String:
 		return "cost_hint"
 	if map == "records" and label == "cost_clerk":
 		label = "paper_sam"
-	elif map == "office" and label == "cost_office_kit":
-		label = "ledger"
 	elif label in ["cost_ramp_kit", "cost_crew"]:
 		label = "cost_ramp"
 	if not next.is_empty() and next.map == map and (label == next.scene or

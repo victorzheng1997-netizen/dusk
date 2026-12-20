@@ -1,19 +1,19 @@
 extends RefCounted
 ## Chapter 7 battles (cost_crew, cost_van, cost_foreman, cost_coyle):
 ## route outcomes, reward parity, crew vs van difficulty, foreman partner
-## cover, Coyle focus-on-exposed orders, and low-level Ch5 exit playability.
+## cover, Coyle focus-on-exposed orders, and playability at the Chapter 7 floor (Wick 16, Gull 15).
 
 
 func _floor_pair() -> Array:
-	return [Creature.create("wick", 14), Creature.create("gull", 13)]
+	return [Creature.create("wick", 16), Creature.create("gull", 15)]
 
 
 func _expanded_party() -> Array:
 	return [
-		Creature.create("wick", 15),
-		Creature.create("gull", 14),
-		Creature.create("breakwater", 14),
-		Creature.create("cairnram", 14),
+		Creature.create("wick", 16),
+		Creature.create("gull", 15),
+		Creature.create("breakwater", 15),
+		Creature.create("cairnram", 15),
 	]
 
 
@@ -81,7 +81,7 @@ func test_reward_parity_and_crew_easier_than_van():
 	for r in [rc, rv]:
 		for friend: BattleRules.Unit in r.friends():
 			var charge: int = r.hit(r.units.e0, "slate_charge", friend).amount
-			T.ok(charge < friend.top, "%s survives Slate Charge at Ch5 floor" % friend.id)
+			T.ok(charge < friend.top, "%s survives Slate Charge at the Ch7 floor" % friend.id)
 
 
 func test_foreman_pair_covers_each_other_until_broken_or_unbraced():
