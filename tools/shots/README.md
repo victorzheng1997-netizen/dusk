@@ -17,6 +17,11 @@ tools/shoot.sh tools/shots/gull_retry.json build/gull/retry
 # Inspect ring, lunge, spray and gull for a clear view of both fighters.
 tools/shoot.sh tools/shots/cannery.json build/cannery
 
+# Chapter 7. Let each visit place its cast before opening the dialogue.
+SHOOT_ARGS="--dev-flags=gull_befriended,lad_gone,chapter_six_done,cost_started" tools/shoot.sh tools/shots/cost_joss.json build/cost-joss
+SHOOT_ARGS="--dev-flags=gull_befriended,lad_gone,chapter_six_done,cost_started,cost_testimony,cost_timber,cost_told,cost_manifest,cost_finding,cost_pike,cost_decided,cost_van" tools/shoot.sh tools/shots/cost_slip.json build/cost-slip
+tools/shoot.sh tools/shots/cost_loft.json tools/shots/cost_practice.json build/cost-endings
+
 # Multiple shots in one Godot launch (pays start-up once)
 tools/shoot.sh shot_a.json shot_b.json build/batch
 ```

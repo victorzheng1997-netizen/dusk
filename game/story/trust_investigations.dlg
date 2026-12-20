@@ -128,11 +128,13 @@ worker(neutral): You can copy mine. I'm keeping it.
 * Give them room to leave. -> trust_worker_leave
 
 === trust_worker_ask
+@set trust_pressed_worker
 worker(neutral): In here? With that window open?
 rook(concerned): Sorry.
 @goto trust_worker_end
 
 === trust_worker_leave
+@set trust_gave_space
 kit(neutral): You know where to find us.
 worker(neutral): I'll talk to you somewhere else.
 @goto trust_worker_end

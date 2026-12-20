@@ -1,0 +1,10 @@
+{
+  "name": "cost_joss",
+  "beat": 0.18,
+  "steps": [
+    {"dialogue":"cost_joss"},
+    {"talk":true,"stills":{"board":2}},
+    {"choose":0},
+    {"talk":true,"lines":15,"stills":{"diary":8,"guarded":15}}
+  ]
+}

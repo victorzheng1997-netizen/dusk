@@ -229,5 +229,82 @@
           ["rook", "Van door. That's what the April cards said too."],
           ["lad", "I only walk them."]]}]},
     "on_win": "trust_lad_win", "on_lose": "trust_lad_lose", "on_leave": "trust_lad_stop"
+  },
+  "cost_crew": {
+    "withdraw": true, "chapter": 7, "effort": 2,
+    "enemies": [
+      {"species": "rivetusk", "level": 16, "health": 1.55, "might": 0.82, "acts": 2, "guard": 3, "plans": {"lunge": 4, "pry": 2, "stamp_twice": 4, "low_growl": 2}}],
+    "arena": "trust_lad", "opponent": "handler", "bust": "handler_neutral",
+    "remarks": [
+      {"when": "start", "say": "Get those people off the ramp!"},
+      {"when": "broken", "say": "Hold the ramp!"},
+      {"when": "losing", "say": "There's too many of them on the steps."}],
+    "confront": {
+      "name": "Call the crew",
+      "note": "The crew steady the ramp. Takes 1 guard from Rivetusk.",
+      "nothing": "The crew are holding the far end.",
+      "ways": [
+        {"needs": "!cost_crew_won", "say": [
+          ["rook", "Hold that end!"],
+          ["", "Two hands lock onto the ramp rail. Rivetusk slips back a step."]]}]},
+    "on_win": "cost_crew_win", "on_lose": "cost_loss", "on_leave": "cost_withdraw"
+  },
+  "cost_van": {
+    "withdraw": true, "chapter": 7, "effort": 1,
+    "enemies": [
+      {"species": "rivetusk", "level": 16, "health": 1.65, "might": 0.85, "acts": 2, "guard": 4, "plans": {"lunge": 4, "pry": 2, "stamp_twice": 4, "low_growl": 2}, "habits": ["charges_the_weaker"]}],
+    "arena": "lad_quay", "opponent": "handler", "bust": "handler_neutral",
+    "remarks": [
+      {"when": "start", "say": "Keep them away from the doors!"},
+      {"when": "broken", "say": "Back on your feet!"},
+      {"when": "losing", "say": "Mr Coyle! They're at the van!"}],
+    "confront": {
+      "nothing": "Rook has nothing that would rattle the handler.",
+      "ways": [
+        {"needs": "trust_lad_card", "say": [
+          ["rook", "Still writing van door on the intake cards?"],
+          ["", "The handler's grip tightens on the lead."]]}]},
+    "on_win": "cost_van_win", "on_lose": "cost_loss", "on_leave": "cost_withdraw"
+  },
+  "cost_foreman": {
+    "withdraw": true, "chapter": 7, "reward": 624,
+    "enemies": [
+      {"species": "roseshore", "level": 16, "health": 1.45, "might": 1.15, "guard": 3, "plans": {"brine_spray": 4, "lunge": 3, "shell_up": 4}, "habits": ["covers_partner"]},
+      {"species": "cindermoor", "level": 16, "health": 1.45, "might": 1.15, "guard": 3, "plans": {"ember_flick": 4, "bramble_rush": 3, "smouldercoat": 4}, "habits": ["covers_partner"]}],
+    "arena": "pike", "opponent": "foreman", "bust": "foreman_neutral",
+    "remarks": [
+      {"when": "start", "say": "Shut the gate behind me."},
+      {"when": "broken", "of": "roseshore", "say": "Cover him!"},
+      {"when": "broken", "of": "cindermoor", "say": "Get in front!"},
+      {"when": "losing", "say": "Someone get Coyle down here!"}],
+    "confront": {
+      "note": "Takes 1 guard from both.",
+      "nothing": "Rook has nothing that would rattle the foreman.",
+      "ways": [
+        {"needs": "cost_manifest", "say": [
+          ["rook", "Two of those tags are billed to foster homes elsewhere this week."],
+          ["", "The foreman looks down at the manifest in his hand."]]}]},
+    "on_win": "cost_foreman_win", "on_lose": "cost_loss", "on_leave": "cost_withdraw"
+  },
+  "cost_coyle": {
+    "withdraw": true, "chapter": 7,
+    "enemies": [
+      {"species": "briarhound", "level": 17, "health": 1.45, "might": 0.88, "guard": 4, "plans": {"lunge": 4, "thornbound": 4, "low_growl": 2}, "habits": ["focus_exposed"]},
+      {"species": "fenlure", "level": 15, "health": 1.38, "might": 0.87, "guard": 3, "plans": {"brine_spray": 4, "marsh_snare": 4, "low_growl": 2}, "habits": ["focus_exposed"]}],
+    "helper": {"every": 2, "bonus": 1.25, "sign": "Coyle is directing both creatures onto one target.", "say": ["coyle", "Both of you. That one!", "Keep on them!", "Don't let them up!"]},
+    "arena": "lad_quay", "opponent": "coyle", "bust": "coyle_neutral", "win": "win_big",
+    "remarks": [
+      {"when": "start", "say": "Put the books back in the cab."},
+      {"when": "broken", "of": "briarhound", "say": "Up. Stay on them."},
+      {"when": "broken", "of": "fenlure", "say": "Don't give ground."},
+      {"when": "losing", "say": "I kept this service running when nobody else would."}],
+    "confront": {
+      "note": "Takes 1 guard from both, and breaks Coyle's focus order.",
+      "nothing": "Rook has nothing that would rattle Coyle.",
+      "ways": [
+        {"needs": "trust_bill_done", "say": [
+          ["rook", "Bill 906, transfers 2146 and 2381. And Mrs Vale was in hospital."],
+          ["", "Coyle's jaw sets. He pulls the canvas bag closer."]]}]},
+    "on_win": "cost_coyle_win", "on_lose": "cost_loss", "on_leave": "cost_withdraw"
   }
 }

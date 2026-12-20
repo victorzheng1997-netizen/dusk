@@ -61,6 +61,7 @@ var dev_args := PackedStringArray()
 
 var place: Place
 ## Chapter 2 on this map. Asked before the Place.
+const CostStage := preload("res://world/cost_stage.gd")
 const KnewStage := preload("res://world/knew_stage.gd")
 
 var chapter_two: ChapterTwo
@@ -113,6 +114,7 @@ func _ready() -> void:
 	chapter_two.furnish()
 	if run_dialogue:
 		KnewStage.setup(self)
+		CostStage.setup(self)
 	preload("res://world/light_air.gd").dress(self)
 	if not run_dialogue:
 		return
@@ -418,6 +420,8 @@ func dialogue_pose(actor: String, pose: String) -> void:
 	if actor == "fire" and pose in ["barney_home", "west_road", "fire_city", "fire_room", "fire_flat"]:
 		set_meta("fire_trip", pose)
 		return
+	if actor == "cost" and CostStage.pose(self, pose):
+		return
 	if actor == "knew" and KnewStage.pose(self, pose):
 		return
 	if actor == "trust" and pose in ["vale_home", "records"]:
@@ -455,6 +459,7 @@ func dialogue_icon(actor: String, icon: String) -> void:
 func play_scene(label: String) -> void:
 	if dialogue.is_open():
 		return
+	var finished_seven := Game.state.has_flag("chapter_seven_done")
 	var finished_two := Game.state.has_flag("chapter_two_done")
 	var finished_three := Game.state.has_flag("chapter_three_done")
 	var chapter_scene := ChapterThree.scene_for(map_id, label)
@@ -464,10 +469,21 @@ func play_scene(label: String) -> void:
 	acting.begin(label)
 	place.before_dialogue(label)
 	KnewStage.before_dialogue(self, label)
+	CostStage.before_dialogue(self, label)
 	await dialogue.run(label)
+	# Hide the daytime map before returning its camera. Change maps only
+	# after all post-dialogue hooks and the autosave have completed.
+	var evening: MapPassage
+	if not finished_seven and Game.state.has_flag("chapter_seven_done") and get_meta("paper_time", "") == "day":
+		evening = MapPassage.new()
+		evening.name = "MapPassage"
+		get_tree().root.add_child(evening)
+		evening.cover()
 	acting.finish()
 	if label.begins_with("knew_"):
 		KnewStage.after_dialogue(self, label)
+	if label.begins_with("cost_"):
+		CostStage.after_dialogue(self, label)
 	await place.after_dialogue(label)
 	chapter_two.after_dialogue(label)
 	ChapterThree.after_dialogue(self, label)
@@ -483,6 +499,9 @@ func play_scene(label: String) -> void:
 	refresh()
 	cues.looked_at(label)
 	Game.autosave()
+	if evening:
+		evening._change(self, [map_id, rook.global_position, rook.facing_vec, ""])
+		return
 	if Game.choose_who_rests and pause_menu.open_newcomer():
 		Game.choose_who_rests = false
 

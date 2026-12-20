@@ -62,6 +62,8 @@ static func active(s: GameStateData) -> bool:
 static func time_of_day(s: GameStateData) -> String:
 	if not active(s):
 		return ""
+	if s.has_flag("chapter_seven_done"):
+		return "evening"
 	if s.has_flag("fire_started"):
 		return "day"
 	if s.has_flag("missing_solved"):
@@ -457,6 +459,8 @@ func presence(npc: Npc) -> int:
 	if npc.dlg_label in ["trust_lane_steps", "trust_lane_counter"]:
 		return 1 if s.has_flag("trust_signed") and not s.has_flag("trust_nell_done") else 0
 	if room.map_id == "records" and npc.dlg_label == "paper_worker" and s.has_flag("trust_signed"):
+		if s.has_flag("cost_started"):
+			return 0
 		if not s.has_flag("trust_vale_done"):
 			return 0
 		if not s.has_flag("trust_bill_done"):

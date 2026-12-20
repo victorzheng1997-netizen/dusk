@@ -605,7 +605,8 @@ func cover(who: String, other: String) -> void:
 	s.covering = true
 	s.set_pose("guard")
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	t.tween_property(s, "position", fighters[other].home + Vector3(0.45, 0, 0.12), 0.2).set_trans(Tween.TRANS_SINE)
+	var dx := -0.45 if who.begins_with("e") else 0.45
+	t.tween_property(s, "position", fighters[other].home + Vector3(dx, 0, 0.12), 0.2).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(0.1)
 	await t.finished
 

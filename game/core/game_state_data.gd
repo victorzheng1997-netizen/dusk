@@ -75,6 +75,8 @@ func swap(index: int, rested: int) -> bool:
 
 
 func chapter() -> int:
+	if has_flag("cost_started"):
+		return 7
 	if has_flag("knew_started"):
 		return 6
 	if has_flag("trust_callback"):

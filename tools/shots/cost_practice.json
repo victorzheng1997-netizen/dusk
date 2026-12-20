@@ -1,0 +1,11 @@
+{
+  "name": "cost_practice",
+  "beat": 0.8,
+  "steps": [
+    {"set_flags":["cost_van"]},
+    {"dialogue":"cost_settle"},
+    {"talk":true,"stills":{"practice":2,"drops":6}},
+    {"choose":1},
+    {"talk":true,"stills":{"pass":2,"seal":4,"chair":6,"chin":8}}
+  ]
+}

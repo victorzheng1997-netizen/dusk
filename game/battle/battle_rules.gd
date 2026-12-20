@@ -229,6 +229,8 @@ static func _wicks_level(party: Array) -> int:
 static func reward(battle: Dictionary) -> int:
 	if battle.get("spar", false):
 		return 0
+	if battle.has("reward"):
+		return int(battle.reward)
 	var best := 0
 	for d: Dictionary in battle.get("enemies", []):
 		var base := floori(int(GameData.species(d.species).get("xp_yield", 0)) * int(d.level) / 7.0)
@@ -567,6 +569,11 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 	_uses += 1
 	var m := GameData.move(id)
 	var attack: bool = m.category != "status"
+	if not u.foe and attack and at.size() == 1 and at[0].foe:
+		var blocker := _foe_cover(at[0])
+		if blocker != at[0]:
+			_tell(ev, {"t": "cover", "who": blocker.id, "other": at[0].id})
+			at = [blocker]
 	_tell(ev, {"t": "move", "who": u.id, "move": id, "plan": plan,
 		"target": at[0].id if at.size() == 1 else ("all" if at.size() > 1 else u.id)})
 	for target: Unit in at:
@@ -610,6 +617,17 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 			_tell(ev, {"t": "status", "who": f.id, "status": "Braced"})
 	if attack:
 		u.steady = false
+
+
+## A braced partner with "covers_partner" intercepts single-target hits meant
+## for its companion until its guard breaks, it is unbraced, or it sleeps.
+func _foe_cover(target: Unit) -> Unit:
+	if not target.foe or target.braced:
+		return target
+	for other: Unit in foes():
+		if other != target and "covers_partner" in other.habits and other.braced and other.open == 0 and other.status != "Asleep":
+			return other
+	return target
 
 
 ## {amount, mult, guard, combo} of one hit as things stand. mult is

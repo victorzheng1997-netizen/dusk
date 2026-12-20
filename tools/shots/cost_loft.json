@@ -1,0 +1,11 @@
+{
+  "name": "cost_loft",
+  "beat": 0.8,
+  "steps": [
+    {"set_flags":["cost_crew"]},
+    {"dialogue":"cost_settle"},
+    {"talk":true,"stills":{"loft":2,"nose":4}},
+    {"choose":0},
+    {"talk":true,"stills":{"foot":2,"chin":5}}
+  ]
+}

@@ -271,6 +271,11 @@ CONTRACT["props"].update(day_window=(112, 112), wicker_basket=(80, 48), wicker_f
 for who in ("sam", "driver", "worker", "deckhand", "lane", "mrs_vale"):
     CONTRACT["chars/" + who] = {"idle_right_0": (128, 128)}
 CONTRACT["chars/worker"]["pose_carbon"] = (128, 128)
+for who in ("dispatch_clerk", "handler", "crew_member", "foreman", "coyle"):
+    CONTRACT["chars/" + who] = {"idle_right_0": (128, 128)}
+CONTRACT["chars/crew_member"]["pose_kneel"] = (128, 128)
+CONTRACT["chars/worker"]["pose_chalk"] = (128, 128)
+CONTRACT["chars/worker"]["pose_ticket"] = (128, 128)
 CONTRACT["chars/kit_mum"] = {"pose_seated": (128, 128)}
 CONTRACT["chars/rook"]["pose_hearing"] = (128, 128)
 CONTRACT["chars/kit"].update(dict.fromkeys(("pose_take", "pose_wave", "pose_unlock", "pose_dial"), (128, 128)))
@@ -280,6 +285,7 @@ CONTRACT["props"].update(travel_carrier=(80, 72), tea_pair=(56, 24))
 
 CONTRACT["props"].update({
     "civic_board": (128, 144),
+    "tide_board": (128, 144),
     "archive_shelf": (144, 168),
     "county_clock": (64, 72),
     "kennel_hut": (112, 120),

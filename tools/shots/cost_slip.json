@@ -1,0 +1,15 @@
+{
+  "name": "cost_slip",
+  "beat": 0.35,
+  "steps": [
+    {"dialogue":"cost_ramp"},
+    {"talk":true,"stills":{"slip":2,"handler":4}},
+    {"choose":1},
+    {"talk":true},
+    {"set_flags":["cost_clear"]},
+    {"dialogue":"cost_finale"},
+    {"talk":true,"stills":{"ledger":1}},
+    {"choose":0},
+    {"talk":true,"stills":{"coyle":2}}
+  ]
+}

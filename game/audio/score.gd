@@ -114,7 +114,7 @@ func _after(label: String) -> void:
 		"d6_call": _next = null # Four nights later, only the telephone.
 		"d6_saturday": _next = FAREWELL
 		"ada_homecoming": _next = HOME
-	if label.begins_with("knew_"):
+	if label.begins_with("knew_") or label == "cost_joss":
 		Game.state.set_flag("score_hush", false)
 	# After Grace marks the gate, the works stay quiet until Rook leaves.
 	if label == "knew_walk" and Game.state.has_flag("chapter_six_done"):

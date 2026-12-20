@@ -792,6 +792,8 @@ func _hits() -> Array:
 			out[at] = {"who": at, "damage": 0, "mult": 1.0, "combo": "", "guard": rules.units[at].guard, "extra": PackedStringArray()}
 		var r: Dictionary = out[at]
 		match e.t:
+			"cover":
+				r.extra.append("Steps in front.")
 			"hit":
 				r.damage = e.amount
 				r.mult = e.mult

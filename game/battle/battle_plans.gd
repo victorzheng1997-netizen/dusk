@@ -9,14 +9,21 @@ const PICKS_ON_WEAKER := 0.4
 
 
 ## [{move, place, stopped}], one for each move it makes. A fight can give an
-## enemy habits in battles.json. "charges_the_weaker": what it wound up for
-## goes at whoever looks worse off, and its other moves that round follow.
+## enemy habits in battles.json:
+##   "charges_the_weaker": what it wound up for goes at whoever looks worse off,
+##     and its other moves that round follow.
+##   "covers_partner": raises guard to cover a living partner when neither is
+##     braced yet.
+##   "focus_exposed": locks aimed moves onto an exposed friend, or the weaker
+##     friend when the owner is directing an order.
 static func choose(u: BattleRules.Unit, r: BattleRules) -> Array:
 	var out := []
-	var aim := -1
+	var aim := _focus_target(r) if "focus_exposed" in u.habits else -1
 	if u.charge != "":
 		var p := _plan(u.charge, r)
-		if "charges_the_weaker" in u.habits and p.place >= 0:
+		if aim >= 0 and p.place >= 0:
+			p.place = aim
+		elif "charges_the_weaker" in u.habits and p.place >= 0:
 			aim = _weaker(r)
 			p.place = aim
 		out.append(p)
@@ -62,10 +69,35 @@ static func _worth_it(id: String, u: BattleRules.Unit, r: BattleRules, already: 
 	if m.get("self", "") == "Braced":
 		if already.any(func(a): return GameData.move(a).get("self", "") == "Braced"):
 			return false
+		if "covers_partner" in u.habits and r.foes().size() > 1:
+			return u.open == 0 and not _partner_bracing(u, r)
 		return r.round_no > 1 and u.open == 0 and u.guard < u.full_guard
 	if m.get("gives", "") != "":
 		return r.friends().any(func(f): return f.status != m.gives)
 	return true
+
+
+static func _partner_bracing(u: BattleRules.Unit, r: BattleRules) -> bool:
+	for other: BattleRules.Unit in r.foes():
+		if other == u:
+			continue
+		if other.braced:
+			return true
+		if other.plans.any(func(p): return GameData.move(p.move).get("self", "") == "Braced"):
+			return true
+	return false
+
+
+static func _focus_target(r: BattleRules) -> int:
+	var up := range(r.field.size()).filter(func(i): return r.units[r.field[i]].up())
+	if up.is_empty():
+		return -1
+	var exposed := up.filter(func(i): return r.units[r.field[i]].exposed > 0)
+	if exposed.size() == 1:
+		return exposed[0]
+	if exposed.size() > 1 or r.helping:
+		return _weaker(r)
+	return -1
 
 
 static func _place(r: BattleRules) -> int:

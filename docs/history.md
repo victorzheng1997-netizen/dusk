@@ -2,6 +2,18 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Chapter 7 review fixes | 19 December 2026
+
+Opus and Neon reviewed both paths twice. The white ticket carries staff number 14, Kit checks the tags she copied, and older saves without a window choice skip the callback. Calling the crew avoids the van journey and gives the little one someone to do the drops. The four encounters keep their existing arenas. Rescue props clear the combat lanes, Rivetusk returns on a retry and the camera returns to the conversation. The ending transition covers the daytime map before returning Rook to the same place in evening light.
+
+## Chapter 7 cast and endings | 19 December 2026
+
+Opus built the net loft and the carrier sequence. Neon built the practice, alarm, chair and eye drops. Astra integrated both sets, adjusted framing, lighting and hand contact, added skip coverage and brought Vic's five approved designs and Joss's new acting into the game. The [shot files](../tools/shots) cover the loft, practice, quay testimony and slip.
+
+## Chapter 7 first playable | 19 December 2026
+
+Vic chose to hear the whole order at the tide board. Astra and Opus drafted the [rehearsal](story/chapter-7-rehearsal.html). Opus and Neon reviewed both drafts. Astra wired the story, evidence, checkpoints, case file, audio and route tests. Opus staged the visits. Neon built the four encounters, partner cover, Coyle's targeting and the balance route. Astra integrated the staging, reused the van at the slip and adjusted the first battle pass. See the [playable route and open work](story/chapter-7-preproduction.md#first-godot-build).
+
 ## Clover and the dock worker's history | 19 December 2026
 
 Opus built Clover, the tenth companion. From Kit reading Ada's letter in Chapter 6, a Thistlehop eats from the open row of Ada's vegetable patch, a new raised bed on the lawn between the stairs and the cottage (`AdaVegetables` in the harbour layout, there from Chapter 1 because Harrow hauled seaweed to it). Rook can leave it or hold out a leaf. Clover joins at level 15 with no fight, to keep Chapter 6 battle-free (`garden_clover` in `knew.dlg`, placed by `chapter_two.gd`, staged in `harbour_acting.gd`). Walking away keeps it for a later visit. New moves: Snatch at 11 (Nature, 50, ends Braced before it lands) and Scatterseed at 16 (Nature, 40, hits every enemy). Hold Fast moves to 14, so Clover arrives bringing Snatch. Traits: Skittish (15% less once it has moved this round) from the progression proposal, and First Bite (20% harder in round one) in place of the proposed Seedfall, which could never fire because Clover's only support move is free. Field Guide, case file, a line at Ada's, foley, tests (`test_clover.gd`, `test_clover_moves_and_traits`) and the thorough bot cover it. Clover has no portrait or bust yet. The party page leaves the space empty. `tools/shoot.sh` now takes `SHOOT_ARGS` (for example `--dev-flags=...`), and `--dev-flags` is applied before the map places anyone, so a shot can start mid-story.

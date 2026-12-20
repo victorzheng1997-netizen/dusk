@@ -78,18 +78,27 @@ static func cross(origin: Node, label: String) -> void:
 	curtain._change(origin, DOORS[label])
 
 
-func _change(origin: Node, door: Array) -> void:
+var _shade: ColorRect
+
+
+## Cover an ending before its camera is retired. Ordinary doors fade from clear.
+func cover(opaque := true) -> void:
 	Game.busy = true
 	layer = 100
-	var shade := ColorRect.new()
-	shade.color = Color("#100F1A")
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.modulate.a = 0.0
-	add_child(shade)
+	_shade = ColorRect.new()
+	_shade.color = Color("#100F1A")
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shade.modulate.a = 1.0 if opaque else 0.0
+	add_child(_shade)
+
+
+func _change(origin: Node, door: Array) -> void:
+	if not _shade:
+		cover(false)
 	var sound := origin.get_node("HarbourSound") as HarbourSound
 	sound.score.leaving = true
 	var fade := create_tween()
-	fade.tween_property(shade, "modulate:a", 1.0, 0.28)
+	fade.tween_property(_shade, "modulate:a", 1.0, 0.28)
 	fade.parallel().tween_property(sound.water, "volume_db", -56.0, 0.28)
 	await fade.finished
 	var at: Vector3 = door[1]
@@ -117,7 +126,7 @@ func _change(origin: Node, door: Array) -> void:
 	else:
 		sound.score.leaving = false
 		push_error("Opening %s: %s" % [to, error_string(err)])
-	await create_tween().tween_property(shade, "modulate:a", 0.0, 0.32).finished
+	await create_tween().tween_property(_shade, "modulate:a", 0.0, 0.32).finished
 	Game.busy = false
 	if err == OK:
 		get_tree().current_scene.arrive()

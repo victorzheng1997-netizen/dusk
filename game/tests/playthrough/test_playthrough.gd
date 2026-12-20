@@ -1,5 +1,5 @@
 extends RefCounted
-## Players take Chapters 1 to 6 from New Game to the end, the way a person
+## Players take Chapters 1 to 7 from New Game to the end, the way a person
 ## would (play_bot.gd). Run with tools/playthrough.sh, not in the normal suite.
 
 const MP := preload("res://core/missing_progress.gd")
@@ -19,8 +19,8 @@ func test_mashing_player_gets_through_the_prologue():
 	bot.finish()
 
 
-## Straight to the end of Chapter 6: no detours, every fight fought.
-func test_hasty_player_finishes_chapters_one_to_six():
+## Straight to the end of Chapter 7: no detours, every fight fought.
+func test_hasty_player_finishes_chapters_one_to_seven():
 	bot = PlayBot.new("user://test_playthrough_hasty.json")
 	await bot.start(true)
 	bot.begin("quay")
@@ -69,13 +69,14 @@ func test_hasty_player_finishes_chapters_one_to_six():
 	await _hasty_chapter_four()
 	await _friday(false)
 	await _saturday(false)
+	await _cost(false)
 	bot.finish()
 
 
 ## Looks into everything, loses the first fight, upsets Gull once, takes
 ## every peaceful way, and quits and continues after each autosave, through
-## to the end of Chapter 6.
-func test_thorough_player_finishes_chapters_one_to_six():
+## to the end of Chapter 7.
+func test_thorough_player_finishes_chapters_one_to_seven():
 	bot = PlayBot.new("user://test_playthrough_thorough.json")
 	await bot.start()
 	bot.begin("quay")
@@ -168,6 +169,7 @@ func test_thorough_player_finishes_chapters_one_to_six():
 	await _thorough_chapter_four()
 	await _friday(true)
 	await _saturday(true)
+	await _cost(true)
 	bot.finish()
 
 
@@ -743,3 +745,55 @@ func _saturday(thorough: bool) -> void:
 	await bot.take("knew_croft", ["knew_walk_glasses", "knew_walk_corner"])
 	await bot.relaunch()
 	T.ok(Game.state.has_flag("chapter_six_done") and not Game.busy, "Chapter 6 ends")
+
+
+func _cost(van: bool) -> void:
+	bot.begin("ch7 tide board")
+	await bot.go_through("works_out", "marsh")
+	await bot.go_through("marsh_out", "harbour")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("kennel_books", ["cost_start"])
+	await bot.go_through("kennels_out", "harbour")
+	await bot.take("cost_joss", ["cost_j7_wait" if van else "cost_j7_hold",
+			"cost_j7_voice", "cost_j7_sit" if van else "cost_j7_write"])
+	T.ok(Game.state.has_flag("cost_testimony"))
+	await bot.relaunch()
+	# Approach along the town side of the fork, above the West Road sign.
+	T.ok(await bot.go(-20.0, -1.65), "town road approach")
+	await bot.go_through("town_road", "records")
+	await bot.take("paper_sam", ["cost_door", "cost_one", "cost_staff"])
+	await bot.go_through("records_out", "harbour")
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("kennel_books", ["cost_slow"])
+	bot.begin("ch7 manifest")
+	await bot.go_through("kennels_out", "harbour")
+	await bot.go_through("marsh_path", "marsh")
+	await bot.go_through("works_path", "cannery")
+	await bot.go_through("office_door", "office")
+	await bot.take("ledger", ["cost_read", "cost_pair"])
+	await bot.go_through("office_out", "cannery")
+	await bot.go_through("works_out", "marsh")
+	await bot.go_through("marsh_out", "harbour")
+	# Approach along the town side of the fork, above the West Road sign.
+	T.ok(await bot.go(-20.0, -1.65), "town road approach")
+	await bot.go_through("town_road", "records")
+	await bot.take("cost_silas", ["cost_when", "cost_missing"])
+	await bot.go_through("records_out", "harbour")
+	await bot.take("cost_pike", ["cost_hand", "cost_rest", "cost_left"])
+	await bot.go_through("kennel_drive", "kennels")
+	await bot.take("kennel_books", ["cost_reason", "cost_crew", "cost_follow" if van else "cost_alert"])
+	await bot.relaunch()
+	bot.begin("ch7 slip" if van else "ch7 ramp")
+	await bot.go_through("kennels_out", "harbour")
+	if not van:
+		await bot.go_through("marsh_path", "marsh")
+		await bot.go_through("works_path", "cannery")
+	await bot.take("cost_ramp", ["cost_engage"])
+	T.ok(Game.state.has_flag("cost_clear"))
+	await bot.relaunch()
+	await bot.take("cost_ramp", ["cost_ear", "cost_coyle_fight", "cost_watch"] if van else ["cost_foreman_fight", "cost_car"])
+	T.eq(bot.h.get_meta("paper_time"), "evening", "Evening before Continue")
+	await bot.relaunch()
+	T.ok(Game.state.has_flag("chapter_seven_done") and not Game.busy, "Chapter 7 ends")
+	T.eq(Game.state.has_flag("cost_caught"), van)
+	T.eq(Game.state.has_flag("cost_escaped"), not van)

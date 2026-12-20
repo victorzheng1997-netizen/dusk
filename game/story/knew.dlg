@@ -638,3 +638,25 @@ wick(hopeful): Can we go home now?
 kit(neutral): I've put the letter in the bottom drawer.
 kit(delighted): His picture's going up by the phone.
 @end
+
+# Keep the outstanding family call available from the chapter handoff.
+=== cost_offer
+kit(neutral): Will you be here for the morning feed?
+* Start Chapter 7. -> cost_start
+* [!trust_other_family_rang] Ring the other family first. -> knew_phone_family
+* Stay a little longer. -> cost_wait
+
+=== cost_wait
+kit(neutral): All right. I'll finish up here.
+@end
+
+=== cost_start
+@set cost_started
+@card Chapter 7   /   The Cost of Truth
+@sound telephone
+> The kennel office before dawn. Kit hangs up the phone as Rook comes in for the morning feed. Wick looks up from the rug.
+kit(neutral): The dock worker rang. Coyle's told the crew he's moving the lower ward before the inspection.
+kit(neutral): They said the crew will be left to answer for the pier. They'll be at the tide board before work.
+rook(thinking): Did they say what it's about?
+kit(neutral): No. They said you could bring the dog.
+@end

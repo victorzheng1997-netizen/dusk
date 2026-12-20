@@ -45,6 +45,8 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			harrow = "His brother Sam approved a replacement yard gate latch the week before Nell disappeared. No fitting date."
 		elif s.has_flag("knew_staff"):
 			harrow = "His brother Sam approved two night ward posts for that summer. Only Croft was on the night sheet."
+		if s.has_flag("cost_finding"):
+			harrow = "Admitted Sam ordered the boards. Left that out of the finding blaming Pike alone."
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))
 	if s.has_flag("spoke_grace") or s.has_flag("grace_called") or s.has_flag("missing_grace_rang") or s.has_flag("missing_trust_done"):
 		var grace := "She kept my map. Last week Ada asked what Nell wore in her hair."
@@ -140,6 +142,17 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		notes.append(_person("thistlehop", "Thistlehop, Nature / Wind", "Clover sleeps in my hat when I leave it on the chair."))
 	elif s.has_flag("saw_thistlehop"):
 		notes.append(_person("thistlehop", "Nature / Wind", "In the open row of Ada's vegetable patch.", "neutral", "Thistlehop"))
+	if s.has_flag("cost_testimony"):
+		notes.append(_person("worker", "Private statement", "Heard Sam tell Coyle, “I want Ada dead. Do you understand me?” Keep their name private."))
+	if s.has_flag("cost_timber"):
+		notes.append(_person("dispatch_clerk", "Dispatch", "Sam brought ticket 318 in before midnight. The cart took the two boards out at 5:05."))
+	if s.has_flag("cost_manifest"):
+		var outcome := "W14 and W18 on the van. He claimed foster costs elsewhere for both."
+		if s.has_flag("cost_escaped"):
+			outcome += " All six settled. Coyle fled."
+		elif s.has_flag("cost_caught"):
+			outcome += " In custody with the books. Two at the practice."
+		notes.append(_person("coyle", "Lower ward", outcome))
 	if s.has_flag("knew_account"):
 		notes.append(_person("croft", "Ward attendant",
 				"Saw Nell at Barney's pen and Coyle carry her towards the marsh. Didn't see how she came in."))
@@ -180,6 +193,8 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			pike += " Saw the cart leave."
 		if s.has_flag("pike_lock_checked"):
 			pike += " Council witness at Ada's."
+		if s.has_flag("cost_pike"):
+			pike = "Heard Silas say “Ada can’t make that meeting.” Walked him downstairs. Joss heard Sam give the order after they left."
 		notes.append(_person("pike", "Town police", pike, "afraid" if file.has_clue("early_report") else "neutral"))
 	if s.has_flag("saw_drownbell"):
 		var seal := "The bell starts a fight. The poor thing has no way to refuse."

@@ -1,0 +1,695 @@
+# Chapter 7 | The Cost of Truth
+
+=== cost_joss
+@card First light   /   The quay
+@sound pencil_mark
+@pose cost chalk
+> Grey light on the empty quay. Chalk scratches across the tide board.
+> Wick sits on the dry side of the board.
+* Ask about the tide. -> cost_j7_hold
+* Wait for the worker to speak. -> cost_j7_wait
+
+=== cost_j7_hold
+rook(neutral): When's low water tonight?
+worker(neutral): Give me a second. I've only got as far as eleven.
+@goto cost_j7_name
+
+=== cost_j7_wait
+> The worker looks past Rook along the quay.
+worker(neutral): Nobody behind you. Good.
+@goto cost_j7_name
+
+=== cost_j7_name
+rook(neutral): Kit said you wanted to see me.
+worker(neutral): I did. I'm Joss.
+@set knows_worker
+worker(neutral): You can write my name down this time.
+> Rook takes out the notebook. Joss chalks the evening low water and leaves the last figure half done.
+@if trust_pressed_worker -> cost_j7_window
+@ifnot trust_gave_space -> cost_j7_diary
+worker(neutral): You let me walk off last time. Not many people do that.
+@goto cost_j7_diary
+
+=== cost_j7_window
+worker(neutral): You asked me in front of that window. I nearly didn't come.
+rook(neutral): I'm sorry. I should have waited.
+worker(neutral): You did after. That counts.
+@goto cost_j7_diary
+
+=== cost_j7_diary
+@pose cost ticket
+> Joss puts the chalk down and holds out a pocket diary.
+> In pencil: "Pier hut. Waited till morning. Paid day."
+worker(neutral): Every shift I've worked for Coyle is in there. Start, finish, what he promised, what he paid.
+worker(neutral): That's the Wednesday. I didn't write down what I heard.
+rook(thinking): Where were you when you heard it?
+@sound paper_soft
+@pose cost joss_turn
+@set score_hush
+> Joss closes the diary.
+worker(guarded): Wednesday evening I was at County Records, waiting on a night ticket.
+worker(guarded): The works window opens into Sam's office, next door to dispatch.
+worker(guarded): It was open about a hand's width. I was the only one at the ledge.
+worker(guarded): The mayor came out into the hall. Sergeant Pike went with him. I watched the two of them go down the stairs.
+worker(guarded): Then Sam Harrow talked to Coyle. I couldn't see Sam's face. I didn't need to.
+worker(guarded): He said, "I want Ada dead. Do you understand me?"
+> Water slaps the quay below them.
+worker(guarded): Then somebody shut the window.
+* How do you know it was Sam? -> cost_j7_voice
+* Who else could have heard? -> cost_j7_who
+
+=== cost_j7_voice
+worker(guarded): I've spent hours in Sam's pay queue.
+worker(guarded): Every Friday, my name comes out like he's reading it off a bill.
+rook(thinking): Was anyone else out there?
+worker(guarded): Just me at the window by then.
+@goto cost_j7_after
+
+=== cost_j7_who
+worker(guarded): Just me at the window by then.
+rook(thinking): Then how do you know it was Sam?
+worker(guarded): I've spent hours in Sam's pay queue.
+worker(guarded): Every Friday, my name comes out like he's reading it off a bill.
+@goto cost_j7_after
+
+=== cost_j7_after
+worker(guarded): They sent me down to the pier to wait for the repair gang.
+rook(thinking): Where were you at midnight?
+worker(guarded): In the hut at the shore end. They told me to stay by the phone.
+rook(thinking): Could you see the boards from there?
+worker(guarded): All I could see was the road. I sat there till morning with my coat on.
+worker(guarded): Then everyone started saying the crew did it. And I've been queueing for my night rate as if that's what matters.
+worker(guarded): When Coyle goes, they'll come looking for whoever was on the pier that night. That's me.
+> Rook's pencil has stopped halfway down the page.
+* Keep writing. -> cost_j7_write
+* Give Joss a moment. -> cost_j7_sit
+
+=== cost_j7_write
+> Rook writes it out word for word. Joss reads it upside down and nods once.
+rook(neutral): Your name stays in this book until you say otherwise. Nobody hears it from me. Not the mayor, not anyone.
+worker(guarded): Good. Put the window in too. How wide it was.
+@goto cost_j7_end
+
+=== cost_j7_sit
+> For a while the only sound is the water.
+rook(neutral): You're the first person who's said it out loud.
+worker(guarded): I've said it to the board most mornings. It doesn't say anything back.
+rook(neutral): Your name stays with me until you say otherwise.
+@goto cost_j7_end
+
+=== cost_j7_end
+worker(neutral): Coyle's moving the animals today. If I'm any use to you, it's now.
+@sound pencil_mark
+@clear score_hush
+@pose cost chalk
+> Joss picks up the chalk and finishes the last figure.
+worker(neutral): The white copy of my ticket is at the dispatch window. Number 318. Ask who brought it in.
+@set cost_testimony
+@end
+
+=== cost_dispatch
+> Inside County Records, Rook stops short of the dispatch counter.
+wick(neutral): That's the book you want. The big one.
+* I need another minute. -> cost_air
+* Stay with me? -> cost_door
+
+=== cost_air
+> Rook looks down at Wick.
+rook(thinking): How do I tell Kit?
+wick(neutral): Kit will want you to sit down first.
+> Outside, the first bus pulls away.
+@goto cost_desk
+
+=== cost_door
+wick(neutral): I was going to anyway.
+> Wick settles beside Rook.
+@goto cost_desk
+
+=== cost_desk
+@sound page
+> Beyond the usual counter, a clerk unlocks the dispatch daybook.
+@if ticket_request -> cost_requested
+rook(thinking): Could I see the original for ticket 318? Wednesday night, pier repairs.
+dispatch_clerk(neutral): Three eighteen. Here, hold that page down for me.
+@goto cost_original
+
+=== cost_requested
+dispatch_clerk(neutral): If you're here about that ticket, I found it. Someone folded the page in half.
+@goto cost_original
+
+=== cost_original
+> White original 318. Two boards for the pier end. Wednesday, before midnight. S.H., staff 14.
+rook(thinking): Could you leave that open? I've got the blue one copied out.
+> The issue number on Kit's copy matches the white slip. The clerk brings over the yard delivery book.
+@goto cost_cart
+
+=== cost_cart
+> Yard docket: Cart out at 5:05 a.m. Two pier boards. Issue 318.
+* Two orders. One white, one blue. -> cost_two
+* One order. The cart went out hours later. -> cost_one
+
+=== cost_two
+@sound warning
+> Both copies carry the same issue number. The time on the cart slip is when the boards left the yard.
+@goto cost_cart
+
+=== cost_one
+@sound confirm
+> The replacement boards were ordered before the midnight damage.
+@goto cost_initial
+
+=== cost_initial
+rook(neutral): Both brothers sign S.H.
+* Compare Pike's payment. -> cost_sig
+* Check the staff number. -> cost_staff
+
+=== cost_sig
+@sound warning
+rook(thinking): Same hand as A17. That still doesn't put Sam at this window on Wednesday.
+@goto cost_initial
+
+=== cost_staff
+> The clerk runs a nail down the register to number 14. Sam Harrow.
+dispatch_clerk(neutral): He brought it in himself. I remember because I'd put my coat on. My relief was coming up the stairs.
+@set cost_timber
+@sound confirm
+> Sam booked the boards before midnight. The cart carried them out at 5:05.
+@end
+
+=== cost_tell
+> Back at the kennel office, Kit has the practice on the phone. Kit holds up a finger as Rook comes in.
+kit(neutral): Could I stay with them? Just for tonight, till the pen has room.
+kit(neutral): Right. I'll bring my own tea as well.
+> Kit hangs up. Rook shuts the door.
+* Kit, I know who gave the order. -> cost_plain
+* Can we sit down a minute? -> cost_slow
+
+=== cost_plain
+kit(neutral): Hang on. Let me put this down.
+> Kit sets the list on the desk.
+@goto cost_tell_kit
+
+=== cost_slow
+> Kit pulls two chairs away from the window.
+kit(neutral): Do you want me to get Grace?
+rook(neutral): Just you.
+@goto cost_tell_kit
+
+=== cost_tell_kit
+rook(neutral): Sam told Coyle to kill Ada. Someone heard him say it.
+kit(neutral): Do they know you know?
+rook(thinking): Sam and Coyle? No.
+> Kit folds the list in half and presses her thumb along the fold.
+kit(neutral): I was going to ring him.
+rook(thinking): Sam?
+kit(neutral): For a van. I've got the whole ward to move and I was going to ask him for a van.
+@set cost_told
+@end
+
+=== cost_manifest
+@sound paper
+> At the weigh office, a sheet slides under the hatch. The driver taps the glass and walks back to the yard.
+kit(neutral): Read me the numbers. I wrote down every tag in the yard.
+* Read the driver's list aloud. -> cost_read
+
+=== cost_read
+@pose cost manifest
+> Manifest: W14, W18, W23, W26, W31, W47.
+kit(neutral): Six. All here. Eighteen's the little one with the sore eye.
+@pose cost claims
+> Kit lays a second sheet beside the manifest. It's this week's foster payments from the ward accounts.
+@goto cost_tags
+
+=== cost_tags
+> Which two are on the van and paid for elsewhere?
+> Paid foster care: W14 and W18, paid through Friday. W23, cancelled. W31, awaiting a place.
+* W14 and W18. -> cost_pair
+* W23 and W31. -> cost_wrong
+
+=== cost_wrong
+@sound warning
+> One claim was cancelled. The other animal is waiting for a place. Check which two were paid.
+@goto cost_tags
+
+=== cost_pair
+@set cost_manifest
+@sound confirm
+> W14 and W18 are both in the yard. Coyle has claimed foster costs for them elsewhere this week.
+kit(neutral): No wonder he wants them gone before the count.
+rook(neutral): Keep trying the families. These claims tell us what he's doing here. I still want to know who knew about the pier.
+@end
+
+=== cost_silas
+@pose cost silas_open
+> Silas holds the dispatch copy up to the window.
+harrow(solemn): You could have asked me. Sam arranged those boards.
+* Before the boards broke? -> cost_when
+* Why did he go himself? -> cost_why
+
+=== cost_when
+harrow(solemn): You ever tried getting timber on a Thursday morning? Half the yard's out on deliveries.
+@goto cost_file
+
+=== cost_why
+harrow(solemn): Dispatch is next door. He'd be there before they picked up the phone.
+@goto cost_file
+
+=== cost_file
+@pose cost silas_notes
+> Silas turns a folder towards Rook. The signature at the bottom is still wet.
+@pose cost finding
+> Finding: Sergeant Pike alone arranged the damage to the pier. Attached are the accident report signed at 4:10 a.m. and the payment bearing its reference, A17.
+* Where's the order for the boards? -> cost_missing
+* May I take a copy to Pike? -> cost_copy
+
+=== cost_missing
+harrow(solemn): I've told you who ordered those. I can't tell you who took a saw to them.
+rook(neutral): I'd like a copy of this.
+@goto cost_carbon
+
+=== cost_copy
+harrow(solemn): He ought to have had his by now.
+@goto cost_carbon
+
+=== cost_carbon
+@set cost_finding
+@sound paper
+> Silas pulls the carbon free and hands it over.
+harrow(solemn): If he wants to see me, he knows where I am.
+@end
+
+=== cost_pike
+> Pike waits by the quay telephone.
+> Pike checks the six numbers on the manifest against the foster claims.
+pike(neutral): I can take a statement on these. What else have you got there?
+* Pass Pike the signed finding. -> cost_hand
+
+=== cost_hand
+@pose cost pike_report
+> Pike reads the finding. He turns it over.
+@pose cost pike_lower
+pike(neutral): Where's the rest of it?
+* That's all he gave me. -> cost_rest
+* What did you think he'd put in? -> cost_alone
+
+=== cost_rest
+pike(afraid): He told me he'd put down who was in the room.
+@goto cost_room
+
+=== cost_alone
+pike(neutral): His own bloody name, for a start.
+@goto cost_room
+
+=== cost_room
+pike(afraid): I signed the report. You can have me for that. I didn't arrange the pier.
+rook(thinking): Who was there?
+pike(neutral): Coyle. Sam. The mayor. Coyle told them when Ada was meeting Kit.
+pike(neutral): The mayor said, "Ada can't make that meeting."
+* Did he stay? -> cost_left
+* What did he mean? -> cost_meant
+
+=== cost_meant
+pike(neutral): I can give you what the mayor said. If you want what he meant you'll have to go back up there.
+rook(thinking): Did he stay?
+@goto cost_left
+
+=== cost_left
+pike(neutral): No. I walked him downstairs. I didn't go back in.
+@set cost_pike
+> Rook looks down. They've written Kit's name twice.
+rook(thinking): Coyle told them exactly when Kit was due at the pier?
+pike(neutral): Right down to the minute.
+rook(thinking): Will you put that in writing?
+> Pike takes a fresh sheet. He puts the finding beside it and copies the date.
+pike(neutral): Give me a minute. I want to get the order right.
+@sound pen
+> Pike signs the page and lifts the receiver.
+pike(neutral): Ferry desk, please. I need two officers at the slip. Possible false claims on a shipment out of the lower ward.
+@end
+
+=== cost_choice
+> Kit makes room for Rook on the bench by the phone.
+rook(neutral): Pike was there when Coyle gave them the time you were meeting Ada.
+kit(neutral): He asked how long I'd be. I told him it was only as far as the end of the pier.
+> Kit rubs the crease in the list with her thumbnail.
+kit(neutral): All that time I kept thinking if I asked him again he'd change his mind.
+* You had every reason to ask. -> cost_reason
+* Sit beside her and wait. -> cost_handkit
+
+=== cost_reason
+kit(neutral): I know. I wish I'd just gone.
+rook(neutral): He was your boss, Kit. You should've been able to tell him.
+@goto cost_together
+
+=== cost_handkit
+> Kit and Rook sit shoulder to shoulder.
+kit(neutral): Stay a bit, will you?
+rook(neutral): Of course.
+@goto cost_together
+
+=== cost_together
+kit(worried): Can you do the talking if the phone goes? Just till I get my voice back.
+rook(neutral): I'll take it.
+> Kit has drawn six boxes on an envelope. Pip has a paw over the last two.
+kit(neutral): Pip. I can't tell if I've rung them.
+@sound telephone
+@pose cost answer
+> Pip lets go. The phone rings. Rook picks up.
+rook(neutral): Oh. No, of course you can't. I'll tell Kit.
+@pose cost hang_up
+rook(neutral): Their little girl's ill. They can't take one tonight.
+> Kit crosses out a name and counts again.
+kit(neutral): Four. Two at the independent pen and two with families. That's four I can promise you.
+* What happens to the other two? -> cost_night
+* Who else can we ask? -> cost_crew
+
+=== cost_night
+kit(neutral): The practice said I can stay up with them. The little one's got drops due at two anyway.
+rook(thinking): And if we ring the crew?
+kit(neutral): They can take both. They've got the old net loft ready.
+@goto cost_risk
+
+=== cost_crew
+kit(neutral): The crew can take two in the net loft. Otherwise I'm up all night with them at the practice.
+rook(thinking): They said you could stay?
+kit(neutral): As long as I bring my own tea.
+@goto cost_risk
+
+=== cost_risk
+@set cost_beds
+rook(thinking): Can we get the crew round the back?
+kit(neutral): Coyle can see the whole yard from his window. As soon as they come through that gate he'll be off.
+rook(neutral): If we follow the van, we can catch him with the books at the slip. Pike's sending someone.
+kit(neutral): You'll have to get past his handlers on your own. And then there's Coyle.
+rook(thinking): What if we stay here?
+kit(neutral): The lads will help with the handlers. We can get all six out before the van comes.
+kit(neutral): We'll still have to get past the foreman. But the little one won't have to ride all the way down those cobbles.
+@goto cost_decision
+
+=== cost_decision
+kit(neutral): I've got the number here. Shall I ring?
+* Ring the crew. Get all six out now. -> cost_alert
+* Follow the van. Catch Coyle. -> cost_follow
+* Give me a minute. -> cost_pause
+
+=== cost_pause
+> Kit sets the phone between them. Wick settles against Rook's knee.
+wick(neutral): I'd like to go with you. Whichever way.
+* Check the places again. -> cost_again
+* I'm ready. -> cost_decision
+
+=== cost_again
+kit(neutral): Four beds either way. The crew can take the last two now. If we wait for Coyle, those two spend the night at the practice.
+@goto cost_decision
+
+=== cost_alert
+@set cost_crew
+@set cost_decided
+kit(neutral): It's me. Bring the long boards. The short ones won't reach.
+@end
+
+=== cost_follow
+@set cost_van
+@set cost_decided
+rook(neutral): Wait for the van to turn. We'll cut down to the slip.
+@end
+
+=== cost_ramp
+@if cost_met_handlers -> cost_first
+@set cost_met_handlers
+@if cost_van -> cost_slip
+> At the ward, the crew lay a ramp over the steps. Upstairs, Coyle's blind snaps shut.
+handler(neutral): Take those up. We've got a van coming in.
+kit(neutral): You'll have to wait. I've got one coming out.
+@pose cost stamp
+> A Rivetusk plants both front feet on the ramp and stamps twice.
+crew_member(neutral): Give us a shout and we'll hold this end for you.
+@goto cost_first
+
+=== cost_slip
+> The van's parked at the ferry slip. Coyle has three ledgers under his arm.
+wick(neutral): Look who's guarding the van.
+> Kit stands between the handler and Rook.
+handler(neutral): You two. Away from the van.
+@pose cost stamp
+> Rivetusk stamps twice on the concrete.
+wick(alert): There's just us. Watch his feet.
+@goto cost_first
+
+=== cost_first
+@pose cost settle
+wick(alert): Two stamps. Get ready for the charge.
+* Face the handlers. -> cost_engage
+* Check the party first. -> cost_prepare
+
+=== cost_prepare
+wick(neutral): I'll wait here.
+@end
+
+=== cost_engage
+@if cost_van -> cost_van_fight
+@battle cost_crew
+
+=== cost_van_fight
+@battle cost_van
+
+=== cost_loss
+wick(neutral): Let me get my breath. I'll be all right.
+@goto cost_retry
+
+=== cost_withdraw
+rook(neutral): Back up, Wick. Let's get our feet under us.
+@goto cost_retry
+
+=== cost_retry
+@if cost_van -> cost_slip_retry
+> Everyone recovers. Kit stays by the gate.
+@end
+
+=== cost_slip_retry
+> Everyone recovers. Kit waits at the slip.
+@end
+
+=== cost_crew_win
+@goto cost_cleared
+
+=== cost_van_win
+@goto cost_cleared
+
+=== cost_cleared
+@set cost_clear
+@heal
+@if cost_van -> cost_fence
+> The crew carry five down the ramp. Kit kneels by the sixth.
+kit(neutral): He's wedged himself in the back. Take that end and keep it level.
+> A car pulls away up the hill. The crew member watches it go.
+crew_member(neutral): That's Coyle's. Shall I go after him?
+rook(neutral): We've still got one in here. Stay with Kit.
+@end
+
+=== cost_fence
+> Kit counts all six inside the fenced waiting area. Wick drinks from a tap.
+kit(neutral): Go on. I can shut the gate from here.
+> Down the slip, Coyle is trying to fit the books into a canvas bag.
+@end
+
+=== cost_finale
+@if cost_met_owner -> cost_fight2
+@set cost_met_owner
+@if cost_van -> cost_boss
+@sound creak
+> The foreman swings the yard gate against the end of the ramp.
+foreman(neutral): He told me every one of those goes on the van. I signed for six.
+rook(neutral): Come and count them, then. You'll see where they're going.
+foreman(neutral): If six don't go on that van, I'm the one who answers for it.
+@goto cost_fight2
+
+=== cost_boss
+coyle(neutral): Here. Take the top one. Every penny the ward cost me, right back to the first year.
+* I'll take the one underneath. -> cost_books
+* How much did W18 earn you? -> cost_ear
+
+=== cost_books
+> Coyle tucks the bottom book under his arm.
+coyle(neutral): That's got people's names in it.
+@goto cost_fight2
+
+=== cost_ear
+coyle(neutral): Nine a night. By the time you've paid for the drops you're down to six.
+rook(neutral): You claimed for a family to do that.
+@sound paper_soft
+> Coyle pulls the bag shut.
+@goto cost_fight2
+
+=== cost_fight2
+@if cost_van -> cost_challenge
+wick(alert): They keep covering each other. We need to break their guard.
+* Face the foreman. -> cost_foreman_fight
+* Check the party first. -> cost_prepare
+
+=== cost_foreman_fight
+@battle cost_foreman
+
+=== cost_challenge
+wick(alert): Watch where he points. They'll both go for the same one.
+* Face Coyle. -> cost_coyle_fight
+* Check the party first. -> cost_prepare
+
+=== cost_coyle_fight
+@battle cost_coyle
+
+=== cost_foreman_win
+@heal
+> The gate opens. Kit and the crew bring the last carrier through together.
+kit(neutral): There. You can put him down now.
+@set cost_escaped
+> Kit takes the foreman's sheet and signs for all six.
+@goto cost_settle
+
+=== cost_coyle_win
+@heal
+> Two officers come down the slip. One takes Coyle by the arm. The other opens the bag in front of Rook.
+rook(neutral): Count them before you go. There should be three.
+@set cost_caught
+> The officer lays out three books on the bonnet and writes down each title.
+@goto cost_settle
+
+=== cost_settle
+@card That evening
+@if cost_van -> cost_practice
+@pose cost loft
+@sound bedding
+> In the net loft, a woman from the crew unfolds a blanket from home. Two carriers sit side by side. Kit opens the catches.
+kit(neutral): Four settled before we got here. These are the last two.
+@pose cost nose
+> A nose appears. Wick backs up to give it room.
+rook(neutral): They've put Coyle's picture up at the ferry. Nobody knows where he's gone.
+kit(neutral): Could you see from the gate?
+* I saw his car. -> cost_car
+* I could've sent someone after him. -> cost_stay
+
+=== cost_car
+kit(neutral): I heard it. I was halfway down the ramp.
+@goto cost_loft
+
+=== cost_stay
+kit(neutral): You left me somebody to hold the other end. I needed both hands.
+@goto cost_loft
+
+=== cost_loft
+@pose cost foot
+> The little one steps onto the blanket, turns twice and lies down on the woman's foot.
+kit(neutral): She's on first watch. I've shown her how to do his drops at two.
+wick(neutral): The woman's taken her shoes off. She knows.
+@goto cost_finish
+
+=== cost_practice
+@pose cost practice
+@sound clock_wind
+> At the practice, Kit sets an alarm for two. Two little ones sleep by the open carriers beside the radiator.
+kit(neutral): The pen driver brought us here from the slip. The families picked theirs up at the gate. All four are in bed.
+rook(neutral): They've taken Coyle in. They've got the books too.
+kit(neutral): Good.
+@pose cost drops
+> Kit tries to peel the seal off the eye drops. Her fingernail keeps slipping.
+* I'll take the first watch. -> cost_watch
+* Hold out a hand for the bottle. -> cost_seal
+
+=== cost_watch
+kit(neutral): You've been up since before dawn.
+rook(neutral): I'll be fine till two. Give me your chair.
+@pose cost watch
+> Kit sets the bottle beside the alarm.
+@goto cost_fix
+
+=== cost_seal
+@pose cost pass
+> Kit hands over the bottle. Rook turns it under the lamp.
+rook(thinking): You want me to do the drops?
+kit(neutral): Could you get the top off for me?
+@pose cost seal
+> Rook breaks the seal.
+@goto cost_fix
+
+=== cost_fix
+@pose cost chair
+@sound creak
+> Kit checks the alarm once more. Rook pulls up a chair.
+kit(neutral): Wake me at two. I want to do it myself.
+wick(neutral): I'd set another alarm.
+@goto cost_finish
+
+=== cost_finish
+@pose cost chin
+> Kit reaches down without looking. Wick puts her chin in Kit's hand.
+@beat 900
+@set chapter_seven_done
+@card End of Chapter 7   /   The Cost of Truth
+@end
+
+=== cost_hint
+@if cost_clear -> cost_hint_final
+@if cost_decided -> cost_hint_ramp
+@if cost_pike -> cost_hint_kit
+@if cost_finding -> cost_hint_pike
+@if cost_manifest -> cost_hint_silas
+@if cost_told -> cost_hint_office
+@if cost_timber -> cost_hint_kit
+@if cost_testimony -> cost_hint_records
+@if cost_started -> cost_hint_pier
+wick(neutral): Can we go home now?
+rook(neutral): We can stop by the kennels on the way.
+@end
+
+=== cost_hint_pier
+wick(neutral): The tide board. By the pier steps.
+@end
+
+=== cost_hint_records
+wick(neutral): Three eighteen. Can we get the white one at County Records now?
+@end
+
+=== cost_hint_kit
+wick(neutral): Kit's by the phone at the kennels.
+@end
+
+=== cost_hint_office
+wick(neutral): The driver's list should be at the weigh office.
+@end
+
+=== cost_hint_silas
+rook(neutral): I need to show the timber order to Harrow at County Records.
+@end
+
+=== cost_hint_pike
+wick(neutral): Pike's down on the quay.
+@end
+
+=== cost_hint_final
+@if cost_van -> cost_hint_slip
+wick(neutral): One more to get through the cannery gate.
+@end
+
+=== cost_hint_ramp
+@if cost_van -> cost_hint_slip
+wick(neutral): Kit needs us at the cannery steps.
+@end
+
+=== cost_hint_slip
+wick(neutral): Down to the ferry slip. Come on.
+@end
+
+=== cost_kit
+@if chapter_seven_done -> cost_home
+@if cost_decided -> cost_hint_ramp
+kit(neutral): I'll keep trying the families.
+@end
+
+=== cost_home
+@if cost_caught -> cost_home_slip
+wick(neutral): Think that woman's got her shoes back yet?
+@end
+
+=== cost_home_slip
+wick(neutral): You set the second alarm, didn't you?
+@end

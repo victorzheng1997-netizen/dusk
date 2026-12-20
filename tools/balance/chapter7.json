@@ -1,0 +1,34 @@
+{
+	"name": "Chapter 7",
+	"start": {"species": "wick", "level": 14},
+	"paths": {
+		"Minimal floor (Alert the crew)": [
+			{"join": "gull", "level": 13},
+			{"fight": "cost_crew"},
+			{"heal": true},
+			{"fight": "cost_foreman"}
+		],
+		"Minimal floor (Follow the van)": [
+			{"join": "gull", "level": 13},
+			{"fight": "cost_van"},
+			{"heal": true},
+			{"fight": "cost_coyle"}
+		],
+		"With Tug and Moss (Alert the crew)": [
+			{"join": "gull", "level": 14},
+			{"join": "breakwater", "level": 14},
+			{"join": "cairnram", "level": 14},
+			{"fight": "cost_crew"},
+			{"heal": true},
+			{"fight": "cost_foreman"}
+		],
+		"With Tug and Moss (Follow the van)": [
+			{"join": "gull", "level": 14},
+			{"join": "breakwater", "level": 14},
+			{"join": "cairnram", "level": 14},
+			{"fight": "cost_van"},
+			{"heal": true},
+			{"fight": "cost_coyle"}
+		]
+	}
+}

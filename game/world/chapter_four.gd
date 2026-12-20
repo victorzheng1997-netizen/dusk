@@ -2,6 +2,7 @@ extends RefCounted
 ## The Fire. Chapter 3 owns the evening walk until the player accepts.
 ## Hearing checkpoints resume at the last question. Travel requests stay on the departing room.
 
+const Seven := preload("res://world/chapter_seven.gd")
 const Six := preload("res://world/chapter_six.gd")
 const Five := preload("res://world/chapter_five.gd")
 
@@ -9,6 +10,8 @@ const Five := preload("res://world/chapter_five.gd")
 static func destination(s: GameStateData) -> Dictionary:
 	if not s.has_flag("chapter_three_done"):
 		return {}
+	if s.has_flag("chapter_six_done"):
+		return Seven.destination(s)
 	if s.has_flag("chapter_five_done"):
 		return Six.destination(s)
 	if s.has_flag("trust_signed"):
@@ -95,6 +98,10 @@ static func scene_for(map: String, label: String) -> String:
 		return "fire_offer" if wick else ""
 	if s.has_flag("trust_signed"):
 		if s.has_flag("chapter_five_done"):
+			if s.has_flag("chapter_six_done"):
+				var seven := Seven.scene_for(map, label)
+				if seven != "":
+					return seven
 			var scene := Six.scene_for(map, label)
 			if scene != "":
 				return scene
@@ -127,6 +134,11 @@ static func scene_for(map: String, label: String) -> String:
 
 
 static func after_dialogue(room: Harbour, label: String) -> void:
+	if label.begins_with("cost_") or label == "knew_walk":
+		var next := Seven.destination(Game.state)
+		if not next.is_empty():
+			Game.post_notice(next.goal)
+		return
 	if label.begins_with("knew_"):
 		Six.after_dialogue(room, label)
 		return
