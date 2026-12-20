@@ -22,6 +22,9 @@ SHOOT_ARGS="--dev-flags=gull_befriended,lad_gone,chapter_six_done,cost_started" 
 SHOOT_ARGS="--dev-flags=gull_befriended,lad_gone,chapter_six_done,cost_started,cost_testimony,cost_timber,cost_told,cost_manifest,cost_finding,cost_pike,cost_decided,cost_van" tools/shoot.sh tools/shots/cost_slip.json build/cost-slip
 tools/shoot.sh tools/shots/cost_loft.json tools/shots/cost_practice.json build/cost-endings
 
+# Chapter 8. Council table, time cards and testimony.
+SHOOT_ARGS="--dev-flags=fund_request,chapter_two_done,chapter_three_done,chapter_four_done,chapter_five_done,chapter_six_done,chapter_seven_done,trust_signed,fire_started,gull_befriended,lad_gone,cost_started,cost_crew,cost_escaped,light_started,service_done,homecoming,ada_key" tools/shoot.sh tools/shots/last_light.json build/last-light
+
 # Multiple shots in one Godot launch (pays start-up once)
 tools/shoot.sh shot_a.json shot_b.json build/batch
 ```

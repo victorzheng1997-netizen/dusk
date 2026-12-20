@@ -184,12 +184,19 @@ func _simulate(players: Array, rng_seed: int) -> Dictionary:
 	return out
 
 
+func _starter(data: Dictionary, species: String) -> Creature:
+	var c := Creature.create(species, int(data.level))
+	if data.has("xp"):
+		c.gain_xp(int(data.xp) - c.xp)
+	return c
+
+
 func _play(path: String, habit: String, player: String, out: Dictionary) -> void:
-	var party := [Creature.create(route.start.species, int(route.start.level))]
+	var party := [_starter(route.start, route.start.species)]
 	for step: Dictionary in route.paths[path]:
 		match step.keys()[0]:
 			"join":
-				party.append(Creature.create(step.join, int(step.level)))
+				party.append(_starter(step, step.join))
 			"heal":
 				_heal(party)
 			"rest":
@@ -205,7 +212,7 @@ func _play(path: String, habit: String, player: String, out: Dictionary) -> void
 				var id: String = step.values()[0]
 				var first := {}
 				for attempt in MAX_TRIES:
-					var r := _fight(id, party, player, step.has("befriend"))
+					var r := _fight(id, party, player, step.has("befriend"), step.get("confront", true))
 					if attempt == 0:
 						first = r
 					first.tries = attempt + 1
@@ -249,13 +256,13 @@ func _choose_moves(c: Creature) -> void:
 	c.moves = picked
 
 
-func _fight(id: String, party: Array, player: String, friend: bool) -> Dictionary:
+func _fight(id: String, party: Array, player: String, friend: bool, confront := true) -> Dictionary:
 	for c: Creature in party:
 		_choose_moves(c)
 	var b := GameData.battle(id)
 	var r := BattleRules.create(b, party, rng.randi())
 	r.events_on = false
-	r.can_confront = not b.get("confront", {}).get("ways", []).is_empty()
+	r.can_confront = confront and not b.get("confront", {}).get("ways", []).is_empty()
 	# How close it came, read at the end of every round, before the breather
 	# a win gives (which also stands up anyone who fainted).
 	var low := 1.0

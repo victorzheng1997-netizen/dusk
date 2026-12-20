@@ -145,10 +145,14 @@ func _seat_pair() -> void:
 
 
 func before_dialogue(label: String) -> void:
-	# Look in through the glass before cutting to the pair at the desk.
 	if label == "fire_corridor":
-		room.rook.hide()
-		room.wick.hide()
+		room.rook.position = Vector3(3.18, 0, -1.53)
+		room.wick.position = Vector3(2.05, 0, -1.46)
+		room.wick.input_override = Vector2.ZERO
+		room.acting._face(room.rook, "left")
+		room.acting._face(room.wick, "right")
+		room.rook.reset_physics_interpolation()
+		room.wick.reset_physics_interpolation()
 	elif label in ["fire_hearing", "fire_after_tape"]:
 		_seat_pair()
 	if label in ["fire_notebook", "fire_lane", "fire_door", "fire_bakery"]:

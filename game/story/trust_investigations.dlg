@@ -466,8 +466,8 @@ lane(neutral): Lane. That's me. You've got the quay and the ward on the same she
 @goto trust_nell_sheet_ask
 
 === trust_nell_sheet_ask
-> 14 August. J. Aldridge, 6 am to 6 pm. T. Lane, 6 pm to 6 am.
-> M. Croft, 6 pm to 6 am. R. Shaw, 6 am to 6 pm. Which two worked the night?
+@pose paper august_shifts
+> Which two worked the night of 14 August?
 * J. Aldridge and T. Lane. -> trust_nell_sheet_day
 * T. Lane and M. Croft. -> trust_nell_sheet_right
 * M. Croft and R. Shaw. -> trust_nell_sheet_morning
@@ -483,6 +483,7 @@ lane(neutral): Shaw didn't set foot in the yard till morning. Look for the night
 @goto trust_nell_sheet_ask
 
 === trust_nell_sheet_right
+@pose paper clear
 @set trust_nell_counter_done
 > Both Lane and M. Croft worked 6 pm to 6 am on 14 August. Rook copies the sheet.
 > Beside Croft's name there's a stamp. "Emergency treatments at Greyhallow Practice."
@@ -523,7 +524,7 @@ lane(neutral): Greyhallow Practice kept a daybook for Croft's emergency night ca
 === trust_nell_practice
 @if trust_nell_done -> trust_nell_practice_done
 @if trust_nell_page_found -> trust_nell_compare
-@if trust_nell_practice_open -> trust_nell_dates
+@if trust_nell_practice_open -> trust_nell_august
 @set trust_nell_practice_open
 vet(neutral): Back again? Is Wick all right?
 rook(neutral): She's fine. I'm hoping you still keep the old emergency daybooks. Ten years back.
@@ -532,26 +533,7 @@ vet(neutral): My predecessor kept every one of those in the back cupboard. Wait 
 @sound page
 > The vet sets a dusty cloth-bound ledger open on the counter.
 vet(neutral): Shout if the handwriting's hard to read. I've a terrier to check out back.
-@goto trust_nell_dates
-
-=== trust_nell_dates
-> Emergency treatment daybook, ten years ago. Choose the date from the shift sheet.
-* Turn to 12 July. -> trust_nell_july
-* Turn to 14 August. -> trust_nell_august
-* Turn to 29 August. -> trust_nell_late
-* Step away for now. -> trust_step_away
-
-=== trust_nell_july
-@sound page
-> 12 July. Working spaniel, split pad. No entry from Coyle's Works.
-rook(thinking): Wrong month. Check the date on the shift sheet.
-@goto trust_nell_dates
-
-=== trust_nell_late
-@sound page
-> 29 August. Towline graze on a harbour hound. Nothing from the works.
-rook(thinking): Two weeks too late. The search was 14 August.
-@goto trust_nell_dates
+@goto trust_nell_august
 
 === trust_nell_august
 @sound page

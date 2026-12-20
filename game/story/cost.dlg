@@ -389,12 +389,14 @@ kit(neutral): We'll still have to get past the foreman. But the little one won't
 @goto cost_decision
 
 === cost_decision
+@pose paper rescue_beds
 kit(neutral): I've got the number here. Shall I ring?
 * Ring the crew. Get all six out now. -> cost_alert
 * Follow the van. Catch Coyle. -> cost_follow
 * Give me a minute. -> cost_pause
 
 === cost_pause
+@pose paper clear
 > Kit sets the phone between them. Wick settles against Rook's knee.
 wick(neutral): I'd like to go with you. Whichever way.
 * Check the places again. -> cost_again
@@ -405,12 +407,14 @@ kit(neutral): Four beds either way. The crew can take the last two now. If we wa
 @goto cost_decision
 
 === cost_alert
+@pose paper clear
 @set cost_crew
 @set cost_decided
 kit(neutral): It's me. Bring the long boards. The short ones won't reach.
 @end
 
 === cost_follow
+@pose paper clear
 @set cost_van
 @set cost_decided
 rook(neutral): Wait for the van to turn. We'll cut down to the slip.

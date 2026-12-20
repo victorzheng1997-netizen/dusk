@@ -31,17 +31,73 @@ func test_three_errands_three_tickets_even_after_continue():
 	_play(s, "towel_bench")
 	for id in ["maplebur", "roseshore", "reedveil"]:
 		_play(s, "wild_" + id, [1])
-	_play(s, "quay_stall", [0,1])
+	_play(s, "quay_stall", [0,1,0])
 	T.ok(s.party[0].known.has("hold_fast"))
 	s = GameStateData.from_dict(s.to_dict())
 	T.ok(not s.has_flag("key_ticket"))
 	T.ok(s.has_flag("towel_ticket") and s.has_flag("count_ticket"))
-	_play(s, "quay_stall", [0,1])
+	_play(s, "quay_stall", [0,1,1,2])
 	T.ok(s.has_flag("towel_ticket"), "already learnt, no charge")
 	for i in 3:
 		s.party[0].hp = 1
 		_play(s, "quay_stall", [0,0])
 		T.eq(s.party[0].hp, s.party[0].max_hp() if i < 2 else 1, "two lunches left")
+
+
+func test_lessons_for_travelling_and_resting_friends():
+	var s := GameStateData.new()
+	for species in ["wick", "gull", "cairnram", "breakwater", "thistlehop"]:
+		s.welcome(Creature.create(species, 14))
+	for ticket in ["key", "towel", "count", "tide", "hedge", "steam"]:
+		s.set_flag(ticket + "_ticket")
+	_play(s, "quay_stall", [0, 1, 0])
+	for i in 5:
+		_play(s, "quay_stall", [0, 1, 0, 0])
+		s = GameStateData.from_dict(s.to_dict())
+		if i == 0:
+			_play(s, "quay_stall", [0, 1, 4, 2])
+			T.ok(s.has_flag("count_ticket"), "backing out keeps the ticket")
+	var friends := s.party + s.resting
+	for i in friends.size():
+		T.ok(["snatch", "downdraft", "pry", "shelter", "tailwind"][i] in friends[i].known)
+	T.ok(not s.has_flag("steam_ticket"), "all six spent")
+	T.eq(s.resting.size(), 1)
+
+
+func test_paid_hold_fast_keeps_its_equipped_slot_on_continue():
+	for replaced in ["black_flame", "low_growl"]:
+		var s := GameStateData.new()
+		s.party.append(Creature.create("wick", 12))
+		s.set_flag("key_ticket")
+		_play(s, "quay_stall", [0, 1, 1, 2])
+		T.ok(s.has_flag("key_ticket") and not s.has_flag("wick_hold_fast"))
+		_play(s, "quay_stall", [0, 1, 0])
+		T.eq(s.party[0].swap_move(replaced, "hold_fast"), "")
+		Game.save_path = SAVE
+		Game.state = s
+		T.eq(Game.save_now(), OK)
+		T.ok(Game.continue_game())
+		T.eq(Game.state.party[0].moves, s.party[0].moves)
+		T.eq(Game.state.party[0].known, s.party[0].known)
+		T.ok(not Game.state.has_flag("key_ticket"))
+	Game.save_path = previous_path
+	Game.state = old
+	for suffix in ["", ".prev", ".tmp"]:
+		if FileAccess.file_exists(SAVE + suffix):
+			DirAccess.remove_absolute(SAVE + suffix)
+
+
+func test_wild_rewards_survive_reload_and_stay_separate():
+	var s := GameStateData.new()
+	s.party.append(Creature.create("wick", 12))
+	var start: int = s.party[0].xp
+	s.encounter_reward("wild_tinclaw")
+	T.eq(s.party[0].xp, start + 85)
+	s = GameStateData.from_dict(s.to_dict())
+	T.ok(s.encounter_reward("wild_tinclaw").is_empty())
+	T.eq(s.party[0].xp, start + 85)
+	T.ok(not s.has_flag("tinclaw_befriended"))
+	T.ok(not s.encounter_reward("wild_haarmoth").is_empty())
 
 
 func _open(id: String) -> Harbour:

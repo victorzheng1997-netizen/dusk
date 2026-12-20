@@ -143,7 +143,8 @@ func test_fire_city_to_last_question():
 			rig._done()
 			return
 		T.eq(previous._next_options(room), ["fire_first", "fire_together"])
-		T.ok(not room.rook.visible and not room.wick.visible, "outside the glass")
+		T.ok(room.rook.visible and room.wick.visible, "both visible at the door")
+		T.ok(room.rook.position.x > 1.8 and room.wick.position.x > 1.8, "clear of the desk until the choice")
 		room.dialogue.choose(1 if bread else 0)
 		T.eq(previous._next_options(room), ["hearing_tape"])
 		T.ok(room.rook.visible and room.wick.visible, "inside the interview room")
@@ -175,6 +176,7 @@ func test_fire_city_to_last_question():
 		await rig._play(room, plan)
 		T.eq(plan, [])
 		T.ok(Game.state.has_flag("fire_heard"))
+		T.ok(not SaveSystem.load_state(Game.save_path).has_flag("fire_heard"), "fade keeps the last hearing checkpoint")
 		room = await previous._after_fade(rig)
 		T.eq(room.map_id, "fire_city")
 		await rig._play(room, [])

@@ -2,6 +2,22 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Campaign beta 1 | 20 December 2026
+
+The first full campaign beta includes both rescue routes through Home. After Neon and Opus reviewed the campaign, Astra revised the hearing, the witness follow-up, Grace’s lead on Nell, the lesson stall and Chapter 7 scaling. Continue preserves equipped lessons. Old unpaid van saves pay Wick and Gull once because the save does not date optional recruits.
+
+## Chapter 8 and Home second review | 20 December 2026
+
+Astra revised the Records and marsh detours after Neon and Opus replayed both routes. The escort faces the quay in uniform. Wick sleeps away from the door. Continue repeats the walk directions, which clear on arrival or skip. Western sunlight fades over the quay before the evening lamp and reflections return.
+
+## Chapter 8 and Home review fixes | 20 December 2026
+
+After Neon and Opus played both routes, Astra fixed the cottage phone, Kit’s location, Sam’s response and the ledger. The vote, landing, kitchen and final light have new staging with existing art. The walk takes a deliberate hold to skip. Replays keep the completion label. The campaign bots walk to both ends of the bench.
+
+## Chapter 8 and Home | 20 December 2026
+
+Astra integrated [The Last Light and Home](story/chapter-8-preproduction.md#first-godot-build). Neon and Opus drafted and played the rehearsal. Opus revised the Godot script and Neon reviewed the world integration. The pier saves each accepted argument, both landing outcomes reach the kennel desk and the walk can be replayed. The campaign bots now continue from Chapter 7 through Home. [Integration tests](../game/tests/integration/test_last_light.gd) cover interruptions, choices and both routes.
+
 ## Chapter 7 review fixes | 19 December 2026
 
 Opus and Neon reviewed both paths twice. The white ticket carries staff number 14, Kit checks the tags she copied, and older saves without a window choice skip the callback. Calling the crew avoids the van journey and gives the little one someone to do the drops. The four encounters keep their existing arenas. Rescue props clear the combat lanes, Rivetusk returns on a retry and the camera returns to the conversation. The ending transition covers the daytime map before returning Rook to the same place in evening light.

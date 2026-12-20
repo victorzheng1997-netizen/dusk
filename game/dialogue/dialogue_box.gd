@@ -58,6 +58,7 @@ var _beat_left := 0.0
 var _plain := ""
 ## How far the words are raised to leave room for the choices.
 var _lift := 0.0
+var _backing: TextureRect
 var _voice_pitch := 0.0
 var _voice_wait := 0.0
 var _voiced := 0
@@ -279,6 +280,8 @@ func _next() -> void:
 
 
 func _show(speaker: String, mood: String, text: String) -> void:
+	_backing.position = DialogueLayout.SHADE.position
+	_backing.size = DialogueLayout.SHADE.size
 	_marker.hide()  # The old line may have advanced after this frame’s UI update.
 	var info := GameData.speaker(speaker) if speaker != "" else {}
 	_name.text = GameData.speaker_name(speaker, Game.state) if speaker != "" else ""
@@ -446,6 +449,10 @@ func _show_choices(options: Array) -> void:
 	for part: Control in [_text, _name, _rule]:
 		part.position.y -= more
 	_lift += more
+	# Keep the top line of long menus readable against daylight.
+	var extension := maxf(0.0, _lift * 1.6)
+	_backing.position.y = DialogueLayout.SHADE.position.y - extension
+	_backing.size.y = DialogueLayout.SHADE.size.y + extension
 	_choices.position = Vector2(_text.position.x, _words_end() + CHOICE_GAP)
 	_choices.size = Vector2(DialogueLayout.COLUMN, _choices_height(options))
 	_choices.visible = true
@@ -647,7 +654,8 @@ func _build() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
-	_root.add_child(_shade())
+	_backing = _shade()
+	_root.add_child(_backing)
 	for left: bool in [true, false]:
 		_slots[left] = _portrait_slot(left)
 	_text = RichTextLabel.new()

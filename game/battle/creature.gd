@@ -189,7 +189,7 @@ static func from_dict(d: Dictionary) -> Creature:
 ## and anyone with room learns what their level now gives them. Anything their
 ## level has earned since is theirs, and new to the player.
 func _catch_up(saved: Array[String], knew: Array[String], fresh: Array[String]) -> void:
-	if species_id == "wick" and "hold_fast" in saved:
+	if species_id == "wick" and "hold_fast" in saved and not "hold_fast" in knew:
 		saved.erase("black_flame")
 		saved[saved.find("hold_fast")] = "black_flame"
 	for id in known:

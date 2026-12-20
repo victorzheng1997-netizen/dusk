@@ -52,9 +52,8 @@ func begin(label: String) -> void:
 	elif label in ["fire_street", "fire_bakery", "fire_lane", "fire_steps", "fire_evening", "trust_offer", "trust_goodnight"]:
 		_pair(false, true, 17.0, 26.0)
 	elif label == "fire_corridor":
-		_face(_rook, "down")
 		_framed = true
-		_rig.cut_story(Vector3(0, 0.82, -0.82), 57, 8.5)
+		_rig.cut_story(Vector3(2.52, 0.42, -1.08), 19, 11.5)
 	elif label in ["fire_hearing", "fire_after_tape"]:
 		_face(_rook, "down")
 		_close_up(Vector3(-0.85, 0.41, -0.48), 25, 15.5)

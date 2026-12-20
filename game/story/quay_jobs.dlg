@@ -88,7 +88,7 @@ rook(warm): That's a very good beak.
 @goto stall_menu
 
 === stall_menu
-> A ticket buys lunch for the whole party or a lesson for Wick. Jobs are posted on the board west of here.
+> A ticket buys lunch for the whole party or a lesson. Jobs are posted on the board west of here.
 * Spend a ticket. -> stall_purse
 * Ask about practice bouts. -> quay_practice
 * Leave. -> jobs_end
@@ -104,21 +104,95 @@ rook(warm): That's a very good beak.
 @end
 
 === stall_goods
+> What would you like for your ticket?
 * Lunch and a rest. -> stall_lunch
-* Hold Fast for Wick. -> stall_lesson
+* [!wick_hold_fast] Hold Fast for Wick. -> stall_lesson
+* More lessons. -> stall_friends
 * Keep the ticket. -> jobs_end
 
+=== stall_friends
+> Only new lessons are listed. Friends at Ada's can learn too.
+* [lesson_available_gull] Downdraft for Gull. -> lesson_gull
+* [lesson_available_wick] Snatch for Wick. -> lesson_wick
+* [lesson_available_cairnram] Pry for Moss. -> lesson_cairnram
+* [lesson_available_breakwater] Shelter for Tug. -> lesson_breakwater
+* [lesson_available_thistlehop] Tailwind for Clover. -> lesson_thistlehop
+* Back to the stall. -> stall_menu
+
+=== stall_known
+> Already learnt. Rook keeps the ticket.
+@goto stall_menu
+
+=== lesson_gull
+@if lesson_gull -> stall_known
+> Downdraft. Hit a weakened foe harder.
+* Spend a ticket. -> teach_gull
+* Back to lessons. -> stall_friends
+
+=== teach_gull
+@set lesson_gull
+@learn gull downdraft
+@goto stall_equipment
+
+=== lesson_wick
+@if lesson_wick -> stall_known
+> Snatch. Break through a brace.
+* Spend a ticket. -> teach_wick
+* Back to lessons. -> stall_friends
+
+=== teach_wick
+@set lesson_wick
+@learn wick snatch
+@goto stall_equipment
+
+=== lesson_cairnram
+@if lesson_cairnram -> stall_known
+> Pry. Expose an opponent.
+* Spend a ticket. -> teach_cairnram
+* Back to lessons. -> stall_friends
+
+=== teach_cairnram
+@set lesson_cairnram
+@learn cairnram pry
+@goto stall_equipment
+
+=== lesson_breakwater
+@if lesson_breakwater -> stall_known
+> Shelter. Brace the whole team.
+* Spend a ticket. -> teach_breakwater
+* Back to lessons. -> stall_friends
+
+=== teach_breakwater
+@set lesson_breakwater
+@learn breakwater shelter
+@goto stall_equipment
+
+=== lesson_thistlehop
+@if lesson_thistlehop -> stall_known
+> Tailwind. Build up effort.
+* Spend a ticket. -> teach_thistlehop
+* Back to lessons. -> stall_friends
+
+=== teach_thistlehop
+@set lesson_thistlehop
+@learn thistlehop tailwind
+@goto stall_equipment
+
 === stall_lesson
-@if wick_hold_fast -> known_lesson
+@if wick_hold_fast -> stall_known
+> Hold Fast. Wick braces and takes half damage this round.
+* Spend a ticket. -> teach_hold
+* Back to the stall. -> stall_menu
+
+=== teach_hold
 @set wick_hold_fast
 @learn wick hold_fast
 > Tobias puts a hand against Wick's shoulder. On the third try he has to move his own feet.
-@goto stall_pay
+@goto stall_equipment
 
-=== known_lesson
-wick(happy): Want to see me do it again?
-> Wick knows Hold Fast. Rook keeps the ticket.
-@end
+=== stall_equipment
+> Choose which moves to bring on the Party page. If all four slots are full, swap one out first.
+@goto stall_pay
 
 === stall_lunch
 @heal

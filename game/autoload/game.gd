@@ -124,6 +124,7 @@ func continue_game() -> bool:
 			s.facing = Vector2.DOWN
 	# Chapter 2 used to play out at the office ledger.
 	ChapterTwo.migrate(s)
+	preload("res://world/chapter_eight.gd").recover_walk(s)
 	if not has_map(s.map):
 		# A place on a map this build doesn't have means nothing in the
 		# harbour: keep the story and start at the spawn.

@@ -39,6 +39,7 @@ func test_knew_both_orders_and_continue():
 			questions.reverse()
 		await run._talk(rig, room, "knew_croft", questions + ["knew_croft_alone",
 				"knew_croft_wait" if reverse else "knew_croft_stairs", "knew_croft_saw", "knew_croft_possible"])
+		T.ok(not SaveSystem.load_state(Game.save_path).has_flag("knew_account"), "statement travels with the destination")
 		room = await run._arrive(rig, "grace_home")
 		room = await run._continue(rig, "at Grace's")
 		T.eq(room.map_id, "grace_home")
@@ -50,6 +51,7 @@ func test_knew_both_orders_and_continue():
 		await run._talk(rig, room, "knew_grace", ["knew_grace_partial" if reverse else "knew_grace_direct",
 				"knew_grace_arm" if reverse else "knew_grace_door"])
 		T.eq(Game.state.has_flag("knew_arm"), reverse)
+		T.ok(not SaveSystem.load_state(Game.save_path).has_flag("knew_told"), "Grace is still home in the last checkpoint")
 		# Either way out of the room goes straight to the works.
 		room = await run._arrive(rig, "cannery")
 		room = await run._continue(rig, "after telling Grace")

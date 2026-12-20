@@ -6,6 +6,19 @@ const WICK := ["lunge", "ember_flick", "low_growl", "black_flame"]
 const GULL := ["peck", "gust", "mourning_cry", "squall"]
 
 
+func test_rescue_reserve_scaling():
+	var b := GameData.battle("cost_coyle")
+	var pair := [Creature.create("wick", 15), Creature.create("gull", 14)]
+	var small := [Creature.create("haarmoth", 13), Creature.create("reedveil", 13)]
+	var big := [Creature.create("cairnram", 14), Creature.create("breakwater", 14)]
+	var base := BattleRules.create(b, pair, 1)
+	var light := BattleRules.create(b, pair + small, 1)
+	var heavy := BattleRules.create(b, pair + big, 1)
+	for id in ["e0", "e1"]:
+		T.ok(base.units[id].might < light.units[id].might and light.units[id].might < heavy.units[id].might)
+		T.ok(base.units[id].top < light.units[id].top and light.units[id].top < heavy.units[id].top)
+
+
 func _friend(species: String, level: int, moves: Array) -> Creature:
 	var c := Creature.create(species, level)
 	c.moves.assign(moves)

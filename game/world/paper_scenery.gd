@@ -669,7 +669,7 @@ func _interview() -> void:
 	_prop("archive_shelf", -3.64, 0, -2.52)
 	_prop("county_clock", 1.03, 1.82, -2.78)
 	_prop("room_plant", 3.94, 0, -2.44)
-	_prop("chair_ladder", 2.41, 0, -2.49)
+	_prop("chapel_door", 2.43, 0, -2.78).scale *= 0.72
 	_table(0, -1, 3.6)
 	_lamp(1.41, 0.83, -1.32, 2.25)
 	_prop("cottage_note", -0.43, 0.83, -0.72)

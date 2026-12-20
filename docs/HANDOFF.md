@@ -1,8 +1,12 @@
 # Handoff: Dusk
 
-Updated 19 December 2026, for any agent picking up the work. Read `AGENTS.md` first, then this page. It holds the current state only. What each piece of work added, and how, is in the [history](history.md), newest first. Add a dated section there when work lands and keep this page short. Trust the code and `git log` where either page disagrees with them.
+Updated 20 December 2026, for any agent picking up the work. Read `AGENTS.md` first, then this page. It holds the current state only. What each piece of work added, and how, is in the [history](history.md), newest first. Add a dated section there when work lands and keep this page short. Trust the code and `git log` where either page disagrees with them.
 
-## Now | 19 December 2026
+## Now | 20 December 2026
+
+- The first full campaign beta is tagged `beta-1`. Both rescue routes reach Home. A first-time controller playtest and a listening pass remain open.
+
+- Chapter 8, *The Last Light*, and *Home* have a [first playable build](story/chapter-8-preproduction.md#first-godot-build). Talk to Wick after Chapter 7, then meet Kit at the pier head and at the east landing. After the vote and landing, use the kennel books, meet Grace west of the pier and check the cups in the cottage. Walk west with Wick or hold Confirm to skip to the bench. Both rescues reach the ending. The Tuesday night commitment and final staging remain open for Vic’s review.
 
 - Chapter 7, *The Cost of Truth*, has a [first Godot build](story/chapter-7-preproduction.md#first-godot-build). After Grace's walk, use the kennel books or talk to Wick at the kennels. The two rescue routes each have two fights. Both reach `chapter_seven_done`. The five approved cast designs, Joss's guarded portrait, the net loft and the evening practice are in game. Vic's visual, listening and balance reviews remain open.
 - Chapter 6, *What Ada Knew*, is playable from start to finish (`chapter_six_done`), with Croft A art, the [lower ward set](../game/world/ward_set.gd), [character animations](../game/world/ward_motion.gd), the chapter sound pass, Opus's pacing pass and a Chapters 1 through 6 consistency pass (895 tests and all three playthrough bots passing). After Chapter 5 use the kennel books or talk to Wick at the kennels. Visit the washhouse door and use the books to make the call. County Records and the weigh office ledger work in either order. See the [route, staging and pacing decisions](story/chapter-6-preproduction.md#first-playable-in-godot). Vic's creative read and listening check remain open.

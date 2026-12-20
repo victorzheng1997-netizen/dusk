@@ -75,6 +75,8 @@ func swap(index: int, rested: int) -> bool:
 
 
 func chapter() -> int:
+	if has_flag("light_started"):
+		return 8
 	if has_flag("cost_started"):
 		return 7
 	if has_flag("knew_started"):
@@ -88,8 +90,17 @@ func chapter() -> int:
 	return 2 if has_flag("chapter1_complete") else 1
 
 
-## Experience for every friend, at Ada's or on the road, and what to tell the
-## player.
+## Repeat wild fights remain available for friendship and practice.
+func encounter_reward(id: String) -> PackedStringArray:
+	var battle := GameData.battle(id)
+	if battle.get("wild", false):
+		var paid := "reward_" + id
+		if has_flag(paid):
+			return PackedStringArray()
+		set_flag(paid)
+	return reward(BattleRules.reward(battle))
+
+
 func reward(amount: int) -> PackedStringArray:
 	var lines := PackedStringArray(["%s %d experience." % [party[0].own_name() + " gains" if party.size() == 1 else "Everyone gains", amount]])
 	var choose := false
@@ -206,6 +217,14 @@ static func from_dict(d: Dictionary) -> GameStateData:
 	for e in (said if said is Array else []):
 		if e is Dictionary and e.get("kind") in LOG_KINDS and e.get("text", "") is String and e.get("who", "") is String:
 			s.remember(e.kind, e.get("text", ""), e.get("who", ""))
+	# Old follow routes missed the driver award. Only Wick and Gull are
+	# guaranteed to have been present. Later recruits have no join dates.
+	if s.has_flag("followed_van") and s.has_flag("pen_open") and not s.has_flag("reward_marsh_driver") and not s.has_flag("marsh_driver_won") and not s.has_flag("battle_won"):
+		var amount := BattleRules.reward(GameData.battle("marsh_driver"))
+		for c: Creature in s.party + s.resting:
+			if c.species_id in ["wick", "gull"]:
+				c.gain_xp(amount)
+		s.set_flag("reward_marsh_driver")
 	s.catch_up_story_moves()
 	return s
 

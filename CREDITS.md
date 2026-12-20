@@ -70,8 +70,10 @@ listed here, people and models alike.
   including Rook's notes, battle observations and save compatibility tests.
   Additional portrait expressions, harbour cottages, shop signs, cat and gull
   animations, room finishes and furnishings, chapel pews and marsh banks.
+  Chapter 8 and Home integration, campaign revisions, save repairs and beta verification.
 - **Claude Opus 5.5** (Anthropic, `claude-opus-5-5`), via Claude Code in
-  T3 Code: original lead developer. Design docs and plans, initial game code and tests
+  T3 Code: Chapter 8 and Home development, dialogue and full campaign reviews.
+  Original lead developer. Design docs and plans, initial game code and tests
   (Godot/GDScript), the art tools and checkers, cleanup of art to the pixel
   grid and palette, lighting and look passes, and editing of dialogue.
   Party switching, wild encounters, battle menu and engine tests.
@@ -108,7 +110,8 @@ listed here, people and models alike.
   for enemy moves that don't hit. Rook's battle
   animations and Bellfry's portrait. Credited as
   co-author on the commits that contain its work.
-- **Gemini 4 Neon** (Google, via Antigravity): dev tools. The event-driven
+- **Gemini 4 Neon** (Google, via Antigravity): Chapter 8 and Home development,
+  full campaign playtests, balance and save reviews. Dev tools. The event-driven
   shot director, `tools/shoot.sh` (clips, stills and contact sheets from shot
   lists), `tools/setup.sh` and `tools/dev.sh`. Independent narrative reviews
   of the prologue and Chapter 1, including dialogue, scene continuity and

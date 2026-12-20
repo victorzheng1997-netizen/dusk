@@ -131,7 +131,8 @@ func test_lead_a_bill_vale_and_worker():
 		T.ok(menus[0].has("trust_bill_original"), "the comparison reopens where it was")
 		T.ok(Game.state.has_flag("trust_bill_paid"))
 
-		# Kit and Rook walk to Mrs Vale's house.
+		# No half-completed trip on disk during the fade.
+		T.ok(not SaveSystem.load_state(Game.save_path).has_flag("trust_bill_paid"))
 		room = await _arrive(rig, "vale_home")
 		T.ok(not room.dialogue.is_open(), "Mrs Vale's house opens quiet")
 		Game.state.log.clear()
@@ -252,13 +253,13 @@ func test_lead_c_both_orders_and_routes():
 			T.ok(Pages.people(Game.state).any(func(n): return n.id == "lane" and "blind spot" in n.text and "M. Croft" in n.text),
 					"%s: Lane's note has both finds" % why)
 
-			# The daybook: wrong dates, then 14 August, then step away.
+			# The daybook: straight to 14 August, then step away.
 			var room: Harbour = await rig._enter("practice")
 			Game.state.log.clear()
 			var menus := await _talk(rig, room, "missing_desk",
-					["trust_nell_july", "trust_nell_late", "trust_nell_august", "trust_step_away"])
-			T.eq(menus.size(), 4, "%s: date retries" % why)
-			T.ok(menus[3].has("trust_nell_k03"), "%s: 14 August opens the comparison" % why)
+					["trust_step_away"])
+			T.eq(menus.size(), 1, "%s: skip redundant date selection" % why)
+			T.ok(menus[0].has("trust_nell_k03"), "%s: 14 August opens the comparison" % why)
 			T.ok(Game.state.has_flag("trust_nell_page_found") and not Game.state.has_flag("trust_nell_done"))
 			T.ok(_said(NO_NELL), "%s: the page is silent about Nell" % why)
 

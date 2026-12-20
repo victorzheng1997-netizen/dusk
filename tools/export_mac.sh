@@ -168,7 +168,7 @@ PY
 # executable can run an external test script. The release template cannot.
 home="$stage/check-home"
 mkdir -p "$home/Library/Application Support"
-for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening City Resume Replay Legacy; do
+for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening City Resume Replay Home Legacy; do
 	set -- "$item"
 	frames=4200
 	case "$item" in
@@ -194,7 +194,7 @@ codesign --force --deep --sign - "$app" || die "signing failed"
 codesign --verify --deep --strict "$app" || die "the signature does not verify"
 
 cat > "$pkg/START HERE.txt" <<'TXT'
-DUSK  (Chapters 1 and 2)
+DUSK  (Prologue, Chapters 1 to 8 and Home)
 
 1. Drag Dusk.app somewhere, for example your Desktop.
 2. The first time, right-click Dusk.app and choose Open, then Open again.
@@ -219,13 +219,13 @@ In Options, select Resolution with the arrows and use left or right to
 change it. Native fills the available 16:9 area. Render scale changes
 the 3D world only. The panel shows both render and output sizes.
 
-Choose New Game to start at five in the morning with Ada and the puppies.
-Walk up to the bottles and press J. At eight, find the bus ticket in
-Ada's kitchen. Face the front door by the boots and press J to leave.
+Choose New Game to start the prologue. Walk to the star by Ada and
+press J. After the five o'clock feed, find the bus ticket in Ada's
+kitchen. Face the front door by the boots and press J to leave.
 
 There are three save slots. Continue opens the game you played last and
 Load lets you choose. New Game asks which slot to use. After finishing
-the prologue once, press K during the feed on a new run to skip to the
+the prologue once, press K during the opening on a new run to skip to the
 funeral.
 
 On your return, walk right, then up the path to the chapel. Press J
@@ -255,6 +255,10 @@ After the latch, examine the office ledger again and select Chapter 2.
 Walk home and follow the case file. County Records is west of the inn.
 The kennel gate is beside the cottage. Take the north boardwalk in
 the marsh to get to Marsh Road. Continue brings you back to your map.
+
+After Chapter 7, talk to Wick to start The Last Light. Join Kit at
+the pier, then head east to the ferry landing. The epilogue begins
+at the kennel desk. Talk to Wick again after Home to replay the walk.
 
 Is Dusk smooth on your Mac? Double-click "Check this Mac.command" (the
 first time, right-click it and choose Open). It takes five to ten minutes

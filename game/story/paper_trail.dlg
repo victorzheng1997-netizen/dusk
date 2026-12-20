@@ -69,7 +69,7 @@ harrow(neutral): You'll need a note from me.
 > Harrow takes a pad from his inside pocket. He writes with it balanced on his palm.
 harrow(fond): Your aunt used to bring a chair.
 rook(neutral): Where?
-harrow(fond): County records. There are three chairs in that corridor. If you're fourth, it's a long morning.
+harrow(fond): County records. There are two chairs by the door. If you're third, it's a long morning.
 > Harrow tears off the top sheet and offers it to Rook.
 @set fund_request
 harrow(neutral): Give them this when they open.
@@ -163,12 +163,12 @@ kit(neutral): I was on nights at Coyle's. I look after the animals.
 
 === paper_queue
 @pose paper queue
-> Morning. Three chairs outside county records. Kit's on the windowsill. Wick noses the empty chair beside her.
-wick(skeptical): What's wrong with this one?
+> Morning at County Records. Kit's by the noticeboard. Both chairs are empty.
+wick(skeptical): Kit's been here a while. I can smell her on both of them.
 @if asked_kit -> paper_apology
 @if kit_confided -> paper_warm
 kit(neutral): Rook, can I borrow your eyes a minute?
-> Kit smooths out a scrap of paper on her knee. The pencil's smudged.
+> Kit flattens a scrap of paper against her palm. The pencil's smudged.
 kit(neutral): Is that last one a two?
 rook(neutral): Yes. W42.
 kit(worried): I was hoping it was a nine. W49 did go home.
@@ -177,7 +177,7 @@ kit(worried): I was hoping it was a nine. W49 did go home.
 === paper_apology
 rook(concerned): I'm sorry I put you on the spot about the pier. Anyone could've heard us.
 kit(guarded): Sound carries on that lane. I've heard Pike from our yard.
-> Kit takes Rook to the far end of the corridor, out of earshot.
+> Kit lowers her voice.
 kit(sad): Ada wanted me there at midnight. I was at work. I do nights in Coyle's animal ward.
 @set kit_partial
 kit(worried): That's as far as I can go just now.
@@ -202,7 +202,7 @@ rook(neutral): What's happened to him?
 @goto paper_bed
 
 === paper_private
-> They step out into the empty courtyard. Kit lets the door shut.
+> Kit waits for the clerk to turn away.
 rook(concerned): Did you hear from Ada the night she died?
 kit(sad): She asked me to meet her at the end of the pier. Midnight. She didn't say why.
 @goto paper_tell
@@ -360,11 +360,11 @@ kit(neutral): I'll run home for my coat. Meet you at county records?
 @end
 
 === paper_courtyard_return
-> Kit holds the courtyard door for Rook. Inside, the clerk waves them over.
+> Kit folds the note away as the clerk waves them over.
 @goto paper_at_counter
 
 === paper_arrive
-> At county records, all three chairs are taken. Kit heads straight for the counter.
+> At County Records, Kit walks straight past the two chairs to the counter.
 @goto paper_at_counter
 
 === paper_at_counter
@@ -616,6 +616,8 @@ rook(warm): We've got till two to find him. Let's get on with it.
 @goto paper_worker
 
 === paper_worker
+@pose paper clear
+@beat 450
 @pose paper carbon
 > While they wait for the runner, a dock worker lays a creased carbon on the next ledge.
 worker(neutral): That's the day rate. I was out there all night.
@@ -873,16 +875,16 @@ kit(neutral): I'll go ahead through the marsh. The vans stop in the lay-by on Ma
 === paper_road
 @set paper_road
 @pose paper checkpoint
-> The van is stopped at the lay-by. The driver has a receipt against the steering wheel.
+> The driver stands beside the van in the lay-by, a receipt in his hand.
 kit(neutral): That's him. Show him this. I want it back.
 > Kit hands Rook the driver's copy and takes the footpath to the rescue pen, key in hand.
 @pose kit leave
-> The driver winds down his window.
+> The driver looks up from the receipt.
 driver(neutral): Mind the door. It comes open all the way or it doesn't come open at all.
 rook(neutral): Are you collecting from the marsh pen?
 driver(neutral): Yes, and I've got three more stops after that.
 @pose paper companion
-> His companion plants itself across the footpath behind Kit.
+> Beyond the van, his companion guards the path to the pen.
 driver(neutral): He keeps people off the loading path. You'll have to wait till I've signed.
 rook(wary): I need to get in there before you sign.
 * Show him the two collection dates. -> paper_papers
@@ -897,7 +899,7 @@ rook(neutral): Dispatch had W42 down as collected yesterday. Look who's on your 
 driver(neutral): Yesterday? I was on the other run yesterday.
 rook(wary): Have you seen him yet?
 driver(neutral): No. And if he isn't there, that's my name saying I've got him.
-> He pockets the unsigned receipt. His companion settles on the passenger seat.
+> He pockets the unsigned receipt. He calls his companion back.
 driver(neutral): Come on, then. We'll count him together.
 @reward marsh_driver
 > Kit's waiting at the end of the footpath with the gate key.
@@ -951,6 +953,7 @@ rook(neutral): That's enough, love. Come back.
 wick(alert): I can hear that loose bit on the back.
 > Wick takes the left path. Round the bend, the driver is getting out beside the loading gate.
 kit(neutral): Round here, Rook. I can get us in.
+@reward marsh_driver
 @goto paper_to_pen
 
 === paper_pen

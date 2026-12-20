@@ -18,7 +18,7 @@ extends RefCounted
 ##   @listen actor mood            a silent listener faces Rook until someone else speaks
 ##   @learn species move            every friend of that kind learns the move
 ##
-## Conditions also take party_full and seen_<species>, which DlgRunner reads from
+## Conditions also take party_full, lesson_available_<species> and seen_<species>, which DlgRunner reads from
 ## the party and the Field Guide.
 
 const ID := "[a-z_][a-z0-9_]*"

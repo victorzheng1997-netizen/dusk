@@ -5,7 +5,7 @@
 # Flags: hearing_marked (the owner underlined), fire_solved, fire_heard.
 
 === fire_corridor
-> Interview room 2. Through the glass Rook can see their report laid out on the table.
+> At the door of interview room 2, Rook stops.
 wick(comforting): Do you want me to go in first?
 * Yes, please. -> fire_first
 * We'll go in together. -> fire_together

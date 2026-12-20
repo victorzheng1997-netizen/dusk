@@ -61,6 +61,7 @@ var dev_args := PackedStringArray()
 
 var place: Place
 ## Chapter 2 on this map. Asked before the Place.
+const Eight := preload("res://world/chapter_eight.gd")
 const CostStage := preload("res://world/cost_stage.gd")
 const KnewStage := preload("res://world/knew_stage.gd")
 
@@ -115,6 +116,7 @@ func _ready() -> void:
 	if run_dialogue:
 		KnewStage.setup(self)
 		CostStage.setup(self)
+		Eight.setup(self)
 	preload("res://world/light_air.gd").dress(self)
 	if not run_dialogue:
 		return
@@ -181,6 +183,12 @@ func _add_screens() -> void:
 
 
 func arrive() -> void:
+	if map_id == "harbour" and Eight.walking():
+		if Game.state.has_flag("home_path"):
+			Eight.remind_walk(self)
+		else:
+			play_scene("light_walk")
+		return
 	if has_node("Prologue"):
 		$Prologue.arrive()
 	elif not ChapterThree.arrive(self) and not chapter_two.arrive():
@@ -241,9 +249,8 @@ func _restore_rook() -> void:
 	if not at.is_finite():
 		push_warning("saved position %s is no good, using the spawn" % state.position)
 		return
-	var look := Vector3(state.facing.x, 0, state.facing.y)
 	rook.global_position = at
-	rook.face_toward(at + look)
+	rook.face_direction(state.facing)
 	rook.reset_physics_interpolation()
 	# Her own place beside Rook, else in front or behind (the pier is narrow).
 	# Rook's own spot always has room for her.
@@ -253,7 +260,7 @@ func _restore_rook() -> void:
 		if spot.is_finite() and absf(spot.y - at.y) < 0.7:
 			wick.global_position = spot
 			break
-	wick.face_toward(wick.global_position + look)
+	wick.face_direction(state.facing)
 	wick.reset_physics_interpolation()
 	rig.global_position = rig._goal()
 	rig.reset_physics_interpolation()
@@ -299,6 +306,8 @@ func interact() -> bool:
 
 ## Use the same nearby target for the prompt and for confirming it.
 func _interaction_target() -> Dictionary:
+	if map_id == "harbour" and Eight.walking():
+		return {}
 	var best_label := ""
 	var best_d := INF
 	var best_actor: Walker = null
@@ -411,12 +420,15 @@ func _in_front(d: Vector2) -> bool:
 
 
 func step_on(body: Node3D, t: Trigger) -> void:
-	if body != rook or t.kind != "step" or Game.busy or not t.is_active(Game.state):
+	if (map_id == "harbour" and Eight.walking()) or body != rook or t.kind != "step" or Game.busy or not t.is_active(Game.state):
 		return
 	dialogue_requested.emit(t.dlg_label)
 
 
 func dialogue_pose(actor: String, pose: String) -> void:
+	if actor == "light":
+		Eight.pose(self, pose)
+		return
 	if actor == "fire" and pose in ["barney_home", "west_road", "fire_city", "fire_room", "fire_flat"]:
 		set_meta("fire_trip", pose)
 		return
@@ -470,6 +482,7 @@ func play_scene(label: String) -> void:
 	place.before_dialogue(label)
 	KnewStage.before_dialogue(self, label)
 	CostStage.before_dialogue(self, label)
+	Eight.before(self, label)
 	await dialogue.run(label)
 	# Hide the daytime map before returning its camera. Change maps only
 	# after all post-dialogue hooks and the autosave have completed.
@@ -484,9 +497,21 @@ func play_scene(label: String) -> void:
 		KnewStage.after_dialogue(self, label)
 	if label.begins_with("cost_"):
 		CostStage.after_dialogue(self, label)
+	var trip := Eight.after(self, label) if label.begins_with("light_") else []
+	if not trip.is_empty() or evening:
+		# Let the destination consume the next lead after its screens exist.
+		Game.notice_posted.disconnect(_show_notice)
 	await place.after_dialogue(label)
-	chapter_two.after_dialogue(label)
-	ChapterThree.after_dialogue(self, label)
+	var morning := chapter_two.after_dialogue(label)
+	if not morning.is_empty():
+		trip = morning
+	# Leave the previous checkpoint intact during the fade. The destination
+	# saves the new flags together with its own map and spawn position.
+	var story_trip := ChapterThree.after_dialogue(self, label)
+	if not story_trip.is_empty():
+		trip = story_trip
+	if not trip.is_empty() and Game.notice_posted.is_connected(_show_notice):
+		Game.notice_posted.disconnect(_show_notice)
 	if label == "trust_close" and Game.state.has_flag("chapter_five_done"):
 		Game.post_notice("Check the kennel books to start Chapter 6.")
 	if not finished_two and Game.state.has_flag("chapter_two_done"):
@@ -498,6 +523,12 @@ func play_scene(label: String) -> void:
 	encounters.see_off()
 	refresh()
 	cues.looked_at(label)
+	if not trip.is_empty():
+		var curtain := MapPassage.new()
+		curtain.name = "MapPassage"
+		get_tree().root.add_child(curtain)
+		curtain._change(self, trip)
+		return
 	Game.autosave()
 	if evening:
 		evening._change(self, [map_id, rook.global_position, rook.facing_vec, ""])
@@ -521,6 +552,9 @@ func _on_befriend(species: String, level: int) -> void:
 func _process(_delta: float) -> void:
 	if not run_dialogue or Game.busy:
 		return
+	if Eight.walking() and map_id == "harbour" and Game.state.has_flag("home_path"):
+		if Eight.walk_step(self, _delta):
+			return
 	if Input.is_action_just_pressed("confirm"):
 		interact()
 	elif Input.is_action_just_pressed("town_map"):

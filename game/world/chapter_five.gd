@@ -92,10 +92,10 @@ static func scene_for(map: String, label: String) -> String:
 	return ""
 
 
-static func after_dialogue(room: Harbour, label: String) -> void:
+static func after_dialogue(room: Harbour, label: String) -> Array:
 	var s := Game.state
 	if not s.has_flag("trust_signed"):
-		return
+		return []
 	if label == "trust_vale_visit" and s.has_flag("trust_vale_done"):
 		Game.post_notice("Head back to County Records.")
 	elif label == "trust_cards_kennels" and s.has_flag("trust_cards_family") and not s.has_flag("trust_cards_ear"):
@@ -113,13 +113,5 @@ static func after_dialogue(room: Harbour, label: String) -> void:
 	if room.has_meta("trust_trip"):
 		var to: String = room.get_meta("trust_trip")
 		room.remove_meta("trust_trip")
-		_travel(room, to)
-
-
-static func _travel(room: Harbour, to: String) -> void:
-	if to.is_empty():
-		return
-	var curtain := MapPassage.new()
-	curtain.name = "MapPassage"
-	room.get_tree().root.add_child(curtain)
-	curtain._change(room, [to, Vector3.INF, Vector2.UP, ""])
+		return [to, Vector3.INF, Vector2.UP, ""] if not to.is_empty() else []
+	return []

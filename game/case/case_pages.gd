@@ -47,6 +47,8 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			harrow = "His brother Sam approved two night ward posts for that summer. Only Croft was on the night sheet."
 		if s.has_flag("cost_finding"):
 			harrow = "Admitted Sam ordered the boards. Left that out of the finding blaming Pike alone."
+		if s.has_flag("light_vote"):
+			harrow = "Silas admitted leaving Sam out. County police have the daybook and are investigating both brothers and Pike."
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))
 	if s.has_flag("spoke_grace") or s.has_flag("grace_called") or s.has_flag("missing_grace_rang") or s.has_flag("missing_trust_done"):
 		var grace := "She kept my map. Last week Ada asked what Nell wore in her hair."
@@ -71,6 +73,8 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			grace = "She wants to see the yard gate for herself."
 		if s.has_flag("chapter_six_done"):
 			grace = "She marked the gate on the map she kept for ten years."
+		if s.has_flag("home_memorial"):
+			grace = "Grace chose the bench on the quay for Nell. She’ll decide on the words later."
 		notes.append(_person("grace", "From Nell's search", grace))
 	if s.has_flag("spoke_keeper") or s.has_flag("met_keeper") or file.has_clue("keepers_lamp"):
 		var keeper := "Brought flowers from his window box. Ada dug them up for him."
@@ -95,6 +99,8 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			kit = "In private, Kit confirmed she told Coyle when and where Ada would be."
 		if s.has_flag("knew_letter"):
 			kit = "Kit showed me a photograph of K72. Ada found his family before she died."
+		if s.has_flag("home_kit"):
+			kit = "Kit’s reopening for injured animals. I’m taking Tuesday nights." if s.has_flag("home_open") else "Kit’s calling each family before passing the list to the independent pen."
 		notes.append(_person("kit", "Helped at Ada's", kit))
 	if file.has_clue("working_late"):
 		notes.append(_person("lad", "Cannery crew",
@@ -152,6 +158,8 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			outcome += " All six settled. Coyle fled."
 		elif s.has_flag("cost_caught"):
 			outcome += " In custody with the books. Two at the practice."
+		if s.has_flag("light_vote"):
+			outcome += " Contract suspended."
 		notes.append(_person("coyle", "Lower ward", outcome))
 	if s.has_flag("knew_account"):
 		notes.append(_person("croft", "Ward attendant",
@@ -244,6 +252,11 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 			else:
 				quay += " East to the marsh."
 		notes.append(_place("harbour", "Greyhallow quay", quay))
+		if s.has_flag("paper_morning"):
+			var job := "Take jobs from the board west of the inn. Trade lunch tickets for lessons at the stall."
+			if s.has_flag("missing_started"):
+				job = "Free practice bouts by Ada’s bowl. Win tickets in matches or do jobs. Trade them for lessons at the stall by the inn."
+			notes.append(_place("quay_stall", "Quay stall", job))
 	var home := s.map in ["cottage", "bedroom"] or s.has_flag("homecoming") or file.has_clue("ada_note")
 	if home or s.has_flag("ada_key") or file.has_clue("changed_lock"):
 		var cottage := "My key won't turn. Kit was waiting by the corner of the cottage."
@@ -477,6 +490,8 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 		if not s.has_flag("trust_other_family_rang"):
 			var other := "by the school" if s.has_flag("trust_family_blue") else "above the bakery"
 			leads.kennels[2] += " Kit still has the number for the family %s." % other
+		if s.has_flag("home_kit"):
+			leads.kennels[2] = "The washhouse stays free for emergencies." if s.has_flag("home_open") else "Kit is handing the list to the independent pen."
 		if s.has_flag("knew_latch"):
 			leads.records[2] = "Sam approved a new latch for the yard gate. No fitting date on the claim."
 		elif s.has_flag("knew_called"):
@@ -500,6 +515,8 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 			if note.id == "marsh":
 				if s.has_flag("knew_account"):
 					note.text = "Croft saw Coyle carry Nell out of the yard towards the marsh path. Where he went after is still open."
+					if s.has_flag("home_memorial"):
+						note.text = "County police are searching the marsh path for Nell. Meet Grace at the gate at seven."
 				else:
 					note.text = "Lane lost sight of the steps on the walk to the bridge."
 	for id in leads:
@@ -508,5 +525,9 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 			notes.append(_place(id, lead[0], next.goal if where == id else lead[2]))
 	# Chapter 1's places carry the next step when it happens there.
 	for note in notes:
+		if note.id == "harbour" and s.has_flag("light_vote"):
+			note.text = "Grace chose the bench west of the pier for Nell." if s.has_flag("home_memorial") else "The independent pen and practice took over care."
+		if note.id == "cottage" and s.has_flag("home_walk"):
+			note.text = "I found Ada’s note under the lining of the biscuit tin."
 		if note.id == where and not leads.has(note.id):
 			note.text = next.goal

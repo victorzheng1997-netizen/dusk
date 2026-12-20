@@ -177,6 +177,9 @@ static func holds(state: GameStateData, condition: String) -> bool:
 		return not holds(state, condition.substr(1))
 	if condition.begins_with("clue_"):
 		return state.case_file.has_clue(condition.trim_prefix("clue_"))
+	if condition.begins_with("lesson_available_"):
+		var species := condition.trim_prefix("lesson_available_")
+		return state.knows(species) and not state.has_flag("lesson_" + species)
 	if condition.begins_with("seen_"):
 		return state.guide.pages(state).any(func(e): return e.id == condition.trim_prefix("seen_"))
 	if condition == PARTY_FULL:

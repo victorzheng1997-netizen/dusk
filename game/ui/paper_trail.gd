@@ -65,6 +65,13 @@ func display(cue: String) -> void:
 		j.rect(x, 70, 216, 1, Journal.RULE)
 		for row in range(1, rows.size()):
 			j.words(rows[row], x, 75 + (row - 1) * 21, 218, 21, 14, Journal.INK)
+	if cue in ["coat_hem", "coat_sewing"]:
+		var coat := TextureRect.new()
+		coat.texture = preload("res://art/world/props/cottage_coat.png")
+		coat.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		coat.position = Vector2(226, 74)
+		coat.scale = Vector2(0.875, 0.875)
+		page.add_child(coat)
 	if cue == "fire_mark":
 		j.rect(85, 115, 57, 2, Journal.WINE)
 	elif cue in ["fire_crossed", "fire_route", "fire_rota"]:
@@ -76,6 +83,15 @@ func display(cue: String) -> void:
 
 func _leaves(cue: String) -> Array:
 	match cue:
+		"coat_hem", "coat_sewing":
+			var edge := ["Inside the fold", "Yellow and white check", "Two rows of tiny stitches", "round the end."] if cue == "coat_sewing" else ["Bottom edge", "Something stiff between", "the lining and the wool."]
+			return [["Ada’s coat", "Small, even", "stitches under", "one long loop."], edge]
+		"august_shifts":
+			return [["14 August   /   Quay", "J. Aldridge    6 am to 6 pm", "T. Lane          6 pm to 6 am"],
+				["14 August   /   Ward", "M. Croft       6 pm to 6 am", "R. Shaw         6 am to 6 pm"]]
+		"rescue_beds":
+			return [["Ring the crew", "Four beds and two places", "in the net loft.", "Coyle can see us coming."],
+				["Follow the van", "Four beds. Two stay at", "the practice with Kit.", "Coyle takes the books."]]
 		"fire_report", "fire_mark":
 			return [["Night team’s copy", "The witness recognised", "the owner of the green coat", "leaving by the back stairs."],
 				["Witness interview", "Somebody came past me", "and went down the back stairs.", "I knew that green coat", "straight away."]]

@@ -1,5 +1,5 @@
 extends RefCounted
-## Players take Chapters 1 to 7 from New Game to the end, the way a person
+## Players take Chapters 1 to 8 from New Game to the end, the way a person
 ## would (play_bot.gd). Run with tools/playthrough.sh, not in the normal suite.
 
 const MP := preload("res://core/missing_progress.gd")
@@ -19,8 +19,8 @@ func test_mashing_player_gets_through_the_prologue():
 	bot.finish()
 
 
-## Straight to the end of Chapter 7: no detours, every fight fought.
-func test_hasty_player_finishes_chapters_one_to_seven():
+## Straight to the end of Home: no detours, every fight fought.
+func test_hasty_player_finishes_chapters_one_to_eight():
 	bot = PlayBot.new("user://test_playthrough_hasty.json")
 	await bot.start(true)
 	bot.begin("quay")
@@ -75,8 +75,8 @@ func test_hasty_player_finishes_chapters_one_to_seven():
 
 ## Looks into everything, loses the first fight, upsets Gull once, takes
 ## every peaceful way, and quits and continues after each autosave, through
-## to the end of Chapter 7.
-func test_thorough_player_finishes_chapters_one_to_seven():
+## to the end of Home.
+func test_thorough_player_finishes_chapters_one_to_eight():
 	bot = PlayBot.new("user://test_playthrough_thorough.json")
 	await bot.start()
 	bot.begin("quay")
@@ -385,12 +385,12 @@ func _friday_nell(thorough: bool) -> void:
 	await bot.go_through("west_sign", "west_road")
 	await bot.go_through("practice_door", "practice")
 	if thorough:
-		await bot.take("missing_desk", ["trust_nell_july", "trust_nell_august", "trust_step_away"])
+		await bot.take("missing_desk", ["trust_step_away"])
 		T.ok(Game.state.has_flag("trust_nell_page_found") and not Game.state.has_flag("trust_nell_done"))
 		await bot.relaunch()
 		await bot.take("missing_desk", ["trust_nell_k72", "trust_nell_k03"])
 	else:
-		await bot.take("missing_desk", ["trust_nell_august", "trust_nell_k03"])
+		await bot.take("missing_desk", ["trust_nell_k03"])
 	T.ok(Game.state.has_flag("trust_nell_done"))
 	await bot.go_through("practice_out", "west_road")
 	await bot.go_through("west_quay", "harbour")
@@ -562,7 +562,8 @@ func _thorough_chapter_two() -> void:
 	await bot.go_through("marsh_path", "marsh")
 	await bot.go_through("marsh_road", "marsh_road")
 	await bot.go(5.2, 0.5)
-	await bot.follow(["challenge", "road_fight"], "lose")
+	await bot.follow(["challenge", "road_fight", "paper_follow"], "lose")
+	T.ok(Game.state.has_flag("followed_van") and Game.state.has_flag("reward_marsh_driver"))
 	T.ok(Game.state.has_flag("battle_lost"), "lost to the driver")
 	T.ok(Game.state.has_flag("pen_open"), "past the driver another way")
 	await bot.relaunch()
@@ -791,3 +792,33 @@ func _cost(van: bool) -> void:
 	T.ok(Game.state.has_flag("chapter_seven_done") and not Game.busy, "Chapter 7 ends")
 	T.eq(Game.state.has_flag("cost_caught"), van)
 	T.eq(Game.state.has_flag("cost_escaped"), not van)
+	await _last_light(van)
+
+
+func _last_light(van: bool) -> void:
+	bot.begin("ch8 the pier")
+	await bot.talk_to_wick(["light_start"])
+	T.eq(bot.h.map_id, "harbour")
+	await bot.take("light_check", ["light_animal", "light_cards", "light_ferris",
+			"light_register" if van else "light_statement", "light_pike", "light_order", "light_timber",
+			"light_alone" if van else "light_finding"])
+	T.ok(Game.state.has_flag("light_vote"))
+	await bot.relaunch()
+	await bot.take("light_landing", ["light_depart" if van else "light_poster_held"])
+	T.ok(Game.state.has_flag("chapter_eight_done"))
+	bot.begin("Home")
+	await bot.take("kennel_books", ["light_pen", "light_room"] if van else ["light_open", "light_hands"])
+	await bot.go_through("kennels_out", "harbour")
+	await bot.take("light_grace", ["light_lines" if van else "light_boats"])
+	await bot.go_through("ada_door", "cottage")
+	await bot.take("ada_cups", ["light_tin", "light_stretch", "light_stay" if van else "light_leave",
+			"light_long_path" if van else "light_short_path"])
+	T.ok(Game.state.has_flag("home_path"))
+	await bot.relaunch()
+	T.ok(await bot.go(5.5, 0.0), "walk down to the quay")
+	await bot.steps([{"press": "confirm"}])
+	T.ok(not Game.state.has_flag("home_done"))
+	T.ok(await bot.go(-4.3 if van else -3.0, 0.0), "walk west to the bench")
+	await bot.follow()
+	T.ok(Game.state.has_flag("home_done"))
+	await bot.relaunch()

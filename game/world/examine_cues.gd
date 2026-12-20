@@ -146,7 +146,7 @@ func _process(delta: float) -> void:
 
 func update(delta: float) -> void:
 	_time += delta
-	stars.visible = not Game.busy
+	stars.visible = not Game.busy and not Harbour.Eight.walking()
 	_target = {} if Game.busy else _room._interaction_target()
 	plate.visible = not _target.is_empty()
 	if plate.visible:

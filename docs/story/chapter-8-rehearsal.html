@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Light | Dusk • Chapter 8 rehearsal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101e25;color:#fff6df;font:16px/1.45 system-ui;--gold:#f2c583}
+main{margin:auto;width:min(100% - 32px,960px);padding:clamp(12px,3vh,36px) 0}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small,strong,nav{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1,h2,p{font-family:Georgia,serif;font-weight:normal;margin:0}h1{font-size:clamp(34px,5vw,54px)}
+button,select{font:inherit;cursor:pointer;color:inherit;border:1px solid #81918f;background:#192d34;border-radius:4px;padding:10px 15px}
+button:enabled:hover,button:focus-visible{background:#38525a;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}
+#stage{position:relative;background:center 45%/cover;height:clamp(200px,34vh,390px);margin-top:14px;overflow:hidden}
+nav{position:absolute;inset:0 0 auto;padding:18px;background:linear-gradient(#081419ed,transparent);z-index:1;color:white;text-shadow:0 1px 4px black}
+img{position:absolute;bottom:0;right:4%;height:94%;max-width:82%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 18px #08141988)}
+article{padding:18px 24px;min-height:142px;background:#f7ecd5;color:#232f31;border-top:3px solid var(--gold)}
+strong{color:#84402e}#line{font-size:clamp(20px,2.4vw,25px);line-height:1.34;margin-top:6px}
+#actions{display:grid;gap:7px;margin:14px 0}#actions button{text-align:left;min-height:46px}#actions button:only-child,form button{background:var(--gold);color:#182630;border:none;text-align:center;font-weight:600}
+#actions button:only-child:hover,form button:hover{background:#ffdfab}
+footer{border-top:1px solid #506266;padding-top:12px}footer button{font-size:14px}footer span{font-size:13px;color:#bfccca}
+dialog{background:#13272f;color:inherit;width:min(92%,560px);border:1px solid #81918f;padding:24px;max-height:88dvh}dialog::backdrop{background:#051116ce}
+dialog p{margin:12px 0;font-size:18px}dialog h2{color:var(--gold);font-size:30px}form,label{display:grid;gap:10px}form{margin-top:14px}select,label{min-width:0;width:100%}b{color:var(--gold)}
+@media(prefers-reduced-motion:no-preference){img,#line{animation:enter .22s ease-out}button{transition:background .15s}@keyframes enter{from{opacity:.35;transform:translateY(4px)}}}
+@media(max-width:620px){header button{padding:8px;font-size:14px}footer span{display:none}article{padding:14px}nav{font-size:10px;letter-spacing:.08em}#stage{height:26vh;min-height:150px}small{font-size:10px}footer{gap:4px}footer button{padding:9px}}
+</style></head>
+<body><main>
+<header><div><small>Dusk / Chapter 8 / Rehearsal</small><h1>The Last Light</h1></div><button id="setup">Change reading</button></header>
+<div id="stage"><nav><span id="place"></span><span id="count"></span></nav><div id="portrait"></div></div>
+<article aria-live="polite" aria-atomic="true"><strong id="who"></strong><p id="line"></p></article>
+<div id="actions"></div>
+<footer><button id="back">← Back</button><span>← → Step &nbsp; · &nbsp; 1 to 4 Choose &nbsp; · &nbsp; I Case file</span><button id="notes">Case file</button><button id="past">Transcript</button></footer>
+<dialog id="config"><header><h2>Change reading</h2><button onclick="this.closest('dialog').close()">Cancel</button></header>
+<p>Sample history only. Starting again clears the transcript. Game saves stay untouched.</p>
+<form id="settings">
+<label>Chapter 7 rescue<select name="route"><option value="crew">Crew • Net loft</option><option value="van">Van • Practice</option></select></label>
+<label>What Rook would miss<select name="memory"><option value="kettle">The kettle</option><option value="pups">Paws on the stairs</option><option value="ada">You</option><option value="old">No recorded goodbye</option></select></label>
+<label>Kit’s decision for this reading<select name="kit"><option value="open">Reopen the kennels</option><option value="pen">Pass the list to the pen</option></select></label>
+<label>Kitchen clock<select name="clock"><option value="still">Stopped</option><option value="wound">Wound</option></select></label>
+<label>Begin at<select name="start" id="jump"></select></label><button>Start reading</button></form></dialog>
+<dialog id="panel"><header><h2 id="heading"></h2><button onclick="this.closest('dialog').close()">Close</button></header><div id="pages"></div></dialog>
+</main><script>
+const $=id=>document.getElementById(id)
+const scenes=['The pier','The time cards','The meeting','The second voice','The vote','Home · Kennels','Nell’s memorial','Ada’s kitchen','The walk']
+const starts=['arrival','cards','meeting','voice','vote','home','grace','kitchen','walk']
+const evidence=[
+['Ward register','Kit signed in at ten. The next entry is the morning shift.'],
+['Foster payments','W14 and W18 were both in the yard and listed for the van. The ward had already claimed for their care elsewhere through Friday.'],
+['Kit’s signed statement','Ada asked Kit to meet at midnight at the pier end. Kit told Coyle, who refused to let her leave the ward.'],
+['Ferris’s cards','All stamped 6 am. Ferris punched the lot. Supper was at half past nine. He didn’t see half the crew again until the next shift.'],
+['Pike’s statement','Coyle told Sam, Silas and Pike the time. Silas said “Ada can’t make that meeting.” Pike walked him downstairs and stayed out.'],
+['Private • Keep the name and vantage point out of the meeting','A second witness recognised Sam’s voice from the pay queue. After Pike and Silas left, Sam told Coyle “I want Ada dead. Do you understand me?”'],
+['Dispatch 318','Two boards for the pier end. The white original was booked before midnight on Wednesday. Staff 14 is Sam Harrow. The cart left at 5:05 am.'],
+['Silas’s signed finding','Names Pike alone as organiser. Cites the 4:10 am report and payment A17. Silas acknowledged Sam’s booking to Rook but left it out.']]
+let state,historyLog=[]
+const graph={}
+function block(id,scene,script,next){
+ graph[id]={scene,lines:script.trim().split('\n').map(s=>s.split('|')),next}
+}
+function options(s){
+ const b=graph[s.id]
+ if(s.i+1<b.lines.length)return [['Continue',s.id,s.i+1]]
+ const n=typeof b.next==='function'?b.next(s):b.next
+ return typeof n==='string'?[['Continue',n]]:n
+}
+function move(s,[label,id,i=0]){
+ if(['money','hands','room'].includes(id)){
+   const reply=s.kit==='pen' && id!=='room' ? id+'Pen' : id
+   return {...s,id:reply,i,offer:id}
+ }
+ return {...s,id,i}
+}
+function current(s){return graph[s.id].lines[s.i]}
+function act(index){
+ const choices=options(state),choice=choices[index]
+ if(!choice)return
+ if(choice[1]==='restart')return $('config').showModal()
+ historyLog.push({state,label:choices.length>1?choice[0]:''})
+ state=move(state,choice);render()
+}
+function render(){
+ const k=graph[state.id].scene,[speaker,line,face]=current(state)
+ $('place').textContent=scenes[k];$('count').textContent=(k+1)+' / '+scenes.length
+ $('stage').style.backgroundImage='url(../../showcase/'+(k===7?'kitchen/02-today':'harbour/11-today')+'.jpg)'
+ $('who').textContent=speaker;$('line').textContent=line
+ const src=face?'../../game/art/busts/'+face+'.png':''
+ if($('portrait').firstChild?.getAttribute('src')!==src){
+   $('portrait').replaceChildren()
+   if(src){const img=new Image();img.alt='';img.src=src;$('portrait').append(img)}
+ }
+ $('back').disabled=!historyLog.length
+ const choices=options(state)
+ $('actions').replaceChildren(...choices.map(([label],i)=>{
+   const b=document.createElement('button');b.textContent=(choices.length>1?(i+1)+'   ':'')+label;b.onclick=()=>act(i);return b
+ }))
+}
+function show(title,entries,kind){
+ $('panel').dataset.kind=kind
+ $('heading').textContent=title
+ $('pages').replaceChildren(...entries.map(([name,value])=>{
+   const p=document.createElement('p'),b=document.createElement('b');b.textContent=name+'  ';p.append(b,value);return p
+ }))
+ $('panel').showModal();$('panel').scrollTop=0
+}
+$('notes').onclick=()=>show('Private case file',evidence,'case')
+$('past').onclick=()=>show('Transcript',[...historyLog,{state}].flatMap(({state:s,label})=>label?[current(s),['Choice',label]]:[current(s)]),'transcript')
+$('back').onclick=()=>{if(historyLog.length){state=historyLog.pop().state;render()}}
+$('setup').onclick=()=>$('config').showModal()
+$('settings').onsubmit=e=>{e.preventDefault();$('config').close();begin()}
+function begin(){
+ const fields=Object.fromEntries(new FormData($('settings')))
+ state={...fields,id:fields.start,i:0};historyLog=[];render()
+}
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.repeat)return
+ if($('panel').open && $('panel').dataset.kind==='case' && e.key.toLowerCase()==='i'){
+   e.preventDefault()
+   $('panel').close()
+   return
+ }
+ if(document.querySelector('dialog[open]'))return
+ if(e.key==='ArrowLeft')$('back').click()
+ else if(e.key==='ArrowRight'&&options(state).length===1)act(0)
+ else if(/^[1-4]$/.test(e.key))act(+e.key-1)
+ else if(e.key.toLowerCase()==='i')$('notes').click()
+ else return
+ e.preventDefault()
+})
+block('home',5,`A week later|All six boxes on Kit’s envelope are ticked. Pip sleeps on the phone book.
+Kit|Could you get me the number for the independent pen?|kit_neutral
+Rook|It’s under his chin.|rook_wry
+Kit|I know. I was hoping you’d do it.|kit_sheepish`,s=>s.kit)
+block('open',5,`Kit|I’m opening again. Injured ones only, and I want a second pair of hands here at night.|kit_neutral
+Kit|Families can come straight to me or go to the pen. I’ll ring round and see what suits them.|kit_neutral`,'offers')
+block('pen',5,`Kit|I’m giving the pen the list. I want to be able to go home at six and know somebody’s taken over.|kit_neutral
+Kit|I’ll ring each family myself first. They gave me their numbers.|kit_guarded`,'offers')
+block('offers',5,`Rook|What do you need?|rook_warm
+Kit|Oh. Give me a minute. I had a whole speech ready in case you tried to talk me out of it.|kit_sheepish`,
+s=>[['I can cover the vet bills.','money'],[s.kit==='pen'?'I can help with the move.':'I can do the early round.','hands'],['There’s room at the cottage.','room']])
+block('money',5,`Kit|One bill at a time. You pay the practice direct. I’ll ring you before I book anyone in.|kit_neutral`,'terms')
+block('moneyPen',5,`Kit|There’s an old dog going over to the pen tomorrow. Could you pay the practice for his last check here?|kit_neutral`,'terms')
+block('hands',5,`Kit|Six tomorrow. We’ll weigh the little ones before breakfast. You can carry the scales.|kit_delighted`,'terms')
+block('handsPen',5,`Kit|The pen’s sending a van at six. Come and help me get the carriers down the steps.|kit_neutral`,'terms')
+block('room',5,`Kit|For people as well? There’s a couple coming over on the last boat with their old dog.|kit_neutral
+Rook|I’ll make up the bed.|rook_warm
+Kit|Let me ask them first.|kit_guarded`,'terms')
+block('terms',5,`At the desk|Pip lifts his head. Kit slips the book out and puts her hand in its place.`,s=>s.kit==='open'?'wash':'call')
+block('wash',5,`Kit|I wish I could tell Ada I’m keeping the washhouse.|kit_sad
+Rook|What are you doing with it?|rook_neutral
+Kit|Keeping it free. In case somebody needs the weekend.|kit_neutral`,'call')
+block('call',5,`Kit|Hello, it’s Kit. Is this a good time to talk about where you’d like to take him?|kit_neutral`,[['Meet Grace on the quay','grace']])
+block('grace',6,`Grace|Sit at the other end, Rook. Tell me what you can see.|grace_neutral`,
+[['Look out to sea.','boats'],['Look back towards town.','lines']])
+block('boats',6,`Rook|The ferry. There’s a gull on every post except the one with the sign.|rook_neutral
+Grace|They’ve read it, then.|grace_soft`,'bench')
+block('lines',6,`Rook|Somebody’s got a sheet caught on the roof of the chandler’s.|rook_neutral
+Grace|Nell and I used to take bets on how long they’d stay up there.|grace_soft`,'bench')
+block('bench',6,`On the quay|Grace slides along the bench until their shoulders touch.
+Grace|Here, then. I’d like Nell’s name on this bench.|grace_neutral
+Rook|Anything underneath?|rook_concerned
+Grace|Ask me again when I’ve sat here a few more times.|grace_soft`,s=>[[({hands:'Set the alarm for five. Go home.',money:'Put the practice number by the phone at home.',room:'Check for clean sheets at the cottage.'})[s.offer]||'Walk home.','kitchen']])
+block('kitchen',7,`Home|Wick’s asleep beside Gull under the table, well away from the door.`,s=>s.clock)
+block('wound',7,`Kitchen|The clock ticks. Gull’s tail keeps time for three beats, then stops.`,[['Open the biscuit tin','tin']])
+block('still',7,`Kitchen|The hands on the clock haven’t moved. Gull snores.`,[['Open the biscuit tin','tin']])
+block('tin',7,`Inside the lid|Under the lining, a scrap in Ada’s writing, dated the day Rook left for the city.`,s=>s.memory)
+block('kettle',7,`Ada’s note|Rook says it’s the kettle they’ll miss. Take the paper out before they ring.`,'biscuits')
+block('pups',7,`Ada’s note|Rook says they’ll miss the paws on the stairs. Take the phone out to the hall when they ring.`,'biscuits')
+block('ada',7,`Ada’s note|Asked Rook what they’d miss most. They said me.
+Ada’s note|Think of something funny before they ring.`,'biscuits')
+block('old',7,`Ada’s note|Keep the line clear tonight. Rook’s ringing when they get in.`,'biscuits')
+block('biscuits',7,`Kitchen|Rook smooths out the paper and reads it again.
+Kitchen|A biscuit wrapper crackles. Wick opens one eye and noses her way out from under the table.
+Rook|Half each, then.|rook_warm
+Wick|What about Gull?|wick_hopeful
+Rook|Who did you think the other half was for?|rook_wry`,[['Share the biscuit','stretch']])
+block('stretch',7,`Kitchen|Wick stretches, front paws first. She rests her chin on Rook’s knee.
+Wick|Can we go for a walk?|wick_hopeful
+Rook|Where to?|rook_warm
+Wick|Anywhere. Just a walk.|wick_happy`,[['Get your coat','walk'],['Stay a little longer','stay']])
+block('stay',7,`Wick|No hurry.|wick_comforting
+Kitchen|Rook folds the note along the old crease and puts it back.`,[['Get your coat','walk']])
+block('walk',8,`Outside|At the turn for the quay, Wick looks back.`,[['Let Wick lead','lead'],['Take the long way round','long']])
+block('lead',8,`On the quay|Wick goes as far as the steps, doubles back and slips her head under Rook’s hand.`,'end')
+block('long',8,`On the quay|Rook walks past the turn for home. Wick breaks into a trot.`,'end')
+block('end',8,`Home|The last light goes out across the water.`,[['Read again','restart']])
+block('arrival',0,`Next morning|The council has brought a long table down to the pier. The wind keeps lifting the cloth.
+Mayor Harrow|Would somebody lend me a couple of those mugs? Empty ones, please.|harrow_neutral
+At the rail|Kit puts a mug on each corner. The mayor thanks her by name.
+Kit|Before we go up there. Do you want to know how he got on at two?|kit_neutral`,s=>[['Ask about the little one.',s.route],['Let Kit know you’re ready.','ready']])
+block('crew',0,`Kit|He slept through the drops. She had to leave her shoe behind when she went home.|kit_delighted
+Wick|I’d have left him both.|wick_neutral`,'opening')
+block('van',0,`Kit|I got the drops in. Then he spent the next hour trying to get the lid off the bottle.|kit_sheepish
+Wick|He nearly had it.|wick_neutral`,'opening')
+block('ready',0,`Rook|In a minute. I’d like to hear what he’s got to say first.|rook_wary
+Kit|Come round this side. He can see us here.|kit_neutral`,'opening')
+block('opening',0,`Mayor Harrow|You’ve all seen the names going round. I’ve had three mothers at my door before breakfast.|harrow_solemn
+Mayor Harrow|I’ll give you the two names I’m prepared to stand by. Sergeant Pike arranged the damage to the pier. Coyle carried it out.|harrow_solemn
+Mayor Harrow|They acted alone.|harrow_neutral`,[['Step up to the table','cards']])
+block('cards',1,`Mayor Harrow|The whole night shift was inside the cannery. We’ve got a time card for every last one of them.|harrow_neutral`,'crewQuestion')
+block('crewQuestion',1,`Rook’s notebook|What can I say about the crew?`,
+[['They were all out on the pier.','over'],['One man punched every card.','ferris'],['The cards all say six.','six']])
+block('over',1,`Rook’s notebook|I can’t put them there. What did Ferris actually do at the end of the shift?`,'crewQuestion')
+block('six',1,`Mayor Harrow|Six in the morning. Exactly when they were due to go home.|harrow_neutral
+Rook’s notebook|Who was there to use the clock?`,'crewQuestion')
+block('ferris',1,`Rook|One man punched every card. Ask him when he last saw the whole shift together.|rook_thinking
+Ferris|Half nine. Supper.|ferris_weary
+Ferris|You want to know where my brother was at midnight, I’d quite like to know myself.|ferris_stern
+Mayor Harrow|Then I’ll withdraw that. I was trying to get people off your backs.|harrow_solemn
+Ferris|You could start by getting the pay out on Friday.|ferris_neutral`,'meeting')
+block('meeting',2,`Mayor Harrow|How Coyle knew when Ada would be here, I couldn’t tell you.|harrow_solemn
+Rook’s notebook|What shows how Coyle knew?`,
+[['Use the ward register.','register'],['Give Kit the floor.','statement']])
+block('register',2,`Rook|It’s in the ward register, Kit’s name at ten...|rook_thinking
+Kit|Hang on. That puts me at the desk at ten. It doesn’t say a word about Ada.|kit_guarded
+Rook|You’re right. Will you read them what you wrote?|rook_concerned`,'statement')
+block('statement',2,`At the table|Kit lifts one of the mugs and slides her statement underneath.
+Kit|I told him. I asked for an hour off to meet Ada here at midnight. He said no.|kit_guarded
+Mayor Harrow|I’m sorry, Kit. I wish you’d come to me.|harrow_sympathetic
+Rook’s notebook|Who heard Coyle tell the mayor the time?`,
+[['Read Kit’s statement again.','kitAgain'],['Read the dispatch ticket.','tooSoon'],['Call on Pike.','pike']])
+block('kitAgain',2,`Kit|I spoke to Coyle. I didn’t hear who he told.|kit_neutral`,'meetingRetry')
+block('tooSoon',2,`Rook’s notebook|The ticket tells me when somebody wanted timber. Who heard Coyle give them the time?`,'meetingRetry')
+block('meetingRetry',2,`Rook’s notebook|Who was in the room with Coyle?`,graph.statement.next)
+block('pike',2,`Rook|Sergeant, who was there when Coyle told you the time?|rook_neutral
+Pike|Coyle, Sam Harrow, the mayor and me.|pike_afraid
+Rook|What did the mayor say?|rook_thinking
+Pike|“Ada can’t make that meeting.”|pike_resigned
+Mayor Harrow|She’d have gone down there on her own in the dark. Of course I wanted somebody to stop her.|harrow_solemn
+Rook|Did you hear what Sam said to Coyle?|rook_neutral
+Pike|I took the mayor downstairs. That’s as far as I can go.|pike_resigned`,'voice')
+block('voice',3,`Rook’s notebook|How do I put the order on the record?`,
+[['Say Pike heard Sam give it.','limit'],['Quote the second account without identifying the witness.','order'],['Say the mayor ordered Ada’s death.','intent']])
+block('limit',3,`Rook’s notebook|Pike had left the room. He signed for what he heard himself.`,'voice')
+block('intent',3,`Pike|I walked him downstairs. Stop there. I won’t sign for any more than that.|pike_defensive`,'voice')
+block('order',3,`Rook|Somebody else heard what came next. Sam told Coyle, “I want Ada dead. Do you understand me?”|rook_grieving
+At the table|The wind lifts Kit’s page. This time the mayor catches it.
+Mayor Harrow|And you’re sure it was Sam?|harrow_startled
+Rook|They knew his voice. They’d heard it often enough.|rook_neutral
+Mayor Harrow|I’d like a name.|harrow_solemn
+Rook|I gave my word. You’re not getting a name.|rook_wary
+Mayor Harrow|Then give me something I can check.|harrow_solemn`,'proof')
+block('proof',3,`Rook’s notebook|Which record puts Sam’s preparations before midnight?`,
+[['White dispatch original 318','timber'],['Cart docket at 5:05 am','cart'],['Accident report at 4:10 am','report']])
+block('cart',3,`Rook’s notebook|That’s when the cart went out. When did the yard get the order?`,'proof')
+block('report',3,`Rook’s notebook|Pike signed it. I need something with Sam’s name on it.`,'proof')
+block('timber',3,`Rook|Number 318. Two boards for the end of this pier. Booked before midnight by staff number fourteen.|rook_thinking
+Dispatch clerk|Fourteen’s Sam Harrow. He brought the order in himself. I had my coat on. My relief was coming up the stairs.|dispatch_clerk_neutral
+Mayor Harrow|I told you myself Sam ordered them.|harrow_neutral`,
+[['Put his signed finding beside the order.','finding'],['Ask why he blamed Pike alone.','alone']])
+block('finding',3,`Rook|Here’s your finding. You made room for Pike’s report and the payment. Show me where you put the order.|rook_wary
+At the table|Silas turns the page over. The back is blank.`,'admit')
+block('alone',3,`Rook|You knew about the boards when you signed this. Why does it say Pike arranged the whole thing on his own?|rook_wary
+Pike|He told me he’d put down who was in the room.|pike_afraid`,'admit')
+block('admit',3,`Mayor Harrow|Once I put Sam’s name on that sheet he’d have to answer for every penny that went through that office.|harrow_regretful
+Rook|So you left him out.|rook_neutral
+Mayor Harrow|Yes.|harrow_solemn`,'vote')
+block('vote',4,`Kit|Before you vote, I’ve brought the list from the van.|kit_neutral`,s=>s.route==='crew'?'yard':'slip')
+block('yard',4,`Kit|W14 and W18. We took them out of Coyle’s yard yesterday. He’s already claimed for both of them in foster homes through Friday.|kit_guarded`,'minutes')
+block('slip',4,`Kit|W14 and W18. We took them off Coyle’s van at the slip yesterday. He’s already claimed for both of them in foster homes through Friday.|kit_guarded`,'minutes')
+block('minutes',4,`At the pier|A councillor takes the chair. Silas steps back from the table.
+Council minutes|Coyle’s contract suspended with immediate effect. The independent pen and the veterinary practice will take over care.`,s=>s.route==='crew'?'posters':'custody')
+block('posters',4,`Ferry landing|The first poster has curled at the corners. The crew are taking copies to every landing.
+Kit|Give me a hand with this end. I want them to see his face from the boat.|kit_neutral`,[['Hold the poster flat','posterHeld']])
+block('posterHeld',4,`Ferry landing|Rook holds the paper flat while Kit brushes paste under the last corner. They let go. It stays.`,'home')
+block('custody',4,`Ferry landing|Two officers escort Coyle onto the ferry. One carries the bag of books.
+Kit|At two this morning I knew exactly what I was going to say to him.|kit_sad
+Rook|Do you want me to stay till he’s gone?|rook_concerned
+Kit|Please.|kit_neutral`,[['Wait with Kit','depart']])
+block('depart',4,`Ferry landing|Rook stays beside Kit. They watch the ferry until the bag is just a speck against the rail.`,'home')
+starts.forEach((id,i)=>$('jump').add(new Option(scenes[i],id)))
+begin()
+</script></body></html>

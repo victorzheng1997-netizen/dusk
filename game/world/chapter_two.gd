@@ -62,6 +62,8 @@ static func active(s: GameStateData) -> bool:
 static func time_of_day(s: GameStateData) -> String:
 	if not active(s):
 		return ""
+	if s.has_flag("light_started") and not s.has_flag("home_kit"):
+		return "day"
 	if s.has_flag("chapter_seven_done"):
 		return "evening"
 	if s.has_flag("fire_started"):
@@ -444,6 +446,8 @@ func _kit() -> String:
 func presence(npc: Npc) -> int:
 	var s := Game.state
 	var f := func(flag: String) -> bool: return s.has_flag(flag)
+	if npc.dlg_label == "paper_kit" and room.map_id == "kennels" and s.has_flag("light_started"):
+		return 1 if s.has_flag("chapter_eight_done") else 0
 	if npc.dlg_label == "missing_guest" and s.has_flag("fire_started"):
 		return 0
 	if npc.dlg_label in ["spar_tug", "trust_deckhand"]:
@@ -557,6 +561,9 @@ func pose(actor: String, cue: String) -> bool:
 			who.set_present(true)
 			return true
 		return false
+	if cue == "companion" and room.map_id == "marsh_road":
+		# Keep the driver, van and the dog at the pen path in the same shot.
+		room.acting._close_up(Vector3(9.2, 0.12, 0.65), 26, 23)
 	if cue == "checkpoint":
 		Game.autosave()
 		return true
@@ -619,7 +626,7 @@ func _end_cut_away() -> void:
 
 
 ## The conversation is over: put the map back and move the story on.
-func after_dialogue(_label: String) -> void:
+func after_dialogue(_label: String) -> Array:
 	_end_cut_away()
 	if desk:
 		desk.queue_free()
@@ -630,13 +637,11 @@ func after_dialogue(_label: String) -> void:
 		# The ledger's menu asked for the chapter. It opens at the desk.
 		s.set_flag("paper_requested", false)
 		room.play_scene.call_deferred("paper_start")
-		return
+		return []
 	if room.map_id == "cottage" and s.has_flag("paper_slept") and not s.has_flag("paper_morning"):
 		# Morning: the same kitchen by daylight, behind a fade.
-		var curtain := MapPassage.new()
-		curtain.name = "MapPassage"
-		room.get_tree().root.add_child(curtain)
-		curtain._change(room, ["cottage", room.rook.global_position, room.rook.facing_vec, ""])
+		return ["cottage", room.rook.global_position, room.rook.facing_vec, ""]
+	return []
 
 
 func before_battle(_battle_id: String) -> void:

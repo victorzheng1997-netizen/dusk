@@ -2,6 +2,7 @@ extends RefCounted
 ## The Fire. Chapter 3 owns the evening walk until the player accepts.
 ## Hearing checkpoints resume at the last question. Travel requests stay on the departing room.
 
+const Eight := preload("res://world/chapter_eight.gd")
 const Seven := preload("res://world/chapter_seven.gd")
 const Six := preload("res://world/chapter_six.gd")
 const Five := preload("res://world/chapter_five.gd")
@@ -11,7 +12,7 @@ static func destination(s: GameStateData) -> Dictionary:
 	if not s.has_flag("chapter_three_done"):
 		return {}
 	if s.has_flag("chapter_six_done"):
-		return Seven.destination(s)
+		return Eight.destination(s) if s.has_flag("chapter_seven_done") else Seven.destination(s)
 	if s.has_flag("chapter_five_done"):
 		return Six.destination(s)
 	if s.has_flag("trust_signed"):
@@ -93,6 +94,8 @@ static func arrive(room: Harbour) -> bool:
 
 static func scene_for(map: String, label: String) -> String:
 	var s := Game.state
+	if s.has_flag("chapter_seven_done"):
+		return Eight.scene_for(map, label)
 	var wick := label == "wick_idle" or (map == "cottage" and label == "paper_phone")
 	if not s.has_flag("fire_started"):
 		return "fire_offer" if wick else ""
@@ -133,18 +136,23 @@ static func scene_for(map: String, label: String) -> String:
 	return ""
 
 
-static func after_dialogue(room: Harbour, label: String) -> void:
+static func after_dialogue(room: Harbour, label: String) -> Array:
+	if label.begins_with("light_") or (label.begins_with("cost_") and Game.state.has_flag("chapter_seven_done")):
+		if label in ["light_hint", "light_visit", "light_books", "light_sam", "light_keys", "light_counter", "light_gauge", "light_copy", "light_records"] or (label == "light_offer" and not Game.state.has_flag("light_started")):
+			return []
+		var goal := Eight.destination(Game.state)
+		if not goal.is_empty():
+			Game.post_notice(goal.goal)
+		return []
 	if label.begins_with("cost_") or label == "knew_walk":
 		var next := Seven.destination(Game.state)
 		if not next.is_empty():
 			Game.post_notice(next.goal)
-		return
+		return []
 	if label.begins_with("knew_"):
-		Six.after_dialogue(room, label)
-		return
+		return Six.after_dialogue(room, label)
 	if Game.state.has_flag("trust_signed") and label != "trust_morning":
-		Five.after_dialogue(room, label)
-		return
+		return Five.after_dialogue(room, label)
 	if label == "fire_fork" and Game.state.has_flag("fire_bus"):
 		Game.post_notice("Talk to Wick when you’re ready to board.")
 	elif label == "fire_steps":
@@ -167,18 +175,21 @@ static func after_dialogue(room: Harbour, label: String) -> void:
 	elif room.map_id == "fire_room" and Game.state.has_flag("fire_heard"):
 		to = "fire_city"
 	if not to.is_empty():
-		_travel(room, to)
+		return _door(to)
+	return []
 
 
 static func _travel(room: Harbour, to: String) -> void:
-	if to.is_empty():
-		return
 	var curtain := MapPassage.new()
 	curtain.name = "MapPassage"
 	room.get_tree().root.add_child(curtain)
+	curtain._change(room, _door(to))
+
+
+static func _door(to: String) -> Array:
 	var at := Vector3.INF
 	var face := Vector2.LEFT if to == "west_road" else Vector2.DOWN
 	if to == "fire_city" and Game.state.has_flag("fire_heard"):
 		at = Vector3(-7, 0, 3.2)
 		face = Vector2.RIGHT
-	curtain._change(room, [to, at, face, ""])
+	return [to, at, face, ""]

@@ -56,6 +56,7 @@ var hud: BattleHud
 var rules: BattleRules
 var stage: BattleStage
 var _battle := {}
+var _battle_id := ""
 var _taught := {}
 var _planned: Array = []
 var _planned_round := 0
@@ -95,6 +96,7 @@ func visible_now() -> bool:
 
 ## Works out who's fighting. False if nobody with Rook can.
 func prepare(battle_id: String) -> bool:
+	_battle_id = battle_id
 	_battle = GameData.battle(battle_id)
 	rules = BattleRules.create(_battle, Game.state.party, battle_seed if battle_seed >= 0 else (7 if autoplay != "" else randi()), Game.state.resting)
 	rules.can_confront = not _way().is_empty()
@@ -166,10 +168,13 @@ func _win() -> void:
 		await hud.say("That's the game.", "glad", "", 1.4)
 		return
 	var before := Game.state.party.map(func(c): return [c.level, c.progress()])
-	var lines := Game.state.reward(BattleRules.reward(_battle))
+	var lines := Game.state.encounter_reward(_battle_id)
+	if rules.wild and lines.is_empty():
+		lines.append("Already earned experience here.")
+	else:
+		hud.grow(Game.state.party, before)
 	if rules.units.values().any(func(u): return not u.foe and u.hp < u.top):
 		lines.append("Everyone gets some of their strength back.")
-	hud.grow(Game.state.party, before)
 	for line in lines:
 		await hud.say(line, "glad" if piece != "" else "rook", "", 1.9)
 

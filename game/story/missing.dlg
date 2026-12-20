@@ -437,6 +437,7 @@ wick(curious): How did she know?
 rook(wry): You've worn a patch in the floor.
 > Kit turns out the pockets of Ada's coat. Three safety pins and a small pair of scissors.
 kit(neutral): I've been blaming the washing machine for eating these.
+@pose paper coat_hem
 > Kit shakes the coat. Something catches in the hem.
 * Feel along the bottom edge. -> missing_hem
 
@@ -458,6 +459,7 @@ kit(neutral): Yellow and white. She's tucked it right up inside.
 @goto missing_scrap
 
 === missing_scrap
+@pose paper clear
 > Kit lays the corner of the check against the vet's photo. The yellows match.
 kit(neutral): All those years I've been turning her pockets out for the wash. I never once thought to look in the hem.
 kit(neutral): The old dog she got that collar off. What was his name?
@@ -737,6 +739,7 @@ grace(neutral): Let's have a look at what you found.
 
 === missing_edge
 grace(neutral): Can I have the chair by the window?
+@pose paper coat_sewing
 > Grace rolls the loose edge between finger and thumb.
 grace(soft): That's mine. See where I've gone twice round the end?
 * What about the big stitches? -> missing_long
@@ -754,6 +757,7 @@ grace(neutral): These big stitches are Ada's. Look underneath.
 @goto missing_ribbon
 
 === missing_ribbon
+@pose paper clear
 grace(soft): I made a ribbon for Nell out of the hem of a dress. She liked the yellow squares.
 grace(soft): I had to cut it so she got a whole row of them.
 @if grace_called -> missing_clip

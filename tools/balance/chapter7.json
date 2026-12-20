@@ -1,32 +1,48 @@
 {
 	"name": "Chapter 7",
-	"start": {"species": "wick", "level": 16},
+	"start": {"species": "wick", "level": 15, "xp": 3858},
 	"paths": {
 		"Minimal floor (Alert the crew)": [
-			{"join": "gull", "level": 15},
+			{"join": "gull", "level": 14, "xp": 2926},
 			{"fight": "cost_crew"},
 			{"heal": true},
 			{"fight": "cost_foreman"}
 		],
 		"Minimal floor (Follow the van)": [
-			{"join": "gull", "level": 15},
-			{"fight": "cost_van"},
+			{"join": "gull", "level": 14, "xp": 2926},
+			{"fight": "cost_van", "confront": false},
 			{"heal": true},
 			{"fight": "cost_coyle"}
 		],
 		"With Tug and Moss (Alert the crew)": [
-			{"join": "gull", "level": 15},
-			{"join": "breakwater", "level": 15},
-			{"join": "cairnram", "level": 15},
+			{"join": "gull", "level": 14, "xp": 2926},
+			{"join": "breakwater", "level": 14},
+			{"join": "cairnram", "level": 14},
 			{"fight": "cost_crew"},
 			{"heal": true},
 			{"fight": "cost_foreman"}
 		],
 		"With Tug and Moss (Follow the van)": [
-			{"join": "gull", "level": 15},
-			{"join": "breakwater", "level": 15},
-			{"join": "cairnram", "level": 15},
-			{"fight": "cost_van"},
+			{"join": "gull", "level": 14, "xp": 2926},
+			{"join": "breakwater", "level": 14},
+			{"join": "cairnram", "level": 14},
+			{"fight": "cost_van", "confront": false},
+			{"heal": true},
+			{"fight": "cost_coyle"}
+		],
+		"With Haarmoth and Reedveil (Alert the crew)": [
+			{"join": "gull", "level": 14, "xp": 2926},
+			{"join": "haarmoth", "level": 13},
+			{"join": "reedveil", "level": 13},
+			{"fight": "cost_crew"},
+			{"heal": true},
+			{"fight": "cost_foreman"}
+		],
+		"With Haarmoth and Reedveil (Follow the van)": [
+			{"join": "gull", "level": 14, "xp": 2926},
+			{"join": "haarmoth", "level": 13},
+			{"join": "reedveil", "level": 13},
+			{"fight": "cost_van", "confront": false},
 			{"heal": true},
 			{"fight": "cost_coyle"}
 		]

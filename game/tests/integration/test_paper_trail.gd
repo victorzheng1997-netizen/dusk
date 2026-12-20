@@ -151,6 +151,35 @@ func _state(flags: Array) -> GameStateData:
 	return s
 
 
+func test_old_van_saves_catch_up_once():
+	for excluded in ["", "reward_marsh_driver", "battle_won", "marsh_driver_won"]:
+		var s := _state(ROAD + ["followed_van", "pen_open"])
+		if excluded != "":
+			s.set_flag(excluded)
+		s.resting.append(Creature.create("gull", 14))
+		s.party.append(Creature.create("breakwater", 14))
+		var expected := 2744 + (552 if excluded == "" else 0)
+		for reload in 2:
+			s = GameStateData.from_dict(s.to_dict())
+			T.eq(s.party[0].xp, expected)
+			T.eq(s.resting[0].xp, expected)
+			T.eq(s.party[1].xp, 2744)
+
+
+func test_driver_reward_on_every_peaceful_path():
+	for result in ["", "lost", "left"]:
+		for way in ["papers", "follow"]:
+			var s := _state(ROAD)
+			var before: int = s.party[0].xp
+			var plan := [way] if result == "" else ["challenge", "road_fight", way]
+			_run(s, "paper_road", plan, [], result)
+			T.ok(s.has_flag("pen_open") and s.has_flag("reward_marsh_driver"))
+			T.eq(s.party[0].xp - before, 552)
+			s = GameStateData.from_dict(s.to_dict())
+			_run(s, "paper_" + way, [], [])
+			T.eq(s.party[0].xp - before, 552, "reload cannot pay twice")
+
+
 func test_every_route_reaches_the_end_and_the_puzzles_retry():
 	for route in [[], ["asked_kit"], ["kit_confided"], ["kit_confided", "asked_kit", "kit_tomorrow"]]:
 		for early in [true, false]:

@@ -475,7 +475,9 @@ rook(grieving): Nell died the night she went missing. In the lower ward under th
 @goto knew_grace_tell
 
 === knew_grace_direct
-> Grace sits down.
+grace(troubled): Give me a minute, love.
+@beat 1400
+grace(soft): All right. Tell me what he saw.
 @goto knew_grace_tell
 
 === knew_grace_tell

@@ -67,7 +67,7 @@ damage = max(1, round(base × type band × affinity × other applicable modifier
 
 ## 4. Rewards and growth
 
-[Victory and friendship](../game/battle/battle_scene.gd) pay every [travelling friend](../game/core/game_state_data.gd) the largest individual enemy award. Each enemy is worth floor(yield × level / 7), tripled after flooring outside wild encounters. [Peaceful rewards](../game/dialogue/dlg_runner.gd) use the same encounter calculation. Resting friends currently miss out.
+[Victory and friendship](../game/battle/battle_scene.gd) pay every [travelling friend](../game/core/game_state_data.gd) the largest individual enemy award. Each enemy is worth floor(yield × level / 7), tripled after flooring outside wild encounters. [Peaceful rewards](../game/dialogue/dlg_runner.gd) use the same encounter calculation. Friends resting at Ada's earn the same XP. Each wild encounter pays once, whether won or befriended. The quay stall offers six permanent lessons alongside lunch. Chapter 7 shifts some of the challenge for larger parties from incoming damage to enemy health.
 
 Wick starts at 12. Level thresholds are cubic up to 100. A fifth move waits until the player [brings it](superpowers/specs/2026-12-14-dusk-choose-your-moves-design.md). The [progression proposal](battle/progression.md) adds 100 points per level and catch-up for all friends. Target level 38 near the ending.
 

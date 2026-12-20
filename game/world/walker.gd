@@ -241,7 +241,11 @@ func _has_frame(name: String) -> bool:
 
 ## Turns to look at a world point (an NPC turning to Rook, Rook to a door).
 func face_toward(p: Vector3) -> void:
-	var v := Vector2(p.x - global_position.x, p.z - global_position.z)
+	face_direction(Vector2(p.x - global_position.x, p.z - global_position.z))
+
+
+## Restoring a saved diagonal via world coordinates can round one axis up.
+func face_direction(v: Vector2) -> void:
 	if v.length() > 0.001:
 		_face(v)
 		_animate(0.0, 0.0)

@@ -67,10 +67,22 @@ func _run() -> void:
 	if not game.story.has_all(["before_we_left", "morning_goodbye", "arrival", "eulogy", "ada_grave", "intro", "kit", "ada_homecoming", "ada_note", "rook_photo",
 			"bryony", "lettie", "deduce_d_alibi", "bed_claimed", "marsh_arrival", "wild_tinclaw", "wild_haarmoth",
 			"ferris", "gate_win", "deduce_d_shift", "tide_staff", "pike", "ring", "ledger",
-			"last_page", "deduce_d_payoff", "doorway"]) or not game.story_errors.is_empty():
+			"last_page", "deduce_d_payoff", "doorway", "light_offer", "light_check", "light_home", "light_finish"]) or not game.story_errors.is_empty():
 		_failed("missing or broken story")
 		return
 	var item := OS.get_cmdline_user_args()[0]
+	if item == "Home":
+		game.new_game()
+		game.state.map = "harbour"
+		game.state.position = Vector3(8.5, 0, -3.38)
+		for flag in ["intro_done", "fund_request", "paper_walkable", "paper_morning", "chapter_two_done",
+				"chapter_three_done", "fire_started", "trust_signed", "chapter_five_done", "chapter_six_done",
+				"cost_started", "cost_caught", "chapter_seven_done", "light_started", "light_vote",
+				"chapter_eight_done", "home_kit", "home_memorial", "home_walk", "home_path"]:
+			game.state.set_flag(flag)
+		if game.save_now() != OK:
+			_failed("final walk fixture")
+			return
 	# Resume a pre-switch ticket hunt in a separate, empty test home.
 	if item == "Legacy":
 		game.new_game()
@@ -101,7 +113,17 @@ func _run() -> void:
 	if not h.has_node("HarbourSound"):
 		_failed("title did not open the harbour")
 		return
-	if item == "Legacy":
+	if item == "Home":
+		if h.map_id != "harbour" or h.dialogue.is_open() or not game.state.has_flag("home_path"):
+			_failed("resume on the quay")
+			return
+		h.rook.position = Vector3(-3.3, 0, 0.5)
+		await _ticks(4)
+		await _finish_lines()
+		if not game.state.has_flag("home_done") or game.busy or absf(h.rook.position.x + 2.93) > 0.3:
+			_failed("finish the walk")
+			return
+	elif item == "Legacy":
 		if h.has_node("Feed") or game.state.has_flag("long_opening"):
 			_failed("legacy save changed openings")
 			return
@@ -169,7 +191,7 @@ func _run() -> void:
 	elif h.dialogue.is_open() or not game.state.has_flag("intro_done"):
 		_failed("story progress was lost")
 		return
-	if (item not in ["Inn", "Marsh", "Cannery", "Office"] and h.rook.position.x < 1.0) or game.options.graphics != "balanced":
+	if (item not in ["Inn", "Marsh", "Cannery", "Office", "Home"] and h.rook.position.x < 1.0) or game.options.graphics != "balanced":
 		_failed("position or graphics preset")
 		return
 	if item == "Continue":

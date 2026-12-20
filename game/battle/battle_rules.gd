@@ -192,6 +192,18 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 		u.hp = u.top
 		r.at_home[u.id] = u
 	var crowd := r.reserves().size() if battle.has("opponent") else 0
+	var pressure := 1.0 + CROWD_MIGHT * crowd
+	var endurance := 1.0 + CROWD_HEALTH * crowd
+	# After the long investigation, soften the return to combat
+	# for a pair, and put less of the reserve challenge into incoming hits.
+	if battle.get("chapter", 0) == 7:
+		# A low-HP reserve can absorb fewer hits. Give it a smaller share
+		# of the increase, reaching the full share at Moss's level 14 HP.
+		var support := 0.0
+		for reserve in r.reserves():
+			support += clampf((reserve.top - 33.0) / 12.0, 0.65, 1.0)
+		pressure = 0.80 + 0.16 * support
+		endurance = 1.0 + 0.16 * support
 	var foes: Array = battle.get("enemies", [])
 	# A visitor on its own puts up more of a fight against two.
 	var outnumbered := r.spar and r.field.size() > foes.size()
@@ -201,12 +213,12 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 		u.id = "e%d" % i
 		u.foe = true
 		u.c = Creature.create(d.species, _wicks_level(party) if r.spar else int(d.level))
-		u.top = roundi(u.c.max_hp() * float(d.get("health", 1.0)) * (1.0 + CROWD_HEALTH * crowd) * (SPAR_HEALTH if outnumbered else 1.0))
+		u.top = roundi(u.c.max_hp() * float(d.get("health", 1.0)) * endurance * (SPAR_HEALTH if outnumbered else 1.0))
 		u.hp = u.top
 		u.full_guard = int(d.get("guard", 3))
 		u.guard = u.full_guard
 		u.acts = int(d.get("acts", 1))
-		u.might = float(d.get("might", 1.0)) * (1.0 + CROWD_MIGHT * crowd) * (SPAR_MIGHT if outnumbered else 1.0)
+		u.might = float(d.get("might", 1.0)) * pressure * (SPAR_MIGHT if outnumbered else 1.0)
 		u.kit = d.get("plans", {})
 		u.habits = d.get("habits", [])
 		r.units[u.id] = u

@@ -75,6 +75,9 @@ func open() -> bool:
 	_show_card(false)
 	_root.visible = true
 	set_page(Page.EVIDENCE)
+	if Game.state.has_flag("fund_request") and not Game.state.has_flag("light_vote"):
+		_set_message("Compare the records as you talk. Check Places for your next lead.")
+		_message_left = 0.0  # Stays until the player marks evidence or changes tabs.
 	opened.emit()
 	return true
 

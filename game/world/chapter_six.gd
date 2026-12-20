@@ -58,22 +58,16 @@ static func scene_for(map: String, label: String) -> String:
 	return ""
 
 
-static func after_dialogue(room: Harbour, label: String) -> void:
+static func after_dialogue(_room: Harbour, label: String) -> Array:
 	var s := Game.state
 	if label == "knew_croft" and s.has_flag("knew_account") and not s.has_flag("knew_told"):
-		_leave(room, ["grace_home", Vector3.INF, Vector2.UP, ""])
+		return ["grace_home", Vector3.INF, Vector2.UP, ""]
 	elif label == "knew_grace" and s.has_flag("knew_told") and not s.has_flag("chapter_six_done"):
 		# Rook has already opened the door or given Grace an arm. Go straight
 		# out to the works. The front door stays for a save made inside.
-		_leave(room, MapPassage.DOORS.grace_out)
+		return MapPassage.DOORS.grace_out
 	elif label.begins_with("knew_"):
 		var next := destination(Game.state)
 		if not next.is_empty():
 			Game.post_notice(next.goal)
-
-
-static func _leave(room: Harbour, door: Array) -> void:
-	var curtain := MapPassage.new()
-	curtain.name = "MapPassage"
-	room.get_tree().root.add_child(curtain)
-	curtain._change(room, door)
+	return []

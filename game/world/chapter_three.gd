@@ -170,22 +170,26 @@ static func pose(room: Harbour, cue: String) -> void:
 		"finish": MP.finish(s)
 
 
-static func after_dialogue(room: Harbour, label: String) -> void:
+static func after_dialogue(room: Harbour, label: String) -> Array:
 	if Game.state.has_flag(MP.DONE):
-		Fire.after_dialogue(room, label)
-		return
+		return Fire.after_dialogue(room, label)
 	if label == "missing_offer" and Game.state.has_flag(MP.STARTED):
-		_travel(room, "cottage")
+		return _door("cottage")
 	elif room.has_meta("visit_barney"):
 		room.remove_meta("visit_barney")
-		_travel(room, "barney_home")
+		return _door("barney_home")
 	elif room.map_id == "barney_home" and Game.state.has_flag(MP.VISIT_DONE):
-		_travel(room, "kennels")
+		return _door("kennels")
+	return []
 
 
 static func _travel(room: Harbour, to: String) -> void:
 	var curtain := MapPassage.new()
 	curtain.name = "MapPassage"
 	room.get_tree().root.add_child(curtain)
+	curtain._change(room, _door(to))
+
+
+static func _door(to: String) -> Array:
 	var at := Vector3(6, 0, -0.92) if to == "kennels" else Vector3.INF
-	curtain._change(room, [to, at, Vector2.DOWN if to == "cottage" else Vector2.UP, ""])
+	return [to, at, Vector2.DOWN if to == "cottage" else Vector2.UP, ""]
