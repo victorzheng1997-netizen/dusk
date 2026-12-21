@@ -1,6 +1,6 @@
 # Chapter 5 | The People We Trust
 
-Production started 19 December 2026. Writers only. Spoilers through Chapter 6. The dialogue is available as a browser rehearsal. The [opening callback](../../game/story/trust_flat.dlg) is playable in Godot. Friday onward is still in rehearsal.
+Production started 19 December 2026. Writers only. Spoilers through Chapter 6. The chapter is playable in Godot from start to finish. The dialogue is also available as a browser rehearsal.
 
 [Play the interactive rehearsal](chapter-5-rehearsal.html)
 
@@ -12,11 +12,26 @@ The rehearsal tests the phone version, including the driver’s handwritten expl
 
 **What would make Kit put her name to a statement when it could cost her the keys to the ward?** Last week she took a night off and three beds emptied. Tonight she stayed, helped a dog into the van herself and still lost track of him. Let the player help her find him. Then give her the first move.
 
+## Playing the chapter
+
+Moved here from the handoff on 21 December. The chapter ends with `chapter_five_done`. The [controller](../../game/world/chapter_five.gd) places each scene.
+
+1. **[Thursday night](../../game/story/trust_flat.dlg).** After Chapter 4, talk to Wick or use the notebook at the flat.
+2. **[Friday morning](../../game/story/trust_morning.dlg).** The foster dog's reunion on the ramp, then Kit signs her statement.
+3. **[The quay](../../game/story/trust_quay.dlg).** Meet Tug, with an optional practice spar (`spar_tug`), and ask Tug along. Until the chapter ends, Coyle's lad waits in the east cannery yard. Beating his level 17 Rivetusk adds the ward card to the case file.
+4. **[Three investigations](../../game/story/trust_investigations.dlg), in any order.**
+   - Who got paid: bill 906 at County Records, Mrs Vale's arrivals book in `vale_home`, and blue ticket 318.
+   - Who took them home: the May ledger, the Christmas sofa photo, the former driver's April ferry log, and Ada's order book at the cottage.
+   - Nell's night: what Lane could not see from the cannery steps, the 14 August shift sheet at the weigh office, and the K03 entry in the practice daybook.
+5. **The kennels.** Kit owns up to the shift swap, then rings the family chosen for the green blanket.
+
+The west quay stall gains an optional match in each of Chapters 3, 4 and 6. See the [encounter notes](../battle/chapter-5-encounters.md).
+
 ## First playable scene
 
 After Chapter 4, talk to Wick or inspect the notebook at number 6. Staying in the flat keeps the offer available. Starting Chapter 5 plays the callback. The scene ends at bedtime with `trust_callback` and exactly one of `trust_gate_slip` or `trust_wash_key`. Continue resumes in the flat and keeps the original notebook question. The case file records that the dog is safe. The dish uses the existing two knocks as a sound stand-in. The scrape and radio are described in text.
 
-Next, carry those flags to the morning ramp scene. The works wash bay is separate from Ada’s washhouse. Mrs Vale is the carer with the arrivals book, distinct from the woman with the ramp. See [Tug’s encounter plan](../battle/chapter-5-encounters.md) before implementing the slip. The later staging notes remain proposals.
+The morning ramp scene reads those flags. The works wash bay is separate from Ada’s washhouse. Mrs Vale is the carer with the arrivals book, distinct from the woman with the ramp. See [Tug’s encounter plan](../battle/chapter-5-encounters.md) before implementing the slip. The later staging notes remain proposals.
 
 ## Design review
 

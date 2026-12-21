@@ -4,52 +4,39 @@ Updated 21 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 ## Now | 21 December 2026
 
-- Added on 21 December, on `main` and in the Desktop app: [optional fights that are easier to find](history.md#optional-fights-that-are-easier-to-find--21-december-2026), [a sound for every move](history.md#a-sound-for-every-move--21-december-2026), [one look for Wick](history.md#one-look-for-wick--21-december-2026), [creature calls and a second investigation tune](history.md#creature-calls-and-a-second-investigation-tune--21-december-2026), [boss music](history.md#music-for-the-serious-fights--21-december-2026), [sound for the last three chapters](history.md#sound-pass-on-the-last-three-chapters--21-december-2026), and new art for [Croft and Sam](history.md#faces-for-croft-and-sam--21-december-2026), [four companions](history.md#close-ups-for-four-companions--21-december-2026) and [Rook's notebook](history.md#rooks-notebook-at-the-star--21-december-2026).
+The whole campaign is playable on `main` and in the Desktop app: the seven-part prologue, Chapters 1 to 8 and *Home*, by either rescue route. The first full beta is tagged `beta-1`. The [history](history.md) lists what has landed since, newest first.
 
-- A [cold read of both rescue routes](story/campaign-pacing-review.md#cold-read-after-the-revision--20-december-2026) followed the dialogue revision. Vic approved the fixes, including a Sunday funeral and why Joss kept quiet. The Pike scene has since been cut from 39 boxes to 27 on its longest route. Whether it still drags waits for Vic's playtest.
+Each finished chapter from 2 on sets a flag, such as `chapter_five_done`. To start one by hand from a save that has finished the chapter before:
 
-- The [battle animation pass](history.md#battle-animation--20-december-2026) is playable across presets. Start with Ember Flick into Kindle, then try Black Flame. Turn Zoom also controls the attack push. The Max reflections are easiest to see on the quay.
+| Chapter | How it starts | Route, staging and saves |
+| --- | --- | --- |
+| Prologue | New Game | [Expanded opening](story/prologue-expanded.md) |
+| 1, *The Funeral* | The bus back to Greyhallow | [Build notes](history.md#chapter-1-build-notes--11-to-13-december-2026) |
+| 2, *The Paper Trail* | Examine the ledger in the cannery office again | [First playable](story/chapter-2-preproduction.md#first-playable-section) |
+| 3, *The Missing* | Talk to Wick or use the cottage phone | [Playable chapter](story/chapter-3-preproduction.md) |
+| 4, *The Fire* | Talk to Wick or use the cottage phone | [First section](story/chapter-4-preproduction.md#first-playable-section), then [the city](story/chapter-4-preproduction.md#the-city-and-the-flat) |
+| 5, *The People We Trust* | Talk to Wick or check the notebook at the city flat | [Playing the chapter](story/chapter-5-preproduction.md#playing-the-chapter) |
+| 6, *What Ada Knew* | Check the kennel books or talk to Wick at the kennels | [First playable](story/chapter-6-preproduction.md#first-playable-in-godot) |
+| 7, *The Cost of Truth* | The same, after Grace's walk | [First build](story/chapter-7-preproduction.md#first-godot-build) |
+| 8, *The Last Light*, then *Home* | Talk to Wick where Chapter 7 ended | [First build](story/chapter-8-preproduction.md#first-godot-build) |
 
-- The first full campaign beta is tagged `beta-1`. Both rescue routes reach Home. The [campaign polish](history.md#campaign-polish-after-beta-1--20-december-2026) follows that tag. A first-time controller playtest and a full listening pass remain open. Vic has approved the sound of Chapters 6 to 8 from a one-minute clip.
+Before you change something, read what governs it:
 
-- Opus tuned Coyle, the Chapter 7 reserve scaling and both Tobias rematches. The [campaign balance report](battle/campaign-balance.md) covers both rescues. Playtest Coyle with Tug and with Crumb and Brim. Vic approved two follow-ups on 21 December. Coyle's and the foreman's creatures [gain a level or two](battle/campaign-balance.md#finales-that-keep-up--21-december-2026) when Wick arrives at 18 or above, and Coyle's [split up after a faint](battle/campaign-balance.md#coyle-after-a-faint--21-december-2026). Nobody else scales with Wick's level.
+- **Any scene or place:** the [master design guide](DESIGN.md). Match the prologue and Chapter 1 for light, depth and staging, and Chapter 2 for the [camera](art/hd2d-style-guide.md#camera-direction).
+- **Dialogue:** the [dialogue review](story/dialogue-review.md), which gives Pike, Harrow and Kit voices of their own, and the [campaign review](story/campaign-pacing-review.md).
+- **The case:** [Ada's timeline](story/chapter-2-options.md#2-what-did-ada-know) and the [rescue fund](story/storyboard.md#the-rescue-fund--writers-only). The former driver who signed two of the reports is not the Marsh Road driver.
+- **Fights:** the [balance report](battle/campaign-balance.md) has the targets. Make a fight harder through what enemies do (`habits` in `battles.json`, run by `battle_plans.gd`), never by cutting the party's health. In required fights, only Coyle's and the foreman's creatures scale with Wick's level.
+- **Saves:** keep the internal Drownbell encounter ID `ring`, which old saves use.
 
-- Chapter 8, *The Last Light*, and *Home* have a [first playable build](story/chapter-8-preproduction.md#first-godot-build). Talk to Wick after Chapter 7, then meet Kit at the pier head and at the east landing. After the vote and landing, use the kennel books, meet Grace west of the pier and check the cups in the cottage. Walk west with Wick or hold Confirm to skip to the bench. Both rescues reach the ending. The Tuesday night commitment and final staging remain open for Vic’s review.
+## Waiting on Vic
 
-- Chapter 7, *The Cost of Truth*, has a [first Godot build](story/chapter-7-preproduction.md#first-godot-build). After Grace's walk, use the kennel books or talk to Wick at the kennels. The two rescue routes each have two fights. Both reach `chapter_seven_done`. The five approved cast designs, Joss's guarded portrait, the net loft and the evening practice are in game. Vic's visual, listening and balance reviews remain open.
-- Chapter 6, *What Ada Knew*, is playable from start to finish (`chapter_six_done`), with Croft A art, the [lower ward set](../game/world/ward_set.gd), [character animations](../game/world/ward_motion.gd), the chapter sound pass, Opus's pacing pass and a Chapters 1 through 6 consistency pass (895 tests and all three playthrough bots passing). After Chapter 5 use the kennel books or talk to Wick at the kennels. Visit the washhouse door and use the books to make the call. County Records and the weigh office ledger work in either order. See the [route, staging and pacing decisions](story/chapter-6-preproduction.md#first-playable-in-godot). Vic's creative read and listening check remain open.
-- Chapter 5, *The People We Trust*, is playable from start to finish (`chapter_five_done`): from the flat callback (`trust_flat.dlg`) through Friday morning (the foster dog ramp reunion and Kit signing her statement in `trust_morning.dlg`), Tug's quay introduction, optional practice spar (`spar_tug`) and recruitment (`trust_quay.dlg`), all three investigations playable in any order (`trust_investigations.dlg`, `chapter_five.gd`: bill 906 at County Records, Mrs Vale's arrivals book in `vale_home`, and blue ticket 318; the May ledger, Christmas sofa photo, former driver's April ferry log, and Ada's order book at the cottage; Lane's cannery steps blind spot, weigh office 14 August shift sheet, and the practice daybook K03 entry), and the quiet kennel ending (Kit's shift-swap confession and the green-blanket call for the chosen family). After Chapter 4 talk to Wick or use the flat notebook. Vic chose Tug B, foster dog A, Lane B and Mrs Vale A. See the [design references](story/chapter-5-preproduction.md#design-review), [rehearsal](story/chapter-5-rehearsal.html) and [encounter plan](battle/chapter-5-encounters.md).
-- Chapters 3, 4 and 6 each add a match to the west quay stall. Open matches come first on its menu and the case file names who is waiting. Each pays experience and one lunch ticket on the first win. After Kit signs, talk to Coyle's lad in the east cannery yard before Chapter 5 ends. Beating his level 17 Rivetusk adds the ward card to the case file. All four fights allow withdrawal and a retry. See [the encounter notes](battle/chapter-5-encounters.md).
-- Lane B and Mrs Vale A now have dedicated world sprites at the cannery steps, weigh office and Vale home. Tug’s quay scene has a dedicated deckhand, grounded skiff, fish barrow and coiled towline.
-
-- Chapter 4, *The Fire*, is playable through both final questions. From a completed Chapter 3 save, talk to Wick or use the cottage phone. After Kit's calls, take the west sign on the quay. Talk to Wick on West Road to board. At number 6 walk left to the lane for the station or right to Alder's. Return to number 6 after the hearing. Check the notebook by the window after Kit rings. See the [checkpoints and handoff](story/chapter-4-preproduction.md#the-city-and-the-flat) and [dialogue rehearsal](story/chapter-4-rehearsal.html).
-
-- Start every chapter with the [master design guide](DESIGN.md). Match the prologue and Chapter 1 for light, depth and staging. Use [Chapter 2’s camera direction](art/hd2d-style-guide.md#camera-direction) for exploration, dialogue and close-ups.
-
-- Follow [Ada’s revised timeline](story/chapter-2-options.md#2-what-did-ada-know). Chapter 2 plants the former driver’s name on two reports. Keep him distinct from the Marsh Road driver. Check the signatures in Chapter 5. Kit shares part of Ada’s letter in Chapter 6.
-- Use the [rescue fund outline](story/storyboard.md#the-rescue-fund--writers-only). Pike, the ledger and the case file use the rescue fund. Older builds have the previous dialogue. Keep the internal Drownbell encounter ID `ring` for save compatibility.
-
-- New Game starts in a storm when Rook is six. The [expanded opening](story/prologue-expanded.md) includes the quay errand, Nell's search, two evenings with Ada and the postponed visit. Vic picked the striped jumper for Rook at six and the yellow oilskin and braid for Kit at twelve. Both are in game. Check pacing with Vic.
-- Astra and Opus reviewed all the dialogue in the prologue and Chapter 1, then gave Pike, Harrow and Kit voices of their own. Read the [dialogue review](story/dialogue-review.md) before changing lines.
-- Chapter 2 starts at the office ledger after the latch. Six new maps connect to the quay and marsh. Continue restores the saved map and migrates old preview checkpoints. The west quay has a jobs board and stall. See the [map builder](../game/tools/build_paper.gd), [scenery](../game/world/paper_scenery.gd) and [story controller](../game/world/chapter_two.gd). Forced headless exit from the title with dummy audio can report two Ogg resources still playing (quay and dusk), also reproduced on the prior Desktop build.
-- Chapter 3, *The Missing*, is playable from start to finish. After Chapter 2, talk to Wick or use the cottage phone and choose Start Chapter 3. It runs from Ada's letter and the height marks through the vet practice on West Road, Barney's new home, Grace's stitching and Sam's window, to the search sketch at the tide gauge, then ends at Ada's kitchen door. Two optional Chapter 3 encounters plus a sandbox spar are built: the dry-stone wall skirmish on West Road (`west_road_wall`, Lv 15 Bellfry and Cindermoor, open from `#4 The kennel office` onward, withdraw and retry, one-time XP), Moss's spar on the marsh bank (`spar_moss`), and the zero-stakes Cairnram practice spar at Ada's bowl (`spar_cairnram`, unlocked once `sparred_cairnram` is set). The [preproduction plan](story/chapter-3-preproduction.md) explains how to play it and what carries over from Chapter 2. The [encounter notes](battle/chapter-3-encounters.md) cover all three bouts. Vic approved Barney B, Vet A and Carer B on 17 December. The script is `game/story/missing.dlg`, the controller `game/world/chapter_three.gd` and the saved progress `game/core/missing_progress.gd`. The ending flags `missing_invited_wick` or `missing_offered_wick_stay` say what Rook offered Wick for the city hearing. Chapter 4 reads them at the cottage.
-- Party and Moves now open as the bound journal, like the Field Guide and Case File. Vic chose it from the two concepts in `tools/preview_party.command`.
-- On the Chapter 3 build the world art check passed and a casual player who rests beats every Chapter 1 and 2 fight first time at least 84% of the time (`tools/balance.sh`). Moss now charges the weaker friend and follows up on them, so a masher wins 44% of first tries with Wick and Gull and a casual player still always wins (`tools/balance.sh --route=chapter3 --runs=1000`). Rook's patching carries the casual player. Anything that brought them under 95% left the masher near 10%. An enemy's `habits` in `battles.json` turn on behaviour like this (`battle_plans.gd`). From Chapter 2 on, aim for about 80 to 85% for that player and under 50% for one who mashes the strongest hit. Make fights harder through what enemies do (plans, wind-ups, an owner who helps), never by cutting the party's health.
-- All 13 items on the [new art list](art/new-art-list.md) are complete, including the furnished rooms, carved pews and marsh banks.
-- Work from 15 to 18 December, each with a dated section in the history: a speed pass (see the [open items](#open-items) for current frame times), Chapter 3, County Records in three visits around Kit's call to dispatch, the Marsh Road driver's whistle (level 15, two actions, Confront stops it, a CC0 whistle sound), the Party and Moves journal, Wick answers "Talk to Wick" at every free-walk stage of the prologue, lighting checked with dialogue up (no burned-out faces, posts fade in close-ups), Octopath lighting inside and out (pools of light in every room, a view of its own for each window, lamp pools on the ground outdoors), save hardening (an earlier copy of each save, failed saves said out loud, damaged parties tidied), rain, dawn and weather sound, outdoor air and lived-in dressing, Wick in fights, stats on the Party page.
-- The long opening's room builders now live with the others in `game/tools` (`build_laundry.gd`, `build_city.gd`, `build_flat.gd`, run by `build_prologue_maps.gd`). They are part of the game, not a throwaway draft.
-- The rehearsal's automatic runs each save to `user://prologue_auto_<process>.json`. A run deletes its save when it ends, and a new run sweeps up any left by runs that were killed. `test_rehearsal_cleanup` covers both.
-
-- Chapter 2 has a [preproduction plan](story/chapter-2-preproduction.md), [The Latch & Breakfast](story/latch-and-breakfast.html), [County Records](story/latch-and-breakfast.html#records), [Ada’s kennel book](story/latch-and-breakfast.html#kennels), [Marsh Road and the holding pen](story/latch-and-breakfast.html#road), [the will and collar call](story/latch-and-breakfast.html#will) and an [interactive desk rehearsal](story/chapter-2-rehearsal.html). Save the rehearsals until after the blind playtest. The [final review](story/chapter-2-review.md) is complete. All three follow-up decisions are approved and the rehearsal passed 192 scripted runs. The [Godot script](../game/story/paper_trail.dlg) now runs from the office ledger through the collar call and both endings. See the [production notes](story/chapter-2-preproduction.md#first-playable-section) for locations and checkpoints.
-
-- Clover joins from Ada's vegetable patch after Kit reads the letter in Chapter 6, with no fight. Snatch, Scatterseed, Skittish and First Bite are new. Clover's [portrait](../art/reference/portraits/clover_ab.md) is in. The [dock worker's history](story/worker.html) is a draft. Vic named them Joss and chose the tide board at first light for their Chapter 7 meeting. Chapter 7 sets `knows_worker` at the introduction. See the [history](history.md).
-
-## Waiting
-
-- **On Vic:** the Chapter 1 playtest, the seven-part prologue played start to finish, rumble and the controls on a real DualSense, how Pike, Ferris and Drownbell feel, the Marsh Road driver's fight and whistle, and whether the third County Records visit (about 49 lines) drags. If it does, break it when the dock worker arrives. Pause at the latch for blind reactions before choosing Chapter 2.
-- Vic approved [Ada](story/ada.html), [Kit](story/kit.html), [Rook](story/rook.html), [Wick](story/wick.html), [Pip](story/pip.html), [Grace](story/grace.html), [Harrow](story/harrow.html), [Coyle](story/coyle.html), [Pike](story/pike.html), [Lettie](story/lettie.html), [Bryony](story/bryony.html), [Tobias](story/tobias.html) and [Ferris](story/ferris.html) on 16 December. Vic also approved [Sam](story/sam.html) and Option D. All fourteen histories are canon. See the [writers’ notes](story/character-bible.md#ada-morrow) after the blind playtest.
-- **On Vic, Chapter 3:** a play through Chapter 3 (including the newly built West Road wall skirmish and Ada's bowl Cairnram spar). Then two open design choices from the [preproduction review](story/chapter-3-preproduction.md#review-before-locking-dialogue): keep the optional Moss spar and expand the historical search sheet beyond the three named lines. Moss's working name and the hearing notice are still draft.
-- **After the playtest:** use what Vic found to decide where Chapter 1 needs work. Watch for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct. Read the [eight-chapter storyboard](story/storyboard.md) before extending Chapter 2, *The Paper Trail*. Ask Vic which clues led to their conclusion. Keep the [approved solution](story/chapter-2-options.md#d-the-brothers) out of the blind playtest. Kit’s disclosure now depends on trust. The split inheritance is approved. Rook inherits the cottage and Kit the kennels.
+- **A blind playtest** of the prologue from start to finish, then Chapter 1, on a real DualSense with rumble. Pause at the latch for reactions before Chapter 2. Keep the [solution](story/chapter-2-options.md#d-the-brothers), the browser rehearsals and the [writers' notes](story/character-bible.md#ada-morrow) out of it.
+- **After it,** ask which clues led to Vic's conclusion. Watch for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct. Use that to decide where Chapter 1 needs work.
+- **Scenes that may drag:** the third County Records visit (about 49 lines; if it does, break it when the dock worker arrives) and the Pike scene (27 boxes at its longest).
+- **How fights feel:** Pike, Ferris, Drownbell, the Marsh Road driver and his whistle, and Coyle with Tug and with Crumb and Brim.
+- **Chapter 3:** a play through, then whether to keep the optional Moss spar and expand the search sheet beyond its [three named lines](story/chapter-3-preproduction.md#review-before-locking-dialogue). Moss's name and the hearing notice are drafts.
+- **Chapters 6 to 8:** a creative read of 6, a look at 7's visuals and balance, and in 8 the Tuesday night commitment and final staging. Vic approved their sound from a one-minute clip. A full listening pass is still open.
+- **Drafts:** the [dock worker's history](story/worker.html). Vic named them Joss.
 
 ## What Dusk is
 
@@ -155,15 +142,24 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
 - Look: crisp, not hazy (no full-frame bloom, faint fog). Motion and
   particles move in whole texels with hard alpha.
 - Names are placeholders. No em or en dashes in game text, docs or commits.
+- Childhood designs: the striped jumper for Rook at six, the yellow oilskin
+  and braid for Kit at twelve.
+- All fourteen character histories in `docs/story` are canon, along with
+  [Option D](story/chapter-2-options.md#d-the-brothers). Kit's disclosure
+  depends on trust. Rook inherits the cottage and Kit the kennels.
+- Party and Moves open as the bound journal, like the Field Guide and Case File.
 
 ## How the team works
 
 - **Vic directs** and judges by eye. Report as a clip plus a few stills,
   then a short list, then questions last. Offer key designs as A and B.
-- **Sol** (GPT-6.2 Sol, Codex) paints: image-generation references, then
-  palette-mapped and hand-cleaned in PhotoCraft. Code never draws sprites.
-  Sol's briefs must be self-contained (exact file names and sizes, the art
-  checker command, "do not commit", "delete intermediates").
+- **Astra** (GPT-6.3 Astra, Codex), **Opus** (Claude, Claude Code) and
+  **Neon** (Gemini 4 Neon, Antigravity) build, and review each other's work.
+- **Art** starts from image-generation references, then is palette-mapped and
+  hand-cleaned in PhotoCraft. Code never draws sprites. Sol (GPT-6.2 Sol,
+  Codex) painted most of the early art. Astra and Neon paint too. Art briefs
+  must be self-contained (exact file names and sizes, the art checker
+  command, "do not commit", "delete intermediates").
 - **Credits:** every commit carries a `Co-Authored-By` line per model whose
   work is in it; new models get a line in `CREDITS.md`.
 - **Keep Vic's Mac clean:** delete intermediates; tools clean up after
@@ -173,7 +169,7 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
 
 - `tools/dev.sh`: import, rebuild any stale maps, run the tests (about 25 s). `tools/test.sh --only=name` runs a subset, `--times` lists the slowest.
 - `tools/playthrough.sh`: three bots play from New Game (`--only=hasty`, `thorough` or `mash`). Hasty and thorough play both rescue routes between them through Home. The masher stops after the prologue. Run it before every app rebuild and after story changes. Extend the routes in `game/tests/playthrough/test_playthrough.gd` when a chapter lands. `PlayBot.follow` takes choices by label and prints any planned choice a route never offers.
-- `tools/play_prologue_draft.sh --part=N`: the rehearsal for one part of the long opening. `--auto` plays it through, `--continue` resumes.
+- `tools/play_prologue_draft.sh --part=N`: the rehearsal for one part of the long opening. `--auto` plays it through, `--continue` resumes. Each automatic run keeps its own save, `user://prologue_auto_<process>.json`, and deletes it at the end. A new run sweeps up any left by runs that were killed.
 - `tools/compare.sh`: proves a cleanup changed nothing by replaying 13 recorded routes on the last commit and on your files (about two minutes). It can't hear sound or see shaders, particles and menus.
 - `tools/balance.sh`: how hard each fight is, from thousands of simulated playthroughs (about 30 s). [How to read it](../tools/balance/README.md).
 - `tools/shoot.sh shots/x.json out/`: clip and stills from a shot list. Each shot gets 240 real seconds unless its list sets `max_seconds`. `tools/capture.sh` records a clip or, with a `.wav` name and `--part=N`, a prologue part's sound.
@@ -197,6 +193,8 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
   p.process_material = ParticleProcessMaterial.new(); p.free()` in a
   `SceneTree` script run with `godot --headless`. A fix needs a Godot
   patch or a newer release. Nothing else leaks at exit in the tests.
+- A forced headless exit from the title with dummy audio can report two Ogg
+  resources still playing (quay and dusk). Older builds do it too.
 
 - Verify 60 fps at 1080p on an M1 Pro MacBook Pro. The slowest view
   (walking the quay) takes 2.26 ms on the M5 Max. Public benchmarks put that

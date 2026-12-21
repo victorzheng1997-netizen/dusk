@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## A shorter handoff | 21 December 2026
+
+Opus cut the [handoff](HANDOFF.md) back to the current state. Its chapter notes were already in the chapter documents, except Chapter 5's, which moved to [playing the chapter](story/chapter-5-preproduction.md#playing-the-chapter). `AGENTS.md` now says what to read first, and the README covers the whole campaign.
+
 ## Optional fights that are easier to find | 21 December 2026
 
 A story-only player goes about 87 minutes between the Marsh Road driver and Chapter 7 with no required fight, by a bot estimate. The optional fights in between were easy to miss, so they are now signposted. All of them stay optional.

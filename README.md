@@ -47,6 +47,11 @@ Ada's kennels are through the gate beside the cottage. The northern
 boardwalk in the salt marsh leads to Marsh Road. Follow the case file
 for the next stop. Continue resumes on the map where you saved.
 
+When a chapter ends, talk to Wick to start the next one. Chapters 3 to 8
+follow the case through West Road, the city, the kennels, the cannery and
+the pier. In Chapter 7 you choose one of two rescues, and both lead to the
+last chapter and *Home*. For Chapters 6 and 7, find Wick at the kennels.
+
 The board west of the inn lists three optional jobs. Trade tickets at
 the striped stall for lunch or a lesson, or ask for a practice bout.
 Reedveil, Roseshore and Maplebur live along the verge. You can pass
@@ -96,10 +101,10 @@ Dusk is made by one person working with AI models.
 | Who | Role |
 |---|---|
 | **Vic (Victor Zheng)** | Creator and director. The idea, story, characters and world, and every key design decision. |
-| **GPT-6.3 Astra** (OpenAI) | Lead developer. Story, scenes, battles, world art, lighting and sound editing from the harbour through Chapter 1, plus the prologue. |
-| **Claude Opus 5.5** (Anthropic) | Original lead developer. Design docs, the first game code, art tools, lighting, saves, tests and story reviews. |
+| **GPT-6.3 Astra** (OpenAI) | Lead developer. Story, scenes, battles, world art, lighting and sound editing from the prologue through Home. |
+| **Claude Opus 5.5 and 5.6** (Anthropic) | Original lead developer. Design docs, the first game code, art tools, lighting, saves, battles and balance, music, tests, story and reviews. |
 | **GPT-6.2 Sol** (OpenAI) | Artist and first-draft writer. Characters, creatures, portraits, textures, props and the first harbour script. |
-| **Gemini 4 Neon** (Google) | Capture and setup tools, and story reviews. |
+| **Gemini 4 Neon** (Google) | Capture and setup tools, encounters, staging, some art and music, and story reviews. |
 | **Codex image generation** (OpenAI) | Reference paintings that Sol and Astra worked from. |
 
 **Commits by model**
@@ -121,10 +126,11 @@ _274 commits in total. A commit can credit more than one model. Updated automati
 
 **Music and sound**
 
-The [score](music/README.md) combines eight original arrangements with
-recordings by Scott Buckley, Ruskerdax and RandomMind. Piano excerpts from
-Wolfgang_'s "Regret" accompany story moments. See the [music licenses](music/recordings.txt)
-and [full credits](CREDITS.md) for sources and edits.
+The [score](music/README.md) combines eleven original themes and three short
+victory pieces with recordings by Scott Buckley, Ruskerdax and RandomMind.
+Piano excerpts from Wolfgang_'s "Regret" accompany story moments. See the
+[music licenses](music/recordings.txt) and [full credits](CREDITS.md) for
+sources and edits.
 
 **Fonts:** Jersey 10 and Pixelify Sans, both under the SIL Open Font License.
 
