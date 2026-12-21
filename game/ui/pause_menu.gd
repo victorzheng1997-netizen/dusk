@@ -8,9 +8,9 @@ signal party_changed
 
 const LEVELS := ["volume", "music", "ambience", "effects", "voices"]
 const SETTINGS := ["text_speed", "rumble", "battle_speed", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects", "voices",
-	"window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]
+	"window", "resolution", "render_percent", "fps_limit", "vsync", "performance", "graphics"]
 const TITLES := ["Text speed", "Controller rumble", "Battle speed", "Hold to speed up", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects", "Voices",
-	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Graphics"]
+	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Performance stats", "Graphics"]
 
 const Style := preload("res://ui/menu_style.gd")
 const Journal := preload("res://ui/journal.gd")
@@ -35,6 +35,7 @@ const HELP := [
 	"Lower the 3D resolution while keeping text sharp.",
 	"Limit how many frames the game draws each second.",
 	"Sync frames to the display to reduce screen tearing.",
+	"Show frame rate, frame times, CPU and GPU use at the top.",
 	"Lower lighting and effects quality for smoother play.",
 ]
 
@@ -533,6 +534,9 @@ func _draw_options() -> void:
 	var o := Game.options
 	var group := STARTS.bsearch(_opt_index, false) - 1
 	_help.text = HELP[_opt_index]
+	var last: int = (STARTS + [SETTINGS.size()])[group + 1]
+	# Six rows sit at full height. A longer section closes up to fit.
+	var step := mini(31, 186 / (last - STARTS[group]))
 	for i in GROUPS.size():
 		_groups[i].text = "%02d     %s" % [i + 1, GROUPS[i]]
 		_groups[i].modulate = Color.WHITE if group == i else Color(1, 1, 1, 0.62)
@@ -545,14 +549,16 @@ func _draw_options() -> void:
 			"volume", "music", "ambience", "effects", "voices": caption = "%d%%" % roundi(value * 100)
 			"render_percent": caption = "%d%%" % value
 			"fps_limit": caption = "%d fps" % value if value else "Unlimited"
-			"vsync", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": caption = "On" if value else "Off"
+			"vsync", "performance", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": caption = "On" if value else "Off"
 			"resolution": caption = value
 			_: caption = value.capitalize()
 		var current := i == _opt_index
 		var row := _rows[i]
 		row.visible = STARTS.bsearch(i, false) - 1 == group
-		row.position.y = 45 + (i - STARTS[group]) * 31
-		Style.row(row, current, false, Vector2(388, 29), 15)
+		row.position.y = 45 + (i - STARTS[group]) * step
+		Style.row(row, current, false, Vector2(388, step - 2), 15)
+		row.size.y = step - 2
+		_values[i].size.y = step - 2
 		_values[i].text = "<  %s  >" % caption if current else caption
 	_update_readout()
 

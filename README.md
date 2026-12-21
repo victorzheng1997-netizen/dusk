@@ -78,6 +78,11 @@ down, up to twice the output width and height. Lowering render scale
 reduces the cost of the 3D world while keeping text at output resolution.
 The frame limit and VSync can both cap the frame rate.
 
+Performance stats, under Display, shows the frame rate, the average and
+peak frame time of the last second, and CPU and GPU use at the top of the
+screen. The two percentages cover the whole Mac and need macOS.
+Recordings and benchmarks leave the strip out.
+
 For local development, run `tools/dev.sh`. With matching macOS export
 templates installed, `tools/export_mac.sh` creates an ad-hoc signed
 `build/Dusk/Dusk.app` and a shareable `build/Dusk-slice.zip`. Run

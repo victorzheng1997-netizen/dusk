@@ -71,6 +71,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	get_window().size_changed.connect(_on_resize, CONNECT_DEFERRED)
+	add_child(PerformanceStats.new())
 	if OS.is_debug_build() and not Engine.get_write_movie_path().is_empty():
 		get_tree().process_frame.connect(_capture_frame)
 

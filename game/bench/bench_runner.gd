@@ -236,6 +236,7 @@ func _ready() -> void:
 	_vp = _sv.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_vp, true)
 	Game.options.graphics = graphics  # in memory only, never saved
+	Game.options.performance = false
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var preview := TextureRect.new()

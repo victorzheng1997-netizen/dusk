@@ -42,6 +42,8 @@ var resolution := "1080p"
 var render_percent := 100
 var fps_limit := 0
 var vsync := true
+## Frame rate, frame times, CPU and GPU use at the top of the screen.
+var performance := false
 var graphics := "high"
 
 
@@ -53,7 +55,7 @@ static func choices(key: String) -> Array:
 		"render_percent": return SCALES
 		"fps_limit": return FPS_LIMITS
 		"battle_speed": return BATTLE_SPEEDS.keys()
-		"vsync", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": return [true, false]
+		"vsync", "performance", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": return [true, false]
 		"graphics": return GRAPHICS
 	return []
 
@@ -79,7 +81,7 @@ func save(path := PATH) -> Error:
 	c.set_value("audio", "ambience", ambience)
 	c.set_value("audio", "effects", effects)
 	c.set_value("audio", "voices", voices)
-	for key in ["window", "resolution", "render_percent", "fps_limit", "vsync", "graphics"]:
+	for key in ["window", "resolution", "render_percent", "fps_limit", "vsync", "performance", "graphics"]:
 		c.set_value("display", key, get(key))
 	return c.save(path)
 
@@ -113,7 +115,7 @@ static func load_from(path := PATH) -> Options:
 		"fullscreen":
 			o.window = "fullscreen"
 			o.resolution = "Native"
-	for key in ["resolution", "graphics", "render_percent", "fps_limit", "vsync"]:
+	for key in ["resolution", "graphics", "render_percent", "fps_limit", "vsync", "performance"]:
 		var value = c.get_value("display", key, o.get(key))
 		if typeof(value) == typeof(o.get(key)) and choices(key).has(value):
 			o.set(key, value)
