@@ -108,6 +108,7 @@ rook(neutral): Your name stays with me until you say otherwise.
 === cost_j7_end
 rook(concerned): If I repeat what he said, he might work out who heard him.
 worker(guarded): I know. Use his words. Leave my name out of it.
+@clue window_account
 worker(neutral): Coyle's moving the animals today. If I'm any use to you, it's now.
 @sound pencil_mark
 @clear score_hush
@@ -167,7 +168,8 @@ rook(thinking): Could you leave that open? I've got the blue one copied out.
 
 === cost_one
 @sound confirm
-> The replacement boards were ordered before the midnight damage.
+@clue cart_318
+> Dispatch wrote up one order for two boards, hours before the cart left.
 @goto cost_initial
 
 === cost_initial
@@ -185,7 +187,8 @@ rook(thinking): Same hand as A17. That still doesn't put Sam at this window on W
 dispatch_clerk(neutral): He brought it in himself. I remember because I'd put my coat on. My relief was coming up the stairs.
 @set cost_timber
 @sound confirm
-> Sam booked the boards before midnight. The cart carried them out at 5:05.
+@clue ticket_318
+> Rook copies the line out in full. Sam Harrow. Wednesday, before midnight.
 @end
 
 === cost_tell
@@ -260,11 +263,18 @@ rook(neutral): Keep trying the families. These claims tell us what he's doing he
 @pose cost silas_open
 > Silas holds the dispatch copy up to the window.
 harrow(solemn): You could have asked me. Sam arranged those boards.
-* Before the boards broke? -> cost_when
+* [ded_advance_order] Before Ada was due there? -> cost_early
+* [!ded_advance_order] When did he book them? -> cost_when
 * Why did he go himself? -> cost_why
 
 === cost_when
 harrow(solemn): You ever tried getting timber on a Thursday morning? Half the yard's out on deliveries.
+@goto cost_file
+
+=== cost_early
+harrow(solemn): You ever tried getting timber on a Thursday morning? Half the yard's out on deliveries.
+rook(wary): It was Wednesday. Ada wasn't due there till midnight. How did he know the pier would need fixing?
+> Silas lays the dispatch copy face down on the desk.
 @goto cost_file
 
 === cost_why
@@ -279,11 +289,11 @@ rook(wary): She had a house full of things. Why start with a collar?
 > Silas turns a folder towards Rook. The signature at the bottom is still wet.
 @pose cost finding
 > Finding: Sergeant Pike alone arranged the damage to the pier. Attached are the accident report signed at 4:10 a.m. and the payment bearing its reference, A17.
-* Where's the order for the boards? -> cost_missing
+* Is that everything? -> cost_missing
 * May I take a copy to Pike? -> cost_copy
 
 === cost_missing
-harrow(solemn): I've told you who ordered those. I can't tell you who took a saw to them.
+harrow(solemn): It's everything I'd put my name to. I can't tell you who took a saw to those boards.
 rook(neutral): I'd like a copy of this.
 @goto cost_carbon
 
@@ -303,6 +313,7 @@ harrow(solemn): Here. Take my copy.
 @sound paper
 > Silas pulls the carbon free and hands it over.
 harrow(solemn): If he wants to see me, he knows where I am.
+@clue signed_finding
 @end
 
 === cost_pike
@@ -316,8 +327,13 @@ pike(neutral): I can take a statement on these. What else have you got there?
 > Pike reads the finding. He turns it over.
 @pose cost pike_lower
 pike(neutral): Where's the rest of it?
+* [ded_omission] He left his brother out. -> cost_brother
 * That's all he gave me. -> cost_rest
 * What did you think he'd put in? -> cost_alone
+
+=== cost_brother
+pike(afraid): Himself and all. He told me he'd put down who was in the room.
+@goto cost_room
 
 === cost_rest
 pike(afraid): He told me he'd put down who was in the room.
@@ -356,6 +372,7 @@ pike(neutral): Give me a minute. I want to get the order right.
 @sound pen
 @pose props pike_phone
 > Pike signs the page and lifts the receiver.
+@clue pike_statement
 pike(neutral): Ferry desk, please. I need two officers at the slip. Possible false claims on a shipment out of the lower ward.
 @end
 
@@ -367,9 +384,26 @@ rook(neutral): Grace couldn't have told him. She hadn't seen it yet. Remember th
 kit(guarded): Sam put it through.
 rook(concerned): I think Sam was scared Ada had worked out what happened to Nell.
 kit(neutral): But Coyle told Croft there wasn't the money.
+@if ded_latch -> cost_choice_line
 rook(thinking): Sam approved it. A new latch and two people on nights. He'd have to explain where it went.
+@goto cost_choice_kit
+
+=== cost_choice_line
+rook(thinking): Sam approved two people on nights and a new latch. Croft was tying that gate shut with washing line.
+rook(thinking): Somebody was going to ask Sam where the money went.
+@goto cost_choice_kit
+
+=== cost_choice_kit
 kit(sad): I gave Coyle the time.
-rook(concerned): Pike heard Coyle pass it on to Sam.
+@if ded_passed_time -> cost_choice_passed
+rook(concerned): I know, Kit.
+@goto cost_choice_wait
+
+=== cost_choice_passed
+rook(concerned): You asked your boss for time off. He's the one who told Sam.
+@goto cost_choice_wait
+
+=== cost_choice_wait
 > Kit rubs the crease in the list with her thumbnail.
 kit(neutral): All that time I kept thinking if I asked him again he'd change his mind.
 * You had every reason to ask. -> cost_reason

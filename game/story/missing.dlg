@@ -296,8 +296,17 @@ vet(neutral): I thought I knew the voice. I've got the morning to myself till th
 === missing_collar_check
 @pose paper collection
 > Personal effects, for the estate. Collect on behalf of the council. No name.
+@if ded_estate -> missing_collar_estate
 rook(concerned): Is that all they said?
 vet(neutral): That's all reception got out of them. I'll ring the council myself. Until I get a name it stays here.
+@goto missing_collar_note
+
+=== missing_collar_estate
+rook(wary): Ada left her things to me. Did they say I'd sent them?
+vet(neutral): No. They didn't mention you. I'll ring the council myself, and until I get a name it stays here.
+@goto missing_collar_note
+
+=== missing_collar_note
 rook(neutral): Can I see what Ada wrote?
 > “Please keep his collar for me. A. Morrow.” The same wording as the note on the old dog's treatment card.
 vet(neutral): She stood right there till I'd put it away.
@@ -337,11 +346,11 @@ vet(neutral): Well, I'd be delighted if he'd paid me twice. Look.
 @pose paper invoice
 > One payment against bill 906. The date falls in the previous quarter.
 rook(wry): Oh. I spent yesterday going through the wrong month.
-vet(neutral): Were you looking for what Coyle paid us or what he got back?
-* Ask who paid Coyle back. -> missing_county
+@clue vet_906
+* Ask who else keeps a record. -> missing_county
 
 === missing_county
-rook(thinking): What he got back. Who'd have that?
+rook(neutral): Would anybody else have 906 on file?
 vet(neutral): Try the county treasurer. The council signs off on it, but the money comes from the county.
 @pose missing bill
 @pose paper clear
@@ -358,7 +367,16 @@ vet(neutral): You can use the phone by the window.
 * Put the receiver down. -> missing_pause
 
 === missing_request
+@if ded_vet_receipt -> missing_request_claims
 rook(neutral): It's about a payment to Coyle. Could you send the transfers and signed claims for vet bill 906?
+@goto missing_request_sent
+
+=== missing_request_claims
+rook(neutral): It's about Coyle and vet bill 906. The vet sent him a second copy.
+rook(neutral): Could you send me every claim he's made on it, with the transfer numbers?
+@goto missing_request_sent
+
+=== missing_request_sent
 rook(neutral): Yes, the previous quarter. Thank you.
 @pose missing transfers
 @pose paper requested
@@ -498,6 +516,7 @@ kit(neutral): Oh, that's the little one I made the bed for. He wouldn't touch fi
 @pose missing identify
 @pose paper barney
 > K03. Barney. A photograph of a pup asleep with his nose tucked under a blanket. The entry is fourteen years old.
+@clue barney_book
 > In Ada's handwriting, “Barney won't settle unless he's got a corner to put his nose in. Don't give him the round bed.”
 kit(delighted): Barney! I used to tie a knot in the corner so he could find it.
 rook(warm): That was you? I spent ages getting those knots out.
@@ -509,6 +528,14 @@ kit(neutral): Depends where you mean by out there.
 > The vet reads out an address a few miles beyond Greyhallow.
 kit(neutral): Who took him all that way?
 vet(neutral): Ada did. She'd got him a place before she even brought him in to see me.
+@if ded_buyback -> missing_planned
+@goto missing_going_there
+
+=== missing_planned
+rook(thinking): She sold Coyle all those pups. Why did she go back for this one?
+@goto missing_going_there
+
+=== missing_going_there
 kit(neutral): Sorry, could you give me that again? I got as far as the house number.
 > Kit writes the address on the back of her hand. The call ends.
 kit(sad): She'd have had to come past our gate.

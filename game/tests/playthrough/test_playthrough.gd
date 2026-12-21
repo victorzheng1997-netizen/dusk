@@ -386,7 +386,9 @@ func _friday_nell(thorough: bool) -> void:
 		await bot.take("missing_desk", ["trust_step_away"])
 		T.ok(Game.state.has_flag("trust_nell_page_found") and not Game.state.has_flag("trust_nell_done"))
 		await bot.relaunch()
-		await bot.take("missing_desk", ["trust_nell_k72", "trust_nell_k03"])
+		await bot.take("missing_desk", ["trust_nell_k72", "trust_step_away"])
+		await bot.connect_clues("buyback_card", "croft_daybook")
+		await bot.take("missing_desk")
 	else:
 		await bot.take("missing_desk", ["trust_nell_k03"])
 	T.ok(Game.state.has_flag("trust_nell_done"))
@@ -622,6 +624,8 @@ func _thorough_chapter_three() -> void:
 	await bot.go_through("kennel_drive", "kennels")
 	await bot.take("paper_kit")
 	await bot.relaunch()
+	await bot.connect_clues("friday_sale", "buyback_card")
+	await bot.connect_clues("council_pickup", "ada_will")
 	bot.begin("ch3 practice")
 	await bot.go_through("kennels_out", "harbour")
 	await bot.go_through("west_sign", "west_road")
@@ -634,6 +638,7 @@ func _thorough_chapter_three() -> void:
 	await bot.take("missing_phone")
 	T.ok(not Game.state.has_flag(MP.TRANSFERS_REQUESTED), "the county waits for the bill's date")
 	await bot.take("missing_desk")
+	await bot.connect_clues("ledger", "vet_906")
 	await bot.take("missing_phone")
 	await bot.go_through("practice_out", "west_road")
 	T.eq(MP.step(Game.state), "cupboard", "both checks and the photograph")
@@ -748,6 +753,8 @@ func _saturday(thorough: bool) -> void:
 	await bot.take("knew_croft", ["knew_walk_glasses", "knew_walk_corner"])
 	await bot.relaunch()
 	T.ok(Game.state.has_flag("chapter_six_done") and not Game.busy, "Chapter 6 ends")
+	if thorough:
+		await bot.connect_clues("latch_claim", "washing_line")
 
 
 func _cost(van: bool) -> void:
@@ -765,6 +772,8 @@ func _cost(van: bool) -> void:
 	T.ok(await bot.go(-20.0, -1.65), "town road approach")
 	await bot.go_through("town_road", "records")
 	await bot.take("paper_sam", ["cost_door", "cost_one", "cost_staff"])
+	if van:
+		await bot.connect_clues("ticket_318", "new_boards")
 	await bot.go_through("records_out", "harbour")
 	await bot.go_through("kennel_drive", "kennels")
 	await bot.take("kennel_books", ["cost_slow"])
@@ -774,9 +783,13 @@ func _cost(van: bool) -> void:
 	# Approach along the town side of the fork, above the West Road sign.
 	T.ok(await bot.go(-20.0, -1.65), "town road approach")
 	await bot.go_through("town_road", "records")
-	await bot.take("cost_silas", ["cost_when", "cost_missing"])
+	await bot.take("cost_silas", ["cost_early" if van else "cost_when", "cost_missing"])
+	if van:
+		await bot.connect_clues("signed_finding", "ticket_318")
 	await bot.go_through("records_out", "harbour")
-	await bot.take("cost_pike", ["cost_hand", "cost_rest", "cost_left"])
+	await bot.take("cost_pike", ["cost_hand", "cost_brother" if van else "cost_rest", "cost_left"])
+	if van:
+		await bot.connect_clues("kit_statement", "pike_statement")
 	await bot.go_through("kennel_drive", "kennels")
 	await bot.take("kennel_books", ["cost_reason", "cost_crew", "cost_follow" if van else "cost_alert"])
 	await bot.relaunch()
@@ -801,10 +814,18 @@ func _last_light(van: bool) -> void:
 	bot.begin("ch8 the pier")
 	await bot.talk_to_wick(["light_start"])
 	T.eq(bot.h.map_id, "harbour")
-	await bot.take("light_check", ["light_animal", "light_cards", "light_ferris",
-			"light_register" if van else "light_statement", "light_pike", "light_order", "light_timber",
-			"light_alone" if van else "light_finding"])
-	T.ok(Game.state.has_flag("light_vote"))
+	# One finds every record in the case file and has already placed Pike in
+	# the room. The other asks for help once and picks the rest.
+	bot.shows = van
+	await bot.take("light_check", ["light_animal", "light_cards", "light_over", "light_ferris",
+			"light_register", "light_order", "light_cart", "light_timber", "light_finding"] if van else
+			["light_animal", "light_cards", "light_crew_question_pointer", "light_crew_together",
+			"light_statement", "light_pike", "light_order", "light_timber", "light_alone"])
+	bot.shows = false
+	T.ok(Game.state.has_flag("light_vote") and Game.state.has_flag("ded_omission"))
+	if van:
+		T.eq(Game.state.case_file.clues.size(), GameData._table("clues").size(), "every record found")
+		T.eq(Game.state.case_file.deductions.size(), GameData.deductions().size(), "every deduction made")
 	await bot.relaunch()
 	await bot.take("light_landing", ["light_depart" if van else "light_poster_held"])
 	T.ok(Game.state.has_flag("chapter_eight_done"))

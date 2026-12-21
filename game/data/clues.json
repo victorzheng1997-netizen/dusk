@@ -14,7 +14,7 @@
   "friday_sale": {
     "id": "friday_sale",
     "title": "The Friday sale",
-    "text": "K16 and K61 came back hurt. Ada sold K72 on Friday. On Monday she saw the pens Coyle showed her.",
+    "text": "K16 and K61 came back hurt. Ada sold Coyle K72 on Friday. On Monday she saw the pens he showed her.",
     "source": "Kennel book"
   },
   "collection": {
@@ -32,7 +32,7 @@
   "buyback_card": {
     "id": "buyback_card",
     "title": "K03's card",
-    "text": "Ada bought back K03, an old dog she bred, and took him to the practice last week. Not K72. In the margin: “Please keep his collar for me.”",
+    "text": "Ada bought back K03, an old dog she bred, from Coyle. She took him to the practice last week. In the margin: “Please keep his collar for me.”",
     "source": "The practice"
   },
   "ada_will": {
@@ -112,5 +112,77 @@
     "title": "Sawn plank ends",
     "text": "Gull dragged two old plank ends out from under the quay steps. Saw marks cross most of the wood.",
     "source": "Gull"
+  },
+  "vet_906": {
+    "id": "vet_906",
+    "title": "The practice receipt",
+    "text": "The practice received one payment for bill 906 last quarter. Coyle rang and asked them to send another copy.",
+    "source": "Practice accounts"
+  },
+  "barney_book": {
+    "id": "barney_book",
+    "title": "Barney's kennel mark",
+    "text": "K03. Barney. Ada's breeding book has his photograph beside the entry. He was a pup fourteen years ago.",
+    "source": "Breeding book"
+  },
+  "ward_register": {
+    "id": "ward_register",
+    "title": "Kit at ten",
+    "text": "Kit signed in to the ward at ten the night Ada died. The next line is the morning shift.",
+    "source": "Ward register"
+  },
+  "kit_statement": {
+    "id": "kit_statement",
+    "title": "Kit's statement",
+    "text": "Kit told Coyle she was meeting Ada at the end of the pier at midnight. He wouldn't let her leave the ward.",
+    "source": "Kit, signed"
+  },
+  "croft_daybook": {
+    "id": "croft_daybook",
+    "title": "The night call",
+    "text": "14 August, the night Nell disappeared. M. Croft signed for K03 in the lower ward at Coyle's works.",
+    "source": "Practice daybook"
+  },
+  "latch_claim": {
+    "id": "latch_claim",
+    "title": "A replacement latch",
+    "text": "A week before Nell disappeared, Sam Harrow approved a new latch for the lower yard gate. No fitter and no fitting date.",
+    "source": "County Records"
+  },
+  "washing_line": {
+    "id": "washing_line",
+    "title": "How the gate was tied",
+    "text": "The latch was broken that night. Croft tied the lower yard gate with washing line, and later found it hanging off the post.",
+    "source": "Croft"
+  },
+  "window_account": {
+    "id": "window_account",
+    "title": "At the works window",
+    "text": "Someone heard Sam tell Coyle, “I want Ada dead. Do you understand me?” They know his voice from the pay queue. No names.",
+    "source": "Private"
+  },
+  "cart_318": {
+    "id": "cart_318",
+    "title": "The timber cart",
+    "text": "Issue 318. A cart took two pier boards out of the yard at 5:05 a.m.",
+    "source": "Yard delivery book"
+  },
+  "ticket_318": {
+    "id": "ticket_318",
+    "title": "White ticket 318",
+    "text": "Two boards for the pier end, ordered before midnight on the Wednesday Ada died. Sam Harrow brought it in himself.",
+    "source": "Dispatch daybook"
+  },
+  "signed_finding": {
+    "id": "signed_finding",
+    "title": "The mayor's finding",
+    "text": "Signed by Silas. Pike alone arranged the damage to the pier. Pike's report and payment A17 are attached. Nothing else.",
+    "source": "Mayor Harrow"
+  },
+  "pike_statement": {
+    "id": "pike_statement",
+    "title": "Who was in the room",
+    "text": "Pike heard Coyle tell Sam and the mayor when Ada was meeting Kit. Then he walked the mayor downstairs.",
+    "source": "Pike, signed"
   }
 }

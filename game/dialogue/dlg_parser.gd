@@ -12,6 +12,10 @@ extends RefCounted
 ##   @card text                     full-screen ending narration
 ##   * option text -> label         choice option; consecutive * lines form one menu
 ##   * [flag] option text -> label  only offered while the flag holds, [!flag] for the opposite
+##   * <clue> -> label              an answer given by showing that clue from the case file
+##   * <> -> label                  the same, for any clue the menu does not list
+##   @shortlist                     the next menu's case file holds only the clues it lists
+##   @deduce id                     the story has just proved a deduction
 ##   @set f  @clear f  @clue id  @goto label  @if f -> label  @ifnot f -> label
 ##   @battle id  @reward id  @befriend species level  @pose actor pose  @icon actor icon  @end
 ##   @heal                         the whole party recovers
@@ -135,6 +139,11 @@ static func _parse_choice(s: String) -> Dictionary:
 	if text == "":
 		return {}
 	var opt := {"text": text, "label": label}
+	if text.begins_with("<") and text.ends_with(">"):
+		opt.clue = text.substr(1, text.length() - 2)
+		opt.text = "Another record" if opt.clue == "" else GameData.clue(opt.clue).get("title", "")
+		if opt.text == "":
+			return {}
 	if needs != "":
 		opt.needs = needs
 	return opt
@@ -157,12 +166,12 @@ static func _command(body: String, line_no: int, errors: Array[String], jumps: A
 			return {"op": "card", "text": body.trim_prefix("card").strip_edges()}
 		"end":
 			return {"op": "end"}
-		"heal":
+		"heal", "shortlist":
 			if not args.is_empty():
-				errors.append("line %d: @heal takes nothing after it" % line_no)
+				errors.append("line %d: @%s takes nothing after it" % [line_no, op])
 				return {}
-			return {"op": "heal"}
-		"set", "clear", "clue", "goto", "battle", "reward", "sound":
+			return {"op": op}
+		"set", "clear", "clue", "deduce", "goto", "battle", "reward", "sound":
 			if args.size() != 1 or not _is_id(args[0]):
 				errors.append("line %d: @%s needs one id" % [line_no, op])
 				return {}

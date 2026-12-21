@@ -16,6 +16,7 @@ var _cmds: Array = []
 var _pc := 0
 var _active := false
 var _pending_choice := {}
+var _shortlist := false
 
 
 func _init(nodes: Dictionary, state: GameStateData) -> void:
@@ -40,7 +41,7 @@ func next() -> Dictionary:
 	if not _active:
 		return {"t": "end"}
 	if not _pending_choice.is_empty():
-		return {"t": "choice", "options": _pending_choice.options}
+		return _pending_choice
 	for i in MAX_SILENT_STEPS:
 		if _pc >= _cmds.size():
 			return _finish()
@@ -57,8 +58,11 @@ func next() -> Dictionary:
 				var open := _open_options(c)
 				if open.is_empty():
 					continue
-				_pending_choice = {"options": open}
-				return {"t": "choice", "options": open}
+				_pending_choice = {"t": "choice", "options": open, "short": _shortlist}
+				_shortlist = false
+				return _pending_choice
+			"shortlist":
+				_shortlist = true
 			"set":
 				_state.set_flag(c.arg)
 			"clear":
@@ -66,6 +70,9 @@ func next() -> Dictionary:
 			"clue":
 				if _state.case_file.add_clue(c.arg):
 					return {"t": "clue", "id": c.arg}
+			"deduce":
+				if _state.award(c.arg):
+					return {"t": "deduction", "id": c.arg}
 			"goto":
 				_jump(c.arg)
 			"if":

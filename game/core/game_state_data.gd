@@ -176,6 +176,20 @@ func to_dict() -> Dictionary:
 	}
 
 
+## Records a deduction and its flag. True the first time.
+func award(id: String) -> bool:
+	if not case_file.award(id):
+		return false
+	note_deduction(id)
+	return true
+
+
+func note_deduction(id: String) -> void:
+	for d in GameData.deductions():
+		if d.id == id and d.get("sets_flag", "") != "":
+			set_flag(d.sets_flag)
+
+
 static func from_dict(d: Dictionary) -> GameStateData:
 	var s := GameStateData.new()
 	var fl = d.get("flags", [])
@@ -193,6 +207,7 @@ static func from_dict(d: Dictionary) -> GameStateData:
 	var cf = d.get("case_file")
 	if cf is Dictionary:
 		s.case_file = CaseFile.from_dict(cf)
+	s.case_file.restore(s.flags)
 	var places = d.get("visited", [])
 	if places is Array:
 		for id in places:

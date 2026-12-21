@@ -11,7 +11,8 @@ listed here, people and models alike.
 ## AI models
 
 - **GPT-6.3 Astra** (OpenAI, `gpt-6.3-astra`), via Codex in T3 Code:
-  lead developer from the harbour art pass. Quay and pier art, lighting,
+  co-lead developer, and lead developer from the harbour art pass until
+  21 December 2026. The case file deductions for Chapters 2 to 7 with Opus. Quay and pier art, lighting,
   water, vegetation, tests and 3D detailing of the inn and cottage.
   Side-on battle staging, camera, UI, encounter flow and captures.
   Gull's harbour scenes, the landing, case file and animated ending card.
@@ -104,7 +105,8 @@ listed here, people and models alike.
   Laundry and telephone sound timing, loop smoothing and skip tests.
   Battle lighting, impacts, music placement and Chapter 1 resume tests.
 - **Claude Opus 5.6** (Anthropic, `claude-opus-5-6`), via Claude Code in
-  T3 Code: handoff corrections, the refreshed benchmark baseline and a
+  T3 Code: co-lead developer. The case file after Chapter 1 and the evidence
+  at the hearing, handoff corrections, the refreshed benchmark baseline and a
   tidy of the agent guide, handoff and README.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and

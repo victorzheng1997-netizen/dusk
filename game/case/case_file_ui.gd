@@ -5,6 +5,9 @@ extends CanvasLayer
 
 signal deduction_dialogue(label: String)
 signal opened
+## Answers a question in a conversation: the clue shown, or nothing.
+signal presented(id: String)
+signal put_away
 
 enum Page { EVIDENCE, PEOPLE, PLACES, DEDUCTIONS }
 
@@ -21,6 +24,8 @@ const RULE := Color("#9a8968")
 const CREAM := Color("#f3e5cc")
 const GOLD := Color("#f8c786")
 const NO_LINK := "That doesn't connect."
+const LINKED := "I've already connected those two."
+const WORTH := "Two of these records belong together."
 
 var _open := false
 var _opened_frame := -1
@@ -33,6 +38,10 @@ var _message := ""
 var _misses := 0
 var _message_left := 0.0
 var _pending_label := ""
+## Set while a conversation waits for a clue. Only Evidence opens then.
+var _question := ""
+var _only: Array = []
+var _last_shown := ""
 
 var _root: Control
 var _paper: Panel
@@ -65,21 +74,40 @@ func open() -> bool:
 	# A scene that turns it off would never let it close again.
 	if _open or Game.busy or process_mode == Node.PROCESS_MODE_DISABLED:
 		return false
+	Game.busy = true
+	_question = ""
+	_turn_up()
+	var file := Game.state.case_file
+	if Game.state.has_flag("fund_request") and not Game.state.has_flag("light_vote"):
+		_set_message(WORTH if not file.ready().is_empty() else "Check Places for your next lead.")
+		_message_left = 0.0  # Stays until the player marks evidence or changes tabs.
+	return true
+
+
+## Opens over a conversation, which keeps Game.busy, to find a clue that
+## answers `question`. `only` leaves out the rest of the evidence.
+func present(question: String, only: Array = []) -> void:
+	_question = question
+	_only = only
+	_turn_up()
+	select(maxi(0, entry_ids().find(_last_shown)))
+	_set_message(question)
+	_message_left = 0.0
+
+
+func _turn_up() -> void:
 	_open = true
 	_opened_frame = Engine.get_process_frames()
-	Game.busy = true
 	_misses = 0
 	_positions.clear()
 	_pending_label = ""
 	_marked.clear()
 	_show_card(false)
 	_root.visible = true
+	for i in _tabs.size():
+		_tabs[i].visible = _question == "" or i == Page.EVIDENCE
 	set_page(Page.EVIDENCE)
-	if Game.state.has_flag("fund_request") and not Game.state.has_flag("light_vote"):
-		_set_message("Compare the records as you talk. Check Places for your next lead.")
-		_message_left = 0.0  # Stays until the player marks evidence or changes tabs.
 	opened.emit()
-	return true
 
 
 func close() -> void:
@@ -87,7 +115,8 @@ func close() -> void:
 		return
 	_open = false
 	_root.visible = false
-	Game.busy = false
+	if _question == "":
+		Game.busy = false
 
 
 func clues() -> Array[String]:
@@ -112,7 +141,8 @@ func set_page(i: int) -> void:
 		Page.EVIDENCE:
 			_entries.clear()
 			for id in clues():
-				_entries.append(GameData.clue(id))
+				if _question == "" or _only.is_empty() or id in _only:
+					_entries.append(GameData.clue(id))
 		Page.PEOPLE:
 			_entries = Pages.people(Game.state)
 		Page.PLACES:
@@ -161,6 +191,9 @@ func confirm_marked() -> String:
 
 ## The deduction seam: try a pair, show the result, no penalty on a miss.
 func submit_pair(a: String, b: String) -> String:
+	if Game.state.case_file.connected(a, b):
+		_set_message(LINKED)
+		return ""
 	var id := Game.make_deduction(a, b)
 	if id == "":
 		_misses += 1
@@ -179,19 +212,11 @@ func submit_pair(a: String, b: String) -> String:
 ## After repeated misses, ask a question about the evidence the player chose.
 ## Never name the other half of a pair or reveal a clue they haven't found.
 func _pair_prompt(a: String, b: String) -> String:
-	var questions := {
-		"d_sabotage": "What did the new boards replace?",
-		"d_meeting": "Who was awake at midnight?",
-		"d_alibi": "Can both accounts of that night be true?",
-		"d_shift": "Who can actually place the crew at work?",
-		"d_payoff": "Which details identify a particular payment?",
-		"d_search": "Who had access to the house?",
-	}
-	for d in GameData.deductions():
-		if d.id in Game.state.case_file.deductions:
-			continue
-		if (a in d.clues or b in d.clues) and d.clues.all(Game.state.case_file.has_clue):
-			return questions.get(d.id, NO_LINK)
+	var file := Game.state.case_file
+	for d in file.ready():
+		for pair in CaseFile.pairs(d):
+			if (a in pair or b in pair) and pair.all(file.has_clue):
+				return d.hint
 	return NO_LINK
 
 
@@ -245,6 +270,9 @@ func _process(delta: float) -> void:
 			Controls.click("back")
 			dismiss_card()
 		return
+	if _question != "":
+		_answer()
+		return
 	if Input.is_action_just_pressed("cancel"):
 		Controls.click("back")
 		if _marked.is_empty():
@@ -280,6 +308,27 @@ func _process(delta: float) -> void:
 			else:
 				Controls.click("choose")
 				mark()
+
+
+func _answer() -> void:
+	for close_key in ["cancel", "case_file", "pause"]:
+		if Input.is_action_just_pressed(close_key):
+			Controls.click("back")
+			close()
+			put_away.emit()
+			return
+	if _entries.is_empty():
+		return
+	for step in [["move_up", -1], ["move_down", 1]]:
+		if Input.is_action_just_pressed(step[0]):
+			Controls.click("move")
+			select(posmod(_index + step[1], _entries.size()))
+			return
+	if Input.is_action_just_pressed("confirm"):
+		Controls.click("choose")
+		_last_shown = _entries[_index].id
+		close()
+		presented.emit(_last_shown)
 
 
 func _refresh() -> void:
@@ -338,6 +387,10 @@ func _update_slots() -> void:
 
 
 func _update_hint() -> void:
+	if _question != "":
+		var act := "{up_down}  Select    {confirm}  Show this    " if not _entries.is_empty() else ""
+		Controls.prompt(_hint, act + "{cancel}  Back")
+		return
 	var keys := ["{left_right}  Tabs"]
 	if _entries.size() > 1:
 		keys.append("{up_down}  Select")

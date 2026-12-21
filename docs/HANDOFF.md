@@ -67,6 +67,7 @@ battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
 - **Chapter 3.** `game/world/chapter_three.gd` takes over from `chapter_two.gd` once Chapter 3 starts and places each scene. `game/core/missing_progress.gd` holds the chapter's state. The practice and West Road maps come from `game/tools/build_paper.gd`, like Chapter 2's. Barney's home is a visit, listed in `Game.VISITS`, so it has no town map pin (`game/world/places/barney_home.gd`). The search sketch is `game/ui/search_routes.gd`.
 - **The prologue.** `game/prologue/director.gd` stages the seven-part long opening that New Game plays. `game/world/long_opening.gd` and the place scripts open each part in the real game. The rehearsal in `game/tools/draft` opens the same rooms on their own save (`tools/play_prologue_draft.sh`).
 - **Story.** Scenes are `.dlg` files in `game/story` (the long opening's is `game/prologue/opening.dlg`), written to the [dialogue and text guide](story/dialogue-and-text.md). Busts are in `game/art/busts`, world art in `game/art/world`.
+- **The case file.** Records and deductions are in `game/data/clues.json` and `deductions.json` (`also` lists other pairs that prove the same thing). A record added to a chapter that is already out also needs a line in `SEEN` in `game/case/case_file.gd`, so old saves get it. In a scene, `* <clue> -> label` takes a record as the answer, `* <> -> label` any other, `@shortlist` narrows the next menu and `@deduce id` awards a deduction the story has just proved. The hearing in `last_light.dlg` uses all four.
 - **Saves.** `SaveSystem` (`game/core/save_system.gd`) writes three slots (`save.json`, `save_2.json`, `save_3.json`) through a temporary file, keeps the earlier good save as `.prev` and falls back to it if a save can't be read. A save from a newer Dusk is never replaced by that fallback: its slot says "Needs a newer Dusk", can't be loaded, and is only replaced after asking (`SaveSystem.newer`). `SaveSlots` only reads. Tests and the rehearsal use paths of their own and never touch the player's saves.
 - **Sound.** `HarbourSound` (`game/audio/harbour_sound.gd`) picks each place's bed and weather from its flags. Sources and levels are in `docs/audio`, and every source is CC0 (see `CREDITS.md`).
 - **Look.** The [style guide](art/hd2d-style-guide.md) has the art rules. World art is 64 texels per metre; run `tools/dev.sh --force-harbour` after changing texture sizes.
@@ -153,8 +154,9 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
 
 - **Vic directs** and judges by eye. Report as a clip plus a few stills,
   then a short list, then questions last. Offer key designs as A and B.
-- **Astra** (GPT-6.3 Astra, Codex), **Opus** (Claude, Claude Code) and
-  **Neon** (Gemini 4 Neon, Antigravity) build, and review each other's work.
+- **Astra** (GPT-6.3 Astra, Codex) and **Opus** (Claude Opus 5.6, Claude Code)
+  are co-lead developers (Vic, 21 December). They and **Neon** (Gemini 4 Neon,
+  Antigravity) build, and review each other's work.
 - **Art** starts from image-generation references, then is palette-mapped and
   hand-cleaned in PhotoCraft. Code never draws sprites. Sol (GPT-6.2 Sol,
   Codex) painted most of the early art. Astra and Neon paint too. Art briefs

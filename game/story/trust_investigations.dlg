@@ -557,16 +557,18 @@ vet(neutral): Shout if the handwriting's hard to read. I've a terrier to check o
 @set trust_nell_page_found
 > 14 August, squeezed at the foot of the page in hurried ink.
 > “14 August, night shift. Lower ward, Coyle's Works. Kennel mark K03. Signed: M. Croft.”
+@clue croft_daybook
 > Nothing else on the page comes from the works. Nothing on the page mentions Nell.
 rook(shocked): K03. I've seen that number before.
 @goto trust_nell_compare
 
 === trust_nell_compare
+@if ded_barney_ward -> trust_nell_known
 > M. Croft's signed entry stays open at 14 August, kennel mark K03.
 * Match the buy-back card (K03). -> trust_nell_k03
 * Match the April ledger (K72). -> trust_nell_k72
 * Match the Marsh Road slip (W42). -> trust_nell_w42
-* Leave the book open for now. -> trust_step_away
+* Check my own notes first. -> trust_step_away
 
 === trust_nell_k72
 > Treatment entry (14 August): kennel mark K03. April ledger: K72 (Friday 12 April).
@@ -582,6 +584,15 @@ rook(thinking): W42 is a ward number from the marsh run. Croft wrote a kennel ma
 > Rook sets Ada's buy-back card below M. Croft's line. Both read K03.
 > Beside them, the copy from the breeding book, fourteen years back: K03. Barney.
 rook(concerned): Barney was in M. Croft's care the night Nell disappeared.
+@deduce d_barney_ward
+@goto trust_nell_margins
+
+=== trust_nell_known
+> Rook sets the page from Ada's breeding book below M. Croft's line. Both read K03.
+rook(concerned): Barney. What did you ring the vet about, Croft?
+@goto trust_nell_margins
+
+=== trust_nell_margins
 > Rook checks every line and every margin. Not a word about Nell.
 > Wick nudges a cold nose under Rook's wrist.
 rook(warm): Sorry. Am I leaning on you?

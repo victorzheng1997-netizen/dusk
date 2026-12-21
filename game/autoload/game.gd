@@ -206,9 +206,7 @@ func make_deduction(a: String, b: String) -> String:
 	var id := state.case_file.try_deduce(a, b)
 	if id == "":
 		return ""
-	for d in GameData.deductions():
-		if d.id == id and d.get("sets_flag", "") != "":
-			state.set_flag(d.sets_flag)
+	state.note_deduction(id)
 	deduction_made.emit(id)
 	return id
 

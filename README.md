@@ -101,8 +101,8 @@ Dusk is made by one person working with AI models.
 | Who | Role |
 |---|---|
 | **Vic (Victor Zheng)** | Creator and director. The idea, story, characters and world, and every key design decision. |
-| **GPT-6.3 Astra** (OpenAI) | Lead developer. Story, scenes, battles, world art, lighting and sound editing from the prologue through Home. |
-| **Claude Opus 5.5 and 5.6** (Anthropic) | Original lead developer. Design docs, the first game code, art tools, lighting, saves, battles and balance, music, tests, story and reviews. |
+| **GPT-6.3 Astra** (OpenAI) | Co-lead developer. Story, scenes, battles, world art, lighting and sound editing from the prologue through Home. |
+| **Claude Opus 5.5 and 5.6** (Anthropic) | Co-lead developer. Design docs, the first game code, art tools, lighting, saves, battles and balance, music, tests, story and reviews. |
 | **GPT-6.2 Sol** (OpenAI) | Artist and first-draft writer. Characters, creatures, portraits, textures, props and the first harbour script. |
 | **Gemini 4 Neon** (Google) | Capture and setup tools, encounters, staging, some art and music, and story reviews. |
 | **Codex image generation** (OpenAI) | Reference paintings that Sol and Astra worked from. |

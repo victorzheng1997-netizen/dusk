@@ -10,6 +10,8 @@ signal beat_finished
 signal request_pose(actor: String, pose: String)
 signal request_sound(cue: String)
 signal request_icon(actor: String, icon: String)
+## Asks for the case file, to answer `question` with a clue. `only` narrows it.
+signal request_evidence(question: String, only: Array)
 
 const FONT := preload("res://ui/fonts/Literata.ttf")
 const ITALIC := preload("res://ui/fonts/Literata-Italic.ttf")
@@ -41,12 +43,17 @@ const CHOICE_DELAY := 0.25
 const VOICE_GAP := 0.075
 const VOICE_LILT := [1.0, 1.04, 0.97, 1.02, 0.99]
 const TOAST_TIME := 2.5
+const LOOK := "Look through the case file."
 
 var _runner: DlgRunner
 var _label := ""
 var _open := false
 var _waiting_battle := false
 var _choice_options: Array = []
+## The rows on screen: [words, index in _choice_options], or LOOK and -1.
+var _menu: Array = []
+var _short := false
+var _looking := false
 var _choice_index := 0
 var _choice_wait := 0.0
 var _opened_frame := -1
@@ -152,6 +159,46 @@ func choose(i: int) -> void:
 	_next()
 
 
+## The rows a menu shows. Every clue it accepts sits behind one row.
+static func menu_rows(options: Array) -> Array:
+	var rows := []
+	for i in options.size():
+		if not options[i].has("clue"):
+			rows.append([options[i].text, i])
+		elif rows.is_empty() or rows[0][1] != -1:
+			rows.push_front([LOOK, -1])
+	return rows
+
+
+func _pick(row: int) -> void:
+	if _menu[row][1] >= 0:
+		choose(_menu[row][1])
+		return
+	var listed := _choice_options.map(func(o): return o.get("clue", "")).filter(func(id): return id != "")
+	_looking = true
+	_hide_now()
+	request_evidence.emit(_plain, listed if _short else [])
+
+
+## The clue Rook shows, from the case file.
+func present(id: String) -> void:
+	put_away()
+	var labels := _choice_options.map(func(o): return o.get("clue", "-"))
+	var at := labels.find(id)
+	if at < 0:
+		at = labels.find("")
+	if at >= 0:
+		_choice_options[at] = _choice_options[at].merged({"text": GameData.clue(id).title}, true)
+		choose(at)
+
+
+## Back from the case file. The press that closed it does nothing here.
+func put_away() -> void:
+	_looking = false
+	_opened_frame = Engine.get_process_frames()
+	_ease_in()
+
+
 ## Looks back over the talk so far, or over the last one while Rook walks.
 ## Never during a gesture, a fight or an ending card.
 func open_log() -> bool:
@@ -239,10 +286,14 @@ func _next() -> void:
 					ending.present(e.text)
 				return
 			"choice":
+				_short = e.get("short", false)
 				_show_choices(e.options)
 				return
 			"clue":
 				Game.clue_added.emit(e.id)
+				show_toast("{case_file}   Case file updated")
+			"deduction":
+				Game.deduction_made.emit(e.id)
 				show_toast("{case_file}   Case file updated")
 			"heal":
 				show_toast("Party recovered")
@@ -436,10 +487,11 @@ func _show_choices(options: Array) -> void:
 	_choice_wait = CHOICE_DELAY
 	for c in _choices.get_children():
 		c.free()
-	for o in options:
+	_menu = menu_rows(options)
+	for row in _menu:
 		var l := Label.new()
 		style_body(l)
-		l.text = o.text
+		l.text = row[0]
 		l.custom_minimum_size = Vector2(DialogueLayout.COLUMN, CHOICE_ROW)
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_choices.add_child(l)
@@ -461,7 +513,7 @@ func _show_choices(options: Array) -> void:
 
 
 static func _choices_height(options: Array) -> float:
-	return options.size() * float(CHOICE_ROW)
+	return menu_rows(options).size() * float(CHOICE_ROW)
 
 
 func _highlight() -> void:
@@ -518,6 +570,7 @@ func _close() -> void:
 	_open = false
 	_waiting_battle = false
 	_choice_options = []
+	_looking = false
 	_choices.visible = false
 	_ease_out()
 	Game.busy = false
@@ -563,7 +616,7 @@ func _speak(letter: String) -> void:
 
 
 func _process(delta: float) -> void:
-	if past.is_open():
+	if past.is_open() or _looking:
 		return
 	if _toast_left > 0.0:
 		_toast_left -= delta
@@ -592,15 +645,15 @@ func _process(delta: float) -> void:
 	elif choice_pending():
 		if Input.is_action_just_pressed("move_up"):
 			Controls.click("move")
-			_choice_index = posmod(_choice_index - 1, _choice_options.size())
+			_choice_index = posmod(_choice_index - 1, _menu.size())
 			_highlight()
 		elif Input.is_action_just_pressed("move_down"):
 			Controls.click("move")
-			_choice_index = posmod(_choice_index + 1, _choice_options.size())
+			_choice_index = posmod(_choice_index + 1, _menu.size())
 			_highlight()
 		elif Input.is_action_just_pressed("confirm") and _choice_wait <= 0.0:
 			Controls.click("choose")
-			choose(_choice_index)
+			_pick(_choice_index)
 	elif Input.is_action_just_pressed("confirm"):
 		advance()
 

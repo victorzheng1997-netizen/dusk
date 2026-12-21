@@ -4,41 +4,113 @@
     "clues": ["new_boards", "sawn_planks"],
     "title": "The pier was sabotaged",
     "text": "Two planks sawn almost through. Two fresh boards at the end of the pier. Someone meant the old ones to give way.",
-    "sets_flag": "ded_sabotage"
+    "sets_flag": "ded_sabotage",
+    "hint": "What did the new boards replace?"
   },
   {
     "id": "d_meeting",
     "clues": ["ada_note", "keepers_lamp"],
     "title": "A midnight meeting",
     "text": "Ada planned to meet someone on the pier. Tobias saw a lamp out there at the time she wrote down. Who else knew?",
-    "sets_flag": "ded_meeting"
+    "sets_flag": "ded_meeting",
+    "hint": "Who was awake at midnight?"
   },
   {
     "id": "d_alibi",
     "clues": ["city_alibi", "inn_drink"],
     "title": "Lettie was here",
     "text": "Lettie was in Greyhallow the night Ada died. Why did she tell me she was in the city? It doesn't put her on the pier.",
-    "sets_flag": "ded_alibi"
+    "sets_flag": "ded_alibi",
+    "hint": "Can both accounts of that night be true?"
   },
   {
     "id": "d_shift",
     "clues": ["working_late", "punch_cards"],
     "title": "Who was on shift?",
     "text": "Ferris clocked everyone out himself. The cards don't prove the crew stayed at the cannery.",
-    "sets_flag": "ded_shift"
+    "sets_flag": "ded_shift",
+    "hint": "Who can actually place the crew at work?"
   },
   {
     "id": "d_payoff",
     "clues": ["early_report", "ledger"],
     "title": "Pike's payment",
     "text": "Pike signed an accident report two hours before the boats brought Ada in. The payment slip has the same number as the report. Who approved it?",
-    "sets_flag": "ded_payoff"
+    "sets_flag": "ded_payoff",
+    "hint": "Which details identify a particular payment?"
   },
   {
     "id": "d_search",
     "clues": ["changed_lock", "ada_note"],
     "title": "A search at the cottage",
     "text": "Someone put a drawer back upside down. The new lock went on before I got here. Who had the key while the tape was up?",
-    "sets_flag": "ded_search"
+    "sets_flag": "ded_search",
+    "hint": "Who had access to the house?"
+  },
+  {
+    "id": "d_buyback",
+    "clues": ["friday_sale", "buyback_card"],
+    "title": "Ada bought one back",
+    "text": "Ada sold Coyle another pup after two came back hurt. Years later she paid him to get an old dog back. What changed her mind?",
+    "sets_flag": "ded_buyback",
+    "hint": "Which way was the money going?"
+  },
+  {
+    "id": "d_estate",
+    "clues": ["ada_will", "council_pickup"],
+    "title": "Who sent the council?",
+    "text": "Ada left her things to me, and I haven't asked anyone to collect them. Whose idea was it?",
+    "sets_flag": "ded_estate",
+    "hint": "Who do those things belong to now?"
+  },
+  {
+    "id": "d_vet_receipt",
+    "clues": ["ledger", "vet_906"],
+    "title": "One payment at the practice",
+    "text": "Coyle had two copies of the bill. The vet was only paid once. How many times did he put in for the money?",
+    "sets_flag": "ded_vet_receipt",
+    "hint": "How many times was that bill really paid?"
+  },
+  {
+    "id": "d_barney_ward",
+    "clues": ["barney_book", "croft_daybook"],
+    "also": [["buyback_card", "croft_daybook"]],
+    "title": "Barney's night in the ward",
+    "text": "Croft signed for Barney in the lower ward the night Nell disappeared. I need to ask what happened on that shift.",
+    "sets_flag": "ded_barney_ward",
+    "hint": "Whose kennel mark is that?"
+  },
+  {
+    "id": "d_latch",
+    "clues": ["latch_claim", "washing_line"],
+    "title": "A length of washing line",
+    "text": "Sam approved a new latch a week before the search. On the night Nell disappeared, Croft still had to tie that gate shut.",
+    "sets_flag": "ded_latch",
+    "hint": "What was holding the gate shut?"
+  },
+  {
+    "id": "d_advance_order",
+    "clues": ["ada_note", "ticket_318"],
+    "also": [["new_boards", "ticket_318"]],
+    "title": "Ordered before midnight",
+    "text": "Sam ordered two boards for the end of the pier before Ada was due there at midnight. How did he know they'd be needed?",
+    "sets_flag": "ded_advance_order",
+    "hint": "Which came first?"
+  },
+  {
+    "id": "d_passed_time",
+    "clues": ["kit_statement", "pike_statement"],
+    "title": "Who passed it on?",
+    "text": "Kit told Coyle when she was meeting Ada. Pike heard him pass it on to Sam and the mayor. That's how they knew.",
+    "sets_flag": "ded_passed_time",
+    "hint": "Who told whom?"
+  },
+  {
+    "id": "d_omission",
+    "clues": ["ticket_318", "signed_finding"],
+    "title": "What the mayor left out",
+    "text": "Sam ordered the boards. The mayor's finding blames Pike alone and never mentions the order. He left his brother out.",
+    "sets_flag": "ded_omission",
+    "hint": "What isn't in the finding?"
   }
 ]

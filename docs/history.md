@@ -2,6 +2,15 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## The case file after Chapter 1 | 21 December 2026
+
+Every deduction used Chapter 1 clues, so for seven chapters the case file could only say "That doesn't connect." Astra drafted, Opus checked and built, and Vic approved the list. The [design](superpowers/specs/2026-12-21-dusk-case-file-design.md) has every pair and what it changes.
+
+- **Eight deductions and twelve records** in Chapters 2 to 7, making 14 and 31. All are optional. Lines that gave an answer away before the player could make the link were trimmed.
+- **The hearing** is answered from the case file, with a pointer and a guided way through each question. How Rook quotes the private witness is still a choice.
+- **The screen** says when two records belong together and when a pair is already connected.
+- **Old saves** get the records their story flags show Rook has seen (`SEEN` in `case_file.gd`), never a deduction.
+
 ## A shorter handoff | 21 December 2026
 
 Opus cut the [handoff](HANDOFF.md) back to the current state. Its chapter notes were already in the chapter documents, except Chapter 5's, which moved to [playing the chapter](story/chapter-5-preproduction.md#playing-the-chapter). `AGENTS.md` now says what to read first, and the README covers the whole campaign.

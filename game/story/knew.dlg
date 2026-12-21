@@ -268,6 +268,7 @@ records_clerk(neutral): If there is, it'll be on the back.
 @sound paper
 > The back of the claim is blank. No fitter, no date.
 @set knew_latch
+@clue latch_claim
 @if knew_staff -> knew_compare
 @end
 
@@ -377,7 +378,7 @@ croft(neutral): That's why I was upstairs.
 
 === knew_croft_alone
 croft(neutral): Nobody. I did both floors.
-rook(neutral): The council approved money for two of you. And a new latch.
+rook(neutral): The council approved money for two of you.
 croft(neutral): Can I see that?
 @sound paper
 @pose knew papers
@@ -416,6 +417,7 @@ croft(shaken): Coyle came down. Picked her up and carried her out through there.
 croft(neutral): He turned towards the marsh path. I stayed to shut the pen. That's as far as I saw.
 rook(neutral): And when she came in?
 croft(neutral): I didn't see her come in. The line was hanging off the post when I went across.
+@clue washing_line
 kit(sad): Grace has been looking for her for ten years.
 croft(shaken): I know. I thought they'd ask why I'd left the ward on its own. I was scared.
 rook(neutral): How did you know which dog it was?

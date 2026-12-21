@@ -19,6 +19,8 @@ var save_path: String
 ## is highlighted, as a player skipping everything would. Walking and doors
 ## still happen the normal way.
 var mash := false
+## Answer with evidence by finding it in the case file, key by key.
+var shows := false
 ## Frames between presses while mashing.
 const MASH_EVERY := 3
 ## One flood for each map and set of people standing about.
@@ -521,7 +523,12 @@ func follow(plan: Array = [], how := "win", presses := 400) -> void:
 					pick = at
 					left.erase(p)
 					break
-			await steps([{"choose": pick, "beat": 0.0}])
+			var id: String = box._choice_options[pick].get("clue", "")
+			if shows and id != "":
+				T.ok(Game.state.case_file.has_clue(id), "%s: holds %s to show it" % [_section, id])
+				await show_clue(id)
+			else:
+				await steps([{"choose": pick, "beat": 0.0}])
 		elif box.is_open():
 			await steps([{"talk": true, "timeout": 3, "beat": 0.0}])
 		else:
@@ -574,6 +581,18 @@ func go_through(label: String, destination: String, plan: Array = []) -> void:
 	await follow(plan)
 
 
+## Opens the case file from a question and shows one record.
+func show_clue(id: String) -> void:
+	await steps([{"talk": true, "beat": 0.0}, {"wait": 0.4}, {"press": "confirm"}])
+	T.ok(h.case_ui.is_open(), "%s: the case file opens over the talk" % _section)
+	var ids := h.case_ui.entry_ids()
+	var rows := posmod(ids.find(id) - h.case_ui._index, maxi(1, ids.size()))
+	if rows > 0:
+		await steps([{"press": "move_down", "repeat": rows, "gap": 0.0}])
+	await steps([{"press": "confirm"}])
+	T.ok(not h.case_ui.is_open(), "%s: shows %s" % [_section, id])
+
+
 func connect_clues(a: String, b: String) -> void:
 	if stuck():
 		return
@@ -586,4 +605,7 @@ func connect_clues(a: String, b: String) -> void:
 	T.eq(h.case_ui.marked(), [a, b])
 	await steps([{"press": "confirm"}])
 	T.ok(h.case_ui.card_visible(), "%s: %s and %s connect" % [_section, a, b])
-	await steps([{"press": "confirm"}, {"talk": true}])
+	await steps([{"press": "confirm"}])
+	# Chapter 1's cards lead into a scene. Later ones go back to the page.
+	await steps([{"press": "case_file"}] if h.case_ui.is_open() else [{"talk": true}])
+	T.ok(not h.case_ui.is_open())

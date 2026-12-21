@@ -1316,7 +1316,7 @@ vet(neutral): Someone from the council rang after Kit left. They've arranged to 
 rook(wary): Did they ask for the collar?
 vet(neutral): It says “Personal effects, for the estate.” That's all we've got of hers.
 @set council_collection
-rook(wary): She's left her things to me. Who's collecting them?
+rook(wary): Who's coming for them?
 vet(neutral): No name on the message. Just “Council”. I'll want a name before I hand anything over.
 rook(neutral): Will you put my name down to see it first?
 vet(neutral): I'll put you down for opening time.

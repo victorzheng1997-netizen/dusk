@@ -38,7 +38,9 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("sam_approved"):
 			harrow = "His brother Sam approved Pike's payment. What did it buy?"
 		if s.has_flag("knew_latch") and s.has_flag("knew_staff"):
-			harrow = "His brother Sam approved a yard gate latch and two night ward posts. Neither reached the lower ward." \
+			harrow = "His brother Sam approved a yard gate latch and two night ward posts. Croft was alone, and the gate was tied with washing line." \
+					if s.has_flag("ded_latch") \
+					else "His brother Sam approved a yard gate latch and two night ward posts. Croft was down there alone." \
 					if s.has_flag("knew_account") \
 					else "His brother Sam approved a new yard gate latch and two night ward posts. Only Croft was on the night sheet."
 		elif s.has_flag("knew_latch"):
@@ -46,9 +48,13 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		elif s.has_flag("knew_staff"):
 			harrow = "His brother Sam approved two night ward posts for that summer. Only Croft was on the night sheet."
 		if s.has_flag("cost_finding"):
-			harrow = "Admitted Sam ordered the boards. Left that out of the finding blaming Pike alone."
+			harrow = "Admitted Sam ordered the boards. Left that out of the finding blaming Pike alone." \
+					if s.has_flag("ded_omission") \
+					else "Says Sam arranged the boards. Signed a finding that blames Pike alone."
 		if s.has_flag("cost_beds"):
-			harrow = "Left Sam out of the finding. Sam signed for a latch and a second night worker. Croft never got either."
+			harrow = "Sam signed for a latch and a second night worker. Croft never got either."
+			if s.has_flag("ded_omission"):
+				harrow = "Left Sam out of the finding. " + harrow
 		if s.has_flag("light_vote"):
 			harrow = "Silas admitted leaving Sam out. County police have the daybook and are investigating both brothers and Pike."
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))

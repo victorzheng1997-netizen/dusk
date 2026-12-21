@@ -409,21 +409,54 @@ harrow(neutral): The whole night shift was inside the cannery. We've got a time 
 @goto light_crew_question
 
 === light_crew_question
-rook(thinking): What can I say about the crew?
-* They were all out on the pier. -> light_over
-* One man punched every card. -> light_ferris
-* The cards all say six. -> light_six
+@if light_pointed -> light_crew_question_short
+rook(thinking): What can I show them about the night shift?
+* <punch_cards> -> light_ferris
+* <working_late> -> light_over
+* <ward_register> -> light_crew_ward
+* <early_report> -> light_crew_report
+* <> -> light_crew_other
+* Ask for a pointer. -> light_crew_question_pointer
+
+=== light_crew_question_pointer
+@set light_pointed
+@goto light_crew_question_short
+
+=== light_crew_question_short
+rook(thinking): Who was standing at the clock at six?
+@shortlist
+* <punch_cards> -> light_ferris
+* <working_late> -> light_over
+* <ward_register> -> light_crew_ward
+* <early_report> -> light_crew_report
+* <> -> light_crew_other
+* Go through it together. -> light_crew_together
+
+=== light_crew_together
+rook(thinking): Ferris kept the cards from that night. He clocked every one of them out himself.
+@goto light_ferris
 
 === light_over
-rook(thinking): I can't put them there. What did Ferris actually do at the end of the shift?
+rook(thinking): That's only what Coyle's lad said. What did Ferris actually do at the end of the shift?
 @goto light_crew_question
 
-=== light_six
-harrow(neutral): Six in the morning. Exactly when they were due to go home.
-rook(thinking): Who was there to use the clock?
+=== light_crew_ward
+rook(thinking): The ward has its own book. The dock crew aren't in it.
+@goto light_crew_question
+
+=== light_crew_report
+rook(thinking): That's Pike's account of the pier. Who clocked the crew out?
+@goto light_crew_question
+
+=== light_crew_other
+rook(thinking): That won't tell them who was in the cannery.
 @goto light_crew_question
 
 === light_ferris
+@clear light_pointed
+@sound paper
+> Rook puts the night shift's cards on the table.
+harrow(neutral): Six in the morning. Exactly when they were due to go home.
 rook(thinking): One man punched every card. Ask him when he last saw the whole shift together.
 ferris(weary): Half nine. Supper.
 ferris(stern): My brother worked his shift. I won't put him somewhere I didn't see him.
@@ -435,9 +468,47 @@ ferris(neutral): You could start by getting the pay out on Friday.
 
 === light_meeting
 harrow(solemn): How Coyle knew when Ada would be here, I couldn't tell you.
+@goto light_told_question
+
+=== light_told_question
+@if light_pointed -> light_told_question_short
 rook(thinking): What shows how Coyle knew?
-* Use the ward register. -> light_register
-* Give Kit the floor. -> light_statement
+* <kit_statement> -> light_statement
+* <ward_register> -> light_register
+* <ada_note> -> light_told_note
+* <pike_statement> -> light_told_pike
+* <> -> light_told_other
+* Ask for a pointer. -> light_told_question_pointer
+
+=== light_told_question_pointer
+@set light_pointed
+@goto light_told_question_short
+
+=== light_told_question_short
+rook(thinking): Who needed Coyle's say-so to leave work that night?
+@shortlist
+* <kit_statement> -> light_statement
+* <ward_register> -> light_register
+* <ada_note> -> light_told_note
+* <pike_statement> -> light_told_pike
+* <> -> light_told_other
+* Go through it together. -> light_told_together
+
+=== light_told_together
+rook(thinking): Kit asked him. She's written it down, and she's signed it.
+@goto light_statement
+
+=== light_told_note
+rook(thinking): Ada wrote down when she'd be there. Who told Coyle?
+@goto light_told_question
+
+=== light_told_pike
+rook(thinking): Pike heard Coyle pass it on. Who told Coyle?
+@goto light_told_question
+
+=== light_told_other
+rook(thinking): There's nothing in that about who told Coyle.
+@goto light_told_question
 
 === light_register
 rook(thinking): It's in the ward register, Kit's name at ten...
@@ -446,6 +517,7 @@ rook(concerned): You're right. Will you read them what you wrote?
 @goto light_statement
 
 === light_statement
+@clear light_pointed
 @sound paper
 @pose light statement
 > Kit lifts one of the mugs and slides her statement underneath.
@@ -453,26 +525,58 @@ kit(guarded): I told him. I asked for an hour off to meet Ada here at midnight. 
 harrow(sympathetic): I'm sorry, Kit. I wish you'd come to me.
 @set light_kit
 @pose light save
-rook(thinking): Who heard Coyle tell the mayor the time?
-* Read Kit's statement again. -> light_kit_again
-* Read the dispatch ticket. -> light_too_soon
-* Call on Pike. -> light_pike
+@goto light_meeting_retry
 
 === light_kit_again
 kit(neutral): I spoke to Coyle. I didn't hear who he told.
-@goto light_meeting_retry
+@goto light_heard_question
 
 === light_too_soon
 rook(thinking): The ticket tells me when somebody wanted timber. Who heard Coyle give them the time?
-@goto light_meeting_retry
+@goto light_heard_question
+
+=== light_heard_window
+rook(thinking): They only heard what came afterwards. Who was there when Coyle walked in?
+@goto light_heard_question
+
+=== light_heard_other
+rook(thinking): That doesn't put anybody in the room with him.
+@goto light_heard_question
 
 === light_meeting_retry
-rook(thinking): Who was in the room with Coyle?
-* Read Kit's statement again. -> light_kit_again
-* Read the dispatch ticket. -> light_too_soon
-* Call on Pike. -> light_pike
+@if ded_passed_time -> light_pike
+@goto light_heard_question
+
+=== light_heard_question
+@if light_pointed -> light_heard_question_short
+rook(thinking): Who heard Coyle tell the mayor the time?
+* <pike_statement> -> light_pike
+* <kit_statement> -> light_kit_again
+* <ticket_318> -> light_too_soon
+* <window_account> -> light_heard_window
+* <> -> light_heard_other
+* Ask for a pointer. -> light_heard_question_pointer
+
+=== light_heard_question_pointer
+@set light_pointed
+@goto light_heard_question_short
+
+=== light_heard_question_short
+rook(thinking): Who walked the mayor downstairs?
+@shortlist
+* <pike_statement> -> light_pike
+* <kit_statement> -> light_kit_again
+* <ticket_318> -> light_too_soon
+* <window_account> -> light_heard_window
+* <> -> light_heard_other
+* Go through it together. -> light_heard_together
+
+=== light_heard_together
+rook(thinking): Pike did. He was in the room for all of it up to then, and he's put his name to it.
+@goto light_pike
 
 === light_pike
+@clear light_pointed
 rook(neutral): Sergeant, who was there when Coyle told you the time?
 pike(afraid): Coyle, Sam Harrow, the mayor and me.
 rook(thinking): What did the mayor say?
@@ -516,10 +620,46 @@ harrow(solemn): Then give me something I can check.
 @goto light_proof
 
 === light_proof
+@if light_pointed -> light_proof_short
 rook(thinking): Which record puts Sam's preparations before midnight?
-* White dispatch original 318 -> light_timber
-* Cart docket at 5:05 am -> light_cart
-* Accident report at 4:10 am -> light_report
+* <ticket_318> -> light_timber
+* <cart_318> -> light_cart
+* <early_report> -> light_report
+* <signed_payment> -> light_proof_payment
+* <window_account> -> light_proof_words
+* <> -> light_proof_other
+* Ask for a pointer. -> light_proof_pointer
+
+=== light_proof_pointer
+@set light_pointed
+@goto light_proof_short
+
+=== light_proof_short
+rook(thinking): Where did Sam have to go for the timber?
+@shortlist
+* <ticket_318> -> light_timber
+* <cart_318> -> light_cart
+* <early_report> -> light_report
+* <signed_payment> -> light_proof_payment
+* <window_account> -> light_proof_words
+* <> -> light_proof_other
+* Go through it together. -> light_proof_together
+
+=== light_proof_together
+rook(thinking): He took the order to the dispatch counter himself. It's in the clerk's daybook.
+@goto light_timber
+
+=== light_proof_payment
+rook(thinking): Sam approved that one, but nobody wrote the hour down.
+@goto light_proof
+
+=== light_proof_words
+rook(thinking): I've given him the words. He wants something he can check.
+@goto light_proof
+
+=== light_proof_other
+rook(thinking): That hasn't got Sam's name and a time on it.
+@goto light_proof
 
 === light_cart
 rook(thinking): That's when the cart went out. When did the yard get the order?
@@ -530,6 +670,7 @@ rook(thinking): Pike signed it. I need something with Sam's name on it.
 @goto light_proof
 
 === light_timber
+@clear light_pointed
 @sound paper
 @pose light timber
 rook(thinking): Two boards for the end of this pier. Booked before midnight by staff number fourteen.
@@ -540,8 +681,44 @@ dispatch_clerk(neutral): Fourteen's Sam Harrow. He brought it in himself.
 
 === light_omission
 harrow(regretful): I told you myself Sam ordered them.
-* Put his signed finding beside the order. -> light_finding
+@goto light_left_out
+
+=== light_left_out
+@if light_pointed -> light_left_out_short
+rook(thinking): He told me. What did he leave it out of?
+* <signed_finding> -> light_finding
+* <early_report> -> light_left_attached
+* <signed_payment> -> light_left_attached
+* <pike_statement> -> light_left_pike
+* <> -> light_left_other
+* Ask for a pointer. -> light_left_out_pointer
 * Ask why he blamed Pike alone. -> light_alone
+
+=== light_left_out_pointer
+@set light_pointed
+@goto light_left_out_short
+
+=== light_left_out_short
+rook(thinking): He gave me a page with his own name at the bottom.
+@shortlist
+* <signed_finding> -> light_finding
+* <early_report> -> light_left_attached
+* <signed_payment> -> light_left_attached
+* <pike_statement> -> light_left_pike
+* <> -> light_left_other
+* Ask why he blamed Pike alone. -> light_alone
+
+=== light_left_attached
+rook(thinking): He did include that. What did he sign his own name to?
+@goto light_left_out
+
+=== light_left_pike
+rook(thinking): Pike's told them his part. What did the mayor put in writing?
+@goto light_left_out
+
+=== light_left_other
+rook(thinking): That isn't it. I want the finding he signed about the pier.
+@goto light_left_out
 
 === light_finding
 @set light_showed_finding
@@ -559,6 +736,7 @@ pike(afraid): I signed my name. Where's his brother's?
 @goto light_admit
 
 === light_admit
+@clear light_pointed
 @pose light admit
 @clear score_hush
 harrow(regretful): Once I put Sam's name on that sheet he'd have to answer for every penny that went through that office.
@@ -573,6 +751,7 @@ rook(grieving): Every Wednesday, Ada sat him down to dinner.
 @goto light_vote
 
 === light_vote
+@deduce d_omission
 kit(neutral): Before you vote, I've brought the list from the van.
 @if cost_caught -> light_slip
 @goto light_yard

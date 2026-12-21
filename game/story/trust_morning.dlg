@@ -75,6 +75,7 @@ rook(warm): I wasn't going to stop you.
 @card At the works
 > The clerk covers the other names with a ruler.
 > Ward register. The night Ada died. Kit signed in at ten. The next line is the morning shift.
+@clue ward_register
 @set trust_counter
 @goto trust_statement
 
@@ -87,6 +88,7 @@ kit(neutral): It's the ward's book.
 rook(neutral): I've still got what you told me.
 kit(neutral): You wrote that. I want this one in my words.
 > The night Ada died. Kit's signature at ten. The next line is the morning shift.
+@clue ward_register
 rook(neutral): It puts you at the desk at ten. It doesn't say where you were after.
 kit(neutral): I know. That's why I'm writing the rest.
 @card At the works
@@ -121,6 +123,7 @@ kit(worried): I've put that wrong. I still didn't know then.
 @sound pen
 kit(neutral): “The man on the gate found him in the wash bay after I rang.”
 > Kit signs the page and seals the envelope.
+@clue kit_statement
 kit(neutral): I'll post it at dinner. County Records rang: your treasurer's reply is in.
 kit(neutral): And the old ward cards are in my drawer here, whenever you want to look.
 rook(thinking): Is anyone still at the works from the night Nell went missing?

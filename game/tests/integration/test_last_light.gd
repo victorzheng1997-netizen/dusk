@@ -21,7 +21,7 @@ func test_last_light_both_rescues():
 		T.eq(Game.state.chapter(), 8)
 		T.eq(room.get_meta("paper_time"), "day")
 		await run._talk(rig, room, "light_check", ["light_animal", "light_cards", "light_over",
-			"light_six", "light_ferris", "light_register", "light_kit_again", "light_too_soon",
+			"light_crew_other", "light_crew_question_pointer", "light_crew_report", "light_ferris", "light_register", "light_kit_again", "light_too_soon",
 			"light_pike", "light_limit", "light_intent", "light_order", "light_cart", "light_report",
 			"light_timber", "light_alone" if van else "light_finding"])
 		T.ok(Game.state.has_flag("light_vote"))
@@ -286,3 +286,102 @@ func test_hearing_preserves_finding_choice_on_resume():
 		await Visits.new()._follow(rig, room, [])
 		T.ok(Game.state.has_flag("light_vote"))
 		rig._done()
+
+
+func _tap(rig, action: String) -> void:
+	await rig.tree.process_frame
+	Input.action_press(action)
+	await rig.tree.process_frame
+	Input.action_release(action)
+	await rig.tree.process_frame
+
+
+## Confirm until the box waits on a menu again.
+func _to_menu(rig, box: DialogueBox) -> void:
+	for i in 400:
+		if box.choice_pending() or not box.is_open():
+			break
+		box.advance()
+		await rig.tree.process_frame
+	for i in 30:
+		await rig.tree.process_frame
+		box._choice_wait = 0.0
+
+
+func test_hearing_answered_from_the_case_file():
+	var rig := Rig.new()
+	rig._start(BASE + ["cost_van", "cost_caught", "light_started", "light_opened"])
+	for id in ["ledger", "punch_cards", "working_late", "early_report"]:
+		Game.state.case_file.add_clue(id)
+	var room := await rig._enter("harbour")
+	T.ok(rig._use(room, "light_check"))
+	var box := room.dialogue
+	var file := room.case_ui
+	await _to_menu(rig, box)
+	T.eq(box._menu.map(func(r): return r[0]), [DialogueBox.LOOK, "Ask for a pointer."])
+	await _tap(rig, "confirm")
+	T.ok(file.is_open() and box.choice_pending())
+	T.eq(file.message(), "What can I show them about the night shift?")
+	T.eq(file.entry_ids().size(), 4)
+	await _tap(rig, "cancel")
+	T.ok(not file.is_open() and box.choice_pending() and Game.busy, "back to the question")
+	await _tap(rig, "confirm")
+	await _tap(rig, "confirm")
+	T.ok(not file.is_open() and Game.busy)
+	T.ok(Game.state.log.any(func(l): return "Two entries" in str(l)), "the log names the record")
+	T.eq(box._plain, "That won't tell them who was in the cannery.")
+	await _to_menu(rig, box)
+	await _tap(rig, "move_down")
+	await _tap(rig, "confirm")
+	await _to_menu(rig, box)
+	T.eq(box._menu.map(func(r): return r[0]), [DialogueBox.LOOK, "Go through it together."])
+	await _tap(rig, "confirm")
+	T.eq(file.entry_ids(), ["punch_cards", "working_late", "early_report"], "the pointer narrows it")
+	await _tap(rig, "confirm")
+	await _to_menu(rig, box)
+	T.ok(Game.state.has_flag("light_cards") and not Game.state.has_flag("light_pointed"))
+	T.eq(box._menu[1][0], "Ask for a pointer.", "the next question starts afresh")
+	# Quit with the case file open over the second question.
+	for i in 20:
+		if file.is_open():
+			break
+		await _tap(rig, "confirm")
+	T.ok(file.is_open())
+	T.eq(Game.save_now(), OK)
+	T.ok(Game.continue_game())
+	Game.busy = false
+	room = await rig._enter(Game.state.map, Game.state.position, Game.state.facing)
+	T.ok(not room.case_ui.is_open() and not Game.busy, "Rook is free after Continue")
+	T.ok(rig._use(room, "light_check"))
+	await _to_menu(rig, room.dialogue)
+	T.ok(room.dialogue._menu[0][0] == DialogueBox.LOOK and Game.state.has_flag("light_cards"), "the same question")
+	T.ok(room.dialogue._choice_options.any(func(o): return o.label == "light_statement"))
+	rig._done()
+
+
+func test_hearing_can_be_finished_without_a_single_record():
+	var run := Runner.new()
+	var s := run._state(BASE + ["light_started", "light_opened"])
+	run._run(s, "light_check", ["light_crew_question_pointer", "light_crew_together",
+		"light_told_question_pointer", "light_told_together", "light_heard_question_pointer", "light_heard_together",
+		"light_order", "light_proof_pointer", "light_proof_together", "light_left_out_pointer", "light_alone"])
+	T.ok(s.has_flag("light_vote") and not s.has_flag("light_pointed"))
+	T.ok(s.has_flag("ded_omission"), "the table proves it")
+
+
+func test_connections_made_early_pay_off():
+	var run := Runner.new()
+	var s := run._state(BASE + ["light_started", "light_opened", "ded_passed_time"])
+	run._run(s, "light_check", ["light_ferris", "light_statement", "light_order", "light_timber", "light_finding"])
+	T.ok(s.has_flag("light_vote"), "straight from Kit to Pike")
+	for case in [
+		["cost_silas", ["cost_early", "cost_missing"], "ded_advance_order", "It was Wednesday", "cost_finding"],
+		["cost_pike", ["cost_hand", "cost_brother", "cost_left"], "ded_omission", "Himself and all", "cost_pike"],
+		["trust_nell_practice", [], "ded_barney_ward", "What did you ring the vet about", "trust_nell_done"],
+		["missing_request", [], "ded_vet_receipt", "every claim he's made", ""],
+	]:
+		var state := run._state(["trust_nell_practice_open", "trust_nell_page_found", case[2]])
+		var shown := []
+		run._run(state, case[0], case[1], "won", shown)
+		T.ok(shown.any(func(l): return case[3] in l), case[0])
+		T.ok(case[4] == "" or state.has_flag(case[4]), case[0])

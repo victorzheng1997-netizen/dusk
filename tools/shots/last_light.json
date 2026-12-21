@@ -8,11 +8,11 @@
     {"talk":true},
     {"choose":0},
     {"talk":true,"stills":{"cards":2}},
-    {"choose":1},
+    {"choose":0},
     {"talk":true},
-    {"choose":1},
+    {"choose":0},
     {"talk":true,"stills":{"statement":2}},
-    {"choose":2},
+    {"choose":0},
     {"talk":true,"stills":{"pike":3}}
   ]
 }

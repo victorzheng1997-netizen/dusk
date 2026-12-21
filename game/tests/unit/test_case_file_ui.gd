@@ -365,3 +365,83 @@ func test_long_pages_fit_parchment_and_follow_cursor():
 			else:
 				T.ok(not u._portrait.visible, title)
 	_done(u)
+
+
+func test_every_record_and_card_in_the_campaign_fits():
+	var u := _ui()
+	Game.state.case_file = CaseFile.new()
+	for id in GameData._table("clues"):
+		Game.state.case_file.add_clue(id)
+	u.open()
+	for i in u.clues().size():
+		u.select(i)
+		await u.get_tree().process_frame
+		var title: String = u._title.text
+		T.eq(u._body.get_visible_line_count(), u._body.get_line_count(), title)
+		T.ok(u._body.get_rect().end.y <= u._source.position.y, title)
+		T.ok(u._title.get_minimum_size().x <= 270, title)
+		for row in u._list.get_children():
+			T.ok(row.get_combined_minimum_size().x <= 272, row.text)
+	for d in GameData.deductions():
+		u._set_message(d.hint)
+		T.ok(u._msg.get_minimum_size().x <= 564, d.hint)
+		u._read_card(d)
+		await u.get_tree().process_frame
+		T.eq(u._card_text.get_visible_line_count(), u._card_text.get_line_count(), d.id)
+		T.ok(u._card_title.get_minimum_size().x <= 480, d.id)
+		Game.state.award(d.id)
+	u._show_card(false)
+	u.set_page(CaseFileUI.Page.DEDUCTIONS)
+	for i in GameData.deductions().size():
+		u.select(i)
+		await u.get_tree().process_frame
+		T.eq(u._body.get_visible_line_count(), u._body.get_line_count(), u._title.text)
+	_done(u)
+
+
+func test_says_when_a_link_is_waiting_or_already_made():
+	var u := _ui()
+	Game.state.set_flag("fund_request")
+	u.open()
+	T.eq(u.message(), CaseFileUI.WORTH)
+	T.eq(u.submit_pair("new_boards", "sawn_planks"), "d_sabotage")
+	u.dismiss_card()
+	T.eq(u.submit_pair("sawn_planks", "new_boards"), "")
+	T.eq(u.message(), CaseFileUI.LINKED)
+	u.close()
+	u.open()
+	T.eq(u.message(), "Check Places for your next lead.")
+	_done(u)
+
+
+func test_shows_one_record_for_a_conversation():
+	var u := _ui()
+	var shown := []
+	var backs := []
+	u.presented.connect(func(id): shown.append(id))
+	u.put_away.connect(func(): backs.append(true))
+	Game.busy = true
+	u.present("Who saw it?")
+	T.eq(u.message(), "Who saw it?")
+	T.eq(u.entry_ids(), ["keepers_lamp", "new_boards", "sawn_planks"])
+	await _press("move_right")
+	T.eq(u.page(), CaseFileUI.Page.EVIDENCE, "no other pages")
+	T.ok(not u._tabs[1].visible)
+	await _press("move_down")
+	await _press("confirm")
+	T.eq(shown, ["new_boards"])
+	T.ok(not u.is_open() and Game.busy, "the conversation still holds the game")
+	u.present("Who saw it?")
+	T.eq(u._index, 1, "back where the player was")
+	T.eq(u.marked(), [])
+	await _press("cancel")
+	T.eq(backs.size(), 1)
+	T.ok(not u.is_open() and Game.busy)
+	u.present("Who saw it?", ["sawn_planks", "ledger"])
+	T.eq(u.entry_ids(), ["sawn_planks"], "only what is listed and held")
+	await _press("case_file")
+	Game.busy = false
+	T.ok(u.open())
+	T.ok(u._tabs[1].visible)
+	T.eq(u.entry_ids().size(), 3)
+	_done(u)
