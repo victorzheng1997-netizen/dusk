@@ -222,6 +222,16 @@ static func _place(id: String, title: String, lead: String) -> Dictionary:
 	return {"id": id, "title": title, "text": lead}
 
 
+## Names whoever is waiting for a proper match, so a new one is easy to spot.
+static func _stall_note(s: GameStateData) -> String:
+	var tobias := DlgRunner.holds(s, "match_open_tide") or DlgRunner.holds(s, "match_open_steam")
+	var lettie := DlgRunner.holds(s, "match_open_hedge")
+	if not tobias and not lettie:
+		return "Free practice bouts by Ada's bowl. Trade lunch tickets for lessons at the stall by the inn."
+	var who := "Tobias and Lettie both want" if tobias and lettie else "Tobias wants" if tobias else "Lettie wants"
+	return who + " a proper match at the stall by the inn. The winner gets a lunch ticket. Trade tickets for lessons."
+
+
 static func places(s: GameStateData) -> Array[Dictionary]:
 	var notes: Array[Dictionary] = []
 	var file := s.case_file
@@ -257,7 +267,7 @@ static func places(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("paper_morning"):
 			var job := "Take jobs from the board west of the inn. Trade lunch tickets for lessons at the stall."
 			if s.has_flag("missing_started"):
-				job = "Free practice bouts by Ada's bowl. Win tickets in matches or do jobs. Trade them for lessons at the stall by the inn."
+				job = _stall_note(s)
 			notes.append(_place("quay_stall", "Quay stall", job))
 	var home := s.map in ["cottage", "bedroom"] or s.has_flag("homecoming") or file.has_clue("ada_note")
 	if home or s.has_flag("ada_key") or file.has_clue("changed_lock"):

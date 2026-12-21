@@ -308,8 +308,6 @@ func _friday(thorough: bool) -> void:
 		await bot.relaunch()
 		await bot.take("spar_tug", ["trust_spar"])
 		T.ok(Game.state.has_flag("spar_tug_won"))
-		await bot.take("quay_stall", ["quay_practice", "quay_match_steam"])
-		T.ok(Game.state.has_flag("quay_match_steam_won") and Game.state.has_flag("steam_ticket"), "Tobias's new pair")
 	else:
 		await bot.take("spar_tug", ["trust_tug_walk"])
 		T.ok(not Game.state.has_flag("sparred_breakwater"))
@@ -724,6 +722,10 @@ func _saturday(thorough: bool) -> void:
 		T.ok(Game.state.knows("thistlehop"), "Clover joins")
 		# Back down onto the cobbles before heading for the town road.
 		T.ok(await bot.go(5.0, -3.0), "out of the garden")
+		# Tobias's last match waits for this chapter, on the way to Records.
+		T.ok(not Game.state.has_flag("quay_match_steam_won"))
+		await bot.take("quay_stall", ["quay_match_steam"])
+		T.ok(Game.state.has_flag("quay_match_steam_won") and Game.state.has_flag("steam_ticket"), "Tobias's new pair")
 	else:
 		T.ok(bot.h.find_npc("garden_clover") != null, "the hasty bot walks past Clover")
 	await bot.go_through("town_road", "records")

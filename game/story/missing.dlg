@@ -246,13 +246,13 @@ kit(neutral): I'll stay with Wick. There's a bowl round here somewhere.
 @if west_road_wall_won -> west_road_wall_done
 @if saw_west_road_wall -> west_road_wall_again
 @set saw_west_road_wall
-> A Bellfry roosts in the gap in the dry-stone wall. A Cindermoor snuffles along the fallen slate below it.
+> A Cindermoor snuffles along the cobbles. A Bellfry sits beside it with its wings folded.
 wick(curious): One's watching the road. The other's found something warm.
 * Take them on. -> west_road_wall_fight
 * Leave them be. -> missing_pause
 
 === west_road_wall_again
-> The Bellfry shifts its wings on the stone. The Cindermoor bristles at the base of the wall.
+> The Bellfry shifts its wings. The Cindermoor bristles.
 * Take them on. -> west_road_wall_fight
 * Leave them be. -> missing_pause
 
@@ -261,12 +261,12 @@ wick(curious): One's watching the road. The other's found something warm.
 
 === west_road_wall_win
 > The Bellfry lifts off over the roof. The Cindermoor backs through the gap and disappears into the grass.
-wick(happy): That's the wall clear.
+wick(happy): That's the road clear.
 rook(wry): Until tonight.
 @end
 
 === west_road_wall_retry
-> Both of them settle back into the stones. Everyone has a rest.
+> Both of them settle back down on the cobbles. Everyone has a rest.
 * Try again. -> west_road_wall_fight
 * Leave them be. -> missing_pause
 
@@ -395,6 +395,12 @@ vet(neutral): I'll keep the collar here till I've spoken to the council.
 === missing_outside
 > Wick has both front feet in the water bowl. Kit's pouring the rest of the jug over them.
 wick(neutral): It's been a long morning.
+@if west_road_wall_won -> missing_outside_w42
+wick(curious): The prickly one over there keeps looking at me.
+rook(wry): You're standing in a water bowl.
+@goto missing_outside_w42
+
+=== missing_outside_w42
 rook(neutral): Did you see W42?
 kit(sheepish): Through the glass. He's up to three blankets.
 rook(concerned): Did Coyle say anything about your signature?

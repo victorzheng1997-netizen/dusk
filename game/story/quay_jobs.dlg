@@ -88,7 +88,19 @@ rook(warm): That's a very good beak.
 @goto stall_menu
 
 === stall_menu
+@if match_open_tide -> stall_menu_matches
+@if match_open_hedge -> stall_menu_matches
+@if match_open_steam -> stall_menu_matches
 > A ticket buys lunch for the whole party or a lesson. Jobs are posted on the board west of here.
+* Spend a ticket. -> stall_purse
+* Ask about practice bouts. -> quay_practice
+* Leave. -> jobs_end
+
+=== stall_menu_matches
+> A ticket buys lunch for the whole party or a lesson. Win a proper match and the stall gives you one.
+* [match_open_tide] Tobias wants a proper match. -> quay_match_tide
+* [match_open_hedge] Lettie wants a proper match. -> quay_match_hedge
+* [match_open_steam] Tobias has a new pair. -> quay_match_steam
 * Spend a ticket. -> stall_purse
 * Ask about practice bouts. -> quay_practice
 * Leave. -> jobs_end
@@ -230,22 +242,11 @@ rook(warm): That's a very good beak.
 
 === quay_practice
 > Two names on the slate. Both offer a practice bout by Ada's bowl. Everyone rests afterwards.
-@if missing_started -> quay_slate_matches
 * Tobias and the tide pair. -> quay_tide
 * Lettie and the hedge pair. -> quay_hedge
-* Leave the slate. -> jobs_end
-
-=== quay_slate_matches
-> Underneath, in fresher chalk: “Proper matches. One ticket to the winner.”
-* Tobias and the tide pair. -> quay_tide
-* Lettie and the hedge pair. -> quay_hedge
-* Tobias wants a proper match. -> quay_match_tide
-* [fire_started] Lettie wants a proper match. -> quay_match_hedge
-* [trust_signed] Tobias has a new pair. -> quay_match_steam
 * Leave the slate. -> jobs_end
 
 === quay_match_tide
-@if quay_match_tide_won -> quay_match_done
 keeper(fond): Not practice this time. Proper rules, and the winner gets a ticket.
 keeper(fond): Same pair. They've just stopped being polite about it.
 @battle quay_match_tide
@@ -259,18 +260,12 @@ lettie(fond): It's Silas I owe money to. I've asked him for every receipt. That'
 @goto quay_hedge_ready
 
 === quay_hedge_ready
-@if quay_match_hedge_won -> quay_match_done
 lettie(fond): A proper match? Go on. I've been saving something.
 @battle quay_match_hedge
 
 === quay_match_steam
-@if quay_match_steam_won -> quay_match_done
 keeper(fond): Steam and a bell. My grandson says it's unbeatable. Let's find out.
 @battle quay_match_steam
-
-=== quay_match_done
-> There's a tick beside that match on the slate. The practice bouts are still open.
-@end
 
 === quay_match_tide_win
 keeper(fond): That's me told. Here, the stall owes you this.

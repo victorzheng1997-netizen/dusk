@@ -52,8 +52,8 @@ const MAPS := {
 		"cast": [
 			{"name": "Grace", "label": "missing_grace", "frames": "grace", "pos": Vector3(2.4, 0, -1.25), "facing": "left"},
 			{"name": "Kit", "label": "missing_kit", "frames": "kit", "pos": Vector3(-3.9, 0, -0.95), "facing": "right"},
-			{"name": "WallBellfry", "label": "west_road_wall", "frames": "bellfry", "pos": Vector3(5.38, 0, -1.48), "facing": "left", "shadow": "small", "pose": "roost"},
-			{"name": "WallCindermoor", "label": "west_road_wall", "frames": "cindermoor", "pos": Vector3(6.14, 0, -1.42), "facing": "left", "shadow": "small", "pose": "sniff"},
+			{"name": "WallBellfry", "label": "west_road_wall", "frames": "bellfry", "pos": Vector3(4.28, 0, 0.45), "facing": "left", "shadow": "small", "pose": "roost"},
+			{"name": "WallCindermoor", "label": "west_road_wall", "frames": "cindermoor", "pos": Vector3(5.15, 0, -0.45), "facing": "left", "shadow": "small", "pose": "sniff"},
 		],
 	},
 	"practice": {

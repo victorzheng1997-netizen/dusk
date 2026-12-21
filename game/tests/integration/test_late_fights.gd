@@ -1,6 +1,6 @@
 extends RefCounted
-## Fights added to Chapters 3 to 5: a proper match on the quay slate each
-## chapter, and Coyle's lad in the cannery yard in Chapter 5.
+## Fights added to Chapters 3 to 6: proper matches at the quay stall in 3, 4
+## and 6, and Coyle's lad in the cannery yard in Chapter 5.
 
 const Fire := preload("res://tests/integration/test_fire_opening.gd")
 const Pages := preload("res://case/case_pages.gd")
@@ -59,19 +59,39 @@ func test_every_new_fight_has_a_stage():
 	T.eq(GameData.battle("lad_quay").get("arena", "lad_quay"), "lad_quay", "Chapter 1's lad keeps his quay")
 
 
-func test_slate_offers_one_match_per_chapter():
+func test_stall_puts_open_matches_first():
 	var expect := {
-		"": ["quay_tide", "quay_hedge", "jobs_end"],
-		"missing_started": ["quay_tide", "quay_hedge", "quay_match_tide", "jobs_end"],
-		"fire_started": ["quay_tide", "quay_hedge", "quay_match_tide", "quay_match_hedge", "jobs_end"],
-		"trust_signed": ["quay_tide", "quay_hedge", "quay_match_tide", "quay_match_hedge", "quay_match_steam", "jobs_end"],
+		"": [],
+		"missing_started": ["quay_match_tide"],
+		"fire_started": ["quay_match_tide", "quay_match_hedge"],
+		"trust_signed": ["quay_match_tide", "quay_match_hedge"],
+		"knew_started": ["quay_match_tide", "quay_match_hedge", "quay_match_steam"],
 	}
-	var flags := []
-	for stage in ["", "missing_started", "fire_started", "trust_signed"]:
+	var rest := ["stall_purse", "quay_practice", "jobs_end"]
+	var flags := ["paper_morning"]
+	for stage in expect:
 		if stage != "":
 			flags.append(stage)
-		var menus := _run(_state(flags), "quay_practice", ["jobs_end"])
-		T.eq(menus[0], expect[stage], "slate at %s" % stage)
+		var menus := _run(_state(flags), "quay_stall", ["jobs_end"])
+		T.eq(menus[0], expect[stage] + rest, "stall at %s" % stage)
+		menus = _run(_state(flags), "quay_practice", ["jobs_end"])
+		T.eq(menus[0], ["quay_tide", "quay_hedge", "jobs_end"], "the slate keeps the practice bouts")
+
+
+## The case file says who is waiting, and stops once they've been beaten.
+func test_case_file_names_the_challenger():
+	var note := func(flags: Array) -> String:
+		var s := _state(["intro_done", "paper_morning"] + flags)
+		return Pages.places(s).filter(func(n): return n.id == "quay_stall")[0].text
+	var three := ["missing_started"]
+	var tide := ["quay_match_tide_won"]
+	var hedge := ["quay_match_hedge_won"]
+	T.ok(note.call(three).begins_with("Tobias wants a proper match"))
+	T.ok(not "proper match" in note.call(three + tide))
+	T.ok(note.call(three + ["fire_started"]).begins_with("Tobias and Lettie both want a proper match"))
+	T.ok(note.call(three + tide + ["fire_started"]).begins_with("Lettie wants a proper match"))
+	T.ok(not "proper match" in note.call(three + tide + hedge + ["fire_started", "trust_signed"]), "nobody new in Chapter 5")
+	T.ok(note.call(three + tide + hedge + ["fire_started", "knew_started"]).begins_with("Tobias wants a proper match"))
 
 
 func test_each_match_pays_once_and_gives_experience():
@@ -80,13 +100,13 @@ func test_each_match_pays_once_and_gives_experience():
 		var b := GameData.battle(battle)
 		T.ok(not b.get("spar", false), "%s is a proper match" % battle)
 		T.ok(BattleRules.reward(b) > 0, "%s gives experience" % battle)
-		var s := _state(["missing_started", "fire_started", "trust_signed"])
+		var s := _state(["missing_started", "fire_started", "trust_signed", "knew_started"])
 		# A loss or a draw pays nothing and leaves the match open.
-		_run(s, "quay_practice", [battle], "lost")
-		_run(s, "quay_practice", [battle], "left")
+		_run(s, "quay_stall", [battle], "lost")
+		_run(s, "quay_stall", [battle], "left")
 		T.ok(not s.has_flag(battle + "_won") and not s.has_flag(id + "_ticket"), "%s: nothing for a loss" % battle)
 		var shown := []
-		_run(s, "quay_practice", [battle], "won", shown)
+		_run(s, "quay_stall", [battle], "won", shown)
 		T.ok(s.has_flag(battle + "_won") and s.has_flag(id + "_ticket"), "%s: a ticket for the win" % battle)
 		T.ok(shown.has("The two pairs share a bowl of water. Everyone has a rest."), "%s: everyone rests" % battle)
 		# The ticket survives a save and spends at the stall like any other.
@@ -95,11 +115,9 @@ func test_each_match_pays_once_and_gives_experience():
 		_run(s, "quay_stall", ["stall_purse", "stall_lunch"])
 		T.eq(s.party[0].hp, s.party[0].max_hp(), "%s: lunch" % battle)
 		T.ok(not s.has_flag(id + "_ticket"), "%s: ticket spent" % battle)
-		# Won once: the slate says so and no second ticket.
-		shown = []
-		_run(s, "quay_practice", [battle], "won", shown)
-		T.ok(shown.has("There's a tick beside that match on the slate. The practice bouts are still open."), "%s: once only" % battle)
-		T.ok(not s.has_flag(id + "_ticket"))
+		# Won once: it's off the menu, so there's no second ticket.
+		var menus := _run(s, "quay_stall", ["jobs_end"])
+		T.ok(not battle in menus[0], "%s: once only" % battle)
 
 
 func test_lad_in_the_cannery_yard():

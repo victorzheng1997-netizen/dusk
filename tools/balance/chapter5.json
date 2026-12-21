@@ -5,18 +5,14 @@
 		"Wick and Gull on the quay": [
 			{"join": "gull", "level": 14, "xp": 2926},
 			{"fight": "spar_tug"},
-			{"fight": "trust_lad"},
-			{"rest": "the quay stall"},
-			{"fight": "quay_match_steam"}
+			{"fight": "trust_lad"}
 		],
 		"Four companions on the quay": [
 			{"join": "gull", "level": 14, "xp": 2926},
 			{"join": "tinclaw", "level": 14},
 			{"join": "haarmoth", "level": 14},
 			{"fight": "spar_tug"},
-			{"fight": "trust_lad"},
-			{"rest": "the quay stall"},
-			{"fight": "quay_match_steam"}
+			{"fight": "trust_lad"}
 		]
 	}
 }

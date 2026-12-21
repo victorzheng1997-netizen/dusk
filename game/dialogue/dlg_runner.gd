@@ -170,8 +170,13 @@ func _open_options(c: Dictionary) -> Array:
 	return c.options.filter(func(o): return not o.has("needs") or holds(_state, o.needs))
 
 
+## The proper matches at the quay stall, and the flag that opens each.
+const MATCHES := {"tide": "missing_started", "hedge": "fire_started", "steam": "knew_started"}
+
+
 ## True for a flag, "clue_<id>" for a clue, "seen_<species>" for a creature in
-## the Field Guide, or "party_full".
+## the Field Guide, "match_open_<id>" for a stall match nobody has won yet, or
+## "party_full".
 static func holds(state: GameStateData, condition: String) -> bool:
 	if condition.begins_with("!"):
 		return not holds(state, condition.substr(1))
@@ -180,6 +185,9 @@ static func holds(state: GameStateData, condition: String) -> bool:
 	if condition.begins_with("lesson_available_"):
 		var species := condition.trim_prefix("lesson_available_")
 		return state.knows(species) and not state.has_flag("lesson_" + species)
+	if condition.begins_with("match_open_"):
+		var id := condition.trim_prefix("match_open_")
+		return state.has_flag(MATCHES[id]) and not state.has_flag("quay_match_%s_won" % id)
 	if condition.begins_with("seen_"):
 		return state.guide.pages(state).any(func(e): return e.id == condition.trim_prefix("seen_"))
 	if condition == PARTY_FULL:

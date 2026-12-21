@@ -199,7 +199,7 @@
     "on_win": "quay_match_hedge_win", "on_lose": "quay_match_lose", "on_leave": "quay_match_leave"
   },
   "quay_match_steam": {
-    "withdraw": true, "chapter": 5,
+    "withdraw": true, "chapter": 6,
     "enemies": [
       {"species": "steamussel", "level": 16, "health": 1.25, "might": 0.9, "guard": 3, "plans": {"brine_spray": 4, "scalding_jet": 3, "shell_up": 3}},
       {"species": "bellfry", "level": 16, "health": 1.25, "might": 0.9, "guard": 3, "plans": {"gust": 4, "climb": 3, "echo_chamber": 3}}],

@@ -2,6 +2,14 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Optional fights that are easier to find | 21 December 2026
+
+A story-only player goes about 87 minutes between the Marsh Road driver and Chapter 7 with no required fight, by a bot estimate. The optional fights in between were easy to miss, so they are now signposted. All of them stay optional.
+
+- **Quay stall.** Open matches come first on the stall's menu, ahead of tickets and practice bouts. The case file names who is waiting, through the `match_open_<id>` condition in `dlg_runner.gd`.
+- **West Road.** The Bellfry and Cindermoor stand on the cobbles, clear of the wall and signpost. Wick mentions the prickly one outside the vet's, unless they've already been beaten.
+- **Chapter 6.** Tobias's last match opens when Chapter 6 starts instead of in Chapter 5. It is on the way to Records. A casual player with Wick, Gull and Tug wins it first time 84% of the time, a masher 26%. The finales are unchanged for a player who does every fight.
+
 ## A sound for every move | 21 December 2026
 
 Eighteen moves had been borrowing another move's sound. Each now has its own, cut to its windup and contact: Snatch is a dart through leaves, Pry strains metal until it pops, and Tug's three ice moves crack louder as they grow. Opus made nine and Astra nine, all from CC0 recordings. A test keeps two moves from sharing a clip. See the [sources and edits](audio/battle.md#a-sound-for-every-move).

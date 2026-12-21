@@ -2,7 +2,7 @@
 
 ## Implemented optional encounters
 
-The plan below predates the extra matches. Its level estimates assume the player skips them. Tobias offers Roseshore and Tinclaw from Chapter 3, Lettie offers Maplebur and Reedveil from Chapter 4, and Tobias brings Steamussel and Bellfry after Kit signs in Chapter 5. Each win awards experience and a lunch ticket once. Practice remains available.
+The plan below predates the extra matches. Its level estimates assume the player skips them. Tobias offers Roseshore and Tinclaw from Chapter 3, Lettie offers Maplebur and Reedveil from Chapter 4, and Tobias brings Steamussel and Bellfry once Chapter 6 starts (moved from Chapter 5 on 21 December). Open matches come first on the stall's menu, and the case file names who is waiting. Each win awards experience and a lunch ticket once. Practice remains available.
 
 Coyle's lad waits east of the cannery gate from Kit's signature until the chapter ends. His level 17 Rock type, Rivetusk, can use Lunge, Pry, Low Growl and Stamp Twice into Slate Charge. The player can withdraw or lose and return. Only victory reveals the ward card. The card is optional on every route.
 
