@@ -26,18 +26,18 @@ const POSE_FLAMES := {
 	"alert": Vector2(23, 24), "listen": Vector2(9, 54), "search": Vector2(17, 24),
 }
 
-## The city flashback still uses Wick's shorter, younger coat and lower tail.
+## Wick at three, in the city. The coat is darker and the tail sits lower than now.
 const CITY_FLAMES := {
-	"right": [Vector2(11, 62), Vector2(11, 61), Vector2(10, 63), Vector2(10, 63), Vector2(10, 63)],
-	"down": [Vector2(65, 74), Vector2(63, 74), Vector2(63, 72), Vector2(63, 74), Vector2(63, 74)],
-	"up": [Vector2(65, 74), Vector2(63, 74), Vector2(65, 72), Vector2(64, 73), Vector2(63, 72)],
+	"right": [Vector2(14, 51), Vector2(12, 44), Vector2(12, 42), Vector2(12, 44), Vector2(12, 42)],
+	"down": [Vector2(63, 70), Vector2(61, 69), Vector2(63, 69), Vector2(63, 69), Vector2(63, 69)],
+	"up": [Vector2(62, 69), Vector2(61, 68), Vector2(61, 69), Vector2(61, 68), Vector2(61, 69)],
 }
 
 ## Right-facing story frames. The same flip as the sprite applies below.
 const CITY_POSES := {
-	"sprawl": Vector2(20, 65), "sit": Vector2(14, 71), "sit_breathe": Vector2(14, 71),
-	"sit_blink": Vector2(14, 71), "chin": Vector2(9, 62), "paws": Vector2(13, 65),
-	"sniff": Vector2(8, 44), "happy": Vector2(16, 27),
+	"sprawl": Vector2(19, 65), "sit": Vector2(15, 71), "sit_breathe": Vector2(15, 71),
+	"sit_blink": Vector2(15, 71), "chin": Vector2(9, 63), "paws": Vector2(14, 67),
+	"sniff": Vector2(9, 44), "happy": Vector2(18, 27),
 }
 
 @export var target_path: NodePath

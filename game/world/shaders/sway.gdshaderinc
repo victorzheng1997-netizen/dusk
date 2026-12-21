@@ -25,6 +25,8 @@ uniform bool glass = false;
 uniform bool actor = false;
 uniform bool candle = false;
 uniform float candle_energy = 1.0;
+// Tints Wick's painted fur. The flame below stays its own colour.
+uniform vec3 coat = vec3(1.0);
 uniform float hit_flash = 0.0;
 uniform float dissolve = 0.0;
 uniform float lantern_glow = 0.0;
@@ -134,6 +136,7 @@ void fragment() {
 		}
 	}
 	if (candle) {
+		ALBEDO *= coat;
 		// Wick's hot golds, excluding the cream on the muzzle and chest.
 		float hot = step(0.8, c.r) * step(c.b, 0.26);
 		em += vec3(4.0, 1.3, 0.16) * (hot * candle_energy);

@@ -1,0 +1,9 @@
+# Puppy Wick
+
+The six poses follow the original puppy sheet, with the five puppy dialogue portraits for the face and collar. Read across the first row for front idle, right idle and held, then the second for paw, peek and sleep.
+
+Reduced to the original bounds and mapped to the master palette. A second palette pass uses slate violet for the coat with #6B6880 on the light planes. The eyes, cream muzzles and leather collars were refined by hand in PhotoCraft. PhotoCraft cleanup restored the eye highlights and flame cores and raised the held tail one pixel. All six original PUP_FLAME offsets still land on opaque gold.
+
+## Prompt
+
+Repaint the first sprite sheet with the exact puppy in the second portrait reference. Landscape 3 columns by 2 rows, six separate complete full body puppy sprites, transparent background. Follow first sheet poses, proportions and tail placement very precisely. EVERY tail is a thin short curved tail on viewer LEFT ending in a tiny bright yellow orange flame, at mid body height exactly like first image. Reading order: top left facing straight at camera standing; top middle standing right profile looking up; top right right profile dangling in midair as if held, all legs hanging loose, no hands; bottom left right profile extending one front paw straight forward; bottom middle seated facing forward with shy tilted head peeking up; bottom right asleep curled on floor facing right eyes shut chin on paws. No props. Wick is only a few weeks old, chubby with tiny short legs, huge floppy ears, oversized round head and expressive amber puppy eyes, dark brows, vertical dark cheek stripe through cream muzzle, shaggy violet hair clumps swept back with warm gold light on tips, cream chest, brown leather collar with a fresh burgundy ribbon, NO tag. Exquisite hand shaded pixel RPG sprites, clear chunky shapes readable at tiny size, dark fine contours. No shadows, lettering or scenery.

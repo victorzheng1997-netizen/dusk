@@ -89,9 +89,10 @@ static func before_dialogue(room: Harbour, label: String) -> void:
 			Knew._hold_wick(room, SILAS_AT + Vector3(2.05, 0, 0.7), "left", "sit")
 			Knew._frame(room, SILAS_AT + Vector3(0.6, 0.2, -0.05), 28.0, 18.0, true)
 		["cannery", "cost_ramp"], ["cannery", "cost_finale"]:
-			Knew._place(room.rook, GATE + Vector3(-0.35, 0, 0.75), "right")
-			Knew._hold_wick(room, GATE + Vector3(-1.1, 0, 0.95), "right", "")
-			Knew._frame(room, GATE + Vector3(0.3, 0.3, 0.1), 26.0, 19.0, true)
+			# Clear of the gatepost, so the post never cuts across Rook.
+			Knew._place(room.rook, GATE + Vector3(-0.95, 0, 0.5), "right")
+			Knew._hold_wick(room, GATE + Vector3(-1.75, 0, 0.95), "right", "")
+			Knew._frame(room, GATE + Vector3(-0.1, 0.3, 0.1), 26.0, 19.0, true)
 		["harbour", "cost_ramp"], ["harbour", "cost_finale"]:
 			# Park behind the cast for the close shot only. No new obstacle on the quay.
 			var truck := Fixtures.new()
@@ -124,7 +125,7 @@ static func battle_view(room: Harbour, fighting: bool) -> void:
 		stage.visible = not fighting
 	if fighting or not room.dialogue.is_open():
 		return
-	var aim := SLIP + Vector3(-1.0, 0.3, -0.8) if room.map_id == "harbour" else GATE + Vector3(0.3, 0.3, 0.1)
+	var aim := SLIP + Vector3(-1.0, 0.3, -0.8) if room.map_id == "harbour" else GATE + Vector3(-0.1, 0.3, 0.1)
 	Knew._frame(room, aim, 26.0, 19.0, true)
 
 
@@ -291,22 +292,21 @@ static func _setup_ramp(room: Harbour, s: GameStateData, next: Dictionary, van: 
 		return
 	var clear := s.has_flag("cost_clear")
 	var at := SLIP if van else GATE
-	var away := -1.0 if van else 1.0
 	var stage := _ensure_stage(room)
 	for i in 3:
 		_prop(stage, "Carrier%d" % i, "travel_carrier",
 				at + Vector3((1.0 + i * 0.42) * (1.0 if van else -1.0), 0, -0.45 + i * 0.08))
-	_person(room, "RampKit", "cost_ramp_kit", "kit", at + Vector3(-2.0 if van else -1.4, 0, 0.0), "right", "kit")
+	_person(room, "RampKit", "cost_ramp_kit", "kit", at + Vector3(-2.0 if van else -1.75, 0, 0.0 if van else -0.15), "right", "kit")
 	if not clear:
-		var handler := _person(room, "Handler", "cost_ramp", "handler", at + Vector3(1.3 * away, 0, -0.1), "left", "handler")
+		var handler := _person(room, "Handler", "cost_ramp", "handler", at + Vector3(-1.3 if van else 1.95, 0, -0.1), "left", "handler")
 		handler.hidden_if_flag = "cost_clear"
-		var beast := _person(room, "Rivetusk", "", "rivetusk", at + Vector3(0.55 * away, 0, 0.25), "left", "")
+		var beast := _person(room, "Rivetusk", "", "rivetusk", at + Vector3(-0.55 if van else 0.9, 0, 0.25), "left", "")
 		beast.hidden_if_flag = "cost_clear"
 	if van:
 		var coyle := _person(room, "Coyle", "cost_ramp" if clear else "", "coyle", at + Vector3(0.4, 0, -0.75), "left", "coyle")
 		coyle.hidden_if_flag = "chapter_seven_done"
 	else:
-		_person(room, "Crew", "cost_crew", "crew_member", at + Vector3(-2.3, 0, 0.35), "right", "crew_member")
+		_person(room, "Crew", "cost_crew", "crew_member", at + Vector3(-2.75, 0, 0.3), "right", "crew_member")
 		if clear:
 			_person(room, "Foreman", "cost_ramp", "foreman", at + Vector3(1.1, 0, -0.2), "left", "foreman")
 

@@ -155,6 +155,7 @@ func test_city_and_adult_flames_follow_their_own_art():
 	for age in ["wick_city", "wick"]:
 		wick.set_pose("")
 		wick.use_frames("res://art/world/chars/" + age)
+		T.eq(wick._lighting.get_shader_parameter("coat"), Walker.WICK_COATS["chars/%s/" % age], age + " fur tint")
 		for name in ["", "sit", "sit_blink", "sit_breathe", "sprawl", "happy", "chin", "paws", "sniff"]:
 			wick.facing = "up"
 			wick.pose_facing = "left"

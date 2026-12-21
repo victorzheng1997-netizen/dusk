@@ -66,12 +66,30 @@ func _ready() -> void:
 				_script_steps = parse_walk(a.substr(11))
 
 
+## Wick's pale hair tips wash out to grey, so the fur is tinted back to the
+## violet of the portraits. Fights have the strongest fill light.
+const WICK_COATS := {
+	"battle/wick/": Vector3(0.6, 0.55, 0.69),
+	"chars/wick/": Vector3(0.76, 0.69, 0.87),
+	"chars/wick_city/": Vector3(0.9, 0.82, 1.0),
+}
+
+
+static func wick_coat(path: String) -> Vector3:
+	for folder in WICK_COATS:
+		if folder in path:
+			return WICK_COATS[folder]
+	return Vector3.ONE
+
+
 static func actor_material(tex: Texture2D, candle: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://world/shaders/actor.gdshader")
 	mat.set_shader_parameter("amp_px", 0.0)
 	mat.set_shader_parameter("actor", true)
 	mat.set_shader_parameter("candle", candle)
+	if candle:
+		mat.set_shader_parameter("coat", wick_coat(tex.resource_path))
 	mat.set_shader_parameter("tex", tex)
 	return mat
 
@@ -219,6 +237,8 @@ func set_pose(p: String) -> void:
 func use_frames(dir: String) -> void:
 	frames_dir = dir
 	_frames.clear()
+	if candle_flame and _lighting:
+		_lighting.set_shader_parameter("coat", wick_coat(dir + "/"))
 	_animate(0.0, 0.0)
 
 

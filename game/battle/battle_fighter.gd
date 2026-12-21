@@ -9,9 +9,9 @@ const FOOT_INSET := 8
 const HOVER := 22
 ## Bright texel nearest the centre of Wick's flame on each battle frame.
 const FLAME_TEXELS := {
-	"idle": Vector2(23, 89), "breathe": Vector2(23, 89), "windup": Vector2(27, 70),
-	"attack": Vector2(9, 82), "cast": Vector2(28, 65), "guard": Vector2(20, 75),
-	"hurt": Vector2(28, 97), "faint": Vector2(13, 108),
+	"idle": Vector2(23, 86), "breathe": Vector2(23, 86), "windup": Vector2(29, 70),
+	"attack": Vector2(8, 81), "cast": Vector2(27, 67), "guard": Vector2(22, 78),
+	"hurt": Vector2(29, 96), "faint": Vector2(12, 107),
 }
 
 var species: String
