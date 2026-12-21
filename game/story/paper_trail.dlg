@@ -323,12 +323,10 @@ rook(thinking): She works there. She ought to know what I saw in that book.
 @goto paper_vet_books
 
 === paper_vet_books
-rook(concerned): Coyle's got the same vet bill down twice. Number 906.
-rook(neutral): Same amount. He's ticked them both off as paid.
+rook(concerned): Coyle's got the same vet bill down twice. Number 906. He's ticked them both off as paid.
 kit(worried): The ones I look after?
 rook(concerned): There wasn't a name or a tag. Could be he copied it twice.
 kit(sad): I asked for a vet when one came back with his ear torn. Coyle said the family couldn't manage him.
-> Kit runs a finger along the edge of the paper.
 kit(worried): I never asked the family.
 @set told_kit_books
 @ifnot told_kit_morning -> paper_when_read
@@ -578,24 +576,17 @@ sam(neutral): I do. Silas makes me stand out by the bins.
 @goto paper_dispatch
 
 === paper_dispatch
-kit(neutral): Sorry, would you read that back? Slowly, please.
-> Kit tilts the receiver so Rook can hear.
+> Kit tilts the receiver so Rook can hear dispatch read the booking back.
 dispatch(neutral): W42. Bed six to the marsh pen this morning. Collection from the pen at two today.
-kit(worried): And yesterday?
-dispatch(neutral): Yesterday's down as collected.
-kit(guarded): Who signed for him?
+kit(worried): Our ward book says he went yesterday. Who signed for him?
 dispatch(neutral): Hang on. Nobody. I ticked off the whole run when the van got back.
-kit(worried): We copied that list into the ward book.
-kit(neutral): Thank you. Can you send the driver's copy over?
+kit(guarded): Can you send a runner over with the driver's copy?
 > Kit hangs up and gives Sam the two dates. He checks both pages of the booking book.
 sam(neutral): I've put him down twice. My fault.
-kit(guarded): I want the driver's copy before you cross anything out.
 kit(worried): If he goes at two, who's going to change that dressing? His care sheet's closed.
-sam(neutral): I'll send a runner for the driver's copy. Did he get his breakfast?
+sam(neutral): Did he get his breakfast?
 kit(neutral): Yes. Who's feeding him at the pen?
-> Sam rings the pen.
-sam(neutral): It's Sam at county records. Can you put me through to whoever's doing the feeds?
-> Sam listens, then covers the mouthpiece.
+> Sam rings the pen and asks for whoever's doing the feeds.
 sam(neutral): They'll feed him. Nobody there does dressings.
 kit(worried): I'd better catch that driver.
 @set dispatch_heard
@@ -1128,14 +1119,10 @@ kit(neutral): I know. I kept waiting for you to ask.
 @sound bell
 @beat 850
 @pose stage hall
-> Wick waits by the mat while Rook answers.
 vet(neutral): Rook? It's the practice. I was filing the transfer Kit brought in and I found another card under Ada's name.
-rook(neutral): Another one from the ward?
 vet(neutral): An old dog she bred. She'd just bought him back. She brought him in last week.
 rook(concerned): Where's the dog now?
-vet(neutral): I only have last week's card in front of me. I'll have to check.
-rook(concerned): Can I have a copy?
-vet(neutral): I'll send one round with the afternoon visits. It'll be addressed to you.
+vet(neutral): I'll have to check. I'll send you a copy of the card with the afternoon visits.
 @pose props hang
 @pose stage study
 @pose paper envelope
@@ -1147,7 +1134,6 @@ rook(thinking): Not K72. I'll need one of the older books.
 > In the margin, “Please keep his collar for me. A. Morrow.”
 @set buyback_card
 @clue buyback_card
-rook(grieving): That's her writing.
 > Rook runs a thumb over the dent Ada's pencil left on the back.
 @set rescue_done
 @goto paper_will

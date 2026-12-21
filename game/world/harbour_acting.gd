@@ -97,7 +97,8 @@ func begin(label: String) -> void:
 		if clover:
 			# Wick waits on the far side of the bed, clear of the cottage wall.
 			_wick.story_mark = Vector3(2.75, 0, -6.05)
-			_frame_beside(clover, Vector3(4.55, 0, -5.8))
+			# Always kneel here. Nearer the path, the gorse hides Clover at Rook's hand.
+			_frame_beside(clover, Vector3(4.55, 0, -6.1), 26.0, INF, true)
 	elif label == "spar_moss":
 		var moss: Walker = get_parent().find_npc("spar_moss")
 		if moss:
@@ -223,9 +224,9 @@ func _step_clear(mark: Vector3) -> Vector3:
 	return at
 
 
-func _frame_beside(person: Walker, mark: Vector3, pitch := 26.0, max_x := INF) -> void:
+func _frame_beside(person: Walker, mark: Vector3, pitch := 26.0, max_x := INF, always := false) -> void:
 	var at := _rook.position
-	if absf(at.x - person.position.x) < 0.84:
+	if always or absf(at.x - person.position.x) < 0.84:
 		at = _step_clear(mark)
 	_face(person, "right" if person.position.x < at.x else "left")
 	_face(_rook, "left" if person.position.x < at.x else "right")
@@ -379,10 +380,12 @@ func cue(actor: Walker, action: String) -> void:
 	elif actor.name == "Clover":
 		_face(actor, "left" if _rook.position.x < actor.position.x else "right")
 		if action == "hop":
-			# Two short hops to the leaf in Rook's hand.
+			# Two short hops, nose to the leaf in Rook's hand. Once it has eaten,
+			# the next pair brings it in beside Rook.
 			var t := _track(actor)
-			# Stop short of the gorse in front of Rook, where it would vanish.
-			var to := _rook.position + Vector3(-0.5, 0, -0.3)
+			# Stay behind Rook. The gorse in front would hide it.
+			var fed := absf(actor.position.x - _rook.position.x) < 0.95
+			var to := _rook.position + Vector3(-0.5 if fed else -0.88, 0, -0.3)
 			var mid := actor.position.lerp(to, 0.5)
 			t.tween_callback(actor.set_pose.bind(""))
 			t.tween_property(actor, "position", mid + Vector3.UP * 0.12, 0.14)

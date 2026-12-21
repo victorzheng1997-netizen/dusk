@@ -138,6 +138,7 @@ rook(warm): I think it was for them.
 @pose clover hop
 > Rook holds a leaf out low. The Thistlehop hops over and eats it out of their hand.
 wick(happy): It's not scared of you at all.
+@listen thistlehop neutral
 rook(warm): Ada must have done this.
 * Ask it to come along. -> garden_clover_join
 * Let it get back to the patch. -> garden_clover_leave
@@ -149,6 +150,7 @@ rook(warm): Ada must have done this.
 @befriend thistlehop 15
 @set thistlehop_befriended
 wick(neutral): It smells of clover.
+@listen thistlehop neutral
 rook(warm): Clover, then. Come on. You can watch the patch from the kitchen window.
 @end
 

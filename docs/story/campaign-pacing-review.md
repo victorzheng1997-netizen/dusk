@@ -55,4 +55,5 @@ Opus read every line two bot players were shown from New Game to Home. One had e
 **Waiting for Vic's playtest**
 
 * After “Show Pike the saw marks”, the [gate scene](../../game/story/cannery.dlg#L50) now takes 19 boxes on the direct route (was 27) and 27 with all the evidence (was 39). Both counts include Wick learning Behind Me. Try the full route first. Does the change in Pike’s face between “I am” and “I'm supposed to be” have time to register before the chair scrapes?
-* The Records phone call and Kit's return to the cottage each run to about 29 boxes.
+* Kit's [call to dispatch](../../game/story/paper_trail.dlg#L578) at Records now runs 22 boxes without a choice (was 29). Sam still asks if W42 got his breakfast, which Rook remembers at the vote.
+* Kit's [return to the cottage](../../game/story/paper_trail.dlg#L1064) and the practice's call now run 24 boxes on the usual route (was 29). A player who confided in Kit and kept bill 906 back until now gets 31 (was 38). If that still drags, let the player answer the hall phone.

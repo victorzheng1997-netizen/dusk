@@ -402,3 +402,12 @@ func test_stranger_is_named_once_rook_learns_it():
 	var said: Array = Game.state.log.filter(func(e): return e.kind == "line").map(func(e): return e.who)
 	T.eq(said, ["Night watchman", "Ferris"], "the log keeps what Rook knew at the time")
 	_done(b)
+
+
+## The first notice in a place used to keep the height it had before layout.
+func test_first_toast_is_one_line_tall():
+	var b := _box()
+	b.show_toast("Clover joined the party")
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	T.ok(b._toast.size.y < 40, "first notice is %s tall" % b._toast.size.y)
+	_done(b)

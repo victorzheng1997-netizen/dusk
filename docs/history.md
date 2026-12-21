@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Two shorter calls and Clover's leaf | 20 December 2026
+
+Kit's call to dispatch and the practice's call to the cottage say the same things in fewer boxes. See the [box counts](story/campaign-pacing-review.md#cold-read-after-the-revision--20-december-2026). Clover's portrait faces Rook in the garden. Rook kneels clear of the gorse, and Clover stops at the leaf before hopping in close. The first notice in each place is one line tall again. Since the campaign polish earlier in the day, its backing had covered the portraits.
+
 ## Clover's portrait | 20 December 2026
 
 Clover has a painted bust and a small portrait. The bust shows in the party book and battle menu, and the small one in the case file. Astra painted two and Vic picked A, the upright one. See the [comparison and prompt](../art/reference/portraits/clover_ab.md).

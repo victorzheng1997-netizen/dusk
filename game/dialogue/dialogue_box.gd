@@ -497,7 +497,11 @@ func _fit_toast() -> void:
 	var font := _toast.get_theme_font("font")
 	var width := font.get_string_size(_toast.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var padding := _toast.get_theme_stylebox("normal").get_minimum_size().x
-	_toast.size = Vector2(minf(404, ceilf(width) + padding + 2), 0)
+	var fitted := Vector2(minf(404, ceilf(width) + padding + 2), 0)
+	_toast.size = fitted
+	# A label remembers its height from the old width, so wrap again and refit.
+	_toast.update_minimum_size()
+	_toast.size = fitted
 	_toast.position = Vector2(628 - _toast.size.x, 10)
 
 
