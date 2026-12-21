@@ -51,6 +51,19 @@ func begin(label: String) -> void:
 		_close_up(Vector3(0, 0.18, -1.43), 22.0, 19.0)
 	elif label in ["fire_street", "fire_bakery", "fire_lane", "fire_steps", "fire_evening", "trust_offer", "trust_goodnight"]:
 		_pair(false, true, 17.0, 26.0)
+	elif label == "trust_vale_visit":
+		var vale: Walker = get_parent().find_npc("trust_vale")
+		if vale:
+			_frame_beside(vale, Vector3(0.08,0,-0.68), 25)
+	elif label in ["trust_close", "trust_cards_kennels", "knew_phone"]:
+		var kit: Walker = get_parent().find_npc("paper_kit")
+		if kit:
+			_frame_beside(kit, Vector3(6.32,0,-1.24), 26, 6.12)
+			_close_up(Vector3(6.12, 0.39, -1.72), 25, 12.5)
+	elif label == "trust_nell_steps":
+		var lane: Walker = get_parent().find_npc("trust_lane_steps")
+		if lane:
+			_frame_beside(lane, lane.position + Vector3(1.25,0,0.3))
 	elif label == "fire_corridor":
 		_framed = true
 		_rig.cut_story(Vector3(2.52, 0.42, -1.08), 19, 11.5)
@@ -187,7 +200,10 @@ func begin(label: String) -> void:
 		var kit := get_node("../Npcs/Kit") as Walker
 		_rook.velocity = Vector3.ZERO
 		_close_up(_rook.global_position.lerp(kit.global_position, 0.5) + Vector3.UP * 0.22, 22, 16.5)
-	elif label == "ada_door" or label == "pier_end":
+	elif label == "pier_end":
+		_rook.velocity = Vector3.ZERO
+		_close_up(_rook.global_position + Vector3(0,0.06,0.25), 48, 13)
+	elif label == "ada_door":
 		_rook.velocity = Vector3.ZERO
 		_close_up(_rook.global_position + Vector3.UP * 0.18, 24.0, 18.0)
 

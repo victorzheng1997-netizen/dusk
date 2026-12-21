@@ -140,6 +140,7 @@ rook(warm): Yours are there too, Wick. Right down by the hinge.
 @pose wick height_sit
 wick(neutral): I was sitting down for that one.
 rook(wry): You were supposed to be.
+@pose stage reach
 > Above the last date, a line Rook can still just reach with a fingertip.
 @goto missing_read
 
@@ -307,9 +308,12 @@ vet(neutral): She stood right there till I'd put it away.
 > A deep crease runs along the leather. At the buckle the lining has split.
 rook(thinking): Could you hold this open?
 vet(neutral): Just there?
+@pose stage study
+@pose paper seam
 > A yellow thread, caught under the lip of the seam.
 rook(neutral): Could I get a picture with the buckle in it? I want to show where that thread was.
 vet(neutral): I'll take one for the file and one for you.
+@pose paper clear
 @pose missing collar
 @if missing_bill -> missing_leave_check
 * Ask about bill 906. -> missing_bill_check
@@ -435,10 +439,10 @@ wick(neutral): I only ate what fell out.
 > Wick sits down in front of a cupboard. Kit fishes a biscuit out of her pocket without looking.
 wick(curious): How did she know?
 rook(wry): You've worn a patch in the floor.
+@pose paper coat_hem
 > Kit turns out the pockets of Ada's coat. Three safety pins and a small pair of scissors.
 kit(neutral): I've been blaming the washing machine for eating these.
-@pose paper coat_hem
-> Kit shakes the coat. Something catches in the hem.
+> Something stiff is caught in the hem.
 * Feel along the bottom edge. -> missing_hem
 
 === missing_hem
@@ -691,6 +695,7 @@ kit(neutral): Thanks for having us.
 > Kit pockets the folded list. Rook pulls the gate to.
 kit(neutral): You know what I was going to say when we got here?
 rook(warm): Go on.
+@listen rook grieving
 kit(sad): “I've come to take him home.”
 > They walk a little way together.
 kit(neutral): I'm glad I kept my mouth shut.
@@ -786,11 +791,11 @@ grace(neutral): Till you put that picture down just now, I'd never heard a word 
 @goto missing_star
 
 === missing_last_night
-grace(neutral): First I heard about a collar was when you rang last night.
+grace(troubled): First I heard about a collar was when you rang last night.
 @goto missing_star
 
 === missing_this_morning
-grace(neutral): I didn't know about the collar till you rang this morning.
+grace(troubled): I didn't know about the collar till you rang this morning.
 @goto missing_star
 
 === missing_star
@@ -1046,6 +1051,7 @@ rook(neutral): Back to the cottage, Wick. I want to put this map somewhere dry.
 === missing_kitchen
 @ifnot missing_folded -> missing_notice
 wick(neutral): Check your pocket.
+@pose stage study
 > Rook takes out Ada's letter and smooths it flat on the table.
 rook(warm): I'd have washed it.
 wick(neutral): I know.

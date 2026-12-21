@@ -338,9 +338,9 @@ func _update_slots() -> void:
 
 
 func _update_hint() -> void:
-	var keys := ["Left/Right  Tabs"]
+	var keys := ["{left_right}  Tabs"]
 	if _entries.size() > 1:
-		keys.append("Up/Down  Select")
+		keys.append("{up_down}  Select")
 	if _page == Page.EVIDENCE and not _entries.is_empty():
 		if _marked.size() == 2:
 			keys.append("{confirm}  Connect pair")

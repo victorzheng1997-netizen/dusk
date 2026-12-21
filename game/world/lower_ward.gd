@@ -16,6 +16,11 @@ var _swing: Tween
 
 
 func begin(walk: bool) -> void:
+	# A shadow-only ceiling cannot block the exterior sun on Low.
+	var exterior := get_parent().get_node_or_null("Lights/Moon") as DirectionalLight3D
+	if exterior and exterior.visible:
+		exterior.hide()
+		tree_exiting.connect(exterior.show, CONNECT_ONE_SHOT)
 	position = Vector3(96, 0, 0)
 	scenery = self
 	_previous = get_viewport().get_camera_3d()
@@ -32,10 +37,11 @@ func begin(walk: bool) -> void:
 	camera.name = "WardCamera"
 	camera.cull_mask = _previous.cull_mask
 	var focus := CameraAttributesPractical.new()
-	focus.dof_blur_far_enabled = true
+	focus.dof_blur_far_enabled = Game.options.graphics != "low"
 	focus.dof_blur_far_distance = 17.8
 	focus.dof_blur_far_transition = 5.0
 	focus.dof_blur_amount = 0.045
+	camera.set_meta("preset_focus", 1)
 	camera.attributes = focus
 	add_child(camera)
 	_shot(Vector3(-4.45, 0.28, 0.44), 23, -13, 19)
@@ -56,7 +62,7 @@ func _build_gate() -> void:
 		for h in [0.14, 1.35, 1.52]:
 			_box(Vector3(POST, h, z), Vector3(0.23, 0.085, 0.23), "repairs", "4b5054")
 	_box(Vector3(POST, 0.8, -1.47), Vector3(0.22, 1.6, 1.45), "planks", "78665b")
-	_lamp(POST, 1.58, -0.72, 2.1)
+	_lamp(POST, 1.58, -0.72, 2.1, "storm_lantern")
 	gate.name = "YardGate"
 	gate.position = Vector3(POST, 0, -0.6)
 	add_child(gate)

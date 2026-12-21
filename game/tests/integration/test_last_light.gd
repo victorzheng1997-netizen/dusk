@@ -51,7 +51,10 @@ func test_last_light_both_rescues():
 		room = await rig._enter(Game.state.map, Game.state.position, Game.state.facing)
 		T.ok(not room.dialogue.is_open(), "the walk resumes outside the cottage")
 		T.ok(room.dialogue.toast_visible() and "Walk west" in room.dialogue._toast.text, "Continue reminds the player")
-		T.ok(room.get_node("World/CostStage/LastLight") is DirectionalLight3D)
+		var sun := room.get_node("World/CostStage/LastLight") as DirectionalLight3D
+		for preset in ["low", "high", "low", Game.options.graphics]:
+			preload("res://world/graphics_quality.gd").apply(room, preset)
+			T.eq(sun.shadow_enabled, preset != "low")
 		T.ok(not room.get_node("Lights/LampWestLight").visible)
 		_check_west_reflections(room, false)
 		T.eq(Eight.destination(Game.state), {})
@@ -244,7 +247,7 @@ func test_last_light_stage_cleanup():
 	Eight.before(room, "light_custody")
 	T.ok(room.has_node("World/CostStage/Launch/Books"))
 	var escort := room.get_node("Npcs/Escort") as Npc
-	T.ok(escort.frames_dir.ends_with("/pike") and escort.facing == "up")
+	T.ok(escort.frames_dir.ends_with("/driver") and escort.facing == "right")
 	Game.state.set_flag("chapter_eight_done")
 	Eight.setup(room)
 	T.ok(boat.visible and not room.has_node("World/CostStage/Launch"))
@@ -261,3 +264,23 @@ func test_last_light_stage_cleanup():
 	T.ok(room.get_node("World/KitchenStool").visible)
 	T.ok(not room.get_node("Npcs/TinGull").visible)
 	rig._done()
+
+
+func test_hearing_preserves_finding_choice_on_resume():
+	for showed in [false, true]:
+		var rig := Rig.new()
+		var flags := BASE + ["cost_van", "cost_caught", "light_started", "light_opened",
+				"light_cards", "light_kit", "light_pike", "light_order", "light_ticket", "light_corroborated"]
+		if showed:
+			flags.append("light_showed_finding")
+		rig._start(flags)
+		var room := await rig._enter("harbour")
+		T.ok(rig._use(room, "light_check"))
+		var stage := room.get_node("World/CostStage")
+		T.eq(stage.has_node("Finding"), showed)
+		T.eq(stage.has_node("Reverse"), showed)
+		if showed:
+			T.ok(not stage.get_node("Finding").visible)
+		await Visits.new()._follow(rig, room, [])
+		T.ok(Game.state.has_flag("light_vote"))
+		rig._done()

@@ -82,7 +82,14 @@ func test_knew_ward_skip_and_camera_return():
 		var ward := preload("res://world/lower_ward.gd").new()
 		room.add_child(ward)
 		ward.begin(walk)
+		T.ok(not room.get_node("Lights/Moon").visible, "no daylight in the ward")
 		T.eq(room.get_viewport().get_camera_3d(), ward.camera)
+		for preset in ["low", "high", Game.options.graphics]:
+			preload("res://world/graphics_quality.gd").apply(room, preset)
+			T.eq(ward.camera.attributes.dof_blur_far_enabled, preset != "low")
+			for lamp in ward.find_children("*", "Light3D", true, false):
+				if lamp.has_meta("preset_shadow"):
+					T.eq(lamp.shadow_enabled, preset != "low")
 		T.ok(ward.yard.bell != null, "the sound has a visible bell")
 		var cues := ["bend", "glasses", "gate", "bow", "rest", "map", "mark"] if walk else [
 				"open", "enter", "bell", "yard", "stairs", "papers", "listen", "sightline", "account", "point"]
@@ -96,6 +103,7 @@ func test_knew_ward_skip_and_camera_return():
 			T.ok(ward.cast.actors.rook.position.x > ward.POST, "Rook reached the stairs")
 			T.ok(ward.gate.rotation.y < -1.5, "gate finished opening")
 		ward.close()
+		T.ok(room.get_node("Lights/Moon").visible, "restore daylight after the ward")
 		T.eq(room.get_viewport().get_camera_3d(), camera)
 		T.eq(room.rook.global_position, at)
 		T.eq(Game.state.flags, flags)

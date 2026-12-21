@@ -805,3 +805,15 @@ func test_chapter_two_clues_fit_the_case_file():
 	u.free()
 	Game.state = previous
 	Game.busy = busy
+
+
+func test_kettle_requires_entering_the_office():
+	_start(AT_KENNELS)
+	var room := await _enter("kennels")
+	room.rook.position = Vector3(2.26,0,-3.4)
+	room.rook.facing_vec = Vector2.RIGHT
+	T.ok(room._interaction_target().get("label", "") != "kennel_kettle")
+	room.rook.position = Vector3(3.6,0,-2.62)
+	room.rook.facing_vec = Vector2.UP
+	T.eq(room._interaction_target().get("label", ""), "kennel_kettle")
+	_done()

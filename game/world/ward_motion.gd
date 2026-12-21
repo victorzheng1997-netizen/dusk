@@ -153,15 +153,15 @@ func _cue_bell() -> void:
 	w.tween_callback(_set_frame.bind("wick", "pose_listen", false))
 	_set_frame("rook", "pose_ready", false)
 	if actors.has("kit"):
-		_set_frame("kit", "pose_hesitate", false)
+		_set_frame("kit", "idle_right_0", false)
 
 
 func _cue_stairs() -> void:
 	_hide_props()
 	_wick_idle = ""
 	_step_walk("croft", Vector3(0.41, 0.0, -0.52), 0.72, false, "idle_right_0", true, 0.0, "stone", -2.5)
-	_walk_actor("rook", Vector3(-0.69, 0.0, -0.46), 0.78, "idle_right_0", false, 0.08, -1.5)
-	_step_walk("kit", Vector3(-1.98, 0.0, -0.32), 0.82, false, "pose_hesitate", false, 0.16, "stone", -5.0, false)
+	_walk_actor("rook", Vector3(-0.42, 0.0, 0.04), 0.78, "idle_right_0", false, 0.08, -1.5)
+	_step_walk("kit", Vector3(-1.98, 0.0, -0.32), 0.82, false, "idle_right_0", false, 0.16, "stone", -5.0, false)
 	_walk_actor("wick", Vector3(-1.29, 0.0, 0.19), 0.8, "idle_right_0", false, 0.14, -3.0)
 
 
@@ -184,7 +184,7 @@ func _cue_papers() -> void:
 	t.tween_property(rook, "position", start_pos, 0.22).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(0.18)
 	if actors.has("kit"):
-		_set_frame("kit", "pose_fidget", false)
+		_set_frame("kit", "pose_take", false)
 
 
 func _cue_account() -> void:
@@ -229,7 +229,7 @@ func _cue_point() -> void:
 	if actors.has("kit"):
 		var kt := _new_tween()
 		kt.tween_interval(0.18)
-		kt.tween_callback(_set_frame.bind("kit", "pose_hesitate", true))
+		kt.tween_callback(_set_frame.bind("kit", "idle_right_0", true))
 	var wt := _new_tween()
 	wt.tween_interval(0.16)
 	wt.tween_callback(func():

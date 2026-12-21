@@ -52,8 +52,12 @@ worker(guarded): The works window opens into Sam's office, next door to dispatch
 worker(guarded): It was open about a hand's width. I was the only one at the ledge.
 worker(guarded): The mayor came out into the hall. Sergeant Pike went with him. I watched the two of them go down the stairs.
 worker(guarded): Then Sam Harrow talked to Coyle. I couldn't see Sam's face. I didn't need to.
+@pose cost threat
+@listen rook shocked
 worker(guarded): He said, "I want Ada dead. Do you understand me?"
 > Water slaps the quay below them.
+@beat 500
+@pose cost recover
 worker(guarded): Then somebody shut the window.
 * How do you know it was Sam? -> cost_j7_voice
 * Who else could have heard? -> cost_j7_who
@@ -177,9 +181,11 @@ dispatch_clerk(neutral): He brought it in himself. I remember because I'd put my
 @end
 
 === cost_tell
+@pose props kit_phone
 > Back at the kennel office, Kit has the practice on the phone. Kit holds up a finger as Rook comes in.
 kit(neutral): Could I stay with them? Just for tonight, till the pen has room.
 kit(neutral): Right. I'll bring my own tea as well.
+@pose props hang
 > Kit hangs up. Rook shuts the door.
 * Kit, I know who gave the order. -> cost_plain
 * Can we sit down a minute? -> cost_slow
@@ -325,18 +331,19 @@ rook(thinking): Will you put that in writing?
 > Pike takes a fresh sheet. He puts the finding beside it and copies the date.
 pike(neutral): Give me a minute. I want to get the order right.
 @sound pen
+@pose props pike_phone
 > Pike signs the page and lifts the receiver.
 pike(neutral): Ferry desk, please. I need two officers at the slip. Possible false claims on a shipment out of the lower ward.
 @end
 
 === cost_choice
-> Kit makes room for Rook on the bench by the phone.
+> Kit waits for Rook by the desk phone.
 rook(neutral): Pike was there when Coyle gave them the time you were meeting Ada.
 kit(neutral): He asked how long I'd be. I told him it was only as far as the end of the pier.
 > Kit rubs the crease in the list with her thumbnail.
 kit(neutral): All that time I kept thinking if I asked him again he'd change his mind.
 * You had every reason to ask. -> cost_reason
-* Sit beside her and wait. -> cost_handkit
+* Stay with her and wait. -> cost_handkit
 
 === cost_reason
 kit(neutral): I know. I wish I'd just gone.
@@ -344,7 +351,7 @@ rook(neutral): He was your boss, Kit. You should've been able to tell him.
 @goto cost_together
 
 === cost_handkit
-> Kit and Rook sit shoulder to shoulder.
+> Neither of them reaches for the phone.
 kit(neutral): Stay a bit, will you?
 rook(neutral): Of course.
 @goto cost_together
@@ -397,7 +404,7 @@ kit(neutral): I've got the number here. Shall I ring?
 
 === cost_pause
 @pose paper clear
-> Kit sets the phone between them. Wick settles against Rook's knee.
+> Kit waits. Wick settles beside Rook.
 wick(neutral): I'd like to go with you. Whichever way.
 * Check the places again. -> cost_again
 * I'm ready. -> cost_decision
@@ -410,6 +417,7 @@ kit(neutral): Four beds either way. The crew can take the last two now. If we wa
 @pose paper clear
 @set cost_crew
 @set cost_decided
+@pose props kit_phone
 kit(neutral): It's me. Bring the long boards. The short ones won't reach.
 @end
 
@@ -488,6 +496,8 @@ rook(neutral): Back up, Wick. Let's get our feet under us.
 @if cost_van -> cost_fence
 > The crew carry five down the ramp. Kit kneels by the sixth.
 kit(neutral): He's wedged himself in the back. Take that end and keep it level.
+@pose cost escape
+@beat 650
 > A car pulls away up the hill. The crew member watches it go.
 crew_member(neutral): That's Coyle's. Shall I go after him?
 rook(neutral): We've still got one in here. Stay with Kit.
@@ -554,9 +564,12 @@ kit(neutral): There. You can put him down now.
 
 === cost_coyle_win
 @heal
+@pose cost custody
+@beat 850
 > Two officers come down the slip. One takes Coyle by the arm. The other opens the bag in front of Rook.
 rook(neutral): Count them before you go. There should be three.
 @set cost_caught
+@pose cost books
 > The officer lays out three books on the bonnet and writes down each title.
 @goto cost_settle
 

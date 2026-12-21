@@ -44,7 +44,7 @@ func build_loft() -> void:
 		_carriers[k].flip_h = true
 	_prop("WaterBowl", "enamel_bowl", Vector3(2.62, 0.0, 0.44))
 	_set_frame(WOMAN, "idle_right_0", false)
-	_set_frame("kit", "pose_unlock", true)
+	_set_frame("kit", "pose_take", true)
 	_set_frame("wick", "pose_sit", false)
 	_wick_idle = "sit"
 	_wick_flip = false
@@ -63,7 +63,7 @@ func open_scene() -> void:
 	kit.tween_interval(1.15)
 	kit.tween_callback(_set_frame.bind("kit", "pose_stride_0", true))
 	kit.tween_property(actors.kit, "position", KIT_A, 0.75).set_trans(Tween.TRANS_SINE)
-	kit.tween_callback(_set_frame.bind("kit", "pose_unlock", true))
+	kit.tween_callback(_set_frame.bind("kit", "pose_take", true))
 	_catch("a", 2.15)
 
 
@@ -85,7 +85,7 @@ func _arrive_open() -> void:
 	blanket.scale.x = 1.0
 	_set_frame(WOMAN, "pose_kneel", false)
 	actors.kit.position = KIT_A
-	_set_frame("kit", "pose_unlock", true)
+	_set_frame("kit", "pose_take", true)
 
 
 func _cue_nose() -> void:
@@ -141,7 +141,7 @@ func _cue_chin() -> void:
 	_walk_actor("wick", WICK_CHIN, 1.0, "pose_lower", false, 0.35, -4.0)
 	var chin := _new_tween()
 	chin.tween_interval(0.4)
-	chin.tween_callback(_set_frame.bind("kit", "pose_hesitate", true))
+	chin.tween_callback(_set_frame.bind("kit", "idle_right_0", true))
 	chin.tween_interval(1.1)
 	chin.tween_callback(_set_frame.bind("wick", "pose_chin", false))
 

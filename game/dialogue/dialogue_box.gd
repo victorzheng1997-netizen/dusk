@@ -189,7 +189,7 @@ func dismiss_listener() -> void:
 
 ## Put someone who never speaks opposite Rook, until the next person talks.
 func show_listener(id: String, mood := "neutral") -> void:
-	_cast[false] = _find_portrait(id, mood)
+	_cast[id in ROOKS] = _find_portrait(id, mood)
 
 
 func in_beat() -> bool:
@@ -492,8 +492,18 @@ func dismiss_toast() -> void:
 	_toast.hide()
 
 
+# Keep the backing close to short notices and let longer save warnings wrap.
+func _fit_toast() -> void:
+	var font := _toast.get_theme_font("font")
+	var width := font.get_string_size(_toast.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	var padding := _toast.get_theme_stylebox("normal").get_minimum_size().x
+	_toast.size = Vector2(minf(404, ceilf(width) + padding + 2), 0)
+	_toast.position = Vector2(628 - _toast.size.x, 10)
+
+
 func show_toast(message: String, seconds := TOAST_TIME) -> void:
 	Controls.prompt(_toast, message)
+	_fit_toast()
 	_toast.visible = true
 	_toast_left = seconds
 
@@ -702,8 +712,13 @@ func _build() -> void:
 	add_child(_voice)
 	_toast = Label.new()
 	style_body(_toast)
-	_toast.position = Vector2(292, 12)
-	_toast.size.x = 328
+	Controls.changed.connect(_fit_toast)
+	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color("#121321da")
+	panel.set_corner_radius_all(4)
+	panel.set_content_margin_all(5)
+	_toast.add_theme_stylebox_override("normal", panel)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_toast.modulate = Color(0.95, 0.8, 0.5)
 	add_child(_toast)

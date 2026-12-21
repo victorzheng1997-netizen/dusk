@@ -23,7 +23,21 @@ func _draw() -> void:
 	if s.has_flag(MP.ACROSS):
 		draw_dashed_line(BRIDGE, Vector2(235, 16), MARK, 2.5, 4.0)
 	var status := "Trace the routes    %d / 3" % (3 - left.size())
+	# Lane's pencil mark stays on the map when Rook walks to the bend.
+	if cue in ["lane_cross", "lane_bend"]:
+		draw_line(STEPS - Vector2(5, 5), STEPS + Vector2(5, 5), MARK, 3)
+		draw_line(STEPS - Vector2(-5, 5), STEPS + Vector2(-5, 5), MARK, 3)
 	match cue:
+		"lane_bend":
+			status = "From the steps to the bridge"
+			var bend := Vector2(132, 63)
+			draw_line(Vector2(137, 69), Vector2(169, 92), INK, 5)
+			draw_circle(bend, 5, MARK)
+			draw_string(DialogueBox.FONT, Vector2(172, 93), "Wall", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
+			draw_string(DialogueBox.FONT, Vector2(69, 64), "Pipe", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
+			draw_line(Vector2(99, 61), bend, MARK, 1)
+		"lane_cross":
+			status = "Lane’s post   /   Cannery steps"
 		"search": status = "Nell’s search   /   Rook’s sketch"
 		"retry": status = "Try again"
 		"aligned": status = "Correct   /   Grace at the gauge"

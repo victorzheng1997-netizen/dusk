@@ -6,6 +6,17 @@ const FULL_ENVIRONMENT := &"_full_environment"
 
 static func apply(harbour: Node, preset: String) -> void:
 	var low := preset == "low"
+	# Temporary story sets live outside the main light and camera rigs.
+	for lamp in harbour.find_children("*", "Light3D", true, false):
+		if lamp.has_meta("preset_shadow"):
+			lamp.shadow_enabled = not low
+	for lens in harbour.find_children("*", "Camera3D", true, false):
+		if lens.has_meta("preset_focus"):
+			lens.attributes.dof_blur_far_enabled = not low
+			lens.attributes.dof_blur_near_enabled = not low and lens.get_meta("preset_focus") == 2
+	var sun := harbour.get_node_or_null("Lights/Moon") as DirectionalLight3D
+	if sun and sun.has_meta("day_exterior"):
+		sun.shadow_enabled = not low
 	var world := harbour.get_node_or_null("Environment") as WorldEnvironment
 	if world and world.environment:
 		# The packed scene shares its Environment across instances. Keep the

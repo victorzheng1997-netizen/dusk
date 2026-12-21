@@ -18,7 +18,7 @@ func display(cue: String) -> void:
 	page.size = Vector2(640, 360)
 	add_child(page)
 	var j := Journal.new(page)
-	if cue in ["search", "aligned", "traces", "retry", "across", "conclusion", "solved"]:
+	if cue in ["lane_bend", "lane_cross", "search", "aligned", "traces", "retry", "across", "conclusion", "solved"]:
 		j.rect(0, 0, 640, 360, Color(Journal.NAVY, 0.55))
 		var sketch := preload("res://ui/search_routes.gd").new()
 		sketch.cue = cue
@@ -46,6 +46,33 @@ func display(cue: String) -> void:
 			pear.scale = Vector2(2, 2)
 			pear.position = Vector2(308, 9)
 			page.add_child(pear)
+		return
+	if cue in ["dispatch_receipt", "seam", "christmas"]:
+		if cue != "seam":
+			Journal.rustle(self)
+		j.rect(0, 0, 640, 360, Color(Journal.NAVY, 0.56))
+		j.rect(174, 26, 300, 141, Color(Journal.NAVY, 0.6))
+		j.rect(170, 22, 300, 141, Journal.CREAM)
+		if cue == "dispatch_receipt":
+			j.words("County police    /    Receipt", 191, 32, 270, 23, 16, Journal.WINE)
+			j.rect(191, 60, 255, 1, Journal.RULE)
+			j.words("Pier repairs    /    Two boards", 191, 67, 265, 22, 14, Journal.INK)
+			j.words("Daybook received", 191, 91, 264, 22, 14, Journal.INK)
+			j.words("Ticket 318    /    White original", 191, 116, 265, 22, 14, Journal.INK)
+			j.rect(191, 138, 204, 2, Journal.WINE)
+		elif cue == "seam":
+			j.words("Collar lining", 193, 38, 250, 24, 17, Journal.WINE)
+			j.words("Split seam by the buckle", 193, 75, 250, 21, 15, Journal.INK)
+			j.words("Yellow thread under the lining", 193, 106, 260, 22, 14, Journal.INK)
+			j.rect(193, 129, 97, 3, Color("#c39328"))
+		else:
+			var dog := TextureRect.new()
+			dog.texture = preload("res://art/world/chars/lurcher/idle_right_0.png")
+			dog.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			dog.position = Vector2(180, 26)
+			page.add_child(dog)
+			j.words("Happy Christmas", 308, 53, 158, 26, 15, Journal.WINE)
+			j.words("He’s claimed the sofa.", 308, 91, 155, 48, 13, Journal.INK)
 		return
 	var leaves := _leaves(cue)
 	if leaves.is_empty():
@@ -117,6 +144,8 @@ func _leaves(cue: String) -> Array:
 			return [["Treatment card", "K03    Old dog", "A. Morrow"], ["Ada’s books", "Breeding book    K03", "April ledger       K72"]]
 		"wrong_pup":
 			return [["Treatment card", "K03    Old dog"], ["Different dog", "K72    Friday’s pup", "Try the breeding book"]]
+		"arrivals":
+			return [["Arrivals  /  March", "First week     Entries"], ["Second week", "", "", "Third week    Entries"]]
 		"barney":
 			return [["Treatment card", "K03    Old dog"], ["Breeding book", "K03    Barney", "Fourteen years ago", "A blanket with corners"]]
 		"bills":

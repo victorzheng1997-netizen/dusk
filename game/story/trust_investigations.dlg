@@ -79,14 +79,15 @@ records_clerk(neutral): The copies are stamped if you need them again.
 === trust_vale_visit
 @if trust_vale_done -> trust_vale_after
 kit(neutral): Coyle's put down a full week at yours. Could we check the dates?
-> A small grey muzzle rests in Mrs Vale's palm. She opens the arrivals book.
+> Mrs Vale has kept the arrivals book in date order.
 kit(neutral): I'm looking for the second week in March.
 * Hold the book steady for her. -> trust_vale_page
 
 === trust_vale_page
-@sound page
+@pose paper arrivals
 > She turns back one page. The whole week is blank.
 > Coyle claimed all seven nights at this address.
+@pose paper clear
 mrs_vale(neutral): I was in hospital. I had the beds folded up in the shed.
 mrs_vale(neutral): Nobody came here that week.
 kit(neutral): Can I copy this page?
@@ -168,11 +169,14 @@ kit(neutral): After Ada saw the front pens, did Coyle bring her any more hurt an
 > Dressings, stitches, a broken foreleg. The dates go on for years.
 rook(thinking): They stopped coming back to Ada. The ward kept taking them in.
 kit(worried): Wait. I know that number.
-> Kit takes a Christmas card from the drawer. A dog fills a sofa. Both ears stand up.
+@pose paper christmas
+> Kit takes a Christmas card from the drawer. There’s a picture of the dog inside. Both ears are whole.
 kit(sad): He came back with his ear torn. Coyle said that's how they gave him back.
 * Pass Kit the phone. -> trust_cards_ring
 
 === trust_cards_ring
+@pose paper clear
+@pose props kit_phone
 @sound telephone
 kit(neutral): I've still got that picture you sent me at Christmas.
 family_woman(neutral): Oh, with him on the sofa?
@@ -196,6 +200,7 @@ family_woman(neutral): Have you got a minute? I'd like to know how the poor lad 
 === trust_cards_driver
 > Kit has put the photo away. Before Rook can ask, the phone rings again.
 @sound telephone
+@pose props kit_phone
 kit(neutral): Hello? Yes, I did ask. Have you got a pencil there, Rook?
 > The island office has found the man who drove for Coyle back then.
 > Kit opens Ada's file to the two April reports and dials.
@@ -206,6 +211,7 @@ kit(neutral): She got on the ferry?
 former_driver(neutral): First boat out. Had me out of bed at half seven.
 kit(neutral): That sounds like her.
 former_driver(neutral): I gave her my run sheets for both days. She took the bulldog clip too.
+@pose props hang
 @sound paper
 > Kit finds the bulldog clip at the back of Ada's file. Two run sheets and a timetable.
 @set trust_cards_ear
@@ -347,6 +353,8 @@ lane(neutral): Oh. I never saw her. Only the lamps out on the marsh.
 rook(neutral): I'm not asking if she came in. I'm checking where you worked that night.
 > Rook unfolds Grace's search map.
 lane(neutral): Top of these steps, taking late ice for the quay. Give us the pencil.
+@pose stage lane
+@pose paper lane_cross
 > Lane puts a neat cross by the cannery steps on Grace's map.
 lane(neutral): Every couple of hours I walked up to the bridge to check the ice store lock.
 rook(thinking): Could you still see the steps from the path?
@@ -356,6 +364,8 @@ lane(neutral): Come up to the bend and look for yourself. Easier than pointing a
 === trust_nell_steps_rota
 rook(neutral): Nobody's saying you saw her. I came down to look at the steps first.
 lane(neutral): The names are in the binder inside the office. Give us your pencil a minute.
+@pose stage lane
+@pose paper lane_cross
 > Lane puts a neat cross by the cannery steps on Grace's map.
 lane(neutral): I worked the ice deliveries here. Every couple of hours I checked the bridge lock.
 rook(thinking): Could you still see the steps from the path?
@@ -365,6 +375,8 @@ lane(neutral): Come up to the bend and have a look.
 === trust_nell_steps_second
 @if fire_route -> trust_nell_steps_second_route
 > Outside by the steps, Lane wipes ink off a thumb and borrows Rook's pencil.
+@pose stage lane
+@pose paper lane_cross
 > Lane puts a neat cross by the cannery steps on Grace's map.
 lane(neutral): You've got both names in that column now. I worked here and Croft had the ward.
 lane(neutral): Every couple of hours I walked up to the bridge lock. Come and see.
@@ -372,12 +384,16 @@ lane(neutral): Every couple of hours I walked up to the bridge lock. Come and se
 
 === trust_nell_steps_second_route
 > Outside by the steps, Lane taps M. Croft's name in Rook's notebook and borrows the pencil.
+@pose stage lane
+@pose paper lane_cross
 > Lane puts a neat cross at the top of the steps on Grace's map and points up the path.
 lane(neutral): Every couple of hours I checked the lock by the bridge. Come and see.
 @goto trust_nell_walk_round
 
 === trust_nell_walk_round
+@pose paper clear
 > Wick waits on the top step. Rook walks toward the footbridge.
+@pose paper lane_bend
 > The path bends past a drainpipe on the yard wall. Before the first plank, Wick is out of sight.
 lane(neutral): Look back from here. Tell me where the steps went.
 @goto trust_nell_blindspot
@@ -402,7 +418,8 @@ lane(neutral): Too far. They went long before the timber. Look at the stonework 
 @set trust_nell_steps_done
 > Right at the bend, the yard wall cuts across the path. One step past the pipe, they vanish.
 lane(neutral): Soon as I passed that pipe, I couldn't see the steps for five minutes.
-> Rook whistles. Wick comes bounding round the wall.
+@pose paper clear
+> Rook whistles for Wick.
 @if trust_nell_counter_done -> trust_nell_steps_both
 > Rook shades the blind spot behind the wall onto Grace's map.
 rook(neutral): That doesn't mean anyone went in at the top of the steps.
@@ -589,13 +606,17 @@ kit(sad): That morning. Before she rang. Someone from days said she'd swap.
 kit(sad): I'd already made my sandwiches. I'd only just been put in charge of the ward.
 > She gets the lead over the hook and keeps hold of it.
 kit(sad): I said no before Ada even asked me for anything.
+@pose stage lean
+@beat 680
 > Wick leans against Kit's legs.
 rook(warm): You didn't know she'd ring.
-kit(neutral): I know. I wanted you to know I could've been there.
+kit(sad): I know. I wanted you to know I could've been there.
 rook(warm): Thanks for telling me.
 > Kit lets go of the lead.
 @card After tea
-> Kit slides the phone along the desk. Rook unfolds the timetable.
+@pose stage desk
+@pose props rook_phone
+> Kit reads out the number. Rook holds the receiver close.
 @sound telephone
 @if trust_family_blue -> trust_close_bakery
 > Somebody turns the television down at the other end.
@@ -623,6 +644,7 @@ kit(neutral): We looked everywhere for that.
 * Hang up. -> trust_close_hang
 
 === trust_close_hang
+@pose props hang
 @sound confirm
 > Kit runs a finger round the little loop in the lead. Wick rests her chin on Kit's knee.
 @set chapter_five_done
@@ -642,6 +664,8 @@ kit(neutral): It'll keep. They're not going anywhere.
 
 === trust_other_school
 @set trust_other_family_rang
+@pose stage desk
+@pose props rook_phone
 @sound telephone
 > Somebody turns the television down at the other end.
 rook(neutral): Hello, it's Rook, Ada's friend. Kit says Ada brought him round to you.
@@ -653,6 +677,8 @@ kit(delighted): That sounds about right.
 
 === trust_other_bakery
 @set trust_other_family_rang
+@pose stage desk
+@pose props rook_phone
 @sound telephone
 > A bell jingles at the other end of the line.
 bakery_woman(neutral): Sorry, I've got flour all over the phone. What did you want to know?

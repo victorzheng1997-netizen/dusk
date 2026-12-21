@@ -8,7 +8,7 @@ extends "res://world/paper_fixtures.gd"
 const FOOT_Y := -8.0 / WorldScale.TEXELS_PER_METRE
 const WALK_STEP_S := 1.0 / Walker.WALK_FPS
 const TABLE_Y := 0.83
-const CLOCK_AT := Vector3(0.72, TABLE_Y, -1.16)
+const CLOCK_AT := Vector3(0.49, TABLE_Y, -1.42)
 const BOTTLE_DESK := Vector3(1.04, TABLE_Y, -1.10)
 const BOTTLE_LAMP := Vector3(0.26, TABLE_Y + 0.05, -0.22)
 
@@ -33,6 +33,11 @@ var _built := false
 
 
 func begin() -> void:
+	# A shadow-only ceiling cannot block the exterior sun on Low.
+	var exterior := get_parent().get_node_or_null("Lights/Moon") as DirectionalLight3D
+	if exterior and exterior.visible:
+		exterior.hide()
+		tree_exiting.connect(exterior.show, CONNECT_ONE_SHOT)
 	position = Vector3(132, 0, 0)
 	scenery = self
 	var vp := get_viewport()
@@ -125,9 +130,9 @@ func _process(delta: float) -> void:
 func _cue_drops() -> void:
 	_wick_idle = ""
 	_shot(Vector3(0.54, 0.56, -0.92), 20.0, -3.0, 15.0, 0.65)
-	_set_frame("kit", "pose_fidget", true)
+	_set_frame("kit", "pose_take", true)
 	_set_frame("rook", "pose_ready", false)
-	var base := Vector3(1.12, TABLE_Y + 0.03, -0.44)
+	var base := Vector3(0.82, TABLE_Y + 0.22, -0.44)
 	_bottle.position = base
 	_bottle.rotation = Vector3.ZERO
 	_bottle_cap.position = Vector3(0, 0.155, 0)
@@ -151,7 +156,7 @@ func _cue_drops() -> void:
 func _cue_watch() -> void:
 	_shot(Vector3(0.42, 0.44, -0.78), 21.0, -4.0, 16.5, 0.55)
 	var t := _new_tween()
-	t.tween_callback(_set_frame.bind("kit", "pose_hesitate", true))
+	t.tween_callback(_set_frame.bind("kit", "idle_right_0", true))
 	t.tween_property(_bottle, "position", BOTTLE_DESK, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(_bottle, "rotation:z", 0.0, 0.25)
 	t.tween_interval(0.14)
@@ -197,7 +202,7 @@ func _cue_chair() -> void:
 	_shot(Vector3(0.42, 0.34, -0.52), 22.0, -5.0, 18.5, 0.72)
 	# Kit checks the alarm clock once more.
 	var kt := _new_tween()
-	kt.tween_callback(_set_frame.bind("kit", "pose_fidget", true))
+	kt.tween_callback(_set_frame.bind("kit", "pose_take", true))
 	kt.tween_property(_clock, "rotation:z", 0.06, 0.14).set_trans(Tween.TRANS_SINE)
 	kt.tween_property(_clock, "rotation:z", 0.0, 0.14).set_trans(Tween.TRANS_SINE)
 	kt.tween_interval(0.18)
@@ -237,7 +242,7 @@ func _cue_chin() -> void:
 	# Kit reaches a hand down without turning her head.
 	var kt := _new_tween()
 	kt.tween_interval(0.18)
-	kt.tween_callback(_set_frame.bind("kit", "pose_hesitate", true))
+	kt.tween_callback(_set_frame.bind("kit", "idle_right_0", true))
 	var ks: Sprite3D = _sprites.kit
 	kt.tween_property(ks, "position:y", FOOT_Y - 0.025, 0.26).set_trans(Tween.TRANS_SINE)
 	# Wick crosses to Kit's side and rests her chin in Kit's hand.
@@ -275,7 +280,7 @@ func _build_room() -> void:
 	_floor_art("props/cottage_mat", -2.0, -1.55, Vector2(2.3, 1.15))
 	# Two night windows letting in cool evening moonlight, softer than the desk lamp.
 	for x in [-2.15, 2.1]:
-		var pane := _prop("cottage_window", x, 0.96, -2.92)
+		var pane := _prop("cottage_window" if x < 0 else "day_window", x, 0.96, -2.92)
 		pane.shaded = false
 		pane.modulate = Color(0.78, 0.92, 1.18)
 		_box(Vector3(x, 0.92, -2.92), Vector3(1.98, 0.1, 0.34))
@@ -390,6 +395,7 @@ func _build_camera() -> void:
 	focus.dof_blur_near_distance = 13.4
 	focus.dof_blur_near_transition = 3.5
 	focus.dof_blur_amount = 0.048
+	camera.set_meta("preset_focus", 2)
 	camera.attributes = focus
 	add_child(camera)
 
@@ -407,7 +413,7 @@ func _reset_initial_state() -> void:
 	actors.kit.position = Vector3(1.36, 0.0, -0.58)
 	actors.rook.position = Vector3(-0.32, 0.0, -0.24)
 	actors.wick.position = Vector3(-0.96, 0.0, 0.28)
-	_set_frame("kit", "pose_fidget", true)
+	_set_frame("kit", "pose_take", true)
 	_set_frame("rook", "idle_right_0", false)
 	_wick_flip = false
 	_wick_idle = "sit"
@@ -491,6 +497,7 @@ func _spawn_actor(id: String, at: Vector3, flip_h: bool) -> void:
 		_wick_light.light_energy = 0.48
 		_wick_light.omni_range = 2.0
 		_wick_light.light_cull_mask = 1
+		_wick_light.set_meta("preset_shadow", true)
 		_wick_light.shadow_enabled = Game.options.graphics != "low"
 		holder.add_child(_wick_light)
 		_update_wick_flame("idle_right_0", flip_h)

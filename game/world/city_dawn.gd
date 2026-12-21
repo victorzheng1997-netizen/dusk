@@ -23,7 +23,8 @@ static func apply(room: Node3D) -> void:
 	env.ambient_light_energy = 1.0
 	var sun := room.get_node("Lights/Moon") as DirectionalLight3D
 	sun.light_color = SUN
-	sun.light_energy = 2.3
+	sun.light_energy = 1.85
+	env.glow_intensity = 0.76
 	# Low in the south east, behind the viewer: it lights the shop fronts gold
 	# and throws everyone's shadow up the street.
 	sun.basis = Basis.looking_at(Vector3(-0.62, -0.34, -0.75).normalized())

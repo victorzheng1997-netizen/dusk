@@ -173,8 +173,8 @@
   "quay_match_tide": {
     "withdraw": true, "chapter": 3,
     "enemies": [
-      {"species": "roseshore", "level": 15, "health": 1.45, "might": 1.1, "guard": 3, "plans": {"brine_spray": 4, "shell_up": 1, "lunge": 2}},
-      {"species": "tinclaw", "level": 15, "health": 1.45, "might": 1.1, "guard": 3, "plans": {"pinch": 4, "brine_spray": 4, "shell_up": 2}}],
+      {"species": "roseshore", "level": 15, "health": 1.6, "might": 1.25, "guard": 3, "plans": {"brine_spray": 4, "shell_up": 1, "lunge": 2}},
+      {"species": "tinclaw", "level": 15, "health": 1.6, "might": 1.25, "guard": 3, "plans": {"pinch": 4, "brine_spray": 4, "shell_up": 2}}],
     "arena": "quay_match", "opponent": "keeper", "bust": "keeper_fond",
     "remarks": [
       {"when": "start", "say": "Don't go easy on an old man."},
@@ -199,8 +199,8 @@
   "quay_match_steam": {
     "withdraw": true, "chapter": 5,
     "enemies": [
-      {"species": "steamussel", "level": 15, "health": 1.15, "might": 0.75, "guard": 3, "plans": {"brine_spray": 4, "scalding_jet": 3, "shell_up": 3}},
-      {"species": "bellfry", "level": 15, "health": 1.15, "might": 0.75, "guard": 3, "plans": {"gust": 4, "climb": 3, "echo_chamber": 3}}],
+      {"species": "steamussel", "level": 16, "health": 1.25, "might": 0.9, "guard": 3, "plans": {"brine_spray": 4, "scalding_jet": 3, "shell_up": 3}},
+      {"species": "bellfry", "level": 16, "health": 1.25, "might": 0.9, "guard": 3, "plans": {"gust": 4, "climb": 3, "echo_chamber": 3}}],
     "arena": "quay_match", "opponent": "keeper", "bust": "keeper_fond",
     "remarks": [
       {"when": "start", "say": "Let's see how these two do."},
@@ -289,9 +289,9 @@
   "cost_coyle": {
     "withdraw": true, "chapter": 7,
     "enemies": [
-      {"species": "briarhound", "level": 19, "health": 1.45, "might": 0.88, "guard": 4, "plans": {"lunge": 4, "thornbound": 4, "low_growl": 2}, "habits": ["focus_exposed"]},
-      {"species": "fenlure", "level": 18, "health": 1.38, "might": 0.87, "guard": 3, "plans": {"brine_spray": 4, "marsh_snare": 4, "low_growl": 2}, "habits": ["focus_exposed"]}],
-    "helper": {"every": 2, "bonus": 1.15, "sign": "Coyle is directing both creatures onto one target.", "say": ["coyle", "Both of you. That one!", "Keep on them!", "Don't let them up!"]},
+      {"species": "briarhound", "level": 19, "health": 1.45, "might": 0.92, "guard": 4, "plans": {"lunge": 4, "thornbound": 4, "low_growl": 2}, "habits": ["focus_exposed"]},
+      {"species": "fenlure", "level": 18, "health": 1.38, "might": 0.92, "guard": 3, "plans": {"brine_spray": 4, "marsh_snare": 4, "low_growl": 2}, "habits": ["focus_exposed"]}],
+    "helper": {"every": 2, "bonus": 1.6, "sign": "Coyle is directing both creatures onto one target.", "say": ["coyle", "Both of you. That one!", "Keep on them!", "Don't let them up!"]},
     "arena": "lad_quay", "opponent": "coyle", "bust": "coyle_neutral", "win": "win_big",
     "remarks": [
       {"when": "start", "say": "Put the books back in the cab."},

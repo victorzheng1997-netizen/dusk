@@ -105,7 +105,12 @@ static func pose(room: Harbour, cue: String) -> bool:
 			if stage:
 				stage.get_node("AdaLetter").hide()
 				stage.get_node("Photograph").hide()
+		"set_down":
+			if stage and stage.has_node("GraceGlasses"):
+				stage.get_node("GraceGlasses").show()
+				_frame(room, Vector3(-2.44,0.82,-0.83), 50, 8, false)
 		"glasses":
+			_frame(room, Vector3(-0.05,0.16,-0.58), 28, 17.5, false)
 			if stage:
 				for id in ["GraceGlasses", "GracePencil"]:
 					var n := stage.get_node_or_null(id)
@@ -156,8 +161,8 @@ static func _setup_grace_home(room: Harbour, s: GameStateData) -> void:
 	if s.has_flag("knew_told"):
 		return
 	var stage := _ensure_stage(room)
-	_prop(stage, "GraceGlasses", "grace_glasses", Vector3(-2.45, 0.84, -0.78))
-	_prop(stage, "GracePencil", "kit_pencil", Vector3(-2.72, 0.84, -0.82))
+	_prop(stage, "GraceGlasses", "grace_glasses", Vector3(-2.38, 0.855, -0.48)).hide()
+	_prop(stage, "GracePencil", "kit_pencil", Vector3(-2.91, 0.84, -0.52)).scale *= 0.65
 
 
 static func _setup_kennels(room: Harbour, s: GameStateData) -> void:

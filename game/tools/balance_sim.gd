@@ -43,6 +43,7 @@ func _report() -> int:
 	var rng_seed := 2026
 	var sets_of_moves := {}
 	var wanted := {}
+	var wanted_path := ""
 	for arg in OS.get_cmdline_user_args():
 		var key := arg.get_slice("=", 0)
 		var value := arg.substr(key.length() + 1)
@@ -69,6 +70,7 @@ func _report() -> int:
 					if not (t == "none" or t in GameData.species(who).get("traits", [])):
 						return _fail("--traits needs one of their own, or none, like gull:sea_legs")
 					wanted[who] = t
+			"--path": wanted_path = value
 			"--quick": players.erase("planner")
 			"--runs", "--seed":
 				if not value.is_valid_int() or int(value) < 1:
@@ -82,6 +84,12 @@ func _report() -> int:
 	var problem := check_route(route)
 	if problem != "":
 		return _fail("%s: %s" % [name, problem])
+	if wanted_path != "":
+		for path in route.paths.keys():
+			if not wanted_path.to_lower() in path.to_lower():
+				route.paths.erase(path)
+		if route.paths.is_empty():
+			return _fail("no path in %s matches '%s'" % [name, wanted_path])
 	for id in Array(only) + ([why] if why != "" else []):
 		if GameData.battle(id).is_empty():
 			return _fail("no fight called '%s' in game/data/battles.json" % id)
@@ -136,6 +144,9 @@ static func check_route(r: Dictionary) -> String:
 				"join":
 					if GameData.species(step.join).is_empty() or not step.has("level"):
 						return "bad companion '%s' in '%s'" % [step.join, path]
+				"home":
+					if GameData.species(step.home).is_empty():
+						return "bad companion '%s' in '%s'" % [step.home, path]
 				"rest", "heal":
 					pass
 				"learn":
@@ -191,19 +202,26 @@ func _starter(data: Dictionary, species: String) -> Creature:
 	return c
 
 
-func _play(path: String, habit: String, player: String, out: Dictionary) -> void:
+## Plays one path and returns everyone at the end, travelling friends first.
+func _play(path: String, habit: String, player: String, out: Dictionary) -> Array:
 	var party := [_starter(route.start, route.start.species)]
+	# Friends staying at Ada's. They're paid for every fight too.
+	var resting := []
 	for step: Dictionary in route.paths[path]:
 		match step.keys()[0]:
 			"join":
 				party.append(_starter(step, step.join))
+			"home":
+				for c: Creature in party.filter(func(c): return c.species_id == step.home):
+					party.erase(c)
+					resting.append(c)
 			"heal":
 				_heal(party)
 			"rest":
 				if habit == "rests":
 					_heal(party)
 			"reward":
-				_pay(party, step.reward)
+				_pay(party + resting, step.reward)
 			"learn":
 				for c: Creature in party:
 					if c.species_id == step.by:
@@ -217,7 +235,7 @@ func _play(path: String, habit: String, player: String, out: Dictionary) -> void
 						first = r
 					first.tries = attempt + 1
 					if r.result != "lost":
-						_pay(party, id)
+						_pay(party + resting, id)
 					if r.result == "befriended":
 						var d: Dictionary = GameData.battle(id).enemies[0]
 						party.append(Creature.create(d.species, int(d.level)))
@@ -227,10 +245,14 @@ func _play(path: String, habit: String, player: String, out: Dictionary) -> void
 					# Nobody has to win a wild fight to carry on.
 					if step.has("befriend"):
 						break
+				# The game heals everyone once a practice bout is over.
+				if GameData.battle(id).get("spar", false):
+					_heal(party)
 				var key := "|".join([path, habit, player, id])
 				if not out.has(key):
 					out[key] = []
 				out[key].append(first)
+	return party + resting
 
 
 func _heal(party: Array) -> void:

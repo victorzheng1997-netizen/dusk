@@ -186,6 +186,20 @@ func test_clue_toast():
 	_done(b)
 
 
+func test_toast_fits_after_wrapped_notice():
+	var b := _box()
+	b.show_toast("A long save warning. ".repeat(6))
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	T.eq(b._toast.size.x, 404.0)
+	T.ok(b._toast.get_line_count() > 1)
+	b.show_toast("Party recovered")
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	T.ok(b._toast.size.x < 180 and b._toast.size.y < 40)
+	T.eq(b._toast.get_line_count(), 1)
+	T.eq(b._toast.get_rect().end.x, 628.0)
+	_done(b)
+
+
 func test_words_never_hop_rows_while_typing():
 	var b := _box()
 	Game.story = DlgParser.parse("=== long\nrook: Four ten in the morning. I was sitting on the kitchen floor with the phone plugged in, waiting.\n").nodes

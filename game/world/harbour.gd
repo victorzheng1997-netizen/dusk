@@ -426,6 +426,9 @@ func step_on(body: Node3D, t: Trigger) -> void:
 
 
 func dialogue_pose(actor: String, pose: String) -> void:
+	if actor == "stage":
+		_story_action(pose)
+		return
 	if actor == "light":
 		Eight.pose(self, pose)
 		return
@@ -566,3 +569,49 @@ func _process(_delta: float) -> void:
 	elif Input.is_action_just_pressed("pause"):
 		if pause_menu.open():
 			Controls.click("choose")
+
+
+## Blocking shared by the returning sets. HarbourActing releases these tracks
+## and the camera even when a player advances during a movement.
+func _story_action(cue: String) -> void:
+	match cue:
+		"lean":
+			var kit := find_npc("paper_kit")
+			if kit:
+				var target := kit.position + Vector3(-0.3,0,0.46)
+				acting._hold(wick, "listen")
+				wick.input_override = Vector2.ZERO
+				wick.face_toward(kit.position)
+				var walk := acting._track(wick)
+				walk.tween_property(wick, "position", target, 0.65)
+				walk.tween_callback(wick.set_pose.bind("chin"))
+				acting._close_up(Vector3(6.12,0.4,-1.42), 23, 12)
+		"lane":
+			acting._close_up(Vector3(-4.2,0.37,-1.25), 36, 12)
+		"desk":
+			acting._close_up(Vector3(6.12, 0.39, -1.72), 25, 12.5)
+		"hall":
+			acting.props("rook_phone")
+			acting._close_up(rook.position + Vector3(0,0.45,0), 22, 11)
+		"will":
+			var kit := find_npc("paper_kit")
+			if kit:
+				acting._face(kit, "left")
+				acting._hold(kit, "take")
+				acting._close_up(kit.position + Vector3(-0.48,0.37,0), 25, 12)
+		"pair":
+			var kit := find_npc("paper_kit")
+			if kit:
+				acting._face(kit, "right" if kit.position.x < rook.position.x else "left")
+				acting._face(rook, "left" if kit.position.x < rook.position.x else "right")
+				acting.props("file_away")
+				acting._close_up((kit.position + rook.position) * 0.5 + Vector3.UP * 0.45, 27, 17)
+		"hall_return":
+			acting._close_up(rook.position + Vector3.UP * 0.42, 27, 15)
+		"study":
+			acting._hold(rook, "study_0")
+			acting._close_up(rook.position + Vector3(0,0.35,0), 33, 13)
+		"reach":
+			acting._hold(rook, "reach")
+		"rest":
+			rook.set_pose("")

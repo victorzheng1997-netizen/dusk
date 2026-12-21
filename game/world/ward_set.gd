@@ -285,8 +285,10 @@ func _landing() -> void:
 	for z in [-1.6, -2.5]:
 		_box(Vector3(6.56, LANDING.y + 0.5, z), Vector3(0.05, 1.0, 0.05), "planks", "6a4d3b")
 	# Door up to the top floor of the ward.
-	var door := _prop("chapel_door", 5.8, LANDING.y, BACK_Z + 0.05)
-	door.scale = Vector3(0.62, 0.62, 1)
+	_box(Vector3(5.8, LANDING.y + 1.1, BACK_Z + 0.05), Vector3(1.62, 2.2, 0.12), "planks", "506967")
+	for height in [0.55, 1.62]:
+		_box(Vector3(5.8, LANDING.y + height, BACK_Z + 0.13), Vector3(1.45, 0.12, 0.08), "planks", "46372c")
+	_box(Vector3(6.35, LANDING.y + 1.0, BACK_Z + 0.17), Vector3(0.18, 0.08, 0.1), "planks", "c39765")
 	for side in [-1, 1]:
 		_box(Vector3(5.8 + side * 0.86, LANDING.y + 1.12, BACK_Z + 0.06), Vector3(0.14, 2.24, 0.12), "planks", "4c382c")
 	_box(Vector3(5.8, LANDING.y + 2.28, BACK_Z + 0.06), Vector3(1.86, 0.16, 0.14), "planks", "4c382c")
@@ -413,6 +415,7 @@ func _lights() -> void:
 	flame.name = "AisleLanternLight"
 	flame.reparent(lantern, false)
 	flame.position = Vector3(0, -1.72, 0.06)
+	flame.set_meta("preset_shadow", true)
 	flame.shadow_enabled = Game.options.graphics != "low"
 	flame.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	flame.shadow_bias = 0.05

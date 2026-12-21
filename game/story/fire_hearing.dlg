@@ -5,23 +5,25 @@
 # Flags: hearing_marked (the owner underlined), fire_solved, fire_heard.
 
 === fire_corridor
-> At the door of interview room 2, Rook stops.
+> Just inside interview room 2, Rook stops.
 wick(comforting): Do you want me to go in first?
 * Yes, please. -> fire_first
 * We'll go in together. -> fire_together
 
 === fire_first
-> Rook opens the door a crack. Wick noses through.
+@pose wick notice
+> Wick takes the first step.
 reviewer: Oh. Hello down there.
 @goto fire_hearing
 
 === fire_together
-> They try to get through the same half of the doorway. Rook backs up to let Wick past.
+@pose stage reach
+> Rook holds out a hand. Wick nudges it.
 @goto fire_hearing
 
 === fire_hearing
 @pose fire seated
-> The woman conducting the review lifts her bag off the floor.
+> The woman conducting the review has a copy of Rook’s report.
 > Wick settles at Rook's feet.
 reviewer: Is she all right there?
 rook(wry): She likes to know when I'm getting up.

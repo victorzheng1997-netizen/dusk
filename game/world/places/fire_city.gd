@@ -55,12 +55,15 @@ func pose(actor: String, cue: String) -> bool:
 		playback.kill()
 	if cue == "seated":
 		_seat_pair()
+	_ensure_reviewer()
 	room.get_node("World/PaperScenery/PlayKey").position.y = 1.02 if cue == "play" else 1.04
 	if cue == "play":
 		room.rig.frame_story(Vector3(-1.21, 0.84, -0.81), 74, 5.2)
 		playback = room.create_tween().set_parallel().set_loops()
 		for reel in room.get_tree().get_nodes_in_group("fire_reels"):
 			playback.tween_property(reel, "rotation:y", -TAU, 1.65).as_relative()
+	elif cue == "seated":
+		room.rig.cut_story(Vector3(-0.85, 0.41, -0.48), 25, 15.5)
 	else:
 		room.rig.frame_story(Vector3(-0.85, 0.41, -0.48), 25, 15.5)
 	return true
@@ -144,8 +147,14 @@ func _seat_pair() -> void:
 	room.wick.reset_physics_interpolation()
 
 
+func _ensure_reviewer() -> void:
+	if not room.has_node("Reviewer"):
+		preload("res://world/knew_stage.gd")._person_prop(room, "Reviewer", "dispatch_clerk", Vector3(0.08, 0, -1.68), true)
+
+
 func before_dialogue(label: String) -> void:
 	if label == "fire_corridor":
+		_ensure_reviewer()
 		room.rook.position = Vector3(3.18, 0, -1.53)
 		room.wick.position = Vector3(2.05, 0, -1.46)
 		room.wick.input_override = Vector2.ZERO
@@ -154,12 +163,14 @@ func before_dialogue(label: String) -> void:
 		room.rook.reset_physics_interpolation()
 		room.wick.reset_physics_interpolation()
 	elif label in ["fire_hearing", "fire_after_tape"]:
-		_seat_pair()
+		pose("fire", "seated")
 	if label in ["fire_notebook", "fire_lane", "fire_door", "fire_bakery"]:
 		room.dialogue.dismiss_toast()
 
 
 func after_dialogue(label: String) -> void:
+	if room.has_node("Reviewer"):
+		room.get_node("Reviewer").free()
 	if label in ["fire_notebook", "trust_offer"]:
 		body.position = Phone.BASE
 		_cradle()

@@ -163,9 +163,10 @@ rook(neutral): No. Leave it the way she had it.
 
 === knew_phone
 @if knew_called -> knew_phone_menu
-> Kit sets the phone between the two of them. Rook opens the notebook at the map.
+> Kit finds the number on the back of the map.
 rook(neutral): I told Grace I'd give her a name as soon as I had one.
 kit(neutral): Go on. I'll see if I've still got Croft's number.
+@pose props rook_phone
 @sound telephone
 > The phone rings twice.
 grace(neutral): Hello?
@@ -193,6 +194,7 @@ grace(neutral): I know the bend.
 
 === knew_phone_visit
 grace(neutral): Come round afterwards. I want to hear it from you.
+@pose props hang
 @set knew_called
 > Kit comes in with a number on the back of a feed order.
 kit(neutral): Croft's on days now. Used to do my nights. Mum's still on their Christmas card list.
@@ -210,6 +212,7 @@ kit(neutral): I'll ring from the house. Do you want the phone again?
 @end
 
 === knew_phone_family
+@pose props rook_phone
 @set trust_other_family_rang
 @if trust_family_green -> knew_family_bakery
 @goto knew_family_school
@@ -489,7 +492,7 @@ rook(concerned): Croft saw Coyle carry her towards the marsh path. I don't know 
 grace(troubled): Coyle.
 > Grace takes her time folding the crossword. She presses the crease flat with her thumbnail.
 @beat 1200
-grace(neutral): Where's the dog now?
+grace(troubled): Where's the dog now?
 rook(neutral): He lives with a carer outside town. Ada bought him back. Barney.
 grace(neutral): How old is he?
 kit(sad): Fourteen.
@@ -497,9 +500,10 @@ kit(sad): Fourteen.
 @beat 900
 grace(soft): He was four.
 @sound glasses
+@pose knew set_down
 > Grace puts her glasses down beside the pencil.
 grace(neutral): I want to go down there. Show me the gate.
-kit(neutral): I'll ring Croft.
+kit(worried): I'll ring Croft.
 @pose knew glasses
 > Grace slips the pencil into her pocket and picks up her glasses and coat.
 * Offer an arm. -> knew_grace_arm

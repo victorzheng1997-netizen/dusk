@@ -36,10 +36,12 @@ rook(warm): At the flat? Course we can.
 
 === fire_alarm
 @pose wick notice
-> A cold nose finds Rook's ear.
+@pose stage reach
+> A cold nose finds Rook’s hand.
 rook(neutral): I set the alarm.
 wick(neutral): I know. It's going to go off in a minute.
-> Rook reaches over Wick. The clock gives half a ring.
+@pose stage rest
+> The clock gives half a ring.
 wick(hopeful): I've been thinking. I want to come.
 rook(warm): I thought you might like a day here with Kit.
 wick(uneasy): Can we go home afterwards?

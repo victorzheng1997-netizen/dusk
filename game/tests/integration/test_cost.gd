@@ -162,10 +162,17 @@ func test_cost_ending_skip_and_return():
 			room.dialogue_pose("cost", cue)
 			var ending := room.get_node("CostEnding")
 			T.eq(room.get_viewport().get_camera_3d(), ending.camera)
+			if cue in ["loft", "practice"]:
+				for preset in ["low", "high", Game.options.graphics]:
+					preload("res://world/graphics_quality.gd").apply(room, preset)
+					T.eq(ending.camera.attributes.dof_blur_far_enabled, preset != "low")
+					T.eq(ending.camera.attributes.dof_blur_near_enabled, van and preset != "low")
+			T.ok(not room.get_node("Lights/Moon").visible, "no sun inside the evening set")
 			T.ok(sound.under_roof)
 			T.eq(sound.clock.playing, van)
 		preload("res://world/cost_stage.gd").after_dialogue(room, "cost_finale")
 		T.ok(not room.has_node("CostEnding"))
+		T.ok(room.get_node("Lights/Moon").visible, "restore daylight after the cutaway")
 		if van:
 			T.ok(room.get_node("Props/GullBoat").visible)
 			T.ok(room.get_node("Props/LampGate").visible)

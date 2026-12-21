@@ -169,7 +169,7 @@ func test_empty_tabs_wrap_and_reopen():
 	u.open()
 	T.eq(u.page(), CaseFileUI.Page.EVIDENCE)
 	T.eq(u._title.text, "No clues yet.")
-	T.ok(u._hint.text.contains("Left/Right"))
+	T.ok(u._hint.text.contains(Controls.fill("{left_right}")))
 	await _press("move_left")
 	T.eq(u.page(), CaseFileUI.Page.DEDUCTIONS)
 	T.eq(u._title.text, "No deductions yet.")

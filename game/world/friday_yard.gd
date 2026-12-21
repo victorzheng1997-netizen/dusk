@@ -13,7 +13,19 @@ func _sprite(path: String, at: Vector3) -> Sprite3D:
 	actor.layers = 1 | Walker.CHAR_LAYER
 	actor.position = at
 	add_child(actor)
+	var shadow := preload("res://world/knew_stage.gd")._person_shadow()
+	shadow.top_level = true
+	actor.add_child(shadow)
+	if path.ends_with("foster_car"):
+		shadow.scale = Vector3(3.2,1,1.6)
+	shadow.position = Vector3(at.x,0.024,at.z)
 	return actor
+
+
+func _process(_delta: float) -> void:
+	for actor in [dog, woman]:
+		if is_instance_valid(actor):
+			actor.get_node("Shadow").position = Vector3(actor.position.x,0.024,actor.position.z)
 
 
 func play(room: Harbour, cue: String) -> void:
@@ -27,7 +39,7 @@ func play(room: Harbour, cue: String) -> void:
 			woman = _sprite(FOSTER + "idle_right_0", Vector3(-4.83, 0, 0.65))
 			_place(a, room.rook, Vector3(0.65, 0, 0.72), "left")
 			_place(a, kit, Vector3(-0.62, 0, 0.56), "left")
-			_place(a, room.wick, Vector3(1.6, 0, 0.94), "left")
+			_place(a, room.wick, Vector3(1.17, 0, 1.04), "left")
 			room.wick.input_override = Vector2.ZERO
 			a._framed = true
 			room.rig.cut_story(Vector3(-2.68, 0.17, 0.5), 29, 18)
@@ -42,7 +54,7 @@ func play(room: Harbour, cue: String) -> void:
 		"wait":
 			a._track(kit).tween_property(woman, "position:x", -2.87, 0.85).set_trans(Tween.TRANS_SINE)
 		"lead":
-			room.rig.cut_story(Vector3(-1.8, 0.18, 0.5), 22, 13)
+			room.rig.cut_story(Vector3(-1.1, 0.18, 0.5), 29, 16)
 			woman.position = Vector3(-1.84, 0, 0.56)
 			woman.texture = load(FOSTER + "pose_lead.png")
 			dog.position = Vector3(-2.82, 0, 0.88)

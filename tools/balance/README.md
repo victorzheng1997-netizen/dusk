@@ -57,5 +57,24 @@ Each path is a list of steps in story order:
 | `{"reward": "marsh_gate"}` | The peaceful way past a fight, for the same XP |
 | `{"rest": "teapot"}` | An optional place to heal |
 | `{"heal": "why"}` | The story heals everyone |
+| `{"home": "tinclaw"}` | A friend goes to stay at Ada's. They still earn experience. |
+| `{"learn": "behind_me", "by": "wick"}` | A move the story teaches |
+
+`"xp"` beside a level sets the exact experience a friend has. Everyone is
+healed after a practice bout (`"spar": true`), as in the game.
+`"confront": false` beside a fight leaves out the clue Confront needs, for a
+player who skipped it.
+
+## The whole campaign
+
+`campaign.json` carries one party from the first fight to both rescues, so
+levels, health and rests come from the story. Use it to check a change to an
+early fight or its experience. Chapters 3 to 7 start from the experience its
+"Story fights only" paths earn, and a test fails if they drift apart.
+
+It's slow. Name one path with `--path`, and run several at once in separate
+terminals:
+
+`tools/balance.sh --route=campaign --path="Story fights only, follow" --quick --runs=300`
 
 A test fails if a battle isn't on any path.

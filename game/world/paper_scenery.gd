@@ -65,9 +65,9 @@ func _build(room: Harbour) -> void:
 				room.get_node("World/CottageFrontTrim").hide()
 				_stall()
 				var facade := room.get_node("World/CottageFront") as MeshInstance3D
-				facade.material_override = WorldScale.facade_material(_tex("facades/harbour_cottage_b"),null if day else _tex("facades/harbour_cottage_b_glow"))
+				var wall := WorldScale.facade_material(_tex("facades/harbour_cottage_b"), _tex("facades/harbour_cottage_b_glow"))
+				facade.material_override = _day_facade(wall) if day else wall
 				_floor_art("props/cottage_mat",8.78,-4.12)
-				_prop("civic_board",-22.36,0,-3.71)
 				_box(Vector3(14.6,-0.05,-6.48),Vector3(1.69,0.13,4.92),"cobbles_wet","ceb990")
 				for x in [13.65,15.55]:
 					_box(Vector3(x,0.78,-5.26),Vector3(0.18,1.56,0.18),"planks","916240")
@@ -75,6 +75,7 @@ func _build(room: Harbour) -> void:
 				_prop("backdrops/tree_b",16.47,0,-8.84)
 				_prop("backdrops/tree_a",18.53,7,-22.3)
 				_prop("backdrops/hill_roofs",12.5,6.85,-24.3)
+				_prop("civic_board",-23.35,0,-2.93).scale *= 0.68
 				_prop("fingerpost",-23.4,0,0.23,true)
 				_prop("kennel_hut",16.46,0,-5.97)
 				_prop("wild_iris",15.4,0,-4.45)
@@ -103,6 +104,9 @@ func _daylight(room: Harbour, indoor: bool, late := false) -> void:
 			mist.hide()
 	if sky:
 		sky.hide()
+	if world.has_meta("_full_environment"):
+		world.environment = world.get_meta("_full_environment")
+		world.remove_meta("_full_environment")
 	world.environment = world.environment.duplicate()
 	var env := world.environment
 	env.background_mode = Environment.BG_COLOR
@@ -121,10 +125,13 @@ func _daylight(room: Harbour, indoor: bool, late := false) -> void:
 	var sun := room.get_node_or_null("Lights/Moon") as DirectionalLight3D
 	if not sun:
 		sun = DirectionalLight3D.new()
+		sun.name = "Moon"
 		room.get_node("Lights").add_child(sun)
 	sun.light_color = Color("#ffc581") if late else Color("#ffe3b3")
 	sun.light_energy = 0.47 if indoor else (2.08 if late else 2.36)
 	sun.basis = Basis.looking_at(Vector3(-0.83 if late else 0.65,-0.48 if late else -0.86,-0.46).normalized())
+	if not indoor:
+		sun.set_meta("day_exterior", true)
 	sun.shadow_enabled = not indoor and Game.options.graphics != "low"
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 54.0
@@ -135,7 +142,8 @@ func _daylight(room: Harbour, indoor: bool, late := false) -> void:
 				lamp.light_energy = 3.7
 				lamp.omni_range = 6.0
 			elif not indoor:
-				lamp.light_energy *= 0.12
+				lamp.hide()
+				lamp.light_energy = 0.0
 				if lamp is FlickerLight:
 					lamp.base_energy = lamp.light_energy
 				for pool in lamp.get_children():
@@ -143,19 +151,51 @@ func _daylight(room: Harbour, indoor: bool, late := false) -> void:
 						pool.hide()
 	if not indoor:
 		day_exterior(room)
+		for node in room.find_children("*", "Node3D", true, false):
+			if node.name.begins_with("Moths") or node.name.begins_with("Dust") or (node.name == "Glass" and node.get_parent() is Sprite3D):
+				node.hide()
+			if node is Npc and node.frames_dir.ends_with("/tobias"):
+				node._lighting.set_shader_parameter("cold_lantern", true)
+				if node.has_node("Lantern"):
+					node.get_node("Lantern").hide()
+	Game.options.apply_graphics(room)
+
+
+static func _day_facade(wall: StandardMaterial3D) -> Material:
+	if not wall.emission_texture or not wall.albedo_texture:
+		var unlit := wall.duplicate() as StandardMaterial3D
+		unlit.emission_enabled = false
+		return unlit
+	var paint := ShaderMaterial.new()
+	paint.shader = SWAY_SHADER
+	paint.set_shader_parameter("tex", wall.albedo_texture)
+	paint.set_shader_parameter("glow", wall.emission_texture)
+	paint.set_shader_parameter("amp_px", 0.0)
+	paint.set_shader_parameter("billboard_y", false)
+	paint.set_shader_parameter("daylight_panes", true)
+	return paint
 
 
 static func day_exterior(room: Node3D) -> void:
+	# Generated marsh lamps share a name. Godot renames their sibling emitters.
+	if room.has_node("Lights"):
+		for emitter in room.get_node("Lights").get_children():
+			if emitter is GPUParticles3D:
+				emitter.hide()
+				emitter.emitting = false
 	for front in room.get_node("World").get_children():
-		if front is MeshInstance3D and front.material_override is StandardMaterial3D and front.material_override.emission_enabled:
+		if front is MeshInstance3D and front.material_override is ShaderMaterial and front.material_override.shader == preload("res://world/shaders/wet_stone.gdshader"):
 			front.material_override = front.material_override.duplicate()
-			front.material_override.emission_enabled = false
+			front.material_override.set_shader_parameter("strength", 0.0)
+		if front is MeshInstance3D and front.material_override is StandardMaterial3D and front.material_override.emission_enabled:
+			front.material_override = _day_facade(front.material_override)
 	for sprite in room.find_children("*","Sprite3D",true,false):
 		var paint := sprite.material_override as ShaderMaterial
 		if not paint or paint.shader != preload("res://world/shaders/sway.gdshader"):
 			continue
 		if paint.get_shader_parameter("glow_energy") or paint.get_shader_parameter("self_glow"):
 			var daytime := paint.duplicate() as ShaderMaterial
+			daytime.set_shader_parameter("daylight_panes", paint.get_shader_parameter("glow") != null)
 			daytime.set_shader_parameter("glow_energy",0.0)
 			daytime.set_shader_parameter("self_glow",0.0)
 			# Keep the painted glass lit by the sun instead of the night blackout.
@@ -328,7 +368,7 @@ func _grace_home() -> void:
 	_prop("room_plant",2.55,0,-2.51)
 	_table(-2.8,-0.81,2.2)
 	_lamp(-3.55,0.83,-0.92,2.6)
-	_prop("cottage_note",-2.25,0.83,-0.64)
+	_prop("cottage_note",-2.16,0.83,-1.17)
 	_prop("flat_phone",-2.9,0.83,-0.94)
 	_floor_art("props/rug_rag",0.35,-0.35,Vector2(3.2,1.8))
 
@@ -365,11 +405,19 @@ func _practice() -> void:
 	_prop("room_plant",-4.47,0,-1.98)
 
 
+func _timber_door(x: float, z: float) -> void:
+	_box(Vector3(x,1.19,z),Vector3(1.56,2.38,0.14),"office_boards","604534")
+	_box(Vector3(x,1.12,z+0.08),Vector3(1.31,2.24,0.08),"planks_quiet","607b79")
+	for y in [0.62,1.66]:
+		_box(Vector3(x,y,z+0.135),Vector3(1.03,0.8,0.038),"office_boards","496364")
+	_box(Vector3(x+0.48,1.05,z+0.19),Vector3(0.18,0.067,0.12),"planks","ecbd69")
+
+
 func _records() -> void:
 	_interior(14,7.2,"inn_panelling","d5c2aa")
 	_window(-1.26,-3.39)
 	_window(-4.02,-3.39)
-	_prop("chapel_door",-5.83,0,-3.32).scale *= 0.72
+	_timber_door(-5.83,-3.32)
 	_floor_art("props/cottage_mat",-5.83,-2.98,Vector2(1.53,0.76))
 	_prop("civic_board",-2.42,0,-3.3).scale *= 0.78
 	for x in [-4.42,-3.62]:
@@ -398,7 +446,7 @@ func _washhouse(x: float,z: float,width: float) -> void:
 		_box(Vector3(x+(width/2-0.12)*side,1.61,z+0.07),Vector3(0.18,3.22,0.19),"planks","6a5040")
 	_box(Vector3(x,3.34,z-1.59),Vector3(width+0.49,0.26,4.34),"slate_roof_v2","839896").rotation.x = 0.23
 	_box(Vector3(x,2.87,z+0.47),Vector3(width+0.51,0.18,0.18),"planks","a16e4b")
-	_prop("chapel_door",x,0,z+0.13).scale *= 0.72
+	_timber_door(x,z+0.13)
 	_prop("lantern_hanging",x+0.78,1.85,z+0.29).shaded = false
 	_light(Vector3(x+0.78,2.14,z+0.5),"ffbd69",1.34,3.1,true)
 	_floor_art("props/cottage_mat",x,z+0.48)
@@ -466,16 +514,17 @@ func _kennels() -> void:
 	for i in 3:
 		_bay(-7.86+i*1.86,-1.6,1.86,true)
 	_washhouse(-0.4,-2.4,4)
-	_prop("washing_line",-0.44,2.21,-2.02)
+	_prop("washing_line",-0.44,2.68,-2.02)
 	_prop("laundry_pile",-1.89,0,-2.24).name = "Laundry"
 	_prop("wicker_basket",0.98,0,-2.18)
 	# The yard's walking surface is y=0. Separate the wood and rug by
 	# fractions of a texel so neither hides the boots on a held pose.
-	_box(Vector3(5.84,-0.028,-2.4),Vector3(6.27,0.06,3.29),"planks_quiet","ffdbb4")
+	_box(Vector3(5.84,-0.014,-2.4),Vector3(6.27,0.06,3.29),"planks_quiet","ffdbb4")
 	_box(Vector3(5.84,1.84,-4.14),Vector3(6.44,3.68,0.28),"whitewash","edd7b4")
 	_box(Vector3(2.73,1.65,-2.4),Vector3(0.23,3.3,3.2),"stone_wall","bba499")
 	# A return outside the walking boundary, flush with the yard edge.
 	_box(Vector3(9.115,1.65,-2.4),Vector3(0.23,3.3,3.2),"stone_wall","bba499")
+	_box(Vector3(5.86,3.57,-3.89),Vector3(6.46,0.22,0.44),"planks","724935")
 	_window(5.71,-3.89,true,0.12)
 	_prop("archive_shelf",8,0.002,-3.52)
 	_table(6,-2.62,2.4)
@@ -486,7 +535,7 @@ func _kennels() -> void:
 	_box(Vector3(3.61,0.53,-3.83),Vector3(1,1.06,0.46),"inn_panelling","c08852")
 	_prop("cottage_kettle",3.61,1.06,-3.74)
 	_prop("room_herbs",3.64,2.47,-3.76)
-	_floor_art("props/rug_rag",6,-1.23).position.y = 0.005
+	_floor_art("props/rug_rag",6,-1.23).position.y = 0.021
 	_fence(-9,9,4.22)
 	_prop("fingerpost",-8.86,0,0.13)
 	_prop("fern_wall",7.61,0,3.99)
@@ -646,16 +695,16 @@ func _cottage(room: Harbour, day: bool) -> void:
 func _stall() -> void:
 	_table(-18.7,-3.58,3)
 	for side in [-1,1]:
-		_box(Vector3(-18.7+1.39*side,1.22,-3.93),Vector3(0.12,2.44,0.12),"planks","825338")
+		_box(Vector3(-18.7+1.39*side,1.51,-3.93),Vector3(0.12,3.02,0.12),"planks","825338")
 	for i in 9:
-		var colour := "af4b39" if i%2 else "fff0cf"
+		var colour := "af4b39" if i%2 else "d8cab0"
 		var x := -18.7+(i-4)*0.38
-		_box(Vector3(x,2.57,-3.79),Vector3(0.38,0.09,1.83),"whitewash",colour).rotation.x = 0.24
-		_box(Vector3(x,2.2,-2.9),Vector3(0.38,0.28,0.08),"whitewash",colour)
+		_box(Vector3(x,3.14,-3.79),Vector3(0.38,0.09,1.83),"whitewash",colour).rotation.x = 0.24
+		_box(Vector3(x,2.83,-2.9),Vector3(0.38,0.28,0.08),"whitewash",colour)
 	_prop("city_loaf",-19.71,0.84,-3.53)
-	_prop("room_jars",-18.91,0.84,-3.62)
+	_prop("room_jars",-19.12,0.84,-3.48)
 	_prop("cannery_ledger",-17.81,0.84,-3.41)
-	_prop("chars/worker/idle_right_0",-18.36,0.24,-4.16)
+	_prop("chars/worker/idle_right_0",-18.48,0.1,-3.98)
 
 
 func _interview() -> void:
@@ -669,7 +718,7 @@ func _interview() -> void:
 	_prop("archive_shelf", -3.64, 0, -2.52)
 	_prop("county_clock", 1.03, 1.82, -2.78)
 	_prop("room_plant", 3.94, 0, -2.44)
-	_prop("chapel_door", 2.43, 0, -2.78).scale *= 0.72
+	_timber_door(2.43,-2.78)
 	_table(0, -1, 3.6)
 	_lamp(1.41, 0.83, -1.32, 2.25)
 	_prop("cottage_note", -0.43, 0.83, -0.72)

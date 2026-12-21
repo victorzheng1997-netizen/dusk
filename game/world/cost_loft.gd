@@ -29,6 +29,11 @@ var _t := 0.0
 
 
 func begin() -> void:
+	# A shadow-only ceiling cannot block the exterior sun on Low.
+	var exterior := get_parent().get_node_or_null("Lights/Moon") as DirectionalLight3D
+	if exterior and exterior.visible:
+		exterior.hide()
+		tree_exiting.connect(exterior.show, CONNECT_ONE_SHOT)
 	position = Vector3(160, 0, 0)
 	scenery = self
 	_previous = get_viewport().get_camera_3d()
@@ -43,6 +48,7 @@ func begin() -> void:
 	focus.dof_blur_far_distance = 18.2
 	focus.dof_blur_far_transition = 4.5
 	focus.dof_blur_amount = 0.04
+	camera.set_meta("preset_focus", 1)
 	camera.attributes = focus
 	add_child(camera)
 	_shot(Vector3(0.3, 0.62, -0.4), 22, -2, 21)
@@ -123,7 +129,7 @@ func _build() -> void:
 
 
 func _floor() -> void:
-	var boards := _box(Vector3(0, -0.1, -0.1), Vector3(12.0, 0.2, 7.0), "decking", "8f705a")
+	var boards := _box(Vector3(0, -0.1, -0.1), Vector3(12.0, 0.2, 9.0), "decking", "8f705a")
 	boards.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# The hatch from the store below, shut, at the front right.
 	_box(Vector3(3.15, 0.006, 1.05), Vector3(1.1, 0.012, 0.9), "planks", "4c3a30").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -151,6 +157,7 @@ func _walls() -> void:
 
 
 func _roof() -> void:
+	_box(Vector3(0, WALL_H + 0.6, BACK_Z - 0.22), Vector3(16, 2, 0.22), "planks", DARK)
 	for i in 7:
 		var rafter := _box(Vector3(-4.2 + i * 1.4, BEAM_Y + 0.5, BACK_Z + 0.2), Vector3(0.14, 1.3, 0.14), "planks", WOOD)
 		rafter.rotation.x = -0.75
@@ -189,6 +196,7 @@ func _lights() -> void:
 	flame.name = "LoftLanternLight"
 	flame.reparent(lantern, false)
 	flame.position = Vector3(0, -1.12, 0.08)
+	flame.set_meta("preset_shadow", true)
 	flame.shadow_enabled = Game.options.graphics != "low"
 	flame.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	flame.shadow_bias = 0.05

@@ -4,6 +4,7 @@ extends Control
 ## at two source pixels per UI unit. The skyline stays still in the wind.
 
 const SKY := "res://art/world/backdrops/"
+var _moon: TextureRect
 var _clouds: TextureRect
 var _light: TextureRect
 var _caption: Label
@@ -21,15 +22,15 @@ func _ready() -> void:
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_layer("sky_b", -208, -37)
-	_layer("moon", 57, 17, Color(1.6, 1.5, 1.4))
+	_moon = _layer("moon", 57, 17, Color(1.6, 1.5, 1.4))
 	_clouds = _layer("clouds", -100, 7)
 	_layer("lighthouse", 18, 44, Color("#ADA6B8"))
 	_light = _layer("lighthouse_glow", 18, 44)
 	_layer("hill_roofs", 29, 76, Color("#938C9D"))
 	_layer("hill_roofs", 128, 70, Color("#A8A1AD"))
+	_layer("tree_a", 274, 34, Color("#4E5064"))
 	_layer("chapel", 207, 27, Color("#B5ABBB"))
 	_layer("chapel_glow", 207, 27)
-	_layer("tree_a", 268, 34, Color("#4E5064"))
 	_layer("tree_b", -44, 60, Color("#57596D"))
 	_layer("hill_roofs", -28, 97, Color("#686478"))
 	_layer("hill_roofs", 63, 88, Color("#59576A"))
@@ -102,6 +103,9 @@ func _build_reveal() -> void:
 
 
 func present(text: String) -> void:
+	var dawn := text.begins_with("First light")
+	_moon.visible = not dawn
+	_clouds.modulate = Color("#ffd6aa") if dawn else Color.WHITE
 	var finale := text == "To be continued"
 	if finale and not _reveal:
 		_build_reveal()

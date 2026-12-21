@@ -22,7 +22,7 @@ const JOSS_AT := BOARD_AT + Vector3(1.17, 0, 0.47)
 const PIKE_AT := Vector3(-3.6, 0, 1.05)
 ## County Records, by the notices, clear of the counter and the works ledge.
 const SILAS_AT := Vector3(-3.0, 0, -2.45)
-const CLERK_AT := Vector3(6.85, 0, -2.45)
+const CLERK_AT := Vector3(6.13, 0, -1.94)
 ## The front edge of the kennel desk top, where the driver's list is read.
 const KENNEL_DESK := Vector3(6.0, 0.81, -2.18)
 ## The ward gate in the cannery yard (crew route).
@@ -66,7 +66,7 @@ static func before_dialogue(room: Harbour, label: String) -> void:
 				Knew._place(kit, Vector3(7.2, 0, -1.75), "left")
 			Knew._place(room.rook, Vector3(5.85, 0, -1.55), "right")
 			Knew._hold_wick(room, Vector3(4.95, 0, -1.25), "right", "sit")
-			Knew._frame(room, Vector3(6.5, 0.16, -1.9), 27.0, 17.5, true)
+			Knew._frame(room, Vector3(6.12, 0.36, -1.75), 25.0, 13.0, true)
 		["harbour", "cost_joss"]:
 			_hide_during(room, "Props/BollardC", _ensure_stage(room))
 			var keeper := room.find_npc("keeper")
@@ -76,13 +76,14 @@ static func before_dialogue(room: Harbour, label: String) -> void:
 			Knew._hold_wick(room, BOARD_AT + Vector3(-0.52, 0, 0.84), "right", "sit")
 			Knew._frame(room, JOSS_AT + Vector3(0.05, 0.2, 0.05), 24.0, 17.0, true)
 		["harbour", "cost_pike"]:
+			room.acting._ghost_posts(-4.0, -1.0, PIKE_AT.z)
 			Knew._place(room.rook, PIKE_AT + Vector3(1.05, 0, -0.25), "left")
 			Knew._hold_wick(room, PIKE_AT + Vector3(1.9, 0, 0.15), "left", "sit")
 			Knew._frame(room, PIKE_AT + Vector3(0.55, 0.2, -0.05), 26.0, 17.0, true)
 		["records", "cost_dispatch"], ["records", "cost_clerk"]:
 			Knew._place(room.rook, CLERK_AT + Vector3(-1.05, 0, 0.3), "right")
 			Knew._hold_wick(room, CLERK_AT + Vector3(-1.9, 0, 0.75), "right", "sit")
-			Knew._frame(room, CLERK_AT + Vector3(-0.55, 0.2, -0.2), 28.0, 18.0, true)
+			Knew._frame(room, CLERK_AT + Vector3(-1.24, 0.2, -0.2), 28.0, 12.0, true)
 		["records", "cost_silas"]:
 			Knew._place(room.rook, SILAS_AT + Vector3(1.2, 0, 0.25), "left")
 			Knew._hold_wick(room, SILAS_AT + Vector3(2.05, 0, 0.7), "left", "sit")
@@ -171,7 +172,39 @@ static func pose(room: Harbour, cue: String) -> bool:
 		return true
 	match cue:
 		# Joss at the board: writing, then the chalk goes down.
+		"threat":
+			Knew._frame(room, JOSS_AT + Vector3(0.64, 0.34, 0), 18, 12, false)
+			room.acting._hold(room.rook, "ready")
+		"recover":
+			room.rook.set_pose("")
+			Knew._frame(room, JOSS_AT + Vector3(0.05, 0.2, 0.05), 24, 17, false)
+		"escape":
+			var car := _prop(_ensure_stage(room), "Car", "foster_car", GATE + Vector3(1.2, 0, -2))
+			car.flip_h = true
+			car.create_tween().tween_property(car, "position:x", car.position.x + 6, 1.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			Knew._frame(room, GATE + Vector3(0.55, 0.36, -0.6), 30, 21, false)
+		"custody":
+			var stage := _ensure_stage(room)
+			for i in 2:
+				var at := SLIP + Vector3(1.26 if i == 0 else -0.64, 0, -0.62 if i == 0 else -0.12)
+				var officer := Knew._person_prop(stage, "Officer%d" % i, "driver" if i == 0 else "pike", at + Vector3(2.7,0,-0.6), true)
+				if i == 1:
+					var uniform := officer.get_child(0) as Sprite3D
+					uniform.texture = preload("res://art/world/chars/pike/idle_up_0.png")
+					uniform.material_override = Walker.actor_material(uniform.texture, false)
+				officer.create_tween().tween_property(officer,"position",at,0.6 + i * 0.18)
+			Knew._frame(room, SLIP + Vector3(-0.7, 0.36, -0.65), 24, 17, false)
+		"books":
+			for i in 3:
+				var book := _prop(_ensure_stage(room), "Volume%d" % i, "cannery_ledger", SLIP + Vector3(-3.94, 1.13, -2.97 + i * 0.44))
+				book.scale = Vector3.ONE * 0.35
+				book.rotation.x = -1.38
+				book.modulate = Color("#827366")
+			Knew._frame(room, SLIP + Vector3(-3.88, 1.08, -2.44), 57, 8, false)
 		"chalk":
+			var writer := room.find_npc("cost_joss")
+			if writer:
+				writer.face_direction(Vector2.LEFT)
 			_hold(room, "cost_joss", "chalk")
 		"ticket":
 			_hold(room, "cost_joss", "ticket")
@@ -187,9 +220,9 @@ static func pose(room: Harbour, cue: String) -> bool:
 				joss.set_pose("")
 				joss.face_toward(room.rook.global_position)
 		"answer":
-			room.rook.set_pose("phone")
+			room.acting.props("rook_phone")
 		"hang_up":
-			room.rook.set_pose("")
+			room.acting.props("hang")
 		"pike_report":
 			_hold(room, "cost_pike", "report")
 		"pike_lower":

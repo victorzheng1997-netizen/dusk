@@ -1,5 +1,5 @@
 #!/bin/sh
-# Bot players play from New Game to the end of Chapter 4, the way a player
+# Bot players play from New Game through Home, the way a player
 # would, walking every door: hasty (the shortest path) and thorough (every
 # detour, lost fights, and Continue after every autosave). A third mashes
 # Confirm through the prologue. Prints how long each section took and

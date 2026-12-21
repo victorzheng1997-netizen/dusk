@@ -1126,7 +1126,8 @@ kit(neutral): I know. I kept waiting for you to ask.
 @pose paper hall
 @pose paper phone_ring
 @sound bell
-> The phone rings in the hall. Kit stays in the kitchen with Wick.
+@pose stage hall
+> Rook answers the phone. Wick waits by the mat.
 vet(neutral): Rook? It's the practice. I was filing the transfer Kit brought in and I found another card under Ada's name.
 rook(neutral): Another one from the ward?
 vet(neutral): An old dog she bred. She'd just bought him back. She brought him in last week.
@@ -1134,6 +1135,8 @@ rook(concerned): Where's the dog now?
 vet(neutral): I only have last week's card in front of me. I'll have to check.
 rook(concerned): Can I have a copy?
 vet(neutral): I'll send one round with the afternoon visits. It'll be addressed to you.
+@pose props hang
+@pose stage study
 @pose paper envelope
 > Later, a practice envelope comes through the letterbox. Rook opens it in the hall.
 @pose paper card
@@ -1186,7 +1189,11 @@ rook(grieving): I thought I'd be glad.
 kit(worried): Could you read that bit again?
 rook(neutral): The kennels and the land they stand on. She's left them to you, Kit.
 kit(sad): She never said a word.
+@pose paper clear
+@pose stage will
+@pose props will
 > Kit traces her name with a wet fingertip.
+@pose stage pair
 kit(sad): “Can I bring this one home?” I'd have my whole speech ready on the walk up here.
 * Tell Kit what you'll miss. -> paper_miss
 * Ask how she made the case for Pip. -> paper_speech
@@ -1260,7 +1267,8 @@ kit(sheepish): I know. I used to come upstairs and turn it off for you.
 
 === paper_home
 @set help_agreed
-> Kit sets the sealed letter on the chair by the coats. Wick follows Rook to the hall.
+@pose stage hall_return
+> Back in the hall, Wick waits by the mat.
 > The treatment card is beside the phone. The practice number is at the top.
 @end
 

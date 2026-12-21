@@ -14,6 +14,10 @@ func _routes() -> Array:
 	return out
 
 
+func _route(id: String) -> Dictionary:
+	return SIM.load_route(ProjectSettings.globalize_path("res://").path_join("../tools/balance/%s.json" % id).simplify_path())
+
+
 func test_every_fight_is_on_a_route():
 	var covered := []
 	var routes := _routes()
@@ -28,7 +32,7 @@ func test_every_fight_is_on_a_route():
 
 
 func test_chapter_one_matches_the_story():
-	var route: Dictionary = _routes()[0]
+	var route := _route("chapter1")
 	var joins := {}
 	for label in Game.story:
 		for cmd in Game.story[label]:
@@ -43,6 +47,43 @@ func test_chapter_one_matches_the_story():
 		for step in route.paths[path]:
 			if step.has("join"):
 				T.eq(joins.get(step.join), int(step.level))
+
+
+## Later chapters start from typed experience. The campaign route earns it.
+func test_later_chapters_start_with_what_the_story_pays():
+	var campaign := _route("campaign")
+	var wick := Creature.create("wick", int(campaign.start.level))
+	var gull: Creature = null
+	for step: Dictionary in campaign.paths["Story fights only, ring the crew"]:
+		if step.has("join") and step.join == "gull":
+			gull = Creature.create("gull", int(step.level))
+		elif step.has("fight"):
+			if step.fight == "cost_crew":
+				break
+			for c: Creature in [wick, gull]:
+				if c:
+					c.gain_xp(BattleRules.reward(GameData.battle(step.fight)))
+	for id in ["chapter3", "chapter4", "chapter5", "chapter7"]:
+		var route := _route(id)
+		T.eq([int(route.start.level), int(route.start.xp)], [wick.level, wick.xp], id)
+		for path in route.paths:
+			for step: Dictionary in route.paths[path]:
+				if step.get("join", "") == "gull":
+					T.eq([int(step.level), int(step.xp)], [gull.level, gull.xp], "%s, %s" % [id, path])
+
+
+## The game heals after a practice bout, and pays friends staying at Ada's.
+func test_the_tool_heals_after_practice_and_pays_those_at_home():
+	var sim = SIM.new()
+	sim.rng.seed = 4
+	sim.route = {"start": {"species": "wick", "level": 15}, "paths": {"p": [
+		{"join": "gull", "level": 14}, {"join": "tinclaw", "level": 13}, {"home": "tinclaw"},
+		{"fight": "spar_moss"}, {"fight": "quay_match_tide"}]}}
+	var party: Array = sim._play("p", "rushes", "casual", {})
+	sim.free()
+	T.eq(party.map(func(c): return c.species_id), ["wick", "gull", "tinclaw"])
+	T.eq(party[2].xp, 13 * 13 * 13 + BattleRules.reward(GameData.battle("quay_match_tide")))
+	T.eq(SIM.check_route({"start": {"species": "wick", "level": 15}, "paths": {"p": [{"home": "nobody"}]}}), "bad companion 'nobody' in 'p'")
 
 
 func test_trying_a_number_rejects_bad_paths():

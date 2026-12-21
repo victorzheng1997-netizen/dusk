@@ -24,6 +24,9 @@ func is_active(state: GameStateData) -> bool:
 
 ## Ground distance (x and z) from p to the box; 0 inside it.
 func distance_to_point(p: Vector3) -> float:
+	# The washhouse passage is within reach through the office wall.
+	if dlg_label == "kennel_kettle" and p.x < 2.85:
+		return INF
 	var local := to_local(p)
 	var half := size / 2.0
 	var dx := maxf(absf(local.x) - half.x, 0.0)

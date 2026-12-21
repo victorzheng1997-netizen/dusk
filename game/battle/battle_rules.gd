@@ -199,10 +199,12 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 	if battle.get("chapter", 0) == 7:
 		# A low-HP reserve can absorb fewer hits. Give it a smaller share
 		# of the increase, reaching the full share at Moss's level 14 HP.
+		# Most of the extra might comes with the first reserve, since Tug
+		# always joins before this chapter.
 		var support := 0.0
 		for reserve in r.reserves():
 			support += clampf((reserve.top - 33.0) / 12.0, 0.65, 1.0)
-		pressure = 0.80 + 0.16 * support
+		pressure = 0.80 + 0.24 * minf(support, 1.0) + 0.08 * maxf(support - 1.0, 0.0)
 		endurance = 1.0 + 0.16 * support
 	var foes: Array = battle.get("enemies", [])
 	# A visitor on its own puts up more of a fight against two.

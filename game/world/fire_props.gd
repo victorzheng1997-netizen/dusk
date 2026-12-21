@@ -11,6 +11,7 @@ const PENCIL := preload("res://art/world/props/kit_pencil.png")
 
 @onready var acting: HarbourActing = get_parent()
 @onready var room: Harbour = acting.get_parent()
+var will_page: Sprite3D
 var bag: Sprite3D
 var dish: Sprite3D
 var pencil: Sprite3D
@@ -23,6 +24,11 @@ var receiver_billboard: int
 
 func restore_receiver() -> void:
 	if is_instance_valid(receiver):
+		if receiver.get_parent() == self:
+			receiver.hide()
+			receiver.queue_free()
+			receiver = null
+			return
 		receiver.transform = cradle
 		receiver.offset = receiver_offset
 		receiver.billboard = receiver_billboard
@@ -71,19 +77,37 @@ func play(cue: String) -> void:
 			papers.rotation.z = -side * 0.24
 			papers.hide()
 			t.tween_callback(papers.show)
-		"kit_phone", "rook_phone":
+		"will":
+			var reader := room.find_npc("paper_kit")
+			if reader:
+				will_page = _prop(FILE, reader.position + Vector3(-0.66, 0.91, 0.04))
+				will_page.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+				will_page.rotation.x = -0.6
+		"file_away":
+			if will_page:
+				will_page.hide()
+		"kit_phone", "rook_phone", "pike_phone":
 			kit = room.find_npc("paper_kit")
+			if cue == "kit_phone" and not kit:
+				kit = preload("res://world/cost_stage.gd")._find_frames(room, "kit")
 			var on_call := rook if cue == "rook_phone" else kit
+			if cue == "pike_phone":
+				on_call = room.find_npc("cost_pike")
+			if not on_call:
+				return
+			side = 1.0 if on_call.facing == "right" else -1.0
 			if on_call == rook:
 				acting._hold(rook, "phone")
 			if not receiver:
-				receiver = room.get_node("World/PaperScenery/DeskReceiver")
+				receiver = room.get_node_or_null("World/PaperScenery/DeskReceiver")
+				if not receiver:
+					receiver = _prop(preload("res://art/world/props/flat_handset.png"), on_call.position)
 				cradle = receiver.transform
 				receiver_offset = receiver.offset
 				receiver_billboard = receiver.billboard
 			receiver.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 			receiver.offset = Vector2.ZERO
-			var grip := Vector3(0.02 * side, 1.28, 0.13) if on_call == rook else Vector3(-0.12 * side, 1.17, 0.16)
+			var grip := Vector3(0.02 * side, 1.28, 0.13) if on_call == rook else Vector3(0.12 * side, 1.2, 0.16)
 			receiver.position = on_call.position + grip
 			receiver.rotation.z = deg_to_rad(-62 * side if on_call == rook else 62 * side)
 			receiver.reset_physics_interpolation()

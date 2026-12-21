@@ -2,6 +2,14 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Campaign combat balance | 20 December 2026
+
+Opus corrected practice healing and story experience in the simulator, carried a party through both rescue routes and tuned Coyle, Chapter 7 reserve scaling and Tobias’s Chapter 3 and 5 matches. See the [simulation results](battle/campaign-balance.md). All 934 automated tests and all three playthroughs passed with the polish changes included.
+
+## Campaign polish after beta 1 | 20 December 2026
+
+Astra updated the staging of the calls, the hearing and Home, and made temporary lights and cameras respond to graphics changes. Evidence now includes the collar seam, the arrivals book, the Christmas card and the police receipt. Lane’s pencil cross stays on the map at the bend. The arrivals book makes one page turn, and short notices shrink back after long save warnings.
+
 ## Campaign beta 1 | 20 December 2026
 
 The first full campaign beta includes both rescue routes through Home. After Neon and Opus reviewed the campaign, Astra revised the hearing, the witness follow-up, Grace’s lead on Nell, the lesson stall and Chapter 7 scaling. Continue preserves equipped lessons. Old unpaid van saves pay Wick and Gull once because the save does not date optional recruits.

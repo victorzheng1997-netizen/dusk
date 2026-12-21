@@ -1,19 +1,19 @@
 extends RefCounted
 ## Chapter 7 battles (cost_crew, cost_van, cost_foreman, cost_coyle):
 ## route outcomes, reward parity, crew vs van difficulty, foreman partner
-## cover, Coyle focus-on-exposed orders, and playability at the Chapter 7 floor (Wick 16, Gull 15).
+## cover, Coyle focus-on-exposed orders, and playability at the Chapter 7 floor (Wick 15, Gull 14).
 
 
 func _floor_pair() -> Array:
-	return [Creature.create("wick", 16), Creature.create("gull", 15)]
+	return [Creature.create("wick", 15), Creature.create("gull", 14)]
 
 
 func _expanded_party() -> Array:
 	return [
-		Creature.create("wick", 16),
-		Creature.create("gull", 15),
-		Creature.create("breakwater", 15),
-		Creature.create("cairnram", 15),
+		Creature.create("wick", 15),
+		Creature.create("gull", 14),
+		Creature.create("breakwater", 14),
+		Creature.create("cairnram", 14),
 	]
 
 
@@ -187,3 +187,26 @@ func test_both_routes_are_winnable_for_floor_and_expanded_parties():
 				c.hp = c.max_hp()
 			var r2 := _pilot_fight(route[1], party, 7, true)
 			T.eq(r2, "won", "%s won after %s" % [route[1], route[0]])
+
+
+## Tug always joins before this chapter, so the first friend in reserve brings
+## most of the extra might, and a second adds a little more.
+func test_the_first_reserve_counts_for_most():
+	var party := _expanded_party()
+	var might := func(size): return BattleRules.create(GameData.battle("cost_coyle"), party.slice(0, size), 3).units.e0.might
+	var first: float = might.call(3) - might.call(2)
+	var second: float = might.call(4) - might.call(3)
+	T.ok(second > 0.0 and first > 2.0 * second, "first %.2f, second %.2f" % [first, second])
+
+
+## Coyle's order has to be worth stopping.
+func test_coyles_order_hits_hard_until_confront_stops_it():
+	var r := BattleRules.create(GameData.battle("cost_coyle"), _expanded_party(), 11)
+	r.can_confront = true
+	r.end_round()
+	T.ok(r.helping, "round 2 brings the order")
+	var foe: BattleRules.Unit = r.units.e0
+	var ordered: int = r.hit(foe, "lunge", r.units.p1).amount
+	r.act("rook", "confront", "none")
+	var plain: int = r.hit(foe, "lunge", r.units.p1).amount
+	T.ok(ordered >= plain * 1.5, "%d with the order, %d without" % [ordered, plain])

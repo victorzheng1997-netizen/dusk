@@ -96,11 +96,12 @@ func _air(light: OmniLight3D, glass: bool) -> void:
 	light.add_child(haze)
 
 
-func _lamp(x: float, y: float, z: float, power := 3.4) -> void:
-	var lamp := _prop("cottage_lamp", x,y,z)
+func _lamp(x: float, y: float, z: float, power := 3.4, fixture := "cottage_lamp") -> void:
+	var lamp := _prop(fixture, x,y,z)
 	lamp.shaded = false
 	lamp.modulate = Color(1.8,1.45,1)
 	var key := _light(Vector3(x,y+0.42,z+0.16), "ffb260", power, 5.4, true)
+	key.set_meta("preset_shadow", true)
 	key.shadow_enabled = Game.options.graphics != "low"
 	key.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	key.shadow_bias = 0.05

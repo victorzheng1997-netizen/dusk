@@ -135,10 +135,12 @@ kit(sheepish): Tuesday’s the one nobody wants. Could you take it?
 
 === light_home
 @card A week later
+@pose light private
 > A private call for Rook at the kennels.
 worker(neutral): I’m safe. I’ve got a room with the crew. Nobody’s come asking.
 rook(warm): I’m glad you rang. I’ve been worrying about you.
-> All six boxes on Kit’s envelope are ticked. Pip sleeps on the phone book.
+@pose light replace
+> All six boxes on Kit’s envelope are ticked. Pip has his eyes shut on the phone book.
 kit(neutral): Could you get me the number for the independent pen?
 rook(wry): It’s under his chin.
 kit(sheepish): I know. I was hoping you’d do it.
@@ -194,7 +196,7 @@ kit(guarded): Let me ask them first.
 
 === light_terms
 @pose light pip
-> Pip lifts his head. Kit slips the book out and puts her hand in its place.
+> Pip lifts his head. The book slides out from under his chin.
 @if home_open -> light_wash
 @goto light_call
 
@@ -207,7 +209,7 @@ kit(neutral): Keeping it free. In case somebody needs the weekend.
 
 === light_call
 @pose light phone
-> Kit dials the first number and waits.
+> Kit rings the first number and waits.
 kit(neutral): Hello, it’s Kit from the kennels. Is now a good time to talk about where you’d like to take your boy?
 @set home_kit
 @end
@@ -338,13 +340,13 @@ wick(comforting): No hurry.
 @goto light_leave
 
 === light_walk
-> At the turn for the quay, Wick stops and looks west. The sun’s still on Nell’s bench.
+> At the turn for the quay, Wick stops and looks west. There’s still light on the water by Nell’s bench.
 * Let Wick lead. -> light_short_path
 * Take the long way round. -> light_long_path
 
 === light_lead
-> Wick sits in the last patch of sun by the bench.
-@pose wick chin
+> Wick sits by the bench, watching the water.
+@pose light hand
 > Wick noses under Rook’s hand.
 @goto light_end
 
@@ -366,7 +368,7 @@ wick(comforting): No hurry.
 > The council has brought a long table down to the pier. The wind keeps lifting the cloth.
 harrow(neutral): Would somebody lend me a couple of those mugs? Empty ones, please.
 @pose light cups
-> Kit puts a mug on each corner. The mayor thanks her by name.
+> Kit sets the mugs together on the cloth. The mayor thanks her by name.
 kit(neutral): Before we go up there. Do you want to hear how the drops went at two?
 * Ask about the little one. -> light_animal
 * Let Kit know you’re ready. -> light_ready
@@ -389,7 +391,7 @@ kit(neutral): Come round this side. He can see us here.
 === light_opening
 harrow(solemn): You’ve all seen the names going round. I’ve had three mothers at my door before breakfast.
 harrow(solemn): I’ll give you the two names I’m prepared to stand by. Sergeant Pike arranged the damage to the pier. Coyle carried it out.
-harrow(neutral): They acted alone.
+harrow(solemn): They acted alone.
 * Step up to the table -> light_cards
 
 === light_cards
@@ -528,14 +530,16 @@ dispatch_clerk(neutral): Fourteen’s Sam Harrow. He brought the order in himsel
 @goto light_omission
 
 === light_omission
-harrow(neutral): I told you myself Sam ordered them.
+harrow(regretful): I told you myself Sam ordered them.
 * Put his signed finding beside the order. -> light_finding
 * Ask why he blamed Pike alone. -> light_alone
 
 === light_finding
+@set light_showed_finding
 @sound paper
 @pose light finding
 rook(wary): Here’s your finding. You made room for Pike’s report and the payment. Show me where you put the order.
+@pose light reverse
 > Silas turns the page over. The back is blank.
 @goto light_admit
 
@@ -545,11 +549,13 @@ pike(afraid): He told me he’d put down who was in the room.
 @goto light_admit
 
 === light_admit
+@pose light admit
 @clear score_hush
 harrow(regretful): Once I put Sam’s name on that sheet he’d have to answer for every penny that went through that office.
 rook(neutral): So you left him out.
 harrow(solemn): Yes.
 @beat 650
+@pose light reaction
 rook(grieving): That morning at Records, Sam asked if anyone had fed W42.
 rook(grieving): I remember thinking how much Ada would’ve liked Sam.
 @set light_corroborated
@@ -578,7 +584,9 @@ kit(guarded): He’s already claimed for both of them in foster homes through Fr
 > Council minutes: Coyle’s contract suspended with immediate effect. The independent pen and the veterinary practice will take over care.
 dispatch_clerk(neutral): The county inspector’s here. I’ll hand over the daybook myself.
 rook(neutral): Get a receipt for it. I’ll take her Pike’s statement and the mayor’s finding.
+@pose paper dispatch_receipt
 > The clerk slips Rook a folded receipt. One entry is underlined. The white original of ticket 318.
+@pose paper clear
 > County police open an inquiry into Sam Harrow, Mayor Harrow and Sergeant Pike.
 @set light_vote
 @end
@@ -596,7 +604,7 @@ kit(neutral): Give me a hand with this end. I want them to see his face from the
 @end
 
 === light_custody
-> Coyle and a county officer are in the launch to the ferry. The bag of books is tucked against the rail.
+> Coyle and a county officer in a peaked cap are in the launch to the ferry. The bag of books is tucked against the rail.
 kit(sad): At two this morning I knew exactly what I was going to say to him.
 rook(concerned): Do you want me to stay till he’s gone?
 kit(neutral): Please.

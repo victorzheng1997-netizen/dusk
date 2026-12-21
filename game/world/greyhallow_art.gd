@@ -2,7 +2,7 @@ extends RefCounted
 ## A local environment per set. The opening reuses rooms at different times
 ## of day and the quality switch can swap the environment while walking.
 static func dress(room: Harbour) -> void:
-	if ChapterTwo.active(Game.state) or room.map_id in ChapterTwo.MAPS:
+	if room.map_id in ChapterTwo.MAPS or (ChapterTwo.active(Game.state) and room.map_id not in ChapterTwo.REUSED):
 		return
 	var grade := room.get_node("Grade/Rect") as ColorRect
 	grade.material = grade.material.duplicate()
@@ -57,6 +57,8 @@ static func surrounds(room: Node3D, place: String) -> void:
 			_prop(set_root, "cannery_tins", Vector3(4.65, 0, -2.41))
 		"city_walk":
 			# Keep the lane to the bus shelter clear between the garden walls.
+			for i in [-19,-17,-15,-13,-11,-3,-1,1,3,5,7,9,11,13,15,17]:
+				_prop(set_root, "tuft_a" if i % 3 else "flowers_a", Vector3(i,0,5.48 + 0.16*sin(i)), true)
 			for x in [-17.5, -11.3, 6.6, 14.7]:
 				_prop(set_root, "tree_a", Vector3(x, 0, 7.9), true)
 				_prop(set_root, "gorse", Vector3(x + 0.5, 0, 5.75), true)
@@ -75,7 +77,7 @@ static func surrounds(room: Node3D, place: String) -> void:
 			_prop(set_root, "bush", Vector3(4.12, 0, -4.6), true)
 			_prop(set_root, "lobster_pots", Vector3(11.26, 0, -3.71))
 		"marsh":
-			for x in [-17.7, -12.4, 3.1, 11.3, 23.0]:
+			for x in [-17.7, -12.4, 3.1, 11.3, 22.2, 23.0, 23.8]:
 				_prop(set_root, "marsh_reed_b", Vector3(x, -0.43, 7.6), true)
 				_prop(set_root, "marsh_reed_a", Vector3(x + 0.85, -0.43, 7.95), true)
 		"cannery":

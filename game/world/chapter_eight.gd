@@ -133,6 +133,7 @@ static func setup(room: Harbour) -> void:
 			sun.rotation_degrees = Vector3(-22, -55, 0)
 			sun.light_color = Color("ffb561")
 			sun.light_energy = 2.55
+			sun.set_meta("preset_shadow", true)
 			sun.shadow_enabled = Game.options.graphics != "low"
 			sun.directional_shadow_max_distance = 38.0
 			stage.add_child(sun)
@@ -145,8 +146,14 @@ static func setup(room: Harbour) -> void:
 				Stage._person(room, "CouncilPike", "", "pike", PIER + Vector3(2.40, 0, -0.45), "left", "pike")
 				Stage._person(room, "CouncilFerris", "", "ferris", PIER + Vector3(-1.55, 0, -1.15), "right", "ferris")
 				Stage._person(room, "CouncilClerk", "", "dispatch_clerk", PIER + Vector3(-0.45, 0, -1.55), "right", "dispatch_clerk")
-				var table := Stage._prop(Stage._ensure_stage(room), "Table", "cannery_desk", PIER + Vector3(0.94, 0, -0.3))
-				table.scale = Vector3.ONE * 0.55
+				var table := Stage.Fixtures.new()
+				table.name = "Table"
+				Stage._ensure_stage(room).add_child(table)
+				table.position = PIER + Vector3(1.17, 0, -0.3)
+				table.scenery = table
+				table._table(0, 0, 1.9)
+				table._box(Vector3(0,0.84,0), Vector3(1.94,0.03,1.12), "whitewash", "a8b6be")
+				table._box(Vector3(0,0.7,0.56), Vector3(1.94,0.29,0.03), "whitewash", "91a6af")
 			"light_landing":
 				var stage := Stage._ensure_stage(room)
 				for path in ["Props/GullBoat", "Props/LampGate", "GullScene/Guide"]:
@@ -167,16 +174,19 @@ static func before(room: Harbour, label: String) -> void:
 			room.acting._ghost_posts(2.0, 6.9, PIER.z)
 			if Game.state.has_flag("light_opened"):
 				pose(room, "cups")
+			Shot._place(room.rook, PIER + Vector3(-1, 0, 0.15), "right")
+			Shot._hold_wick(room, PIER + Vector3(-1.9, 0, 0.45), "right", "sit")
+			Shot._frame(room, PIER + Vector3(0.2, 0.25, -0.6), 25, 19, true)
+			Stage._hold(room, "light_check", "")
 			if Game.state.has_flag("light_kit"):
 				pose(room, "statement")
 			if Game.state.has_flag("light_ticket"):
 				pose(room, "timber")
-			Shot._place(room.rook, PIER + Vector3(-1, 0, 0.15), "right")
-			Shot._hold_wick(room, PIER + Vector3(-1.9, 0, 0.45), "right", "sit")
-			Shot._frame(room, PIER + Vector3(0.2, 0.25, -0.6), 25, 19, true)
-			Stage._hold(room, "light_check", "hesitate")
 			if Game.state.has_flag("light_corroborated"):
-				pose(room, "finding")
+				if Game.state.has_flag("light_showed_finding"):
+					pose(room, "finding")
+					pose(room, "reverse")
+				pose(room, "reaction")
 		"light_posters", "light_custody":
 			room.acting._ghost_posts(18.0, 23.0, -0.2)
 			Shot._place(room.rook, FERRY + Vector3(-1, 0, 0.15), "right")
@@ -192,7 +202,9 @@ static func before(room: Harbour, label: String) -> void:
 			var pip := Stage._person(room, "DeskPip", "", "pip", Vector3(6.6, 0.85, -2.15), "left", "pip")
 			pip.collision_layer = 0
 			pip.set_physics_process(false)
+			pip._sprite.pixel_size = WorldScale.px(0.48)
 			pip.set_pose("hide")
+			Shot._frame(room, Vector3(6.13,0.32,-1.82), 25, 13, true)
 		"light_grace":
 			room.acting._ghost_posts(-4.8, -2, BENCH.z)
 			Shot._place(room.rook, BENCH + Vector3(0.7, 0, 0.32), "left")
@@ -220,7 +232,7 @@ static func before(room: Harbour, label: String) -> void:
 			Stage._prop(stage, "Promise", offer, Vector3(-4.88, 0.84, 1.05))
 			if Game.state.has_flag("home_money"):
 				Stage._prop(stage, "Phone", "flat_phone", Vector3(-3.59, 0.84, 0.86))
-			Shot._frame(room, Vector3(-4.85, 0.38, 1.25), 28, 17, true)
+			Shot._frame(room, Vector3(-4.32, 0.38, 1.25), 28, 17, true)
 		"light_walk":
 			room.rook.face_toward(room.rook.global_position + Vector3.LEFT)
 		"light_finish":
@@ -237,25 +249,52 @@ static func before(room: Harbour, label: String) -> void:
 ## The hull masks the passengers' feet. Only stage them during the shot.
 static func _launch(room: Harbour) -> void:
 	var stage := Stage._ensure_stage(room)
-	var at := FERRY + Vector3(1.3, -0.58, 2.86)
+	var at := FERRY + Vector3(0.84, -0.86, 3.77)
 	var boat := Stage._prop(stage, "Launch", "moored_boat", at)
 	boat.scale = Vector3.ONE * 0.83
 	Stage._prop(boat, "Books", "case_shut", Vector3(1.18, 0.92, -0.08))
-	# Show the uniform from behind so the escort has no named character's face.
-	for row in [["FerryCoyle", "coyle", 0.4, "right"], ["Escort", "pike", -0.55, "up"]]:
+	# Use the same cap as the slip officer so the escort reads separately from Pike on shore.
+	for row in [["FerryCoyle", "coyle", 0.4, "right"], ["Escort", "driver", -0.55, "right"]]:
 		var actor := Stage._person(room, row[0], "", row[1], at + Vector3(row[2], 0.12, -0.28), row[3], "")
 		actor.collision_layer = 0
 		actor.set_physics_process(false)
-	Shot._frame(room, FERRY + Vector3(0.45, 0.1, 1.25), 24, 21, true)
+	Shot._frame(room, FERRY + Vector3(0.45, 0.06, 1.94), 26, 22, true)
 
 
 static func pose(room: Harbour, cue: String) -> void:
 	match cue:
+		"private":
+			room.acting._face(room.rook, "left")
+			room.acting.props("rook_phone")
+			Shot._frame(room, Vector3(6.05, 0.43, -1.56), 23, 12, false)
+		"replace":
+			room.acting.props("hang")
+			room.acting._face(room.rook, "right")
+			room.rook.set_pose("")
+			Shot._frame(room, Vector3(6.13, 0.32, -1.82), 25, 13, false)
+		"admit":
+			Shot._frame(room, PIER + Vector3(1.28, 0.85, -1.05), 17, 8.8, false)
+		"reaction":
+			Stage._hold(room, "light_check", "")
+			Shot._frame(room, PIER + Vector3(-0.42, 0.45, 0.0), 21, 11.8, false)
+		"hand":
+			room.acting._hold(room.rook, "pet")
+			room.acting._hold(room.wick, "chin")
 		"save":
 			Game.autosave()
 		"cups":
-			var cups := Stage._prop(Stage._ensure_stage(room), "Cups", "tea_pair", PIER + Vector3(1.55, 0.75, -0.24))
+			var cups := Stage._prop(Stage._ensure_stage(room), "Cups", "tea_pair", PIER + Vector3(0.66, 0.90, -0.25))
 			cups.scale = Vector3.ONE * 0.52
+		"reverse":
+			var stage := Stage._ensure_stage(room)
+			var finding := stage.get_node_or_null("Finding") as Sprite3D
+			if finding:
+				finding.hide()
+				var back := Stage.Fixtures.new()
+				back.name = "Reverse"
+				stage.add_child(back)
+				back.scenery = back
+				back._box(finding.position + Vector3(0, 0.01, -0.12), Vector3(0.32, 0.012, 0.36), "whitewash", "ead8bc")
 		"paper":
 			var record := Stage._ensure_stage(room).get_node_or_null("Record") as Sprite3D
 			if record:
@@ -266,6 +305,8 @@ static func pose(room: Harbour, cue: String) -> void:
 			if mayor:
 				mayor.set_pose("adjust")
 		"vote":
+			Shot._frame(room, PIER + Vector3(0.2,0.25,-0.6), 25, 19, false)
+			Stage._hold(room, "light_check", "")
 			var mayor := room.get_node_or_null("Npcs/CouncilMayor") as Npc
 			if mayor:
 				mayor.set_pose("adjust")
@@ -274,7 +315,7 @@ static func pose(room: Harbour, cue: String) -> void:
 			if ferris:
 				room.acting._frames(room.acting._track(ferris), ferris, ["downcast", "stop", ""], 0.42)
 		"sleepers":
-			Shot._frame(room, Vector3(-4.9, 0.22, 1.91), 26, 15, false)
+			Shot._frame(room, Vector3(-4.48, 0.22, 1.91), 26, 15, false)
 		"ticks":
 			var gull := room.get_node_or_null("Npcs/TinGull") as Npc
 			if gull:
@@ -290,28 +331,31 @@ static func pose(room: Harbour, cue: String) -> void:
 			back.tween_property(room.wick, "position:x", BENCH.x + 0.16, 0.5)
 			back.tween_callback(room.wick.set_pose.bind("sit"))
 		"dusk":
+			Shot._frame(room, BENCH + Vector3(0, 0, 4.55), 29, 24, false)
 			var sun := Stage._ensure_stage(room).get_node_or_null("LastLight") as DirectionalLight3D
 			if sun:
 				sun.create_tween().tween_property(sun, "light_energy", 0.0, 1.2)
 		"wake":
-			Shot._frame(room, Vector3(-5.35, 0.3, 1.8), 23, 16, false)
+			Shot._frame(room, Vector3(-4.61, 0.3, 1.8), 23, 16, false)
 			var wake := room.acting._track(room.wick)
 			room.acting._frames(wake, room.wick, ["peek", "listen", "sniff"], 0.25)
 			wake.tween_property(room.wick, "position", room.rook.position + Vector3(0.8, 0, 0.15), 0.32)
 		"statement", "timber", "finding":
-			var at := PIER + Vector3(0.8, 0.85, -0.25)
+			var at := PIER + Vector3(0.97, 0.87, -0.14)
 			var page: String = {"statement": "van_manifest", "timber": "transport_tag", "finding": "council_finding"}[cue]
 			var sheet := Stage._prop(Stage._ensure_stage(room), "Finding" if cue == "finding" else "Record", page,
 					at + Vector3(0.45 if cue == "finding" else -0.34, 0, 0))
-			sheet.scale = Vector3.ONE * (2.0 if cue == "timber" else 1.3)
+			sheet.rotation.x = -1.18
 			var mayor := room.get_node_or_null("Npcs/CouncilMayor") as Npc
 			if mayor:
 				mayor.set_pose("notes" if cue == "finding" else "open")
-			Shot._frame(room, PIER + Vector3(0.45, 0.4, -0.5), 25, 16.5, false)
+			Shot._frame(room, PIER + Vector3(0.38, 0.55, -0.36), 36 if cue == "statement" else 21, 12 if cue == "statement" else 14, false)
 		"phone", "kit", "pip":
 			var kit := Stage._find_frames(room, "kit")
 			if kit:
-				kit.set_pose("dial" if cue == "phone" else "fidget")
+				kit.set_pose("")
+				if cue == "phone":
+					room.acting.props("kit_phone")
 			var pip := Stage._find_frames(room, "pip")
 			if pip and cue == "pip":
 				pip.set_pose("show")
@@ -345,7 +389,7 @@ static func pose(room: Harbour, cue: String) -> void:
 				Shot._place(kit, FERRY + Vector3(1.96, 0, 0.08), "left")
 			Shot._frame(room, FERRY + Vector3(1.18, 0.12, 0), 21, 16, false)
 			room.acting._hold(room.rook, "reach")
-			Stage._hold(room, "light_landing", "fidget")
+			Stage._hold(room, "light_landing", "take")
 		"ferry":
 			var boat := Stage._ensure_stage(room).get_node_or_null("Launch") as Sprite3D
 			if boat:
@@ -356,7 +400,7 @@ static func pose(room: Harbour, cue: String) -> void:
 			var kit := room.find_npc("light_landing")
 			if kit:
 				kit.face_direction(Vector2.RIGHT)
-				kit.set_pose("hesitate")
+				kit.set_pose("")
 
 
 static func after(room: Harbour, label: String) -> Array:

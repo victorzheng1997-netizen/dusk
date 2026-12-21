@@ -2,16 +2,30 @@
 	"name": "Chapter 7",
 	"start": {"species": "wick", "level": 15, "xp": 3858},
 	"paths": {
-		"Minimal floor (Alert the crew)": [
+		"Just Wick and Gull (Alert the crew)": [
 			{"join": "gull", "level": 14, "xp": 2926},
 			{"fight": "cost_crew"},
-			{"heal": true},
+			{"heal": "Kit counts the six"},
 			{"fight": "cost_foreman"}
 		],
-		"Minimal floor (Follow the van)": [
+		"With Tug, who always joins (Alert the crew)": [
+			{"join": "gull", "level": 14, "xp": 2926},
+			{"join": "breakwater", "level": 14},
+			{"fight": "cost_crew"},
+			{"heal": "Kit counts the six"},
+			{"fight": "cost_foreman"}
+		],
+		"Just Wick and Gull (Follow the van)": [
 			{"join": "gull", "level": 14, "xp": 2926},
 			{"fight": "cost_van", "confront": false},
-			{"heal": true},
+			{"heal": "Kit counts the six"},
+			{"fight": "cost_coyle"}
+		],
+		"With Tug, who always joins (Follow the van)": [
+			{"join": "gull", "level": 14, "xp": 2926},
+			{"join": "breakwater", "level": 14},
+			{"fight": "cost_van", "confront": false},
+			{"heal": "Kit counts the six"},
 			{"fight": "cost_coyle"}
 		],
 		"With Tug and Moss (Alert the crew)": [
@@ -19,7 +33,7 @@
 			{"join": "breakwater", "level": 14},
 			{"join": "cairnram", "level": 14},
 			{"fight": "cost_crew"},
-			{"heal": true},
+			{"heal": "Kit counts the six"},
 			{"fight": "cost_foreman"}
 		],
 		"With Tug and Moss (Follow the van)": [
@@ -27,7 +41,7 @@
 			{"join": "breakwater", "level": 14},
 			{"join": "cairnram", "level": 14},
 			{"fight": "cost_van", "confront": false},
-			{"heal": true},
+			{"heal": "Kit counts the six"},
 			{"fight": "cost_coyle"}
 		],
 		"With Haarmoth and Reedveil (Alert the crew)": [
@@ -35,7 +49,7 @@
 			{"join": "haarmoth", "level": 13},
 			{"join": "reedveil", "level": 13},
 			{"fight": "cost_crew"},
-			{"heal": true},
+			{"heal": "Kit counts the six"},
 			{"fight": "cost_foreman"}
 		],
 		"With Haarmoth and Reedveil (Follow the van)": [
@@ -43,7 +57,7 @@
 			{"join": "haarmoth", "level": 13},
 			{"join": "reedveil", "level": 13},
 			{"fight": "cost_van", "confront": false},
-			{"heal": true},
+			{"heal": "Kit counts the six"},
 			{"fight": "cost_coyle"}
 		]
 	}

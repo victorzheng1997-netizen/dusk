@@ -1,16 +1,16 @@
 {
 	"name": "Chapter 3",
-	"start": {"species": "wick", "level": 15},
+	"start": {"species": "wick", "level": 15, "xp": 3858},
 	"paths": {
 		"Wick and Gull on West Road and the marsh bank": [
-			{"join": "gull", "level": 14},
+			{"join": "gull", "level": 14, "xp": 2926},
 			{"fight": "west_road_wall"},
 			{"rest": "the kennel kettle"},
 			{"fight": "spar_moss"},
 			{"fight": "quay_match_tide"}
 		],
 		"Four companions on West Road and the marsh bank": [
-			{"join": "gull", "level": 14},
+			{"join": "gull", "level": 14, "xp": 2926},
 			{"join": "tinclaw", "level": 14},
 			{"join": "haarmoth", "level": 14},
 			{"fight": "west_road_wall"},

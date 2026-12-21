@@ -14,6 +14,7 @@ uniform float speed = 1.0;
 // turns (0 = steady). The beam flares as it sweeps past the viewer.
 uniform sampler2D glow : source_color, filter_nearest, hint_default_black;
 uniform float glow_energy = 0.0;
+uniform bool daylight_panes = false;
 uniform float pulse_speed = 0.0;
 // Bright pixels of the sprite itself glow (lantern glass on a string).
 uniform float self_glow = 0.0;
@@ -77,6 +78,11 @@ void vertex() {
 void fragment() {
 	vec4 c = texture(tex, UV);
 	ALBEDO = c.rgb * COLOR.rgb;
+	if (daylight_panes) {
+		// Reuse the window mask so only glass reflects the cooler sky.
+		float pane = smoothstep(0.015, 0.3, texture(glow, UV).r);
+		ALBEDO = mix(ALBEDO, vec3(0.35, 0.48, 0.55) * (0.35 + c.r), pane * 0.87);
+	}
 	ALPHA = c.a * COLOR.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ROUGHNESS = 1.0;
