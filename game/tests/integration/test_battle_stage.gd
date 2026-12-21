@@ -223,6 +223,17 @@ func test_battle_audio_covers_learnsets_and_routes_to_effects():
 	_h.free()
 
 
+## Two moves with one sound blur together. Every move brings its own.
+func test_every_move_has_its_own_sound():
+	var used := {}
+	for id: String in GameData._table("moves"):
+		var clip: AudioStreamWAV = BattleFoley.CLIPS.get(id)
+		T.ok(clip != null, id + " has a sound")
+		if clip:
+			T.ok(not used.has(clip.resource_path), "%s sounds like %s" % [id, used.get(clip.resource_path, "")])
+			used[clip.resource_path] = id
+
+
 ## Enemies call as the fight opens and the first friend answers.
 func test_creatures_call_out_in_their_own_voices():
 	for id: String in GameData._table("species"):
@@ -379,7 +390,7 @@ func test_bold_moves_have_their_own_art_and_clear_up_after_themselves():
 	await _stage.enter("lad_quay", {"p0": "wick", "p1": "gull"}, {"e0": "bellfry", "e1": "tinclaw"})
 	var wick: BattleFighter = _stage.fighters.p0
 	for move: String in own:
-		T.ok(BattleFoley.CLIPS[move].resource_path.ends_with({"drowse": "thick_fog"}.get(move, move) + ".wav"), move)
+		T.ok(BattleFoley.CLIPS[move].resource_path.ends_with(move + ".wav"), move)
 		var most := [0, 1.0]
 		var sample := func():
 			most[0] = maxi(most[0], _moving([own[move]]).size())

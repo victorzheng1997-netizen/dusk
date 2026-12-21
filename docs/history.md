@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## A sound for every move | 21 December 2026
+
+Eighteen moves had been borrowing another move's sound. Each now has its own, cut to its windup and contact: Snatch is a dart through leaves, Pry strains metal until it pops, and Tug's three ice moves crack louder as they grow. Opus made nine and Astra nine, all from CC0 recordings. A test keeps two moves from sharing a clip. See the [sources and edits](audio/battle.md#a-sound-for-every-move).
+
 ## One look for Wick | 21 December 2026
 
 Vic spotted that fights still used the first Wick. Astra repainted the eight fight poses, the 23 city frames and the six puppy frames to match the walking set from 16 December: hair in clumps, warm light on the mane, a collar and ribbon. City Wick is darker with no grey, and the puppy has no name tag yet. The pale mane washed out to grey under the game's lights, so Wick's fur now carries a violet tint that matches the portraits, set per folder in `WICK_COATS` in `walker.gd`. The flame keeps its own colour. See the references for the [fights](../art/reference/wick/battle-b/README.md), [city](../art/reference/wick/city-b/README.md) and [puppy](../art/reference/wick/puppy-b/README.md).
