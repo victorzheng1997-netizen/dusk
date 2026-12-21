@@ -152,7 +152,7 @@ listed here, people and models alike.
 
 ## Original score
 
-- GPT-6.3 Astra composed Dusk, Harbour, City, Inquiry and Behind the Gate, built the MIDI
+- GPT-6.3 Astra composed Dusk, Harbour, City, Inquiry, What We Knew and Behind the Gate, built the MIDI
   renderer and integrated the score with the game.
 - Claude Opus 5.5 composed Ada, Farewell, Against the Tide and the three short pieces after a fight.
   New friend quotes Neon's Wick.
@@ -178,6 +178,7 @@ listed here, people and models alike.
 - Wolfgang_, [Regret](https://opengameart.org/content/regret-short-emotional-piano), 2020. The source WAV credits Ted Kerr. Two piano excerpts accompany Wick's bus memory, the farewell and the skyline.
 - RandomMind, [Sea and river wave sounds](https://opengameart.org/content/sea-and-river-wave-sounds), 2019. The recording of the Vistula forms the water loop.
 - Fantozzi and qubodup, [Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone). Rubberduck, [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2). Kenney Vleugels, [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects). The last two also make the [menu sounds](docs/audio/menus.md).
+- Creature calls from CC0 recordings by Mrthenoronha, SecureSubset, craigsmith, TurboFool, iwanPlays, D.jones, saha213131, RICHERlandTV, Garuda1982, JarredGibb, v23, egomassive, shyguy014, ffdown, inspire153, fthgurdy, Diim_1 and rubberduck. See each [source and edit](docs/audio/calls.md).
 - bonebrah, [Dog Growl](https://opengameart.org/content/dog-growl), 2023. Rango Mango, [Solo Seagull Sound Effects](https://opengameart.org/content/solo-seagull-sound-effects), 2019. Their clips voice Low Growl and Mourning Cry.
 - Aeonemi, [Creepy church bell.mp3](https://freesound.org/people/Aeonemi/sounds/180329/).
   pnwheeler, [Diesel bus pulling away](https://freesound.org/people/pnwheeler/sounds/831721/).

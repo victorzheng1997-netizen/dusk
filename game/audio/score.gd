@@ -8,6 +8,8 @@ const FAREWELL := preload("res://audio/music/farewell.ogg")
 const CITY := preload("res://audio/music/city.ogg")
 const HARBOUR := preload("res://audio/music/harbour.ogg")
 const INQUIRY := preload("res://audio/music/inquiry.ogg")
+## The case from Chapter 5 on, when it stops being about paperwork.
+const DEEP := preload("res://audio/music/deep.ogg")
 const BATTLE := preload("res://audio/music/battle.ogg")
 ## Fights with their own music name it in battles.json ("music"). Gate is for
 ## the people in Rook's way, Tide for the two who end Chapter 7.
@@ -55,7 +57,7 @@ static func theme(id: String, state: GameStateData) -> AudioStreamOggVorbis:
 		"chapel", "last_bus": return FAREWELL
 		"city_walk", "fire_city": return CITY
 		"inn": return TAPROOM
-		"marsh", "marsh_road", "west_road", "practice", "records": return INQUIRY
+		"marsh", "marsh_road", "west_road", "practice", "records": return _case(state)
 		"kennels": return ADA
 		"marsh_pen", "feed_room": return WICK
 		"barney_home", "kit_home", "vale_home": return HOME
@@ -76,6 +78,10 @@ static func _house(state: GameStateData) -> AudioStreamOggVorbis:
 	return HOME if state.has_flag("homecoming") else null
 
 
+static func _case(state: GameStateData) -> AudioStreamOggVorbis:
+	return DEEP if state.has_flag("chapter_four_done") else INQUIRY
+
+
 ## The last chapter on the quay. The case until the council votes, then the
 ## funeral's tune for Grace and Nell's bench. The walk home is the homecoming
 ## again, this time with someone to come home to.
@@ -85,7 +91,7 @@ static func _quay(state: GameStateData) -> AudioStreamOggVorbis:
 	if state.has_flag("home_kit") and not state.has_flag("home_memorial"):
 		return FAREWELL
 	if state.has_flag("light_started") and not state.has_flag("light_vote"):
-		return INQUIRY
+		return _case(state)
 	return HARBOUR
 
 

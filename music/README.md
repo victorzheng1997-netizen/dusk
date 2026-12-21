@@ -1,7 +1,7 @@
 # Dusk score
 
 The MIDI files here are editable arrangements. The game plays stereo Vorbis
-loops in [game/audio/music](../game/audio/music). All fourteen loops share the
+loops in [game/audio/music](../game/audio/music). All fifteen loops share the
 Music volume control. A short piano cue takes the foreground for the bus
 memory and skyline. The flat falls quiet before the late call.
 
@@ -13,6 +13,7 @@ memory and skyline. The flat falls quiet before the late call.
 | 0:36 | [City](city.mid) | The walk home | Clarinet, guitar and bass |
 | 0:48 | [Harbour](harbour.mid) | Greyhallow quay | Accordion and flute |
 | 1:00 | [Inquiry](inquiry.mid) | Marsh | Plucked strings and clarinet |
+| | [What We Knew](deep.mid) | The case from Chapter 5 on: the marsh, the roads, the practice, County Records and the council | Inquiry's first question on a low bassoon, twice as slow, with Ada's motif in the middle |
 | 1:12 | [Battle](battle.mid) | Wild creatures, sparring and everyday fights | Wick's melody in a faster arrangement |
 | 1:24 | [Farewell](farewell.mid) | Return, churchyard and chapel | Ada's theme in B minor |
 
@@ -63,4 +64,4 @@ and sets a fixed gain per track to preserve phrase dynamics.
 
 The [recording credits](recordings.txt) include source links, edits and
 license details. These four tracks ship as Ogg files and are independent
-of the MIDI renderer. The ten original themes remain in the game.
+of the MIDI renderer. The eleven original themes remain in the game.

@@ -52,6 +52,26 @@ const CLIPS := {
 	"impact_strong": preload("res://audio/battle/impact_strong.wav"),
 	"impact_weak": preload("res://audio/battle/impact_weak.wav"),
 	"faint": preload("res://audio/battle/faint.wav"),
+	# What each creature sounds like (docs/audio/calls.md).
+	"call_wick": preload("res://audio/calls/wick.wav"),
+	"call_tinclaw": preload("res://audio/calls/tinclaw.wav"),
+	"call_drownbell": preload("res://audio/calls/drownbell.wav"),
+	"call_haarmoth": preload("res://audio/calls/haarmoth.wav"),
+	"call_gull": preload("res://audio/calls/gull.wav"),
+	"call_kilnback": preload("res://audio/calls/kilnback.wav"),
+	"call_fenlure": preload("res://audio/calls/fenlure.wav"),
+	"call_cairnram": preload("res://audio/calls/cairnram.wav"),
+	"call_thistlehop": preload("res://audio/calls/thistlehop.wav"),
+	"call_bellfry": preload("res://audio/calls/bellfry.wav"),
+	"call_rivetusk": preload("res://audio/calls/rivetusk.wav"),
+	"call_briarhound": preload("res://audio/calls/briarhound.wav"),
+	"call_sootmouse": preload("res://audio/calls/sootmouse.wav"),
+	"call_cindermoor": preload("res://audio/calls/cindermoor.wav"),
+	"call_steamussel": preload("res://audio/calls/steamussel.wav"),
+	"call_reedveil": preload("res://audio/calls/reedveil.wav"),
+	"call_roseshore": preload("res://audio/calls/roseshore.wav"),
+	"call_maplebur": preload("res://audio/calls/maplebur.wav"),
+	"call_breakwater": preload("res://audio/calls/breakwater.wav"),
 }
 
 ## Hits and faints land on top of a move and always play to the end.

@@ -15,7 +15,7 @@ RATE = 44100
 PPQ = 480
 TRACKS = dict(dusk='coast', harbour='coast', inquiry='coast', city='coast',
               ada='ada', farewell='ada', wick='wick', battle='wick',
-              gate='gate', tide='tide',
+              gate='gate', tide='tide', deep='deep',
               win='jingles', win_big='jingles', friend='jingles')
 ONCE = ('win', 'win_big', 'friend')  # These end. Everything else loops.
 
@@ -36,7 +36,7 @@ class Score:
         header = midi.add_track(name)
         meter = (6, 8) if name == 'harbour' else (12, 8) if name == 'tide' else (3, 4) if name in ('city', 'wick', 'ada', 'friend') else (4, 4)
         header.append(mido.MetaMessage('time_signature', numerator=meter[0], denominator=meter[1]))
-        header.append(mido.MetaMessage('key_signature', key='Dm' if name == 'tide' else 'Bm' if name in ('battle', 'inquiry', 'farewell', 'gate') else 'D'))
+        header.append(mido.MetaMessage('key_signature', key='Dm' if name == 'tide' else 'Bm' if name in ('battle', 'inquiry', 'farewell', 'gate', 'deep') else 'D'))
         header.append(mido.MetaMessage('set_tempo', tempo=mido.bpm2tempo(self.bpm)))
         header.append(mido.MetaMessage('end_of_track', time=self.end))
         channels = iter(i for i in range(16) if i != 9)

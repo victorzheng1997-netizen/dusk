@@ -7,6 +7,8 @@ extends Node3D
 
 signal pose_reached(pose: String)
 
+## Between one creature's call and the next as a fight opens.
+const GREET_GAP := 0.55
 const WINDUP := 0.16
 const FLIGHT := 0.4
 const LUNGE := 0.22
@@ -204,6 +206,7 @@ func arrive(id: String, species: String) -> void:
 	t.tween_callback(f.set_pose.bind("idle"))
 	await t.finished
 	_scuff(f, f.forward, 4)
+	call_out(id)
 
 
 func depart(id: String) -> void:
@@ -243,6 +246,7 @@ func send_in(from: String, id: String, species: String) -> void:
 	step.parallel().tween_property(arriving.ink, "shader_parameter/dissolve", 0.0, 0.24)
 	await step.finished
 	_scuff(arriving, arriving.forward, 3)
+	call_out(id)
 	arriving.set_physics_process(true)
 	_clear_the_view()
 	pose_reached.emit("sent_" + species)
@@ -488,10 +492,28 @@ func hurt(who: String, source: String, lost := 0.17, mult := 1.0) -> void:
 	await t.finished
 
 
+## A creature's own voice, if it is still standing there.
+func call_out(who: String, gain := 0.0, pitch := 1.0) -> void:
+	var s: BattleFighter = fighters.get(who)
+	if s and s.visible:
+		_sounds.play_cue("call_" + s.species, gain, pitch)
+
+
+## The other side calls as the fight opens and Rook's first friend answers.
+func greet(foes: Array, friend: String) -> void:
+	var t := create_tween()
+	for who: String in foes:
+		t.tween_callback(call_out.bind(who))
+		t.tween_interval(GREET_GAP)
+	t.tween_interval(0.15)
+	t.tween_callback(call_out.bind(friend))
+
+
 func faint(who: String) -> void:
 	var s: BattleFighter = fighters.get(who)
 	if not s or not s.visible:
 		return
+	call_out(who, -5.0, 0.84)
 	_sounds.play_cue("faint")
 	Controls.rumble("heavy")
 	come_down(who)
@@ -518,6 +540,7 @@ func rise(who: String) -> void:
 	s.position = s.home
 	s.covering = false
 	s.show()
+	call_out(who, -3.0)
 	s.set_pose("idle")
 
 

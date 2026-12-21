@@ -230,6 +230,7 @@ func _wick_says(t: String) -> bool:
 func _introduce() -> void:
 	var names := rules.foes().map(func(u): return hud.name_of(u.id))
 	var boss := _boss()
+	stage.greet(rules.foes().map(func(u): return u.id), "p0")
 	if rules.spar:
 		await hud.say("%s want%s a game." % [" and ".join(names), "s" if names.size() == 1 else ""], "e0")
 	elif boss != "":

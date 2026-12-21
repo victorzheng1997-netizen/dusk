@@ -223,6 +223,36 @@ func test_battle_audio_covers_learnsets_and_routes_to_effects():
 	_h.free()
 
 
+## Enemies call as the fight opens and the first friend answers.
+func test_creatures_call_out_in_their_own_voices():
+	for id: String in GameData._table("species"):
+		var clip: AudioStreamWAV = BattleFoley.CLIPS.get("call_" + id)
+		T.ok(clip != null and clip.get_length() > 0.3 and clip.get_length() < 1.4, id)
+	_load()
+	await _stage.enter("lad_quay", {"p0": "wick", "p1": "gull"}, {"e0": "tinclaw", "e1": "bellfry"})
+	var tree := Engine.get_main_loop() as SceneTree
+	var heard := []
+	var listen := func():
+		for cue: String in _stage._sounds._cue.values():
+			if cue.begins_with("call_") and not cue in heard:
+				heard.append(cue)
+	tree.process_frame.connect(listen)
+	_stage.greet(["e0", "e1"], "p0")
+	await tree.create_timer(1.6).timeout
+	T.eq(heard, ["call_tinclaw", "call_bellfry", "call_wick"])
+	await _stage.send_in("p1", "p2", "cairnram")
+	await tree.process_frame
+	T.ok("call_cairnram" in heard, "a friend calls as it comes in")
+	await _stage.faint("e0")
+	for voice: AudioStreamPlayer in _stage._sounds.get_children():
+		voice.stop()
+	_stage.call_out("e0")
+	T.ok(not _stage._sounds.get_children().any(func(v): return v.playing), "nobody calls after going down")
+	tree.process_frame.disconnect(listen)
+	await _stage.exit()
+	_h.free()
+
+
 func _moving(kinds: Array) -> Array:
 	var seen := []
 	for child in _stage._fx.get_children():

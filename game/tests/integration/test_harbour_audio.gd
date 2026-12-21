@@ -137,7 +137,7 @@ const Score := preload("res://audio/score.gd")
 
 func test_all_arrangements_are_long_form_and_loop_privately():
 	for piece in [Score.TITLE, Score.ADA, Score.WICK, Score.FAREWELL, Score.CITY,
-			Score.HARBOUR, Score.INQUIRY, Score.BATTLE, Score.FIGHTS.gate, Score.FIGHTS.tide]:
+			Score.HARBOUR, Score.INQUIRY, Score.DEEP, Score.BATTLE, Score.FIGHTS.gate, Score.FIGHTS.tide]:
 		T.ok(piece.get_length() > 60.0 and not piece.loop, piece.resource_path)
 	# Catch placeholders, clipped downloads and the full taproom track instead of the loop.
 	for entry in [[Score.HOME, 266.17], [Score.CANNERY, 583.82], [Score.OFFICE, 180.44], [Score.TAPROOM, 57.73]]:
@@ -174,7 +174,9 @@ func test_every_approved_piece_has_a_place():
 		["city_flat", opening, Score.ADA], ["last_bus", opening, Score.FAREWELL],
 		["churchyard", [], Score.FAREWELL], ["chapel", [], Score.FAREWELL],
 		["harbour", [], Score.HARBOUR],
-		["harbour", later + ["light_started"], Score.INQUIRY],
+		["harbour", later + ["chapter_four_done", "light_started"], Score.DEEP],
+		["records", later + ["chapter_four_done"], Score.DEEP],
+		["practice", later, Score.INQUIRY],
 		["harbour", later + ["light_started", "light_vote"], Score.HARBOUR],
 		["harbour", later + ["light_started", "light_vote", "home_kit"], Score.FAREWELL],
 		["harbour", later + ["light_started", "light_vote", "home_kit", "home_memorial"], Score.HARBOUR],
@@ -196,7 +198,7 @@ func test_every_approved_piece_has_a_place():
 		T.eq(Score.theme(place[0], _with(place[1])), place[2], "%s %s" % [place[0], place[1]])
 		used.append(place[2])
 	for piece in [Score.TITLE, Score.ADA, Score.WICK, Score.FAREWELL, Score.CITY,
-			Score.HARBOUR, Score.INQUIRY, Score.BATTLE, Score.HOME, Score.CANNERY,
+			Score.HARBOUR, Score.INQUIRY, Score.DEEP, Score.BATTLE, Score.HOME, Score.CANNERY,
 			Score.OFFICE, Score.TAPROOM]:
 		T.ok(piece in used, piece.resource_path)
 
