@@ -112,6 +112,15 @@ space above the hat keeps the brim level with the original portrait.
 | warm, grieving | 10 | -57 | 965 | 944 |
 | thinking, concerned | 10 | -37 | 947 | 924 |
 
+For Croft and Sam, split each transparent sheet into 887 px squares in
+PhotoCraft. Keep the painted leftward orientation and alpha. Crop each
+half using its own (x, y, width, height), then resize to 640 square with Lanczos.
+
+| Sheet | Left crop | Right crop |
+| --- | --- | --- |
+| [Croft, shaken and relieved](expressions/croft_shaken_relieved.png) | (-7, -18, 909, 900) | (-7, -18, 909, 900) |
+| [Sam, uneasy and ashamed](expressions/sam_uneasy_ashamed.png) | (-11, -34, 914, 911) | (-9, -23, 914, 894) |
+
 Use `speaker(mood)` on the line that changes the feeling. Check the
 listener too, since that expression can remain visible during a reply.
 Puppy Wick reacts silently through `show_listener` in the prologue.

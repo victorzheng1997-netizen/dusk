@@ -514,9 +514,9 @@ sam(neutral): Yes. I'd have to look up how much.
 @set sam_approved
 @clue signed_payment
 rook(neutral): I want to know what he did for it.
-sam(neutral): Have you asked Pike?
+sam(uneasy): Have you asked Pike?
 rook(wary): I'm asking the man who paid him.
-sam(neutral): Fair enough. Give me a minute to get the book.
+sam(uneasy): Fair enough. Give me a minute to get the book.
 > Rescue fund. Three entries on Thursday.
 * Read the line for Sergeant Pike. -> paper_pike_entry
 * Check the vet's bill first. -> paper_vet_entry
@@ -538,7 +538,7 @@ rook(neutral): Where's the bill for Pike?
 @pose paper payment
 > Sergeant Pike. A17. The rest of the line is blank.
 rook(wary): That's the number on Ada's accident report. What's it doing in the rescue fund?
-sam(neutral): I can put that to the mayor in writing. Shall I put your name down for the reply?
+sam(uneasy): I can put that to the mayor in writing. Shall I put your name down for the reply?
 * Ask for a reply in your name. -> paper_send_question
 * Just take a copy of the entry. -> paper_copy_entry
 
@@ -582,7 +582,7 @@ kit(worried): Our ward book says he went yesterday. Who signed for him?
 dispatch(neutral): Hang on. Nobody. I ticked off the whole run when the van got back.
 kit(guarded): Can you send a runner over with the driver's copy?
 > Kit hangs up and gives Sam the two dates. He checks both pages of the booking book.
-sam(neutral): I've put him down twice. My fault.
+sam(uneasy): I've put him down twice. My fault.
 kit(worried): If he goes at two, who's going to change that dressing? His care sheet's closed.
 sam(neutral): Did he get his breakfast?
 kit(neutral): Yes. Who's feeding him at the pen?
@@ -665,7 +665,7 @@ kit(neutral): I'll go on up and get the books out. The office is round the side 
 @end
 
 === paper_sam_done
-sam(neutral): That's everything I can give you without another note from Silas.
+sam(uneasy): That's everything I can give you without another note from Silas.
 @end
 
 === paper_kennel

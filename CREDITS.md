@@ -17,7 +17,8 @@ listed here, people and models alike.
   Gull's harbour scenes, the landing, case file and animated ending card.
   Chapter 2 sets, lighting, Sam and the driver’s portraits, W42 and supporting sprites.
   Walkable scenery, Marsh Road wildlife, field guide entries, quay jobs and practice bouts.
-  Wick, Gull and Clover dialogue portraits and expression captures.
+  Wick, Gull and Clover dialogue portraits, Croft and Sam's expressions,
+  and expression captures.
   Portraits and moods for Ada and Rook at eighteen.
   Childhood sprites, portraits and staging for Rook at six and Kit at twelve.
   Option C dialogue paintings for both ages of Rook and the supporting cast.

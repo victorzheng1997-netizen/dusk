@@ -393,7 +393,7 @@ croft(neutral): I asked Coyle for somebody. He said there wasn't the money.
 @pose knew drip
 > Water drips from the beam above them.
 @beat 1150
-croft(neutral): I got about halfway down.
+croft(shaken): I got about halfway down.
 @goto knew_croft_pen
 
 === knew_croft_stairs
@@ -403,28 +403,28 @@ croft(neutral): From the top? Just the roof. Halfway down you can see the pens.
 === knew_croft_pen
 @pose knew sightline
 @beat 1500
-croft(neutral): I heard barking. There was a little girl right up against the open pen.
-croft(neutral): He was backed into the corner. He was terrified.
-croft(neutral): He went for her. I got him off her, but she died.
+croft(shaken): I heard barking. There was a little girl right up against the open pen.
+croft(shaken): He was backed into the corner. He was terrified.
+croft(shaken): He went for her. I got him off her, but she died.
 @pose knew account
 @beat 1200
-croft(neutral): All those years I thought, if I'd just let the bloody bell ring.
+croft(shaken): All those years I thought, if I'd just let the bloody bell ring.
 rook(concerned): What happened after?
-croft(neutral): Coyle came down. Picked her up and carried her out through there.
+croft(shaken): Coyle came down. Picked her up and carried her out through there.
 @pose knew point
 @beat 1080
 croft(neutral): He turned towards the marsh path. I stayed to shut the pen. That's as far as I saw.
 rook(neutral): And when she came in?
 croft(neutral): I didn't see her come in. The line was hanging off the post when I went across.
 kit(sad): Grace has been looking for her for ten years.
-croft(neutral): I know. I thought they'd ask why I'd left the ward on its own. I was scared.
+croft(shaken): I know. I thought they'd ask why I'd left the ward on its own. I was scared.
 rook(neutral): How did you know which dog it was?
 croft(neutral): I rang the practice about him that night. I signed for him. K03. One of Ada's.
 @sound page
 > Rook opens the notebook at the copy of the practice entry.
 > “14 August, night shift. Lower ward, Coyle's Works. Kennel mark K03. Signed: M. Croft.”
 rook(grieving): Barney.
-croft(neutral): Is he still alive?
+croft(shaken): Is he still alive?
 rook(neutral): He's fourteen. He's got a home.
 @if fire_photo -> knew_croft_photo
 @goto knew_croft_good
@@ -434,7 +434,7 @@ rook(warm): His carer's got a picture of him on the fridge. When he was little e
 @goto knew_croft_good
 
 === knew_croft_good
-croft(neutral): Good.
+croft(relieved): Good.
 @set knew_account
 @pose knew return
 > Back at the steps, Rook unfolds the copy of Grace's map.
@@ -565,7 +565,7 @@ grace(neutral): Yes. Can I have my glasses?
 @pose knew gate
 @beat 1300
 croft(neutral): Here.
-croft(neutral): I should have said, years ago.
+croft(shaken): I should have said, years ago.
 grace(troubled): Ten years.
 @pose knew bow
 @beat 1200

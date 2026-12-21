@@ -48,7 +48,7 @@ rook(neutral): I could find this spot without the map now.
 @end
 
 === light_counter
-sam(neutral): You'll wear that copy out if you keep folding it like that.
+sam(uneasy): You'll wear that copy out if you keep folding it like that.
 rook(wary): I'll wait for the dispatch clerk, Sam.
 @end
 
@@ -64,9 +64,9 @@ rook(neutral): County police have the original order. The council kept a copy.
 @if sam_keys_returned -> light_keys
 @set sam_keys_returned
 > A notice on Sam's window reads “Suspended pending inquiry”. His keys are on the counter.
-sam(neutral): They took the whole daybook. Have you got a copy of the original?
+sam(uneasy): They took the whole daybook. Have you got a copy of the original?
 rook(neutral): I've got what I came for.
-sam(neutral): Rook, if you'd let me explain…
+sam(ashamed): Rook, if you'd let me explain…
 rook(grieving): I had to ring round and tell people Ada was dead. You can tell the police.
 @end
 

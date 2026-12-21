@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Faces for Croft and Sam | 21 December 2026
+
+Croft and Sam each spoke every line with one face. Croft now has shaken and relieved for the lower ward account, and Sam has uneasy and ashamed for the payment questions and his suspension. Astra painted the four and no dialogue changed. See the [sheets and crops](../art/reference/portraits/busts.md#expression-pass).
+
 ## Finales that keep up with Wick | 21 December 2026
 
 Coyle's and the foreman's creatures gain a level or two against a Wick who has done most of the optional fights. The story route is unchanged. See the [numbers](battle/campaign-balance.md#finales-that-keep-up--21-december-2026).

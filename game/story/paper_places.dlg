@@ -15,7 +15,7 @@ sam(neutral): Dispatch always takes a while. She'll get through.
 @end
 
 === paper_sam_after
-sam(neutral): Anything else, I'll need another note from Silas.
+sam(uneasy): Anything else, I'll need another note from Silas.
 @end
 
 === paper_worker_after
