@@ -172,14 +172,17 @@ func _run() -> void:
 		await _ticks(32)
 		Input.action_release("move_right")
 		await _ticks(15)
-		for action in ["pause", "move_up", "move_up", "confirm"]:
-			await _press(action)
+		await _press("pause")
+		await _choose(h.pause_menu, "Music credits")
 		if h.pause_menu._sub != "credits" or not h.pause_menu._detail.text.contains("Scott Buckley"):
 			_failed("music credits")
 			return
-		for action in ["cancel", "move_up", "confirm", "move_up",
-				"move_right", "cancel", "move_up", "confirm"]:
+		await _press("cancel")
+		await _choose(h.pause_menu, "Options")
+		# Up to Display, in, up to Graphics, change it, and back out twice.
+		for action in ["move_up", "confirm", "move_up", "move_right", "cancel", "cancel"]:
 			await _press(action)
+		await _choose(h.pause_menu, "Save")
 		if h.pause_menu._detail.text != "Saved in slot 1.":
 			_failed("manual save")
 			return
@@ -476,6 +479,15 @@ func _opening(game: Node, item: String) -> bool:
 		_failed("opening handoff %s %s" % [seen, flags])
 		return false
 	return true
+
+
+## Moves the pause menu's cursor to a row by name and selects it.
+func _choose(menu: Node, row: String) -> void:
+	for i in menu._menu.items.size():
+		if menu._menu.selected() == row:
+			break
+		await _press("move_up")
+	await _press("confirm")
 
 
 ## Use the same keys as a returning player. Back out once, then change the goodbye.
