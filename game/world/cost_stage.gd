@@ -149,6 +149,7 @@ static func _close_ending(room: Harbour) -> void:
 	sound.score.hold(&"cost_ending", false)
 	if ending is Practice:
 		sound.clock.stop()
+		sound.clock.bus = &"Ambience"
 	ending.close()
 
 
@@ -164,6 +165,8 @@ static func pose(room: Harbour, cue: String) -> bool:
 		sound.set_under_roof(true)
 		sound.score.hold(&"cost_ending", true)
 		if cue == "practice":
+			# The clock is in the room, so the roof must not muffle it.
+			sound.clock.bus = &"Effects"
 			sound.clock.play()
 		return true
 	var ending = room.get_node_or_null("CostEnding")

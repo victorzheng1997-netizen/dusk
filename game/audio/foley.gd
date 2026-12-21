@@ -41,6 +41,12 @@ const CLIPS := {
 	"glasses": [preload("res://audio/foley/glasses.wav")],
 	"door_wind": [preload("res://audio/foley/door_wind.wav")],
 	"confirm": [preload("res://audio/foley/confirm.wav")],
+	"stamp": [preload("res://audio/foley/stamp.wav")],
+	"mugs": [preload("res://audio/foley/mugs.wav")],
+	"letterbox": [preload("res://audio/foley/letterbox.wav")],
+	"car_away": [preload("res://audio/foley/car_away.wav")],
+	"bus_outside": [preload("res://audio/foley/bus_outside.wav")],
+	"launch_away": [preload("res://audio/foley/launch_away.wav")],
 }
 
 var _players: Array[AudioStreamPlayer] = []

@@ -153,7 +153,14 @@ func test_every_approved_piece_has_a_place():
 		["laundry_row", opening, null], ["city_walk", opening, Score.CITY],
 		["city_flat", opening, Score.ADA], ["last_bus", opening, Score.FAREWELL],
 		["churchyard", [], Score.FAREWELL], ["chapel", [], Score.FAREWELL],
-		["harbour", [], Score.HARBOUR], ["inn", [], Score.TAPROOM], ["inn_room", [], null],
+		["harbour", [], Score.HARBOUR],
+		["harbour", later + ["light_started"], Score.INQUIRY],
+		["harbour", later + ["light_started", "light_vote"], Score.HARBOUR],
+		["harbour", later + ["light_started", "light_vote", "home_kit"], Score.FAREWELL],
+		["harbour", later + ["light_started", "light_vote", "home_kit", "home_memorial"], Score.HARBOUR],
+		["harbour", later + ["light_started", "light_vote", "home_kit", "home_memorial", "home_walk"], Score.HOME],
+		["harbour", later + ["light_started", "light_vote", "home_kit", "home_memorial", "home_walk", "home_done"], Score.HARBOUR],
+		["inn", [], Score.TAPROOM], ["inn_room", [], null],
 		["cottage", [], null], ["cottage", ["homecoming"], Score.HOME],
 		["bedroom", ["homecoming"], Score.HOME],
 		["cottage", later, Score.ADA], ["bedroom", later, Score.ADA],
@@ -172,6 +179,70 @@ func test_every_approved_piece_has_a_place():
 			Score.HARBOUR, Score.INQUIRY, Score.BATTLE, Score.HOME, Score.CANNERY,
 			Score.OFFICE, Score.TAPROOM]:
 		T.ok(piece in used, piece.resource_path)
+
+
+## Home plays through the last walk and its card, then leaves only the water.
+func test_the_last_walk_keeps_its_tune_and_then_goes_quiet():
+	var old_state := Game.state
+	var old_busy := Game.busy
+	var old_path := Game.save_path
+	Game.save_path = "user://test_score_home.json"
+	Game.state = _with(["intro_done", "homecoming", "marsh_arrived", "chapter_seven_done", "light_started", "light_vote",
+		"chapter_eight_done", "home_kit", "home_memorial", "home_walk"])
+	Game.state.map = "harbour"
+	Game.busy = false
+	var room: Harbour = load(Game.map_path("harbour")).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(room)
+	var music := (room.get_node("HarbourSound") as HarbourSound).score
+	for i in 4:
+		music._process(1.0)
+	T.eq(music._current, Score.HOME)
+	Game.state.set_flag("home_done")
+	room.dialogue.ending.visible = true
+	for i in 4:
+		music._process(1.0)
+	T.ok(music.bed.volume_linear > 0.25, "the tune carries on under the card")
+	room.dialogue.ending.visible = false
+	room.dialogue.closed.emit("light_finish")
+	music._process(1.0)
+	T.ok(music.bed.volume_linear > 0.2, "and leaves slowly")
+	for i in 8:
+		music._process(1.0)
+	T.ok(not music.bed.playing, "only the water after Home")
+	Game.state.set_flag("home_done", false)
+	room.dialogue.closed.emit("light_after")
+	for i in 4:
+		music._process(1.0)
+	T.ok(music.bed.playing and music._current == Score.HOME, "another walk brings it back")
+	# Any other card eases the tune out over about half a second.
+	Game.state.set_flag("home_walk", false)
+	room.dialogue.ending.visible = true
+	music.bed.volume_linear = 0.29
+	music._process(0.1)
+	T.ok(music.bed.volume_linear > 0.2, "a card is not a cut")
+	for i in 2:
+		music._process(1.0)
+	T.ok(music.bed.volume_linear < 0.001)
+	room.free()
+	DirAccess.remove_absolute(Game.save_path)
+	Game.save_path = old_path
+	Game.busy = old_busy
+	Game.state = old_state
+
+
+## Every cue a scene asks for has to exist. A missing one plays nothing.
+func test_every_scripted_sound_has_a_clip():
+	var foley := HarbourFoley.new()
+	for file in DirAccess.get_files_at("res://story"):
+		if not file.ends_with(".dlg"):
+			continue
+		for line in FileAccess.get_file_as_string("res://story/" + file).split("\n"):
+			if line.begins_with("@sound "):
+				var cue := line.trim_prefix("@sound ").strip_edges()
+				if cue in ["bus_memory", "skyline"]:
+					continue
+				T.ok(not foley.clips_for(cue).is_empty(), "%s: %s" % [file, cue])
+	foley.free()
 
 
 func test_continue_brings_back_the_rooms_music_after_fights_and_silences():

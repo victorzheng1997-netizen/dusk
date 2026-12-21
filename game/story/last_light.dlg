@@ -135,6 +135,7 @@ kit(sheepish): Tuesday's the one nobody wants. Could you take it?
 
 === light_home
 @card A week later
+@sound telephone
 @pose light private
 > A private call for Rook at the kennels.
 worker(neutral): I'm safe. I've got a room with the crew. Nobody's come asking.
@@ -196,6 +197,7 @@ kit(guarded): Let me ask them first.
 
 === light_terms
 @pose light pip
+@sound paper_soft
 > Pip lifts his head. The book slides out from under his chin.
 @if home_open -> light_wash
 @goto light_call
@@ -373,6 +375,7 @@ wick(comforting): No hurry.
 > The council has brought a long table down to the pier. The wind keeps lifting the cloth.
 harrow(neutral): Would somebody lend me a couple of those mugs? Empty ones, please.
 @pose light cups
+@sound mugs
 > Kit sets the mugs together on the cloth. The mayor thanks her by name.
 kit(neutral): Before we go up there. Do you want to hear how the drops went at two?
 * Ask about the little one. -> light_animal
@@ -527,6 +530,7 @@ rook(thinking): Pike signed it. I need something with Sam's name on it.
 @goto light_proof
 
 === light_timber
+@sound paper
 @pose light timber
 rook(thinking): Two boards for the end of this pier. Booked before midnight by staff number fourteen.
 dispatch_clerk(neutral): Fourteen's Sam Harrow. He brought it in himself.
@@ -544,6 +548,7 @@ harrow(regretful): I told you myself Sam ordered them.
 @sound paper
 @pose light finding
 rook(wary): Here's your finding. You made room for Pike's report and the payment. Show me where you put the order.
+@sound page
 @pose light reverse
 > Silas turns the page over. The back is blank.
 @goto light_admit
@@ -589,6 +594,7 @@ kit(guarded): He's already claimed for both of them in foster homes through Frid
 > Council minutes: Coyle's contract suspended with immediate effect. The independent pen and the veterinary practice will take over care.
 dispatch_clerk(neutral): The county inspector's here. I'll hand over the daybook myself.
 rook(neutral): Get a receipt for it. I'll take her Pike's statement and the mayor's finding.
+@sound paper_soft
 @pose paper dispatch_receipt
 > The clerk slips Rook a folded receipt. One entry is underlined. The white original of ticket 318.
 @pose paper clear
@@ -618,6 +624,7 @@ kit(neutral): Please.
 
 === light_depart
 @pose light ferry
+@sound launch_away
 @beat 650
 > Rook stays beside Kit. They watch the launch pull away until they can't make out the bag anymore.
 @set chapter_eight_done

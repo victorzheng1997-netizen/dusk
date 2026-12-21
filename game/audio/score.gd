@@ -57,6 +57,7 @@ static func theme(id: String, state: GameStateData) -> AudioStreamOggVorbis:
 		"office": return OFFICE
 		"laundry_row", "inn_room", "fire_room": return null # Let the room settle first.
 		"grace_home": return null # Grace hears it in her own front room.
+		"harbour": return _quay(state)
 		_: return HARBOUR
 
 
@@ -67,6 +68,19 @@ static func _house(state: GameStateData) -> AudioStreamOggVorbis:
 	if state.has_flag("marsh_arrived"):
 		return ADA
 	return HOME if state.has_flag("homecoming") else null
+
+
+## The last chapter on the quay. The case until the council votes, then the
+## funeral's tune for Grace and Nell's bench. The walk home is the homecoming
+## again, this time with someone to come home to.
+static func _quay(state: GameStateData) -> AudioStreamOggVorbis:
+	if state.has_flag("home_walk") and not state.has_flag("home_done"):
+		return HOME
+	if state.has_flag("home_kit") and not state.has_flag("home_memorial"):
+		return FAREWELL
+	if state.has_flag("light_started") and not state.has_flag("light_vote"):
+		return INQUIRY
+	return HARBOUR
 
 
 func bind(room: Harbour, phrase: AudioStreamPlayer) -> void:
@@ -114,6 +128,10 @@ func _after(label: String) -> void:
 		"d6_call": _next = null # Four nights later, only the telephone.
 		"d6_saturday": _next = FAREWELL
 		"ada_homecoming": _next = HOME
+		"light_check": _next = _quay(Game.state)
+		# Only the water after the last walk, until Rook leaves or walks it again.
+		"light_finish": _next = null
+		"light_after": _next = HOME if Game.state.has_flag("home_walk") and not Game.state.has_flag("home_done") else null
 	if label.begins_with("knew_") or label == "cost_joss":
 		Game.state.set_flag("score_hush", false)
 	# After Grace marks the gate, the works stay quiet until Rook leaves.
@@ -133,7 +151,10 @@ func _start(player: AudioStreamPlayer, piece: AudioStreamOggVorbis) -> void:
 
 func _process(delta: float) -> void:
 	# The last card keeps its silence after the phrase under it runs out.
-	var solo := _phrase.playing or leaving or _dialogue.ending.visible
+	# Home keeps its tune under the last card of all.
+	var card: bool = _dialogue.ending.visible and not (_current == HOME and Game.state.has_flag("home_walk"))
+	var cut := _phrase.playing or leaving
+	var solo := cut or card
 	if ending.playing:
 		# The story picks up again. Let it out from under the first lines.
 		if solo or (not in_battle and _dialogue.is_open()):
@@ -141,6 +162,7 @@ func _process(delta: float) -> void:
 		if ending.volume_linear < 0.0001:
 			ending.stop()
 		solo = true
+		cut = true
 	if in_battle and not _settled and not fight.playing:
 		_start(fight, BATTLE)
 	var combat := in_battle and not solo and not _settled
@@ -148,7 +170,10 @@ func _process(delta: float) -> void:
 	var gain := 0.0 if solo or in_battle or hush or not _next else (0.29 if _dialogue.is_open() else 0.45)
 	if _current != _next:
 		gain = 0.0
-	var rate := 3.0 if solo or in_battle else 0.52
+	# Chapter cards ease the tune out. Fights, phrases and doors need the room at once.
+	var rate := 3.0 if cut or in_battle else 0.52
+	if _current == HOME and not _next and not cut and not in_battle:
+		rate = 0.09
 	if hush and not solo and not in_battle:
 		# Ease out so the silence reads as a choice, not a cut.
 		rate = 0.3

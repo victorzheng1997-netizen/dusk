@@ -184,6 +184,7 @@ func test_cost_ending_skip_and_return():
 			T.ok(not room.get_node("Lights/Moon").visible, "no sun inside the evening set")
 			T.ok(sound.under_roof)
 			T.eq(sound.clock.playing, van)
+			T.eq(sound.clock.bus, &"Effects" if van else &"Ambience", "the roof filter leaves the clock alone")
 		preload("res://world/cost_stage.gd").after_dialogue(room, "cost_finale")
 		T.ok(not room.has_node("CostEnding"))
 		T.ok(room.get_node("Lights/Moon").visible, "restore daylight after the cutaway")
@@ -193,4 +194,5 @@ func test_cost_ending_skip_and_return():
 		T.eq(room.get_viewport().get_camera_3d(), camera)
 		T.eq(room.rook.global_position, start)
 		T.ok(not sound.under_roof and not sound.clock.playing)
+		T.eq(sound.clock.bus, &"Ambience")
 		rig._done()

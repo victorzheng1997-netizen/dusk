@@ -128,6 +128,7 @@ rook(grieving): I keep hearing Ada's name.
 > Rook looks down at Wick.
 rook(thinking): How do I tell Kit?
 wick(neutral): Kit will want you to sit down first.
+@sound bus_outside
 > Outside, the first bus pulls away.
 @goto cost_desk
 
@@ -217,6 +218,7 @@ kit(neutral): I was going to ring him.
 rook(thinking): Sam?
 kit(neutral): For a van. I've got the whole ward to move and I was going to ask him for a van.
 @set cost_told
+@sound letterbox
 > Out on the drive, a van door slams. Something drops through the letterbox.
 @end
 
@@ -464,6 +466,7 @@ rook(neutral): Wait for the van to turn. We'll cut down to the slip.
 handler(neutral): Take those up. We've got a van coming in.
 kit(neutral): You'll have to wait. I've got one coming out.
 @pose cost stamp
+@sound stamp
 > A Rivetusk plants both front feet on the ramp and stamps twice.
 crew_member(neutral): Give us a shout and we'll hold this end for you.
 @goto cost_first
@@ -474,6 +477,7 @@ wick(neutral): Look who's guarding the van.
 > Kit stands between the handler and Rook.
 handler(neutral): You two. Away from the van.
 @pose cost stamp
+@sound stamp
 > Rivetusk stamps twice on the concrete.
 wick(alert): There's just us. Watch his feet.
 @goto cost_first
@@ -525,6 +529,7 @@ rook(neutral): Back up, Wick. Let's get our feet under us.
 > The crew carry five down the ramp. Kit kneels by the sixth.
 kit(neutral): He's wedged himself in the back. Take that end and keep it level.
 @pose cost escape
+@sound car_away
 @beat 650
 > A car pulls away up the hill. The crew member watches it go.
 crew_member(neutral): That's Coyle's. Shall I go after him?
@@ -650,6 +655,7 @@ kit(neutral): Good.
 kit(neutral): You've been up since before dawn.
 rook(neutral): I'll be fine till two. Give me your chair.
 @pose cost watch
+@sound glasses
 > Kit sets the bottle beside the alarm.
 @goto cost_fix
 

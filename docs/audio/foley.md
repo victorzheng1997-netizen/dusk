@@ -49,3 +49,18 @@ All three WAV files below are built offline from CC0 recordings already credited
 | `paper_soft.wav` | `paper.wav` slowed to 82%, band-limited 140 Hz to 4.2 kHz, eased in over 35 ms and out over 115 ms for the final map fold. | 0.30 s | -39.3 | -22.60 | -14.55 |
 
 Three short procedural cues in `game/prologue/call_sounds.gd` complete the Chapter 6 set (`ward_bell`, 0.94 s five-strike wire-pulled call bell; `drip`, three seeded puddle-drop variants; `pencil_mark`, 0.24 s single graphite stroke).
+
+## Chapters 7 and 8
+
+Six more files, built offline on 21 December 2026 from CC0 clips already in the game and credited in `CREDITS.md`. All are mono 44.1 kHz 16-bit PCM.
+
+| File | Material and treatment | Duration | Loudest 50 ms RMS | Sample peak |
+| --- | --- | ---: | ---: | ---: |
+| `stamp.wav` | Two heavy front feet: `impact_weak`, `step_wood_4` and `step_stone_2`. The fight's warning uses it too, in place of the borrowed `kiln_heave`. | 0.95 s | -25.0 | -16.3 |
+| `car_away.wav` | `bus.wav` sped up to 122% and low-passed for a car leaving up the hill. | 2.46 s | -31.5 | -21.0 |
+| `bus_outside.wav` | `bus.wav` heard through a wall. | 3.00 s | -34.0 | -24.5 |
+| `launch_away.wav` | `bus.wav` slowed to 86% with a putter, over water from `quay.ogg`. | 4.20 s | -31.5 | -20.3 |
+| `mugs.wav` | Two contacts from `glass.wav` softened with the cloth from `paw`. | 0.62 s | -32.5 | -19.1 |
+| `letterbox.wav` | A van door from the impact and timber clips, then the flap from `chain` and the drop from `paper_soft`. | 1.50 s | -29.5 | -19.5 |
+
+The music for each part of the last chapter is chosen in `_quay` in `game/audio/score.gd`.
