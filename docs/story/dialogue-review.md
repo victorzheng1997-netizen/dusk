@@ -20,7 +20,7 @@ Ada comes through most clearly in the things she arranges before anybody asks. T
 | Funeral and homecoming | Keep Harrow's seaweed story funny. Let Grace remember what Rook did. The kettle and boots now recall specific events from the playable opening. |
 | Lantern | Rook can press Lettie without naming Bryony. The answer about the key depends on whether Rook tried the lock or spoke to Kit. Lettie's grievance is clear. Who inherits the house remains open. |
 | Pier and gate | Match the two sawn planks to the two pale replacements. The time of the repairs is unknown. Ferris hopes his brother will talk to Rook. His cards undermine the alibi without proving where anybody went. |
-| Marsh and cannery | Wick leans into Rook's hand at the star. The notebook changing hands waits for art (new art list item 14). Save closing it for the later scene with Kit. Pike offers a copy of the report and keeps the original. The player sees A17 before the ledger clue records it. |
+| Marsh and cannery | Wick nudges Rook's wrist at the star and the notebook changes hands. Save closing it for the later scene with Kit. Pike offers a copy of the report and keeps the original. The player sees A17 before the ledger clue records it. |
 
 ## What to listen for in a first playthrough
 

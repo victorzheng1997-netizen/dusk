@@ -648,7 +648,7 @@ func _finish_latch(hide_latch := false) -> void:
 ## or repeated gesture never pops back up to standing first.
 func _kneel_from_here() -> Array:
 	_low = true
-	if _rook.pose in ["kneel", "lift", "tap", "offer"]:
+	if _rook.pose in ["kneel", "lift", "tap", "offer", "kneel_book", "kneel_book_pass"]:
 		return ["kneel"]
 	if _rook.pose in ["reach", "pet"]:
 		return ["lower", "crouch", "kneel"]
@@ -709,6 +709,12 @@ func _rook_cue(action: String) -> void:
 				_frames(t, _rook, ["sit"])
 			elif action != "kneel":
 				_frames(t, _rook, ["offer"])
+		"kneel_book":
+			_frames(t, _rook, _kneel_from_here() + ["kneel_book"])
+		"kneel_book_pass":
+			# The notebook changes hands, so the near one is free for Wick.
+			_low = true
+			_frames(t, _rook, ["kneel_book_pass"])
 		"stroke":
 			_frames(t, _rook, ["reach", "pet"], 0.2)
 			_frames(t, _rook, ["reach", "pet"], 0.3)

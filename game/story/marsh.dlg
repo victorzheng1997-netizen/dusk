@@ -278,12 +278,14 @@ rook(thinking): Right where Grace stood. Who else saw that map?
 * Head back. -> staff_done
 
 === staff_stay
-@pose rook kneel
+@pose rook kneel_book
 rook(neutral): You'd have loved Nell. Always had something in her pockets.
 rook(warm): Acorns, marbles. She had a crab in there once.
 wick(curious): Alive?
 rook(neutral): Yeah. It got me on the nose.
-> Wick leans into Rook's hand.
+@pose rook kneel_book_pass
+@beat 450
+> Wick nudges Rook's wrist. The notebook changes hands.
 wick(curious): Tell me about the crab.
 @set stayed_at_star
 @goto staff_done

@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Rook's notebook at the star | 21 December 2026
+
+On the marsh, Rook kneels with the notebook open. Wick nudges Rook's wrist, the notebook changes hands and the free one cups Wick's chin. Astra painted the two frames over `pose_kneel`, so only the arms move. See the [reference and prompt](../art/reference/acting/rook/notebook.md).
+
 ## Sound pass on the last three chapters | 21 December 2026
 
 The council hearing now plays the case's music, Grace and Nell's bench the funeral's, and the last walk the homecoming's, which fades to the water after the last light. All three had the everyday quay tune. Chapter cards ease the music out over half a second instead of cutting it. The clock at the practice is no longer muffled by the roof. Chapters 7 and 8 gained the sounds their lines describe: the Rivetusk's two stamps (the same in the story and the fight), Coyle's car, the first bus, the letterbox, the mugs, the launch and the paperwork. Chapter 6 needed nothing. A test now checks that every `@sound` in the scripts has a clip. See the [sources](audio/foley.md#chapters-7-and-8). Vic approved it from a one-minute clip and kept the homecoming tune for the last walk.

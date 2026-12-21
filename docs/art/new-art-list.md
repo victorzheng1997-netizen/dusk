@@ -1,8 +1,8 @@
 # New art list | 15 December 2026
 
-Items 1 to 13 were completed on 16 December 2026. See the
-[history](../history.md) for the art sheets and in-game checks. Item 14
-is open.
+Items 1 to 13 were completed on 16 December 2026 and item 14 on 21 December.
+See the [history](../history.md) for the art sheets and in-game checks.
+Nothing is open.
 
 Before drawing, read `AGENTS.md` (Art) and `docs/art/hd2d-style-guide.md`.
 World art follows the usual method: an image-generation reference first,
@@ -189,7 +189,7 @@ at gameplay distance, with a lamp pool and a dark corner in frame.
   `bank_corner_a.png` and `_b`. `build_marsh.gd` places the corners in
   `_surface` and the other pieces among the reeds in `_edge`.
 
-## 14. Rook kneeling with the notebook (world sprite) | Open
+## 14. Rook kneeling with the notebook (world sprite) | Done, 21 December 2026
 
 - **Why:** at Grace's star on the marsh, Wick nudges the hand holding
   Rook's notebook and Rook moves it to the other hand so the free one can
