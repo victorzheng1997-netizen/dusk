@@ -60,8 +60,8 @@ static func answers() -> Array:
 func _ready() -> void:
 	layer = 30
 	DialogueBox.style_body(_hint)
-	Controls.prompt(_hint, "{cancel}   Skip to the funeral")
 	_hint.add_theme_font_size_override("font_size", 12)
+	Controls.prompt(_hint, "{cancel}   Skip to the funeral")
 	_hint.position = Vector2(400, 12)
 	_hint.size = Vector2(224, 20)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

@@ -20,6 +20,7 @@ uniform float pulse_speed = 0.0;
 uniform float self_glow = 0.0;
 uniform float self_glow_min = 0.75;
 // A lantern must not be lit again by its own point light.
+uniform bool day_lamp = false;
 uniform bool glass = false;
 // Snap actors to a stable pixel origin. Keep the painted silhouette unlit by emission.
 uniform bool actor = false;
@@ -91,6 +92,16 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = c.rgb * COLOR.rgb;
+	if (day_lamp) {
+		// Only the warm paint inside the frame. Keep the iron and sky flecks.
+		vec2 px = floor(UV * vec2(textureSize(tex, 0)));
+		if (px.y >= 30.0 && px.y < 58.0 && c.r > c.b * 1.35) {
+			ALBEDO = vec3(0.21, 0.28, 0.33) * c.r;
+			if (abs(px.x - 23.5) < 1.5 && px.y >= 42.0 && px.y < 48.0) {
+				ALBEDO *= 0.12;
+			}
+		}
+	}
 	if (daylight_panes) {
 		// Reuse the window mask so only glass reflects the cooler sky.
 		float pane = smoothstep(0.015, 0.3, texture(glow, UV).r);

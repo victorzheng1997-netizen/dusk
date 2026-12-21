@@ -2,6 +2,7 @@ extends "res://world/paper_fixtures.gd"
 ## Walkable Chapter 2 sets. All materials changed for the time of day are
 ## private to the current map, so returning to an older save keeps its night.
 
+var _day_channel := false
 var _door: Array[Node3D] = []
 
 
@@ -32,6 +33,7 @@ func _build(room: Harbour) -> void:
 	var time: String = room.get_meta("paper_time","day")
 	var day := time == "day"
 	var inside := room.map_id in ["fire_room","fire_flat","barney_home","grace_home", "vale_home","practice","records","feed_room","kit_home","bedroom","cottage","office"]
+	_day_channel = day
 	if day:
 		_daylight(room, inside, Game.state.has_flag("marsh_lead") and not Game.state.has_flag("missing_started"))
 	match room.map_id:
@@ -118,7 +120,7 @@ func _daylight(room: Harbour, indoor: bool, late := false) -> void:
 	env.fog_density = 0.0013
 	env.fog_light_color = Color("#b8c9ce")
 	env.fog_height = -0.56
-	env.fog_height_density = 0.65
+	env.fog_height_density = 0.08 if room.map_id in ["harbour", "cannery"] else 0.65
 	env.volumetric_fog_density = 0.0007
 	env.volumetric_fog_albedo = Color("#b6ae98")
 	env.glow_intensity = 0.76
@@ -190,6 +192,18 @@ static func day_exterior(room: Node3D) -> void:
 		if front is MeshInstance3D and front.material_override is StandardMaterial3D and front.material_override.emission_enabled:
 			front.material_override = _day_facade(front.material_override)
 	for sprite in room.find_children("*","Sprite3D",true,false):
+		# The hidden Glass overlay leaves the painted amber pane on the post.
+		if sprite.texture == preload("res://art/world/props/lamp_post.png"):
+			if sprite.name == "Glass":
+				sprite.hide()
+				continue
+			var post := ShaderMaterial.new()
+			post.shader = SWAY_SHADER
+			post.set_shader_parameter("tex", sprite.texture)
+			post.set_shader_parameter("amp_px", 0.0)
+			post.set_shader_parameter("day_lamp", true)
+			sprite.material_override = post
+			continue
 		var paint := sprite.material_override as ShaderMaterial
 		if not paint or paint.shader != preload("res://world/shaders/sway.gdshader"):
 			continue
@@ -204,14 +218,17 @@ static func day_exterior(room: Node3D) -> void:
 	var water := room.get_node_or_null("World/Water") as MeshInstance3D
 	if water and water.material_override is ShaderMaterial:
 		water.material_override = water.material_override.duplicate()
-		_estuary(water.material_override)
+		_estuary(water.material_override, room.has_node("World/Moorings"))
 
 
-static func _estuary(mat: ShaderMaterial) -> void:
-	mat.set_shader_parameter("albedo",Color("#437f87"))
+static func _estuary(mat: ShaderMaterial, quay := false) -> void:
+	mat.set_shader_parameter("day_water", true)
+	mat.set_shader_parameter("day_quay", quay)
+	mat.set_shader_parameter("albedo", Color("#214c60") if quay else Color("#336572"))
+	mat.set_shader_parameter("roughness", 0.78)
 	mat.set_shader_parameter("moon_color",Color("#fff1cf"))
-	mat.set_shader_parameter("moon_strength",1.15)
-	mat.set_shader_parameter("moon_sheen",0.25)
+	mat.set_shader_parameter("moon_strength",0.0)
+	mat.set_shader_parameter("moon_sheen",0.0)
 	mat.set_shader_parameter("reflect_count",0)
 
 
@@ -239,7 +256,14 @@ func _channel(center: Vector3, size: Vector2) -> void:
 			_water_normals[key] = waves
 		mat.set_shader_parameter(key, _water_normals[key])
 	mat.set_shader_parameter("water_y",center.y)
-	_estuary(mat)
+	if _day_channel:
+		_estuary(mat)
+	else:
+		# Keep the original channel lighting on evening and night visits.
+		mat.set_shader_parameter("albedo", Color("#437f87"))
+		mat.set_shader_parameter("moon_color", Color("#fff1cf"))
+		mat.set_shader_parameter("moon_strength", 1.15)
+		mat.set_shader_parameter("moon_sheen", 0.25)
 	surface.material_override = mat
 	surface.name = "Channel"
 	surface.set_instance_shader_parameter("fine_swell", Game.options.graphics == "max")

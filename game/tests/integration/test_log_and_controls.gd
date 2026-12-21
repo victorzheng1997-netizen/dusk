@@ -63,7 +63,7 @@ func test_log_opens_from_the_pause_menu():
 
 
 func _width(l: Label) -> float:
-	return l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	return Controls.width(l)
 
 
 func test_prompts_fit_and_name_the_right_buttons():
@@ -86,6 +86,14 @@ func test_prompts_fit_and_name_the_right_buttons():
 		for device in [Controls.PLAYSTATION, Controls.GAMEPAD, Controls.KEYS]:
 			Controls.use(device)
 			T.ok(_width(menu._keys) <= 584, menu._keys.text)
+			# Written again on this device, as a menu does when it moves on.
+			menu._enter_section(true)
+			var row: KeyRow = menu._keys.get_node("Keys")
+			T.eq(row.get_child(0).text, Controls.fill("{up_down}"))
+			T.eq(row.get_child(0).get_theme_font_size("font_size"), KeyRow.POINTS - 1)
+			T.eq(menu._keys.visible_characters, 0, "only the caps and their words show")
+			T.ok(_width(menu._keys) <= 584, menu._keys.text)
+			menu._enter_section(false)
 		menu.close()
 		menu.free()
 	Controls.use(Controls.PLAYSTATION)
@@ -164,3 +172,17 @@ func test_town_map_shortcut_and_pause_return():
 	await _press("cancel")
 	T.ok(not Game.busy)
 	_done(h)
+
+func test_a_prompt_puts_each_button_on_a_cap():
+	var l := Label.new()
+	_tree().root.add_child(l)
+	Controls.prompt(l, "Hold {run} to run")
+	var said := l.get_node("Keys").get_children().filter(func(c): return c is Label).map(func(c): return c.text)
+	T.eq(said, ["Hold", "Shift", "to run"])
+	Controls.use(Controls.PLAYSTATION)
+	T.eq(l.text, "Hold R2 to run")
+	T.ok(l.get_node("Keys").get_children().any(func(c): return c is Label and c.text == "R2"), "the caps change hands too")
+	Controls.use(Controls.KEYS)
+	Controls.prompt(l, "Saved.")
+	T.ok(not l.has_node("Keys") and l.visible_characters == -1, "plain words show again")
+	l.free()

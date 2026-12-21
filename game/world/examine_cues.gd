@@ -62,7 +62,7 @@ const STAR_FPS := 8.0
 
 var plate := PanelContainer.new()
 ## The button that uses it.
-var key := Label.new()
+var key := KeyRow.cap("confirm", 12)
 var word := Label.new()
 ## Who it is, over the key, in the dialogue's gold capitals. Strangers go by a
 ## description until Rook learns their name.
@@ -109,13 +109,10 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	backing.add_child(row)
-	key.add_theme_stylebox_override("normal", _box(DialogueBox.GOLD, 4, 4, 0))
+	word.add_theme_font_override("font", DialogueBox.FONT)
+	word.add_theme_font_size_override("font_size", 12)
 	for l: Label in [key, word]:
-		l.add_theme_font_override("font", DialogueBox.FONT)
-		l.add_theme_font_size_override("font_size", 12)
 		row.add_child(l)
-	Controls.prompt(key, "{confirm}")
-	key.add_theme_color_override("font_color", Color("#171625"))
 	word.add_theme_color_override("font_color", DialogueBox.CREAM)
 	plate.hide()
 	add_child(plate)

@@ -2,6 +2,12 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Daytime water, unlit lamps and matching buttons | 21 December 2026
+
+By day the harbour water was a pale, flat sheet and the lamp glass still looked lit. The shader was written for night, where its ripples are faint light on dark water, and sun and low fog washed them out. Astra gave it daylight waves in bands, depth, contact shadows at the wall, pier and boat, and a few sun glints (`day_water` and `day_quay` in `water.gdshaderinc`). The amber was painted on the lamp post itself, so `day_lamp` in `sway.gdshaderinc` turns the glass grey with a dark wick. The low haze is lighter on the quay and at the cannery. Every other day map with water gets the new surface. Night and evening keep theirs. GPU time on the day quay is unchanged (1.7 ms at 1080p High on the M5 Max).
+
+Menus named buttons in the pixel font while fights used small caps. `Controls.prompt` now puts every button on the same cap (`game/ui/key_row.gd`), in menus, notices, the title and over people's heads. Two or more spaces in a prompt start a new one, a single space keeps a sentence together: "Hold {run} to run".
+
 ## A run hint, Quit and clearer Options | 21 December 2026
 
 Vic didn't know there was a run button. After two seconds of steady walking the game now says "Hold Shift to run" once per save, with the button for whatever is being played on. Anyone who runs first never sees it (`run_hint_seen`, `_teach_running` in `harbour.gd`).

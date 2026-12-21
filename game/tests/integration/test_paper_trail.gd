@@ -472,6 +472,13 @@ func test_the_whole_chapter_on_its_maps():
 	# The quay by day: Kit's gone from it and the new ways are open.
 	h = await _enter("harbour", Vector3(0, 0, 1))
 	T.ok(not h.find_npc("kit").visible)
+	var water := h.get_node("World/Water").material_override as ShaderMaterial
+	T.eq(water.get_shader_parameter("day_water"), true)
+	T.eq(water.get_shader_parameter("day_quay"), true)
+	T.eq(water.get_shader_parameter("reflect_count"), 0)
+	var post := h.get_node("Props/LampWest") as Sprite3D
+	T.eq(post.material_override.get_shader_parameter("day_lamp"), true)
+	T.ok(not post.get_node("Glass").visible)
 	for label in ["town_road", "kennel_drive", "kit_door"]:
 		T.ok(_reach(h, label), label)
 	T.ok(_use(h, "town_road"))

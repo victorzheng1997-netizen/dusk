@@ -360,7 +360,7 @@ func line(t: String, who := "", speaker := "") -> void:
 	_show_face(true, who if left else "")
 	_show_face(false, "" if left else who)
 	_text.size.x = 280 if _faces[false].visible else 336
-	_show_keys([["{confirm}", "Next"]])
+	_show_keys([["confirm", "Next"]])
 
 
 ## Leaves the line up. Confirm moves on sooner.
@@ -662,12 +662,12 @@ func _draw_menu() -> void:
 		var aimed: bool = not _aiming or listed or _targets[_aim] == id or not id in _targets
 		_plates[id].modulate.a = 1.0 if aimed else 0.35
 	if _replacing:
-		_show_keys([["{up_down}", "Choose"], ["{confirm}", "Send in"]])
+		_show_keys([["up_down", "Choose"], ["confirm", "Send in"]])
 	elif _aiming:
-		_show_keys(([["{up_down}" if listed else "{left_right}", "Choose" if listed else "Change target"]] if _targets.size() > 1 else [])
-			+ [["{confirm}", _verb()], ["{cancel}", "Back"]])
+		_show_keys(([["up_down" if listed else "left_right", "Choose" if listed else "Change target"]] if _targets.size() > 1 else [])
+			+ [["confirm", _verb()], ["cancel", "Back"]])
 	else:
-		_show_keys([["{left_right}", "Change character"], ["{confirm}", {"end": "End turn", "leave": _way_out()}.get(_who, "Choose")], ["{cancel}", "Back"]])
+		_show_keys([["left_right", "Change character"], ["confirm", {"end": "End turn", "leave": _way_out()}.get(_who, "Choose")], ["cancel", "Back"]])
 
 
 ## What confirming does, by name.
@@ -1291,16 +1291,7 @@ func _show_keys(pairs: Array) -> void:
 	for c in _keys.get_children():
 		c.free()
 	for i in pairs.size():
-		var cap := _label(_keys, 10, Color("#1B1E2F"), 640)
-		cap.add_theme_constant_override("shadow_outline_size", 0)
-		cap.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
-		var face := StyleBoxFlat.new()
-		face.bg_color = TAN
-		face.set_corner_radius_all(3)
-		face.content_margin_left = 5
-		face.content_margin_right = 5
-		cap.add_theme_stylebox_override("normal", face)
-		Controls.prompt(cap, pairs[i][0])
+		_keys.add_child(KeyRow.cap(pairs[i][0], 10))
 		_label(_keys, 11, CREAM).text = pairs[i][1] + ("   " if i + 1 < pairs.size() else "")
 
 

@@ -7,6 +7,8 @@
 // the quay wall toward the viewer, brightest where its mirror image sits.
 
 uniform vec4 albedo : source_color = vec4(0.105, 0.159, 0.235, 1.0);
+uniform bool day_water = false;
+uniform bool day_quay = false;
 uniform float roughness = 0.2;
 uniform float wave_speed = 0.24;
 uniform float texel_density = 64.0;
@@ -99,88 +101,111 @@ void fragment() {
 	vec2 forward = vec2(right.y, -right.x);
 	float depth = dot(ray, forward);
 #endif
-	vec3 em = vec3(0.016, 0.034, 0.068) * (0.16 + 1.2 * smoothstep(-0.12, 0.21, crest));
-	em += moon_color.rgb * (0.055 * smoothstep(0.14, 0.28, crest)
-			+ 0.08 * froth * smoothstep(-0.06, 0.09, slope));
-	if (fine_swell && along >= 0.0) {
-		// A breaking line pushes off the masonry and fragments as it recedes.
-		float surge = 0.5 + 0.5 * sin(TIME * 1.7 + p.x * 0.82 + 2.0 * swell.y);
-		float lip = 0.20 + surge * 0.46 + swell.x * 0.62;
-		float foam = 1.0 - smoothstep(0.03, 0.26, abs(along - lip));
-		float lace = smoothstep(-0.13, 0.18, slope + crest * 0.6);
-		em += moon_color.rgb * (foam * (0.09 + 0.53 * lace) + froth * 0.21 * lace);
-		em += vec3(0.022, 0.088, 0.128) * smoothstep(-0.16, 0.31, crest) * (0.55 + surge);
-	}
-	// The soft glow shimmers with the waves so it never reads as a beam.
-	float shimmer = clamp(0.5 + n.x * 1.5, 0.0, 1.0);
-	if (along >= 0.0 && reflect_count > 0) {
-		float edge_fade = smoothstep(0.0, 0.5, along);
-#ifndef TITLE_VIEW
-		float inv_tanp = 1.0 / tan(radians(view_pitch_deg));
-		float half_w = 0.88 + 0.07 * along;
-		float half_w_inner = half_w * 0.35;
-		float px_swell = p.x + swell.x * 1.1;
-#endif
-		for (int i = 0; i < reflect_count; i++) {
-			vec4 l = reflect_pos[i];
-#ifndef TITLE_VIEW
-			float across = 1.0 - smoothstep(half_w_inner, half_w, abs(px_swell - l.x));
-			if (across <= 0.0) continue;
-			float mirror_z = l.z + (l.y - water_y) * inv_tanp;
-			float dz = p.y - mirror_z;
-			float lobe = 0.36 + 0.64 * exp(-dz * dz * (1.0 / 24.0));
-#else
-			vec2 axis = normalize(l.xz - eye);
-			float offset = dot(ray, vec2(axis.y, -axis.x));
-			float across = 1.0 - smoothstep(0.2, 0.95, abs(offset + swell.x));
-			if (across <= 0.0) continue;
-			float lobe = smoothstep(0.0, 1.5, length(l.xz - eye) - depth);
-#endif
-			float k = across * lobe * edge_fade * l.w;
-			if (fine_swell) {
-				float halo = exp(-1.25 * abs(swell.x)) * (0.52 + shimmer);
-				em += reflect_color[i].rgb * k * (0.085 * halo + 0.18 * smoothstep(0.04, 0.32, slope));
-			}
-			float glint = smoothstep(0.22, 0.38, slope + 0.14 * crest + 0.18 * across * lobe) * across;
-			em += reflect_color[i].rgb * k * (column_glow * shimmer + glint * glint_strength);
+	vec3 body = albedo.rgb;
+	vec3 em;
+	if (day_water) {
+		// Break the sunlit base into bands using the existing wave samples.
+		float face = crest + 0.45 * slope;
+		float band = floor(clamp(face * 6.0 + 2.5, 0.0, 5.0));
+		float depth_fade = 1.0;
+		float contact = 1.0;
+		if (day_quay) {
+			// Distances to the quay, pier and moored hull in harbour_layout.
+			float pier = max(abs(p.x - 4.0) - 1.0, p.y - 14.0);
+			float hull = length((p - vec2(-2.0, 6.0)) * vec2(0.28, 1.0)) - 0.42;
+			float shore = min(along, min(pier, hull)) + 0.32 * swell.x;
+			contact = smoothstep(-0.06, 0.66, shore);
+			depth_fade = 1.18 - 0.64 * smoothstep(0.4, 6.8, along + swell.y);
 		}
-	}
-
-	if (moon_strength > 0.0 && along > 0.0) {
+		body *= (0.60 + 0.19 * band) * depth_fade * (0.44 + 0.56 * contact);
+		em = vec3(0.038, 0.086, 0.13) * smoothstep(0.09, 0.36, face) * contact;
+		float sun = 1.0 - smoothstep(0.0, 3.2, abs(p.x - CAMERA_POSITION_WORLD.x - moon_offset_x));
+		float flash = smoothstep(0.32, 0.46, slope + 0.10 * sun);
+		em += moon_color.rgb * flash * (0.16 + sun * 1.65) * contact;
+	} else {
+		em = vec3(0.016, 0.034, 0.068) * (0.16 + 1.2 * smoothstep(-0.12, 0.21, crest));
+		em += moon_color.rgb * (0.055 * smoothstep(0.14, 0.28, crest)
+				+ 0.08 * froth * smoothstep(-0.06, 0.09, slope));
+		if (fine_swell && along >= 0.0) {
+			// A breaking line pushes off the masonry and fragments as it recedes.
+			float surge = 0.5 + 0.5 * sin(TIME * 1.7 + p.x * 0.82 + 2.0 * swell.y);
+			float lip = 0.20 + surge * 0.46 + swell.x * 0.62;
+			float foam = 1.0 - smoothstep(0.03, 0.26, abs(along - lip));
+			float lace = smoothstep(-0.13, 0.18, slope + crest * 0.6);
+			em += moon_color.rgb * (foam * (0.09 + 0.53 * lace) + froth * 0.21 * lace);
+			em += vec3(0.022, 0.088, 0.128) * smoothstep(-0.16, 0.31, crest) * (0.55 + surge);
+		}
+		// The soft glow shimmers with the waves so it never reads as a beam.
+		float shimmer = clamp(0.5 + n.x * 1.5, 0.0, 1.0);
+		if (along >= 0.0 && reflect_count > 0) {
+			float edge_fade = smoothstep(0.0, 0.5, along);
 #ifndef TITLE_VIEW
-		float gx = CAMERA_POSITION_WORLD.x + moon_offset_x;
-		// Wider and sparser toward the viewer, as glades are.
-		float w = moon_glade_width * (0.6 + 0.04 * along);
-		float across = 1.0 - smoothstep(w * 0.25, w, abs(p.x - gx));
-#else
-		float offset = dot(ray, right) - depth * moon_offset_x;
-		float across = 1.0 - smoothstep(0.4, 1.3 + depth * 0.055, abs(offset + swell.x));
+			float inv_tanp = 1.0 / tan(radians(view_pitch_deg));
+			float half_w = 0.88 + 0.07 * along;
+			float half_w_inner = half_w * 0.35;
+			float px_swell = p.x + swell.x * 1.1;
 #endif
-		float near_edge = smoothstep(0.0, 1.0, along);
-		float glint = smoothstep(0.25, 0.43, slope + 0.17 * across) * across;
-		em += moon_color.rgb * near_edge * moon_strength * (glint * 0.64 + across * shimmer * 0.12);
-		// Crests catch a little moonlight everywhere.
-		em += moon_color.rgb * near_edge * moon_sheen * smoothstep(0.26, 0.42, slope);
-	}
+			for (int i = 0; i < reflect_count; i++) {
+				vec4 l = reflect_pos[i];
+#ifndef TITLE_VIEW
+				float across = 1.0 - smoothstep(half_w_inner, half_w, abs(px_swell - l.x));
+				if (across <= 0.0) continue;
+				float mirror_z = l.z + (l.y - water_y) * inv_tanp;
+				float dz = p.y - mirror_z;
+				float lobe = 0.36 + 0.64 * exp(-dz * dz * (1.0 / 24.0));
+#else
+				vec2 axis = normalize(l.xz - eye);
+				float offset = dot(ray, vec2(axis.y, -axis.x));
+				float across = 1.0 - smoothstep(0.2, 0.95, abs(offset + swell.x));
+				if (across <= 0.0) continue;
+				float lobe = smoothstep(0.0, 1.5, length(l.xz - eye) - depth);
+#endif
+				float k = across * lobe * edge_fade * l.w;
+				if (fine_swell) {
+					float halo = exp(-1.25 * abs(swell.x)) * (0.52 + shimmer);
+					em += reflect_color[i].rgb * k * (0.085 * halo + 0.18 * smoothstep(0.04, 0.32, slope));
+				}
+				float glint = smoothstep(0.22, 0.38, slope + 0.14 * crest + 0.18 * across * lobe) * across;
+				em += reflect_color[i].rgb * k * (column_glow * shimmer + glint * glint_strength);
+			}
+		}
+
+		if (moon_strength > 0.0 && along > 0.0) {
+#ifndef TITLE_VIEW
+			float gx = CAMERA_POSITION_WORLD.x + moon_offset_x;
+			// Wider and sparser toward the viewer, as glades are.
+			float w = moon_glade_width * (0.6 + 0.04 * along);
+			float across = 1.0 - smoothstep(w * 0.25, w, abs(p.x - gx));
+#else
+			float offset = dot(ray, right) - depth * moon_offset_x;
+			float across = 1.0 - smoothstep(0.4, 1.3 + depth * 0.055, abs(offset + swell.x));
+#endif
+			float near_edge = smoothstep(0.0, 1.0, along);
+			float glint = smoothstep(0.25, 0.43, slope + 0.17 * across) * across;
+			em += moon_color.rgb * near_edge * moon_strength * (glint * 0.64 + across * shimmer * 0.12);
+			// Crests catch a little moonlight everywhere.
+			em += moon_color.rgb * near_edge * moon_sheen * smoothstep(0.26, 0.42, slope);
+		}
 
 #ifdef TITLE_VIEW
-	// The distant beacon sweeps in time with the lighthouse sky card.
-	float beacon = 0.3 + 0.7 * pow(max(cos(TIME * 0.9), 0.0), 6.0);
-	float path = dot(ray, right) - depth * 0.017;
-	float lamp = 1.0 - smoothstep(0.06, 0.31 + depth * 0.03, abs(path + swell.x));
-	em += vec3(1.0, 0.55, 0.21) * lamp * beacon * smoothstep(8.0, 27.0, depth)
-			* (0.05 + smoothstep(0.12, 0.26, slope) * 0.95);
-	em += vec3(0.031, 0.044, 0.073) * smoothstep(10.0, 47.0, depth);
-	vec2 source = title_flame.xz - eye;
-	float t = (CAMERA_POSITION_WORLD.y - water_y) /
-			max(0.01, CAMERA_POSITION_WORLD.y + title_flame.y - 2.0 * water_y);
-	vec2 mirror = ray - t * source;
-	float dx = dot(mirror, right) + 0.55 * swell.x;
-	float dz = dot(mirror, forward);
-	float band = exp(-dx * dx * 14.0 - dz * dz * 0.58);
-	float glint = smoothstep(0.07, 0.24, slope + crest * 0.24);
-	em += vec3(1.0, 0.42, 0.11) * band * flame_energy * (0.38 + glint * 3.1);
+		// The distant beacon sweeps in time with the lighthouse sky card.
+		float beacon = 0.3 + 0.7 * pow(max(cos(TIME * 0.9), 0.0), 6.0);
+		float path = dot(ray, right) - depth * 0.017;
+		float lamp = 1.0 - smoothstep(0.06, 0.31 + depth * 0.03, abs(path + swell.x));
+		em += vec3(1.0, 0.55, 0.21) * lamp * beacon * smoothstep(8.0, 27.0, depth)
+				* (0.05 + smoothstep(0.12, 0.26, slope) * 0.95);
+		em += vec3(0.031, 0.044, 0.073) * smoothstep(10.0, 47.0, depth);
+		vec2 source = title_flame.xz - eye;
+		float t = (CAMERA_POSITION_WORLD.y - water_y) /
+				max(0.01, CAMERA_POSITION_WORLD.y + title_flame.y - 2.0 * water_y);
+		vec2 mirror = ray - t * source;
+		float dx = dot(mirror, right) + 0.55 * swell.x;
+		float dz = dot(mirror, forward);
+		float band = exp(-dx * dx * 14.0 - dz * dz * 0.58);
+		float glint = smoothstep(0.07, 0.24, slope + crest * 0.24);
+		em += vec3(1.0, 0.42, 0.11) * band * flame_energy * (0.38 + glint * 3.1);
 #endif
+	}
 	if (fine_swell && battle_wake.w > 0.0) {
 		float age = battle_wake.z;
 		vec2 offset = p - battle_wake.xy;
@@ -196,7 +221,7 @@ void fragment() {
 			em += moon_color.rgb * front * fade * smoothstep(-0.14, 0.2, slope);
 		}
 	}
-	ALBEDO = albedo.rgb;
+	ALBEDO = body;
 	ROUGHNESS = roughness;
 	METALLIC = 0.0;
 	SPECULAR = 0.05;

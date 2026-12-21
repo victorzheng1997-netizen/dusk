@@ -185,7 +185,9 @@ func test_button_shapes_come_and_go_with_the_controller():
 	var own := label.get_theme_font("font")
 	var circle := "○".unicode_at(0)
 	T.ok(not own.has_char(circle))
-	Controls.prompt(label, "{cancel}   Back")
+	# A lone button is written on the label itself. Longer prompts use caps,
+	# and each cap is one of these.
+	Controls.prompt(label, "{cancel}")
 	T.eq(label.get_theme_font("font"), own)
 	Controls.use(Controls.PLAYSTATION)
 	T.ok(label.get_theme_font("font").has_char(circle))

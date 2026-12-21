@@ -546,8 +546,7 @@ func dismiss_toast() -> void:
 
 # Keep the backing close to short notices and let longer save warnings wrap.
 func _fit_toast() -> void:
-	var font := _toast.get_theme_font("font")
-	var width := font.get_string_size(_toast.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	var width := Controls.width(_toast)
 	var padding := _toast.get_theme_stylebox("normal").get_minimum_size().x
 	var fitted := Vector2(minf(404, ceilf(width) + padding + 2), 0)
 	_toast.size = fitted

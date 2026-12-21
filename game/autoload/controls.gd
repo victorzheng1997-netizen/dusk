@@ -107,16 +107,39 @@ func fill(template: String) -> String:
 	return template.format(names)
 
 
-## Sets a label's text and keeps the button names in it right. Style the label
-## first: it may borrow the button shapes on top of its own font.
+## Sets a label's text and keeps the button names in it right, each on its own
+## cap (key_row.gd). Style the label first: the caps take its font and size, and
+## it may borrow the button shapes on top of its own font.
 func prompt(label: Label, template: String) -> void:
 	label.set_meta(PROMPTS, template)
 	label.add_to_group(PROMPTS)
+	# Loaded here because it uses scripts that need this autoload first.
+	var rows: GDScript = load("res://ui/key_row.gd")
+	var row := label.get_node_or_null("Keys")
+	if rows.wanted(template):
+		if not row:
+			row = rows.new(label)
+			label.add_child(row)
+		row.write(template)
+		label.visible_characters = 0
+	elif row:
+		label.remove_child(row)
+		row.free()
+		label.visible_characters = -1
 	_write(label)
+
+
+## How wide a prompt is on screen, without any panel behind it.
+func width(label: Label) -> float:
+	var row := label.get_node_or_null("Keys") as Control
+	return row.get_combined_minimum_size().x if row else label.get_theme_font("font").get_string_size(
+			label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 
 
 func _write(label: Label) -> void:
 	label.text = fill(label.get_meta(PROMPTS))
+	if label.has_node("Keys"):
+		return # Its caps show the shapes.
 	# Only while they're needed, because they make the line a little taller.
 	if device == PLAYSTATION and not label.has_meta(OWN_FONT):
 		var own := label.get_theme_font("font")
