@@ -83,14 +83,17 @@ void vertex() {
 
 void fragment() {
 	vec4 c = texture(tex, UV);
+	ALPHA = c.a * COLOR.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	if (ALPHA < 0.5) {
+		discard;
+	}
 	ALBEDO = c.rgb * COLOR.rgb;
 	if (daylight_panes) {
 		// Reuse the window mask so only glass reflects the cooler sky.
 		float pane = smoothstep(0.015, 0.3, texture(glow, UV).r);
 		ALBEDO = mix(ALBEDO, vec3(0.35, 0.48, 0.55) * (0.35 + c.r), pane * 0.87);
 	}
-	ALPHA = c.a * COLOR.a;
-	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ROUGHNESS = 1.0;
 	vec3 em = vec3(0.0);
 	if (glow_energy > 0.0) {

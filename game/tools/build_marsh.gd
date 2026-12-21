@@ -13,6 +13,8 @@ var rng := RandomNumberGenerator.new()
 var timber: Material
 var tar: Material
 var count := 0
+var _grass_batches := {}
+var _pad_positions: Array[Vector3] = []
 
 
 func build(builder, root: Node3D) -> void:
@@ -41,6 +43,7 @@ func build(builder, root: Node3D) -> void:
 	_water()
 	_reed_beds()
 	_details()
+	_flush_grass()
 	b._build_npcs(root.get_node("Npcs"), M.CAST)
 	b._build_triggers(root.get_node("Triggers"), [
 		_spot("works_path", 30, 2, 0.5, 2.0), _spot("marsh_out", -18, 2, 0.5, 2.7), _spot("old_skiff", -14.76, -0.6, 2.9),
@@ -69,6 +72,7 @@ func approach(builder, quay: Node3D) -> void:
 		for side in [-1, 1]:
 			_grass("marsh_reed_b" if i > 1 else "marsh_sedge", 24.1+i*0.7,
 				0, -0.5 + side * rng.randf_range(1.22,1.66))
+	_flush_grass()
 
 
 func _bank(rect: Rect2i) -> Material:
@@ -189,6 +193,8 @@ func _water() -> void:
 		fl.light_volumetric_fog_energy = 2.1
 		fl.flicker = 0.065
 		fl.shadow_enabled = pos.size() in [1, 5]
+		if fl.shadow_enabled:
+			fl.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 		b._add(lights, fl, "Lantern")
 		var moths: GPUParticles3D = b._particles(HarbourLayout.LAMP_FX.moths)
 		moths.position = fl.position
@@ -220,9 +226,74 @@ func _sprite(key: String, x: float, y: float, z: float) -> Sprite3D:
 
 
 func _grass(key: String, x: float, y: float, z: float) -> void:
-	var p := _sprite(key, x,y,z)
-	p.flip_h = rng.randf() < 0.5
-	p.material_override = b._sway_mat(p.texture, true, 2.8 if key.begins_with("marsh_") else 1.0)
+	var flip := rng.randf() < 0.5
+	var batch_id := "%s|%d" % [key, int(flip)]
+	var list: Array = _grass_batches.get_or_add(batch_id, [])
+	list.append(Vector3(x, y, z))
+
+
+func _card_mesh(tex: Texture2D, flip_h: bool) -> ArrayMesh:
+	var sz := WorldScale.facade_size(tex)
+	var hw := sz.x * 0.5
+	var h := sz.y
+	var u0 := 1.0 if flip_h else 0.0
+	var u1 := 0.0 if flip_h else 1.0
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+		Vector3(-hw, h, 0.0), Vector3(hw, h, 0.0),
+		Vector3(hw, 0.0, 0.0), Vector3(-hw, 0.0, 0.0),
+	])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([
+		Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK,
+	])
+	arrays[Mesh.ARRAY_COLOR] = PackedColorArray([
+		Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE,
+	])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([
+		Vector2(u0, 0.0), Vector2(u1, 0.0),
+		Vector2(u1, 1.0), Vector2(u0, 1.0),
+	])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+func _flush_grass() -> void:
+	var keys := _grass_batches.keys()
+	keys.sort()
+	for batch_id: String in keys:
+		var sep := batch_id.find("|")
+		var key := batch_id.substr(0, sep)
+		var flip := batch_id.substr(sep + 1) == "1"
+		var positions: Array = _grass_batches[batch_id]
+		var tex: Texture2D = b._tex("props/" + key)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = _card_mesh(tex, flip)
+		var mi := FoliageBatch.new()
+		mi.multimesh = mm
+		mi.positions = PackedVector3Array(positions)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.material_override = b._sway_mat(tex, true, 2.8 if key.begins_with("marsh_") else 1.0)
+		b._add(plants, mi, "%sBatch%s" % [key.to_pascal_case(), "Flip" if flip else ""])
+	_grass_batches.clear()
+	if not _pad_positions.is_empty():
+		var tex: Texture2D = b._tex("props/marsh_lilies")
+		var q := QuadMesh.new()
+		q.orientation = PlaneMesh.FACE_Y
+		q.size = WorldScale.facade_size(tex)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = q
+		var mi := FoliageBatch.new()
+		mi.multimesh = mm
+		mi.positions = PackedVector3Array(_pad_positions)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.material_override = WorldScale.facade_material(tex)
+		b._add(plants, mi, "Pads")
+		_pad_positions.clear()
 
 
 func _reed_beds() -> void:
@@ -242,10 +313,7 @@ func _reed_beds() -> void:
 			var point: Vector2 = bed + Vector2(rng.randf_range(-2.25,2.25),rng.randf_range(-1.16,1.16))
 			_grass("marsh_reed_a" if i % 3 == 0 else "marsh_reed_b", point.x, WATER, point.y)
 		for i in 3:
-			var lily: MeshInstance3D = b._flat_quad(b._tex("props/marsh_lilies"))
-			lily.position = Vector3(bed.x + (i-1)*2.15, WATER + 0.017, bed.y + (1.8 if bed.y < 1 else -1.68) + rng.randf_range(-0.44,0.44))
-			lily.material_override = WorldScale.facade_material(b._tex("props/marsh_lilies"))
-			b._add(plants, lily, "Pads")
+			_pad_positions.append(Vector3(bed.x + (i-1)*2.15, WATER + 0.017, bed.y + (1.8 if bed.y < 1 else -1.68) + rng.randf_range(-0.44,0.44)))
 	for x in range(-18,32,12):
 		var mist: GPUParticles3D = b._particles(HarbourLayout.FX[0])
 		mist.position = Vector3(x,0.05,-7.5)

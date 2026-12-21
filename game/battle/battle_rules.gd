@@ -92,9 +92,28 @@ class Unit:
 	var alert := false      # stopped last round, so it keeps its moves this one
 	var trait_id := ""      # a friend's trait
 	var spent := {}         # traits that have gone off as often as they may
+	var atk := 0
+	var def := 0
+	var foc := 0
+	var res := 0
+	var spd := 0
+	var types: Array = []
+	var weak: Array = []
+	var resists: Array = []
 
 	func up() -> bool:
 		return hp > 0
+
+	func cache_stats() -> void:
+		atk = c.stat("atk")
+		def = maxi(c.stat("def"), 1)
+		foc = c.stat("foc")
+		res = maxi(c.stat("res"), 1)
+		spd = c.stat("spd")
+		var d := c.data()
+		types = d.get("types", [])
+		weak = d.get("weak", [])
+		resists = d.get("resists", [])
 
 	func copy() -> Unit:
 		var u := Unit.new()
@@ -122,6 +141,14 @@ class Unit:
 		u.was_stopped = was_stopped
 		u.alert = alert
 		u.trait_id = trait_id
+		u.atk = atk
+		u.def = def
+		u.foc = foc
+		u.res = res
+		u.spd = spd
+		u.types = types
+		u.weak = weak
+		u.resists = resists
 		if not plans.is_empty():
 			var copied: Array = []
 			copied.resize(plans.size())
@@ -159,6 +186,7 @@ var opens := {}             # {Rook's command: the round it first shows up}
 var tapped := false         # Two Taps, once a fight
 var again := {}             # friends with another turn coming this round
 var events_on := true       # the balance tool turns the snapshots off
+var _quiet := false         # internal AI trials skip event dictionary construction
 var rng := RandomNumberGenerator.new()
 
 
@@ -181,6 +209,7 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 		u.top = u.c.max_hp()
 		u.hp = clampi(u.c.hp, 0, u.top)
 		u.trait_id = u.c.trait_id
+		u.cache_stats()
 		r.units[u.id] = u
 		if u.up() and r.field.size() < 2:
 			r.field.append(u.id)
@@ -190,6 +219,7 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 		u.c = resting[i]
 		u.top = u.c.max_hp()
 		u.hp = u.top
+		u.cache_stats()
 		r.at_home[u.id] = u
 	var crowd := r.reserves().size() if battle.has("opponent") else 0
 	var pressure := 1.0 + CROWD_MIGHT * crowd
@@ -223,6 +253,7 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 		u.might = float(d.get("might", 1.0)) * pressure * (SPAR_MIGHT if outnumbered else 1.0)
 		u.kit = d.get("plans", {})
 		u.habits = d.get("habits", [])
+		u.cache_stats()
 		r.units[u.id] = u
 	if r.field.is_empty():
 		r.result = "lost"
@@ -313,22 +344,35 @@ func settle() -> void:
 # Who is where ----------------------------------------------------------------
 
 func foes() -> Array:
-	return units.values().filter(func(u): return u.foe and u.up())
+	var out: Array = []
+	for u: Unit in units.values():
+		if u.foe and u.hp > 0:
+			out.append(u)
+	return out
 
 
 ## Friends on the field and standing.
 func friends() -> Array:
-	return field.map(func(id): return units[id]).filter(func(u): return u.up())
+	var out: Array = []
+	for id: String in field:
+		var u: Unit = units[id]
+		if u.hp > 0:
+			out.append(u)
+	return out
 
 
 func reserves() -> Array:
-	return units.values().filter(func(u): return not u.foe and u.up() and not u.id in field)
+	var out: Array = []
+	for u: Unit in units.values():
+		if not u.foe and u.hp > 0 and not u.id in field:
+			out.append(u)
+	return out
 
 
 ## The other friend on the field, if it's standing.
 func partner(id: String) -> String:
 	for other: String in field:
-		if other != id and units[other].up():
+		if other != id and units[other].hp > 0:
 			return other
 	return ""
 
@@ -336,7 +380,8 @@ func partner(id: String) -> String:
 ## Wick, if she's on the field and standing, or "".
 func wick() -> String:
 	for id: String in field:
-		if units[id].c.species_id == "wick" and units[id].up():
+		var u: Unit = units[id]
+		if u.c.species_id == "wick" and u.hp > 0:
 			return id
 	return ""
 
@@ -344,31 +389,43 @@ func wick() -> String:
 func left_to_act() -> Array:
 	if result != "" or not empty_places.is_empty():
 		return []
-	var out := [] if acted.has("rook") else ["rook"]
-	for u: Unit in friends():
-		if not acted.has(u.id) and u.status != "Asleep":
-			out.append(u.id)
+	var out: Array = []
+	if not acted.has("rook"):
+		out.append("rook")
+	for id: String in field:
+		var u: Unit = units[id]
+		if u.hp > 0 and not acted.has(id) and u.status != "Asleep":
+			out.append(id)
 	return out
 
 
 # Choosing --------------------------------------------------------------------
 
-## Everything on their menu, usable or not: the command's data plus id and ok.
-func commands(who: String) -> Array:
+func _command_ids(who: String) -> Array:
 	var ids: Array = []
 	if who == "rook":
-		ids = ["read", "steady", "taps", "call", "patch", "befriend" if wild else "confront"]
+		var base := ["read", "steady", "taps", "call", "patch", "befriend" if wild else "confront"]
 		if spar:
-			ids.erase("confront")
+			base.erase("confront")
 		if field.size() < 2:
-			ids.erase("call")
+			base.erase("call")
 		if not at_home.is_empty():
-			ids.append("whistle")
-		ids = ids.filter(func(id): return round_no >= int(opens.get(id, TAPS_OPENS if id == "taps" else 0)))
+			base.append("whistle")
+		for id: String in base:
+			if round_no >= int(opens.get(id, TAPS_OPENS if id == "taps" else 0)):
+				ids.append(id)
 	else:
 		ids = units[who].c.moves.duplicate()
-		if units.values().any(func(u): return not u.foe and not u.id in field):
-			ids.append("switch")
+		for u: Unit in units.values():
+			if not u.foe and not u.id in field:
+				ids.append("switch")
+				break
+	return ids
+
+
+## Everything on their menu, usable or not: the command's data plus id and ok.
+func commands(who: String) -> Array:
+	var ids := _command_ids(who)
 	var out := []
 	var ready := who in left_to_act()
 	for id: String in ids:
@@ -392,29 +449,67 @@ func targets(who: String, id: String) -> Array:
 		return []
 	if who == "rook" and round_no < int(opens.get(id, 0)):
 		return []
-	var ids := func(list: Array) -> Array: return list.map(func(u): return u.id)
 	if who != "rook":
 		if id == "switch":
-			return [] if cover == who else ids.call(reserves())
+			if cover == who:
+				return []
+			var out: Array = []
+			for u: Unit in units.values():
+				if not u.foe and u.hp > 0 and not u.id in field:
+					out.append(u.id)
+			return out
 		if d.get("covers", false) and (cover != "" or partner(who) == ""):
 			return []
 		if d.get("category", "") == "status" and (d.has("self") or d.has("gain") or d.has("team")):
 			return ["self"]
-		return ["all"] if d.get("all", false) else ids.call(foes())
+		if d.get("all", false):
+			return ["all"]
+		var out: Array = []
+		for u: Unit in units.values():
+			if u.foe and u.hp > 0:
+				out.append(u.id)
+		return out
 	match id:
 		"whistle":
-			return at_home.keys().filter(func(h): return not called.has(h))
+			var out: Array = []
+			for h: String in at_home:
+				if not called.has(h):
+					out.append(h)
+			return out
 		"read":
-			return ids.call(foes().filter(func(u): return not u.marked))
+			var out: Array = []
+			for u: Unit in units.values():
+				if u.foe and u.hp > 0 and not u.marked:
+					out.append(u.id)
+			return out
 		"taps":
-			return [wick()] if not tapped and round_no >= TAPS_OPENS and wick() != "" else []
+			if tapped or round_no < TAPS_OPENS:
+				return []
+			var w := wick()
+			return [w] if w != "" else []
 		"steady":
-			return ids.call(friends().filter(func(u): return not u.steady and (not acted.has(u.id) or u.status == "Shaken")))
+			var out: Array = []
+			for fid: String in field:
+				var u: Unit = units[fid]
+				if u.hp > 0 and not u.steady and (not acted.has(fid) or u.status == "Shaken"):
+					out.append(fid)
+			return out
 		"call":
-			return ids.call(friends()) if friends().size() > 1 and cover == "" else []
+			if cover != "":
+				return []
+			var out: Array = []
+			for fid: String in field:
+				if units[fid].hp > 0:
+					out.append(fid)
+			return out if out.size() > 1 else []
 		"patch":
-			return [] if patches <= 0 else ids.call(units.values().filter(
-				func(u): return not u.foe and (u.hp < u.top or u.status in ["Burned", "Soaked"])))
+			if patches <= 0:
+				return []
+			var out: Array = []
+			for u: Unit in units.values():
+				if not u.foe and (u.hp < u.top or u.status == "Burned" or u.status == "Soaked"):
+					out.append(u.id)
+			return out
 		"confront":
 			return ["none"] if can_confront and not confronted else []
 		"befriend":
@@ -588,8 +683,9 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 		if blocker != at[0]:
 			_tell(ev, {"t": "cover", "who": blocker.id, "other": at[0].id})
 			at = [blocker]
-	_tell(ev, {"t": "move", "who": u.id, "move": id, "plan": plan,
-		"target": at[0].id if at.size() == 1 else ("all" if at.size() > 1 else u.id)})
+	if not _quiet:
+		_tell(ev, {"t": "move", "who": u.id, "move": id, "plan": plan,
+			"target": at[0].id if at.size() == 1 else ("all" if at.size() > 1 else u.id)})
 	for target: Unit in at:
 		if not target.up():
 			continue
@@ -601,8 +697,9 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 			_spend(units[t[0]], t[1], ev)
 		target.hp = maxi(target.hp - h.amount, 0)
 		target.known = target.known or (target.foe and h.mult != 1.0)
-		_tell(ev, {"t": "hit", "who": u.id, "move": id, "target": target.id, "amount": h.amount,
-			"mult": h.mult, "combo": h.combo, "plan": plan})
+		if not _quiet:
+			_tell(ev, {"t": "hit", "who": u.id, "move": id, "target": target.id, "amount": h.amount,
+				"mult": h.mult, "combo": h.combo, "plan": plan})
 		target.marked = false
 		if m.get("unbraces", false):
 			target.braced = false
@@ -624,11 +721,13 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 		u.braced = true
 		if u.foe and m.get("guard_back", 0) > 0 and u.open == 0:
 			u.guard = mini(u.guard + int(m.guard_back), u.full_guard)
-		_tell(ev, {"t": "status", "who": u.id, "status": "Braced"})
+		if not _quiet:
+			_tell(ev, {"t": "status", "who": u.id, "status": "Braced"})
 	if m.get("team", "") == "Braced":
 		for f: Unit in friends():
 			f.braced = true
-			_tell(ev, {"t": "status", "who": f.id, "status": "Braced"})
+			if not _quiet:
+				_tell(ev, {"t": "status", "who": f.id, "status": "Braced"})
 	if attack:
 		u.steady = false
 
@@ -650,13 +749,13 @@ func _foe_cover(target: Unit) -> Unit:
 func hit(u: Unit, id: String, target: Unit) -> Dictionary:
 	var m := GameData.move(id)
 	var type: String = m.type
-	var mult := TypeChart.against(type, target.c)
+	var mult := TypeChart.WEAKNESS if type in target.weak else (TypeChart.RESISTED if type in target.resists else 1.0)
 	var physical: bool = m.category == "physical"
-	var atk := u.c.stat("atk" if physical else "foc")
-	var def := maxi(target.c.stat("def" if physical else "res"), 1)
+	var atk: int = u.atk if physical else u.foc
+	var def: int = target.def if physical else target.res
 	var f := floorf(floorf(2.0 * u.c.level / 5.0 + 2.0) * float(m.power) * atk / def / 50.0) + 2.0
 	f *= mult * u.might
-	if type in u.c.types():
+	if type in u.types:
 		f *= AFFINITY
 	var combo := ""
 	if target.status == "Burned" and type == "Wind":
@@ -673,7 +772,7 @@ func hit(u: Unit, id: String, target: Unit) -> Dictionary:
 		f *= BRACED
 	elif cover == target.id and _redirected:
 		f *= COVERED
-	if target.status != "Soaked" and (u.status == "Soaked" or u.c.stat("spd") < target.c.stat("spd")):
+	if target.status != "Soaked" and (u.status == "Soaked" or u.spd < target.spd):
 		f *= NIMBLE
 	if u.steady:
 		f *= STEADY
@@ -732,12 +831,14 @@ func _wear(u: Unit, n: int, ev: Array) -> void:
 		return
 	u.guard = maxi(u.guard - n, 0)
 	if u.guard > 0:
-		_tell(ev, {"t": "guard", "who": u.id})
+		if not _quiet:
+			_tell(ev, {"t": "guard", "who": u.id})
 		return
 	u.open = 2
 	u.braced = false
 	var stopped := _stop(u, "open")
-	_tell(ev, {"t": "broken", "who": u.id, "stopped": stopped})
+	if not _quiet:
+		_tell(ev, {"t": "broken", "who": u.id, "stopped": stopped})
 	if u.foe:
 		for f: Unit in friends():
 			if _has(f, "salvager") and not f.spent.has("salvager") and effort < MAX_EFFORT:
@@ -787,6 +888,10 @@ func _afflict(from: Unit, u: Unit, what: String, ev: Array) -> void:
 			if not from.spent.has("dust"):
 				_spend(from, "dust", ev)
 				from.spent.dust = _uses
+	if _quiet:
+		if what == "Asleep" and u.foe:
+			_stop(u, "asleep")
+		return
 	var e := {"t": "status", "who": u.id, "status": what}
 	if what == "Asleep" and u.foe:
 		e.stopped = _stop(u, "asleep")
@@ -802,7 +907,8 @@ func _drop(u: Unit, ev: Array) -> void:
 	u.plans = []
 	if cover == u.id:
 		cover = ""
-	_tell(ev, {"t": "faint", "who": u.id})
+	if not _quiet:
+		_tell(ev, {"t": "faint", "who": u.id})
 
 
 # The enemies' half -----------------------------------------------------------
@@ -892,7 +998,8 @@ func _tick(ev: Array) -> void:
 		if u.status == "Burned":
 			var n := maxi(1, roundi(u.top * BURN_SHARE))
 			u.hp = maxi(u.hp - n, 0)
-			_tell(ev, {"t": "burn", "who": u.id, "amount": n})
+			if not _quiet:
+				_tell(ev, {"t": "burn", "who": u.id, "amount": n})
 			if not u.up():
 				_drop(u, ev)
 				continue
@@ -906,7 +1013,8 @@ func _tick(ev: Array) -> void:
 			u.open -= 1
 			if u.open == 0:
 				u.guard = u.full_guard
-				_tell(ev, {"t": "recover", "who": u.id})
+				if not _quiet:
+					_tell(ev, {"t": "recover", "who": u.id})
 
 
 func _new_round(ev: Array) -> void:
@@ -931,18 +1039,31 @@ func _new_round(ev: Array) -> void:
 
 func _check(ev: Array) -> void:
 	if result == "befriended":
-		_tell(ev, {"t": "end", "result": result})
+		if not _quiet:
+			_tell(ev, {"t": "end", "result": result})
 	if result != "":
 		return
-	if foes().is_empty():
+	var any_foe := false
+	var any_friend := false
+	for u: Unit in units.values():
+		if u.hp > 0:
+			if u.foe:
+				any_foe = true
+			else:
+				any_friend = true
+			if any_foe and any_friend:
+				return
+	if not any_foe:
 		result = "won"
-	elif not units.values().any(func(u): return not u.foe and u.up()):
+	elif not any_friend:
 		result = "lost"
-	if result != "":
+	if result != "" and not _quiet:
 		_tell(ev, {"t": "end", "result": result})
 
 
 func _tell(ev: Array, e: Dictionary) -> void:
+	if _quiet:
+		return
 	if events_on:
 		e.now = now()
 	ev.append(e)

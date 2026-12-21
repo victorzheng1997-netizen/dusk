@@ -60,8 +60,9 @@ void fragment() {
 			vec4 s = sources[i];
 			float dx_s = abs(p.x - s.x + wet_shift);
 			if (dx_s >= s.w) continue;
-			float band = 1.0 - smoothstep(0.0, s.w, dx_s);
 			float dy_s = p.y - s.y;
+			if (dy_s <= -1.15 || dy_s >= 5.5) continue;
+			float band = 1.0 - smoothstep(0.0, s.w, dx_s);
 			float falloff = smoothstep(-1.15, 0.25, dy_s) * (1.0 - smoothstep(0.5, 5.5, dy_s));
 			reflection += vec3(0.92, 0.28, 0.048) * band * band * falloff * s.z;
 		}

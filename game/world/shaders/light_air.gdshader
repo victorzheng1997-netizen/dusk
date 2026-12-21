@@ -18,12 +18,16 @@ void vertex() {
 	eye = (inverse(MODELVIEW_MATRIX) * vec4(0., 0., 0., 1.)).xyz;
 }
 
+float panes_uv(vec2 uv, float pz) {
+	vec2 a = abs(uv);
+	vec2 edge = 1.0 - smoothstep(vec2(0.42, 0.38), vec2(0.86, 0.78), a);
+	float bars = smoothstep(0.012, 0.105, a.x) * smoothstep(0.02, 0.13, a.y);
+	return edge.x * edge.y * (0.29 + 0.71 * bars) * smoothstep(-0.48, 0.12, pz);
+}
+
 float panes(vec3 p) {
 	// Parallel bars projected down and to the right of the sill.
-	vec2 uv = p.xy + vec2(-0.43, 0.58) * p.z;
-	vec2 edge = 1.0 - smoothstep(vec2(0.42, 0.38), vec2(0.86, 0.78), abs(uv));
-	float bars = smoothstep(0.012, 0.105, abs(uv.x)) * smoothstep(0.02, 0.13, abs(uv.y));
-	return edge.x * edge.y * (0.29 + 0.71 * bars) * smoothstep(-0.48, 0.12, p.z);
+	return panes_uv(p.xy + vec2(-0.43, 0.58) * p.z, p.z);
 }
 
 void fragment() {
@@ -31,17 +35,21 @@ void fragment() {
 	vec3 far_edge = (extent - sign(ray) * local) / max(abs(ray), vec3(0.00001));
 	float span = min(far_edge.x, min(far_edge.y, far_edge.z));
 	float z = texture(depth, SCREEN_UV).r;
-	vec4 hit = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0);
-	float solid = length(hit.xyz / hit.w) - length(VERTEX);
+	float hit_z = (INV_PROJECTION_MATRIX[2].z * z + INV_PROJECTION_MATRIX[3].z)
+			/ (INV_PROJECTION_MATRIX[2].w * z + INV_PROJECTION_MATRIX[3].w);
+	float solid = length(VERTEX) * (hit_z / VERTEX.z - 1.0);
 	float stride = max(0.0, min(span, solid)) / float(steps);
 	float light = 0.0;
 	if (stride > 0.0) {
 		vec3 step_vec = ray * stride;
 		vec3 p = local - source + 0.5 * step_vec;
 		if (window) {
+			vec2 uv = p.xy + vec2(-0.43, 0.58) * p.z;
+			vec2 uv_step = step_vec.xy + vec2(-0.43, 0.58) * step_vec.z;
 			for (int i = 0; i < steps; i++) {
-				light += panes(p) * (1.0 - smoothstep(0.0, 4.7, p.z));
-				p += step_vec;
+				light += panes_uv(uv, p.z) * (1.0 - smoothstep(0.0, 4.7, p.z));
+				uv += uv_step;
+				p.z += step_vec.z;
 			}
 		} else {
 			for (int i = 0; i < steps; i++) {

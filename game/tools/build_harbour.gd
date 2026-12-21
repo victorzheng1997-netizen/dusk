@@ -946,6 +946,8 @@ func _build_lights(lights: Node) -> void:
 		fl.light_energy = l.energy
 		fl.omni_range = l.radius
 		fl.shadow_enabled = l.shadow
+		if fl.shadow_enabled:
+			fl.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 		fl.flicker = l.flicker * 0.55
 		# Let the waterfront lanterns cut through the mist. Window light stays local.
 		fl.light_volumetric_fog_energy = 2.2 if l.get("reflect", false) else 0.65

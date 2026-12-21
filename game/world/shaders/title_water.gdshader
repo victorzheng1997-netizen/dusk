@@ -43,12 +43,12 @@ void vertex() {
 	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 }
 
-vec3 waves(vec2 p, vec2 scale) {
-	vec2 dx = dFdx(world_xz) * scale * wave_scale;
-	vec2 dy = dFdy(world_xz) * scale * wave_scale;
-	p *= scale;
-	vec2 uv_a = p * wave_scale + vec2(TIME * wave_speed * 0.07, TIME * wave_speed * 0.03);
-	vec2 uv_b = p * wave_scale * 1.7 - vec2(TIME * wave_speed * 0.04, TIME * wave_speed * 0.06);
+vec3 waves(vec2 p, vec2 scale, vec2 base_dx, vec2 base_dy, vec2 shift_a, vec2 shift_b) {
+	vec2 dx = base_dx * scale;
+	vec2 dy = base_dy * scale;
+	vec2 ps = p * scale * wave_scale;
+	vec2 uv_a = ps + shift_a;
+	vec2 uv_b = ps * 1.7 - shift_b;
 	return normalize(textureGrad(normal_a, uv_a, dx, dy).rgb
 			+ textureGrad(normal_b, uv_b, dx * 1.7, dy * 1.7).rgb - 1.0);
 }
@@ -56,14 +56,20 @@ vec3 waves(vec2 p, vec2 scale) {
 void fragment() {
 	float texel = 1.0 / texel_density;
 	vec2 p = floor(world_xz * texel_density) * texel;
-	vec3 n = waves(p, vec2(1.0));
+	vec2 base_dx = dFdx(world_xz) * wave_scale;
+	vec2 base_dy = dFdy(world_xz) * wave_scale;
+	float wt = TIME * wave_speed;
+	vec2 shift_a = vec2(wt * 0.07, wt * 0.03);
+	vec2 shift_b = vec2(wt * 0.04, wt * 0.06);
+	vec3 n = waves(p, vec2(1.0), base_dx, base_dy, shift_a, shift_b);
 	// The pier view looks east. Keep 6-texel horizontal glint dashes across the waves.
 	vec2 dash = vec2(p.x, floor(world_xz.y * texel_density / 6.0) * 6.0 * texel);
-	vec3 nd = waves(dash, vec2(1.0));
+	vec3 nd = waves(dash, vec2(1.0), base_dx, base_dy, shift_a, shift_b);
 	float slope = nd.x * 0.6 + nd.y * 0.8;
-	vec3 swell = waves(p, vec2(0.37, 1.05));
+	vec3 swell = waves(p, vec2(0.37, 1.05), base_dx, base_dy, shift_a, shift_b);
 	float crest = swell.y + 0.35 * n.x;
-	float froth = 1.0 - smoothstep(0.03, 0.46, abs(p.y - edge_z - 0.04 + swell.x * 0.65));
+	float along = p.y - edge_z;
+	float froth = 1.0 - smoothstep(0.03, 0.46, abs(along - 0.04 + swell.x * 0.65));
 
 	vec2 eye = CAMERA_POSITION_WORLD.xz;
 	vec2 ray = p - eye;
@@ -78,7 +84,7 @@ void fragment() {
 	float far_depth = smoothstep(14.0, 46.0, depth);
 
 	// Secondary subtle sparkle harmonic for living moonlit water crests.
-	vec3 ripple = waves(dash, vec2(1.65, 1.35));
+	vec3 ripple = waves(dash, vec2(1.65, 1.35), base_dx, base_dy, shift_a, shift_b);
 	float twinkle = smoothstep(0.24, 0.42, ripple.x * 0.55 + ripple.y * 0.75 + 0.12 * crest) * detail_level;
 
 	// Layered sea colour: deeper ink beside the pier, cool slate swells in mid-water.
@@ -86,30 +92,30 @@ void fragment() {
 	em += moon_color.rgb * (0.052 * smoothstep(0.14, 0.28, crest)
 			+ 0.08 * froth * smoothstep(-0.06, 0.09, slope)) * right_calm;
 
+	float shimmer = clamp(0.5 + n.x * 1.5, 0.0, 1.0);
 	// Quay lamp reflections anchored straight along sightlines from each visible lamp.
-	for (int i = 0; i < reflect_count; i++) {
-		vec4 l = reflect_pos[i];
-		float along = p.y - edge_z;
-		if (along < 0.0) continue;
-		vec2 axis = normalize(l.xz - eye);
-		float offset = dot(ray, vec2(axis.y, -axis.x));
-		float across = 1.0 - smoothstep(0.2, 0.95, abs(offset + swell.x));
-		float lobe = smoothstep(0.0, 1.5, length(l.xz - eye) - depth);
-		float k = across * lobe * smoothstep(0.0, 0.5, along) * l.w;
-		float glint = smoothstep(0.20, 0.36, slope + 0.14 * crest + 0.18 * across * lobe) * across;
-		float shimmer = clamp(0.5 + n.x * 1.5, 0.0, 1.0);
-		em += reflect_color[i].rgb * k * (column_glow * shimmer + glint * glint_strength * 1.12);
+	if (along >= 0.0 && reflect_count > 0) {
+		float edge_fade = smoothstep(0.0, 0.5, along);
+		for (int i = 0; i < reflect_count; i++) {
+			vec4 l = reflect_pos[i];
+			vec2 axis = normalize(l.xz - eye);
+			float offset = dot(ray, vec2(axis.y, -axis.x));
+			float across = 1.0 - smoothstep(0.2, 0.95, abs(offset + swell.x));
+			if (across <= 0.0) continue;
+			float lobe = smoothstep(0.0, 1.5, length(l.xz - eye) - depth);
+			float k = across * lobe * edge_fade * l.w;
+			float glint = smoothstep(0.20, 0.36, slope + 0.14 * crest + 0.18 * across * lobe) * across;
+			em += reflect_color[i].rgb * k * (column_glow * shimmer + glint * glint_strength * 1.12);
+		}
 	}
 
 	// Moon glade directly below the moon card, with crisp silver crest sparkles.
-	if (moon_strength > 0.0) {
-		float along = p.y - edge_z;
+	if (moon_strength > 0.0 && along > 0.0) {
 		float offset = dot(ray, right) - depth * moon_offset_x;
 		float across = 1.0 - smoothstep(0.38, 1.35 + depth * 0.055, abs(offset + swell.x));
 		float near_edge = smoothstep(0.0, 1.0, along);
 		float glint = smoothstep(0.23, 0.41, slope + 0.18 * across) * across;
 		float sparkle = twinkle * across * (0.35 + 0.65 * near_depth);
-		float shimmer = clamp(0.5 + n.x * 1.5, 0.0, 1.0);
 		em += moon_color.rgb * near_edge * moon_strength * right_calm
 				* (glint * 0.68 + sparkle * 0.32 + across * shimmer * 0.13);
 		em += moon_color.rgb * near_edge * moon_sheen * right_calm * smoothstep(0.26, 0.42, slope);

@@ -22,15 +22,12 @@ extends RefCounted
 ## the party and the Field Guide.
 
 const ID := "[a-z_][a-z0-9_]*"
-
-static var _re_line: RegEx
-static var _re_choice: RegEx
+static var _id_ok := {}
 static var _re_id: RegEx
 
 
 ## An overlay can jump into the base story without redefining its scenes.
 static func parse(text: String, base: Dictionary = {}) -> Dictionary:
-	_compile()
 	var nodes := {}
 	var errors: Array[String] = []
 	var jumps := []  # [line_no, label]
@@ -43,8 +40,8 @@ static func parse(text: String, base: Dictionary = {}) -> Dictionary:
 		var s := raw.strip_edges()
 		if s == "" or s.begins_with("#"):
 			continue
-		var is_choice := s.begins_with("*")
-		if s.begins_with("==="):
+		var c0 := s.unicode_at(0)
+		if c0 == 61 and s.begins_with("==="): # '='
 			var label := s.substr(3).strip_edges()
 			if not _is_id(label):
 				errors.append("line %d: bad node label '%s'" % [line_no, label])
@@ -59,16 +56,12 @@ static func parse(text: String, base: Dictionary = {}) -> Dictionary:
 		if not has_node:
 			errors.append("line %d: text outside a === node" % line_no)
 			continue
-		var cmd := {}
-		if is_choice:
-			var m := _re_choice.search(s)
-			if m == null:
+		if c0 == 42: # '*'
+			var opt := _parse_choice(s)
+			if opt.is_empty():
 				errors.append("line %d: choice needs '* text -> label'" % line_no)
 				prev_choice = false
 				continue
-			var opt := {"text": m.get_string(2).strip_edges(), "label": m.get_string(3)}
-			if m.get_string(1) != "":
-				opt.needs = m.get_string(1)
 			jumps.append([line_no, opt.label])
 			if prev_choice:
 				current.back().options.append(opt)
@@ -77,25 +70,74 @@ static func parse(text: String, base: Dictionary = {}) -> Dictionary:
 			prev_choice = true
 			continue
 		prev_choice = false
-		if s.begins_with(">"):
-			cmd = {"op": "narr", "text": s.substr(1).strip_edges()}
-		elif s.begins_with("@"):
-			cmd = _command(s.substr(1), line_no, errors, jumps)
+		if c0 == 62: # '>'
+			current.append({"op": "narr", "text": s.substr(1).strip_edges()})
+		elif c0 == 64: # '@'
+			var cmd := _command(s.substr(1), line_no, errors, jumps)
+			if not cmd.is_empty():
+				current.append(cmd)
 		else:
-			var m := _re_line.search(s)
-			if m == null:
+			var cmd := _parse_line(s)
+			if cmd.is_empty():
 				errors.append("line %d: unrecognised line '%s'" % [line_no, s])
 			else:
-				var mood := m.get_string(2)
-				cmd = {"op": "line", "speaker": m.get_string(1),
-					"mood": mood if mood != "" else "neutral", "text": m.get_string(3).strip_edges()}
-		if not cmd.is_empty():
-			current.append(cmd)
+				current.append(cmd)
 	for j in jumps:
 		if not nodes.has(j[1]) and not base.has(j[1]):
 			errors.append("line %d: unknown label '%s'" % [j[0], j[1]])
-	errors.sort_custom(func(a, b): return int(a.get_slice(":", 0).substr(5)) < int(b.get_slice(":", 0).substr(5)))
+	if errors.size() > 1:
+		errors.sort_custom(func(a, b): return int(a.get_slice(":", 0).substr(5)) < int(b.get_slice(":", 0).substr(5)))
 	return {"nodes": nodes, "errors": errors}
+
+
+static func _parse_line(s: String) -> Dictionary:
+	var colon := s.find(":")
+	if colon <= 0:
+		return {}
+	var head := s.substr(0, colon)
+	var lp := head.find("(")
+	var speaker: String
+	var mood := "neutral"
+	if lp == -1:
+		speaker = head
+		if not _is_id(speaker):
+			return {}
+	else:
+		if not head.ends_with(")"):
+			return {}
+		speaker = head.substr(0, lp)
+		mood = head.substr(lp + 1, head.length() - lp - 2)
+		if not _is_id(speaker) or not _is_id(mood):
+			return {}
+	return {"op": "line", "speaker": speaker, "mood": mood, "text": s.substr(colon + 1).strip_edges()}
+
+
+static func _parse_choice(s: String) -> Dictionary:
+	var rest := s.substr(1).strip_edges()
+	var needs := ""
+	if rest.begins_with("["):
+		var rb := rest.find("]")
+		if rb <= 1:
+			return {}
+		var cond := rest.substr(1, rb - 1)
+		var check := cond.substr(1) if cond.begins_with("!") else cond
+		if not _is_id(check):
+			return {}
+		needs = cond
+		rest = rest.substr(rb + 1).strip_edges()
+	var arrow := rest.rfind("->")
+	if arrow <= 0:
+		return {}
+	var label := rest.substr(arrow + 2).strip_edges()
+	if not _is_id(label):
+		return {}
+	var text := rest.substr(0, arrow).strip_edges()
+	if text == "":
+		return {}
+	var opt := {"text": text, "label": label}
+	if needs != "":
+		opt.needs = needs
+	return opt
 
 
 static func _command(body: String, line_no: int, errors: Array[String], jumps: Array) -> Dictionary:
@@ -153,12 +195,11 @@ static func _command(body: String, line_no: int, errors: Array[String], jumps: A
 
 
 static func _is_id(s: String) -> bool:
-	_compile()
-	return _re_id.search(s) != null
-
-
-static func _compile() -> void:
-	if _re_line == null:
-		_re_line = RegEx.create_from_string("^(" + ID + ")(?:\\((" + ID + ")\\))?:\\s*(.*)$")
+	if _id_ok.has(s):
+		return true
+	if _re_id == null:
 		_re_id = RegEx.create_from_string("^" + ID + "$")
-		_re_choice = RegEx.create_from_string("^\\*\\s*(?:\\[(!?" + ID + ")\\]\\s*)?(.+?)\\s*->\\s*(" + ID + ")\\s*$")
+	if _re_id.search(s) != null:
+		_id_ok[s] = true
+		return true
+	return false

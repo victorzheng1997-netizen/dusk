@@ -2,6 +2,8 @@ extends RefCounted
 ## Preserve the native pixel grid, water reflections, grade and glow at every tier.
 
 const FULL_ENVIRONMENT := &"_full_environment"
+const SWAY_SHADER := preload("res://world/shaders/sway.gdshader")
+const WET_STONE_SHADER := preload("res://world/shaders/wet_stone.gdshader")
 
 
 # RenderingServer settings are shared across maps. Only reallocate when
@@ -31,26 +33,20 @@ static func _renderer(view: Viewport, maximum: bool) -> void:
 
 
 static func apply(harbour: Node, preset: String) -> void:
-	_renderer(harbour.get_viewport(), preset == "max")
-	_details(harbour, preset == "max")
+	var maximum := preset == "max"
+	var low := preset == "low"
+	_renderer(harbour.get_viewport(), maximum)
+	_walk_tree(harbour, maximum, low)
+	_details(harbour, maximum)
 	for path in ["World/Water", "World/PaperScenery/Channel"]:
 		var water := harbour.get_node_or_null(path) as MeshInstance3D
 		if water:
-			water.set_instance_shader_parameter("fine_swell", preset == "max")
+			water.set_instance_shader_parameter("fine_swell", maximum)
 	# The flat bank of mist can cross the fighters at ankle height.
 	# Let the volumetric pass carry the haze in close shots on Max.
 	var quay_mist := harbour.get_node_or_null("Fx/QuayMist") as GPUParticles3D
 	if quay_mist:
-		quay_mist.set_instance_shader_parameter("mist_weight", 0.22 if preset == "max" else 1.0)
-	var low := preset == "low"
-	# Temporary story sets live outside the main light and camera rigs.
-	for lamp in harbour.find_children("*", "Light3D", true, false):
-		if lamp.has_meta("preset_shadow"):
-			lamp.shadow_enabled = not low
-	for lens in harbour.find_children("*", "Camera3D", true, false):
-		if lens.has_meta("preset_focus"):
-			lens.attributes.dof_blur_far_enabled = not low
-			lens.attributes.dof_blur_near_enabled = not low and lens.get_meta("preset_focus") == 2
+		quay_mist.set_instance_shader_parameter("mist_weight", 0.22 if maximum else 1.0)
 	var sun := harbour.get_node_or_null("Lights/Moon") as DirectionalLight3D
 	if sun and sun.has_meta("day_exterior"):
 		sun.shadow_enabled = not low
@@ -87,16 +83,34 @@ static func apply(harbour: Node, preset: String) -> void:
 		_suppress(camera.attributes, &"dof_blur_near_enabled", low)
 
 
+## Single pass over the scene tree for lights, cameras and per-instance shaders.
+static func _walk_tree(root: Node, maximum: bool, low: bool) -> void:
+	var stack: Array[Node] = []
+	for child in root.get_children():
+		stack.append(child)
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is GeometryInstance3D:
+			var paint := (node as GeometryInstance3D).material_override as ShaderMaterial
+			if paint:
+				if paint.shader == SWAY_SHADER:
+					(node as GeometryInstance3D).set_instance_shader_parameter("coastal_wind", maximum)
+				elif paint.shader == WET_STONE_SHADER:
+					(node as GeometryInstance3D).set_instance_shader_parameter("pools", maximum)
+		elif node is Light3D:
+			if node.has_meta("preset_shadow"):
+				(node as Light3D).shadow_enabled = not low
+		elif node is Camera3D:
+			if node.has_meta("preset_focus"):
+				var lens := node as Camera3D
+				lens.attributes.dof_blur_far_enabled = not low
+				lens.attributes.dof_blur_near_enabled = not low and lens.get_meta("preset_focus") == 2
+		for i in node.get_child_count():
+			stack.append(node.get_child(i))
+
+
 ## Use per-instance uniforms so switching one viewport never edits a packed material.
 static func _details(room: Node, maximum: bool) -> void:
-	for item in room.find_children("*", "GeometryInstance3D", true, false):
-		var paint := item.material_override as ShaderMaterial
-		if not paint:
-			continue
-		if paint.shader == preload("res://world/shaders/sway.gdshader"):
-			item.set_instance_shader_parameter("coastal_wind", maximum)
-		elif paint.shader == preload("res://world/shaders/wet_stone.gdshader"):
-			item.set_instance_shader_parameter("pools", maximum)
 	var sparks := room.get_node_or_null("Wick/Embers") as GPUParticles3D
 	if sparks:
 		if not sparks.has_meta("base_count"):

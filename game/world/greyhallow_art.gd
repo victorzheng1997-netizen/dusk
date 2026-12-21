@@ -85,15 +85,26 @@ static func surrounds(room: Node3D, place: String) -> void:
 			_prop(set_root, "fg_net_hanging", Vector3(3.86, 0.51, -2.69))
 
 
+const SWAY_SHADER := preload("res://world/shaders/sway.gdshader")
+static var _oak_mat: StandardMaterial3D
+static var _boards_mat: StandardMaterial3D
+static var _sway_cache := {}
+static var _tex_cache := {}
+
+
 ## Panelling returns down the sides of each cutaway. The end grain on
 ## the short wall below the camera stays low enough to see the threshold.
 static func _joinery(parent: Node3D, bounds: AABB, hall: bool) -> void:
 	var wall := bounds.end.x
 	var depth := bounds.end.z
-	var oak := WorldScale.block_material(preload("res://art/world/textures/step_tread.png"))
-	oak.albedo_color = Color("#A57D60")
-	var boards := WorldScale.block_material(preload("res://art/world/textures/inn_panelling.png"))
-	boards.albedo_color = Color("#907565")
+	if _oak_mat == null:
+		_oak_mat = WorldScale.block_material(preload("res://art/world/textures/step_tread.png"))
+		_oak_mat.albedo_color = Color("#A57D60")
+	if _boards_mat == null:
+		_boards_mat = WorldScale.block_material(preload("res://art/world/textures/inn_panelling.png"))
+		_boards_mat.albedo_color = Color("#907565")
+	var oak := _oak_mat
+	var boards := _boards_mat
 	for side in [-1, 1]:
 		var x: float = side * (wall - 0.04)
 		var end := -0.14 if hall and side == 1 else depth
@@ -115,17 +126,24 @@ static func _block(parent: Node3D, mat: Material, at: Vector3, size: Vector3) ->
 
 
 static func _prop(parent: Node3D, key: String, at: Vector3, wind := false) -> void:
-	var art := WorldScale.sprite(load("res://art/world/%s/%s.png" % ["backdrops" if key == "tree_a" else "props", key]))
+	var tex: Texture2D = _tex_cache.get(key)
+	if tex == null:
+		tex = load("res://art/world/%s/%s.png" % ["backdrops" if key == "tree_a" else "props", key])
+		_tex_cache[key] = tex
+	var art := WorldScale.sprite(tex)
 	art.name = key
 	art.position = at
 	art.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	art.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if wind:
-		var mat := ShaderMaterial.new()
-		mat.shader = preload("res://world/shaders/sway.gdshader")
-		mat.set_shader_parameter("tex", art.texture)
-		mat.set_shader_parameter("amp_px", 2.0)
-		mat.set_shader_parameter("hang", key == "ivy")
-		mat.set_shader_parameter("billboard_y", false)
+		var mat: ShaderMaterial = _sway_cache.get(key)
+		if mat == null:
+			mat = ShaderMaterial.new()
+			mat.shader = SWAY_SHADER
+			mat.set_shader_parameter("tex", tex)
+			mat.set_shader_parameter("amp_px", 2.0)
+			mat.set_shader_parameter("hang", key == "ivy")
+			mat.set_shader_parameter("billboard_y", false)
+			_sway_cache[key] = mat
 		art.material_override = mat
 	parent.add_child(art)

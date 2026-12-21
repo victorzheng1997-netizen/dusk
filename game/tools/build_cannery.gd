@@ -182,6 +182,8 @@ func _tide() -> void:
 		l.light_specular = 0.12
 		l.omni_range = 8.1
 		l.shadow_enabled = pos.size() in [1,2]
+		if l.shadow_enabled:
+			l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 		b._add(lights,l,"Lamp")
 		pos.append(Vector4(p.x,l.position.y,p.y,l.base_energy))
 		var c := l.light_color.srgb_to_linear()
@@ -194,10 +196,34 @@ func _tide() -> void:
 	mat.set_shader_parameter("water_y",water.position.y)
 	mat.set_shader_parameter("edge_z",4.0)
 	mat.set_shader_parameter("view_pitch_deg",30.0)
+	var reed_tex: Texture2D = b._tex("props/marsh_reed_b")
+	var rsz := WorldScale.facade_size(reed_tex)
+	var rhw := rsz.x * 0.5
+	var rarr := []
+	rarr.resize(Mesh.ARRAY_MAX)
+	rarr[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+		Vector3(-rhw, rsz.y, 0.0), Vector3(rhw, rsz.y, 0.0),
+		Vector3(rhw, 0.0, 0.0), Vector3(-rhw, 0.0, 0.0),
+	])
+	rarr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	rarr[Mesh.ARRAY_COLOR] = PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+	rarr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+	rarr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var rmesh := ArrayMesh.new()
+	rmesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, rarr)
+	var rmm := MultiMesh.new()
+	rmm.transform_format = MultiMesh.TRANSFORM_3D
+	rmm.mesh = rmesh
+	var rpos := PackedVector3Array()
 	for x in [-14, -11, 12, 15]:
 		for i in 9:
-			var reeds := _picture("Reeds","marsh_reed_b",x+sin(i*2.34),-0.86,3.4+i*0.41)
-			reeds.material_override = b._sway_mat(reeds.texture,false,2.8)
+			rpos.append(Vector3(x+sin(i*2.34),-0.86,3.4+i*0.41))
+	var reeds := FoliageBatch.new()
+	reeds.multimesh = rmm
+	reeds.positions = rpos
+	reeds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	reeds.material_override = b._sway_mat(reed_tex, false, 2.8)
+	b._add(room, reeds, "Reeds")
 
 
 ## Moths and dust at each lamp, mist on the tide and the yard, steam off the boiler.
