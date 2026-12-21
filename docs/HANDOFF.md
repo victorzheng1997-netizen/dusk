@@ -4,6 +4,8 @@ Updated 20 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 ## Now | 20 December 2026
 
+- The [battle animation pass](history.md#battle-animation--20-december-2026) is playable across presets. Start with Ember Flick into Kindle, then try Black Flame. Turn Zoom also controls the attack push. The Max reflections are easiest to see on the quay.
+
 - The first full campaign beta is tagged `beta-1`. Both rescue routes reach Home. The [campaign polish](history.md#campaign-polish-after-beta-1--20-december-2026) follows that tag. A first-time controller playtest and a listening pass remain open.
 
 - Opus tuned Coyle, the Chapter 7 reserve scaling and both Tobias rematches. The [campaign balance report](battle/campaign-balance.md) covers both rescues. Playtest Coyle with Tug and with Crumb and Brim. Players who finish every optional fight can still overpower both finales. Vic has yet to decide whether enemies should scale with Wick’s level.

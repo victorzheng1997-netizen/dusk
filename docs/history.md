@@ -2,6 +2,12 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Battle animation | 20 December 2026
+
+Wick draws embers from her candle, leaves a fading trail on Lunge and draws the fire inward on Kindle. The larger burst depends on the target being Burned. Black Flame takes her light until impact. The party, wild creatures and opposing teams share the same move staging and use species-specific trails. Charges, diving strikes, defences and wide attacks use the original painted art and recorded effects. Extra sound accents play at normal speed. Max adds short-lived reactions in the wet stone, mist and water. The rules, plans and damage tables are unchanged.
+
+Rehearse the [ten-move sequence](../tools/shots/combat_showcase.json) with `tools/shoot.sh tools/shots/combat_showcase.json build/combat-showcase`. The rehearsal stages a Burned target for Kindle. It does not play a scored battle. Compare with a fast round using the battle HUD. Check that guard breaks, multi-target attacks and the recovery after a charge are legible.
+
 ## Max lighting and effects | 20 December 2026
 
 The [second Max pass](art/max-graphics.md#second-pass--20-december-2026) adds local bounce lights, moving foam, reflections in wet stone, drifting fog, wind gusts and elemental impact effects. High remains the default.

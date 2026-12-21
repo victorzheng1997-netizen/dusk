@@ -8,6 +8,7 @@ uniform vec3 shadow_tint : source_color = vec3(0.23, 0.30, 0.45);
 uniform vec3 light_tint : source_color = vec3(1.0, 0.80, 0.55);
 uniform float split_tone = 0.0;
 uniform float atmosphere = 0.0;
+instance uniform float eclipse = 0.0;
 uniform float contrast = 1.0;
 uniform float vignette = 0.0;
 uniform float vignette_soft = 0.55;
@@ -35,6 +36,13 @@ void fragment() {
 		vec2 d = (SCREEN_UV - 0.5) * vec2(1.0, 0.75);
 		float v = 1.0 - smoothstep(0.05 + 0.15 * atmosphere, vignette_soft + 0.11 * atmosphere, length(d) * 1.4);
 		c *= mix(1.0 - vignette, 1.0, v);
+	}
+	// Let the candles and the bright edges of the dark fire read through.
+	// The HUD is on a later canvas layer and never darkens.
+	if (eclipse > 0.0) {
+		float edge = smoothstep(0.1, 0.54, length(SCREEN_UV - 0.5));
+		float shade = eclipse * (0.52 + 0.36 * edge) * (1.0 - smoothstep(0.55, 0.96, lum));
+		c *= mix(vec3(1.0), vec3(0.32, 0.24, 0.61), shade);
 	}
 	COLOR = vec4(max(c, vec3(0.0)), 1.0);
 }

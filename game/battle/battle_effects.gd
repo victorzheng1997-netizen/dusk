@@ -19,7 +19,13 @@ var _contact := OmniLight3D.new()
 var _pulse: Tween
 var _landed: Tween
 var _materials := {}
+var _wake: Tween
+var _surfaces: Array[MeshInstance3D] = []
+var _mist: ShaderMaterial
+var _shade: Tween
+var _grade: ColorRect
 var bold := BoldMoves.new(self)
+var staging := preload("res://battle/move_staging.gd").new(self)
 
 
 func _ready() -> void:
@@ -91,7 +97,7 @@ func _material(key: String, flat := false) -> ShaderMaterial:
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://world/shaders/fx.gdshader")
 		var path := (FX if not key.begins_with("@") else "res://art/world/fx/") + key.trim_prefix("@").trim_suffix("^") + ".png"
-		var picture: Texture2D = load(path)
+		var picture: Texture2D = preload("res://art/world/props/bank_roots.png") if key == "roots" else load(path)
 		if key.ends_with("^"):
 			var turned := picture.get_image()
 			turned.rotate_90(CLOCKWISE)
@@ -144,6 +150,7 @@ func _fly(key: String, origin: Vector3, end: Vector3, duration: float, arc := 0.
 func roll(keys: Array, origin: Vector3, end: Vector3, duration: float, look := {}) -> void:
 	var flat: bool = look.get("flat", false)
 	var s := _card(keys[0], look.get("tint", Color.WHITE), look.get("flip", false), flat)
+	s.pixel_size *= look.get("size", 1.0)
 	if flat:
 		s.rotation.x = -PI * 0.5
 		var cam := get_viewport().get_camera_3d()
@@ -255,6 +262,8 @@ func mouth(s: BattleFighter) -> Vector3:
 
 ## `crowd` is everyone it reaches, for the moves that reach more than one.
 func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float, crowd := []) -> void:
+	if staging.cast(s, target, move, flight, crowd if crowd else [target]):
+		return
 	if BoldMoves.has(move):
 		bold.launch(s, crowd if crowd else [target], move, flight)
 		return
@@ -277,7 +286,7 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float
 				var p := _texel(foot + Vector3.RIGHT * ((i - 3.5) * 0.21))
 				_fly("@dust", p, p + Vector3.UP * (0.65 + 0.12 * (i % 3)), 0.4, 0, 0.02 * (i % 3), tint)
 			_glow(foot, foot + Vector3.UP * 0.44, tint, 1.0, 0.26)
-		"low_growl", "mourning_cry", "echo_chamber":
+		"mourning_cry", "echo_chamber":
 			var bird := move == "mourning_cry"
 			var tint := SEA if bird or move == "echo_chamber" else VOICE
 			_fly("cry", start, end, flight, 0.3 if bird else -0.14, 0, tint, s.flip_h)
@@ -285,17 +294,14 @@ func launch(s: BattleFighter, target: BattleFighter, move: String, flight: float
 			if bird:
 				_fly("feather", start, end + Vector3.DOWN * 0.47, 0.59, 0.35)
 			_glow(start, end, tint, 0.85, flight)
-		"ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow", "cinder_scatter", "scalding_jet", "kindle", "downdraft":
+		"ember_flick", "brine_spray", "gust", "banked_coal", "marsh_snare", "undertow", "cinder_scatter", "scalding_jet":
 			var fire := move in ["ember_flick", "banked_coal", "cinder_scatter", "kindle"]
-			var gust := move in ["gust", "downdraft"]
-			if move == "downdraft":
-				# It comes down on them from above.
-				start += Vector3.UP * 0.75 + d * 0.3
+			var gust := move == "gust"
 			var marsh := move == "marsh_snare"
 			var tint := WARM if fire else (MOSS if marsh else SEA)
 			var arc := 0.32 if move == "banked_coal" else (0.27 if fire else (0.06 if gust else (0.12 if marsh else 0.18)))
 			var key := "fire" if fire else ("wind" if (gust or marsh) else "brine")
-			_fly(key, start, end, flight, arc, 0.0, MOSS if marsh else Color.WHITE, s.flip_h, {"banked_coal": 1.15, "undertow": 1.15, "kindle": 1.45}.get(move, 1.0))
+			_fly(key, start, end, flight, arc, 0.0, MOSS if marsh else Color.WHITE, s.flip_h, {"banked_coal": 1.15, "undertow": 1.15}.get(move, 1.0))
 			for i in some(8):
 				var tex := "@ember_b" if fire else ("@leaf_%d" % (i % 2) if marsh else ("@dust" if gust else "@splash_%d" % (i % 3)))
 				var spread := Vector3.UP * (i % 4 - 1.5) * 0.085
@@ -340,6 +346,8 @@ func verdict(s: BattleFighter, mult: float) -> void:
 
 ## `force` is 0 for a graze and 1 for a blow that really costs them.
 func impact(s: BattleFighter, move: String, force := 0.45) -> void:
+	_wake_at(s, move)
+	staging.impact(s, move, force)
 	if BoldMoves.has(move):
 		bold.impact(s, move, force)
 		return
@@ -416,3 +424,59 @@ func _afterglow(move: String, at: Vector3, away: Vector3) -> void:
 			var end := at + away * (0.45 + i * 0.28)
 			end.y = 0.05
 			_fly("@leaf_%d" % (i % 2), at, end, 0.68, 0.28 + 0.11 * i, i * 0.04)
+
+
+func eclipse(windup: float, travel: float, strength: float) -> void:
+	_grade = get_node_or_null("../../Grade/Rect") as ColorRect
+	if not _grade:
+		return
+	if _shade:
+		_shade.kill()
+	var amount := func(v: float): _grade.set_instance_shader_parameter("eclipse", v)
+	_shade = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_shade.tween_method(amount, 0.0, strength, windup)
+	_shade.tween_interval(travel)
+	_shade.tween_method(amount, strength, 0.0, 0.36)
+
+
+## Max carries the hit into the quay and adjacent water. The packed materials
+## stay shared. A second hit takes over the reflection and clears the old one.
+func _wake_at(s: BattleFighter, move: String) -> void:
+	if Game.options.graphics != "max" or move == "burn":
+		return
+	var element: String = GameData.move(move).get("type", "")
+	var kind := ["Fire", "Ice", "Water", "Wind", "Dark"].find(element) + 1
+	if not kind:
+		return
+	if _surfaces.is_empty():
+		for path in ["../../World/Water", "../../World/QuaySlab", "../../World/QuayWet", "../../World/PaperScenery/Channel"]:
+			var surface := get_node_or_null(path) as MeshInstance3D
+			if surface:
+				_surfaces.append(surface)
+	var bank := get_node_or_null("../../World/Drift") as FogVolume
+	if bank:
+		_mist = bank.material as ShaderMaterial
+	if _surfaces.is_empty() and not _mist:
+		return
+	if _wake:
+		_wake.kill()
+	var at := s.global_position
+	_wake = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_wake.tween_method(func(age: float):
+		_paint_wake(Vector4(at.x, at.z, age, kind))
+	, 0.0, 1.0, 0.95 if element in ["Ice", "Water"] else 0.64)
+	_wake.tween_callback(_paint_wake.bind(Vector4.ZERO))
+
+
+func _paint_wake(value: Vector4) -> void:
+	if _mist:
+		_mist.set_shader_parameter("gust", Vector3(value.x, value.y, value.z) if value.w == 4.0 else Vector3.ZERO)
+	for surface in _surfaces:
+		if is_instance_valid(surface):
+			surface.set_instance_shader_parameter("battle_wake", value)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_grade):
+		_grade.set_instance_shader_parameter("eclipse", 0.0)
+	_paint_wake(Vector4.ZERO)

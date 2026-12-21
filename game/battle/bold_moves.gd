@@ -38,9 +38,10 @@ func gather(s: BattleFighter, move: String, time: float) -> void:
 		"black_flame":
 			# Her candle goes into it, and comes back once it has left her.
 			var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-			t.tween_property(s, "banked", 0.12, time)
-			t.tween_interval(0.2)
-			t.tween_property(s, "banked", 1.0, 0.5)
+			t.tween_property(s, "banked", 0.0, time)
+			t.tween_interval(PACE.black_flame[1])
+			t.tween_property(s, "banked", 1.0, 0.18)
+			t.tween_callback(s.flare)
 			_draw_in(["black_ember"], mouth, 9, 0.62, time)
 		"squall":
 			_draw_in(["@leaf_0", "@dust", "@leaf_1"], s.position + Vector3.UP * 0.7 + FRONT, 9, 0.7, time)
@@ -137,8 +138,8 @@ func _ring_out(s: BattleFighter, middle: Vector3, flight: float) -> void:
 
 
 ## A slab comes up out of the ground, takes the strain and goes back down.
-func _raise(key: String, foot: Vector3, delay: float, flip: bool) -> void:
-	var s := _fx._card(key, SLATE, flip)
+func _raise(key: String, foot: Vector3, delay: float, flip: bool, tint := SLATE) -> void:
+	var s := _fx._card(key, tint, flip)
 	var half := s.texture.get_height() * 0.5 / WorldScale.TEXELS_PER_METRE
 	var under := foot + Vector3.DOWN * half
 	s.position = under

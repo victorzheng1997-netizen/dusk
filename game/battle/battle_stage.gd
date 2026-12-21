@@ -10,7 +10,7 @@ signal pose_reached(pose: String)
 const WINDUP := 0.16
 const FLIGHT := 0.4
 const LUNGE := 0.22
-const STRIKES := ["lunge", "pinch", "peck", "kiln_heave", "bramble_rush", "slate_charge", "springheel", "thornbound", "dive", "swoop", "pry", "rime_shove", "breaker_wall"]
+const STRIKES := ["snatch", "lunge", "pinch", "peck", "kiln_heave", "bramble_rush", "slate_charge", "springheel", "thornbound", "dive", "swoop", "pry", "rime_shove", "breaker_wall"]
 const BRACES := ["hold_fast", "shell_up", "smouldercoat", "shelter"]
 const FILL := 4.4
 ## Where two on a side stand, from the centre of the arena. The first friend
@@ -24,7 +24,7 @@ const AIM := Vector3(0, -0.42, 0)
 const CLIMB := 0.75
 ## Down from above: how high it goes first. The rest strike along the ground.
 const DROPS := {"dive": CLIMB + BoldMoves.RISE, "swoop": 0.62}
-const PACE := {"swoop": [0.28, 0.19], "kindle": [0.24, 0.34], "tailwind": [0.2, 0.5]}
+const PACE := {"breaker_wall": [0.32, 0.31], "slate_charge": [0.28, 0.29], "undertow": [0.28, 0.52], "kiln_heave": [0.3, 0.27], "swoop": [0.28, 0.19], "kindle": [0.26, 0.26], "tailwind": [0.2, 0.5]}
 ## How much of the way over to them the camera goes, the furthest it may, and
 ## how many degrees the lens closes in.
 const LEAN := 0.22
@@ -278,8 +278,8 @@ func _quiet(time: float, left := 0.68, windup := WINDUP) -> void:
 	_hush.tween_property(fill, "light_energy", FILL, 0.4)
 
 
-## A heavy blow knocks the camera down a texel or two. Others don't move it.
-func _knock(force: float) -> void:
+## The first kick follows the side of the hit. Small blows leave the camera still.
+func _knock(force: float, direction := 1.0) -> void:
 	if force < 0.7:
 		return
 	if _jolt:
@@ -287,7 +287,7 @@ func _knock(force: float) -> void:
 	var cam := _rig._cam
 	_jolt = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_jolt.tween_method(func(u: float):
-		cam.v_offset = WorldScale.px(2.4 * force) * cos(u * TAU * 1.5) * (1.0 - u)
+		cam.v_offset = direction * WorldScale.px(2.4 * force) * cos(u * TAU * 1.5) * (1.0 - u)
 	, 0.0, 1.0, 0.2)
 
 
@@ -334,11 +334,15 @@ func _attack(s: BattleFighter, target: BattleFighter, move: String, hit: bool) -
 		s.forward = Vector3(line.x, 0, line.z) / absf(line.x)
 	if strike:
 		reach = absf(line.x) - (1.1 if move not in ["peck", "dive", "swoop"] else 1.0)
-	if not brace and move not in ["low_growl", "mourning_cry", "thick_fog", "tailwind", "drowse"]:
-		_rig.track_strike(s.forward.x, windup + travel, 1.0 if strike else 0.58)
+	var signature: bool = move in _fx.staging.SIGNATURE
+	if Game.options.turn_zoom and not brace and move not in ["low_growl", "mourning_cry", "thick_fog", "tailwind", "drowse"]:
+		_rig.track_strike(s.forward.x, windup + travel, 1.55 if signature else (1.0 if strike else 0.58))
 	_sounds.play_cue(move)
+	if move in BoldMoves.DARK or move == "low_growl":
+		_fx.eclipse(windup, travel, 1.0 if move == "black_flame" else 0.58)
+	_fx.staging.prepare(s, target, move, windup)
 	if not strike:
-		_quiet(travel, 0.5 if move in BoldMoves.DARK else 0.68, windup)
+		_quiet(travel, 0.32 if move in BoldMoves.DARK else (0.48 if move == "low_growl" else 0.68), windup)
 		_fx.gather(s, move, windup)
 	s.set_pose("windup")
 	pose_reached.emit(s.tag("windup"))
@@ -357,12 +361,24 @@ func _attack(s: BattleFighter, target: BattleFighter, move: String, hit: bool) -
 		t.tween_callback(pose_reached.emit.bind(move + "_cast"))
 		t.tween_interval(travel * 0.5)
 	else:
+		t.tween_callback(_fx.staging.dash.bind(s, move, reach, travel))
 		if not DROPS.has(move):
 			t.tween_callback(_scuff.bind(s, -s.forward, 5, 0.6))
-		t.tween_property(s, "position", s.home + s.forward * reach, travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		# Tall chargers can disappear behind the front row when targeting
+		# the back. Approach just to the camera side of the blocking ally.
+		var contact := s.home + s.forward * reach
+		if s.species in ["breakwater", "cairnram", "rivetusk", "kilnback"]:
+			for other: BattleFighter in _side(s):
+				if other != target and absf(other.home.x - contact.x) < 1.18:
+					contact.z = other.home.z + 0.32
+		t.tween_property(s, "position", contact, travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		var hop := 0.0
 		if move not in ["pinch", "kiln_heave", "pry", "rime_shove"] and not DROPS.has(move):
 			hop = 0.42 if move in ["peck", "springheel"] else (0.12 if move in ["slate_charge", "breaker_wall"] else 0.15)
+			if move == "lunge" and s.species == "wick":
+				hop = 0.29
+			if move == "snatch":
+				hop = 0.57
 		t.parallel().tween_method(func(u: float): s.lift(hop * 4.0 * u * (1.0 - u) + height * (1.0 - u * u)), 0.0, 1.0, travel)
 		t.tween_callback(_scuff.bind(s, s.forward, 4))
 	t.tween_callback(pose_reached.emit.bind(s.tag("attack")))
@@ -370,10 +386,10 @@ func _attack(s: BattleFighter, target: BattleFighter, move: String, hit: bool) -
 	await t.finished
 	s.forward = Vector3.LEFT if s.flip_h else Vector3.RIGHT
 
-	# Direct damage plays next. Hold at contact for three ticks, recover
+	# Direct damage plays next. Hold at contact for a few ticks, recover
 	# during recoil, and plant the feet before another turn can begin.
 	var recovery := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	recovery.tween_interval(0.05 if hit else 0.085)
+	recovery.tween_interval(0.08 if signature or not hit else 0.05)
 	if strike:
 		recovery.tween_callback(s.set_pose.bind("windup"))
 	recovery.tween_property(s, "position", s.home, 0.185).set_trans(Tween.TRANS_SINE)
@@ -403,6 +419,7 @@ func _wind_up(s: BattleFighter, move: String) -> void:
 	var time: float = BoldMoves.WIND_UP[move]
 	if move != "stamp_twice":
 		_sounds.play_cue(move)
+	_fx.staging.prepare(s, s, move, time)
 	_fx.gather(s, move, time)
 	s.set_pose("windup")
 	pose_reached.emit(s.tag("windup"))
@@ -444,22 +461,23 @@ func hurt(who: String, source: String, lost := 0.17, mult := 1.0) -> void:
 		force = maxf(force, 0.85)
 	elif mult < 1.0:
 		force = minf(force, 0.2)
-	# The heaviest thing anyone does. The camera always feels it.
-	if source == "dive":
+	# Keep resisted hits light even on signature moves.
+	if source in _fx.staging.SIGNATURE and mult >= 1.0:
 		force = maxf(force, 0.85)
 	s.set_pose("hurt")
 	_fx.impact(s, source, force)
 	if not burn:
 		_fx.verdict(s, mult)
+		_sounds.accent(source)
 		_sounds.play_cue("impact_strong" if mult > 1.0 else ("impact_weak" if mult < 1.0 else "impact"))
-		_knock(force)
+		_knock(force, -s.forward.x)
 		Controls.rumble("strong" if mult > 1.0 else ("heavy" if force >= 0.7 else "tap"))
 	s.ink.set_shader_parameter("hit_flash", 0.12 if burn else (0.42 if mult > 1.0 else (0.04 if mult < 1.0 else 0.19)))
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	var rest := s.position if s.covering else s.home
-	var recoil := Vector3.ZERO if burn else -s.forward * lerpf(0.12, 0.31, force)
+	var recoil := Vector3.ZERO if burn else -s.forward * lerpf(0.12, 0.43, force)
 	# The harder it lands, the longer both of them hang on the contact.
-	t.tween_interval(lerpf(0.034, 0.075, force))
+	t.tween_interval(lerpf(0.04, 0.08, force))
 	t.tween_callback(pose_reached.emit.bind(s.tag("hurt")))
 	if not burn:
 		t.tween_callback(_scuff.bind(s, -s.forward, roundi(lerpf(2, 8, force)), 0.55))
@@ -507,7 +525,8 @@ func rise(who: String) -> void:
 func crack(who: String) -> void:
 	var s: BattleFighter = fighters[who]
 	come_down(who)
-	_knock(1.0)
+	_knock(1.0, -s.forward.x)
+	_fx.staging.ring(s.position, BattleEffects.SEA, 0, 1.38)
 	Controls.rumble("heavy")
 	_sounds.play_cue("pinch")
 	s.set_pose("hurt")
@@ -607,6 +626,8 @@ func cover(who: String, other: String) -> void:
 	var t := s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	var dx := -0.45 if who.begins_with("e") else 0.45
 	t.tween_property(s, "position", fighters[other].home + Vector3(dx, 0, 0.12), 0.2).set_trans(Tween.TRANS_SINE)
+	if s.species == "wick":
+		t.parallel().tween_method(func(u: float): s.lift(1.12 * u * (1.0 - u)), 0.0, 1.0, 0.2)
 	t.tween_interval(0.1)
 	await t.finished
 

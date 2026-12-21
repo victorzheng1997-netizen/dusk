@@ -1,0 +1,51 @@
+{
+  "name": "showcase",
+  "steps": [
+    {
+      "options": {
+        "graphics": "max"
+      }
+    },
+    {
+      "rehearse": "wick",
+      "friends": [
+        "wick",
+        "gull"
+      ],
+      "foes": [
+        "briarhound",
+        "fenlure"
+      ],
+      "conditions": {
+        "e1": "Burned"
+      },
+      "moves": [
+        "p0 ember_flick e1",
+        "p0 kindle e1",
+        "e0 thornbound p0",
+        "p1 squall",
+        "e1 undertow p0",
+        "p0 black_flame e0"
+      ],
+      "impacts": true
+    },
+    {
+      "rehearse": "breakwater",
+      "friends": [
+        "breakwater",
+        "haarmoth"
+      ],
+      "foes": [
+        "rivetusk",
+        "drownbell"
+      ],
+      "moves": [
+        "p1 drowse e1",
+        "e0 slate_charge p0",
+        "p0 breaker_wall e0",
+        "e1 toll p0"
+      ],
+      "impacts": true
+    }
+  ]
+}

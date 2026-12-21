@@ -10,6 +10,8 @@ uniform sampler2D variation : filter_linear_mipmap, repeat_enable;
 uniform vec4 sources[8]; // x, z, energy, spread
 uniform int source_count;
 uniform float density;
+// Hit centre in world XZ, elapsed fraction and element. Zero is idle.
+instance uniform vec4 battle_wake = vec4(0.0);
 instance uniform bool pools = false;
 uniform float strength = 1.0;
 varying vec2 surface;
@@ -67,6 +69,22 @@ void fragment() {
 		if (pools && strength > 0.0) {
 			// Shallow water collects in hollows. Broad sky reflections sit
 			// underneath narrow, broken trails from the actual light sources.
+			if (battle_wake.w > 0.0) {
+				float age = battle_wake.z;
+				float radius = length(p - battle_wake.xy);
+				float spread = smoothstep(0.0, 0.26, age) * 1.38;
+				float fade = (1.0 - smoothstep(0.34, 1.0, age)) *
+						(1.0 - smoothstep(spread, spread + 0.22, radius + facet * 0.36));
+				if (battle_wake.w == 2.0) {
+					ALBEDO = mix(ALBEDO, vec3(0.49, 0.76, 0.91), fade * (0.32 + 0.68 * shine));
+				} else if (battle_wake.w == 3.0) {
+					wetness += fade * 0.6;
+					ALBEDO *= 1.0 - fade * 0.36;
+				} else if (battle_wake.w == 5.0) {
+					ALBEDO *= 1.0 - fade * 0.78;
+					reflection *= 1.0 - fade;
+				}
+			}
 			float rain = smoothstep(1.0, 1.65, strength);
 			float pool = smoothstep(0.48 - 0.14 * rain, 0.67, wetness + 0.36 * (facet - 0.5) + 0.3 * (0.5 - h));
 			ROUGHNESS = mix(roughness, 0.22, pool);

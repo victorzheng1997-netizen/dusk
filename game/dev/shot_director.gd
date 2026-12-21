@@ -554,6 +554,8 @@ func _step_rehearse(step: Dictionary, shot_name: String, stills: Dictionary) -> 
 	for id: String in cast:
 		(ours if id[0] == "p" else theirs)[id] = cast[id]
 	await stage.enter(str(step.get("at", "lad_quay")), ours, theirs)
+	for id in step.get("conditions", {}):
+		stage.set_condition(id, 100, 100, step.conditions[id])
 	await _wait_seconds(0.55)
 	for turn: Array in plan:
 		var who: String = turn[0]
@@ -571,6 +573,11 @@ func _step_rehearse(step: Dictionary, shot_name: String, stills: Dictionary) -> 
 			var at: Array = cast.keys().filter(func(c): return c[0] != who[0]) if about.get("all", false) else [turn[2]]
 			for i in range(1, at.size()):
 				stage.hurt(at[i], id)
+			if step.get("impacts", false):
+				var impact := func(pose: String):
+					if pose.ends_with("_hurt"):
+						_capture_still(id + "_impact", shot_name, stills)
+				stage.pose_reached.connect(impact, CONNECT_ONE_SHOT)
 			await stage.hurt(at[0], id)
 		await _wait_seconds(0.56)
 	await stage.exit()

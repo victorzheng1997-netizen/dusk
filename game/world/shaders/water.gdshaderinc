@@ -40,6 +40,8 @@ uniform float moon_sheen = 0.0;
 uniform vec3 title_flame;
 uniform float flame_energy = 1.0;
 #endif
+// Hit centre in world XZ, elapsed fraction and element. Zero is idle.
+instance uniform vec4 battle_wake = vec4(0.0);
 instance uniform bool fine_swell = false;
 varying vec2 world_xz;
 
@@ -179,6 +181,21 @@ void fragment() {
 	float glint = smoothstep(0.07, 0.24, slope + crest * 0.24);
 	em += vec3(1.0, 0.42, 0.11) * band * flame_energy * (0.38 + glint * 3.1);
 #endif
+	if (fine_swell && battle_wake.w > 0.0) {
+		float age = battle_wake.z;
+		vec2 offset = p - battle_wake.xy;
+		float fade = 1.0 - smoothstep(0.08, 1.0, age);
+		float dist = length(offset);
+		if (battle_wake.w == 1.0 || battle_wake.w == 5.0) {
+			float band = abs(offset.x + 0.62 * swell.x);
+			float reflection = (1.0 - smoothstep(0.12, 1.24, band)) * (1.0 - smoothstep(3.0, 10.0, dist));
+			vec3 tint = battle_wake.w == 1.0 ? vec3(1.0, 0.32, 0.048) : vec3(0.36, 0.16, 0.7);
+			em += tint * reflection * fade * (0.14 + smoothstep(-0.04, 0.28, slope));
+		} else {
+			float front = 1.0 - smoothstep(0.1, 0.76, abs(dist + 0.32 * crest - age * 10.0));
+			em += moon_color.rgb * front * fade * smoothstep(-0.14, 0.2, slope);
+		}
+	}
 	ALBEDO = albedo.rgb;
 	ROUGHNESS = roughness;
 	METALLIC = 0.0;

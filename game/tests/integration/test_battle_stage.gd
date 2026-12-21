@@ -469,3 +469,59 @@ func test_crumb_and_brims_moves_play_and_clear_up():
 			T.ok(f.position.is_equal_approx(f.home), turn[1])
 	await _stage.exit()
 	_h.free()
+
+
+func test_kindling_an_existing_burn_changes_the_burst_and_resets_the_quay():
+	_load()
+	var preset := Game.options.graphics
+	Game.options.graphics = "max"
+	Game.options.apply_graphics(_h)
+	await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "tinclaw"})
+	var sea := _h.get_node("World/Water") as MeshInstance3D
+	var tree := Engine.get_main_loop() as SceneTree
+	var sizes := []
+	for status in ["", "Burned"]:
+		_stage.set_condition("e0", 40, 50, status)
+		await _stage.use("p0", "kindle", "e0", true)
+		_stage.hurt("e0", "kindle")
+		for i in 4:
+			await tree.physics_frame
+		sizes.append(_moving(["toll_"]).size())
+		var wake: Vector4 = sea.get_instance_shader_parameter("battle_wake")
+		T.eq(wake.w, 1.0)
+		for i in 75:
+			await tree.physics_frame
+		T.eq(sea.get_instance_shader_parameter("battle_wake"), Vector4.ZERO)
+	T.ok(sizes[1] > sizes[0], "Only a consumed burn sends out a shockwave")
+	await _stage.use("p0", "black_flame", "e0", true)
+	var grade := _h.get_node("Grade/Rect") as ColorRect
+	T.ok(grade.get_instance_shader_parameter("eclipse") > 0.5)
+	await _stage.hurt("e0", "black_flame")
+	await _stage.exit()
+	T.eq(sea.get_instance_shader_parameter("battle_wake"), Vector4.ZERO)
+	T.eq(grade.get_instance_shader_parameter("eclipse"), 0.0)
+	Game.options.graphics = preset
+	Game.options.apply_graphics(_h)
+	_h.free()
+
+
+func test_signature_moves_recover_at_triple_speed():
+	_load()
+	var previous := Engine.time_scale
+	var zoom := Game.options.turn_zoom
+	Game.options.turn_zoom = false
+	var tree := Engine.get_main_loop() as SceneTree
+	await _stage.enter("lad_quay", {"p0": "breakwater", "p1": "thistlehop"}, {"e0": "briarhound", "e1": "fenlure"})
+	Engine.time_scale = Options.HOLD_SPEED
+	for turn in [["p0", "breaker_wall", "e0"], ["p1", "scatterseed", "e0"], ["e0", "thornbound", "p1"], ["e1", "undertow", "p0"], ["p1", "snatch", "e1"]]:
+		await _stage.use(turn[0], turn[1], turn[2], true)
+		await _stage.hurt(turn[2], turn[1])
+		for i in 40:
+			await tree.physics_frame
+		T.eq(_moving([""]).size(), 0, turn[1] + " clears at high speed")
+		for f: BattleFighter in _stage.fighters.values():
+			T.ok(f.position.is_equal_approx(f.home) and f.height() == 0.0, turn[1])
+	Engine.time_scale = previous
+	Game.options.turn_zoom = zoom
+	await _stage.exit()
+	_h.free()

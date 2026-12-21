@@ -75,7 +75,22 @@ func _ready() -> void:
 		_players.append(player)
 
 
-func play_cue(id: String) -> void:
+## Short material accents sit below the main hit. At high speed leave
+## the limited voices free for the next attack and the damage cue.
+func accent(move: String) -> void:
+	if Engine.time_scale > 1.0:
+		return
+	var key: String = {
+		"breaker_wall": "pinch", "rime_shove": "shell_up", "slate_charge": "kiln_heave",
+		"kindle": "ember_flick", "black_flame": "low_growl", "toll": "brine_spray",
+		"undertow": "deep_breath", "squall": "gust", "thornbound": "bramble_rush",
+		"dive": "shell_up", "swoop": "peck", "pry": "shell_up",
+	}.get(move, "")
+	if key != "":
+		play_cue(key, -12.0, 0.82)
+
+
+func play_cue(id: String, gain := 0.0, pitch := 1.0) -> void:
 	if not CLIPS.has(id):
 		return
 	# Above normal speed the next move starts before the last one's tail ends.
@@ -85,7 +100,8 @@ func play_cue(id: String) -> void:
 				_clearing[player] = true
 	var player := _free_player()
 	_clearing.erase(player)
-	player.volume_db = LEVEL
+	player.volume_db = LEVEL + gain
+	player.pitch_scale = pitch
 	player.stream = CLIPS[id]
 	_cue[player] = id
 	player.play()
