@@ -33,3 +33,26 @@
 ## How to verify the revision
 
 Play once with early trust and the crew rescue, then with late trust and the van. Reverse the pairings for regression checks. Include the deferred phone answer, a wrong hearing answer, and a run that skips the optional Records window. At the vote, ask a fresh player what Ada found, what Sam thought she knew, and what Joss actually heard. Record which clue led to each answer. If players can already explain the motive, keep the added dialogue short.
+
+## Cold read after the revision | 20 December 2026
+
+Opus read every line two bot players were shown from New Game to Home. One had early trust and the crew rescue, the other late trust and the van. This was a script read by a model that had already seen the outline. It says nothing about rhythm, sound or whether a joke lands.
+
+**At the vote.** What Ada found and what Joss heard are clear on both routes. What Sam feared was half there. Rook said he was scared about Nell and nobody asked why her death would matter to him.
+
+**Fixed**
+
+* Kit remembers Coyle telling Croft there wasn't the money. Rook says Sam approved it and would have to explain where it went. The case file keeps the evidence through the vote.
+* Rook rang a family as “Ada’s friend”. Now it’s “Rook, from Ada’s”.
+* Kit fed the pups at home “on Tuesday”, before Ada died. Now it’s Friday.
+
+**Settled with Astra and approved by Vic**
+
+* **Joss and Ada.** Rook asks. Joss never saw Ada, didn't know about the appointment and rang nobody out of fear. This is canon.
+* **Calendar.** Ada dies overnight from Wednesday to Thursday. Rook returns for the funeral on Sunday. Records is Monday, the practice Tuesday and the hearing Thursday. Chapters 5 to 8 keep their days.
+* **Ada's note.** It now reads “I need to tell you what I found.” The old wording promised an object that never appeared.
+
+**Waiting for Vic's playtest**
+
+* Pike at the cannery gate runs to 39 boxes without a choice for a player who found everything, and 27 on a direct route. If it drags, shorten the argument about the desk first. Keep the scene moving once Pike admits Coyle can hear them.
+* The Records phone call and Kit's return to the cottage each run to about 29 boxes.

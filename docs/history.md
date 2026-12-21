@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Cold read of the campaign | 20 December 2026
+
+Opus read both rescue routes from New Game to Home as the player sees them. Rook now tells Kit why Nell’s death would hurt Sam, and the case file keeps the evidence for the vote. Astra advised on the open questions and Vic approved the answers. The funeral moves to Sunday, Rook asks Joss about Ada, and Ada's note no longer promises an object. See the [review](story/campaign-pacing-review.md#cold-read-after-the-revision--20-december-2026).
+
 ## Battle animation | 20 December 2026
 
 Wick draws embers from her candle, leaves a fading trail on Lunge and draws the fire inward on Kindle. The larger burst depends on the target being Burned. Black Flame takes her light until impact. The party, wild creatures and opposing teams share the same move staging and use species-specific trails. Charges, diving strikes, defences and wide attacks use the original painted art and recorded effects. Extra sound accents play at normal speed. Max adds short-lived reactions in the wet stone, mist and water. The rules, plans and damage tables are unchanged.

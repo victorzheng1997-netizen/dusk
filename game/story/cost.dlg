@@ -82,6 +82,10 @@ rook(thinking): Where were you at midnight?
 worker(guarded): In the hut at the shore end. They told me to stay by the phone.
 rook(thinking): Could you see the boards from there?
 worker(guarded): All I could see was the road. I sat there till morning with my coat on.
+rook(concerned): Did you see Ada go past?
+worker(guarded): No. I didn't know she was coming.
+rook(neutral): Did you ring anyone?
+worker(guarded): No. I was the only one at that window. I wanted to get home in the morning.
 worker(guarded): Then everyone started saying the crew did it. And I've been queueing for my night rate as if that's what matters.
 worker(guarded): When Coyle goes, they'll come looking for whoever was on the pier that night. That's me.
 > Rook's pencil has stopped halfway down the page.
@@ -357,9 +361,11 @@ pike(neutral): Ferry desk, please. I need two officers at the slip. Possible fal
 > Kit waits for Rook by the desk phone.
 rook(thinking): Grace told Sam that Ada was asking about Nell's hair.
 kit(neutral): Did he know about the thread?
-rook(neutral): Grace hadn't seen it yet. Remember the entry at Records, when Ada paid to get Barney back?
+rook(neutral): Grace couldn't have told him. She hadn't seen it yet. Remember the entry at Records, when Ada paid to get Barney back?
 kit(guarded): Sam put it through.
 rook(concerned): I think Sam was scared Ada had worked out what happened to Nell.
+kit(neutral): But Coyle told Croft there wasn't the money.
+rook(thinking): Sam approved it. A new latch and two people on nights. He'd have to explain where it went.
 kit(sad): I gave Coyle the time.
 rook(concerned): Pike heard Coyle pass it on to Sam.
 > Kit rubs the crease in the list with her thumbnail.

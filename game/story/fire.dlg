@@ -13,7 +13,7 @@ rook(warm): Go on then.
 @end
 
 === fire_morning
-> A few days later. Thursday morning, the day of Rook's hearing.
+> Two days later. Thursday morning, the day of Rook's hearing.
 @if missing_offered_wick_stay -> fire_alarm
 @pose props unpack
 @beat 450

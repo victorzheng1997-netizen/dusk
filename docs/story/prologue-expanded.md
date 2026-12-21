@@ -432,7 +432,7 @@ Directions are in *italics*. Choices start with an arrow.
 
 *Grey daylight. The suitcase is open on the bed. Wick's sitting on the mat by the door.*
 
-> Saturday. The weekend they promised Ada.
+> Sunday. The weekend they promised Ada.
 
 *The player picks up a key from the table.*
 
@@ -456,7 +456,7 @@ Directions are in *italics*. Choices start with an arrow.
 The grave and the quay used to explain these calls. Now the player has heard them, so they pick up what was left unsaid.
 
 > *At the grave*\
-> **Rook:** I never told you what Wick did on Sunday.\
+> **Rook:** I never told you what Wick did last Sunday.\
 > **Rook:** I said I wanted to see your face.
 >
 > *If the player tells her:*\

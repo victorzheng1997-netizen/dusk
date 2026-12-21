@@ -967,7 +967,7 @@ pike(neutral): She's been brought in. I'm sorry, Rook. She went off the end of t
 @beat 2200
 
 === d6_saturday
-> Saturday. The weekend they promised Ada.
+> Sunday. The weekend they promised Ada.
 
 === d6_key
 @pose draft take_key
@@ -999,7 +999,7 @@ rook(neutral): Come on, love.
 > ADA MORROW. A curl of pale wood still clings to the last letter.
 @pose rook kneel
 @pose wick sit
-rook(neutral): I never told you what Wick did on Sunday.
+rook(neutral): I never told you what Wick did last Sunday.
 rook(wry): I said I wanted to see your face.
 * Tell Ada what Wick did -> tell_ada
 * Sit with Wick a little longer -> sit_quiet

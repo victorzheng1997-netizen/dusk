@@ -37,7 +37,7 @@ kit(neutral): What's that noise?
 rook(wry): I'm getting up.
 kit(neutral): Mum's got the bottles ready. There's a pencil by the stove. Put a tick down for each one you feed.
 rook(wry): I can count to four.
-kit(sheepish): So can Mum. We did five on Tuesday.
+kit(sheepish): So can Mum. We did five on Friday.
 @set missing_awake
 @goto missing_to_pups
 

@@ -47,6 +47,8 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 			harrow = "His brother Sam approved two night ward posts for that summer. Only Croft was on the night sheet."
 		if s.has_flag("cost_finding"):
 			harrow = "Admitted Sam ordered the boards. Left that out of the finding blaming Pike alone."
+		if s.has_flag("cost_beds"):
+			harrow = "Left Sam out of the finding. Sam signed for a latch and a second night worker. Croft never got either."
 		if s.has_flag("light_vote"):
 			harrow = "Silas admitted leaving Sam out. County police have the daybook and are investigating both brothers and Pike."
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))

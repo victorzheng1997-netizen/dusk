@@ -430,7 +430,7 @@ func test_chapter_one_remembers_only_calls_that_were_played():
 		_write(flags, "churchyard")
 		await _title("Continue")
 		T.eq(Game.story.phone_memory.any(func(op): return op.get("text", "") == "I don't remember hanging up."), heard)
-		T.eq(Game.story.ada_grave.any(func(op): return op.get("text", "") == "I never told you what Wick did on Sunday."), heard)
+		T.eq(Game.story.ada_grave.any(func(op): return op.get("text", "") == "I never told you what Wick did last Sunday."), heard)
 		T.ok(not Game.story.has("d1_start"))
 		_end()
 

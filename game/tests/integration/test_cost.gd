@@ -43,6 +43,7 @@ func test_cost_visits_and_resume():
 				T.eq(GameData.speaker_name("worker", Game.state), "Joss")
 				T.ok(run._said("I want Ada dead"))
 				T.ok(run._said("Use his words"))
+				T.ok(run._said("I didn't know she was coming"), "Rook asks about Ada on both routes")
 				T.eq(run._said("You let me walk off"), not van)
 				T.eq(run._said("I nearly didn't come"), van)
 				T.ok(not Game.state.has_flag("score_hush"))
@@ -53,6 +54,9 @@ func test_cost_visits_and_resume():
 				T.ok(run._said("felt underneath"))
 			if visit[1] == "paper_kit":
 				T.ok(run._said("worked out what happened to Nell"))
+				T.ok(run._said("explain where it went"), "Rook says why Nell's death would hurt Sam")
+				T.ok(Pages.people(Game.state).any(func(n): return n.id == "harrow" and "Croft never got either" in n.text),
+						"the case file keeps it for the vote")
 			if visit[1] == "paper_sam":
 				T.eq(run._said("Someone folded"), van)
 				T.ok(run._said("staff 14"))

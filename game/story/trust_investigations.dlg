@@ -620,7 +620,7 @@ rook(warm): Thanks for telling me.
 @sound telephone
 @if trust_family_blue -> trust_close_bakery
 > Somebody turns the television down at the other end.
-rook(neutral): Hello, it's Rook, Ada's friend. Kit says Ada brought him round to you.
+rook(neutral): Hello, it's Rook, from Ada's. Kit says Ada brought him round to you.
 family_man(neutral): After breakfast. I'd said we'd have to get him something to sleep on.
 rook(neutral): Did you?
 family_man(neutral): I got as far as the front door. There she was with an armful of blankets.
@@ -668,7 +668,7 @@ kit(neutral): It'll keep. They're not going anywhere.
 @pose props rook_phone
 @sound telephone
 > Somebody turns the television down at the other end.
-rook(neutral): Hello, it's Rook, Ada's friend. Kit says Ada brought him round to you.
+rook(neutral): Hello, it's Rook, from Ada's. Kit says Ada brought him round to you.
 family_man(neutral): After breakfast. She had an armful of blankets for him.
 kit(neutral): Was there a green one?
 family_man(neutral): Grey ones. He's chewed the corner off one already.

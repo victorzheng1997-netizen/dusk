@@ -16,7 +16,7 @@ Ada comes through most clearly in the things she arranges before anybody asks. T
 | Quay and supper | Kit reacts after the puppy responds. She can be proud of it and still worry that she had help. Each pie route gets its own answer before Rook asks for a smaller plate. |
 | Nell's search | Grace needs to know where to send people. The wet list, drawn routes and gap at the bridge now answer that question. Grace stands at the actual marsh gauge. Rook returns to the quay for the posters. |
 | Leaving home | Ada minds learning about the move after the landlady. Her own sister's departure explains why Rook needs to ask whether she'll come to the bus. |
-| The city and the calls | Rook chose to take the statement. Keep the witness unnamed. Saturday is the weekend Rook had already promised Ada. The recovery at 6:10 and the call at 6:20 are separate events. |
+| The city and the calls | Rook chose to take the statement. Keep the witness unnamed. The return is on Sunday, the weekend Rook had already promised Ada. The recovery at 6:10 and the call at 6:20 are separate events. |
 | Funeral and homecoming | Keep Harrow's seaweed story funny. Let Grace remember what Rook did. The kettle and boots now recall specific events from the playable opening. |
 | Lantern | Rook can press Lettie without naming Bryony. The answer about the key depends on whether Rook tried the lock or spoke to Kit. Lettie's grievance is clear. Who inherits the house remains open. |
 | Pier and gate | Match the two sawn planks to the two pale replacements. The time of the repairs is unknown. Ferris hopes his brother will talk to Rook. His cards undermine the alibi without proving where anybody went. |

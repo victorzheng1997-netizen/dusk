@@ -6,7 +6,7 @@ extends RefCounted
 const SAVE := "user://test_long_chapter_one.json"
 const MEMORIES := ["miss_kettle", "miss_pups", "miss_ada"]
 const KETTLE := ["so I could hear that rattle", "all those paws on the stairs", "I called Ada that night"]
-const NEW_GRAVE := "I never told you what Wick did on Sunday."
+const NEW_GRAVE := "I never told you what Wick did last Sunday."
 const NEW_QUAY := "I don't remember hanging up."
 
 var tree := Engine.get_main_loop() as SceneTree

@@ -129,7 +129,7 @@ func test_chapter_one_answers_each_goodbye_and_the_silence():
 			for flag in ["packed_ticket", "prologue_done", "funeral_pending", "bus_arrived", "service_done", FLAGS[goodbye]]:
 				Game.state.set_flag(flag)
 			var grave := _hear("ada_grave", quiet)
-			T.ok(_has(grave, "I never told you what Wick did on Sunday."))
+			T.ok(_has(grave, "I never told you what Wick did last Sunday."))
 			T.eq(_has(grave, "straight to the front door"), quiet == 0)
 			T.eq(_has(grave, "three descending notes"), quiet == 1)
 			T.eq(Game.state.has_flag("told_ada"), quiet == 0)

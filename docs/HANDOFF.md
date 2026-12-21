@@ -4,6 +4,8 @@ Updated 20 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 ## Now | 20 December 2026
 
+- A [cold read of both rescue routes](story/campaign-pacing-review.md#cold-read-after-the-revision--20-december-2026) followed the dialogue revision. Vic approved the fixes, including a Sunday funeral and why Joss kept quiet. The length of the Pike scene waits for Vic's playtest.
+
 - The [battle animation pass](history.md#battle-animation--20-december-2026) is playable across presets. Start with Ember Flick into Kindle, then try Black Flame. Turn Zoom also controls the attack push. The Max reflections are easiest to see on the quay.
 
 - The first full campaign beta is tagged `beta-1`. Both rescue routes reach Home. The [campaign polish](history.md#campaign-polish-after-beta-1--20-december-2026) follows that tag. A first-time controller playtest and a listening pass remain open.

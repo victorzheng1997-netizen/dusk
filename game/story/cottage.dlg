@@ -230,7 +230,7 @@ wick(uneasy): I can still smell the smoke in there.
 @goto ada_note_again
 
 === ada_note_again
-> "{Midnight. End of the pier.} I'll bring what I found."
+> "{Midnight. End of the pier.} I need to tell you what I found."
 @clue ada_note
 @if ded_meeting -> note_known
 > Two more tries at the same message, both crossed out.
