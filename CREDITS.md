@@ -103,6 +103,8 @@ listed here, people and models alike.
   Shared scene director for the packaged opening and rehearsal.
   Laundry and telephone sound timing, loop smoothing and skip tests.
   Battle lighting, impacts, music placement and Chapter 1 resume tests.
+- **Claude Opus 5.6** (Anthropic, `claude-opus-5-6`), via Claude Code in
+  T3 Code: handoff corrections and the refreshed benchmark baseline.
 - **GPT-6.2 Sol** (OpenAI, `gpt-6.2-sol`), via Codex in T3 Code: artist and
   first-draft writer. Character, creature and portrait art, overworld and
   battle sprites, the harbour texture and prop kit, UI frames, battle
