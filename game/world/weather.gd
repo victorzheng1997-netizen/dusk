@@ -11,6 +11,18 @@ var raining := false
 var _dry := {}
 
 
+func quality(maximum: bool) -> void:
+	for id in ["Splashes", "Ripples"]:
+		var drops := get_node_or_null(id) as GPUParticles3D
+		if drops:
+			if not drops.has_meta("base_count"):
+				drops.set_meta("base_count", drops.amount)
+			var count := int(drops.get_meta("base_count")) * (3 if maximum else 1)
+			if drops.amount != count:
+				drops.amount = count
+				drops.emitting = raining
+
+
 func set_rain(on: bool) -> void:
 	raining = on
 	for n in ["Rain", "Splashes", "Ripples"]:

@@ -50,6 +50,8 @@ func test_knew_both_orders_and_continue():
 			room = await run._arrive(rig, "grace_home")
 		await run._talk(rig, room, "knew_grace", ["knew_grace_partial" if reverse else "knew_grace_direct",
 				"knew_grace_arm" if reverse else "knew_grace_door"])
+		T.ok(run._said("wondered about Nell's ribbon"))
+		T.ok(run._said("still don't know when Nell"))
 		T.eq(Game.state.has_flag("knew_arm"), reverse)
 		T.ok(not SaveSystem.load_state(Game.save_path).has_flag("knew_told"), "Grace is still home in the last checkpoint")
 		# Either way out of the room goes straight to the works.

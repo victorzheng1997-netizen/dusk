@@ -88,7 +88,9 @@ func test_every_wrong_turn_retries_without_losing_progress():
 		"hearing_landing", "hearing_cuff", "hearing_pointer", "hearing_transcript", "hearing_solve",
 		"hearing_knew", "hearing_finish"]
 	var ev := _play(s, "fire_hearing", picks)
-	T.eq(ev.filter(func(e): return e.get("text", "").begins_with("Try again.")).size(), 4)
+	for hint in ["What did I add?", "What did I call them?", "Who spoke next?", "When did we start talking about the owner?"]:
+		T.ok(_said(ev, hint), hint)
+	T.ok(_said(ev, "She recognised a coat."))
 	T.ok(_said(ev, "difference between “somebody”") and _said(ev, "Read the speaker names."))
 	T.eq(ev.filter(func(e): return e.get("text", "") == "How tall is he?").size(), 2, "played twice")
 	T.ok(_said(ev, "Witness: “How tall is he?”"), "the transcript reads back")

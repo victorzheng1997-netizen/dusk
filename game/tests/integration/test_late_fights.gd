@@ -155,3 +155,16 @@ func test_lad_in_the_cannery_yard():
 	T.ok(room.actor_named("rivetusk") == null)
 	T.ok(lad == null or not lad.visible, "the lad leaves with the chapter")
 	rig._done()
+
+
+func test_lettie_closes_the_will_question_once_even_on_withdrawal():
+	var s := _state(["fire_started", "lettie_truth"])
+	var line := "I've told the solicitor to leave Ada's will alone."
+	for visit in 3:
+		if visit == 1:
+			s.set_flag("lettie_challenge")
+			s = GameStateData.from_dict(s.to_dict())
+		var shown := []
+		_run(s, "quay_match_hedge", [], "left", shown)
+		T.eq(shown.has(line), visit == 1, "Lettie only follows up a challenge the player heard")
+		T.ok(not s.has_flag("lettie_challenge"))

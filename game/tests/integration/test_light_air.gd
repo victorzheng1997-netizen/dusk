@@ -32,12 +32,17 @@ func test_window_dawn_and_live_presets():
 	var lamp := room.get_node("Lights/EastWindow") as OmniLight3D
 	var air = lamp.get_node("LightAir")
 	var original := Game.options.graphics
-	for preset in ["low", "balanced", "high", "low", "high"]:
+	for preset in ["low", "balanced", "high", "max", "low", "high"]:
 		Game.options.graphics = preset
 		Game.options.apply_graphics(room)
 		T.eq(air.visible, preset != "low")
+		T.eq(air.material.get_shader_parameter("steps"), {"max": 16, "high": 8}.get(preset, 6))
+		T.eq(air.bounce != null and air.bounce.visible, preset == "max")
+		if preset == "max":
+			T.ok(air.bounce.light_energy > 0.0)
+			T.eq(air.dust.amount, 40)
 		T.eq(air.is_processing(), preset != "low")
-		T.eq(air.dust != null and air.dust.emitting, preset == "high")
+		T.eq(air.dust != null and air.dust.emitting, preset in ["high", "max"])
 	lamp.light_color = Color("#FFD2A0")
 	air._process(0.0)
 	var dawn: Vector3 = air.material.get_shader_parameter("radiance")

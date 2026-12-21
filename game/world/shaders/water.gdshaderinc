@@ -40,6 +40,7 @@ uniform float moon_sheen = 0.0;
 uniform vec3 title_flame;
 uniform float flame_energy = 1.0;
 #endif
+instance uniform bool fine_swell = false;
 varying vec2 world_xz;
 
 void vertex() {
@@ -79,6 +80,13 @@ void fragment() {
 	// Long cross-waves break a second time on the stone lip.
 	vec3 swell = waves(p, vec2(0.37, 1.05), base_dx, base_dy, shift_a, shift_b);
 	float crest = swell.y + 0.35 * n.x;
+	// Small cross-ripples split lantern streaks along a moving wave front.
+	if (fine_swell) {
+		vec3 ripple = waves(dash, vec2(1.3, 2.4), base_dx, base_dy, -shift_b, shift_a);
+		swell.x += ripple.y * 0.55;
+		slope += 0.32 * ripple.x;
+		crest += 0.19 * ripple.y;
+	}
 	float along = p.y - edge_z;
 	float froth = 1.0 - smoothstep(0.03, 0.46, abs(along - 0.04 + swell.x * 0.65));
 
@@ -92,6 +100,15 @@ void fragment() {
 	vec3 em = vec3(0.016, 0.034, 0.068) * (0.16 + 1.2 * smoothstep(-0.12, 0.21, crest));
 	em += moon_color.rgb * (0.055 * smoothstep(0.14, 0.28, crest)
 			+ 0.08 * froth * smoothstep(-0.06, 0.09, slope));
+	if (fine_swell && along >= 0.0) {
+		// A breaking line pushes off the masonry and fragments as it recedes.
+		float surge = 0.5 + 0.5 * sin(TIME * 1.7 + p.x * 0.82 + 2.0 * swell.y);
+		float lip = 0.20 + surge * 0.46 + swell.x * 0.62;
+		float foam = 1.0 - smoothstep(0.03, 0.26, abs(along - lip));
+		float lace = smoothstep(-0.13, 0.18, slope + crest * 0.6);
+		em += moon_color.rgb * (foam * (0.09 + 0.53 * lace) + froth * 0.21 * lace);
+		em += vec3(0.022, 0.088, 0.128) * smoothstep(-0.16, 0.31, crest) * (0.55 + surge);
+	}
 	// The soft glow shimmers with the waves so it never reads as a beam.
 	float shimmer = clamp(0.5 + n.x * 1.5, 0.0, 1.0);
 	if (along >= 0.0 && reflect_count > 0) {
@@ -118,6 +135,10 @@ void fragment() {
 			float lobe = smoothstep(0.0, 1.5, length(l.xz - eye) - depth);
 #endif
 			float k = across * lobe * edge_fade * l.w;
+			if (fine_swell) {
+				float halo = exp(-1.25 * abs(swell.x)) * (0.52 + shimmer);
+				em += reflect_color[i].rgb * k * (0.085 * halo + 0.18 * smoothstep(0.04, 0.32, slope));
+			}
 			float glint = smoothstep(0.22, 0.38, slope + 0.14 * crest + 0.18 * across * lobe) * across;
 			em += reflect_color[i].rgb * k * (column_glow * shimmer + glint * glint_strength);
 		}

@@ -13,7 +13,7 @@ func test_cost_visits_and_resume():
 	for van in [false, true]:
 		var rig := Fire.Rig.new()
 		var run := Five.new()
-		rig._start(END + (["ticket_request", "trust_pressed_worker"] if van else ["trust_gave_space"]))
+		rig._start(END + (["ticket_request", "trust_pressed_worker", "written_query"] if van else ["trust_gave_space"]))
 		var visits := [
 			["kennels", "kennel_books", ["cost_start"]],
 			["harbour", "cost_joss", ["cost_j7_wait" if van else "cost_j7_hold",
@@ -42,9 +42,17 @@ func test_cost_visits_and_resume():
 			if visit[1] == "cost_joss":
 				T.eq(GameData.speaker_name("worker", Game.state), "Joss")
 				T.ok(run._said("I want Ada dead"))
+				T.ok(run._said("Use his words"))
 				T.eq(run._said("You let me walk off"), not van)
 				T.eq(run._said("I nearly didn't come"), van)
 				T.ok(not Game.state.has_flag("score_hush"))
+			if visit[1] == "cost_silas":
+				T.ok(run._said("Why start with a collar?"))
+				T.eq(run._said("Sergeant Pike will be happy"), van)
+			if visit[1] == "cost_pike":
+				T.ok(run._said("felt underneath"))
+			if visit[1] == "paper_kit":
+				T.ok(run._said("worked out what happened to Nell"))
 			if visit[1] == "paper_sam":
 				T.eq(run._said("Someone folded"), van)
 				T.ok(run._said("staff 14"))
@@ -80,7 +88,9 @@ func test_cost_retry_both_routes():
 				plan.push_front("cost_books")
 			if result == "won":
 				plan.append("cost_seal" if van else "cost_stay")
-			run._run(s, "cost_finale", plan, result)
+			var lines := []
+			run._run(s, "cost_finale", plan, result, lines)
+			T.eq(lines.any(func(line): return "let Ada stand there" in line), van and result == "left")
 			s = GameStateData.from_dict(s.to_dict())
 			T.eq(s.has_flag("chapter_seven_done"), result == "won")
 		T.eq(Seven.destination(s), {})

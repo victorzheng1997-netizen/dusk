@@ -1126,8 +1126,9 @@ kit(neutral): I know. I kept waiting for you to ask.
 @pose paper hall
 @pose paper phone_ring
 @sound bell
+@beat 850
 @pose stage hall
-> Rook answers the phone. Wick waits by the mat.
+> Wick waits by the mat while Rook answers.
 vet(neutral): Rook? It's the practice. I was filing the transfer Kit brought in and I found another card under Ada's name.
 rook(neutral): Another one from the ward?
 vet(neutral): An old dog she bred. She'd just bought him back. She brought him in last week.

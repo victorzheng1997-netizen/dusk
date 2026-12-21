@@ -102,6 +102,8 @@ rook(neutral): Your name stays with me until you say otherwise.
 @goto cost_j7_end
 
 === cost_j7_end
+rook(concerned): If I repeat what he said, he might work out who heard him.
+worker(guarded): I know. Use his words. Leave my name out of it.
 worker(neutral): Coyle's moving the animals today. If I'm any use to you, it's now.
 @sound pencil_mark
 @clear score_hush
@@ -113,7 +115,8 @@ worker(neutral): The white copy of my ticket is at the dispatch window. Number 3
 
 === cost_dispatch
 > Inside County Records, Rook stops short of the dispatch counter.
-wick(neutral): That's the book you want. The big one.
+wick(comforting): We can go outside if you like.
+rook(grieving): I keep hearing Ada's name.
 * I need another minute. -> cost_air
 * Stay with me? -> cost_door
 
@@ -263,6 +266,9 @@ harrow(solemn): Dispatch is next door. He'd be there before they picked up the p
 @goto cost_file
 
 === cost_file
+rook(neutral): The practice had a call from the council about a collar Ada left there. Was that you?
+harrow(solemn): Yes. I was collecting her things.
+rook(wary): She had a house full of things. Why start with a collar?
 @pose cost silas_notes
 > Silas turns a folder towards Rook. The signature at the bottom is still wet.
 @pose cost finding
@@ -280,6 +286,13 @@ harrow(solemn): He ought to have had his by now.
 @goto cost_carbon
 
 === cost_carbon
+@ifnot written_query -> cost_take_finding
+rook(neutral): I asked for a written answer about A17. You had the address.
+harrow(solemn): Here. Take my copy.
+> “Regarding A17, Sergeant Pike will be happy to explain the payment himself.”
+@goto cost_take_finding
+
+=== cost_take_finding
 @set cost_finding
 @sound paper
 > Silas pulls the carbon free and hands it over.
@@ -310,7 +323,11 @@ pike(neutral): His own bloody name, for a start.
 
 === cost_room
 pike(afraid): I signed the report. You can have me for that. I didn't arrange the pier.
-rook(thinking): Who was there?
+rook(wary): Who went through Ada's cottage with you?
+pike(afraid): Sam. I took the shelves. He pulled the drawers right out and felt underneath.
+rook(thinking): What was he looking for?
+pike(neutral): He kept asking me if she'd written anything down about a dog.
+rook(neutral): Go back to the meeting. Who was there?
 pike(neutral): Coyle. Sam. The mayor. Coyle told them when Ada was meeting Kit.
 pike(neutral): The mayor said, "Ada can't make that meeting."
 * Did he stay? -> cost_left
@@ -338,8 +355,13 @@ pike(neutral): Ferry desk, please. I need two officers at the slip. Possible fal
 
 === cost_choice
 > Kit waits for Rook by the desk phone.
-rook(neutral): Pike was there when Coyle gave them the time you were meeting Ada.
-kit(neutral): He asked how long I'd be. I told him it was only as far as the end of the pier.
+rook(thinking): Grace told Sam that Ada was asking about Nell's hair.
+kit(neutral): Did he know about the thread?
+rook(neutral): Grace hadn't seen it yet. Remember the entry at Records, when Ada paid to get Barney back?
+kit(guarded): Sam put it through.
+rook(concerned): I think Sam was scared Ada had worked out what happened to Nell.
+kit(sad): I gave Coyle the time.
+rook(concerned): Pike heard Coyle pass it on to Sam.
 > Kit rubs the crease in the list with her thumbnail.
 kit(neutral): All that time I kept thinking if I asked him again he'd change his mind.
 * You had every reason to ask. -> cost_reason
@@ -521,6 +543,10 @@ foreman(neutral): If six don't go on that van, I'm the one who answers for it.
 @goto cost_fight2
 
 === cost_boss
+rook(wary): You kept Kit at work so Ada would be alone on that pier.
+coyle(neutral): She was down for a full shift.
+rook(grieving): How long did you let Ada stand there waiting for Kit?
+> Coyle opens the bag and holds out a ledger.
 coyle(neutral): Here. Take the top one. Every penny the ward cost me, right back to the first year.
 * I'll take the one underneath. -> cost_books
 * How much did W18 earn you? -> cost_ear

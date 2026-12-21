@@ -1,0 +1,35 @@
+# Campaign dialogue and pacing review | 20 December 2026
+
+**Spoilers through Home.** Opus reviewed the dialogue and route logic. Astra checked the findings below against the playable scripts, the controllers and [Sam’s approved history](sam.html). The review below describes the earlier script. The December 20 revision implements the recommendations. Sam stays optional, Grace asks for a photograph, the crew misses Coyle and Kit asks Rook to come in on Monday. The timing estimates come from reading branches. A player listening to the scenes may want a different rhythm.
+
+## What needs attention first
+
+1. **Give the player a chance to explain Sam’s motive.** In [Chapter 3](../../game/story/missing.dlg#L764), Grace recognises her sewing, says she cannot date the ribbon and admits telling Sam about Ada’s question. [Croft identifies K03](../../game/story/knew.dlg#L420). [Joss heard the order](../../game/story/cost.dlg#L49). All three pieces are present, but Rook never joins them. Let the player connect the hair question to Sam after speaking to Pike. The deduction is that Sam feared what Ada might have found. He had never seen the vet’s note. The thread cannot establish when Nell wore the ribbon. Keep those limits clear.
+2. **Fix Rook’s recollection at the vote.** [Silas’s eulogy](../../game/story/funeral.dlg#L26) and [Sam’s Wednesday story](../../game/story/paper_trail.dlg#L490) establish that Ada employed and fed Sam. [Rook’s line](../../game/story/last_light.dlg#L559) sounds as if they never met. Keep the question about feeding W42. Let Rook remember the dinner Ada gave both brothers. The two acts of care already carry the scene.
+3. **Close the cottage search and collar leads.** Sam searched the cottage with Pike. Silas tried to collect the collar. Their histories establish these facts, but the player cannot read the histories. [Pike’s interview](../../game/story/cost.dlg#L311) can answer the earlier question about the second searcher. Ask Silas about the collection separately. Avoid giving Pike knowledge of Sam’s private motive or resolving what Silas meant by keeping Ada from the meeting.
+4. **Let Joss decide whether the words can be used.** Both versions of [the promise](../../game/story/cost.dlg#L91) protect the name. Rook keeps that promise [on the pier](../../game/story/last_light.dlg#L493). The risk is that the only person at the open window could be identified anyway. Give Joss the chance to authorise the quotation where the two branches meet. Preserve the mayor’s demand for evidence.
+
+## Pacing and character
+
+| Scene | Recommendation |
+| --- | --- |
+| Prologue and funeral | Keep the postponed conversation and Wick’s response to the whistle. Naming what Rook meant to say would take weight away from the missed visit. |
+| Chapter 2, return to the cottage | Time the longest trust route. The [phone call](../../game/story/paper_trail.dlg#L1126) is a natural pause. Try a short ring and a change of shot before adding another required button press. |
+| Chapter 3, practice | Give Kit a brief update on W42. Her signature is the risk. Seeing the dog cared for makes that risk tangible. Check both orders of the practice visit. |
+| Chapter 4, hearing | Remove the quiz language around [the correction](../../game/story/fire_hearing.dlg#L136). Preserve the actual words in the recording, the marked discrepancy and useful retry feedback. Let the pause at the stop key land. |
+| Chapter 5, Friday morning | If Rook deferred talking about the hearing, acknowledge that choice. On the late disclosure route, shorten the immediate repetition before Rook reads Kit’s statement back to her. Keep the separate shift swap and public testimony. They have different consequences. |
+| Chapter 6, lower ward | Let Kit register Barney’s name before the conversation moves on. Use Croft’s name in Grace’s [direct branch](../../game/story/knew.dlg#L481) to avoid the ambiguous pronoun. Preserve the quiet after Grace learns the dog’s age. |
+| Chapter 7, both rescues | Give Wick and Rook a moment after Joss’s account on both routes. At [the van](../../game/story/cost.dlg#L523), Rook can address what Coyle knew about Ada’s appointment without exposing Joss. Avoid a confession that only one route hears. |
+| Chapter 8, pier | Trim the clerk’s repeated coat and shift details first. Keep the evidence choice until a blind playtest establishes whether players can distinguish ordering the boards from dispatching the cart. Keep the question about who was still in the room. It separates Silas’s words from Sam’s order. |
+| Home | Keep the three tin notes and Wick asleep away from the door. Give Kit a chance to pass along Grace’s invitation before Rook mentions the bench. |
+
+## Decisions for Vic
+
+* **Sam’s final exchange.** Keep it optional, with a hint pointing west after the vote. [The Records window](../../game/world/chapter_eight.gd#L76) is easy to miss. The explanation for the killing has to be available before this detour.
+* **Grace and Barney.** Decide whether Grace wants a visit, a photograph or neither. Give her that choice without making her responsible for what Sam did after hearing her question.
+* **The crew route.** I would leave Coyle out of reach on this route. Showing him at the window could imply the crew could still have stopped him. Preserve the different cost of each rescue.
+* **Calendar and loose ends.** Saturday is explicit in Chapter 6. First light in Chapter 7 does not specify the day. Confirm the intended schedule before labelling it Monday. The written A17 request sets a flag with no later payoff. A reply should appear only if the player asked for it.
+
+## How to verify the revision
+
+Play once with early trust and the crew rescue, then with late trust and the van. Reverse the pairings for regression checks. Include the deferred phone answer, a wrong hearing answer, and a run that skips the optional Records window. At the vote, ask a fresh player what Ada found, what Sam thought she knew, and what Joss actually heard. Record which clue led to each answer. If players can already explain the motive, keep the added dialogue short.

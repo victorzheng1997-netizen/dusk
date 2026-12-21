@@ -32,6 +32,14 @@ kit(neutral): Wash bay. I took the spare off the board this morning.
 @goto trust_walk
 
 === trust_walk
+@ifnot fire_tell_later -> trust_walk_invite
+kit(neutral): You said you might tell me about the hearing today.
+rook(concerned): They played the tape. I could hear myself putting words in her mouth.
+kit(sad): Oh, Rook.
+@beat 650
+@goto trust_walk_invite
+
+=== trust_walk_invite
 kit(neutral): Will you walk up to the works with me?
 rook(concerned): I'm not supposed to be working.
 kit(neutral): I'm not asking you to work. I want somebody with me when I write it down.
@@ -56,8 +64,8 @@ kit(guarded): You know Ada wanted me at the pier. I didn't tell you what I did a
 
 === trust_coyle
 kit(guarded): I went to Coyle for an hour off. He asked how long I'd be.
-kit(sad): I told him where she'd be waiting. I told him what time.
-kit(sad): He said no. I rang her back. I couldn't get her to pick up.
+rook(concerned): Did you tell him where you were going?
+kit(sad): Yes.
 rook(concerned): Have you told anyone else?
 kit(neutral): Nobody who wrote it down.
 kit(neutral): I signed in that night. There's a register at the counter.
@@ -94,6 +102,12 @@ kit(neutral): I know. That's why I'm writing the rest.
 > Kit pushes a sheet of paper across the desk.
 kit(neutral): Would you read that back to me?
 rook(neutral): “I told Coyle that Ada was meeting me at the end of the pier at midnight. He wouldn't let me leave the ward.”
+@if trust_returned -> trust_read_on
+kit(sad): I rang her back. I couldn't get her to pick up.
+@beat 650
+@goto trust_read_on
+
+=== trust_read_on
 kit(neutral): Go on.
 rook(neutral): “Last night I saw a dog into the van. I didn't know he'd come back till the woman who was expecting him rang.”
 @pose props pencil

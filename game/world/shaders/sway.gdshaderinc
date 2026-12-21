@@ -38,6 +38,7 @@ const float FLAME_ORB_TEXELS = 7.0;
 // The glass colour in a carried lantern (Tobias), in linear light.
 const vec3 LANTERN_GLASS = vec3(0.939, 0.571, 0.238);
 // Hung from the top (washing): the bottom edge swings, not the top.
+instance uniform bool coastal_wind = false;
 uniform bool hang = false;
 // Floating: bob up and down this many texels (a moored boat).
 uniform float bob_px = 0.0;
@@ -66,7 +67,12 @@ void vertex() {
 			// A slow gust rolling in from the sea plus a quicker flutter.
 			float gust = sin(TIME * 0.7 * speed - w.x * 0.15 + w.y * 0.1);
 			float flutter = sin(TIME * 2.3 * speed + w.x * 1.7 + w.y * 2.9);
-			float lean = round((0.65 * gust + 0.35 * flutter) * amp_px) * TEXEL;
+			float bend = 0.65 * gust + 0.35 * flutter;
+			if (coastal_wind && !actor) {
+				float squall = smoothstep(-0.4, 0.95, sin(TIME * 1.35 - w.x * 0.46 + w.y * 0.23));
+				bend += squall * (1.15 + 0.42 * flutter);
+			}
+			float lean = round(bend * amp_px) * TEXEL;
 			VERTEX.x += lean * (hang ? UV.y : 1.0 - UV.y);
 		}
 		if (bob_px != 0.0) {

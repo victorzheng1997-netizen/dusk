@@ -10,6 +10,7 @@ uniform sampler2D variation : filter_linear_mipmap, repeat_enable;
 uniform vec4 sources[8]; // x, z, energy, spread
 uniform int source_count;
 uniform float density;
+instance uniform bool pools = false;
 uniform float strength = 1.0;
 varying vec2 surface;
 varying float top;
@@ -63,6 +64,28 @@ void fragment() {
 			reflection += vec3(0.92, 0.28, 0.048) * band * band * falloff * s.z;
 		}
 		vec3 sky = vec3(0.035, 0.065, 0.11) * (0.3 + 0.7 * smoothstep(0.15, 0.65, wetness));
-		EMISSION = (sky + reflection) * (0.046 * mask + 0.34 * fleck) * strength * top;
+		if (pools && strength > 0.0) {
+			// Shallow water collects in hollows. Broad sky reflections sit
+			// underneath narrow, broken trails from the actual light sources.
+			float rain = smoothstep(1.0, 1.65, strength);
+			float pool = smoothstep(0.48 - 0.14 * rain, 0.67, wetness + 0.36 * (facet - 0.5) + 0.3 * (0.5 - h));
+			ROUGHNESS = mix(roughness, 0.22, pool);
+			NORMAL_MAP_DEPTH *= 1.0 - 0.64 * pool;
+			float stripe = smoothstep(0.25, 0.67, facet);
+			// Falling drops leave rings in the pooled patches. Keep each
+			// centre fixed on the paving while the camera moves.
+			vec2 cell = floor(p);
+			vec2 seed = fract(vec2(dot(cell, vec2(0.31, 0.73)), dot(cell, vec2(0.81, 0.27))));
+			float age = fract(TIME * (0.46 + 0.63 * rain) + seed.x + seed.y) * (3.4 - 1.9 * rain);
+			vec2 drop = (floor(p * density) + 0.5) / density - cell - mix(vec2(0.3), vec2(0.7), seed);
+			float ring = 1.0 - smoothstep(0.004, 0.025, abs(length(drop) - 0.27 * age));
+			float ripple = ring * (1.0 - smoothstep(0.08, 1.0, age));
+			reflection *= 1.18;
+			sky += vec3(0.18, 0.29, 0.42) * ripple;
+			EMISSION = (sky * (0.36 + 0.17 * rain) + reflection * (0.095 + 0.23 * stripe)) * pool * strength;
+			EMISSION += (sky + reflection) * (0.046 * mask + 0.34 * fleck) * strength * top;
+		} else {
+			EMISSION = (sky + reflection) * (0.046 * mask + 0.34 * fleck) * strength * top;
+		}
 	}
 }

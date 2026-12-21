@@ -56,7 +56,7 @@ func _play_through(rig) -> Array:
 func test_friday_morning_through_kit_signing():
 	var histories := [
 		["kit_private_note", "trust_wash_key"],
-		["missing_private_account", "trust_gate_slip"],
+		["missing_private_account", "trust_gate_slip", "fire_tell_later"],
 		["kit_partial", "kit_limit_kept", "trust_wash_key"],
 		["trust_gate_slip"],
 	]
@@ -100,6 +100,8 @@ func test_friday_morning_through_kit_signing():
 
 		# What Kit says depends on what Rook already knows.
 		T.ok(Game.state.has_flag("trust_signed"), "%s: Kit signs" % [history])
+		T.eq(_said("putting words in her mouth"), history.has("fire_tell_later"))
+		T.eq(_said("I couldn't get her to pick up"), not known)
 		T.ok(_said(READBACK), "%s: statement read back" % [history])
 		T.eq(_said(CONFESSION), not known, "%s: Coyle account only if new" % [history])
 		T.eq(_said(MEETING), not known and not partial, "%s: the meeting only if new" % [history])

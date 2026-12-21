@@ -14,7 +14,7 @@ const IN_BATTLE := ["hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_b
 const BATTLE_SPEEDS := {"normal": 1.0, "fast": 1.5}
 ## Holding Run during a round.
 const HOLD_SPEED := 3.0
-const GRAPHICS := ["high", "balanced", "low"]
+const GRAPHICS := ["max", "high", "balanced", "low"]
 const GraphicsQuality := preload("res://world/graphics_quality.gd")
 
 var text_speed := "normal"

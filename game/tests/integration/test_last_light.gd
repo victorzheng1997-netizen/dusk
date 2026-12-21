@@ -25,7 +25,8 @@ func test_last_light_both_rescues():
 			"light_pike", "light_limit", "light_intent", "light_order", "light_cart", "light_report",
 			"light_timber", "light_alone" if van else "light_finding"])
 		T.ok(Game.state.has_flag("light_vote"))
-		T.ok(run._said("Ada would’ve liked Sam"))
+		T.ok(run._said("Every Wednesday, Ada sat him down to dinner"))
+		T.ok(run._said("at Records handing in his keys"))
 		T.ok(run._said("white original of ticket 318"))
 		T.ok(run._said("inquiry into Sam Harrow, Mayor Harrow and Sergeant Pike"))
 		T.ok(run._said("off Coyle’s van" if van else "out of Coyle’s yard"))
@@ -41,6 +42,7 @@ func test_last_light_both_rescues():
 		room = await rig._enter("harbour")
 		await run._talk(rig, room, "light_grace", ["light_lines" if van else "light_boats"])
 		T.ok(run._said("search the marsh path for Nell"))
+		T.ok(run._said("a picture of Barney"))
 		room = await rig._enter("cottage")
 		await run._talk(rig, room, "ada_cups", ["light_tin", "light_stretch", "light_stay"])
 		room = await run._arrive(rig, "harbour")

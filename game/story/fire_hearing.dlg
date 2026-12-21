@@ -79,11 +79,11 @@ witness: How tall is he?
 @goto hearing_summary
 
 === hearing_coat
-> Try again. She knew her own repair inside the cuff. What else did the report say she recognised?
+rook(thinking): She knew the coat by the red lining. What did I add?
 @goto hearing_summary
 
 === hearing_stairs
-> Try again. She saw somebody take those stairs. Read the description of that person again.
+rook(thinking): She saw somebody on the stairs. What did I call them?
 @goto hearing_summary
 
 === hearing_owner
@@ -91,7 +91,7 @@ witness: How tall is he?
 @set hearing_marked
 @pose paper checkpoint
 @sound confirm
-> Correct. Rook draws a line under “the owner”.
+> Rook draws a line under “the owner”.
 @goto hearing_piece
 
 === hearing_piece
@@ -121,11 +121,11 @@ witness: How tall is he?
 @goto hearing_piece
 
 === hearing_cuff
-> Try again. That tells us how she knew the coat. Who spoke next?
+rook(thinking): The cuff tells me how she knew the coat. Who spoke next?
 @goto hearing_piece
 
 === hearing_landing
-> Try again. “Somebody” leaves the person unnamed. Find the first mention of who owned the coat.
+rook(thinking): She said “somebody”. When did we start talking about the owner?
 @goto hearing_piece
 
 === hearing_solve
@@ -133,7 +133,7 @@ witness: How tall is he?
 @set fire_solved
 @pose paper checkpoint
 @sound confirm
-> Puzzle solved. The owner first comes up in “I know the man who owns that coat.” The witness never said it.
+rook(grieving): She recognised a coat. I gave her a man.
 > Correction already on file: “The witness saw someone leaving by the back stairs. She recognised the green coat they wore.”
 @pose paper clear
 @goto hearing_stop_key

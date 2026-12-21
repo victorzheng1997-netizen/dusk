@@ -36,3 +36,12 @@ func test_sys_bench_regression_threshold():
 		{"fast": 0.9, "noisy_tiny": 0.10, "slower": 2.0})
 	T.eq(slow.size(), 1)
 	T.ok(slow[0].begins_with("slower"), slow[0])
+
+
+func test_low_fps_uses_slowest_frames():
+	var frames := []
+	frames.resize(198)
+	frames.fill(4.0)
+	frames.append_array([30.0, 10.0])
+	T.eq(BenchStats.low_fps(frames), 50.0)
+	T.eq(BenchStats.low_fps([]), 0.0)

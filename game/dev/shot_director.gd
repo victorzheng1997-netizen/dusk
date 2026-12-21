@@ -354,6 +354,8 @@ func _run_step(step: Dictionary, _idx: int, shot_name: String, default_beat: flo
 		# {"options": {"battle_speed": "fast"}} for this recording only. Not saved.
 		for key in step.options:
 			Game.options.set(key, step.options[key])
+		if step.options.has("graphics"):
+			Game.options.apply_graphics(_harbour)
 		return {"action": "options"}
 	if step.has("hold"):
 		# {"hold": "run"} keeps an action down until {"release": "run"}.

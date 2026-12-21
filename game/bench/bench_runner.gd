@@ -17,7 +17,7 @@ extends Node
 ##   --bench-baseline=<file.json>          compare GPU times with a saved run
 ##   --bench-save=<file.json>              merge this run into that baseline file
 ##   --bench-json=<file.json>              write structured JSON report
-##   --bench-graphics=high|balanced|low    graphics preset (default high)
+##   --bench-graphics=max|high|balanced|low    graphics preset (default high)
 ##
 ## Exit codes: 0 pass, 1 over the 60 fps budget or slower than the baseline,
 ## 2 the run is not usable (bad arguments, missing timings, failed write).
@@ -87,6 +87,7 @@ const SUITES := ["quick", "world", "stress", "all"]
 ## Render sizes per mode. Vector2i.ZERO means this screen's native size.
 const MODES := {
 	"quick": [Vector2i(1920, 1080)],
+	"pair": [Vector2i(1920, 1080), Vector2i(3840, 2160)],
 	"full": [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160), Vector2i.ZERO],
 }
 
@@ -376,6 +377,13 @@ func _load_battle_view(spec: Dictionary) -> void:
 	stage.add_child(fx)
 	var player := stage._spawn("p0", spec.player, false, left)
 	var foe := stage._spawn("e0", spec.foe, true, right)
+	if spec.name == "battle_quay":
+		# Repeat the real flame and impact during both timed passes.
+		var volley := fx.create_tween().set_loops()
+		volley.tween_callback(fx.launch.bind(player, foe, "ember_flick", 0.32))
+		volley.tween_interval(0.32)
+		volley.tween_callback(fx.impact.bind(foe, "ember_flick"))
+		volley.tween_interval(0.58)
 	player.set_physics_process(true)
 	foe.set_physics_process(true)
 	var fill := _rook.get_node("Fill") as OmniLight3D
@@ -480,6 +488,7 @@ func _set_copies(n: int) -> void:
 		var v := SubViewport.new()
 		v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		v.size = _sv.size
+		v.positional_shadow_atlas_size = _sv.positional_shadow_atlas_size
 		var c := Camera3D.new()
 		v.add_child(c)
 		add_child(v)
@@ -510,6 +519,7 @@ func _record() -> void:
 		# where there is one, is not. The smaller is nearer the true cost.
 		_game[station] = {
 			"frame": frame,
+			"low_fps": BenchStats.low_fps(_frame),
 			"missed": _frame.filter(func(ms): return ms > BenchStats.BUDGET_MS).size(),
 			"cost": minf(frame.p50, gpu.p50) if gpu.p50 > 0.0 else frame.p50,
 		}
@@ -522,6 +532,7 @@ func _record() -> void:
 		"res": "%dx%d" % [_sv.size.x, _sv.size.y],
 		"station": station,
 		"game": _game[station].frame,
+		"low_fps": _game[station].low_fps,
 		"missed": _game[station].missed,
 		"frames": _frame.size(),
 		"frame": frame,
@@ -553,8 +564,8 @@ func _finish() -> void:
 		RenderingServer.get_current_rendering_driver_name(), mode, suite, graphics])
 	lines.append("BENCH All times in ms, vsync off; the 60 fps budget is %.1f." % BenchStats.BUDGET_MS)
 	lines.append("BENCH game: whole frames, view drawn once (macOS may pace these). load: per copy, drawn x times a frame.")
-	lines.append("BENCH %-10s %-12s | %8s %6s %6s %5s | %8s %6s %6s %3s | %5s %7s | gpu vs baseline" % [
-		"render", "view", "game p50", "p95", "max", ">16.7", "load p95", "cpu95", "gpu95", "x", "draws", "prims"])
+	lines.append("BENCH %-10s %-12s | %8s %6s %6s %5s %7s | %8s %6s %6s %3s | %5s %7s | gpu vs baseline" % [
+		"render", "view", "game p50", "p95", "max", ">16.7", "1% fps", "load p95", "cpu95", "gpu95", "x", "draws", "prims"])
 	var worst := {}
 	var save := {}
 	var unmatched := 0
@@ -577,8 +588,8 @@ func _finish() -> void:
 			else:
 				unmatched += 1
 		var prim_str := "%.1fk" % (float(r.prims) / 1000.0) if r.prims >= 1000 else str(r.prims)
-		lines.append("BENCH %-10s %-12s | %8.2f %6.2f %6.1f %5d | %8.2f %6.2f %6s %3d | %5d %7s | %s" % [
-			r.res, r.station, r.game.p50, r.game.p95, r.game.max, r.missed,
+		lines.append("BENCH %-10s %-12s | %8.2f %6.2f %6.1f %5d %7.1f | %8.2f %6.2f %6s %3d | %5d %7s | %s" % [
+			r.res, r.station, r.game.p50, r.game.p95, r.game.max, r.missed, r.low_fps,
 			r.frame.p95, r.cpu.p95, "%.2f" % gpu if has_gpu else "-", r.copies,
 			r.draws, prim_str, vs])
 		# CPU and GPU overlap, so the slower of the two sets the frame rate.

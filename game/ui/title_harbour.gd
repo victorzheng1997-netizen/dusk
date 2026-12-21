@@ -171,7 +171,7 @@ func _build_title_fx() -> void:
 	_title_fx.name = "TitleFx"
 	harbour.add_child(_title_fx)
 
-	# Low volumetric mist bank skimming the mid-harbour water (High preset only).
+	# Low volumetric mist bank skimming the mid-harbour water (High and Max).
 	_sea_fog = FogVolume.new()
 	_sea_fog.name = "SeaFog"
 	_sea_fog.size = Vector3(24.0, 1.35, 20.0)
@@ -225,11 +225,11 @@ func _build_title_fx() -> void:
 	_title_fx.add_child(_flame_motes)
 
 
-## Honor High / Balanced / Low graphics presets across shared and title-only FX.
+## Honor all graphics presets across shared and title-only FX.
 func apply_graphics() -> void:
 	Game.options.apply_graphics(harbour)
 	var preset: String = Game.options.graphics
-	var high := preset == "high"
+	var high := preset in ["high", "max"]
 	var low := preset == "low"
 	if _sea_fog:
 		_sea_fog.visible = high

@@ -451,6 +451,8 @@ croft(neutral): Good.
 @set knew_route
 @sound pen
 > Rook draws a dotted line from the gate and puts a question mark beside it.
+kit(sad): I used to tie that knot for him. Every night.
+@beat 850
 kit(neutral): Do you want me to come in to Grace's with you?
 rook(neutral): Please.
 @end
@@ -480,7 +482,7 @@ rook(grieving): Nell died the night she went missing. In the lower ward under th
 === knew_grace_direct
 grace(troubled): Give me a minute, love.
 @beat 1400
-grace(soft): All right. Tell me what he saw.
+grace(soft): All right. Tell me what Croft saw.
 @goto knew_grace_tell
 
 === knew_grace_tell
@@ -494,6 +496,10 @@ grace(troubled): Coyle.
 @beat 1200
 grace(troubled): Where's the dog now?
 rook(neutral): He lives with a carer outside town. Ada bought him back. Barney.
+grace(soft): That was Barney’s collar in the photo?
+rook(neutral): Yes. I think Ada saw that thread and wondered about Nell's ribbon.
+grace(neutral): I still don't know when Nell wore it.
+rook(concerned): I know.
 grace(neutral): How old is he?
 kit(sad): Fourteen.
 > Grace takes her glasses off.
@@ -647,7 +653,7 @@ kit(delighted): His picture's going up by the phone.
 
 # Keep the outstanding family call available from the chapter handoff.
 === cost_offer
-kit(neutral): Will you be here for the morning feed?
+kit(neutral): Can you make the early feed on Monday?
 * Start Chapter 7. -> cost_start
 * [!trust_other_family_rang] Ring the other family first. -> knew_phone_family
 * Stay a little longer. -> cost_wait
@@ -660,7 +666,7 @@ kit(neutral): All right. I'll finish up here.
 @set cost_started
 @card Chapter 7   /   The Cost of Truth
 @sound telephone
-> The kennel office before dawn. Kit hangs up the phone as Rook comes in for the morning feed. Wick looks up from the rug.
+> Monday, before dawn. The kennel office. Kit hangs up the phone as Rook comes in for the morning feed. Wick looks up from the rug.
 kit(neutral): The dock worker rang. Coyle's told the crew he's moving the lower ward before the inspection.
 kit(neutral): They said the crew will be left to answer for the pier. They'll be at the tide board before work.
 rook(thinking): Did they say what it's about?

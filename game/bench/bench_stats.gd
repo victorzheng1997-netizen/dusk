@@ -36,3 +36,16 @@ static func regressed(now_ms: float, base_ms: float) -> bool:
 ## How many times over the 60 fps frame budget fits.
 static func headroom(ms: float) -> float:
 	return BUDGET_MS / ms if ms > 0.0 else INF
+
+
+## FPS over the slowest one percent of single-view frames.
+static func low_fps(values: Array) -> float:
+	if values.is_empty():
+		return 0.0
+	var ordered := values.duplicate()
+	ordered.sort()
+	var count := ceili(ordered.size() * 0.01)
+	var total := 0.0
+	for i in count:
+		total += ordered[-1 - i]
+	return 1000.0 * count / total if total > 0.0 else 0.0

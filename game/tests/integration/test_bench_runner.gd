@@ -19,6 +19,7 @@ func test_quick_run_reports_every_station():
 			break
 	T.ok(b.done, "finished")
 	T.eq(b.rows.size(), BenchRunner.STATIONS.size())
+	T.ok(b.rows[0].has("low_fps"), "single-view 1% low")
 	T.ok(b.rows[0].has("draws") and b.rows[0].has("prims") and b.rows[0].has("vram_mb"), "telemetry fields")
 	T.ok(FileAccess.file_exists(b.report_path), "report written")
 	T.ok(FileAccess.file_exists(json_file), "json written")

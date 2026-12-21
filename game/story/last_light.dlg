@@ -208,6 +208,7 @@ kit(neutral): Keeping it free. In case somebody needs the weekend.
 @goto light_call
 
 === light_call
+kit(neutral): Grace left a message. “Meet me at the bench west of the pier.”
 @pose light phone
 > Kit rings the first number and waits.
 kit(neutral): Hello, it’s Kit from the kennels. Is now a good time to talk about where you’d like to take your boy?
@@ -237,6 +238,10 @@ rook(neutral): I gave her my copy of your map. She’ll ask Silas why he sent th
 grace(soft): They start at the gate tomorrow. They’re going to search the marsh path for Nell.
 rook(concerned): Would you like me there?
 grace(neutral): Bring your boots. I’ll meet you at seven.
+@beat 650
+grace(soft): Is there a picture of Barney anywhere?
+rook(neutral): There’s one in Ada’s book. His nose is tucked under a blanket.
+grace(soft): I’d like a copy. I’m glad he got a home.
 @beat 700
 grace(neutral): Here, then. I’d like Nell’s name on this bench.
 rook(concerned): Anything underneath?
@@ -487,7 +492,7 @@ rook(thinking): Pike had left the room. He signed for what he heard himself.
 @goto light_voice
 
 === light_intent
-pike(defensive): I walked him downstairs. Stop there. I won’t sign for any more than that.
+pike(defensive): Ask the mayor what he meant. I won’t put words in his mouth.
 @goto light_voice
 
 === light_order
@@ -524,7 +529,7 @@ rook(thinking): Pike signed it. I need something with Sam’s name on it.
 === light_timber
 @pose light timber
 rook(thinking): Two boards for the end of this pier. Booked before midnight by staff number fourteen.
-dispatch_clerk(neutral): Fourteen’s Sam Harrow. He brought the order in himself. I had my coat on. My relief was coming up the stairs.
+dispatch_clerk(neutral): Fourteen’s Sam Harrow. He brought it in himself.
 @set light_ticket
 @pose light save
 @goto light_omission
@@ -545,7 +550,7 @@ rook(wary): Here’s your finding. You made room for Pike’s report and the pay
 
 === light_alone
 rook(wary): You knew about the boards when you signed this. Why does it say Pike arranged the whole thing on his own?
-pike(afraid): He told me he’d put down who was in the room.
+pike(afraid): I signed my name. Where’s his brother’s?
 @goto light_admit
 
 === light_admit
@@ -557,7 +562,7 @@ harrow(solemn): Yes.
 @beat 650
 @pose light reaction
 rook(grieving): That morning at Records, Sam asked if anyone had fed W42.
-rook(grieving): I remember thinking how much Ada would’ve liked Sam.
+rook(grieving): Every Wednesday, Ada sat him down to dinner.
 @set light_corroborated
 @pose light save
 @goto light_vote
@@ -588,6 +593,7 @@ rook(neutral): Get a receipt for it. I’ll take her Pike’s statement and the 
 > The clerk slips Rook a folded receipt. One entry is underlined. The white original of ticket 318.
 @pose paper clear
 > County police open an inquiry into Sam Harrow, Mayor Harrow and Sergeant Pike.
+kit(neutral): Sam’s at Records handing in his keys. I’ll wait at the landing if there’s anything left to say.
 @set light_vote
 @end
 

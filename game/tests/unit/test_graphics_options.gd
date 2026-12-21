@@ -12,7 +12,7 @@ class MenuOptions extends Options:
 func test_graphics_persistence_and_fallback():
 	var o := Options.new()
 	T.eq(o.graphics, "high")
-	for preset in ["high", "balanced", "low"]:
+	for preset in ["max", "high", "balanced", "low"]:
 		o.graphics = preset
 		T.eq(o.save(OPTS), OK)
 		T.eq(Options.load_from(OPTS).graphics, preset)
@@ -44,14 +44,26 @@ func test_graphics_reversible_on_live_harbour():
 	var attrs: CameraAttributesPractical = h.get_node("CameraRig/Camera").attributes
 	var focus := attrs.dof_blur_far_distance
 	var scale := h.get_viewport().scaling_3d_scale
-	for preset in ["high", "balanced", "low", "low", "balanced", "low", "high"]:
+	var splashes := h.get_node("CameraRig/Weather/Splashes") as GPUParticles3D
+	var base_count := splashes.amount
+	var sparks := h.get_node("Wick/Embers") as GPUParticles3D
+	var base_sparks := sparks.amount
+	for preset in ["max", "high", "balanced", "low", "low", "balanced", "low", "high"]:
 		Game.options.graphics = preset
 		Game.options.apply_graphics(h)
 		T.ok(original.volumetric_fog_enabled, "packed environment stays intact")
-		T.eq(world.environment.volumetric_fog_enabled, preset == "high")
+		T.eq(world.environment.volumetric_fog_enabled, preset in ["high", "max"])
 		T.eq(world.environment.ssao_enabled, preset != "low")
 		T.ok(world.environment.fog_enabled and world.environment.glow_enabled)
 		T.eq(h.get_viewport().scaling_3d_scale, scale)
+		T.ok(is_equal_approx(h.get_node("Fx/QuayMist").get_instance_shader_parameter("mist_weight"), 0.22 if preset == "max" else 1.0))
+		T.eq(h.get_node("World/Water").get_instance_shader_parameter("fine_swell"), preset == "max")
+		T.eq(h.get_node("World/QuaySlab").get_instance_shader_parameter("pools"), preset == "max")
+		T.eq(h.get_node("World/Drift").visible, preset == "max")
+		T.eq(splashes.amount, base_count * (3 if preset == "max" else 1))
+		T.ok(not splashes.emitting)
+		T.eq(sparks.amount, base_sparks * (3 if preset == "max" else 1))
+		T.eq(h.get_viewport().positional_shadow_atlas_size, 4096 if preset == "max" else 2048)
 		T.eq(attrs.dof_blur_near_enabled, preset != "low")
 		T.eq(attrs.dof_blur_far_enabled, preset != "low")
 		T.eq(attrs.dof_blur_far_distance, focus)
@@ -63,6 +75,23 @@ func test_graphics_reversible_on_live_harbour():
 		T.ok(h.get_node("Wick/Flame").light_energy > 0)
 	T.eq(world.environment, original)
 	h.free()
+	Game.options = old
+
+
+func test_max_channel_across_map_and_preset_changes():
+	var old := Game.options
+	Game.options = Options.new()
+	Game.options.graphics = "max"
+	var road: Harbour = load(Game.map_path("marsh_road")).instantiate()
+	road.run_dialogue = false
+	(Engine.get_main_loop() as SceneTree).root.add_child(road)
+	var channel := road.get_node("World/PaperScenery/Channel") as MeshInstance3D
+	T.eq(channel.get_instance_shader_parameter("fine_swell"), true)
+	for tier in ["low", "max", "max", "balanced", "high"]:
+		Game.options.graphics = tier
+		Game.options.apply_graphics(road)
+		T.eq(channel.get_instance_shader_parameter("fine_swell"), tier == "max")
+	road.free()
 	Game.options = old
 
 
@@ -109,8 +138,14 @@ func test_pause_graphics_keyboard_layout_and_reload():
 	T.eq(Game.options.graphics, "low")
 	T.ok(not h.get_node("Lights/LampWestLight").shadow_enabled)
 	await _press("move_right")
+	T.eq(Game.options.graphics, "max")
+	T.ok(menu._values[-1].text.contains("Max"))
+	T.eq(h.get_viewport().positional_shadow_atlas_size, 4096)
+	await _press("move_right")
 	T.eq(Game.options.graphics, "high")
 	T.ok(h.get_node("Lights/LampWestLight").shadow_enabled)
+	await _press("move_left")
+	T.eq(Game.options.graphics, "max")
 	await _press("move_left")
 	T.eq(Game.options.graphics, "low")
 	for i in PauseMenu.SETTINGS.size():

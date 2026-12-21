@@ -117,6 +117,7 @@ rook(neutral): Did you get to see her that last night?
 @goto lettie_date
 
 === lettie_will
+@set lettie_challenge
 lettie(neutral): I'm going to challenge it. Do you know how many people have a key to that house?
 lettie(neutral): I have to knock.
 lettie(neutral): I'm Ada's cousin, Rook. I have to stand there and knock.

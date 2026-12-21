@@ -84,6 +84,7 @@ rook(concerned): Kit?
 @goto fire_flat_waiting
 
 === fire_flat_defer
+@set fire_tell_later
 kit(neutral): Course you can. I'm sorry, I've only got a minute.
 @goto fire_flat_waiting
 

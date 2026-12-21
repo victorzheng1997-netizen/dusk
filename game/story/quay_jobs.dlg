@@ -251,6 +251,14 @@ keeper(fond): Same pair. They've just stopped being polite about it.
 @battle quay_match_tide
 
 === quay_match_hedge
+@ifnot lettie_challenge -> quay_hedge_ready
+@clear lettie_challenge
+lettie(neutral): I've told the solicitor to leave Ada's will alone.
+rook(concerned): What changed your mind?
+lettie(fond): It's Silas I owe money to. I've asked him for every receipt. That'll give him something to do.
+@goto quay_hedge_ready
+
+=== quay_hedge_ready
 @if quay_match_hedge_won -> quay_match_done
 lettie(fond): A proper match? Go on. I've been saving something.
 @battle quay_match_hedge

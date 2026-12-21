@@ -11,6 +11,7 @@ uniform sampler2D f3 : source_color, filter_nearest;
 uniform int frames = 1;
 uniform float fps = 8.0;
 uniform float energy = 1.0;
+instance uniform float mist_weight = 1.0;
 // 0 = none, 1 = face the camera, 2 = turn about Y only (rain, mist).
 uniform int billboard = 1;
 // Step frames by the particle's age (one pass per life, e.g. a splash)
@@ -59,7 +60,7 @@ void fragment() {
 	else if (k == 2) { c = texture(f2, UV); }
 	else { c = texture(f3, UV); }
 	vec2 texel = floor(UV * vec2(textureSize(f0, 0)));
-	if (c.a < 0.5 || COLOR.a < bayer4(texel)) {
+	if (c.a < 0.5 || COLOR.a * mist_weight < bayer4(texel)) {
 		discard;
 	}
 	ALBEDO = c.rgb * COLOR.rgb * energy;

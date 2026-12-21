@@ -2,6 +2,18 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Max lighting and effects | 20 December 2026
+
+The [second Max pass](art/max-graphics.md#second-pass--20-december-2026) adds local bounce lights, moving foam, reflections in wet stone, drifting fog, wind gusts and elemental impact effects. High remains the default.
+
+## Campaign dialogue revision | 20 December 2026
+
+Rook and Kit now connect the earlier Records entry to Sam's fear before either rescue. Joss agrees to the quotation. Pike and Silas address the cottage search and collar. The deferred conversation, written request and will challenge have follow-ups. The hearing, Friday disclosure and pier testimony are shorter. Kit passes on Grace's invitation and Grace asks for a photograph of Barney.
+
+## Max graphics and dialogue review | 20 December 2026
+
+Astra added an opt-in [Max preset](art/max-graphics.md), paired 1080p and 4K benchmarking, 1% lows and an active fire attack in the quay stress test. Opus reviewed the dialogue. Astra checked the findings against the playable branches and recorded [recommendations for Vic](story/campaign-pacing-review.md).
+
 ## Campaign combat balance | 20 December 2026
 
 Opus corrected practice healing and story experience in the simulator, carried a party through both rescue routes and tuned Coyle, Chapter 7 reserve scaling and Tobias’s Chapter 3 and 5 matches. See the [simulation results](battle/campaign-balance.md). All 934 automated tests and all three playthroughs passed with the polish changes included.

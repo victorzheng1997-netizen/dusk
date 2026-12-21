@@ -395,6 +395,10 @@ vet(neutral): I'll keep the collar here till I've spoken to the council.
 === missing_outside
 > Wick has both front feet in the water bowl. Kit's pouring the rest of the jug over them.
 wick(neutral): It's been a long morning.
+rook(neutral): Did you see W42?
+kit(sheepish): Through the glass. He's up to three blankets.
+rook(concerned): Did Coyle say anything about your signature?
+kit(neutral): He put the form on my desk last night. Took a pen and drew a circle round it.
 > Rook shows Kit the picture. A single yellow thread sticks out beside the buckle.
 @if grace_called -> missing_show
 @ifnot missing_grace_rang -> missing_enlarge

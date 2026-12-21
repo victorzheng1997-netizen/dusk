@@ -40,13 +40,17 @@ func some(count: int) -> int:
 
 
 ## Rides along with the projectile, so it lights the stones it passes and
-## swings both fighters' shadows behind them. Only High pays for the shadows.
+## swings both fighters' shadows behind them. High and Max cast shadows.
 func _glow(origin: Vector3, end: Vector3, tint: Color, energy: float, duration: float, arc := 0.0) -> void:
 	if _pulse:
 		_pulse.kill()
+	var maximum := Game.options.graphics == "max"
+	_light.omni_range = 4.6 if maximum else 3.2
+	_light.light_specular = 0.65 if maximum else 0.0
+	_light.light_volumetric_fog_energy = 0.55 if maximum else 0.0
 	_light.light_color = tint
 	_light.position = origin + Vector3.BACK * 0.53
-	_light.shadow_enabled = Game.options.graphics == "high"
+	_light.shadow_enabled = Game.options.graphics in ["high", "max"]
 	_light.show()
 	_light.reset_physics_interpolation()
 	_pulse = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -63,6 +67,11 @@ func _glow(origin: Vector3, end: Vector3, tint: Color, energy: float, duration: 
 func _land(at: Vector3, tint: Color, energy: float, fade: float) -> void:
 	if _landed:
 		_landed.kill()
+	var maximum := Game.options.graphics == "max"
+	_contact.omni_range = 3.65 if maximum else 2.4
+	_contact.light_specular = 0.8 if maximum else 0.0
+	if maximum:
+		fade *= 1.55
 	_contact.light_color = tint
 	_contact.position = at + Vector3(0, -0.14, 0.5)
 	_contact.show()
@@ -355,6 +364,9 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 	if move in ["kiln_heave", "slate_charge", "echo_chamber", "pry", "rime_shove", "breaker_wall"]:
 		_fly("shards", p, p + away * 0.35 + Vector3.UP * 0.35, 0.32, 0.18)
 	var count := roundi(lerpf(6, 15, force))
+	if Game.options.graphics == "max":
+		count += 5
+		_afterglow(move, p, away)
 	var power := lerpf(0.65, 1.15, force)
 	match move:
 		"kindle":
@@ -382,3 +394,25 @@ func impact(s: BattleFighter, move: String, force := 0.45) -> void:
 		_:
 			_shed(["@dust", "@ember_a"] if not cool else ["@dust"], p, away, count, tint, power)
 	_land(p, tint, lerpf(0.8, 1.5, force), 0.46 if move in ["ember_flick", "banked_coal", "cinder_scatter", "kindle"] else 0.26)
+
+
+## The second wave hangs behind the impact. Keep every piece on the battle
+## clock and derive its path from the index, independent of the combat RNG.
+func _afterglow(move: String, at: Vector3, away: Vector3) -> void:
+	if move in ["ember_flick", "banked_coal", "cinder_scatter", "kindle", "kiln_heave"]:
+		for i in 12:
+			var rise := Vector3(0.13 * (i % 5 - 2), 0.6 + 0.17 * (i % 4), 0.08 * (i % 3))
+			var start := at + away * (0.09 * (i - 5))
+			_fly("@ember_a" if i % 2 else "@ember_b", start, start + rise + away * 0.36,
+					0.48 + 0.08 * (i % 4), 0.12, 0.025 * i, WARM)
+	elif move in ["brine_spray", "undertow", "scalding_jet", "rime_shove", "breaker_wall"]:
+		for i in 3:
+			var ground := at + away * (0.55 * (i - 1))
+			ground.y = 0.045
+			roll(["@ripple_0", "@ripple_1", "@ripple_2", "@ripple_3"], ground, ground,
+					0.48, {"flat": true, "delay": 0.12 * i, "tint": SEA})
+	elif move in ["gust", "downdraft", "bramble_rush", "marsh_snare", "thornbound"]:
+		for i in 5:
+			var end := at + away * (0.45 + i * 0.28)
+			end.y = 0.05
+			_fly("@leaf_%d" % (i % 2), at, end, 0.68, 0.28 + 0.11 * i, i * 0.04)

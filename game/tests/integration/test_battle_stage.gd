@@ -264,7 +264,7 @@ func test_light_travels_settles_and_honours_the_preset():
 	var tree := Engine.get_main_loop() as SceneTree
 	var strength := fill.light_energy
 	var pieces := {}
-	for tier in ["high", "balanced", "low"]:
+	for tier in ["max", "high", "balanced", "low"]:
 		Game.options.graphics = tier
 		await _stage.enter("lad_quay", {"p0": "wick"}, {"e0": "tinclaw"})
 		var fx: BattleEffects = _stage._fx
@@ -284,7 +284,8 @@ func test_light_travels_settles_and_honours_the_preset():
 		for i in 70:
 			await tree.physics_frame
 		tree.physics_frame.disconnect(sample)
-		T.eq(seen.shadow, tier == "high", tier)
+		T.eq(seen.shadow, tier in ["high", "max"], tier)
+		T.eq(light.omni_range > 4.0, tier == "max", tier)
 		T.ok(seen.to - seen.from > 1.2, tier + ": it crosses the quay")
 		T.ok(seen.peak < 3.0, tier + ": no flash, %.2f" % seen.peak)
 		T.ok(seen.fill > 2.5 and seen.fill < 3.5, tier + ": both stay lit, %.2f" % seen.fill)
@@ -293,6 +294,7 @@ func test_light_travels_settles_and_honours_the_preset():
 		T.eq(_moving([""]).size(), 0, tier + ": nothing left lying about")
 		await _stage.exit()
 		T.eq(fill.light_energy, strength)
+	T.ok(pieces.max > pieces.high, str(pieces))
 	T.ok(pieces.low < pieces.high and pieces.balanced == pieces.high, str(pieces))
 	Game.options.graphics = preset
 	_h.free()

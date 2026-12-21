@@ -6,6 +6,7 @@
 shader_type spatial;
 
 uniform vec4 albedo : source_color = vec4(0.105, 0.159, 0.235, 1.0);
+instance uniform bool fine_swell = false;
 uniform float roughness = 0.2;
 uniform float wave_speed = 0.24;
 uniform float texel_density = 64.0;
@@ -138,6 +139,12 @@ void fragment() {
 	float flame_glint = smoothstep(0.06, 0.23, slope + crest * 0.25 + 0.10 * twinkle);
 	em += vec3(1.0, 0.45, 0.13) * band * flame_energy * (0.42 + flame_glint * 3.35);
 
+	if (fine_swell) {
+		float swell_light = smoothstep(-0.12, 0.32, crest + 0.18 * ripple.y);
+		em += vec3(0.018, 0.067, 0.096) * swell_light * right_calm * (1.0 - far_depth);
+		float scatter = exp(-dx * dx * 3.9 - dz * dz * 0.28);
+		em += vec3(1.0, 0.42, 0.095) * scatter * flame_energy * (0.12 + 0.44 * flame_glint);
+	}
 	ALBEDO = albedo.rgb * mix(1.0, 0.84, 1.0 - right_calm * (1.0 - far_depth * 0.4));
 	ROUGHNESS = roughness;
 	METALLIC = 0.0;

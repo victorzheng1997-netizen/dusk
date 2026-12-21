@@ -78,13 +78,13 @@ func test_title_atmosphere_honors_presets_and_stays_private():
 	T.ok(beam.material_override is ShaderMaterial)
 	T.ok(flame_motes.position.distance_to(stage._flame.global_position) < 0.2)
 
-	for preset in ["high", "balanced", "low", "balanced", "high"]:
+	for preset in ["max", "high", "balanced", "low", "balanced", "high"]:
 		Game.options.graphics = preset
 		stage.apply_graphics()
-		T.eq(title_env.environment.volumetric_fog_enabled, preset == "high")
-		T.eq(sea_fog.visible, preset == "high")
+		T.eq(title_env.environment.volumetric_fog_enabled, preset in ["high", "max"])
+		T.eq(sea_fog.visible, preset in ["high", "max"])
 		T.eq(rock_mist.visible, preset != "low")
-		T.ok(stage._flame.light_volumetric_fog_energy > 0.0 if preset == "high" else is_zero_approx(stage._flame.light_volumetric_fog_energy))
+		T.ok(stage._flame.light_volumetric_fog_energy > 0.0 if preset in ["high", "max"] else is_zero_approx(stage._flame.light_volumetric_fog_energy))
 		var attrs := h.get_node("CameraRig/Camera").attributes as CameraAttributesPractical
 		T.eq(attrs.dof_blur_far_enabled, preset != "low")
 

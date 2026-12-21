@@ -10,6 +10,7 @@ var material := ShaderMaterial.new()
 var window := false
 var intensity := 0.0
 var dust: GPUParticles3D
+var bounce: OmniLight3D
 ## 0 to 1. A close-up fades the shaft so a face inside it is not washed out.
 var dim := 1.0:
 	set(v):
@@ -77,13 +78,30 @@ func quality(preset: String) -> void:
 	_preset = preset
 	var active := preset != "low"
 	set_process(active)
-	if window and preset == "high" and not dust:
+	var full := preset in ["high", "max"]
+	var maximum := preset == "max"
+	if maximum and not bounce:
+		bounce = OmniLight3D.new()
+		bounce.name = "Bounce"
+		bounce.position = Vector3(0.12, -mesh.size.y * 0.5 + 0.75, 0.15)
+		bounce.omni_range = 3.8 if window else 3.1
+		bounce.light_specular = 0.15
+		bounce.light_volumetric_fog_energy = 0.25
+		add_child(bounce)
+	if bounce:
+		bounce.visible = maximum
+	if (window and full or maximum) and not dust:
 		_dust()
 	if dust:
-		dust.emitting = preset == "high"
+		var count := 40 if maximum and window else 15
+		if dust.amount != count:
+			dust.amount = count
+		dust.emitting = full if window else maximum
 		dust.visible = dust.emitting
 	var samples := 8 if window else 5
-	material.set_shader_parameter("steps", samples if preset == "high" else samples - 2)
+	if preset == "max":
+		samples *= 2
+	material.set_shader_parameter("steps", samples if full else samples - 2)
 	_last_energy = -1.0
 	if active:
 		_process(0.0)
@@ -98,6 +116,10 @@ func _process(_delta: float) -> void:
 	_last_color = lamp.light_color
 	var c := lamp.light_color.srgb_to_linear()
 	var power := lamp.light_energy * intensity * dim
+	if _preset == "max":
+		bounce.light_color = lamp.light_color
+		bounce.light_energy = minf(lamp.light_energy * 0.23, 1.1) * dim
+		power *= 2.35 if window else 1.85
 	visible = _preset != "low" and power > 0.0001
 	material.set_shader_parameter("radiance", Vector3(c.r, c.g, c.b) * power)
 
@@ -109,12 +131,12 @@ func _process(_delta: float) -> void:
 ## Drift in the same direction as the beam. Reuse the quay's painted fleck.
 func _dust() -> void:
 	dust = preload("res://world/air_particles.gd").create({
-		"name": "WindowDust",
-		"pos": Vector3(0.31, -0.42, 0.72) - position,
+		"name": "WindowDust" if window else "LampDust",
+		"pos": (Vector3(0.31, -0.42, 0.72) if window else Vector3(0, -1.65, 0)) - position,
 		"amount": 15,
 		"life": 7.0,
 		"box": Vector3(0.55, 0.46, 0.48),
-		"dir": Vector3(0.43, -0.58, 1.0),
+		"dir": Vector3(0.43, -0.58, 1.0) if window else Vector3(0.65, 1, 0.2),
 		"spread": 24.0,
 		"speed": Vector2(0.09, 0.24),
 		"frames": [preload("res://art/world/fx/dust.png")],

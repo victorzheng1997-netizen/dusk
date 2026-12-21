@@ -241,6 +241,8 @@ func _channel(center: Vector3, size: Vector2) -> void:
 	mat.set_shader_parameter("water_y",center.y)
 	_estuary(mat)
 	surface.material_override = mat
+	surface.name = "Channel"
+	surface.set_instance_shader_parameter("fine_swell", Game.options.graphics == "max")
 	scenery.add_child(surface)
 
 
