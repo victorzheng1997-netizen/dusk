@@ -155,3 +155,10 @@ func test_friends_at_home_keep_up():
 	T.ok("Ada's" in lines[-1] and not lines[-1].contains("Crumb"), "one line for all of them")
 	T.ok(not "Ada's" in Game.state.reward(1)[-1], "and only when somebody grew")
 	_done()
+
+
+## Everyone who can live at Ada's has a line of their own, told beside their portrait.
+func test_every_friend_at_home_has_their_own_line():
+	for id in ["gull", "tinclaw", "haarmoth", "breakwater", "cairnram", "thistlehop", "reedveil", "roseshore", "maplebur"]:
+		var scene: Array = Game.story.get(Residents.LABEL + id, [])
+		T.ok(scene.any(func(c): return c.op == "line" and c.speaker == id), id + " has a line at home")

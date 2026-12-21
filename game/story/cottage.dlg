@@ -230,7 +230,7 @@ wick(uneasy): I can still smell the smoke in there.
 @goto ada_note_again
 
 === ada_note_again
-> "{Midnight. End of the pier.} I need to tell you what I found."
+> “{Midnight. End of the pier.} I need to tell you what I found.”
 @clue ada_note
 @if ded_meeting -> note_known
 > Two more tries at the same message, both crossed out.
@@ -285,7 +285,7 @@ rook(warm): The morning we left. You wouldn't look at the camera.
 @goto photo_back
 
 === photo_back
-> "Eight weeks old. One of them was very brave about the bus."
+> “Eight weeks old. One of them was very brave about the bus.”
 rook(wry): Fair.
 @if ribbon_seen -> ribbon_kept
 > In the photograph, the burgundy ribbon on the puppy's collar still has its satin edge.
@@ -310,19 +310,39 @@ rook(grieving): She'd sit here till I fell asleep. I could tell when she got up.
 
 # Friends who stay at Ada's. The party page opens afterwards.
 === home_gull
-gull(trusting): Gull's found the one thread on the armchair that comes loose. There's less armchair by the minute.
+gull(trusting): Gull's got a length of thread off the armchair. There's less armchair by the minute.
 @end
 
 === home_tinclaw
-tinclaw(neutral): Crumb's pushed the biscuit tin into the corner and backed in beside it. One claw rests on the lid.
+tinclaw(neutral): Crumb rattles when it turns round. There's half a biscuit in that tin.
 @end
 
 === home_haarmoth
-haarmoth(neutral): Brim's hanging off the lampshade, asleep. Half the kitchen's gone dim.
+haarmoth(neutral): Every time Brim drifts past the lamp, half the kitchen goes dim.
 @end
 
 === home_thistlehop
-> Clover's on the windowsill with its nose to the glass, watching the vegetable patch.
+thistlehop(neutral): Clover won't take its eyes off the kitchen window. Somebody might be out there in the vegetable patch.
+@end
+
+=== home_cairnram
+cairnram(neutral): Moss made it through the front door. It's been dropping bits of the bank ever since.
+@end
+
+=== home_breakwater
+breakwater(neutral): Tug's keeping his chin on something. There's a fish tail sticking out from under it.
+@end
+
+=== home_reedveil
+reedveil(neutral): The Reedveil's watching Rook's bootlaces as if one of them might swim off.
+@end
+
+=== home_roseshore
+roseshore(neutral): Wick yawns. The Roseshore yawns too, then looks round to see if anyone noticed.
+@end
+
+=== home_maplebur
+maplebur(neutral): The Maplebur smells of biscuit. There are crumbs in its leaves.
 @end
 
 === home_someone

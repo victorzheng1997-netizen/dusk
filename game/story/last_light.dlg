@@ -1,6 +1,6 @@
 # The Last Light and Home. Only the public account is spoken on the quay.
 === light_offer
-wick(neutral): Kit says the council’s meeting on the pier tomorrow morning.
+wick(neutral): Kit says the council's meeting on the pier tomorrow morning.
 * Start Chapter 8. -> light_start
 * Stay here. -> light_later
 
@@ -19,15 +19,15 @@ wick(neutral): Kit says the council’s meeting on the pier tomorrow morning.
 @if home_kit -> light_bench_hint
 @if chapter_eight_done -> light_desk
 @if light_vote -> light_ferry
-rook(neutral): The council’s meeting at the head of the pier. Kit’s there.
+rook(neutral): The council's meeting at the head of the pier. Kit's there.
 @end
 
 === light_ferry
-rook(neutral): Kit’s waiting at the ferry landing, east along the quay.
+rook(neutral): Kit's waiting at the ferry landing, east along the quay.
 @end
 
 === light_desk
-rook(neutral): I’ll meet Kit at the kennel desk.
+rook(neutral): I'll meet Kit at the kennel desk.
 @end
 
 === light_bench_hint
@@ -35,7 +35,7 @@ rook(neutral): Grace wanted to show me the bench west of the pier.
 @end
 
 === light_cups
-rook(neutral): Let’s go home, Wick. I’ll put the kettle on.
+rook(neutral): Let's go home, Wick. I'll put the kettle on.
 @end
 
 === light_wait
@@ -43,17 +43,17 @@ wick(neutral): No hurry.
 @end
 
 === light_gauge
-> The paint’s nearly gone. The little star under the lowest mark is still there.
+> The paint's nearly gone. The little star under the lowest mark is still there.
 rook(neutral): I could find this spot without the map now.
 @end
 
 === light_counter
-sam(neutral): You’ll wear that copy out if you keep folding it like that.
-rook(wary): I’ll wait for the dispatch clerk, Sam.
+sam(neutral): You'll wear that copy out if you keep folding it like that.
+rook(wary): I'll wait for the dispatch clerk, Sam.
 @end
 
 === light_copy
-rook(thinking): Sam booked the timber before midnight. I’ve got the copy.
+rook(thinking): Sam booked the timber before midnight. I've got the copy.
 @end
 
 === light_records
@@ -63,10 +63,10 @@ rook(neutral): County police have the original order. The council kept a copy.
 === light_sam
 @if sam_keys_returned -> light_keys
 @set sam_keys_returned
-> A notice on Sam’s window reads “Suspended pending inquiry”. His keys are on the counter.
+> A notice on Sam's window reads “Suspended pending inquiry”. His keys are on the counter.
 sam(neutral): They took the whole daybook. Have you got a copy of the original?
-rook(neutral): I’ve got what I came for.
-sam(neutral): Rook, if you’d let me explain…
+rook(neutral): I've got what I came for.
+sam(neutral): Rook, if you'd let me explain…
 rook(grieving): I had to ring round and tell people Ada was dead. You can tell the police.
 @end
 
@@ -76,16 +76,16 @@ rook(grieving): I had to ring round and tell people Ada was dead. You can tell t
 
 === light_books
 @if home_open -> light_rota
-> Kit’s put a tick beside each family she’s reached.
+> Kit's put a tick beside each family she's reached.
 @end
 
 === light_rota
-> Rook’s name is in the book. Every Tuesday, right down the page.
+> Rook's name is in the book. Every Tuesday, right down the page.
 @end
 
 === light_visit
 @if home_open -> light_shift
-kit(neutral): I’m off at six. Come round for tea if you’re still here.
+kit(neutral): I'm off at six. Come round for tea if you're still here.
 @end
 
 === light_shift
@@ -117,9 +117,9 @@ wick(happy): Same time tomorrow?
 
 === light_night
 kit(neutral): If I open again, somebody has to be here every night. Mum and the crew have split the other six between them.
-kit(sheepish): Tuesday’s the one nobody wants. Could you take it?
+kit(sheepish): Tuesday's the one nobody wants. Could you take it?
 * I can take Tuesdays. -> light_open
-* I can’t promise a regular night. -> light_pen
+* I can't promise a regular night. -> light_pen
 
 === light_animal
 @if cost_caught -> light_van
@@ -137,25 +137,25 @@ kit(sheepish): Tuesday’s the one nobody wants. Could you take it?
 @card A week later
 @pose light private
 > A private call for Rook at the kennels.
-worker(neutral): I’m safe. I’ve got a room with the crew. Nobody’s come asking.
-rook(warm): I’m glad you rang. I’ve been worrying about you.
+worker(neutral): I'm safe. I've got a room with the crew. Nobody's come asking.
+rook(warm): I'm glad you rang. I've been worrying about you.
 @pose light replace
-> All six boxes on Kit’s envelope are ticked. Pip has his eyes shut on the phone book.
+> All six boxes on Kit's envelope are ticked. Pip has his eyes shut on the phone book.
 kit(neutral): Could you get me the number for the independent pen?
-rook(wry): It’s under his chin.
-kit(sheepish): I know. I was hoping you’d do it.
+rook(wry): It's under his chin.
+kit(sheepish): I know. I was hoping you'd do it.
 @goto light_night
 
 === light_open
 @set home_open
-rook(neutral): I told the station I’d need Tuesdays clear, whatever they decide about the review.
-kit(neutral): I’m opening again. Injured ones only, and I’ll put you down for Tuesdays.
-kit(neutral): Families can come straight to me or go to the pen. I’ll ring round and see what suits them.
+rook(neutral): I told the station I'd need Tuesdays clear, whatever they decide about the review.
+kit(neutral): I'm opening again. Injured ones only, and I'll put you down for Tuesdays.
+kit(neutral): Families can come straight to me or go to the pen. I'll ring round and see what suits them.
 @goto light_offers
 
 === light_pen
-kit(neutral): That’s all right. Then I’m giving the pen the list. I want to be able to go home at six and know somebody’s taken over.
-kit(guarded): I’ll ring each family myself first. They gave me their numbers.
+kit(neutral): That's all right. Then I'm giving the pen the list. I want to be able to go home at six and know somebody's taken over.
+kit(guarded): I'll ring each family myself first. They gave me their numbers.
 @goto light_offers
 
 === light_offers
@@ -165,32 +165,32 @@ kit(sheepish): Oh. Give me a minute. I had a whole speech ready in case you trie
 * [!home_open] I can cover the vet bills. -> light_money_pen
 * [home_open] I can do the early round. -> light_hands
 * [!home_open] I can help with the move. -> light_hands_pen
-* There’s room at the cottage. -> light_room
+* There's room at the cottage. -> light_room
 
 === light_money
 @set home_money
-kit(neutral): One bill at a time. You pay the practice direct. I’ll ring you before I book anyone in.
+kit(neutral): One bill at a time. You pay the practice direct. I'll ring you before I book anyone in.
 @goto light_terms
 
 === light_money_pen
 @set home_money
-kit(neutral): There’s an old dog going over to the pen tomorrow. That last check at the practice still needs paying.
+kit(neutral): There's an old dog going over to the pen tomorrow. That last check at the practice still needs paying.
 @goto light_terms
 
 === light_hands
 @set home_hands
-kit(delighted): Six tomorrow. We’ll weigh the little ones before breakfast. You can carry the scales.
+kit(delighted): Six tomorrow. We'll weigh the little ones before breakfast. You can carry the scales.
 @goto light_terms
 
 === light_hands_pen
 @set home_hands
-kit(neutral): The pen’s sending a van at six. Come and help me get the carriers down the steps.
+kit(neutral): The pen's sending a van at six. Come and help me get the carriers down the steps.
 @goto light_terms
 
 === light_room
 @set home_room
-kit(neutral): For people as well? There’s a couple coming over on the last boat with their old dog.
-rook(warm): I’ll make up the bed.
+kit(neutral): For people as well? There's a couple coming over on the last boat with their old dog.
+rook(warm): I'll make up the bed.
 kit(guarded): Let me ask them first.
 @goto light_terms
 
@@ -202,7 +202,7 @@ kit(guarded): Let me ask them first.
 
 === light_wash
 @pose light kit
-kit(sad): I wish I could tell Ada I’m keeping the washhouse.
+kit(sad): I wish I could tell Ada I'm keeping the washhouse.
 rook(neutral): What are you doing with it?
 kit(neutral): Keeping it free. In case somebody needs the weekend.
 @goto light_call
@@ -211,7 +211,7 @@ kit(neutral): Keeping it free. In case somebody needs the weekend.
 kit(neutral): Grace left a message. “Meet me at the bench west of the pier.”
 @pose light phone
 > Kit rings the first number and waits.
-kit(neutral): Hello, it’s Kit from the kennels. Is now a good time to talk about where you’d like to take your boy?
+kit(neutral): Hello, it's Kit from the kennels. Is now a good time to talk about where you'd like to take your boy?
 @set home_kit
 @end
 
@@ -221,34 +221,34 @@ grace(neutral): Stand at the other end, Rook. Tell me what you can see.
 * Look back towards town. -> light_lines
 
 === light_boats
-rook(neutral): The ferry. There’s a gull on every post except the one with the sign.
-grace(soft): They’ve read it, then.
+rook(neutral): The ferry. There's a gull on every post except the one with the sign.
+grace(soft): They've read it, then.
 @goto light_bench
 
 === light_lines
-rook(neutral): Somebody’s got a sheet caught on the roof of the chandler’s.
-grace(soft): Nell and I used to take bets on how long they’d stay up there.
+rook(neutral): Somebody's got a sheet caught on the roof of the chandler's.
+grace(soft): Nell and I used to take bets on how long they'd stay up there.
 @goto light_bench
 
 === light_bench
 @pose light closer
 > Grace takes a step towards Rook.
-grace(neutral): The county inspector rang me herself. She’s got Croft’s statement.
-rook(neutral): I gave her my copy of your map. She’ll ask Silas why he sent the search parties past the works.
-grace(soft): They start at the gate tomorrow. They’re going to search the marsh path for Nell.
+grace(neutral): The county inspector rang me herself. She's got Croft's statement.
+rook(neutral): I gave her my copy of your map. She'll ask Silas why he sent the search parties past the works.
+grace(soft): They start at the gate tomorrow. They're going to search the marsh path for Nell.
 rook(concerned): Would you like me there?
-grace(neutral): Bring your boots. I’ll meet you at seven.
+grace(neutral): Bring your boots. I'll meet you at seven.
 @beat 650
 grace(soft): Is there a picture of Barney anywhere?
-rook(neutral): There’s one in Ada’s book. His nose is tucked under a blanket.
-grace(soft): I’d like a copy. I’m glad he got a home.
+rook(neutral): There's one in Ada's book. His nose is tucked under a blanket.
+grace(soft): I'd like a copy. I'm glad he got a home.
 @beat 700
-grace(neutral): Here, then. I’d like Nell’s name on this bench.
+grace(neutral): Here, then. I'd like Nell's name on this bench.
 rook(concerned): Anything underneath?
-grace(soft): Ask me again when I’ve sat here a few more times.
+grace(soft): Ask me again when I've sat here a few more times.
 @if home_money -> light_number
 @if home_hands -> light_alarm
-rook(warm): I’ll check for clean sheets when I get home.
+rook(warm): I'll check for clean sheets when I get home.
 @set home_memorial
 @end
 
@@ -269,17 +269,17 @@ rook(warm): I’ll check for clean sheets when I get home.
 
 === light_sleepers
 @pose light sleepers
-> Wick’s asleep by the table, well away from the door. Gull’s asleep too, one foot on Wick’s tail.
+> Wick's asleep by the table, well away from the door. Gull's asleep too, one foot on Wick's tail.
 @if clock_wound -> light_wound
 @goto light_still
 
 === light_wound
 @pose light ticks
-> The clock ticks. Gull’s head bobs three times, then settles.
+> The clock ticks. Gull's head bobs three times, then settles.
 @goto light_find_tin
 
 === light_still
-> The hands on the clock haven’t moved. Gull snores.
+> The hands on the clock haven't moved. Gull snores.
 @goto light_find_tin
 
 === light_find_tin
@@ -289,27 +289,27 @@ rook(warm): I’ll check for clean sheets when I get home.
 === light_tin
 @sound paper
 @pose light note
-> Under the lining, a scrap in Ada’s writing, dated the day Rook left for the city.
+> Under the lining, a scrap in Ada's writing, dated the day Rook left for the city.
 @if miss_kettle -> light_kettle
 @if miss_pups -> light_pups
 @if miss_ada -> light_ada
 @goto light_old
 
 === light_kettle
-> Ada’s note: Rook says it’s the kettle they’ll miss. Take the paper out before they ring.
+> Ada's note: Rook says it's the kettle they'll miss. Take the paper out before they ring.
 @goto light_biscuits
 
 === light_pups
-> Ada’s note: Rook says they’ll miss the paws on the stairs. Take the phone out to the hall when they ring.
+> Ada's note: Rook says they'll miss the paws on the stairs. Take the phone out to the hall when they ring.
 @goto light_biscuits
 
 === light_ada
-> Ada’s note: Asked Rook what they’d miss most. They said me.
-> Ada’s note: Think of something funny before they ring.
+> Ada's note: Asked Rook what they'd miss most. They said me.
+> Ada's note: Think of something funny before they ring.
 @goto light_biscuits
 
 === light_old
-> Ada’s note: Keep the line clear tonight. Rook’s ringing when they get in.
+> Ada's note: Keep the line clear tonight. Rook's ringing when they get in.
 @goto light_biscuits
 
 === light_biscuits
@@ -327,9 +327,9 @@ rook(wry): Who did you think the other half was for?
 
 === light_stretch
 @pose light chin
-> Rook bends down to take the weight of Wick’s chin.
+> Rook bends down to take the weight of Wick's chin.
 @ifnot ribbon_seen -> light_ask_walk
-> Rook tucks a loose thread back under the knot in Wick’s ribbon.
+> Rook tucks a loose thread back under the knot in Wick's ribbon.
 @goto light_ask_walk
 
 === light_ask_walk
@@ -345,14 +345,14 @@ wick(comforting): No hurry.
 @goto light_leave
 
 === light_walk
-> At the turn for the quay, Wick stops and looks west. There’s still light on the water by Nell’s bench.
+> At the turn for the quay, Wick stops and looks west. There's still light on the water by Nell's bench.
 * Let Wick lead. -> light_short_path
 * Take the long way round. -> light_long_path
 
 === light_lead
 > Wick sits by the bench, watching the water.
 @pose light hand
-> Wick noses under Rook’s hand.
+> Wick noses under Rook's hand.
 @goto light_end
 
 === light_long
@@ -376,11 +376,11 @@ harrow(neutral): Would somebody lend me a couple of those mugs? Empty ones, plea
 > Kit sets the mugs together on the cloth. The mayor thanks her by name.
 kit(neutral): Before we go up there. Do you want to hear how the drops went at two?
 * Ask about the little one. -> light_animal
-* Let Kit know you’re ready. -> light_ready
+* Let Kit know you're ready. -> light_ready
 
 === light_crew
 kit(delighted): He slept through the drops. She had to leave her shoe behind when she went home.
-wick(neutral): I’d have left him both.
+wick(neutral): I'd have left him both.
 @goto light_opening
 
 === light_van
@@ -389,18 +389,18 @@ wick(neutral): He nearly had it.
 @goto light_opening
 
 === light_ready
-rook(wary): In a minute. I’d like to hear what he’s got to say first.
+rook(wary): In a minute. I'd like to hear what he's got to say first.
 kit(neutral): Come round this side. He can see us here.
 @goto light_opening
 
 === light_opening
-harrow(solemn): You’ve all seen the names going round. I’ve had three mothers at my door before breakfast.
-harrow(solemn): I’ll give you the two names I’m prepared to stand by. Sergeant Pike arranged the damage to the pier. Coyle carried it out.
+harrow(solemn): You've all seen the names going round. I've had three mothers at my door before breakfast.
+harrow(solemn): I'll give you the two names I'm prepared to stand by. Sergeant Pike arranged the damage to the pier. Coyle carried it out.
 harrow(solemn): They acted alone.
 * Step up to the table -> light_cards
 
 === light_cards
-harrow(neutral): The whole night shift was inside the cannery. We’ve got a time card for every last one of them.
+harrow(neutral): The whole night shift was inside the cannery. We've got a time card for every last one of them.
 @set light_opened
 @pose light save
 @goto light_crew_question
@@ -412,7 +412,7 @@ rook(thinking): What can I say about the crew?
 * The cards all say six. -> light_six
 
 === light_over
-rook(thinking): I can’t put them there. What did Ferris actually do at the end of the shift?
+rook(thinking): I can't put them there. What did Ferris actually do at the end of the shift?
 @goto light_crew_question
 
 === light_six
@@ -423,23 +423,23 @@ rook(thinking): Who was there to use the clock?
 === light_ferris
 rook(thinking): One man punched every card. Ask him when he last saw the whole shift together.
 ferris(weary): Half nine. Supper.
-ferris(stern): My brother worked his shift. I won’t put him somewhere I didn’t see him.
-harrow(solemn): Then I’ll withdraw that. I was trying to get people off your backs.
+ferris(stern): My brother worked his shift. I won't put him somewhere I didn't see him.
+harrow(solemn): Then I'll withdraw that. I was trying to get people off your backs.
 ferris(neutral): You could start by getting the pay out on Friday.
 @set light_cards
 @pose light save
 @goto light_meeting
 
 === light_meeting
-harrow(solemn): How Coyle knew when Ada would be here, I couldn’t tell you.
+harrow(solemn): How Coyle knew when Ada would be here, I couldn't tell you.
 rook(thinking): What shows how Coyle knew?
 * Use the ward register. -> light_register
 * Give Kit the floor. -> light_statement
 
 === light_register
-rook(thinking): It’s in the ward register, Kit’s name at ten...
-kit(guarded): Hang on. That puts me at the desk at ten. It doesn’t say a word about Ada.
-rook(concerned): You’re right. Will you read them what you wrote?
+rook(thinking): It's in the ward register, Kit's name at ten...
+kit(guarded): Hang on. That puts me at the desk at ten. It doesn't say a word about Ada.
+rook(concerned): You're right. Will you read them what you wrote?
 @goto light_statement
 
 === light_statement
@@ -447,16 +447,16 @@ rook(concerned): You’re right. Will you read them what you wrote?
 @pose light statement
 > Kit lifts one of the mugs and slides her statement underneath.
 kit(guarded): I told him. I asked for an hour off to meet Ada here at midnight. He said no.
-harrow(sympathetic): I’m sorry, Kit. I wish you’d come to me.
+harrow(sympathetic): I'm sorry, Kit. I wish you'd come to me.
 @set light_kit
 @pose light save
 rook(thinking): Who heard Coyle tell the mayor the time?
-* Read Kit’s statement again. -> light_kit_again
+* Read Kit's statement again. -> light_kit_again
 * Read the dispatch ticket. -> light_too_soon
 * Call on Pike. -> light_pike
 
 === light_kit_again
-kit(neutral): I spoke to Coyle. I didn’t hear who he told.
+kit(neutral): I spoke to Coyle. I didn't hear who he told.
 @goto light_meeting_retry
 
 === light_too_soon
@@ -465,7 +465,7 @@ rook(thinking): The ticket tells me when somebody wanted timber. Who heard Coyle
 
 === light_meeting_retry
 rook(thinking): Who was in the room with Coyle?
-* Read Kit’s statement again. -> light_kit_again
+* Read Kit's statement again. -> light_kit_again
 * Read the dispatch ticket. -> light_too_soon
 * Call on Pike. -> light_pike
 
@@ -473,10 +473,10 @@ rook(thinking): Who was in the room with Coyle?
 rook(neutral): Sergeant, who was there when Coyle told you the time?
 pike(afraid): Coyle, Sam Harrow, the mayor and me.
 rook(thinking): What did the mayor say?
-pike(resigned): “Ada can’t make that meeting.”
-harrow(solemn): She’d have gone down there on her own in the dark. Of course I wanted somebody to stop her.
+pike(resigned): “Ada can't make that meeting.”
+harrow(solemn): She'd have gone down there on her own in the dark. Of course I wanted somebody to stop her.
 rook(neutral): Did you hear what Sam said to Coyle?
-pike(resigned): I took the mayor downstairs. That’s as far as I can go.
+pike(resigned): I took the mayor downstairs. That's as far as I can go.
 @set light_pike
 @pose light save
 @goto light_voice
@@ -484,15 +484,15 @@ pike(resigned): I took the mayor downstairs. That’s as far as I can go.
 === light_voice
 rook(thinking): How do I put the order on the record?
 * Say Pike heard Sam give it. -> light_limit
-* Quote the witness. Don’t name them. -> light_order
-* Say the mayor ordered Ada’s death. -> light_intent
+* Quote the witness. Don't name them. -> light_order
+* Say the mayor ordered Ada's death. -> light_intent
 
 === light_limit
 rook(thinking): Pike had left the room. He signed for what he heard himself.
 @goto light_voice
 
 === light_intent
-pike(defensive): Ask the mayor what he meant. I won’t put words in his mouth.
+pike(defensive): Ask the mayor what he meant. I won't put words in his mouth.
 @goto light_voice
 
 === light_order
@@ -500,12 +500,12 @@ pike(defensive): Ask the mayor what he meant. I won’t put words in his mouth.
 rook(grieving): Somebody else heard what came next. Sam told Coyle, “I want Ada dead. Do you understand me?”
 @pose light paper
 @sound paper
-> A corner of Kit’s statement slips out from under the mug. The mayor catches it.
+> A corner of Kit's statement slips out from under the mug. The mayor catches it.
 @beat 650
-harrow(startled): And you’re sure it was Sam?
+harrow(startled): And you're sure it was Sam?
 rook(neutral): They knew his voice.
-harrow(solemn): I’d like a name.
-rook(wary): I gave my word. You’re not getting a name.
+harrow(solemn): I'd like a name.
+rook(wary): I gave my word. You're not getting a name.
 harrow(solemn): Then give me something I can check.
 @clear score_hush
 @set light_order
@@ -513,23 +513,23 @@ harrow(solemn): Then give me something I can check.
 @goto light_proof
 
 === light_proof
-rook(thinking): Which record puts Sam’s preparations before midnight?
+rook(thinking): Which record puts Sam's preparations before midnight?
 * White dispatch original 318 -> light_timber
 * Cart docket at 5:05 am -> light_cart
 * Accident report at 4:10 am -> light_report
 
 === light_cart
-rook(thinking): That’s when the cart went out. When did the yard get the order?
+rook(thinking): That's when the cart went out. When did the yard get the order?
 @goto light_proof
 
 === light_report
-rook(thinking): Pike signed it. I need something with Sam’s name on it.
+rook(thinking): Pike signed it. I need something with Sam's name on it.
 @goto light_proof
 
 === light_timber
 @pose light timber
 rook(thinking): Two boards for the end of this pier. Booked before midnight by staff number fourteen.
-dispatch_clerk(neutral): Fourteen’s Sam Harrow. He brought it in himself.
+dispatch_clerk(neutral): Fourteen's Sam Harrow. He brought it in himself.
 @set light_ticket
 @pose light save
 @goto light_omission
@@ -543,20 +543,20 @@ harrow(regretful): I told you myself Sam ordered them.
 @set light_showed_finding
 @sound paper
 @pose light finding
-rook(wary): Here’s your finding. You made room for Pike’s report and the payment. Show me where you put the order.
+rook(wary): Here's your finding. You made room for Pike's report and the payment. Show me where you put the order.
 @pose light reverse
 > Silas turns the page over. The back is blank.
 @goto light_admit
 
 === light_alone
 rook(wary): You knew about the boards when you signed this. Why does it say Pike arranged the whole thing on his own?
-pike(afraid): I signed my name. Where’s his brother’s?
+pike(afraid): I signed my name. Where's his brother's?
 @goto light_admit
 
 === light_admit
 @pose light admit
 @clear score_hush
-harrow(regretful): Once I put Sam’s name on that sheet he’d have to answer for every penny that went through that office.
+harrow(regretful): Once I put Sam's name on that sheet he'd have to answer for every penny that went through that office.
 rook(neutral): So you left him out.
 harrow(solemn): Yes.
 @beat 650
@@ -568,32 +568,32 @@ rook(grieving): Every Wednesday, Ada sat him down to dinner.
 @goto light_vote
 
 === light_vote
-kit(neutral): Before you vote, I’ve brought the list from the van.
+kit(neutral): Before you vote, I've brought the list from the van.
 @if cost_caught -> light_slip
 @goto light_yard
 
 === light_yard
-kit(guarded): W14 and W18. We took them out of Coyle’s yard yesterday.
-kit(guarded): He’s already claimed for both of them in foster homes through Friday.
+kit(guarded): W14 and W18. We took them out of Coyle's yard yesterday.
+kit(guarded): He's already claimed for both of them in foster homes through Friday.
 @goto light_minutes
 
 === light_slip
-kit(guarded): W14 and W18. We took them off Coyle’s van at the slip yesterday.
-kit(guarded): He’s already claimed for both of them in foster homes through Friday.
+kit(guarded): W14 and W18. We took them off Coyle's van at the slip yesterday.
+kit(guarded): He's already claimed for both of them in foster homes through Friday.
 @goto light_minutes
 
 === light_minutes
 @pose light vote
 > A councillor takes the chair. Silas steps back from the table.
 > Ferris folds the cards and slips them into his pocket.
-> Council minutes: Coyle’s contract suspended with immediate effect. The independent pen and the veterinary practice will take over care.
-dispatch_clerk(neutral): The county inspector’s here. I’ll hand over the daybook myself.
-rook(neutral): Get a receipt for it. I’ll take her Pike’s statement and the mayor’s finding.
+> Council minutes: Coyle's contract suspended with immediate effect. The independent pen and the veterinary practice will take over care.
+dispatch_clerk(neutral): The county inspector's here. I'll hand over the daybook myself.
+rook(neutral): Get a receipt for it. I'll take her Pike's statement and the mayor's finding.
 @pose paper dispatch_receipt
 > The clerk slips Rook a folded receipt. One entry is underlined. The white original of ticket 318.
 @pose paper clear
 > County police open an inquiry into Sam Harrow, Mayor Harrow and Sergeant Pike.
-kit(neutral): Sam’s at Records handing in his keys. I’ll wait at the landing if there’s anything left to say.
+kit(neutral): Sam's at Records handing in his keys. I'll wait at the landing if there's anything left to say.
 @set light_vote
 @end
 
@@ -612,24 +612,24 @@ kit(neutral): Give me a hand with this end. I want them to see his face from the
 === light_custody
 > Coyle and a county officer in a peaked cap are in the launch to the ferry. The bag of books is tucked against the rail.
 kit(sad): At two this morning I knew exactly what I was going to say to him.
-rook(concerned): Do you want me to stay till he’s gone?
+rook(concerned): Do you want me to stay till he's gone?
 kit(neutral): Please.
 * Wait with Kit -> light_depart
 
 === light_depart
 @pose light ferry
 @beat 650
-> Rook stays beside Kit. They watch the launch pull away until they can’t make out the bag anymore.
+> Rook stays beside Kit. They watch the launch pull away until they can't make out the bag anymore.
 @set chapter_eight_done
 @end
 
 === light_number
-rook(neutral): I’ll leave the practice number by the phone at home.
+rook(neutral): I'll leave the practice number by the phone at home.
 @set home_memorial
 @end
 
 === light_alarm
-rook(neutral): I’d better set the alarm for five.
+rook(neutral): I'd better set the alarm for five.
 @set home_memorial
 @end
 

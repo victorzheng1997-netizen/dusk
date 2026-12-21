@@ -35,7 +35,7 @@
 @end
 
 === quay_towels
-> A bundle of towels tied with tape. The label reads "Holding pen, feed room".
+> A bundle of towels tied with tape. The label reads “Holding pen, feed room”.
 * Carry the bundle. -> take_towels
 * Leave it. -> jobs_end
 
@@ -236,7 +236,7 @@ rook(warm): That's a very good beak.
 * Leave the slate. -> jobs_end
 
 === quay_slate_matches
-> Underneath, in fresher chalk: "Proper matches. One ticket to the winner."
+> Underneath, in fresher chalk: “Proper matches. One ticket to the winner.”
 * Tobias and the tide pair. -> quay_tide
 * Lettie and the hedge pair. -> quay_hedge
 * Tobias wants a proper match. -> quay_match_tide

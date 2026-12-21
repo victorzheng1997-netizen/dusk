@@ -243,7 +243,7 @@ rook(neutral): You told Coyle when and where Ada would be.
 kit(neutral): Yes.
 * Reassure her. -> paper_comfort
 * Ask who she can talk to. -> paper_listen_kit
-* Say you wish she’d told you sooner. -> paper_hurt
+* Say you wish she'd told you sooner. -> paper_hurt
 
 === paper_comfort
 rook(concerned): You couldn't have known.
@@ -824,12 +824,12 @@ rook(grieving): She recorded two injuries. Then she sold Coyle another animal.
 === paper_pencil
 rook(concerned): Can we still reach the man who drove for Coyle back then?
 kit(neutral): He moved to the island. I'll see if Mum's got his number.
-> Rook sets the pencil in the crease of the book. Wick settles against Rook’s knee.
+> Rook sets the pencil in the crease of the book. Wick settles against Rook's knee.
 * Stay a moment with Wick. -> paper_wick_pause
 * Reach for today's paperwork. -> paper_run_sheet
 
 === paper_wick_pause
-> Rook scratches under Wick’s chin.
+> Rook scratches under Wick's chin.
 wick(comforting): Your hand's cold.
 > Wick brings her tail round.
 @goto paper_run_sheet

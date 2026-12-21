@@ -20,7 +20,7 @@ static func destination(s: GameStateData) -> Dictionary:
 		return {"map": "kennels", "scene": "kennel_books", "goal": "Meet Kit at the kennel desk."}
 	if not s.has_flag("home_memorial"):
 		return {"map": "harbour", "scene": "light_grace", "goal": "Meet Grace at the bench west of the pier."}
-	return {"map": "cottage", "scene": "ada_cups", "goal": "Go home to Ada’s kitchen."}
+	return {"map": "cottage", "scene": "ada_cups", "goal": "Go home to Ada's kitchen."}
 
 
 static func walking() -> bool:

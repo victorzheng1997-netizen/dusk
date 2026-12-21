@@ -18,7 +18,7 @@ rook(warm): Go on then.
 @pose props unpack
 @beat 450
 @ifnot missing_invited_wick -> fire_old
-wick(skeptical): You’ve left my bowl out.
+wick(skeptical): You've left my bowl out.
 rook(neutral): The file won't fit in with it.
 wick(neutral): Then carry the file.
 @goto fire_bag
@@ -37,7 +37,7 @@ rook(warm): At the flat? Course we can.
 === fire_alarm
 @pose wick notice
 @pose stage reach
-> A cold nose finds Rook’s hand.
+> A cold nose finds Rook's hand.
 rook(neutral): I set the alarm.
 wick(neutral): I know. It's going to go off in a minute.
 @pose stage rest
@@ -205,7 +205,7 @@ rook(warm): About four months. He could walk under that table without ducking.
 @sound paper
 @pose visit catch
 @beat 650
-> An inch of white border. That’s as far as Barney will let it go.
+> An inch of white border. That's as far as Barney will let it go.
 carer(neutral): I'd leave it. He'll be up in a minute.
 rook(thinking): How can you tell?
 carer(neutral): Next door's just opened a tin.
@@ -357,6 +357,3 @@ rook(warm): Let's go home. Number six, just past the lane.
 rook(thinking): I left the notebook on the table by the window.
 @end
 
-=== fire_done_hint
-wick(neutral): I'll hear it if she rings.
-@end

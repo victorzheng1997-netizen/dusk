@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Cold read of the optional scenes | 21 December 2026
+
+Opus read the 582 scenes neither bot reaches, and bots answering at random finished the campaign eleven times without getting stuck. Kit's morning call now matches the offer to ring, and Grace no longer thanks Rook for a promise nobody made. Every friend at Ada's has a line of their own beside their portrait, written to fit wherever they stand. Apostrophes and quotation marks match across the scripts and the case file. See the [review](story/campaign-pacing-review.md#cold-read-of-the-optional-scenes--21-december-2026).
+
 ## Two shorter calls and Clover's leaf | 20 December 2026
 
 Kit's call to dispatch and the practice's call to the cottage say the same things in fewer boxes. See the [box counts](story/campaign-pacing-review.md#cold-read-after-the-revision--20-december-2026). Clover's portrait faces Rook in the garden. Rook kneels clear of the gorse, and Clover stops at the leaf before hopping in close. The first notice in each place is one line tall again. Since the campaign polish earlier in the day, its backing had covered the portraits.

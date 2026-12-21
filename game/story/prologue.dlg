@@ -29,7 +29,7 @@ ada: I gave it back to you at breakfast. Check the table.
 @sound paper
 @pose memory read
 > The lease for Rook's new place at 6 Laundry Row.
-> Rook's circled "Dogs allowed" twice.
+> Rook's circled “Dogs allowed” twice.
 @if packed_ticket -> morning_packed
 > No ticket. There's a wet ring on the desk.
 ada: Oh, I moved the teapot. Try the kitchen table.

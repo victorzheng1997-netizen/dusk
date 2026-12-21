@@ -57,3 +57,13 @@ Opus read every line two bot players were shown from New Game to Home. One had e
 * After “Show Pike the saw marks”, the [gate scene](../../game/story/cannery.dlg#L50) now takes 19 boxes on the direct route (was 27) and 27 with all the evidence (was 39). Both counts include Wick learning Behind Me. Try the full route first. Does the change in Pike’s face between “I am” and “I'm supposed to be” have time to register before the chair scrapes?
 * Kit's [call to dispatch](../../game/story/paper_trail.dlg#L578) at Records now runs 22 boxes without a choice (was 29). Sam still asks if W42 got his breakfast, which Rook remembers at the vote.
 * Kit's [return to the cottage](../../game/story/paper_trail.dlg#L1064) and the practice's call now run 24 boxes on the usual route (was 29). A player who confided in Kit and kept bill 906 back until now gets 31 (was 38). If that still drags, let the player answer the hall phone.
+
+## Cold read of the optional scenes | 21 December 2026
+
+The hasty and thorough bots reach 885 of the campaign's 1,467 scenes between them. Opus read the other 582 and checked each line that claims somebody said or did something earlier. Bots then answered at random, four times on the direct route and seven on the long one. All eleven reached the end of Home.
+
+* **Kit's morning call.** Kit offers to ring from work, but opened with “You said to ring from work.” Now “I said I'd ring.”
+* **Grace outside the practice.** Grace asked Rook to tell her what they saw, then said “you said you'd show me”. Now “I did ask.”
+* **Friends at Ada's.** Moss, Tug and the three from Marsh Road shared one line. Four of the older lines put a friend on a windowsill, a lampshade, in a corner or at the armchair while the friend stood on the open floor. All nine now have a line that is true wherever they stand.
+
+When a scene sets or answers a promise, check every route to the second half. Both slips sat on routes the bots skip.

@@ -25,8 +25,8 @@ harrow(neutral): Every Tuesday I'd haul a pile of seaweed from the gate to the v
 harrow(fond): By the next Tuesday there'd be another pile waiting for me.
 harrow(fond): Years later I told my brother about that job.
 @pose harrow notes
-harrow(fond): He said, "Oh, I worked Wednesdays."
-harrow(amused): "She paid me to haul it back."
+harrow(fond): He said, “Oh, I worked Wednesdays.”
+harrow(amused): “She paid me to haul it back.”
 > Someone in the back row laughs.
 @pose harrow reset
 harrow(solemn): We both got dinner. Neither of us had to ask.
@@ -86,7 +86,7 @@ grace(troubled): Last week she asked if Nell had anything in her hair the night 
 grace(troubled): I remember the fight we had about brushing it. Can't remember if I put a clip in.
 rook(concerned): Do you think Ada found something?
 grace(neutral): I asked her three times.
-grace(soft): "Let me be sure first, Grace."
+grace(soft): “Let me be sure first, Grace.”
 rook(concerned): I'm sorry. She didn't tell me.
 grace(soft): If you find out, I don't need you to be sure. Just call me.
 @set spoke_grace

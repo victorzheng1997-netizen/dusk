@@ -19,27 +19,27 @@
   },
   "collection": {
     "id": "collection",
-    "title": "W42 · Two o’clock",
+    "title": "W42 · Two o'clock",
     "text": "Nobody signed for W42 yesterday. His dressing is due tonight. Catch the driver at the marsh pen before he signs.",
-    "source": "Driver’s copy"
+    "source": "Driver's copy"
   },
   "observation_transfer": {
     "id": "observation_transfer",
     "title": "W42 · Admitted",
-    "text": "Kit signed W42 into the practice for observation. The driver struck out the pickup to East Quay. Coyle gets a copy with Kit’s name on it.",
+    "text": "Kit signed W42 into the practice for observation. The driver struck out the pickup to East Quay. Coyle gets a copy with Kit's name on it.",
     "source": "Marsh pen"
   },
   "buyback_card": {
     "id": "buyback_card",
-    "title": "K03’s card",
+    "title": "K03's card",
     "text": "Ada bought back K03, an old dog she bred, and took him to the practice last week. Not K72. In the margin: “Please keep his collar for me.”",
     "source": "The practice"
   },
   "ada_will": {
     "id": "ada_will",
-    "title": "Ada’s will",
-    "text": "The cottage and Ada’s belongings go to Rook. The kennels, grounds and everything in them go to Kit. Two sealed letters.",
-    "source": "Solicitor’s packet"
+    "title": "Ada's will",
+    "text": "The cottage and Ada's belongings go to Rook. The kennels, grounds and everything in them go to Kit. Two sealed letters.",
+    "source": "Solicitor's packet"
   },
   "council_pickup": {
     "id": "council_pickup",

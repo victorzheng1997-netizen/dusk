@@ -39,7 +39,7 @@ worker(neutral): You did after. That counts.
 === cost_j7_diary
 @pose cost ticket
 > Joss puts the chalk down and holds out a pocket diary.
-> In pencil: "Pier hut. Waited till morning. Paid day."
+> In pencil: “Pier hut. Waited till morning. Paid day.”
 worker(neutral): Every shift I've worked for Coyle is in there. Start, finish, what he promised, what he paid.
 worker(neutral): That's the Wednesday. I didn't write down what I heard.
 rook(thinking): Where were you when you heard it?
@@ -54,7 +54,7 @@ worker(guarded): The mayor came out into the hall. Sergeant Pike went with him. 
 worker(guarded): Then Sam Harrow talked to Coyle. I couldn't see Sam's face. I didn't need to.
 @pose cost threat
 @listen rook shocked
-worker(guarded): He said, "I want Ada dead. Do you understand me?"
+worker(guarded): He said, “I want Ada dead. Do you understand me?”
 > Water slaps the quay below them.
 @beat 500
 @pose cost recover
@@ -333,7 +333,7 @@ rook(thinking): What was he looking for?
 pike(neutral): He kept asking me if she'd written anything down about a dog.
 rook(neutral): Go back to the meeting. Who was there?
 pike(neutral): Coyle. Sam. The mayor. Coyle told them when Ada was meeting Kit.
-pike(neutral): The mayor said, "Ada can't make that meeting."
+pike(neutral): The mayor said, “Ada can't make that meeting.”
 * Did he stay? -> cost_left
 * What did he mean? -> cost_meant
 

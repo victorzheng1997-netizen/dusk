@@ -194,7 +194,7 @@ grace(neutral): Ada's out on the marsh with the second lot. Silas Harrow's sendi
 === d1_names
 @sound paper
 > The ink's running. Rook can still make out three routes.
-> "Cannery steps to the footbridge. Tide gauge to the footbridge. Cannery lane west to the mill."
+> “Cannery steps to the footbridge. Tide gauge to the footbridge. Cannery lane west to the mill.”
 * Read the routes back to Grace. -> d1_copy
 * Turn the sheet over and draw the routes. -> d1_draw
 
@@ -273,10 +273,10 @@ ada(neutral): While you're up, put it in my mending basket, will you?
 === d1_basket
 @sound paper
 > A folded card between two balls of wool. Rook's writing, in crayon.
-> "Happpy Mother's Day, Aunt Ada." Rook's crossed out "Aunt Ada" and written "Mum" in green.
+> “Happpy Mother's Day, Aunt Ada.” Rook's crossed out “Aunt Ada” and written “Mum” in green.
 young_rook(touched): You kept this?
 ada(soft): You made me wait outside the school gate so you could give it to me in front of everybody.
-young_rook(neutral): Six years old and I still couldn't spell "happy".
+young_rook(neutral): Six years old and I still couldn't spell “happy”.
 ada(warm): I liked the extra p.
 young_rook(nervous): Did you mind me calling you Mum? So soon after she died?
 ada(soft): I went straight down to the quay and showed the girls on the boats.
@@ -376,7 +376,7 @@ young_rook(surprised): Why?
 ada(soft): She was my little sister. We shared a room. And the bus driver knew before I did.
 young_rook(touched): I don't remember much before she got ill.
 ada(warm): She could do a wonderful impression of me. Used to have you in fits.
-young_rook(happy): "While you're up, Rook..."
+young_rook(happy): “While you're up, Rook...”
 ada(warm): Oh, you do remember.
 @beat 800
 young_rook(nervous): Will you come to the bus with me?
@@ -874,7 +874,7 @@ wick(comforting): We can wait a minute.
 
 === d6_letter
 @sound paper
-> "Compulsory leave on full pay, pending review." It's been folded and unfolded a lot.
+> “Compulsory leave on full pay, pending review.” It's been folded and unfolded a lot.
 
 === d6_window
 > You can see the sky from this one.

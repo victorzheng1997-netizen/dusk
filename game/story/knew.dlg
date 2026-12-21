@@ -68,7 +68,7 @@ kit(neutral): Can I read you a bit?
 @set score_hush
 > Kit reads it out in her own voice.
 kit(neutral): “You asked me to ring the driver on the Thursday.”
-kit(sad): “I said, ‘He's signed it, Kit.’ He hadn't. I went over on the ferry and asked him.”
+kit(sad): “I said, ‘He's signed it, Kit.' He hadn't. I went over on the ferry and asked him.”
 kit(sad): “I'm sorry I made you feel daft. I should have waited with you till Monday.”
 kit(neutral): “I meant to say this on a morning we were both up. I've written it down in case I start explaining myself again.”
 kit(neutral): “I went looking for the pup you made that bed for.”
@@ -498,7 +498,7 @@ grace(troubled): Coyle.
 @beat 1200
 grace(troubled): Where's the dog now?
 rook(neutral): He lives with a carer outside town. Ada bought him back. Barney.
-grace(soft): That was Barney’s collar in the photo?
+grace(soft): That was Barney's collar in the photo?
 rook(neutral): Yes. I think Ada saw that thread and wondered about Nell's ribbon.
 grace(neutral): I still don't know when Nell wore it.
 rook(concerned): I know.

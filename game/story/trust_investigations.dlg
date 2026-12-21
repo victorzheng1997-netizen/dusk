@@ -26,14 +26,14 @@ records_clerk(neutral): Twice. You'll want the backs as well.
 === trust_bill_original
 @sound page
 @set trust_bill_first
-> Original, bill 906. "I have not previously claimed this expense."
+> Original, bill 906. “I have not previously claimed this expense.”
 > Signed by Coyle. Cleared by Sam Harrow. Settled in full, transfer 2146.
 @goto trust_bill_vouchers
 
 === trust_bill_copy
 @sound page
 @set trust_bill_second
-> Replacement, bill 906. "I have not previously claimed this expense."
+> Replacement, bill 906. “I have not previously claimed this expense.”
 > Signed by Coyle. Cleared by Sam Harrow. Settled in full, transfer 2381.
 @goto trust_bill_vouchers
 
@@ -170,7 +170,7 @@ kit(neutral): After Ada saw the front pens, did Coyle bring her any more hurt an
 rook(thinking): They stopped coming back to Ada. The ward kept taking them in.
 kit(worried): Wait. I know that number.
 @pose paper christmas
-> Kit takes a Christmas card from the drawer. There’s a picture of the dog inside. Both ears are whole.
+> Kit takes a Christmas card from the drawer. There's a picture of the dog inside. Both ears are whole.
 kit(sad): He came back with his ear torn. Coyle said that's how they gave him back.
 * Pass Kit the phone. -> trust_cards_ring
 
@@ -503,7 +503,7 @@ lane(neutral): Shaw didn't set foot in the yard till morning. Look for the night
 @pose paper clear
 @set trust_nell_counter_done
 > Both Lane and M. Croft worked 6 pm to 6 am on 14 August. Rook copies the sheet.
-> Beside Croft's name there's a stamp. "Emergency treatments at Greyhallow Practice."
+> Beside Croft's name there's a stamp. “Emergency treatments at Greyhallow Practice.”
 lane(neutral): I used to file the bills. The practice kept a book for those night calls.
 @if trust_nell_steps_done -> trust_nell_counter_both
 > Rook writes M. Croft's name into the notebook.
@@ -556,7 +556,7 @@ vet(neutral): Shout if the handwriting's hard to read. I've a terrier to check o
 @sound page
 @set trust_nell_page_found
 > 14 August, squeezed at the foot of the page in hurried ink.
-> "14 August, night shift. Lower ward, Coyle's Works. Kennel mark K03. Signed: M. Croft."
+> “14 August, night shift. Lower ward, Coyle's Works. Kennel mark K03. Signed: M. Croft.”
 > Nothing else on the page comes from the works. Nothing on the page mentions Nell.
 rook(shocked): K03. I've seen that number before.
 @goto trust_nell_compare

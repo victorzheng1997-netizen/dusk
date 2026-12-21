@@ -31,7 +31,7 @@ wick(comforting): I know. I wanted her to see us wave back.
 === missing_wake
 @pose wick notice
 > 3:30 am. The phone rings. Rook knocks the alarm clock off the bedside table.
-kit(neutral): It's me. You said to ring from work.
+kit(neutral): It's me. I said I'd ring.
 rook(neutral): I'm up.
 kit(neutral): What's that noise?
 rook(wry): I'm getting up.
@@ -409,7 +409,7 @@ rook(neutral): I'll ring Grace from the kennels.
 grace(neutral): Let me see.
 grace(troubled): Could be off anything, couldn't it?
 rook(concerned): I'm afraid so.
-grace(soft): Well, you said you'd show me. Thank you.
+grace(soft): Well, I did ask. Thank you for showing me.
 @goto missing_enlarge
 
 === missing_enlarge
