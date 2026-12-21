@@ -333,3 +333,11 @@ func test_title_options_return_to_same_row_without_touching_save():
 	T.eq(FileAccess.get_file_as_string(SLOTS[0]), before)
 	t.free()
 	_finish()
+
+
+## A recording that opened a map directly once saved over slot 1.
+func test_developer_launches_never_start_on_the_players_save() -> void:
+	T.eq(Game.first_save(["--dev-flags=intro_done"], true), Game.DEV_SAVE)
+	T.ok(not Game.DEV_SAVE in Game.slots)
+	T.eq(Game.first_save([], true), Game.slots[0])
+	T.eq(Game.first_save(["--dev-flags=intro_done"], false), Game.slots[0], "release builds ignore them")

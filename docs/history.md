@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Recordings keep away from the player's saves | 21 December 2026
+
+A one-off recording opened a map directly, skipped the title's check and autosaved over Vic's slot 1. `Game` now picks the save file at startup, so any launch with a `--dev-` flag uses `dev_save.json` whichever scene it opens. Scripts that open a map with no `--dev-` flag must set `Game.save_path` or a throwaway `HOME`.
+
 ## The case file after Chapter 1 | 21 December 2026
 
 Every deduction used Chapter 1 clues, so for seven chapters the case file could only say "That doesn't connect." Astra drafted, Opus checked and built, and Vic approved the list. The [design](superpowers/specs/2026-12-21-dusk-case-file-design.md) has every pair and what it changes.

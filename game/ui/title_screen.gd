@@ -79,7 +79,7 @@ func _ready() -> void:
 		return
 	Game.options.apply(get_tree())
 	if OS.is_debug_build() and Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--dev-")):
-		Game.save_path = "user://dev_save.json"  # never touch the player's save
+		Game.save_path = Game.DEV_SAVE  # never touch the player's save
 		Game.new_game()
 		if "--dev-prologue" in OS.get_cmdline_user_args():
 			Game.state.set_flag("prologue_pending")

@@ -53,8 +53,10 @@ var story := {}
 var story_errors: Array[String] = []
 ## Three games side by side. Use SaveSlots to choose between them.
 var slots: Array[String] = ["user://save.json", "user://save_2.json", "user://save_3.json"]
-## The one being played. The rehearsal, tests and dev runs set their own.
-var save_path := slots[0]
+## Where developer launches save, so they never touch the player's games.
+const DEV_SAVE := "user://dev_save.json"
+## The one being played. The rehearsal and tests set their own.
+var save_path := first_save(OS.get_cmdline_user_args(), OS.is_debug_build())
 var options := Options.load_from()
 ## A new friend found the party full. The map asks once the scene is over.
 var choose_who_rests := false
@@ -67,6 +69,12 @@ var busy := false:
 
 func _init() -> void:
 	load_story()
+
+
+## Decided here, not on the title: a recording can open a map directly.
+func first_save(args: PackedStringArray, debug: bool) -> String:
+	var dev := debug and Array(args).any(func(a): return a.begins_with("--dev-"))
+	return DEV_SAVE if dev else slots[0]
 
 
 func _ready() -> void:
