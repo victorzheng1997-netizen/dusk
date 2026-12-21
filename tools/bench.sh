@@ -6,7 +6,7 @@
 #   tools/bench.sh full                     720p, 1080p, 1440p, 4K and native size
 #   tools/bench.sh --suite=quick|world|stress|all
 #                                           quick (10 views), world (all maps),
-#                                           stress (rain, walk, battle, title), all
+#                                           stress (rain, walk, Beta 2 sets, 2v2 battle, title), all
 #   tools/bench.sh --only=a,b               filter viewpoints by substring
 #   tools/bench.sh --app                    exported build/Dusk/Dusk.app, not project
 #   tools/bench.sh --app=<path>             another copy of the app

@@ -23,6 +23,11 @@ extends Node
 ## 2 the run is not usable (bad arguments, missing timings, failed write).
 
 const TitleHarbour := preload("res://ui/title_harbour.gd")
+const LowerWard := preload("res://world/lower_ward.gd")
+const CostLoft := preload("res://world/cost_loft.gd")
+const ChapterEight := preload("res://world/chapter_eight.gd")
+const CostStage := preload("res://world/cost_stage.gd")
+const GraphicsQuality := preload("res://world/graphics_quality.gd")
 
 ## Default 10-viewpoint quick suite. Group by map to keep scene changes out of
 ## timed samples.
@@ -72,13 +77,19 @@ const PROLOGUE_STATIONS := {
 }
 
 ## Special rendering scenarios: rain particles and wet stone, active movement,
-## side-on 3D battle stages, and the live high-tide title screen.
+## late-game Beta 2 runtime sets (Lower Ward, Net Loft, Last Light),
+## side-on 2v2 battle stages with active signature effects, and the live title.
 const STRESS_SPECS := [
 	{"name": "quay_rain", "kind": "map", "map": "harbour", "pos": Vector3(0, 0, 1), "rain": true},
 	{"name": "pier_rain", "kind": "map", "map": "harbour", "pos": Vector3(4, -0.05, 13.2), "rain": true},
 	{"name": "walk_quay", "kind": "walk", "map": "harbour", "pos": Vector3(-4, 0, 1), "rain": false},
-	{"name": "battle_quay", "kind": "battle", "map": "harbour", "battle": "lad_quay", "player": "wick", "foe": "tinclaw"},
-	{"name": "battle_ring", "kind": "battle", "map": "cannery", "battle": "ring", "player": "wick", "foe": "drownbell"},
+	{"name": "last_light", "kind": "last_light", "map": "harbour"},
+	{"name": "cost_loft", "kind": "cost_loft", "map": "harbour"},
+	{"name": "battle_quay", "kind": "battle", "map": "harbour", "battle": "lad_quay",
+			"friends": ["wick", "gull"], "foes": ["tinclaw", "roseshore"]},
+	{"name": "battle_ring", "kind": "battle", "map": "cannery", "battle": "ring",
+			"friends": ["wick", "gull"], "foes": ["drownbell", "briarhound"]},
+	{"name": "lower_ward", "kind": "lower_ward", "map": "cannery"},
 	{"name": "title", "kind": "title"},
 ]
 
@@ -96,10 +107,10 @@ var suite := "quick"
 var only_filter := ""
 var graphics := "high"
 var quit_when_done := true
-var warmup_frames := 60  # per view, untimed: first frames compile pipelines
-var settle_frames := 8  # after moving the camera
-var resize_settle_frames := 20  # after a size change
-var frames_per_station := 180
+var warmup_frames := 24  # per view, untimed: first frames compile pipelines
+var settle_frames := 6  # after moving the camera
+var resize_settle_frames := 12  # after a size change
+var frames_per_station := 100
 var baseline_path := ""
 var save_path := ""
 var json_path := ""
@@ -109,13 +120,13 @@ var rows: Array = []
 var report_path := ""
 
 ## Copies of the view drawn per frame, so each frame carries about
-## TARGET_FRAME_MS of work. Drawn once, a view takes ~2 ms and the loop
-## runs at 500 fps: the display then holds frames back to its refresh and
-## the GPU idles between frames at a lower clock, and both showed up as
-## noise. With ~25 ms of work a frame neither happens. Per-view cost =
-## frame / copies.
-const TARGET_FRAME_MS := 25.0
-const MAX_COPIES := 32
+## TARGET_FRAME_MS of work without exceeding MAX_COPIES and thrashing VRAM.
+## Drawn once, a view takes ~2 ms and the loop runs at 500 fps: the display
+## then holds frames back to its refresh and the GPU idles between frames at
+## a lower clock. Keeping frames solidly above 16.7 ms (~22 ms) keeps the
+## GPU pinned at its full clock. Per-view cost = frame / copies.
+const TARGET_FRAME_MS := 22.0
+const MAX_COPIES := 12
 var copies := 1
 var _extra: Array[SubViewport] = []
 var _cam: Camera3D
@@ -375,20 +386,77 @@ func _load_battle_view(spec: Dictionary) -> void:
 	_wick.hide()
 	var fx := BattleEffects.new()
 	stage.add_child(fx)
-	var player := stage._spawn("p0", spec.player, false, left)
-	var foe := stage._spawn("e0", spec.foe, true, right)
+	var friend_list: Array = spec.get("friends", [spec.get("player", "wick")])
+	var foe_list: Array = spec.get("foes", [spec.get("foe", "tinclaw")])
+	var friends: Array[BattleFighter] = []
+	for i in friend_list.size():
+		var at: Vector3 = centre + (BattleStage.FRIENDS[i] if friend_list.size() > 1 else Vector3.RIGHT * -float(arena.spread))
+		var f := stage._spawn("p%d" % i, friend_list[i], false, at)
+		f.set_physics_process(true)
+		friends.append(f)
+	var foes: Array[BattleFighter] = []
+	for i in foe_list.size():
+		var at: Vector3 = centre + (BattleStage.FOES[i] if foe_list.size() > 1 else Vector3.RIGHT * float(arena.spread))
+		var f := stage._spawn("e%d" % i, foe_list[i], true, at)
+		f.set_physics_process(true)
+		foes.append(f)
+	var p0 := friends[0]
+	var p1 := friends[1] if friends.size() > 1 else p0
+	var e0 := foes[0]
+	var e1 := foes[1] if foes.size() > 1 else e0
 	if spec.name == "battle_quay":
-		# Repeat the real flame and impact during both timed passes.
+		# Cycle fire, water and wind staging + Max water/wet-stone wakes.
 		var volley := fx.create_tween().set_loops()
-		volley.tween_callback(fx.launch.bind(player, foe, "ember_flick", 0.32))
-		volley.tween_interval(0.32)
-		volley.tween_callback(fx.impact.bind(foe, "ember_flick"))
-		volley.tween_interval(0.58)
-	player.set_physics_process(true)
-	foe.set_physics_process(true)
+		volley.tween_callback(func():
+			fx.staging.prepare(p0, e0, "ember_flick", 0.16)
+			fx.gather(p0, "ember_flick", 0.16)
+		)
+		volley.tween_interval(0.16)
+		volley.tween_callback(fx.launch.bind(p0, e0, "ember_flick", 0.30))
+		volley.tween_interval(0.30)
+		volley.tween_callback(fx.impact.bind(e0, "ember_flick", 0.75))
+		volley.tween_interval(0.12)
+		volley.tween_callback(fx.launch.bind(e1, p0, "brine_spray", 0.28))
+		volley.tween_interval(0.28)
+		volley.tween_callback(fx.impact.bind(p0, "brine_spray", 0.65))
+		volley.tween_interval(0.10)
+		volley.tween_callback(fx.gather.bind(p1, "squall", 0.18))
+		volley.tween_interval(0.18)
+		volley.tween_callback(fx.launch.bind(p1, e0, "squall", 0.36, foes))
+		volley.tween_interval(0.36)
+		volley.tween_callback(func():
+			fx.impact(e0, "squall", 0.75)
+			if e1 != e0:
+				fx.impact(e1, "squall", 0.75)
+		)
+		volley.tween_interval(0.15)
+	elif spec.name == "battle_ring":
+		# Cycle Black Flame + Toll signature BoldMoves and eclipse screen grade.
+		var volley := fx.create_tween().set_loops()
+		volley.tween_callback(func():
+			fx.eclipse(0.28, 0.48, 1.0)
+			fx.staging.prepare(p0, e0, "black_flame", 0.28)
+			fx.gather(p0, "black_flame", 0.28)
+		)
+		volley.tween_interval(0.28)
+		volley.tween_callback(fx.launch.bind(p0, e0, "black_flame", 0.48, [e0]))
+		volley.tween_interval(0.48)
+		volley.tween_callback(fx.impact.bind(e0, "black_flame", 0.9))
+		volley.tween_interval(0.22)
+		volley.tween_callback(func():
+			fx.eclipse(0.20, 0.46, 0.58)
+			fx.launch(e0, p0, "toll", 0.46, friends)
+		)
+		volley.tween_interval(0.46)
+		volley.tween_callback(func():
+			fx.impact(p0, "toll", 0.75)
+			if p1 != p0:
+				fx.impact(p1, "toll", 0.75)
+		)
+		volley.tween_interval(0.20)
 	var fill := _rook.get_node("Fill") as OmniLight3D
 	fill.light_energy = 4.4
-	fill.omni_range = 6.5
+	fill.omni_range = 8.0
 	fill.position.x = float(arena.spread) + float(arena.rook_back)
 	_rook.global_position = left - Vector3.RIGHT * float(arena.rook_back)
 	_rook.face_toward(left)
@@ -408,6 +476,60 @@ func _load_battle_view(spec: Dictionary) -> void:
 		attrs.dof_blur_far_transition = 3.0
 		attrs.dof_blur_near_distance = radius * 0.6875
 	_rig.reset_physics_interpolation()
+
+
+func _load_last_light_view() -> void:
+	_load_map_view("harbour", "last_light")
+	var stage := CostStage._ensure_stage(_map)
+	ChapterEight._unlit_west_lamp(_map, stage)
+	var sun := DirectionalLight3D.new()
+	sun.name = "LastLight"
+	sun.rotation_degrees = Vector3(-22, -55, 0)
+	sun.light_color = Color("ffb561")
+	sun.light_energy = 2.55
+	sun.set_meta("preset_shadow", true)
+	sun.shadow_enabled = Game.options.graphics != "low"
+	sun.directional_shadow_max_distance = 38.0
+	stage.add_child(sun)
+	CostStage._prop(stage, "Bench", "bench", ChapterEight.BENCH)
+	var p: Vector3 = ChapterEight.BENCH + Vector3(0.7, 0.0, 0.45)
+	for w in [_rook, _wick]:
+		w.velocity = Vector3.ZERO
+		w.global_position = p + (Vector3(1.1, 0, 0.15) if w == _wick else Vector3.ZERO)
+		w.reset_physics_interpolation()
+	(_wick as Follower)._trail.clear()
+	_rig.global_position = _rig._goal()
+	_rig.reset_physics_interpolation()
+	GraphicsQuality.apply(_map, graphics)
+
+
+func _load_cost_loft_view() -> void:
+	_load_map_view("harbour", "cost_loft")
+	var loft := CostLoft.new()
+	loft.name = "CostLoft"
+	_map.add_child(loft)
+	loft.begin()
+	loft._finish_move()
+	_cam = loft.camera
+	GraphicsQuality.apply(_map, graphics)
+
+
+func _load_lower_ward_view() -> void:
+	_load_map_view("cannery", "lower_ward")
+	var ward := LowerWard.new()
+	ward.name = "LowerWard"
+	_map.add_child(ward)
+	ward.begin(false)
+	ward.cue("open")
+	ward.cue("enter")
+	if ward._move and ward._move.is_valid():
+		ward._move.custom_step(60.0)
+		ward._move.kill()
+	ward.camera.reset_physics_interpolation()
+	ward.cast.settle()
+	ward.yard.stop_audio()
+	_cam = ward.camera
+	GraphicsQuality.apply(_map, graphics)
 
 
 func _load_title_view() -> void:
@@ -442,6 +564,15 @@ func _next_station() -> void:
 	if kind == "title":
 		if _view_key != "title":
 			_load_title_view()
+	elif kind == "last_light":
+		if _view_key != "last_light":
+			_load_last_light_view()
+	elif kind == "cost_loft":
+		if _view_key != "cost_loft":
+			_load_cost_loft_view()
+	elif kind == "lower_ward":
+		if _view_key != "lower_ward":
+			_load_lower_ward_view()
 	elif kind == "battle":
 		var key := "battle:%s:%s" % [spec.map, spec.battle]
 		if _view_key != key:
@@ -507,6 +638,7 @@ func _sync_cameras() -> void:
 		c.global_transform = _cam.global_transform
 		c.fov = _cam.fov
 		c.attributes = _cam.attributes
+		c.cull_mask = _cam.cull_mask
 		c.current = true
 
 

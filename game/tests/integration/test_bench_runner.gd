@@ -42,14 +42,14 @@ func test_stress_suite_runs_rain_walk_battle_and_title():
 	b.settle_frames = 2
 	b.resize_settle_frames = 2
 	tree.root.add_child(b)
-	for i in 500:
+	for i in 800:
 		await tree.process_frame
 		if b.done:
 			break
 	T.ok(b.done, "stress suite finished")
 	T.eq(b.rows.size(), BenchRunner.STRESS_SPECS.size())
 	var names := b.rows.map(func(r): return r.station)
-	for expected in ["quay_rain", "walk_quay", "battle_quay", "battle_ring", "title"]:
+	for expected in ["quay_rain", "pier_rain", "walk_quay", "last_light", "cost_loft", "battle_quay", "battle_ring", "lower_ward", "title"]:
 		T.ok(names.has(expected), "reported " + expected)
 	if FileAccess.file_exists(b.report_path):
 		DirAccess.remove_absolute(b.report_path)

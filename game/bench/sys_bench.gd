@@ -5,7 +5,7 @@ extends RefCounted
 ## Categories:
 ##   maps      Cold ResourceLoader.load + instantiate + node/mesh/light/memory stats
 ##   physics   Active Walker + Follower + CameraRig 60 Hz tick cost on outdoor maps
-##   battle    BattleRules + BattlePilot throughput across Chapters 1-3 encounters
+##   battle    BattleRules + BattlePilot throughput across Chapters 1 to 7 encounters
 ##   story     DlgParser throughput on all .dlg scripts and GameData JSON decoding
 ##   save_case SaveSystem JSON round-trip and CasePages / CaseFile rebuild cost
 
@@ -15,7 +15,7 @@ const SUITES := ["maps", "physics", "battle", "story", "save_case"]
 const PHYSICS_MAPS := ["harbour", "marsh", "cannery"]
 const BATTLES := [
 	"lad_quay", "wild_tinclaw", "wild_haarmoth", "marsh_gate", "pike", "ring",
-	"marsh_driver", "spar_moss",
+	"marsh_driver", "spar_moss", "trust_lad", "cost_foreman", "cost_coyle",
 ]
 const DATA_FILES := ["battles.json", "clues.json", "deductions.json", "moves.json", "speakers.json", "species.json"]
 
@@ -42,7 +42,7 @@ static func physics_maps() -> Array[String]:
 var map_iters := 3
 var physics_ticks := 240
 var physics_warmup := 20
-var battle_runs := 200
+var battle_runs := 100
 var story_iters := 50
 var save_iters := 100
 var case_iters := 200
@@ -227,11 +227,30 @@ func _bench_battles() -> Array:
 			continue
 		var turns := 0
 		var wins := 0
-		var wick_level := 14 if id in ["marsh_driver", "spar_moss"] else 12
+		var wick_level := 12
+		if id == "cost_coyle":
+			wick_level = 20
+		elif id == "cost_foreman":
+			wick_level = 19
+		elif id == "trust_lad":
+			wick_level = 17
+		elif id in ["marsh_driver", "spar_moss"]:
+			wick_level = 14
 		var t0 := Time.get_ticks_usec()
 		for r in maxi(battle_runs, 1):
 			var party: Array = [Creature.create("wick", wick_level)]
-			if id in ["marsh_driver", "spar_moss"]:
+			if id == "cost_coyle":
+				party.append(Creature.create("gull", 19))
+				party.append(Creature.create("tinclaw", 19))
+				party.append(Creature.create("haarmoth", 19))
+			elif id == "cost_foreman":
+				party.append(Creature.create("gull", 18))
+				party.append(Creature.create("tinclaw", 18))
+				party.append(Creature.create("haarmoth", 18))
+			elif id == "trust_lad":
+				party.append(Creature.create("gull", 16))
+				party.append(Creature.create("tinclaw", 16))
+			elif id in ["marsh_driver", "spar_moss"]:
 				party.append(Creature.create("gull", 12))
 			elif id in ["marsh_gate", "pike", "ring"]:
 				party.append(Creature.create("gull", 10))
@@ -409,10 +428,10 @@ func _populated_state() -> GameStateData:
 	s.position = Vector3(0.2, 0.0, 1.4)
 	s.facing = Vector2(0.0, -1.0)
 	s.party = [
-		Creature.create("wick", 14),
-		Creature.create("gull", 12),
-		Creature.create("tinclaw", 11),
-		Creature.create("haarmoth", 11),
+		Creature.create("wick", 20),
+		Creature.create("gull", 19),
+		Creature.create("tinclaw", 18),
+		Creature.create("haarmoth", 18),
 	]
 	for flag in [
 		"prologue_done", "service_done", "spoke_harrow", "spoke_grace", "spoke_keeper",
@@ -429,6 +448,10 @@ func _populated_state() -> GameStateData:
 		"missing_homes", "missing_visit_done", "missing_stitches", "missing_poster",
 		"missing_aligned", "missing_trace_steps", "missing_trace_gauge", "missing_trace_mill",
 		"missing_across", "missing_solved", "chapter_three_done",
+		"chapter_four_done", "trust_lad_won", "trust_bill_done", "chapter_five_done",
+		"ward_account_done", "chapter_six_done", "cost_manifest", "cost_foreman_won",
+		"cost_coyle_won", "cost_caught", "chapter_seven_done",
+		"light_started", "light_vote", "chapter_eight_done", "home_kit", "home_memorial",
 	]:
 		s.set_flag(flag)
 	for cid in _all_clue_ids():
