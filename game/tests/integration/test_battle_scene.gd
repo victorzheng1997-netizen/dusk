@@ -473,8 +473,27 @@ func test_a_move_that_hits_everyone_throws_them_back_together():
 	await _done(b)
 
 
+## The name is on the left of the bar and the number on the right.
+func test_no_name_runs_into_the_number_beside_it():
+	var b := await _open("pike", [Creature.create("gull", 12)])
+	for u: BattleRules.Unit in [b.rules.units.p1, b.rules.units.e0]:
+		for id: String in GameData._table("species"):
+			u.c = Creature.create(id, 28)
+			u.hp = u.c.max_hp()
+			u.top = u.hp
+			var p: BattleHud.Plate = b.hud._plate(u)
+			b.hud._show_plate(u.id, p, b.rules.now().units[u.id])
+			var number: Label = p.level if u.foe else p.hp
+			var name_ends := p.who.position.x + p.who.get_minimum_size().x
+			var number_starts := number.position.x + number.size.x - number.get_minimum_size().x
+			T.ok(name_ends + 3 <= number_starts, "%s %s: %d to %d" % [u.id, id, name_ends, number_starts])
+			T.ok(number.position.x + number.size.x <= p.bar.position.x + p.bar.size.x + 0.5, id)
+			p.free()
+	await _done(b)
+
+
 func test_health_never_covers_a_face_or_a_partner():
-	for mate in ["gull", "tinclaw", "haarmoth"]:
+	for mate in ["gull", "tinclaw", "haarmoth", "roseshore", "maplebur"]:
 		var b := await _open("pike", [Creature.create(mate, 12)])
 		for i in 3:
 			await _tree().process_frame

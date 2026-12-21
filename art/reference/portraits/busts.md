@@ -73,6 +73,7 @@ For Lettie’s defensive and fond expressions, split the sheet into 887 px squar
 | Ferris, Haarmoth, Tinclaw | `art/reference/marsh/`. Ferris neutral is bottom left on `cast/choices.png` |
 | Pike, Drownbell | `art/reference/cannery/` |
 | Clover | A on [clover_ab.png](clover_ab.png), with its [prompt](clover_ab.md) |
+| Tug, Reedveil, Roseshore, Maplebur | [companions](companions/README.md), one painting each |
 
 ## Creatures
 

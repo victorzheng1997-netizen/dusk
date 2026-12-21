@@ -1212,8 +1212,15 @@ func _plate(u: BattleRules.Unit) -> Plate:
 	var y := -40.0 if u.foe else -20.0
 	p.who = _caps(p, 9)
 	p.who.add_theme_color_override("font_color", CREAM)
-	p.who.position = Vector2(-half, y - 15)
 	p.level = _label(p, 10, TAN, 520)
+	if not u.foe:
+		p.hp = _label(p, 11, CREAM, 580)
+	# A long name makes the plate wider, so it never runs into the number.
+	p.who.text = name_of(u.id)
+	var number := p.level if u.foe else p.hp
+	number.text = "Lv %d" % u.c.level if u.foe else "%d/%d" % [u.top, u.top]
+	half = maxf(half, ceilf((p.who.get_minimum_size().x + number.get_minimum_size().x + 6) * 0.5))
+	p.who.position = Vector2(-half, y - 15)
 	p.bar = Bar.new(half * 2)
 	p.bar.position = Vector2(-half, y)
 	p.add_child(p.bar)
@@ -1231,7 +1238,6 @@ func _plate(u: BattleRules.Unit) -> Plate:
 		p.add_child(p.growth)
 		if Game.options.exp_bar:
 			_show_growth(p)
-		p.hp = _label(p, 11, CREAM, 580)
 		p.hp.size = Vector2(40, 16)
 		p.hp.position = Vector2(half - 40, y - 17)
 		p.hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

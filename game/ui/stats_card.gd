@@ -31,9 +31,10 @@ func show_friend(c: Creature, resting: Array = []) -> void:
 	var kind := c.display_name() + "    " if c.display_name() != c.own_name() else ""
 	Style.print_type(page.text(kind + "Level %d" % c.level, X + 1, 96, 120, 14, Journal.WINE), 12)
 	page.types(c.types(), X + 1, 114, Journal.INK)
-	var t := page.text("Trait   " + GameData.trait_of(c.trait_id).get("name", ""), X + 1, 132, 106, 14, Journal.WINE)
-	Style.print_type(t, 12)
-	t.name = "Trait"
+	if not c.traits().is_empty():
+		var t := page.text("Trait   " + GameData.trait_of(c.trait_id).get("name", ""), X + 1, 132, 106, 14, Journal.WINE)
+		Style.print_type(t, 12)
+		t.name = "Trait"
 	page.rect(X, 155, W, 1, Color("#9E8078"))
 	var said := page.words(sentence(c), X, 157, W, 34, 13, Journal.INK, "hand")
 	said.name = "Sentence"

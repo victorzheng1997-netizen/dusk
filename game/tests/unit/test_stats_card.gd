@@ -77,6 +77,19 @@ func test_every_sentence_fits_its_box():
 	_done(p)
 
 
+func test_only_friends_with_traits_have_a_trait_line():
+	var p := await _open()
+	for id in GameData._table("species"):
+		var c := Creature.create(id, 12)
+		p._card.show_friend(c, Game.state.party)
+		var said := _text(p._card, "Trait")
+		if c.traits().is_empty():
+			T.eq(said, "", id)
+		else:
+			T.eq(said, "Trait   " + GameData.trait_of(c.trait_id).name, id)
+	_done(p)
+
+
 func test_a_level_says_what_went_up():
 	Game.new_game()
 	var wick: Creature = Game.state.party[0]

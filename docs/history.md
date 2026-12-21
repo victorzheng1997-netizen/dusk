@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Close-ups for four companions | 21 December 2026
+
+Tug, Reedveil, Roseshore and Maplebur have painted close-ups like the other companions, in the party book, the battle menu and the talks at Ada's. Astra painted them from the approved designs. See the [sources and prompts](../art/reference/portraits/companions/README.md). A health plate now widens for a long name, so it no longer runs into the number, and the party book leaves out the trait line for a friend without traits.
+
 ## Faces for Croft and Sam | 21 December 2026
 
 Croft and Sam each spoke every line with one face. Croft now has shaken and relieved for the lower ward account, and Sam has uneasy and ashamed for the payment questions and his suspension. Astra painted the four and no dialogue changed. See the [sheets and crops](../art/reference/portraits/busts.md#expression-pass).
