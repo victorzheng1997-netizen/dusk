@@ -45,15 +45,25 @@ func show_item(item: String) -> void:
 		"Save":
 			var note := SaveSlots.describe(Game.save_path)
 			var previous := "No previous save." if note.empty else "Last save     %s\n%s" % [note.when, note.place]
-			var paths := SaveSlots.paths()
-			var slot := "Save game" if paths.size() == 1 else "Save to slot %d" % (paths.find(Game.save_path) + 1)
-			_note(slot, "%s\n%s" % [SaveSlots.PLACES.get(s.map, s.map.capitalize()), previous])
+			_note("Save game" if _slot() == "" else "Save to" + _slot(), "%s\n%s" % [SaveSlots.PLACES.get(s.map, s.map.capitalize()), previous])
 		"Options":
 			_note("Gameplay, audio and display", "Change dialogue speed, battle cues, sound levels and graphics. Changes take effect immediately.")
 		"Music credits":
 			_note("Music", "View the composers, tracks and licenses.")
+		"Quit game":
+			_note("Quit game", "Save and close Dusk.")
+		"Keep playing", "Save and quit":
+			_note("Quit the game?", "It will be saved%s first." % (" in" + _slot() if _slot() != "" else ""))
+		"Quit anyway":
+			_note("Not saved", Game.SAVE_FAILED)
 		"Back":
 			_note("Resume play", "Return to " + str(SaveSlots.PLACES.get(s.map, s.map.capitalize())) + ".")
+
+
+## " slot 2", or nothing for a game kept outside the three slots.
+func _slot() -> String:
+	var paths := SaveSlots.paths()
+	return "" if paths.size() == 1 else " slot %d" % (paths.find(Game.save_path) + 1)
 
 
 func _note(title: String, body: String) -> void:

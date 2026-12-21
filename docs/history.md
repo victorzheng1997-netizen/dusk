@@ -2,6 +2,14 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## A run hint, Quit and clearer Options | 21 December 2026
+
+Vic didn't know there was a run button. After two seconds of steady walking the game now says "Hold Shift to run" once per save, with the button for whatever is being played on. Anyone who runs first never sees it (`run_hint_seen`, `_teach_running` in `harbour.gd`).
+
+Options opens on its list of sections. Moving up and down used to run from one section into the next, so two Gameplay rows led straight to the graphics settings. Select now opens a section, up and down stay inside it, and Back returns to the list.
+
+The pause menu has Quit game above Back. It asks first, saves, then closes. If the save fails it says so and offers Quit anyway.
+
 ## Recordings keep away from the player's saves | 21 December 2026
 
 A one-off recording opened a map directly, skipped the title's check and autosaved over Vic's slot 1. `Game` now picks the save file at startup, so any launch with a `--dev-` flag uses `dev_save.json` whichever scene it opens. Scripts that open a map with no `--dev-` flag must set `Game.save_path` or a throwaway `HOME`.

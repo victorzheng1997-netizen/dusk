@@ -45,6 +45,9 @@ const PLACES := {
 }
 ## Notices stay up longer than a clue's toast: they matter more.
 const NOTICE_TIME := 6.0
+## Steady walking before the game mentions running, in seconds.
+const RUN_HINT_AFTER := 2.0
+const RUN_HINT := "Hold {run} to run"
 ## How far Rook can reach (feet to feet, or feet to a trigger box), metres.
 const REACH := 1.3
 ## Half-angle off Rook's facing that still counts as "in front".
@@ -78,6 +81,7 @@ var dialogue: DialogueBox
 var battle: BattleScene
 var case_ui: CaseFileUI
 var pause_menu: PauseMenu
+var _walked := 0.0
 
 @onready var rook: Walker = $Rook
 @onready var wick: Walker = $Wick
@@ -172,6 +176,7 @@ func _add_screens() -> void:
 	pause_menu.open_case_file.connect(func(): case_ui.open.call_deferred())
 	pause_menu.party_changed.connect(Game.autosave)
 	pause_menu.party_changed.connect(refresh)
+	pause_menu.quitting.connect(_quit)
 	pause_menu.open_log.connect(func(): dialogue.open_log.call_deferred())
 	var sound := HarbourSound.new()
 	sound.name = "HarbourSound"
@@ -183,6 +188,21 @@ func _add_screens() -> void:
 	add_child(acting)
 	dialogue.request_sound.connect(acting.sound)
 	dialogue.beat_finished.connect(acting.land_beat)
+
+
+func _quit() -> void:
+	var tree := get_tree()
+	var dark := ColorRect.new()
+	dark.color = Color(Color.BLACK, 0.0)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var over := CanvasLayer.new()
+	over.layer = 100
+	add_child(over)
+	over.add_child(dark)
+	var t := create_tween()
+	t.tween_property(dark, "color:a", 1.0, 0.2)
+	await t.finished
+	tree.quit()
 
 
 func arrive() -> void:
@@ -555,12 +575,30 @@ func _on_befriend(species: String, level: int) -> void:
 		dialogue.show_toast("%s joined the party" % c.own_name())
 
 
+## Says once how to run, to someone who has a way to go and hasn't found it.
+func _teach_running(delta: float) -> void:
+	if Game.state.has_flag("run_hint_seen"):
+		return
+	var walking := rook.player_controlled and rook.input_override == null \
+			and Vector2(rook.velocity.x, rook.velocity.z).length() > rook.walk_speed * 0.5
+	if walking and rook.running:
+		Game.state.set_flag("run_hint_seen")
+		return
+	_walked = _walked + delta if walking else 0.0
+	if _walked >= RUN_HINT_AFTER and not dialogue.toast_visible():
+		Game.state.set_flag("run_hint_seen")
+		dialogue.show_toast(RUN_HINT, NOTICE_TIME)
+
+
 func _process(_delta: float) -> void:
 	if not run_dialogue or Game.busy:
+		_walked = 0.0
 		return
 	if Eight.walking() and map_id == "harbour" and Game.state.has_flag("home_path"):
 		if Eight.walk_step(self, _delta):
 			return
+	else:
+		_teach_running(_delta)
 	if Input.is_action_just_pressed("confirm"):
 		interact()
 	elif Input.is_action_just_pressed("town_map"):

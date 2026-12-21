@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Esc menu: Party, Field Guide, Case File, Map, Conversation log, Save, Options, Music credits, Back.
+## Esc menu: Party, Field Guide, Case File, Map, Conversation log, Save, Options, Music credits, Quit game, Back.
 
 signal open_case_file
 signal open_log
@@ -16,6 +16,12 @@ const Style := preload("res://ui/menu_style.gd")
 const Journal := preload("res://ui/journal.gd")
 const GROUPS := ["Gameplay", "Battle", "Audio", "Display"]
 const STARTS := [0, 2, 8, 13]
+const GROUP_HELP := [
+	"Dialogue speed and controller rumble.",
+	"How fast fights play out and what they show.",
+	"How loud everything is.",
+	"The window, frame rate and graphics quality.",
+]
 const HELP := [
 	"How quickly dialogue appears on screen.",
 	"Shake the controller when hits land.",
@@ -40,6 +46,8 @@ const HELP := [
 ]
 
 signal settings_closed
+## The game is saved, or the player chose to leave without it.
+signal quitting
 signal title_graphics_changed
 
 class Navigation extends MenuList:
@@ -101,7 +109,11 @@ var _resting_note: Label
 var _newcomer := false
 var _sub := ""
 var _opt_index := 0
+## Options opens on its list of sections. True once inside one.
+var _in_section := false
 var _opened_frame := -1
+## The main list, to come back to from the question about quitting.
+var _items := []
 
 
 var _map := preload("res://ui/town_map.gd").new()
@@ -178,7 +190,9 @@ func _focus_item(item: String) -> void:
 	_roster.hide()
 	_preview.show()
 	_preview.show_item(item)
-	if item == "Back":
+	if _sub == "quit":
+		Controls.prompt(_keys, "{confirm}   Select        {cancel}   Back")
+	elif item == "Back":
 		Controls.prompt(_keys, "{move}   Move      {run}   Run      {confirm}   Interact      {log}   Log      {cancel}   Resume")
 	else:
 		Controls.prompt(_keys, _controls)
@@ -198,9 +212,10 @@ func open() -> bool:
 	_controls = "{move}  Move    {confirm}  Select    {town_map}  Map    {case_file}  Case file    {log}   Log    {cancel}  Resume"
 	if not _map.available():
 		_controls = "{move}   Move      {confirm}   Select      {log}   Log      {cancel}   Resume"
-		_menu.set_items(["Conversation log", "Save", "Options", "Music credits", "Back"])
+		_items = ["Conversation log", "Save", "Options", "Music credits", "Quit game", "Back"]
 	else:
-		_menu.set_items(["Party", "Field Guide", "Case File", "Map", "Conversation log", "Save", "Options", "Music credits", "Back"])
+		_items = ["Party", "Field Guide", "Case File", "Map", "Conversation log", "Save", "Options", "Music credits", "Quit game", "Back"]
+	_menu.set_items(_items)
 	_refresh_marker()
 	_menu.active = true
 	_root.get_node("Detail").hide()
@@ -424,7 +439,40 @@ func open_title_options() -> void:
 	_on_chosen("Options")
 
 
+## Asks first, because Back sits right beside it. Saving can fail, so then it
+## says so and leaves the choice with the player.
+func _ask_to_quit(leave := "Save and quit") -> void:
+	_sub = "quit"
+	_updated.hide()
+	_learned.hide()
+	_menu.set_items(["Keep playing", leave])
+
+
+func _keep_playing() -> void:
+	_sub = ""
+	_menu.set_items(_items, [], "Quit game")
+	_refresh_marker()
+
+
 func _on_chosen(item: String) -> void:
+	match item:
+		"Quit game":
+			_ask_to_quit()
+			return
+		"Keep playing":
+			_keep_playing()
+			return
+		"Save and quit":
+			if Game.save_now() != OK:
+				_ask_to_quit("Quit anyway")
+				return
+			_menu.active = false
+			quitting.emit()
+			return
+		"Quit anyway":
+			_menu.active = false
+			quitting.emit()
+			return
 	_shade.color.a = 0.37 if item in ["Field Guide", "Party"] else 0.62
 	_preview.hide()
 	_heading.text = item
@@ -473,8 +521,7 @@ func _on_chosen(item: String) -> void:
 			_sections.show()
 			_settings.show()
 			_readout.get_parent().show()
-			Controls.prompt(_keys, "{up_down}   Select      {left_right}   Change      {case_file}   Next section      {cancel}   Back")
-			_draw_options()
+			_enter_section(false)
 		"Music credits":
 			_show_detail("credits", MUSIC_CREDITS)
 		"Back":
@@ -515,7 +562,7 @@ func _build_settings() -> void:
 	Style.label(_sections, "SECTIONS", Rect2(16, 4, 152, 34), 14, Style.GOLD)
 	Style.rule(_sections, Rect2(12, 38, 160, 1))
 	for i in GROUPS.size():
-		_groups.append(Style.label(_sections, GROUPS[i], Rect2(16, 43 + 30 * i, 152, 30), 16))
+		_groups.append(Style.label(_sections, GROUPS[i], Rect2(10, 44 + 29 * i, 164, 28), 16))
 	var info := Style.panel(_root, Rect2(440, 190, 184, 104))
 	_readout = Style.label(info, "", Rect2(8, 4, 168, 96), 15, Style.MUTED)
 	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -530,17 +577,45 @@ func _update_readout() -> void:
 	_readout.text = "3D render\n%d x %d\nOutput\n%d x %d" % [world.x, world.y, output.x, output.y]
 
 
+func _section() -> int:
+	return STARTS.bsearch(_opt_index, false) - 1
+
+
+func _enter_section(inside: bool) -> void:
+	_in_section = inside
+	_opt_index = STARTS[_section()]
+	if inside:
+		Controls.prompt(_keys, "{up_down}   Select      {left_right}   Change      {case_file}   Next section      {cancel}   Sections")
+	else:
+		Controls.prompt(_keys, "{up_down}   Choose section        {confirm}   Open        {cancel}   Back")
+	_draw_options()
+
+
+## Up and down stay among the sections, or inside the one that's open.
+func _move_option(way: int) -> void:
+	Controls.click("move")
+	var at := _section()
+	if _in_section:
+		var first: int = STARTS[at]
+		var count: int = (STARTS + [SETTINGS.size()])[at + 1] - first
+		_opt_index = first + posmod(_opt_index - first + way, count)
+	else:
+		_opt_index = STARTS[posmod(at + way, STARTS.size())]
+	_draw_options()
+
+
 func _draw_options() -> void:
 	var o := Game.options
-	var group := STARTS.bsearch(_opt_index, false) - 1
-	_help.text = HELP[_opt_index]
+	var group := _section()
+	_help.text = HELP[_opt_index] if _in_section else GROUP_HELP[group]
 	var last: int = (STARTS + [SETTINGS.size()])[group + 1]
 	# Six rows sit at full height. A longer section closes up to fit.
 	var step := mini(31, 186 / (last - STARTS[group]))
 	for i in GROUPS.size():
-		_groups[i].text = "%02d     %s" % [i + 1, GROUPS[i]]
-		_groups[i].modulate = Color.WHITE if group == i else Color(1, 1, 1, 0.62)
-		_groups[i].add_theme_color_override("font_color", Style.GOLD if group == i else Style.PAPER)
+		Style.row(_groups[i], group == i and not _in_section, false, Vector2(164, 28), 16)
+		_groups[i].modulate = Color.WHITE if group == i or not _in_section else Color(1, 1, 1, 0.62)
+		if group == i:
+			_groups[i].add_theme_color_override("font_color", Style.GOLD)
 	for i in SETTINGS.size():
 		var key: String = SETTINGS[i]
 		var value = o.get(key)
@@ -552,7 +627,7 @@ func _draw_options() -> void:
 			"vsync", "performance", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": caption = "On" if value else "Off"
 			"resolution": caption = value
 			_: caption = value.capitalize()
-		var current := i == _opt_index
+		var current := _in_section and i == _opt_index
 		var row := _rows[i]
 		row.visible = STARTS.bsearch(i, false) - 1 == group
 		row.position.y = 45 + (i - STARTS[group]) * step
@@ -609,16 +684,20 @@ func _process(_d: float) -> void:
 	if _sub == "options":
 		if Input.is_action_just_pressed("case_file"):
 			Controls.click("move")
-			_opt_index = STARTS[STARTS.bsearch(_opt_index, false) % STARTS.size()]
+			_opt_index = STARTS[(_section() + 1) % STARTS.size()]
 			_draw_options()
 		elif Input.is_action_just_pressed("move_up"):
-			Controls.click("move")
-			_opt_index = posmod(_opt_index - 1, SETTINGS.size())
-			_draw_options()
+			_move_option(-1)
 		elif Input.is_action_just_pressed("move_down"):
-			Controls.click("move")
-			_opt_index = posmod(_opt_index + 1, SETTINGS.size())
-			_draw_options()
+			_move_option(1)
+		elif not _in_section and Input.is_action_just_pressed("confirm"):
+			Controls.click("choose")
+			_enter_section(true)
+		elif _in_section and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause")):
+			Controls.click("back")
+			_enter_section(false)
+		elif not _in_section and (Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right")):
+			pass # Nothing to change until a section is open.
 		elif Input.is_action_just_pressed("move_left"):
 			_change_option(-1)
 			Controls.click("move")
@@ -642,6 +721,11 @@ func _process(_d: float) -> void:
 		return
 	if _sub == "party":
 		_run_party()
+		return
+	if _sub == "quit":
+		if _menu.active and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause")):
+			Controls.click("back")
+			_keep_playing()
 		return
 	if _sub != "" and (Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("pause")):
 		Controls.click("back")

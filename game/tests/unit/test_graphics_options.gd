@@ -115,8 +115,8 @@ func test_pause_graphics_keyboard_layout_and_reload():
 	h.add_child(menu)
 	T.ok(menu.open())
 	await (Engine.get_main_loop() as SceneTree).process_frame
-	await _press("move_up")
-	await _press("move_up")
+	for i in 3:
+		await _press("move_up")
 	await _press("confirm")
 	T.eq(menu._sub, "credits")
 	T.ok(menu._detail.text.contains("Scott Buckley"))
@@ -124,14 +124,20 @@ func test_pause_graphics_keyboard_layout_and_reload():
 	await _press("cancel")
 	await _press("move_up")
 	await _press("confirm")
-	T.ok(menu._rows[0].has_node("Cursor"))
+	# The sections come first: moving through them never changes a setting.
+	T.ok(menu._groups[0].has_node("Cursor") and not menu._rows[0].has_node("Cursor"))
+	await _press("move_right")
+	T.ok(menu._rows[0].visible and not menu._in_section)
+	await _press("move_up")
+	T.ok(menu._groups[-1].has_node("Cursor") and menu._rows[-1].visible and not menu._rows[0].visible)
+	await _press("confirm")
 	await _press("move_up")
 	T.ok(menu._rows[-1].has_node("Cursor"))
 	await _press("move_right")
 	T.eq(Game.options.graphics, "balanced")
 	T.ok(not h.get_node("Environment").environment.volumetric_fog_enabled)
 	var panel := menu._settings
-	T.ok(menu._values[-1].text.contains("Balanced") and menu._keys.text.contains("K   Back"))
+	T.ok(menu._values[-1].text.contains("Balanced") and menu._keys.text.contains("K   Sections"))
 	T.ok(Rect2(Vector2.ZERO, Options.GRID).encloses(panel.get_rect()))
 	T.ok(menu._readout.get_visible_line_count() == 4)
 	await _press("confirm")
@@ -148,14 +154,26 @@ func test_pause_graphics_keyboard_layout_and_reload():
 	T.eq(Game.options.graphics, "max")
 	await _press("move_left")
 	T.eq(Game.options.graphics, "low")
+	await _press("cancel")
+	T.ok(not menu._in_section and panel.visible, "Back goes to the sections first")
 	for i in PauseMenu.SETTINGS.size():
-		await _press("move_down")
+		if i in PauseMenu.STARTS:
+			# Down from the last row stays in this section.
+			if i:
+				await _press("move_down")
+				T.ok(not menu._rows[i].visible)
+				await _press("cancel")
+			await _press("move_down")
+			await _press("confirm")
+		else:
+			await _press("move_down")
 		var row := menu._rows[i]
 		T.ok(row.has_node("Cursor"), row.text)
 		T.ok(Rect2(Vector2.ZERO, panel.size).encloses(row.get_rect()), row.text)
 		T.ok(Rect2(Vector2.ZERO, row.size).encloses(menu._values[i].get_rect()), row.text)
 		if i:
 			T.ok(not row.get_rect().intersects(menu._rows[i - 1].get_rect()), row.text)
+	await _press("cancel")
 	await _press("cancel")
 	T.ok(menu.is_open() and menu._menu.active and not panel.visible)
 	T.eq(menu._menu.selected(), "Options")
@@ -228,8 +246,9 @@ func test_keyboard_display_settings_survive_restart():
 	tree.root.add_child(menu)
 	T.ok(menu.open())
 	menu._on_chosen("Options")
-	for i in PauseMenu.SETTINGS.find("window"):
+	for i in PauseMenu.GROUPS.find("Display"):
 		await _press("move_down")
+	await _press("confirm")
 	await _press("move_right")
 	await _press("move_down")
 	for res in ["1440p", "4K", "Native", "720p", "1080p", "1440p"]:

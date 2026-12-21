@@ -260,3 +260,65 @@ func test_the_map_shows_notices_as_a_toast():
 	T.ok(h.dialogue._toast.text.contains("disk"), "shown while playing")
 	T.eq(Game.take_notice(), "")
 	_done(h)
+
+func test_quitting_from_the_pause_menu_asks_then_saves():
+	_begin()
+	var h := _load_map()
+	var p := h.pause_menu
+	# Watch for the signal without closing the test run.
+	p.quitting.disconnect(h._quit)
+	var left := [0]
+	p.quitting.connect(func(): left[0] += 1)
+	T.ok(p.open())
+	p._on_chosen("Quit game")
+	T.eq(p._menu.selected(), "Keep playing", "a stray press never quits")
+	p._on_chosen("Keep playing")
+	T.eq(p._menu.selected(), "Quit game")
+	T.ok(p.is_open() and left[0] == 0)
+	p._on_chosen("Quit game")
+	DirAccess.remove_absolute(SAVE)
+	p._on_chosen("Save and quit")
+	T.ok(FileAccess.file_exists(SAVE), "saved on the way out")
+	T.eq(left[0], 1)
+	p.close()
+	# A full disk mustn't trap anyone, or lose their progress without a word.
+	Game.save_path = "user://no_such_folder/test_continue.json"
+	T.ok(p.open())
+	p._on_chosen("Quit game")
+	p._on_chosen("Save and quit")
+	T.eq(left[0], 1)
+	T.eq(p._menu.items, ["Keep playing", "Quit anyway"] as Array[String])
+	T.eq(p._preview.get_child(0).text, "Quit the game?")
+	p._menu.move(1)
+	T.eq(p._preview.get_child(-1).text, Game.SAVE_FAILED)
+	p._on_chosen("Quit anyway")
+	T.eq(left[0], 2)
+	p.close()
+	Game.save_path = SAVE
+	Game.take_notice()
+	_done(h)
+
+
+func test_running_is_mentioned_once_to_someone_walking_a_while():
+	_begin()
+	var h := _load_map()
+	h.dialogue.dismiss_toast()
+	var walk := func(seconds: float, running := false):
+		h.rook.velocity = Vector3(h.rook.walk_speed, 0, 0)
+		h.rook.running = running
+		h._teach_running(seconds)
+	walk.call(1.5)
+	h.rook.velocity = Vector3.ZERO
+	h._teach_running(0.1)
+	walk.call(1.5)
+	T.ok(not h.dialogue.toast_visible(), "stopping starts the count again")
+	walk.call(1.0)
+	T.eq(h.dialogue._toast.text, "Hold Shift to run")
+	h.dialogue.dismiss_toast()
+	walk.call(5.0)
+	T.ok(not h.dialogue.toast_visible(), "only once")
+	Game.state.set_flag("run_hint_seen", false)
+	walk.call(0.1, true)
+	walk.call(5.0)
+	T.ok(not h.dialogue.toast_visible(), "not to someone who already runs")
+	_done(h)

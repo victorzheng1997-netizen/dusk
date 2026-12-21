@@ -164,7 +164,7 @@ func test_pause_previews_fit_and_only_show_known_information():
 	p._menu.move(1)
 	T.eq(p._preview.get_child(0).text, "1 clue       0 deductions")
 	T.eq(p._preview.get_child(-1).text, GameData.clue("sawn_planks").text)
-	for item in ["Case File", "Map", "Conversation log", "Save", "Options", "Music credits", "Back", "Party"]:
+	for item in ["Case File", "Map", "Conversation log", "Save", "Options", "Music credits", "Quit game", "Back", "Party"]:
 		await p.get_tree().process_frame
 		T.eq(p._menu.selected(), item)
 		for child in p._preview.get_children():
