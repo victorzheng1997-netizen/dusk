@@ -67,6 +67,7 @@
     "on_win": "gate_win", "on_lose": "gate_loss"
   },
   "pike": {
+    "music": "gate",
     "enemies": [
       {"species": "bellfry", "level": 11, "health": 1.5, "might": 1.0, "guard": 3, "plans": {"gust": 4, "climb": 3, "echo_chamber": 3}},
       {"species": "tinclaw", "level": 11, "health": 1.4, "might": 1.08, "guard": 3, "plans": {"pinch": 5, "brine_spray": 3, "shell_up": 2}}],
@@ -94,6 +95,7 @@
     "on_win": "ring_after", "on_lose": "ring_loss"
   },
   "marsh_driver": {
+    "music": "gate",
     "enemies": [{"species": "briarhound", "level": 15, "health": 1.6, "might": 1.0, "acts": 2, "guard": 4, "plans": {"lunge": 4, "thornbound": 3, "low_growl": 3}}],
     "helper": {"every": 2, "bonus": 1.5, "sign": "The driver is about to whistle.", "sound": "whistle", "say": ["driver", "Go on, lad!", "Keep them off the van.", "Up you get. We've three stops yet."]},
     "opponent": "driver", "withdraw": true, "arena": "paper_road",
@@ -231,6 +233,7 @@
     "on_win": "trust_lad_win", "on_lose": "trust_lad_lose", "on_leave": "trust_lad_stop"
   },
   "cost_crew": {
+    "music": "gate",
     "withdraw": true, "chapter": 7, "effort": 2,
     "enemies": [
       {"species": "rivetusk", "level": 18, "health": 1.55, "might": 0.82, "acts": 2, "guard": 3, "plans": {"lunge": 4, "pry": 2, "stamp_twice": 4, "low_growl": 2}}],
@@ -250,6 +253,7 @@
     "on_win": "cost_crew_win", "on_lose": "cost_loss", "on_leave": "cost_withdraw"
   },
   "cost_van": {
+    "music": "gate",
     "withdraw": true, "chapter": 7, "effort": 1,
     "enemies": [
       {"species": "rivetusk", "level": 18, "health": 1.65, "might": 0.85, "acts": 2, "guard": 4, "plans": {"lunge": 4, "pry": 2, "stamp_twice": 4, "low_growl": 2}, "habits": ["charges_the_weaker"]}],
@@ -267,6 +271,7 @@
     "on_win": "cost_van_win", "on_lose": "cost_loss", "on_leave": "cost_withdraw"
   },
   "cost_foreman": {
+    "music": "tide",
     "withdraw": true, "chapter": 7, "reward": 723,
     "enemies": [
       {"species": "roseshore", "level": 19, "keeps_up": {"past": 17, "most": 2}, "health": 1.45, "might": 1.15, "guard": 4, "plans": {"brine_spray": 4, "lunge": 3, "shell_up": 4}, "habits": ["covers_partner"]},
@@ -287,6 +292,7 @@
     "on_win": "cost_foreman_win", "on_lose": "cost_loss", "on_leave": "cost_withdraw"
   },
   "cost_coyle": {
+    "music": "tide",
     "withdraw": true, "chapter": 7,
     "enemies": [
       {"species": "briarhound", "level": 19, "keeps_up": {"past": 17, "most": 2}, "health": 1.45, "might": 0.92, "guard": 4, "plans": {"lunge": 4, "thornbound": 4, "low_growl": 2}, "habits": ["focus_exposed"]},

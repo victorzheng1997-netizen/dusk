@@ -9,6 +9,9 @@ const CITY := preload("res://audio/music/city.ogg")
 const HARBOUR := preload("res://audio/music/harbour.ogg")
 const INQUIRY := preload("res://audio/music/inquiry.ogg")
 const BATTLE := preload("res://audio/music/battle.ogg")
+## Fights with their own music name it in battles.json ("music"). Gate is for
+## the people in Rook's way, Tide for the two who end Chapter 7.
+const FIGHTS := {"gate": preload("res://audio/music/gate.ogg"), "tide": preload("res://audio/music/tide.ogg")}
 ## Played once when a fight is settled.
 const ENDINGS := {"win": preload("res://audio/music/win.ogg"), "win_big": preload("res://audio/music/win_big.ogg"),
 	"friend": preload("res://audio/music/friend.ogg")}
@@ -21,11 +24,14 @@ const TAPROOM := preload("res://audio/music/bards_tale.ogg")
 var bed := AudioStreamPlayer.new()
 var fight := AudioStreamPlayer.new()
 var ending := AudioStreamPlayer.new()
+## What the fight plays. "" is the everyday battle tune.
+var fight_music := ""
 var in_battle := false:
 	set(value):
 		in_battle = value
 		_settled = false
 var _settled := false
+var _fighting: AudioStreamOggVorbis
 ## Places that want the score out from under them for a while, such as the
 ## lower ward. Runtime only: whoever holds it sets it again on setup.
 var _holds := {}
@@ -163,8 +169,11 @@ func _process(delta: float) -> void:
 			ending.stop()
 		solo = true
 		cut = true
-	if in_battle and not _settled and not fight.playing:
-		_start(fight, BATTLE)
+	var piece: AudioStreamOggVorbis = FIGHTS.get(fight_music, BATTLE)
+	# A new fight never carries on with the last one's fading tune.
+	if in_battle and not _settled and (not fight.playing or _fighting != piece):
+		_fighting = piece
+		_start(fight, piece)
 	var combat := in_battle and not solo and not _settled
 	var hush := hushed()
 	var gain := 0.0 if solo or in_battle or hush or not _next else (0.29 if _dialogue.is_open() else 0.45)

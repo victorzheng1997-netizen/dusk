@@ -21,6 +21,7 @@ func fight(battle_id: String) -> void:
 	if room.battle.prepare(battle_id):
 		room.place.before_battle(battle_id)
 		var sound := room.get_node("HarbourSound") as HarbourSound
+		sound.score.fight_music = data.get("music", "")
 		sound.score.in_battle = true
 		room.battle.settled.connect(sound.score.settle, CONNECT_ONE_SHOT)
 		# A creature standing in the yard becomes the fighter itself.

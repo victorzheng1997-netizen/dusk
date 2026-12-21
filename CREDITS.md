@@ -152,9 +152,9 @@ listed here, people and models alike.
 
 ## Original score
 
-- GPT-6.3 Astra composed Dusk, Harbour, City and Inquiry, built the MIDI
+- GPT-6.3 Astra composed Dusk, Harbour, City, Inquiry and Behind the Gate, built the MIDI
   renderer and integrated the score with the game.
-- Claude Opus 5.5 composed Ada, Farewell and the three short pieces after a fight.
+- Claude Opus 5.5 composed Ada, Farewell, Against the Tide and the three short pieces after a fight.
   New friend quotes Neon's Wick.
 - Gemini 4 Neon composed Wick and Battle.
 - Instruments from S. Christian Collins' [GeneralUser GS 2.0.3](https://www.schristiancollins.com/generaluser),

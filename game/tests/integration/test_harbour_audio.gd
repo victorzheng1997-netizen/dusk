@@ -98,6 +98,14 @@ func test_music_follows_the_story_and_yields_to_cues():
 	music.in_battle = true
 	music._process(1.0)
 	T.ok(music.fight.playing, "the next fight starts as usual")
+	music.in_battle = false
+	music._process(0.1)
+	music.fight_music = "tide"
+	music.in_battle = true
+	music._process(1.0)
+	T.eq(music._fighting, Score.FIGHTS.tide, "a new fight drops the last one's fading tune")
+	T.ok(music.fight.playing and music.fight.stream.loop and music.fight.volume_linear > 0.5)
+	music.fight_music = ""
 	music.settle("")
 	music._process(1.0)
 	T.ok(not music.ending.playing and not music.fight.playing, "a quiet end")
@@ -129,7 +137,7 @@ const Score := preload("res://audio/score.gd")
 
 func test_all_arrangements_are_long_form_and_loop_privately():
 	for piece in [Score.TITLE, Score.ADA, Score.WICK, Score.FAREWELL, Score.CITY,
-			Score.HARBOUR, Score.INQUIRY, Score.BATTLE]:
+			Score.HARBOUR, Score.INQUIRY, Score.BATTLE, Score.FIGHTS.gate, Score.FIGHTS.tide]:
 		T.ok(piece.get_length() > 60.0 and not piece.loop, piece.resource_path)
 	# Catch placeholders, clipped downloads and the full taproom track instead of the loop.
 	for entry in [[Score.HOME, 266.17], [Score.CANNERY, 583.82], [Score.OFFICE, 180.44], [Score.TAPROOM, 57.73]]:
@@ -143,6 +151,18 @@ func _with(flags: Array) -> GameStateData:
 	for flag in flags:
 		state.set_flag(flag)
 	return state
+
+
+## The handlers' fight leads into the finale on either route, so the two differ.
+func test_serious_fights_have_their_own_music():
+	var named := {}
+	for id: String in GameData._table("battles"):
+		var piece: String = GameData.battle(id).get("music", "")
+		if piece != "":
+			T.ok(Score.FIGHTS.has(piece), id)
+			named[id] = piece
+	T.eq(named, {"pike": "gate", "marsh_driver": "gate", "cost_crew": "gate", "cost_van": "gate",
+		"cost_foreman": "tide", "cost_coyle": "tide"})
 
 
 func test_every_approved_piece_has_a_place():

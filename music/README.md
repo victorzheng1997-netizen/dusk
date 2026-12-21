@@ -1,7 +1,7 @@
 # Dusk score
 
 The MIDI files here are editable arrangements. The game plays stereo Vorbis
-loops in [game/audio/music](../game/audio/music). All twelve loops share the
+loops in [game/audio/music](../game/audio/music). All fourteen loops share the
 Music volume control. A short piano cue takes the foreground for the bus
 memory and skyline. The flat falls quiet before the late call.
 
@@ -13,15 +13,23 @@ memory and skyline. The flat falls quiet before the late call.
 | 0:36 | [City](city.mid) | The walk home | Clarinet, guitar and bass |
 | 0:48 | [Harbour](harbour.mid) | Greyhallow quay | Accordion and flute |
 | 1:00 | [Inquiry](inquiry.mid) | Marsh | Plucked strings and clarinet |
-| 1:12 | [Battle](battle.mid) | Encounters | Wick's melody in a faster arrangement |
+| 1:12 | [Battle](battle.mid) | Wild creatures, sparring and everyday fights | Wick's melody in a faster arrangement |
 | 1:24 | [Farewell](farewell.mid) | Return, churchyard and chapel | Ada's theme in B minor |
+
+Two more play in serious fights. A fight names its piece with `music` in
+`game/data/battles.json`, and Battle plays when it doesn't.
+
+| MIDI | Fights | Built on |
+| --- | --- | --- |
+| [Behind the Gate](gate.mid) | Pike, the Marsh Road driver and the Chapter 7 handlers | Harbour's accordion over 3 + 3 + 2, cut short each time. A piano finishes the family motif in the quiet middle |
+| [Against the Tide](tide.mid) | The foreman and Coyle | Harbour's opening with its first note flattened, over a 12/8 stomp. The horns answer with the true motif, F# A E D |
 
 Three short pieces play once when a fight is settled:
 
 | MIDI | When | Built on |
 | --- | --- | --- |
 | [Win](win.mid) | Most fights | The family motif, F# A E D, at a trot |
-| [Big win](win_big.mid) | Pike | The same motif on the horn, slower, with the strings under it |
+| [Big win](win_big.mid) | Pike and Coyle | The same motif on the horn, slower, with the strings under it |
 | [New friend](friend.mid) | After befriending | The first two bars of Wick's waltz |
 
 ## Rebuilding
@@ -55,4 +63,4 @@ and sets a fixed gain per track to preserve phrase dynamics.
 
 The [recording credits](recordings.txt) include source links, edits and
 license details. These four tracks ship as Ogg files and are independent
-of the MIDI renderer. The eight original themes remain in the game.
+of the MIDI renderer. The ten original themes remain in the game.

@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Music for the serious fights | 21 December 2026
+
+One tune played in all 33 fights. Astra and Opus each wrote a rough boss theme and Vic kept both. Astra's Behind the Gate plays for Pike, the Marsh Road driver and the Chapter 7 handlers, and Opus's Against the Tide for the foreman and Coyle. Everything else keeps the battle tune. A fight names its piece with `music` in `battles.json`. See the [score notes](../music/README.md).
+
 ## Rook's notebook at the star | 21 December 2026
 
 On the marsh, Rook kneels with the notebook open. Wick nudges Rook's wrist, the notebook changes hands and the free one cups Wick's chin. Astra painted the two frames over `pose_kneel`, so only the arms move. See the [reference and prompt](../art/reference/acting/rook/notebook.md).
