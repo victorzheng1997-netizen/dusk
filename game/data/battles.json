@@ -297,7 +297,7 @@
     "enemies": [
       {"species": "briarhound", "level": 19, "keeps_up": {"past": 17, "most": 2}, "health": 1.45, "might": 0.92, "guard": 4, "plans": {"lunge": 4, "thornbound": 4, "low_growl": 2}, "habits": ["focus_exposed"]},
       {"species": "fenlure", "level": 18, "keeps_up": {"past": 17, "most": 1}, "health": 1.38, "might": 0.92, "guard": 3, "plans": {"brine_spray": 4, "marsh_snare": 4, "low_growl": 2}, "habits": ["focus_exposed"]}],
-    "helper": {"every": 2, "bonus": 1.6, "sign": "Coyle is directing both creatures onto one target.", "say": ["coyle", "Both of you. That one!", "Keep on them!", "Don't let them up!"]},
+    "helper": {"every": 2, "bonus": 1.7, "sign": "Coyle is directing both creatures onto one target.", "say": ["coyle", "Both of you. That one!", "Keep on them!", "Don't let them up!"]},
     "arena": "lad_quay", "opponent": "coyle", "bust": "coyle_neutral", "win": "win_big",
     "remarks": [
       {"when": "start", "say": "Put the books back in the cab."},

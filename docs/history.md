@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Coyle's creatures split up after a faint | 21 December 2026
+
+When a friend faints against Coyle, his creatures no longer both turn on the survivor. They split up, or go for the newcomer if he gives an order, and the order hits a little harder. A casual player with Crumb and Brim along now wins first time 82% of the time, up from 72%. The other parties hold steady. See the [balance report](battle/campaign-balance.md#coyle-after-a-faint--21-december-2026).
+
 ## Creature calls and a second investigation tune | 21 December 2026
 
 All 19 species have a call, cut from real animals: a heron for Reedveil, a hedgehog for Cindermoor, a goat for Cairnram. The other side calls as a fight opens and Rook's first friend answers. See the [sources and edits](audio/calls.md). From Chapter 5 on, Astra's What We Knew replaces Inquiry wherever Rook works on the case, including the council hearing. See the [score notes](../music/README.md).

@@ -227,3 +227,27 @@ func test_finales_keep_up_with_wick():
 				T.eq(r.units["e%d" % i].c.level, levels[i][n], "%s, creature %d against Wick at %d" % [id, i, wicks[n]])
 	var pike := BattleRules.create(GameData.battle("pike"), [Creature.create("wick", 30)], 3)
 	T.eq(pike.units.e0.c.level, int(GameData.battle("pike").enemies[0].level), "nobody else does")
+
+
+## After a faint his creatures split between the survivor and whoever steps in,
+## unless he gives an order, which goes at the newcomer.
+func test_coyles_creatures_split_up_after_a_faint():
+	for ordered in [false, true]:
+		var newcomer := 0
+		var aimed := 0
+		for s in 60:
+			var r := BattleRules.create(GameData.battle("cost_coyle"), _expanded_party(), s)
+			r.units[r.field[1]].hp = 0
+			r.round_no = 1 if ordered else 2
+			r._new_round([])
+			T.eq(r.helping, ordered)
+			T.eq(r.empty_places, [1])
+			for foe: BattleRules.Unit in r.foes():
+				for p: Dictionary in foe.plans:
+					if int(p.place) >= 0:
+						aimed += 1
+						newcomer += int(int(p.place) == 1)
+		if ordered:
+			T.eq(newcomer, aimed, "his order goes at whoever steps in")
+		else:
+			T.ok(newcomer > aimed * 0.3 and newcomer < aimed * 0.7, "%d of %d went at the newcomer" % [newcomer, aimed])

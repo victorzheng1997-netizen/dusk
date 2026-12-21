@@ -54,7 +54,7 @@ The two rescues are now about level for the party the story gives, with the crew
 ## Still open
 
 1. **Players who do every fight.** Answered on 21 December, below.
-2. **Coyle with Crumb and Brim** is the hardest finale at 72%. The planner still always wins it.
+2. **Coyle with Crumb and Brim.** Answered on 21 December, at the end.
 3. The casual player has every clue Confront needs, except at the van. The tool doesn't use Call, choose moves or change traits.
 
 ## Finales that keep up | 21 December 2026
@@ -73,3 +73,20 @@ First try wins, resting, 1,000 playthroughs a row:
 Twelve more runs covered players in between, 400 playthroughs a row, with Wick at 17, 18 and 19 and different friends along. Each did at least as well as the same friends without the extra fights.
 
 Two stronger versions were dropped. Starting the foreman at Wick 17 took a player with one optional match from 91% to 73%, below someone who skipped everything. Two levels on both of Coyle's creatures left a player who had done every fight no better off than one who hadn't.
+
+## Coyle after a faint | 21 December 2026
+
+When a friend fell, both of Coyle's creatures went for the one still standing, so one faint often brought the next. Crumb is weak to all of their attacks, so that party suffered most. Now each creature picks between the survivor and whoever steps in. If Coyle gives an order that round, both go at the newcomer, so his sign stays true. His order makes hits 70% harder, up from 60%, to keep the fight from getting easier for a masher with the story party. The rule is part of the `focus_exposed` habit, which only his two creatures have.
+
+First try wins against Coyle, resting, 1,000 playthroughs a row:
+
+| Party | Casual | Masher |
+|---|---|---|
+| Wick, Gull, Crumb and Brim | 72% to 82% | 28% to 39% |
+| Wick, Gull and Tug, story fights only | 86% to 86% | 45% to 39% |
+| Wick, Gull, Tug and Moss | 88% to 88% | 41% to 48% |
+| Wick, Gull, Brim and Reed | 81% to 84% | 30% to 40% |
+| Wick and Gull | 73% to 74% | 27% to 23% |
+| Every fight done | 94% to 94% | 86% to 88% |
+
+Wick and Gull alone are now the hardest party for him, but only for a player who leaves Tug behind. Dropping his order for a round after a faint was also tried, and made the fight too easy for a masher with the story party.

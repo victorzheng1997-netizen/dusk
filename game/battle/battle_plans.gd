@@ -15,7 +15,8 @@ const PICKS_ON_WEAKER := 0.4
 ##   "covers_partner": raises guard to cover a living partner when neither is
 ##     braced yet.
 ##   "focus_exposed": locks aimed moves onto an exposed friend, or the weaker
-##     friend when the owner is directing an order.
+##     friend when the owner is directing an order. When a friend has just
+##     fallen, an order goes at whoever steps in, and otherwise they split up.
 static func choose(u: BattleRules.Unit, r: BattleRules) -> Array:
 	var out := []
 	var aim := _focus_target(r) if "focus_exposed" in u.habits else -1
@@ -92,6 +93,10 @@ static func _focus_target(r: BattleRules) -> int:
 	var up := range(r.field.size()).filter(func(i): return r.units[r.field[i]].up())
 	if up.is_empty():
 		return -1
+	# Someone fell and a friend is about to step in. An order goes at the
+	# newcomer. Otherwise they split up, so one faint doesn't bring the next.
+	if not r.empty_places.is_empty():
+		return r.empty_places[0] if r.helping else r.rng.randi_range(0, r.field.size() - 1)
 	var exposed := up.filter(func(i): return r.units[r.field[i]].exposed > 0)
 	if exposed.size() == 1:
 		return exposed[0]
