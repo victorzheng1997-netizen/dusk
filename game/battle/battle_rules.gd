@@ -244,7 +244,7 @@ static func create(battle: Dictionary, party: Array, rng_seed: int, resting := [
 		var u := Unit.new()
 		u.id = "e%d" % i
 		u.foe = true
-		u.c = Creature.create(d.species, _wicks_level(party) if r.spar else int(d.level))
+		u.c = Creature.create(d.species, _wicks_level(party) if r.spar else _keeping_up(d, party))
 		u.top = roundi(u.c.max_hp() * float(d.get("health", 1.0)) * endurance * (SPAR_HEALTH if outnumbered else 1.0))
 		u.hp = u.top
 		u.full_guard = int(d.get("guard", 3))
@@ -268,6 +268,14 @@ static func _wicks_level(party: Array) -> int:
 		if c.species_id == "wick":
 			return c.level
 	return party[0].level
+
+
+## Some creatures gain a level for each one Wick has past the story's, up to a
+## limit, so doing every other fight helps in a finale without settling it.
+static func _keeping_up(d: Dictionary, party: Array) -> int:
+	if not d.has("keeps_up"):
+		return int(d.level)
+	return int(d.level) + clampi(_wicks_level(party) - int(d.keeps_up.past), 0, int(d.keeps_up.most))
 
 
 ## What a fight pays everyone travelling with Rook, however many were in it.

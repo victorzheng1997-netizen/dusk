@@ -269,8 +269,8 @@
   "cost_foreman": {
     "withdraw": true, "chapter": 7, "reward": 723,
     "enemies": [
-      {"species": "roseshore", "level": 19, "health": 1.45, "might": 1.15, "guard": 4, "plans": {"brine_spray": 4, "lunge": 3, "shell_up": 4}, "habits": ["covers_partner"]},
-      {"species": "cindermoor", "level": 19, "health": 1.45, "might": 1.15, "guard": 4, "plans": {"ember_flick": 4, "bramble_rush": 3, "smouldercoat": 4}, "habits": ["covers_partner"]}],
+      {"species": "roseshore", "level": 19, "keeps_up": {"past": 17, "most": 2}, "health": 1.45, "might": 1.15, "guard": 4, "plans": {"brine_spray": 4, "lunge": 3, "shell_up": 4}, "habits": ["covers_partner"]},
+      {"species": "cindermoor", "level": 19, "keeps_up": {"past": 17, "most": 2}, "health": 1.45, "might": 1.15, "guard": 4, "plans": {"ember_flick": 4, "bramble_rush": 3, "smouldercoat": 4}, "habits": ["covers_partner"]}],
     "arena": "pike", "opponent": "foreman", "bust": "foreman_neutral",
     "remarks": [
       {"when": "start", "say": "Shut the gate behind me."},
@@ -289,8 +289,8 @@
   "cost_coyle": {
     "withdraw": true, "chapter": 7,
     "enemies": [
-      {"species": "briarhound", "level": 19, "health": 1.45, "might": 0.92, "guard": 4, "plans": {"lunge": 4, "thornbound": 4, "low_growl": 2}, "habits": ["focus_exposed"]},
-      {"species": "fenlure", "level": 18, "health": 1.38, "might": 0.92, "guard": 3, "plans": {"brine_spray": 4, "marsh_snare": 4, "low_growl": 2}, "habits": ["focus_exposed"]}],
+      {"species": "briarhound", "level": 19, "keeps_up": {"past": 17, "most": 2}, "health": 1.45, "might": 0.92, "guard": 4, "plans": {"lunge": 4, "thornbound": 4, "low_growl": 2}, "habits": ["focus_exposed"]},
+      {"species": "fenlure", "level": 18, "keeps_up": {"past": 17, "most": 1}, "health": 1.38, "might": 0.92, "guard": 3, "plans": {"brine_spray": 4, "marsh_snare": 4, "low_growl": 2}, "habits": ["focus_exposed"]}],
     "helper": {"every": 2, "bonus": 1.6, "sign": "Coyle is directing both creatures onto one target.", "say": ["coyle", "Both of you. That one!", "Keep on them!", "Don't let them up!"]},
     "arena": "lad_quay", "opponent": "coyle", "bust": "coyle_neutral", "win": "win_big",
     "remarks": [

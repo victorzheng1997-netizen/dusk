@@ -210,3 +210,20 @@ func test_coyles_order_hits_hard_until_confront_stops_it():
 	r.act("rook", "confront", "none")
 	var plain: int = r.hit(foe, "lunge", r.units.p1).amount
 	T.ok(ordered >= plain * 1.5, "%d with the order, %d without" % [ordered, plain])
+
+
+## Each finale meets the story party as written, and a Wick who did every fight a
+## few levels up, but never beyond that.
+func test_finales_keep_up_with_wick():
+	for id: String in ["cost_coyle", "cost_foreman"]:
+		# What each creature stands at against Wick at 15, 17, 18, 19 and 24.
+		var levels: Array = {"cost_coyle": [[19, 19, 20, 21, 21], [18, 18, 19, 19, 19]],
+			"cost_foreman": [[19, 19, 20, 21, 21], [19, 19, 20, 21, 21]]}[id]
+		var wicks := [15, 17, 18, 19, 24]
+		for n in wicks.size():
+			# Gull leads, so the fight has to look for Wick.
+			var r := BattleRules.create(GameData.battle(id), [Creature.create("gull", 12), Creature.create("wick", wicks[n])], 3)
+			for i in levels.size():
+				T.eq(r.units["e%d" % i].c.level, levels[i][n], "%s, creature %d against Wick at %d" % [id, i, wicks[n]])
+	var pike := BattleRules.create(GameData.battle("pike"), [Creature.create("wick", 30)], 3)
+	T.eq(pike.units.e0.c.level, int(GameData.battle("pike").enemies[0].level), "nobody else does")

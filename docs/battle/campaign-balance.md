@@ -53,6 +53,23 @@ The two rescues are now about level for the party the story gives, with the crew
 
 ## Still open
 
-1. **Players who do every fight.** Wick reaches Chapter 7 at level 19 instead of 15 and every simulated player wins both finales first time. That is within 15 points of the casual target, the limit in [progression.md](progression.md#balance-gates), but mashing works too. Coyle's pair at level 21 would give this party 80% casual and 45% masher (200 playthroughs). That means enemies whose level follows Wick's, as practice bouts do, so it needs Vic's yes.
+1. **Players who do every fight.** Answered on 21 December, below.
 2. **Coyle with Crumb and Brim** is the hardest finale at 72%. The planner still always wins it.
 3. The casual player has every clue Confront needs, except at the van. The tool doesn't use Call, choose moves or change traits.
+
+## Finales that keep up | 21 December 2026
+
+Wick reaches the finales at level 16 on the story route and 19 after every fight. Coyle's and the foreman's creatures now gain a level when Wick arrives at 18 and another at 19. Fenlure stops at one. Nothing changes at 17 or below, and nobody else in the story does this. In `battles.json` it is `"keeps_up": {"past": 17, "most": 2}` on each creature.
+
+First try wins, resting, 1,000 playthroughs a row:
+
+| Fight | Party | Casual | Masher |
+|---|---|---|---|
+| Coyle | Every fight done | 100% to 95% | 100% to 86% |
+| Foreman | Every fight done | 100% to 98% | 100% to 93% |
+| Coyle | Story fights only | 86%, unchanged | 45%, unchanged |
+| Foreman | Story fights only | 87%, unchanged | 48%, unchanged |
+
+Twelve more runs covered players in between, 400 playthroughs a row, with Wick at 17, 18 and 19 and different friends along. Each did at least as well as the same friends without the extra fights.
+
+Two stronger versions were dropped. Starting the foreman at Wick 17 took a player with one optional match from 91% to 73%, below someone who skipped everything. Two levels on both of Coyle's creatures left a player who had done every fight no better off than one who hadn't.
