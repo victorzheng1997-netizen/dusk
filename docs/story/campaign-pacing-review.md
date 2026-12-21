@@ -54,5 +54,5 @@ Opus read every line two bot players were shown from New Game to Home. One had e
 
 **Waiting for Vic's playtest**
 
-* Pike at the cannery gate runs to 39 boxes without a choice for a player who found everything, and 27 on a direct route. If it drags, shorten the argument about the desk first. Keep the scene moving once Pike admits Coyle can hear them.
+* After “Show Pike the saw marks”, the [gate scene](../../game/story/cannery.dlg#L50) now takes 19 boxes on the direct route (was 27) and 27 with all the evidence (was 39). Both counts include Wick learning Behind Me. Try the full route first. Does the change in Pike’s face between “I am” and “I'm supposed to be” have time to register before the chair scrapes?
 * The Records phone call and Kit's return to the cottage each run to about 29 boxes.

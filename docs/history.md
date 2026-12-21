@@ -2,6 +2,14 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Clover's portrait | 20 December 2026
+
+Clover has a painted bust and a small portrait. The bust shows in the party book and battle menu, and the small one in the case file. Astra painted two and Vic picked A, the upright one. See the [comparison and prompt](../art/reference/portraits/clover_ab.md).
+
+## Pike at the cannery gate | 20 December 2026
+
+Rook now asks who's on the desk as soon as Pike says Coyle can hear them. The saw marks, cottage drawer and time cards take fewer exchanges. Ferris's torn page still gets its full exchange. From the saw marks choice to the fight, the direct route fell from 27 boxes to 19 and the full investigation from 39 to 27.
+
 ## Cold read of the campaign | 20 December 2026
 
 Opus read both rescue routes from New Game to Home as the player sees them. Rook now tells Kit why Nell’s death would hurt Sam, and the case file keeps the evidence for the vote. Astra advised on the open questions and Vic approved the answers. The funeral moves to Sunday, Rook asks Joss about Ada, and Ada's note no longer promises an object. See the [review](story/campaign-pacing-review.md#cold-read-after-the-revision--20-december-2026).
