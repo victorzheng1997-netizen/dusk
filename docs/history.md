@@ -2,6 +2,16 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## The rest of the visual review | 22 December 2026
+
+Motion in fights, and the whole prologue at reading pace. The Pike fight, the four newest learned moves, the older bold ones and three more rehearsed fights all read well, and nothing there needed changing. Every faulty moment was in the prologue.
+
+- **The goodbye at the bus.** Ada walks back for the photo and in again. She used to glide on still feet.
+- **Ada's kitchen.** Six-year-old Rook walks over to the wool instead of appearing beside it. The Sootmouse hops out. Ada takes steps to reach Rook.
+- **Sitting with the puppy**, under the table and by the bed at Laundry Row. Rook walks to the spot, then sits.
+- **Finding Mr Dunmore.** The picture cuts round behind the advert. The shelter used to vanish in a wide shot.
+- `test_prologue_steps.gd` holds Ada's steps at the bus. In the rehearsal Rook still jumps to the teapot in part 2, because the autopilot cancels the walk. It doesn't happen in play.
+
 ## Walks for six scenes, and a pause for a lost controller | 22 December 2026
 
 - **Six scenes.** People now walk to their marks in `light_posters`, `knew_grace`, `light_finish` and `paper_safe_trip`. `walk_to` in `harbour_acting.gd` takes them round anyone in the way. A new pose or the end of the scene puts them on the mark.
@@ -21,7 +31,7 @@ A shorter look at what the review of 21 December left out: motion, skipping, con
 - **Croft's scene.** The ward rota hung behind Rook's head and looked tucked into the hat. It's on the back wall now. Kit lowers their hand once Croft has the papers.
 - **Wick trots over** when a scene starts with her further than a step from Rook. She used to slide there in 0.32 seconds from any distance (`_pair` in `harbour_acting.gd`).
 - **Menus.** The field guide's unread marks end with the rule instead of running off the book. The save card names the place once, unless the last save was somewhere else.
-- **Still to do.** People jumped to their marks in full view in six scenes (fixed the same day, above). Motion in fights and the prologue at reading pace weren't checked.
+- **Still to do.** People jumped to their marks in full view in six scenes (fixed the same day, above). Motion in fights and the prologue at reading pace weren't checked (done the same day, above).
 
 ## Chapter select and auto-advance | 22 December 2026
 

@@ -994,7 +994,9 @@ func _on_pose(actor: String, what: String) -> void:
 			r.velocity = Vector3.ZERO
 			r.position = Vector3(6.35, 0, 10.35)
 			_pose(r, "crouch", "left")
-			_close_up(Vector3(5.7, 0.45, 10.4), 20, 17)
+			r.reset_physics_interpolation()
+			# Cut round behind the panel, so nobody sees the shelter vanish.
+			room.rig.cut_story(Vector3(5.7, 0.45, 10.4), 20, 17)
 		"dunmore_wakes":
 			_frame(props.Dunmore, "awake")
 		"coat":
@@ -1280,7 +1282,7 @@ func _sit_still(spot: Trigger, seat: Vector3, tip: String, steps := 4, past := V
 			sitting = true
 			quiet = 0.0
 			r.velocity = Vector3.ZERO
-			await _slide(r, seat, 0.2)
+			await _go_and_sit(r, seat)
 			_pose(r, "tap", "right")
 			to = r.position + Vector3(0.42, 0, 0.06)
 			from = pup.position.lerp(home, 0.0)
@@ -1492,9 +1494,11 @@ func _npc(id: String, frames: String, at: Vector3, look: String) -> Npc:
 	return n
 
 
-func _slide(who: Node3D, to: Vector3, time: float) -> void:
+## The seat can be over a metre from where the player stood to choose it.
+func _go_and_sit(who: Walker, seat: Vector3) -> void:
+	_pose(who, "", "")
 	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	t.tween_property(who, "position", to, time).set_trans(Tween.TRANS_SINE)
+	who.stroll(t, seat, maxf(0.2, who.position.distance_to(seat) / who.walk_speed))
 	_sliding = t
 	await t.finished
 

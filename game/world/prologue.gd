@@ -522,13 +522,13 @@ func _frames(t: Tween, who: Sprite3D, frames: Array) -> void:
 		t.tween_interval(f[1])
 
 
-## Two short steps. Ada has no walk cycle in this scene.
+## Two short steps, facing Rook the whole way. Backing off runs the walk in reverse.
 func _step(t: Tween, who: Sprite3D, x: float) -> void:
 	var from := who.position.x
-	for i in 2:
-		t.tween_property(who, "position:x", lerpf(from, x, 0.5 * (i + 1)), 0.15).set_trans(Tween.TRANS_SINE)
-		t.parallel().tween_property(who, "position:y", WorldScale.px(2), 0.07)
-		t.parallel().tween_property(who, "position:y", 0.0, 0.08).set_delay(0.07)
+	for i in 4:
+		t.tween_callback(_look.bind(who, "walk_right_%d" % (3 - i if x > from else i), true))
+		t.tween_property(who, "position:x", lerpf(from, x, 0.25 * (i + 1)), 0.11)
+	t.tween_callback(_look.bind(who, "idle_right_0", true))
 
 
 ## Ada waves from the kerb while the bus goes. Then join the two inside.

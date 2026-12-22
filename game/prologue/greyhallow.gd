@@ -211,16 +211,29 @@ func _search() -> void:
 	stage.free()
 
 
+## Ada straightens, takes a couple of steps and bends to Rook again.
+func _ada_over(to: Vector3) -> void:
+	var t: Tween = d._begin_gesture()
+	d._steps(t, d.ada.position, to, 2, 0.6)
+	t.tween_callback(d._frame.bind(d.ada, "bend", true))
+
+
 func act(what: String) -> void:
 	var r := room.rook
 	match what:
 		"small_rook":
-			r.position = Vector3(-3.1, 0, 2.09)
-			d._pose(r, "tap", "left")
+			var t: Tween = d._begin_gesture()
+			d._pose(r, "", "")
+			r.stroll(t, Vector3(-3.1, 0, 2.09), 0.45)
+			t.tween_callback(d._pose.bind(r, "tap", "left"))
 			d._close_up(Vector3(-3.22, 0.33, 1.53), 25, 17)
 		"mouse_out":
 			var t: Tween = d._begin_gesture()
-			t.tween_property(mouse, "position", Vector3(-3.76, 0, 2.18), 1.12).set_trans(Tween.TRANS_SINE)
+			# Little hops, or it would glide across the boards.
+			var from := mouse.position
+			t.tween_method(func(w: float):
+				mouse.position = from.lerp(Vector3(-3.76, 0, 2.18), w) + Vector3.UP * absf(sin(w * PI * 6.0)) * d._px(2)
+			, 0.0, 1.0, 1.12)
 			t.tween_callback(d._frame.bind(mouse, "warm"))
 			t.tween_callback(d.tune.play)
 			# Lightning reaches the glass before the room fills with blue.
@@ -233,10 +246,10 @@ func act(what: String) -> void:
 			t.parallel().tween_property(d._air(), "ambient_light_energy", 0.55, 0.38).set_delay(0.15).from(1.45)
 		"sleeve":
 			d._pose(r, "reach", "right")
-			d._begin_gesture().tween_property(d.ada, "position", Vector3(-2.15, 0, 2.29), 0.28)
+			_ada_over(Vector3(-2.15, 0, 2.29))
 		"doze":
 			d._pose(r, "sleep", "left")
-			d._begin_gesture().tween_property(d.ada, "position", Vector3(-2.6, 0, 1.92), 0.55)
+			_ada_over(Vector3(-2.6, 0, 1.92))
 		"kit_pup":
 			d._frame(kit, "coach", true)
 			var t: Tween = d._begin_gesture()
