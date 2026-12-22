@@ -2,6 +2,13 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## The showcase runs to 21 December | 21 December 2026
+
+Vic asked for a video of how the game has changed, and for `showcase/` to catch up with it.
+
+- **The video.** `showcase/dusk-evolution.mp4` (1:51) shows the same walk, talk and fight in old versions of the game. Opus unpacked each version from git and filmed it again.
+- **The page.** `showcase/index.html` has new stills from 15 to 21 December and a section on the later chapters. Pictures that said "Today" now have real dates. The old pictures all stay.
+
 ## Faces for the vet, Lane, the driver, the carer and Coyle | 21 December 2026
 
 Five people with real scenes still spoke every line with one face. Astra painted seven more, and 31 lines now use them. No words changed.
