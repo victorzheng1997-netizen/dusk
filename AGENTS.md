@@ -72,6 +72,13 @@ to every agent. Who has done what is in the credits in `README.md`.
   `Co-Authored-By: GPT-6.3 Astra (OpenAI Codex) <noreply@openai.com>`. New models or
   third-party assets also get a line in `CREDITS.md`.
 
+## Small fixes
+
+- First check that the problem shows in normal play. If it doesn't, say so and
+  stop there.
+- Then run only the tests the fix affects. The checks before a push or an app
+  rebuild still apply.
+
 ## Speed work
 
 - Find what is slow before changing anything.
