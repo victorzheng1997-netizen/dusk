@@ -282,6 +282,12 @@ CONTRACT["chars/kit_mum"] = {"pose_seated": (128, 128)}
 CONTRACT["chars/rook"]["pose_hearing"] = (128, 128)
 CONTRACT["chars/kit"].update(dict.fromkeys(("pose_take", "pose_wave", "pose_unlock", "pose_dial"), (128, 128)))
 CONTRACT["chars/w42"] = dict.fromkeys(("pose_rest", "pose_step", "pose_tug"), (96, 96))
+for who in ("croft", "driver", "coyle", "handler", "foster", "grace"):
+    CONTRACT["chars/" + who].update({f"walk_right_{i}": (128, 128) for i in range(4)})
+for who in ("pike", "ferris"):  # Only ever seen walking away.
+    CONTRACT["chars/" + who].update({f"walk_up_{i}": (128, 128) for i in range(4)})
+for who in ("kit", "pike"):
+    CONTRACT["chars/" + who]["pose_phone"] = (128, 128)
 CONTRACT["props"].update(travel_carrier=(80, 72), tea_pair=(56, 24))
 
 

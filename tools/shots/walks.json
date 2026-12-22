@@ -1,0 +1,25 @@
+{"shots":[
+{"name":"pike","beat":0.25,"steps":[
+ {"set_flags":["intro_done","lad_gone","service_done","gate_open","marsh_arrived","gull_befriended","quay_steps_searched","ded_shift","pair_lesson","switch_hint_seen"]},
+ {"teleport":[23,-0.5]},{"face":"marsh_path"},{"door":"marsh"},{"teleport":[29,2]},{"face":"works_path"},{"door":"cannery"},
+ {"teleport":[-1.65,1]},{"face":"pike"},{"dialogue":"pike_exit"},{"talk":true},{"wait":1.6}]},
+{"name":"ferris","beat":0.25,"steps":[
+ {"set_flags":["intro_done","lad_gone","service_done","marsh_arrived","gull_befriended","quay_steps_searched","marsh_gate_won","pair_lesson","switch_hint_seen"]},
+ {"teleport":[23,-0.5]},{"face":"marsh_path"},{"door":"marsh"},{"teleport":[16.8,2]},{"face":"ferris"},{"dialogue":"ferris"},{"talk":true},{"choose":0},{"talk":true},{"wait":2.0}]},
+{"name":"driver","beat":0.25,"steps":[
+ {"set_flags":["intro_done","lad_gone","service_done","gate_open","marsh_arrived","gull_befriended","quay_steps_searched","chapter1_complete","ded_payoff","ring_won","report_first","fund_request","paper_walkable","paper_walk_home","paper_slept","paper_morning","records_next","at_records","counter_ready","paper_records","ward_lead","dispatch_heard","dispatch_copy","kennel_lead","kennels_next","paper_kennel","book_open","sale_recorded","sheet_open","marsh_lead","pair_lesson","switch_hint_seen"]},
+ {"party":["wick","gull"]},
+ {"teleport":[23,-0.5]},{"face":"marsh_path"},{"door":"marsh"},{"teleport":[-2,-6.1]},{"face":"marsh_road"},{"door":"marsh_road"},
+ {"teleport":[5.4,-0.4]},{"face":"paper_driver"},{"dialogue":"paper_road_fight"},{"talk":true},{"battle":["leave"],"beat":0.8,"text_time":0.5}]},
+{"name":"friday","beat":0.4,"steps":[
+ {"set_flags":["intro_done","lad_gone","service_done","gull_befriended","pair_lesson","chapter1_complete","ded_payoff","ring_won","report_first","fund_request","paper_walkable","paper_walk_home","paper_slept","paper_morning","records_next","at_records","counter_ready","paper_records","ward_lead","dispatch_heard","dispatch_copy","kennel_lead","kennels_next","paper_kennel","book_open","sale_recorded","sheet_open","marsh_lead"]},
+ {"teleport":[14.6,-4.1]},{"face":"kennel_drive"},{"door":"kennels"},{"wait":0.4},{"dialogue":"trust_morning"},{"talk":true}]},
+{"name":"croft_and_grace","beat":0.2,"steps":[
+ {"set_flags":["intro_done","lad_gone","service_done","gate_open","marsh_arrived","gull_befriended","quay_steps_searched","pair_lesson","switch_hint_seen"]},
+ {"teleport":[23,-0.5]},{"face":"marsh_path"},{"door":"marsh"},{"teleport":[29,2]},{"face":"works_path"},{"door":"cannery"},
+ {"dialogue":"knew_croft"},{"talk":true},{"choose":0},{"talk":true},{"choose":0},{"talk":true},{"close":"any"}]},
+{"name":"grace_gate","beat":0.2,"steps":[
+ {"set_flags":["intro_done","lad_gone","service_done","gate_open","marsh_arrived","gull_befriended","quay_steps_searched","pair_lesson","switch_hint_seen","knew_account"]},
+ {"teleport":[23,-0.5]},{"face":"marsh_path"},{"door":"marsh"},{"teleport":[29,2]},{"face":"works_path"},{"door":"cannery"},
+ {"dialogue":"knew_walk"},{"talk":true},{"choose":0},{"talk":true},{"choose":0},{"talk":true}]}
+]}

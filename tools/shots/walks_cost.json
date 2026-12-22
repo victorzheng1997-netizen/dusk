@@ -1,0 +1,15 @@
+{"shots":[
+{"name":"handler_crew","beat":0.25,"steps":[
+ {"set_flags": ["quay_steps_searched", "pair_lesson", "switch_hint_seen"]},
+ {"party": ["wick", "gull", "breakwater"]},
+ {"teleport": [23, -0.5]},
+ {"face": "marsh_path"},
+ {"door": "marsh"},
+ {"teleport": [29, 2]},
+ {"face": "works_path"},
+ {"door": "cannery"},
+ {"teleport": [-0.6, 0.8]},
+ {"dialogue": "cost_engage"},
+ {"talk": true},
+ {"battle": ["leave"], "beat": 0.8, "text_time": 0.5}]}
+]}

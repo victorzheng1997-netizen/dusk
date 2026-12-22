@@ -2,6 +2,13 @@ extends Node3D
 ## One painted receiver follows the hand, with a cord hanging from its mouthpiece.
 ## The two phones have different plugs, cord lengths and resting surfaces.
 
+## Rook's phone poses are painted holding the receiver. This is its mouthpiece,
+## in painted pixels from Rook's feet, facing right.
+const MOUTH := {"phone": Vector2(13, 71), "phone_sit": Vector2(5, 44)}
+
+## Whoever answers it, once their poses hold the receiver themselves.
+var holder: Walker
+var _handle: Sprite3D
 var _cord: Array[MeshInstance3D] = []
 var _socket: Vector3
 var _desk: bool
@@ -24,6 +31,7 @@ func _init(key: String, socket: Vector3, desk: bool) -> void:
 	# The eight painted rows sit in the centre of the 32 by 24 canvas.
 	handle.offset = Vector2.ZERO
 	add_child(handle)
+	_handle = handle
 	var rubber := StandardMaterial3D.new()
 	rubber.albedo_color = Color("#443748" if desk else "#54566F")
 	rubber.roughness = 0.8
@@ -46,6 +54,11 @@ func move_socket(at: Vector3) -> void:
 
 func hang(off_hook: bool) -> void:
 	var to := to_global(Vector3(0.13 if _desk else -0.13, -0.055, 0))
+	var in_hand := off_hook and is_instance_valid(holder) and MOUTH.has(holder.pose)
+	_handle.visible = not in_hand
+	if in_hand:
+		var mouth: Vector2 = MOUTH[holder.pose]
+		to = holder.global_position + Vector3(WorldScale.px(-mouth.x if holder._sprite.flip_h else mouth.x), WorldScale.px(mouth.y), 0.1)
 	var slack := 1.5 if off_hook else 0.25
 	if _desk:
 		slack = clampf(1.05 - _socket.distance_to(to) * 0.12, 0.52, 0.82) if off_hook else 0.06

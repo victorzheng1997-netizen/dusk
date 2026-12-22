@@ -624,7 +624,7 @@ func _story_action(cue: String) -> void:
 				wick.input_override = Vector2.ZERO
 				wick.face_toward(kit.position)
 				var walk := acting._track(wick)
-				walk.tween_property(wick, "position", target, 0.65)
+				wick.stroll(walk, target, 0.65)
 				walk.tween_callback(wick.set_pose.bind("chin"))
 				acting._close_up(Vector3(6.12,0.4,-1.42), 23, 12)
 		"mouse_rest", "mouse_awake":

@@ -328,7 +328,7 @@ static func pose(room: Harbour, cue: String) -> void:
 			room.wick.position = room.rook.position + Vector3(0.93, 0, 0.1)
 		"return":
 			var back := room.acting._track(room.wick)
-			back.tween_property(room.wick, "position:x", BENCH.x + 0.16, 0.5)
+			room.wick.stroll(back, Vector3(BENCH.x + 0.16, room.wick.position.y, room.wick.position.z), 0.5)
 			back.tween_callback(room.wick.set_pose.bind("sit"))
 		"dusk":
 			Shot._frame(room, BENCH + Vector3(0, 0, 4.55), 29, 24, false)
@@ -367,7 +367,9 @@ static func pose(room: Harbour, cue: String) -> void:
 			if not grace:
 				return
 			grace.set_pose("look")
-			grace.create_tween().tween_property(grace, "position:x", BENCH.x + 0.12, 0.45)
+			var step := grace.create_tween()
+			grace.stroll(step, Vector3(BENCH.x + 0.12, grace.position.y, grace.position.z), 0.6)
+			step.tween_callback(grace.set_pose.bind("look"))
 		"note":
 			var stage := Stage._ensure_stage(room)
 			var promise := stage.get_node_or_null("Promise") as Sprite3D

@@ -566,16 +566,15 @@ func test_the_whole_chapter_on_its_maps():
 	await _play(h, [])
 	T.ok(Game.state.has_flag("sat_stair"))
 	var handset := h.get_node("World/PaperScenery/DeskReceiver") as Sprite3D
-	var cradle := handset.transform
 	T.ok(_use(h, "paper_phone"))
 	for i in 6:
 		if h.rook.pose == "phone":
 			break
 		h.dialogue.advance()
 	T.eq(h.rook.pose, "phone")
-	T.ok(handset.position.distance_to(h.rook.position + Vector3.UP * 1.28) < 0.3)
+	T.ok(not handset.visible, "in the hand, not on the cradle")
 	await _play(h, ["view_collar"])
-	T.ok(handset.transform.is_equal_approx(cradle), "the receiver returns to its cradle")
+	T.ok(handset.visible and h.rook.pose != "phone", "the receiver returns to its cradle")
 	T.ok(Game.state.has_flag("kit_home_next") and Game.state.has_flag("paper_evening"))
 	T.ok(not h.find_npc("paper_kit").visible)
 	# Kit's mum, then the staff gate and the end card.

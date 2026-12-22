@@ -17,23 +17,13 @@ var dish: Sprite3D
 var pencil: Sprite3D
 var kit: Walker
 var receiver: Sprite3D
-var cradle: Transform3D
-var receiver_offset: Vector2
-var receiver_billboard: int
+var caller: Walker
 
 
 func restore_receiver() -> void:
 	if is_instance_valid(receiver):
-		if receiver.get_parent() == self:
-			receiver.hide()
-			receiver.queue_free()
-			receiver = null
-			return
-		receiver.transform = cradle
-		receiver.offset = receiver_offset
-		receiver.billboard = receiver_billboard
-		receiver.reset_physics_interpolation()
-		receiver = null
+		receiver.show()
+	receiver = null
 
 
 func _prop(tex: Texture2D, at: Vector3) -> Sprite3D:
@@ -95,25 +85,19 @@ func play(cue: String) -> void:
 				on_call = room.find_npc("cost_pike")
 			if not on_call:
 				return
-			side = 1.0 if on_call.facing == "right" else -1.0
-			if on_call == rook:
-				acting._hold(rook, "phone")
+			# The pose holds its own receiver, so the desk's is off its cradle.
+			acting._hold(on_call, "phone")
+			caller = on_call
 			if not receiver:
 				receiver = room.get_node_or_null("World/PaperScenery/DeskReceiver")
-				if not receiver:
-					receiver = _prop(preload("res://art/world/props/flat_handset.png"), on_call.position)
-				cradle = receiver.transform
-				receiver_offset = receiver.offset
-				receiver_billboard = receiver.billboard
-			receiver.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-			receiver.offset = Vector2.ZERO
-			var grip := Vector3(0.02 * side, 1.28, 0.13) if on_call == rook else Vector3(0.12 * side, 1.2, 0.16)
-			receiver.position = on_call.position + grip
-			receiver.rotation.z = deg_to_rad(-62 * side if on_call == rook else 62 * side)
-			receiver.reset_physics_interpolation()
+				if receiver:
+					receiver.hide()
 		"hang":
 			restore_receiver()
 			acting._hold(rook, "")
+			if is_instance_valid(caller):
+				acting._hold(caller, "")
+				caller = null
 		"pencil":
 			kit = room.find_npc("paper_kit")
 			acting._hold(rook, "ready")

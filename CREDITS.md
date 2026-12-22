@@ -59,6 +59,8 @@ listed here, people and models alike.
   companion scenes, the cannery script and dialogue regression tests.
   Prop acting and timing for Kit's key, Harrow's notes and Pike's report.
   The Chapter 4 Sootmouse's idea, sleeping pose and jumper, and Kit's side walk.
+  Walks for Croft, Pike, Ferris, the driver, Coyle, his handler, the foster
+  woman and Grace. Phone poses for Rook, Kit and Pike.
   Pip's design and final sprite poses, Kit and Pip's portraits,
   cottage reunion and dialogue tests.
   City rehearsal, family and bakery references, bread exchange and bus shelter staging.

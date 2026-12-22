@@ -185,6 +185,23 @@ func step_to(t: Tween, mark: Vector3) -> void:
 		position = Vector3(mark.x, position.y, mark.z))
 
 
+## Walk to `goal` (local) on the tween in `seconds`, taking as many steps as the
+## distance needs, then stand there facing the same way as before.
+func stroll(t: Tween, goal: Vector3, seconds: float) -> void:
+	var was := [facing, facing_vec]
+	var way := Vector2(goal.x - position.x, goal.z - position.z)
+	t.tween_callback(_face.bind(way))
+	t.tween_property(self, "position", goal, seconds).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_method(func(time: float):
+		_walk_time = time
+		_animate(0.0, walk_speed)
+	, 0.0, way.length() / walk_speed, seconds)
+	t.tween_callback(func():
+		facing = was[0]
+		facing_vec = was[1]
+		_animate(0.0, 0.0))
+
+
 ## Standing on the floor with a box's vertical edge inside the capsule by its
 ## safe margin, the physics reports an overlap with no contact to push from and
 ## refuses every move. Rook was stuck like that at the end of Ada's kitchen

@@ -68,6 +68,7 @@ func _follow() -> void:
 	else:
 		receiver.global_position = BASE + CRADLE + Vector3(0, absf(shake), 0)
 		receiver.rotation.z = -shake
+	receiver.holder = draft.room.rook if draft else null
 	receiver.hang(off_hook)
 	if carrying_lead:
 		var dog: Walker = draft.room.wick

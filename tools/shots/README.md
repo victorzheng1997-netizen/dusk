@@ -22,6 +22,12 @@ SHOOT_ARGS="--dev-flags=gull_befriended,lad_gone,chapter_six_done,cost_started" 
 SHOOT_ARGS="--dev-flags=gull_befriended,lad_gone,chapter_six_done,cost_started,cost_testimony,cost_timber,cost_told,cost_manifest,cost_finding,cost_pike,cost_decided,cost_van" tools/shoot.sh tools/shots/cost_slip.json build/cost-slip
 tools/shoot.sh tools/shots/cost_loft.json tools/shots/cost_practice.json build/cost-endings
 
+# Everyone the story walks across a scene, then the Chapter 7 fights
+tools/shoot.sh tools/shots/walks.json build/walks
+tools/shoot.sh tools/shots/phones.json build/phones
+SHOOT_ARGS="--dev-flags=gull_befriended,lad_gone,gate_open,marsh_arrived,chapter_six_done,cost_started,cost_testimony,cost_timber,cost_told,cost_manifest,cost_finding,cost_pike,cost_decided" tools/shoot.sh tools/shots/walks_cost.json build/walks-cost
+SHOOT_ARGS="--dev-flags=gull_befriended,lad_gone,gate_open,marsh_arrived,chapter_six_done,cost_started,cost_testimony,cost_timber,cost_told,cost_manifest,cost_finding,cost_pike,cost_decided,cost_van" tools/shoot.sh tools/shots/walks_slip.json build/walks-slip
+
 # Chapter 8. Council table, time cards and testimony.
 SHOOT_ARGS="--dev-flags=fund_request,chapter_two_done,chapter_three_done,chapter_four_done,chapter_five_done,chapter_six_done,chapter_seven_done,trust_signed,fire_started,gull_befriended,lad_gone,cost_started,cost_crew,cost_escaped,light_started,service_done,homecoming,ada_key" tools/shoot.sh tools/shots/last_light.json build/last-light
 

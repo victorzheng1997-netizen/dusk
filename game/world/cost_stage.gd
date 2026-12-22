@@ -191,12 +191,15 @@ static func pose(room: Harbour, cue: String) -> bool:
 			var stage := _ensure_stage(room)
 			for i in 2:
 				var at := SLIP + Vector3(1.26 if i == 0 else -0.64, 0, -0.62 if i == 0 else -0.12)
-				var officer := Knew._person_prop(stage, "Officer%d" % i, "driver" if i == 0 else "pike", at + Vector3(2.7,0,-0.6), true)
-				if i == 1:
+				# One walks down to Coyle. The other is already with Rook, back to us.
+				var from := at + (Vector3(2.1, 0, -0.3) if i == 0 else Vector3.ZERO)
+				var officer := Knew._person_prop(stage, "Officer%d" % i, "driver" if i == 0 else "pike", from, true)
+				if i == 0:
+					Knew.walk_prop(officer.create_tween(), officer.get_child(0), officer, "driver", at, 0.8)
+				else:
 					var uniform := officer.get_child(0) as Sprite3D
 					uniform.texture = preload("res://art/world/chars/pike/idle_up_0.png")
 					uniform.material_override = Walker.actor_material(uniform.texture, false)
-				officer.create_tween().tween_property(officer,"position",at,0.6 + i * 0.18)
 			Knew._frame(room, SLIP + Vector3(-0.7, 0.36, -0.65), 24, 17, false)
 		"books":
 			for i in 3:

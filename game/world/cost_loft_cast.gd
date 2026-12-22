@@ -59,11 +59,7 @@ func open_scene() -> void:
 	cloth.tween_property(blanket, "scale:x", 1.0, 1.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	cloth.tween_callback(_set_frame.bind(WOMAN, "pose_kneel", false))
 	_catch("b", 0.5)
-	var kit := _new_tween()
-	kit.tween_interval(1.15)
-	kit.tween_callback(_set_frame.bind("kit", "pose_stride_0", true))
-	kit.tween_property(actors.kit, "position", KIT_A, 0.75).set_trans(Tween.TRANS_SINE)
-	kit.tween_callback(_set_frame.bind("kit", "pose_take", true))
+	_walk_actor("kit", KIT_A, 0.75, "pose_take", true, 1.15, -6.0, false)
 	_catch("a", 2.15)
 
 
@@ -103,6 +99,12 @@ func _cue_nose() -> void:
 	back.tween_interval(0.25)
 	back.tween_property(actors.wick, "position", WICK_BACK, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	back.tween_callback(_set_frame.bind("wick", "pose_sit", false))
+	# She goes backwards, so her steps run backwards too.
+	var paws := _new_tween()
+	paws.tween_interval(0.25)
+	for i in 11:
+		paws.tween_callback(_set_frame.bind("wick", "walk_right_%d" % (3 - i % 4), false))
+		paws.tween_interval(0.1)
 	back.tween_callback(_resume_sit)
 
 
@@ -110,8 +112,7 @@ func _cue_foot() -> void:
 	_arrive_open()
 	actors.wick.position = WICK_BACK
 	# Let the pup pass behind Wick, then clear the blanket for its turns.
-	var aside := _new_tween()
-	aside.tween_property(actors.wick, "position", Vector3(0.03, 0, 0.82), 0.65).set_trans(Tween.TRANS_SINE)
+	_walk_actor("wick", Vector3(0.03, 0, 0.82), 0.65, "pose_sit", false, 0.0, -6.0, false)
 	var pup: Node3D = actors[PUP]
 	pup.visible = true
 	pup.position = DOOR_A + Vector3(-0.18, 0, 0.1)

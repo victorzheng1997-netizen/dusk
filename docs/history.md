@@ -2,6 +2,16 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Real walks for eight more people, and phones held properly | 21 December 2026
+
+Vic noticed Kit gliding, so Opus checked everyone the story moves. Eight people slid or shuffled on one or two frames. Astra painted each a four-frame walk: Croft, the Marsh Road driver, Coyle, his handler, the foster woman and Grace from the side, Pike and Ferris from behind.
+
+- **Fights.** Whoever stands behind a fight used to reach their place in under 0.7 seconds however far it was, so Coyle slid in at up to 11.5 metres a second. `_step_back` in `battle_stage.gd` walks them there at a brisk pace and lets them arrive after the camera.
+- **Scenes.** `Walker.stroll` walks someone along a tween and leaves them facing as they were. `walk_prop` in `knew_stage.gd` does the same for painted stand-ins. Wick and Kit use their own steps in the loft, and Wick and Grace at the bench.
+- **Custody.** One officer walks down the slip. The other is already beside Rook, because that sprite is only painted from behind.
+- **On the telephone.** Rook's phone pose had no readable hand, and the code laid a loose receiver across the face. Kit and Pike had no pose at all. Astra painted `pose_phone` for all three and Rook's `pose_phone_sit`, each holding the receiver. The desk receiver is hidden during a call, and the prologue's cord runs from the painted mouthpiece (`MOUTH` in `corded_handset.gd`).
+- **To film them,** use `walks.json`, `walks_cost.json` and `walks_slip.json` in `tools/shots`, and `phones.json` for the calls. `test_walks.gd` checks that each set has four different frames.
+
 ## Dialogue review and Sam's ending | 21 December 2026
 
 Opus read every scene from New Game through Home, plus the fight banter, clues and deductions. Vic approved the fixes and chose the ending. Neon gave the new lines a cold read.

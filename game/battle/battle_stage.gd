@@ -33,6 +33,8 @@ const LEAN := 0.22
 const LEAN_MOST := 0.5
 const LEAN_CLOSE := 2.6
 const STEP := 0.3
+## Metres a second for whoever is behind the fight, a brisk walk.
+const OWNER_PACE := 4.4
 
 var fighters := {}
 var see_through := SeeThrough.new()
@@ -47,6 +49,7 @@ var _jolt: Tween
 
 var _owner: Node3D
 var _owner_pos: Vector3
+var _owner_walk: Tween
 var _return_pos: Vector3
 var _return_facing: Vector2
 var _rook_does := ""
@@ -95,7 +98,7 @@ func enter(battle_id: String, friends: Dictionary, foes: Dictionary, boss: Node3
 	if _owner:
 		_owner_pos = _owner.global_position
 		if arena.has("owner"):
-			_slide(_owner, centre + arena.owner)
+			_step_back(_owner, centre + arena.owner)
 	await _rig.frame_battle(centre + AIM)
 	_clear_the_view()
 	_rook.face_toward(centre)
@@ -140,6 +143,11 @@ func exit() -> void:
 	for child in get_children():
 		child.free()
 	fighters.clear()
+	if _owner_walk:
+		# A short fight can end before they get there.
+		_owner_walk.custom_step(60.0)
+		_owner_walk.kill()
+		_owner_walk = null
 	if _owner:
 		_owner.global_position = _owner_pos
 		_owner.reset_physics_interpolation()
@@ -180,6 +188,18 @@ func _walk_to(actor: Walker, goal: Vector3) -> void:
 		actor._animate(time - actor._walk_time, actor.walk_speed)
 	, 0.0, CameraRig.SWING_TIME, CameraRig.SWING_TIME * 0.85)
 	t.tween_callback(actor._animate.bind(0.0, 0.0))
+
+
+## Whoever is behind the fight walks to their place. A long way takes longer
+## than the camera, so they come in behind the creatures at a real pace.
+func _step_back(who: Node3D, goal: Vector3) -> void:
+	var far := who.global_position.distance_to(goal)
+	if far < 0.6 or not (who is Walker and who._has_frame("walk_right_0")):
+		_slide(who, goal)
+		return
+	who.reset_physics_interpolation()
+	_owner_walk = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	who.stroll(_owner_walk, who.get_parent().to_local(goal), clampf(far / OWNER_PACE, CameraRig.SWING_TIME * 0.85, 1.5))
 
 
 func _spawn(id: String, species: String, foe: bool, at: Vector3) -> BattleFighter:

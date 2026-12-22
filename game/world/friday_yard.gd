@@ -2,6 +2,7 @@ extends Node3D
 ## Temporary cast for the visit. The walking map stays unchanged after the car leaves.
 
 const DOG := "res://art/world/chars/lurcher/"
+const Knew := preload("res://world/knew_stage.gd")
 const FOSTER := "res://art/world/chars/foster/"
 var dog: Sprite3D
 var woman: Sprite3D
@@ -13,7 +14,7 @@ func _sprite(path: String, at: Vector3) -> Sprite3D:
 	actor.layers = 1 | Walker.CHAR_LAYER
 	actor.position = at
 	add_child(actor)
-	var shadow := preload("res://world/knew_stage.gd")._person_shadow()
+	var shadow := Knew._person_shadow()
 	shadow.top_level = true
 	actor.add_child(shadow)
 	if path.ends_with("foster_car"):
@@ -52,7 +53,7 @@ func play(room: Harbour, cue: String) -> void:
 				t.tween_property(dog, "position", at, 0.17)
 			t.tween_callback(dog.set_texture.bind(load(DOG + "pose_turn.png")))
 		"wait":
-			a._track(kit).tween_property(woman, "position:x", -2.87, 0.85).set_trans(Tween.TRANS_SINE)
+			Knew.walk_prop(a._track(kit), woman, woman, "foster", Vector3(-2.87, 0, 0.65), 1.2)
 		"lead":
 			room.rig.cut_story(Vector3(-1.1, 0.18, 0.5), 29, 16)
 			woman.position = Vector3(-1.84, 0, 0.56)

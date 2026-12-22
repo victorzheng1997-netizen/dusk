@@ -36,6 +36,7 @@ func furnish() -> void:
 		room.add_child(body)
 		receiver = Handset.new("flat_handset", Phone.BASE + Vector3(-0.17, 0.05, 0.05), true)
 		room.add_child(receiver)
+		receiver.holder = room.rook
 		_cradle()
 	if room.map_id == "fire_flat" or (room.map_id == "fire_city" and Game.state.has_flag("fire_heard")):
 		room.set_meta("paper_time", "evening")

@@ -285,6 +285,21 @@ static func _person_prop(parent: Node3D, node_name: String, id: String, at: Vect
 	return holder
 
 
+## A painted stand-in walks to `to` on the tween, then stands. `mover` is what
+## moves: the sprite itself, or whatever holds it.
+static func walk_prop(t: Tween, sprite: Sprite3D, mover: Node3D, id: String, to: Vector3, seconds: float) -> void:
+	var from := mover.position
+	var steps := maxi(2, roundi(seconds * Walker.WALK_FPS))
+	for i in steps + 1:
+		var tex: Texture2D = load("res://art/world/chars/%s/%s.png" % [id, "idle_right_0" if i == steps else "walk_right_%d" % (i % 4)])
+		t.tween_callback(func():
+			sprite.texture = tex
+			if sprite.material_override:
+				sprite.material_override.set_shader_parameter("tex", tex))
+		if i < steps:
+			t.tween_property(mover, "position", from.lerp(to, float(i + 1) / steps), seconds / steps)
+
+
 static func _place(actor: Walker, at: Vector3, direction: String) -> void:
 	actor.position = at
 	actor.velocity = Vector3.ZERO
