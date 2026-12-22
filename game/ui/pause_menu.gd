@@ -7,15 +7,15 @@ signal open_log
 signal party_changed
 
 const LEVELS := ["volume", "music", "ambience", "effects", "voices"]
-const SETTINGS := ["text_speed", "rumble", "next_stop", "battle_speed", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects", "voices",
+const SETTINGS := ["text_speed", "auto_advance", "rumble", "next_stop", "battle_speed", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects", "voices",
 	"window", "resolution", "render_percent", "fps_limit", "vsync", "performance", "graphics"]
-const TITLES := ["Text speed", "Controller rumble", "Next stop", "Battle speed", "Hold to speed up", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects", "Voices",
+const TITLES := ["Text speed", "Auto-advance", "Controller rumble", "Next stop", "Battle speed", "Hold to speed up", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects", "Voices",
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Performance stats", "Graphics"]
 
 const Style := preload("res://ui/menu_style.gd")
 const Journal := preload("res://ui/journal.gd")
 const GROUPS := ["Gameplay", "Battle", "Audio", "Display"]
-const STARTS := [0, 3, 9, 14]
+const STARTS := [0, 4, 10, 15]
 const GROUP_HELP := [
 	"Dialogue speed, rumble and story hints.",
 	"How fast fights play out and what they show.",
@@ -24,6 +24,7 @@ const GROUP_HELP := [
 ]
 const HELP := [
 	"How quickly dialogue appears on screen.",
+	"Move to the next line once there's been time to read it. Choices wait for you.",
 	"Shake the controller when hits land.",
 	"Show where to go next on the map and when you load.",
 	"How quickly fights play out. Choosing is never rushed.",

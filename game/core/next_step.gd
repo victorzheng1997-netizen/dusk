@@ -39,6 +39,9 @@ const LEADS := ["tug_done", "trust_nell_done", "trust_bill_done", "trust_cards_d
 static func of(s: GameStateData) -> Dictionary:
 	if s.has_flag("prologue_pending"):
 		return {}
+	# The case file leaves Rook's open question up here, so only this list says it.
+	if s.has_flag("chapter_four_done") and not s.has_flag("trust_callback"):
+		return {"map": "fire_flat", "goal": "Check the notebook by the window to start Chapter 5."}
 	if s.has_flag("chapter_two_done"):
 		return Three.destination(s)
 	if s.has_flag("fund_request"):

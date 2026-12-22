@@ -122,6 +122,11 @@ func present(text: String) -> void:
 	_process(0.0)
 
 
+## The painted card that closes Chapter 1.
+func is_last() -> bool:
+	return _reveal != null and _reveal.visible
+
+
 func dismiss() -> void:
 	hide()
 	set_process(false)

@@ -2,6 +2,16 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Chapter select and auto-advance | 22 December 2026
+
+Two more from the quality of life list of 21 December. Bigger text, changeable buttons and a pause when the controller drops out are still undone.
+
+- **Chapters** joins the title once a game has finished Home, and stays even if that game is replaced. Pick a chapter, then a slot. It asks before replacing a game. Loading shows the usual note about where to go.
+- **Where a chapter starts.** The game now keeps a copy of the player's save as each chapter begins, so their choices and party carry over. The latest time they reached a chapter counts. Without a copy, the chapter starts from a ready-made game recorded by the thorough bot, with everyone befriended and the van route taken. The hint above the list says which it will be.
+- **Auto-advance** is in Options, Gameplay: Off (the default), Slow, Normal or Fast. Each line stays up for its length at 12, 17 or 24 letters a second, and at least 0.9 seconds after its last letter. Cards stay longer. Choices, fights, the log and another window in front all hold it.
+- **A gap this found.** After Chapter 4, nothing on loading or on the map said how to start Chapter 5. Both now point to the notebook in the flat.
+- A sixth bot opens every chapter from the title, then plays Chapter 7 to Home by the crew route with the lines moving on by themselves.
+
 ## Quicker speed passes | 22 December 2026
 
 The pass below took far longer than it should have, mostly on repeated benchmarks and on tools that were then thrown away. Vic asked how to avoid that.

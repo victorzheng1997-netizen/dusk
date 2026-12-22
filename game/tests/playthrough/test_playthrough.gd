@@ -3,6 +3,7 @@ extends RefCounted
 ## would (play_bot.gd). Run with tools/playthrough.sh, not in the normal suite.
 
 const MP := preload("res://core/missing_progress.gd")
+const Chapters := preload("res://core/chapters.gd")
 
 var bot: PlayBot
 
@@ -191,6 +192,37 @@ func test_thorough_player_finishes_chapters_one_to_eight():
 	await _friday(true)
 	await _saturday(true)
 	await _cost(true)
+	_check_chapters()
+	bot.finish()
+
+
+## The game keeps a copy as each chapter begins. tools/chapter_starts.sh asks
+## for these ones, to ship as the ready-made starts.
+func _check_chapters() -> void:
+	if bot.stuck():
+		return
+	for n in range(1, Chapters.TITLES.size() + 1):
+		T.ok(Chapters.kept(n) != "", "kept the start of chapter %d" % n)
+		T.eq(Chapters.reached(Chapters.start(n)), n)
+	var out := OS.get_environment("DUSK_CHAPTER_STARTS")
+	if out != "" and not bot.stuck():
+		for n in range(1, Chapters.TITLES.size() + 1):
+			DirAccess.copy_absolute(Chapters.path_for(n), out.path_join("%d.json" % n))
+
+
+## Every chapter opens from the title. Then Chapter 7 is played from there to
+## the end by the other rescue, with the lines left to move on by themselves.
+func test_chapter_select_player_takes_the_other_route():
+	bot = PlayBot.new("user://test_playthrough_chapters.json")
+	bot.hands_free = true
+	for n in [1, 2, 3, 4, 5, 6, 8, 9, 7]:
+		await bot.start_chapter(n)
+		if bot.stuck():
+			break
+		await bot.follow()
+		T.ok(bot.h.rook.is_on_floor() or bot.h.rook.global_position.is_finite())
+		T.eq(Chapters.reached(Game.state), n, "still at the start of chapter %d" % n)
+	await _cost(false)
 	bot.finish()
 
 

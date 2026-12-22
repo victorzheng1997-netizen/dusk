@@ -2,10 +2,11 @@
 # Bot players play from New Game through Home, the way a player
 # would, walking every door: hasty (the shortest path) and thorough (every
 # detour, lost fights, and Continue after every autosave). A third mashes
-# Confirm through the prologue, and two hold Run to skip every line. Prints
+# Confirm through the prologue, and two hold Run to skip every line. The last
+# starts from chapter select and lets the lines move on by themselves. Prints
 # how long each section took and exits 1 if any player gets stuck or the
 # story ends up wrong.
-# Usage: tools/playthrough.sh [--only=hasty|thorough|skipping] [--film]
+# Usage: tools/playthrough.sh [--only=hasty|thorough|skipping|chapter_select] [--film]
 #   --film plays one player in a window and saves the run as a 720p clip at
 #   4x speed in build/playthrough (hasty unless --only says otherwise). It
 #   takes about 20 minutes and needs about 10 GB of temporary space, which

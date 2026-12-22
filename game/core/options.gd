@@ -4,6 +4,9 @@ extends RefCounted
 
 const PATH := "user://options.cfg"
 const SPEEDS := {"slow": 25.0, "normal": 45.0, "fast": 90.0}
+## How fast lines move on by themselves, in letters a second. Subtitles for
+## adults run at about 17.
+const AUTO_PACES := {"off": 0.0, "slow": 12.0, "normal": 17.0, "fast": 24.0}
 const GRID := Vector2i(640, 360)
 const WINDOWS := ["windowed", "fullscreen"]
 const RESOLUTIONS := {"720p": 2, "1080p": 3, "1440p": 4, "4K": 6, "Native": 0}
@@ -18,6 +21,8 @@ const GRAPHICS := ["max", "high", "balanced", "low"]
 const GraphicsQuality := preload("res://world/graphics_quality.gd")
 
 var text_speed := "normal"
+## Lines move on without Confirm once there's been time to read them.
+var auto_advance := "off"
 var battle_speed := "normal"
 ## Holding Run plays a round faster still.
 var hold_speed := true
@@ -52,6 +57,7 @@ var graphics := "high"
 static func choices(key: String) -> Array:
 	match key:
 		"text_speed": return SPEEDS.keys()
+		"auto_advance": return AUTO_PACES.keys()
 		"window": return WINDOWS
 		"resolution": return RESOLUTIONS.keys()
 		"render_percent": return SCALES
@@ -71,9 +77,15 @@ func text_cps() -> float:
 	return SPEEDS.get(text_speed, SPEEDS.normal)
 
 
+## Letters a second for lines that move on by themselves, 0 when they don't.
+func auto_cps() -> float:
+	return AUTO_PACES.get(auto_advance, 0.0)
+
+
 func save(path := PATH) -> Error:
 	var c := ConfigFile.new()
 	c.set_value("text", "speed", text_speed)
+	c.set_value("text", "auto_advance", auto_advance)
 	c.set_value("battle", "battle_speed", battle_speed)
 	for key in IN_BATTLE:
 		c.set_value("battle", key, get(key))
@@ -97,6 +109,9 @@ static func load_from(path := PATH) -> Options:
 	var s = c.get_value("text", "speed", o.text_speed)
 	if s is String and SPEEDS.has(s):
 		o.text_speed = s
+	var auto = c.get_value("text", "auto_advance", o.auto_advance)
+	if auto is String and AUTO_PACES.has(auto):
+		o.auto_advance = auto
 	var pace = c.get_value("battle", "battle_speed", o.battle_speed)
 	if pace is String and BATTLE_SPEEDS.has(pace):
 		o.battle_speed = pace

@@ -43,6 +43,14 @@ const CHOICE_DELAY := 0.25
 const VOICE_GAP := 0.075
 const VOICE_LILT := [1.0, 1.04, 0.97, 1.02, 0.99]
 const TOAST_TIME := 2.5
+## Lines that move on by themselves: the least time after the last letter, and
+## a moment on top of the reading time to notice a new line.
+const AUTO_HOLD := 0.9
+const AUTO_NOTICE := 0.8
+## A card fades in over a picture, so it needs longer.
+const AUTO_CARD := 4.5
+## The last card of Chapter 1 brings its words in one after another.
+const AUTO_LAST_CARD := 9.0
 const LOOK := "Look through the case file."
 ## Holding Run through lines read before.
 const SKIP := "Hold {run} to skip"
@@ -91,6 +99,12 @@ var _skip_wait := 0.0
 ## Run has been let go since the scene opened or came back from a fight, so
 ## running into somebody never skips what they say.
 var _skip_ready := false
+
+## How long the line has been up, and how long since its last letter.
+var _shown_for := 0.0
+var _still_for := 0.0
+## The player is in another window.
+var _away := false
 
 var _root: Control
 var _slots := {}
@@ -375,6 +389,8 @@ func _show(speaker: String, mood: String, text: String) -> void:
 			var rook := "young_rook" if Game.state.has_flag("prologue_pending") and not grown else "rook"
 			_cast[true] = _find_portrait(rook, "neutral")
 	_text.visible_characters = 0
+	_shown_for = 0.0
+	_still_for = 0.0
 	_place(speaker, left, text)
 	_until_next = GESTURE_BEAT if _gestured else 0.0
 	_gestured = false
@@ -711,8 +727,31 @@ func _process(delta: float) -> void:
 		elif Input.is_action_just_pressed("confirm") and _choice_wait <= 0.0:
 			Controls.click("choose")
 			_pick(_choice_index)
-	elif Input.is_action_just_pressed("confirm"):
+	elif Input.is_action_just_pressed("confirm") or _time_to_go_on(delta):
 		advance()
+
+
+func _notification(what: int) -> void:
+	# A recording's window is often behind others.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_away = Engine.get_write_movie_path() == ""
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_away = false
+
+
+## True once a line has been up long enough to read, for players who let the
+## dialogue move on by itself.
+func _time_to_go_on(delta: float) -> bool:
+	var cps: float = Game.options.auto_cps()
+	if cps <= 0.0 or _away:
+		return false
+	_shown_for += delta
+	if ending.visible:
+		return _shown_for >= (AUTO_LAST_CARD if ending.is_last() else AUTO_CARD)
+	if _typing():
+		return false
+	_still_for += delta
+	return _still_for >= AUTO_HOLD and _shown_for >= AUTO_NOTICE + _plain.length() / cps
 
 
 ## Notes the line down as read, and whether it already was.

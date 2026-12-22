@@ -9,6 +9,7 @@ signal saving
 ## Something the player should hear about once, shown by the map as a toast.
 signal notice_posted
 
+const Chapters := preload("res://core/chapters.gd")
 const RECOVERED := "Your last save was damaged, so this is the one before it."
 const SAVE_FAILED := "Couldn't save. Your disk may be full."
 
@@ -46,6 +47,10 @@ const MAPS := {
 }
 
 var notice := ""
+## The chapter the last save had reached, so the next one is kept as it begins.
+var _chapter := 0
+## Bots keep chapter starts too, though their saves aren't the player's.
+var keeps_chapters := false
 ## Saving has failed since the last save that worked: say so only once.
 var _save_failing := false
 var state := GameStateData.new()
@@ -118,6 +123,7 @@ func load_story() -> void:
 
 func new_game() -> void:
 	recap_due = false
+	_chapter = 0
 	state = GameStateData.new()
 	state.party.append(Creature.create("wick", 12))
 
@@ -148,6 +154,7 @@ func continue_game() -> bool:
 		s.position = Vector3.INF
 		s.facing = Vector2.DOWN
 	state = s
+	_chapter = Chapters.reached(s)
 	recap_due = true
 	if SaveSystem.recovered(save_path):
 		post_notice(RECOVERED)
@@ -203,7 +210,17 @@ func save_now() -> Error:
 		# Tests, rehearsals and recordings have saves of their own.
 		if save_path in slots:
 			read.save_file()
+		if save_path in slots or keeps_chapters:
+			_keep_chapter()
 	return err
+
+
+## Reaching a chapter leaves a copy of the game for chapter select.
+func _keep_chapter() -> void:
+	var now: int = Chapters.reached(state)
+	if now > _chapter:
+		Chapters.keep(now, state)
+	_chapter = now
 
 
 ## Skips a state with no party: SaveSystem won't load one, so writing it

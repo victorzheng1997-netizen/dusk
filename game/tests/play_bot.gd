@@ -7,6 +7,7 @@ extends RefCounted
 ## Used by the slice tests and the Chapter 1 playthrough.
 
 const Nav := preload("res://tests/harbour_nav.gd")
+const Chapters := preload("res://core/chapters.gd")
 ## Shot steps that skip play. A bot route may never use them.
 const SHORTCUTS := ["teleport", "set_flags", "clear_flags", "add_clues", "dialogue", "party"]
 
@@ -21,6 +22,8 @@ var save_path: String
 var mash := false
 ## Hold Run through every line, as if they had all been read before.
 var skip := false
+## Let the lines move on by themselves (Options, Auto-advance).
+var hands_free := false
 ## Answer with evidence by finding it in the case file, key by key.
 var shows := false
 ## Frames between presses while mashing.
@@ -182,14 +185,48 @@ func _playing() -> bool:
 	return room == null or Game.busy or room.dialogue.is_open() or _tree().root.has_node("MapPassage")
 
 
-## New Game through the prologue and the funeral to the harbour intro.
-## Unless `quiet`, quits and continues at each turn of the story.
-func start(quiet := false) -> void:
+func _set_up() -> void:
 	_old_story = Game.story
 	_old_save = Game.save_path
 	_old_state = Game.state
 	Game.save_path = save_path
+	Game.keeps_chapters = true
+	Game.options.auto_advance = "fast" if hands_free else "off"
 	clean()
+
+
+## Title, Chapters, a chapter and a slot, the way a player who has finished
+## the story would start one.
+func start_chapter(n: int) -> void:
+	if h:
+		h.free()
+	else:
+		_set_up()
+		DirAccess.make_dir_recursive_absolute(Chapters.folder())
+		FileAccess.open(Chapters.folder().path_join(Chapters.FINISHED), FileAccess.WRITE)
+	_failures = T.failures.size()
+	begin("chapter %d" % n)
+	var title: Node = load("res://ui/title_screen.tscn").instantiate()
+	_tree().root.add_child(title)
+	for item in ["Chapters", Chapters.TITLES[n - 1], "Slot 1"]:
+		T.ok(item in title._menu.items, "the title offers " + item)
+		title.choose(item)
+	if title.confirming():
+		title.choose("Yes")
+	for i in 600:
+		await _tree().process_frame
+		if _tree().current_scene is Harbour:
+			break
+	title.free()
+	h = _tree().current_scene as Harbour
+	T.ok(h != null and h.map_id == Game.state.map, "chapter %d opens its map" % n)
+	_listen()
+
+
+## New Game through the prologue and the funeral to the harbour intro.
+## Unless `quiet`, quits and continues at each turn of the story.
+func start(quiet := false) -> void:
+	_set_up()
 	if skip:
 		_old_read = Game.read
 		Game.read = AllRead.new()
@@ -289,6 +326,8 @@ func finish() -> void:
 	if h:
 		h.free()
 	clean()
+	Game.keeps_chapters = false
+	Game.options.auto_advance = "off"
 	if skip:
 		Game.read = _old_read
 		_tree().root.get_node("RunHeld").free()
@@ -323,6 +362,7 @@ class RunHeld extends Node:
 
 
 func clean() -> void:
+	Chapters.forget()
 	for tail in ["", ".tmp", ".finished", ".finished.tmp"]:
 		if FileAccess.file_exists(save_path + tail):
 			DirAccess.remove_absolute(save_path + tail)
@@ -569,6 +609,12 @@ func follow(plan: Array = [], how := "win", presses := 400) -> void:
 			# Run is doing the reading.
 			for f in 5:
 				await _tree().process_frame
+		elif hands_free and box.is_open():
+			var line := box._plain
+			for f in 1500:
+				await _tree().process_frame
+				if not is_instance_valid(box) or not box.is_open() or box._plain != line or box.choice_pending() or box.waiting_for_battle():
+					break
 		elif box.is_open():
 			await steps([{"talk": true, "timeout": 3, "beat": 0.0}])
 		else:

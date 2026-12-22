@@ -168,3 +168,10 @@ func test_map_marks_the_next_stop_unless_turned_off():
 	m.free()
 	Game.state = old
 	Game.options = options
+
+
+## Nothing pointed at Chapter 5 for anyone who loaded a game after Chapter 4.
+func test_the_flat_says_how_to_start_chapter_five():
+	var flags := ["prologue_done", "intro_done", "fund_request", "chapter_two_done", "chapter_three_done", "fire_started", "chapter_four_done"]
+	T.eq(NextStep.of(_state(flags, [], "fire_flat")).goal, "Check the notebook by the window to start Chapter 5.")
+	T.ok(not "Chapter 5" in NextStep.of(_state(flags + ["trust_callback"], [], "fire_flat")).goal)

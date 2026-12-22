@@ -1,11 +1,14 @@
 extends Control
 ## Title: Continue (the game played last), New Game (asks for a slot, and
-## before replacing a save), Load and Quit.
+## before replacing a save), Load, Chapters (once the story is finished) and
+## Quit.
 
 const HARBOUR := "res://maps/harbour.tscn"  # rebuilt in 2.5D on branch hd2d
 const MAIN_ITEMS := ["New Game", "Continue", "Load", "Options", "Quit"]
 const NEEDS_NEWER := "Your saved game needs a newer version of Dusk."
 const Style := preload("res://ui/menu_style.gd")
+const Chapters := preload("res://core/chapters.gd")
+const CHAPTER_FAILED := "Couldn't start the chapter. Your disk may be full."
 var _settings: PauseMenu
 ## Made in _ready, not here: a node made by a member line is left behind
 ## when the script is swapped (the save slot tests do) or never shown.
@@ -18,15 +21,19 @@ const SLOT := "Slot "
 const TitleHarbour := preload("res://ui/title_harbour.gd")
 var _pier: TitleHarbour
 var _departing := false
-## The list in use: the main one, or the slots.
+## The list in use: the main one, the slots or the chapters.
 var _menu: MenuList
 var _main_list: MenuList
 var _prompt: Label
 var _keys: Label
 var _slot_list: SlotList
+var _chapter_list: ChapterList
 var _confirming := false
-## What the slot list is for: "", "New Game" or "Load".
+## What the slot list is for: "", "New Game", "Load" or "Chapter". "Chapters"
+## while choosing one of those.
 var _picking := ""
+## The chapter to start, from 1.
+var _chapter := 0
 ## The slot a new game would go in.
 var _target := ""
 
@@ -63,11 +70,34 @@ class SlotList extends MenuList:
 		row.add_child(label)
 
 
+class ChapterList extends MenuList:
+	func _redraw() -> void:
+		super._redraw()
+		for row: Label in get_children():
+			var at := row.get_index()
+			# Home is an epilogue, so it has no number.
+			row.text = str(at + 1) if items[at] != "Home" else ""
+			Style.row(row, at == index, false, Vector2(228, 17), 14)
+			var title := Label.new()
+			title.text = items[at]
+			title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			Style.print_type(title, 14)
+			# Pinned to the row, so it stays level with the number.
+			title.set_anchors_preset(Control.PRESET_FULL_RECT)
+			title.offset_left = 46
+			title.add_theme_color_override("font_color", Style.GOLD if at == index else Style.PAPER)
+			row.add_child(title)
+			for words: Label in [row, title]:
+				words.add_theme_color_override("font_shadow_color", Color("#121424"))
+				words.add_theme_constant_override("shadow_offset_y", 1)
+
+
 class TitleMenu extends MenuList:
 	func _redraw() -> void:
 		super._redraw()
+		var tall := 28 if items.size() < 6 else 25
 		for row in get_children():
-			Style.row(row, row.get_index() == index, is_disabled(row.get_index()), Vector2(216, 28), 17)
+			Style.row(row, row.get_index() == index, is_disabled(row.get_index()), Vector2(216, tall), 17)
 			row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			row.get_theme_stylebox("normal").content_margin_right = 21
 
@@ -141,6 +171,12 @@ func _ready() -> void:
 	_slot_list.add_theme_constant_override("separation", 0)
 	_front.add_child(_slot_list)
 	_slot_list.chosen.connect(choose)
+	_chapter_list = ChapterList.new()
+	_chapter_list.position = Vector2(366, 157)
+	_chapter_list.add_theme_constant_override("separation", 0)
+	_front.add_child(_chapter_list)
+	_chapter_list.chosen.connect(choose)
+	_chapter_list.focused.connect(_chapter_hint)
 	_main_list = _menu
 	_show_main()
 
@@ -166,7 +202,7 @@ func _process(_delta: float) -> void:
 
 
 func _use_list(list: MenuList) -> void:
-	for l: MenuList in [_main_list, _slot_list]:
+	for l: MenuList in [_main_list, _slot_list, _chapter_list]:
 		l.visible = l == list
 		l.active = l == list
 	_menu = list
@@ -177,14 +213,28 @@ func _use_list(list: MenuList) -> void:
 func _back() -> void:
 	if _confirming and _picking != "":
 		_show_slots(_picking, SLOT + str(SaveSlots.paths().find(_target) + 1))
+	elif _picking == "Chapter":
+		_show_chapters(Chapters.TITLES[_chapter - 1])
 	else:
 		_show_main()
+
+
+func _show_chapters(start := "") -> void:
+	_confirming = false
+	_picking = "Chapters"
+	_use_list(_chapter_list)
+	_chapter_list.set_items(Chapters.TITLES, [], start)
+
+
+func _chapter_hint(title: String) -> void:
+	var day := Chapters.kept(Chapters.TITLES.find(title) + 1)
+	_prompt.text = "Starts from a ready-made game" if day == "" else "Starts from your own game, %s" % day
 
 
 func _show_slots(purpose: String, start := "") -> void:
 	_confirming = false
 	_picking = purpose
-	_prompt.text = "Start in which slot?" if purpose == "New Game" else "Load which game?"
+	_prompt.text = "Load which game?" if purpose == "Load" else "Start in which slot?"
 	_use_list(_slot_list)
 	var paths := SaveSlots.paths()
 	var items := []
@@ -200,7 +250,7 @@ func _show_slots(purpose: String, start := "") -> void:
 		if note.empty and free == "":
 			free = items[-1]
 	if start == "":
-		start = free if purpose == "New Game" and free != "" else SLOT + str(maxi(paths.find(SaveSlots.latest()), 0) + 1)
+		start = free if purpose != "Load" and free != "" else SLOT + str(maxi(paths.find(SaveSlots.latest()), 0) + 1)
 	_slot_list.set_items(items + ["Back"], unusable, start)
 
 
@@ -223,7 +273,18 @@ func _pick(path: String) -> void:
 		_ask_to_replace(path)
 	else:
 		_target = path
+		_begin()
+
+
+## A new game, or the chapter that was picked, in the slot that was picked.
+func _begin() -> void:
+	if _picking != "Chapter":
 		_start_new()
+	elif SaveSystem.save(Chapters.start(_chapter), _target) == OK:
+		_continue(_target)
+	else:
+		_show_main()
+		_prompt.text = CHAPTER_FAILED
 
 
 func _continue(path: String) -> void:
@@ -243,6 +304,7 @@ func _main_hint(item: String) -> void:
 	match item:
 		"Continue": _prompt.text = _resume_note
 		"Load": _prompt.text = "Choose a saved game"
+		"Chapters": _prompt.text = "Play a chapter again"
 		"Options": _prompt.text = "Gameplay, audio and display"
 		"Quit": _prompt.text = "Close Dusk"
 		_: _prompt.text = NEEDS_NEWER if _newer_only else "Start a new game"
@@ -263,7 +325,9 @@ func _show_main() -> void:
 	var items := MAIN_ITEMS.duplicate()
 	if SaveSlots.paths().size() == 1:
 		items.erase("Load")
-	_menu.position.y = 172 if items.size() < 5 else 161
+	if Chapters.unlocked():
+		items.insert(items.find("Options"), "Chapters")
+	_menu.position.y = {4: 172, 5: 161}.get(items.size(), 157)
 	_menu.set_items(items, [] if has_save else ["Continue", "Load"], "Continue" if has_save else "New Game")
 
 
@@ -297,9 +361,11 @@ func choose(item: String) -> void:
 				_start_new()
 		"Load":
 			_show_slots("Load")
+		"Chapters":
+			_show_chapters()
 		"Yes":
 			if _confirming:
-				_start_new()
+				_begin()
 		"No", "Back":
 			_back()
 		"Continue":
@@ -324,7 +390,10 @@ func choose(item: String) -> void:
 			await tree.create_timer(0.10).timeout
 			tree.quit()
 		_:
-			if item.begins_with(SLOT):
+			if item in Chapters.TITLES:
+				_chapter = Chapters.TITLES.find(item) + 1
+				_show_slots("Chapter")
+			elif item.begins_with(SLOT):
 				_pick(SaveSlots.paths()[int(item.trim_prefix(SLOT)) - 1])
 
 
