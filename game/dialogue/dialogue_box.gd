@@ -87,6 +87,8 @@ var _name: Label
 var _rule: TextureRect
 var _text: RichTextLabel
 var _choices: VBoxContainer
+## Whether this scene has shown a line yet.
+var _spoken := false
 var _voice: AudioStreamPlayer
 var _toast: Label
 var ending: EndingCard
@@ -331,6 +333,7 @@ func _next() -> void:
 
 
 func _show(speaker: String, mood: String, text: String) -> void:
+	_spoken = true
 	_backing.position = DialogueLayout.SHADE.position
 	_backing.size = DialogueLayout.SHADE.size
 	_marker.hide()  # The old line may have advanced after this frame’s UI update.
@@ -374,6 +377,7 @@ func _place(speaker: String, left: bool, text: String) -> void:
 	_text.position = l.text.position
 	_lift = DialogueLayout.lift(_words_end() + CHOICE_GAP, _choices_height(_runner.choices_ahead()) if _runner else 0.0)
 	_settle(l)
+	_reach_up()
 	if _swap:
 		_swap.kill()
 	var settled := _root.visible and _root.modulate.a > 0.5
@@ -496,20 +500,30 @@ func _show_choices(options: Array) -> void:
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_choices.add_child(l)
 	_highlight()
+	if not _spoken or not _root.visible:
+		# A scene can open with the choices alone. They go where a line would.
+		_name.text = ""
+		_speaker = ""
+		_place("", false, "")
 	# Already zero when the line before knew these were coming.
 	var more := DialogueLayout.lift(_words_end() + CHOICE_GAP, _choices_height(options))
 	for part: Control in [_text, _name, _rule]:
 		part.position.y -= more
 	_lift += more
-	# Keep the top line of long menus readable against daylight.
-	var extension := maxf(0.0, _lift * 1.6)
-	_backing.position.y = DialogueLayout.SHADE.position.y - extension
-	_backing.size.y = DialogueLayout.SHADE.size.y + extension
+	_reach_up()
 	_choices.position = Vector2(_text.position.x, _words_end() + CHOICE_GAP)
 	_choices.size = Vector2(DialogueLayout.COLUMN, _choices_height(options))
 	_choices.visible = true
 	_text.visible_characters = -1
 	_ease_in()
+
+
+## The shade follows words that are lifted for a long menu, so their top line
+## stays readable against daylight.
+func _reach_up() -> void:
+	var extension := maxf(0.0, _lift * 1.6)
+	_backing.position.y = DialogueLayout.SHADE.position.y - extension
+	_backing.size.y = DialogueLayout.SHADE.size.y + extension
 
 
 static func _choices_height(options: Array) -> float:
@@ -553,6 +567,16 @@ func _fit_toast() -> void:
 	# A label remembers its height from the old width, so wrap again and refit.
 	_toast.update_minimum_size()
 	_toast.size = fitted
+	# Draw it in while the lines stay the same, so no word is left on its own.
+	var rows := _toast.get_line_count()
+	while rows > 1 and _toast.size.x > 160:
+		_toast.size = Vector2(_toast.size.x - 6, 0)
+		_toast.update_minimum_size()
+		if _toast.get_line_count() > rows:
+			_toast.size = Vector2(_toast.size.x + 6, 0)
+			_toast.update_minimum_size()
+			_toast.size.y = 0
+			break
 	_toast.position = Vector2(628 - _toast.size.x, 10)
 
 
@@ -564,6 +588,7 @@ func show_toast(message: String, seconds := TOAST_TIME) -> void:
 
 
 func _close() -> void:
+	_spoken = false
 	_beat_left = 0.0
 	ending.dismiss()
 	_open = false

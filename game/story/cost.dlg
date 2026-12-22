@@ -565,7 +565,7 @@ kit(neutral): He's wedged himself in the back. Take that end and keep it level.
 @pose cost escape
 @sound car_away
 @beat 650
-> A car pulls away up the hill. The crew member watches it go.
+> Somewhere past the works a car pulls away up the hill. The crew member looks round.
 crew_member(neutral): That's Coyle's. Shall I go after him?
 rook(neutral): We've still got one in here. Stay with Kit.
 @end

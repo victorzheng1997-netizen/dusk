@@ -686,8 +686,8 @@ func _kitchen_door() -> void:
 	for y in [0.34,1.82]:
 		_box(Vector3(1.56,y,3.67),Vector3(1.07,0.19,0.07),"planks","995e3a")
 		_box(Vector3(1.33,y,3.72),Vector3(0.54,0.1,0.04),"step_tread","75593d")
-		_box(Vector3(1.058,y,3.73),Vector3(0.084,0.21,0.085),"step_tread","d39751")
-	_box(Vector3(1.09,0.32,3.71),Vector3(0.28,0.21,0.038),"whitewash","ffd497").rotation.z = -0.13
+		# Dull iron. Bright brass burns out in the lamp and hides Wick's mark.
+		_box(Vector3(1.058,y,3.73),Vector3(0.084,0.21,0.085),"step_tread","6b5238")
 	# Wick's mark sits just above the hinge. Rook's climb the same stile.
 	for y in [0.52, 1.04, 1.19, 1.36, 1.45, 1.57, 1.66, 1.99]:
 		var tick := _box(Vector3(1.19,y,3.647),Vector3(0.24,0.024,0.016),"planks_quiet","352634")

@@ -44,7 +44,7 @@ rook(warm): I can see that.
 === fire_flat_ring
 @pose fire ring
 @sound telephone
-> The telephone rings in the other room.
+> The telephone rings.
 * Pick up. -> fire_flat_answer
 * Let it ring. -> fire_flat_miss
 
@@ -137,7 +137,7 @@ kit(neutral): Thanks for ringing straight back.
 @end
 
 === fire_notebook
-> Rook pulls a chair up to the telephone and opens the notebook to a clean page.
+> Rook stays by the telephone and opens the notebook to a clean page.
 > The pencil marks from the other side have come through.
 * Turn back to this morning. -> fire_flat_turn
 
@@ -182,7 +182,7 @@ rook(concerned): Grace told me she could see the steps. That's all.
 wick(uneasy): Do we have to stay in here till she rings?
 rook(warm): How far do you think this cord goes?
 @pose fire stretch
-> Wick follows Rook as far as the bedroom door. The cord draws tight.
+> Wick follows Rook as far as the foot of the bed. The cord draws tight.
 wick(happy): That'll do.
 @pose fire sit
 > Rook puts the phone and notebook on the floor and sits down beside Wick.

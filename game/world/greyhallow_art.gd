@@ -59,7 +59,8 @@ static func surrounds(room: Node3D, place: String) -> void:
 			# Keep the lane to the bus shelter clear between the garden walls.
 			for i in [-19,-17,-15,-13,-11,-3,-1,1,3,5,7,9,11,13,15,17]:
 				_prop(set_root, "tuft_a" if i % 3 else "flowers_a", Vector3(i,0,5.48 + 0.16*sin(i)), true)
-			for x in [-17.5, -11.3, 6.6, 14.7]:
+			# No tree at Alder's. It would stand in front of the whole bread scene.
+			for x in [-17.5, -11.3, 6.6, 10.7]:
 				_prop(set_root, "tree_a", Vector3(x, 0, 7.9), true)
 				_prop(set_root, "gorse", Vector3(x + 0.5, 0, 5.75), true)
 			_prop(set_root, "ivy", Vector3(-2.28, 3.34, -1.0), true)

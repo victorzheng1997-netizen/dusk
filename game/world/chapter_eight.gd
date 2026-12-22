@@ -246,19 +246,45 @@ static func before(room: Harbour, label: String) -> void:
 			Shot._frame(room, BENCH + Vector3(0, 0.15, 0.65), 20, 17, false)
 
 
-## The hull masks the passengers' feet. Only stage them during the shot.
+## Where the near rim runs across the painting of the boat, left to right.
+const NEAR_RIM := [Vector2(0, 49), Vector2(12, 49), Vector2(20, 53), Vector2(40, 58), Vector2(60, 60), Vector2(80, 61),
+	Vector2(140, 62), Vector2(160, 60), Vector2(180, 57), Vector2(200, 54), Vector2(220, 49), Vector2(240, 41), Vector2(256, 28)]
+
+
+## The side of the boat nearest us, on its own. Passengers go between this and
+## the whole painting, so the far side is behind them and their legs are inside.
+static func _near_side(boat: Texture2D) -> Texture2D:
+	var side := boat.get_image()
+	if side.is_compressed():
+		side.decompress()
+	side.convert(Image.FORMAT_RGBA8)
+	for i in NEAR_RIM.size() - 1:
+		var from: Vector2 = NEAR_RIM[i]
+		var to: Vector2 = NEAR_RIM[i + 1]
+		for x in range(int(from.x), int(to.x)):
+			var rim := roundi(lerpf(from.y, to.y, (x - from.x) / (to.x - from.x)))
+			side.fill_rect(Rect2i(x, 0, 1, rim), Color.TRANSPARENT)
+	return ImageTexture.create_from_image(side)
+
+
 static func _launch(room: Harbour) -> void:
 	var stage := Stage._ensure_stage(room)
-	var at := FERRY + Vector3(0.84, -0.86, 3.77)
+	# Afloat beside the steps, as deep in the water as the boats at their moorings.
+	var draught := 24.0 * 0.83 / WorldScale.TEXELS_PER_METRE
+	var at := FERRY + Vector3(-1.15, HarbourLayout.WATER_Y - draught, 4.5)
 	var boat := Stage._prop(stage, "Launch", "moored_boat", at)
 	boat.scale = Vector3.ONE * 0.83
-	Stage._prop(boat, "Books", "case_shut", Vector3(1.18, 0.92, -0.08))
+	var side := Stage._prop(boat, "NearSide", "moored_boat", Vector3(0, 0, 0.09))
+	side.texture = _near_side(boat.texture)
+	Stage._prop(boat, "Books", "case_shut", Vector3(1.05, 0.8, 0.05))
+	# They face west, the way it leaves, clear of the steps.
 	# Use the same cap as the slip officer so the escort reads separately from Pike on shore.
-	for row in [["FerryCoyle", "coyle", 0.4, "right"], ["Escort", "driver", -0.55, "right"]]:
-		var actor := Stage._person(room, row[0], "", row[1], at + Vector3(row[2], 0.12, -0.28), row[3], "")
+	for row in [["FerryCoyle", "coyle", 0.4], ["Escort", "driver", -0.6]]:
+		var actor := Stage._person(room, row[0], "", row[1], at + Vector3(row[2], 0.12, 0.03), "left", "")
 		actor.collision_layer = 0
 		actor.set_physics_process(false)
-	Shot._frame(room, FERRY + Vector3(0.45, 0.06, 1.94), 26, 22, true)
+		actor.get_node("Shadow").hide() # It would lie on the water.
+	Shot._frame(room, FERRY + Vector3(-0.5, -0.75, 2.85), 26, 26, true)
 
 
 static func pose(room: Harbour, cue: String) -> void:
@@ -398,11 +424,13 @@ static func pose(room: Harbour, cue: String) -> void:
 				var trip := boat.create_tween().set_parallel()
 				for actor in [boat, room.get_node_or_null("Npcs/FerryCoyle"), room.get_node_or_null("Npcs/Escort")]:
 					if actor:
-						trip.tween_property(actor, "position:x", 6.0, 2.3).as_relative().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+						trip.tween_property(actor, "position:x", -7.0, 2.3).as_relative().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			var kit := room.find_npc("light_landing")
 			if kit:
-				kit.face_direction(Vector2.RIGHT)
+				kit.face_direction(Vector2.LEFT)
 				kit.set_pose("")
+			room.acting._face(room.rook, "left")
+			room.acting._face(room.wick, "left")
 
 
 static func after(room: Harbour, label: String) -> Array:

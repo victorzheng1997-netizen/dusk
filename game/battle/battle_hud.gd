@@ -36,6 +36,9 @@ const ROWS := 6
 const LATER := 0.72         # how big the second of two next moves is
 const TAB := 20.0           # between names
 const LAST_TABS := 384.0    # End turn and Leave stand apart from them
+const TABS_END := 504.0     # and stop short of the word Effort
+const UNDERFOOT := 215.0    # where the owner's words end when the top is full, above the big face
+const CLEAR := Vector2(6, 6) # between two plates
 
 
 ## A row of small lozenges: lit ones first.
@@ -620,7 +623,10 @@ func _draw_menu() -> void:
 		var who: String = people[i] if i < people.size() and not _replacing else ""
 		_tabs[i].text = {"end": "End turn", "leave": _way_out(), "": ""}.get(who, name_of(who) if who != "" else "")
 		if who == "end":
-			x = maxf(x, LAST_TABS)
+			var last := _tabs[i].get_minimum_size().x
+			if "leave" in people:
+				last += TAB + _tabs[i].get_theme_font("font").get_string_size(_way_out(), HORIZONTAL_ALIGNMENT_LEFT, -1, _tabs[i].get_theme_font_size("font_size")).x
+			x = maxf(x, minf(LAST_TABS, TABS_END - last))
 		_tabs[i].position.x = x
 		var wide := _tabs[i].get_minimum_size().x
 		x += wide + TAB
@@ -1026,16 +1032,23 @@ func _follow() -> void:
 	if _remark.text != "":
 		var head := stage.over(_remark_by)
 		var tall := _remark.get_line_count() * 17.0
-		_remark.position = Vector2(clampf(head.x - 64, 6, 506), maxf(head.y - tall - 4, 5))
+		# A label keeps its size from a longer line before this one.
+		_remark.size = Vector2(128, 0)
+		var wide := _remark.size.x
+		_remark.position = Vector2(clampf(head.x - wide * 0.5, 6, 634 - wide), maxf(head.y - tall - 4, 5))
 		if _remark_by == "owner":
 			_remark.position.y = _clear_of_plate(_remark.position, tall)
+			if not _make_room(Rect2(_remark.position, Vector2(wide, tall)).grow(6)):
+				_remark.position.y = UNDERFOOT - tall
 		elif _plates.has(_remark_by) and not rules.units[_remark_by].foe:
 			# A friend speaks from above their plate and the arrow that shows
 			# their turn. With no room up there, beside the arrow instead.
 			var mark := _over_head(_remark_by)
+			if _pointer.visible and _marked != Vector2.INF:
+				mark.y = minf(mark.y, _marked.y) # It may still be sliding down.
 			var top := mark.y - _pointer.size.y - 10.0 - tall
 			if top < 2.0:
-				_remark.position.x = clampf(mark.x + 12.0, 6, 506)
+				_remark.position.x = clampf(mark.x + 12.0, 6, 634 - wide)
 				top = minf(_remark.position.y, _plates[_remark_by].position.y - 51.0 - tall)
 			_remark.position.y = maxf(minf(_remark.position.y, top), 2.0)
 	_place_arrow()
@@ -1078,40 +1091,79 @@ func _keep_off_faces() -> void:
 		for id: String in mine:
 			var p: Plate = _plates[id]
 			if plate_rect(id).intersects(face):
-				var half := p.bar.size.x * 0.5 + 3.0
+				var half := plate_rect(id).size.x * 0.5 + 3.0
 				p.position.x = face.end.x + half if side == "rook" else face.position.x - half
 		if mine.size() < 2:
 			continue
-		var a := plate_rect(mine[0])
+		var a := plate_rect(mine[0]).grow_individual(CLEAR.x, CLEAR.y, CLEAR.x, CLEAR.y)
 		var b := plate_rect(mine[1])
 		if a.intersects(b):
 			var inward := 1.0 if side == "rook" else -1.0
 			var first := a.get_center().x * inward < b.get_center().x * inward
 			var inner: Plate = _plates[mine[1] if first else mine[0]]
-			var into := a.intersection(b).size.x + 4.0
+			# How far the inner one has to go to stand clear of the other.
+			var into := a.end.x - b.position.x if a.get_center().x < b.get_center().x else b.end.x - a.position.x
 			if into <= NUDGE:
 				inner.position.x += into * inward
 				continue
 			var top: String = mine[0] if a.position.y < b.position.y else mine[1]
-			var low := b if top == mine[0] else a
+			var low := plate_rect(mine[1] if top == mine[0] else mine[0])
 			var up: Plate = _plates[top]
-			up.position.y = maxf(low.position.y - (plate_rect(top).end.y - up.position.y), up.position.y - plate_rect(top).position.y)
+			var over := plate_rect(top)
+			var lift := over.end.y - (low.position.y - CLEAR.y)
+			if over.position.y - lift < 0.0:
+				# No room above. They move apart, the outer one only as far as the edge.
+				var outer: Plate = _plates[mine[0] if first else mine[1]]
+				var edge := plate_rect(mine[0] if first else mine[1])
+				var out := clampf(into * 0.5, 0.0, maxf(0.0, edge.position.x - 6.0 if side == "rook" else 634.0 - edge.end.x))
+				outer.position.x -= out * inward
+				inner.position.x += (into - out) * inward
+			else:
+				up.position.y -= lift
 
 
-## What a plate covers: the name down to the last line under the bar.
+## What a plate covers: the name down to the last line under the bar, and as
+## wide as its conditions when they run past it.
 func plate_rect(id: String) -> Rect2:
 	var p: Plate = _plates[id]
 	var above := 30.0 if p.state.text != "" else 16.0
 	var bottom := 0.0 if rules.units[id].foe else p.bar.position.y + 17.0
-	return Rect2(p.position.x - p.bar.size.x * 0.5, p.position.y + p.bar.position.y - above, p.bar.size.x, bottom - p.bar.position.y + above)
+	var wide := maxf(p.bar.size.x, p.state.get_minimum_size().x if p.state.text != "" else 0.0)
+	return Rect2(p.position.x - wide * 0.5, p.position.y + p.bar.position.y - above, wide, bottom - p.bar.position.y + above)
 
 
-## How high the owner's words go, so they end above the plate beside them.
+## How high the owner's words go, so they end above any plate beside them.
 func _clear_of_plate(at: Vector2, tall: float) -> float:
-	var p: Plate = _plates.get("e0")
-	if not p or not p.visible or p.position.x + p.bar.size.x * 0.5 < at.x:
-		return at.y
-	return maxf(minf(at.y, p.position.y - (57 if p.state.text == "" else 69) - tall), 2.0)
+	var y := at.y
+	for id: String in _plates:
+		if not rules.units[id].foe or not _plates[id].visible:
+			continue
+		var plate := plate_rect(id)
+		if plate.end.x > at.x - 4 and plate.position.x < at.x + _remark.size.x + 4 and plate.position.y < at.y + tall + 4:
+			y = minf(y, plate.position.y - 4 - tall)
+	return maxf(y, 3.0)
+
+
+## With no room above them, the plates move over for what the owner says. False
+## if that would put one onto a friend's.
+func _make_room(words: Rect2) -> bool:
+	var foes := _plates.keys().filter(func(id): return rules.units[id].foe and _plates[id].visible)
+	var over := 0.0
+	for id: String in foes:
+		var plate := plate_rect(id)
+		if plate.intersects(words):
+			over = maxf(over, plate.end.x - words.position.x)
+	if over == 0.0:
+		return true
+	for id: String in foes:
+		var moved := plate_rect(id).grow(CLEAR.x)
+		moved.position.x -= over
+		for friend: String in _plates:
+			if not rules.units[friend].foe and _plates[friend].visible and moved.intersects(plate_rect(friend)):
+				return false
+	for id: String in foes:
+		_plates[id].position.x -= over
+	return true
 
 
 # Building --------------------------------------------------------------------

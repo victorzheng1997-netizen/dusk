@@ -384,6 +384,7 @@ wick(hopeful): I can smell the rolls from here.
 === fire_bakery
 @if fire_heard -> fire_closed
 @if fire_bread -> fire_crust
+> Wick has her nose against the door at Alder's. Inside, somebody's setting out rolls.
 * Follow Wick into Alder's. -> fire_roll
 * Stay outside. -> fire_stay
 

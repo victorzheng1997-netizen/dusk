@@ -25,6 +25,8 @@ var _framed := false
 var _paired := false
 ## Lamp posts faded out of a close-up (see _ghost_posts).
 var _ghosts: Array[Node3D] = []
+## People and props taken out of a close-up they would stand in front of.
+var _aside: Array[Node3D] = []
 var _low := false
 ## Rook is leaning over Ada's desk. Wick sniffs the drawer, not Rook's hand.
 var _leaning := false
@@ -101,6 +103,19 @@ func begin(label: String) -> void:
 			_wick.story_mark = Vector3(2.75, 0, -6.05)
 			# Always kneel here. Nearer the path, the gorse hides Clover at Rook's hand.
 			_frame_beside(clover, Vector3(4.55, 0, -6.1), 26.0, INF, true)
+			# The telephone would stand in front of Wick.
+			_stand_aside(get_node_or_null("../Props/QuayPhone") as Sprite3D)
+	elif label == "trust_ferry_office":
+		var clerk: Walker = get_parent().find_npc("trust_ferry")
+		if clerk:
+			_frame_beside(clerk, clerk.position + Vector3(1.15, 0, 0.1), 24.0)
+			_ghost_posts(minf(clerk.position.x, _rook.position.x), maxf(clerk.position.x, _rook.position.x), clerk.position.z)
+	elif label == "keeper":
+		var tobias: Walker = get_parent().find_npc("keeper")
+		if tobias:
+			_rook.velocity = Vector3.ZERO
+			_close_up(tobias.position.lerp(_rook.position, 0.5) + Vector3.UP * 0.22, 23, 18)
+			_ghost_posts(minf(tobias.position.x, _rook.position.x) - 0.5, maxf(tobias.position.x, _rook.position.x) + 0.5, minf(tobias.position.z, _rook.position.z))
 	elif label == "spar_moss":
 		var moss: Walker = get_parent().find_npc("spar_moss")
 		if moss:
@@ -202,12 +217,19 @@ func begin(label: String) -> void:
 	elif label == "kit":
 		var kit := get_node("../Npcs/Kit") as Walker
 		_rook.velocity = Vector3.ZERO
+		if _rook.position.x > kit.position.x:
+			# The upturned boat is on this side. Wick waits in front of it.
+			_wick.story_mark = Vector3(maxf(_rook.position.x + 0.75, 12.2), 0, maxf(_rook.position.z + 0.6, -1.75))
 		_close_up(_rook.global_position.lerp(kit.global_position, 0.5) + Vector3.UP * 0.22, 22, 16.5)
 	elif label == "pier_end":
 		_rook.velocity = Vector3.ZERO
 		_close_up(_rook.global_position + Vector3(0,0.06,0.25), 48, 13)
 	elif label == "ada_door":
 		_rook.velocity = Vector3.ZERO
+		var tobias: Walker = get_parent().find_npc("keeper")
+		if tobias:
+			_stand_aside(tobias._sprite)
+			_stand_aside(tobias.get_node("Shadow") as Node3D)
 		_close_up(_rook.global_position + Vector3.UP * 0.18, 24.0, 18.0)
 
 
@@ -319,7 +341,18 @@ func _ghost_posts(x0: float, x1: float, z: float) -> void:
 					_ghosts.append(air)
 
 
+## Leaves the picture until the scene ends.
+func _stand_aside(thing: Node3D) -> void:
+	if thing and thing.visible:
+		thing.hide()
+		_aside.append(thing)
+
+
 func _unghost_posts() -> void:
+	for thing in _aside:
+		if is_instance_valid(thing):
+			thing.show()
+	_aside.clear()
 	for n in _ghosts:
 		if not is_instance_valid(n):
 			continue

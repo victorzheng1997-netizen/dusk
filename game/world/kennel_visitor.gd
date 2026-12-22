@@ -5,6 +5,8 @@ extends RefCounted
 const MOUSE := Vector3(0.32, 0, -0.76)
 const JUMPER := Vector3(0.28, 0.01, -0.84)
 const ROOK := Vector3(2.0, 0, -1.0)
+## For anyone who comes from the quay side, so Rook never stands across Kit.
+const ROOK_WEST := Vector3(-1.75, 0, -0.75)
 const WICK := Vector3(1.6, 0, -0.55)
 const KIT := Vector3(-0.95, 0, -0.95)
 const KIT_DESK := Vector3(7.78, 0, -1.5)
@@ -102,8 +104,9 @@ static func frame(room: Harbour) -> void:
 	var mouse := room.find_npc("fire_mouse")
 	if not mouse:
 		return
-	acting._step_clear(ROOK)
-	acting._face(room.rook, "left")
+	var west := room.rook.position.x < (KIT.x + MOUSE.x) * 0.5
+	acting._step_clear(ROOK_WEST if west else ROOK)
+	acting._face(room.rook, "right" if west else "left")
 	acting._face(room.get_node("Npcs/Kit"), "right")
 	mouse.facing = "right"
 	# Head towards the mouse, with the flame on her tail well clear of it.
@@ -114,7 +117,7 @@ static func frame(room: Harbour) -> void:
 	walk.tween_callback(func():
 		wick.input_override = Vector2.ZERO
 		acting._face(wick, "left"))
-	acting._close_up(MOUSE + Vector3(0.3, 0.32, 0.05), 27, 14.5)
+	acting._close_up(MOUSE + Vector3(-0.1 if west else 0.3, 0.32, 0.05), 27, 14.5)
 
 
 ## After the fight, with the conversation still running.

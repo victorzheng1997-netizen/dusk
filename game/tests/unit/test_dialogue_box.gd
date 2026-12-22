@@ -190,7 +190,7 @@ func test_toast_fits_after_wrapped_notice():
 	var b := _box()
 	b.show_toast("A long save warning. ".repeat(6))
 	await (Engine.get_main_loop() as SceneTree).process_frame
-	T.eq(b._toast.size.x, 404.0)
+	T.ok(b._toast.size.x > 250 and b._toast.size.x <= 404.0)
 	T.ok(b._toast.get_line_count() > 1)
 	b.show_toast("Party recovered")
 	await (Engine.get_main_loop() as SceneTree).process_frame
@@ -410,4 +410,33 @@ func test_first_toast_is_one_line_tall():
 	b.show_toast("Clover joined the party")
 	await (Engine.get_main_loop() as SceneTree).process_frame
 	T.ok(b._toast.size.y < 40, "first notice is %s tall" % b._toast.size.y)
+	_done(b)
+
+
+func test_a_scene_can_open_with_its_choices():
+	var b := _box()
+	Game.story = DlgParser.parse("=== bare\n* Go in. -> bare_end\n* Stay out. -> bare_end\n=== bare_end\n@end\n").nodes
+	b.begin("bare")
+	T.ok(b.choice_pending())
+	T.eq(b._choices.position.x, DialogueLayout.narration().text.position.x)
+	T.ok(b._choices.position.y > DialogueLayout.TOP, "down where a line would be: %s" % b._choices.position)
+	_done(b)
+
+
+func test_a_long_menu_keeps_its_shade_behind_the_line():
+	var b := _box()
+	Game.story = DlgParser.parse("=== many\n> A ticket buys lunch for the whole party or a lesson. Win a proper match and the stall gives you one.\n* One. -> many_end\n* Two. -> many_end\n* Three. -> many_end\n* Four. -> many_end\n* Five. -> many_end\n* Six. -> many_end\n=== many_end\n@end\n").nodes
+	b.begin("many")
+	T.ok(not b.choice_pending(), "still on the line")
+	T.ok(b._backing.position.y < b._text.position.y - 40, "%s above %s" % [b._backing.position.y, b._text.position.y])
+	_done(b)
+
+
+func test_notices_leave_no_word_on_its_own():
+	var b := _box()
+	for t in ["Check the April run sheets with the ferry clerk on the quay.", "Ask about the night shift and meet Lane in the weigh office."]:
+		b.show_toast(t)
+		await (Engine.get_main_loop() as SceneTree).process_frame
+		if b._toast.get_line_count() > 1:
+			T.ok(b._toast.size.x < 300, "%s: %s" % [t, b._toast.size.x])
 	_done(b)

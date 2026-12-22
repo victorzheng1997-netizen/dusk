@@ -1,7 +1,9 @@
 class_name SeeThrough
 extends RefCounted
 ## Whatever stands between the camera and somebody in a fight goes faint until
-## it's over: a bollard, a lamp post, a bystander.
+## it's over: a bollard or a lamp post. A bystander or a wild creature who would
+## be seen against a fighter, in front or behind, leaves the picture, so nobody
+## looks like part of the fight who isn't.
 
 const LEFT := 0.28
 const TIME := 0.3
@@ -15,6 +17,7 @@ static var _soft := {}      # shader: the same one able to blend
 
 var _was := {}              # sprite: how it was drawn before
 var _fades := {}
+var _shadows: Array[Node3D] = []
 
 
 ## `cast` are the sprites to keep in view, `at` where each will be standing.
@@ -24,7 +27,12 @@ func clear(room: Node, cam: Camera3D, cast: Array, at: Array) -> void:
 		if s in cast or not s.texture or not s.is_visible_in_tree() or cam.is_ancestor_of(s):
 			continue
 		var shape := outline(s, cam, s.global_position)
+		var bystander := s.get_parent() is Npc
 		for i in cast.size():
+			if bystander and shape.intersection(outline(cast[i], cam, at[i]).grow(-OVERLAP)).has_area():
+				blocking[s] = true
+				_send_off(s.get_parent())
+				break
 			if _depth(cam, s.global_position) < _depth(cam, at[i]) - NEARER \
 					and shape.intersection(outline(cast[i], cam, at[i]).grow(-OVERLAP)).has_area():
 				blocking[s] = true
@@ -46,7 +54,15 @@ func clear(room: Node, cam: Camera3D, cast: Array, at: Array) -> void:
 			if ink:
 				ink.shader = _blending(ink.shader)
 			s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-		_fade(s, LEFT)
+		_fade(s, 0.0 if s.get_parent() is Npc else LEFT)
+
+
+## The shadow goes with them.
+func _send_off(npc: Npc) -> void:
+	var shadow := npc.get_node_or_null("Shadow") as Node3D
+	if shadow and shadow.visible and not shadow in _shadows:
+		shadow.hide()
+		_shadows.append(shadow)
 
 
 ## Everything comes back while the camera swings away.
@@ -69,6 +85,10 @@ func finish() -> void:
 			s.material_override.shader = _was[s].shader
 	_was = {}
 	_fades = {}
+	for shadow in _shadows:
+		if is_instance_valid(shadow):
+			shadow.show()
+	_shadows.clear()
 
 
 func hidden() -> Array:

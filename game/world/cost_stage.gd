@@ -76,6 +76,10 @@ static func before_dialogue(room: Harbour, label: String) -> void:
 			Knew._hold_wick(room, BOARD_AT + Vector3(-0.52, 0, 0.84), "right", "sit")
 			Knew._frame(room, JOSS_AT + Vector3(0.05, 0.2, 0.05), 24.0, 17.0, true)
 		["harbour", "cost_pike"]:
+			# Tobias would stand right in front of the lens.
+			var tobias := room.find_npc("keeper")
+			if tobias:
+				tobias.set_present(false)
 			# The lamp in front stands further off than a close-up usually reaches.
 			room.acting._ghost_posts(PIKE_AT.x - 1.0, PIKE_AT.x + 2.5, PIKE_AT.z + 2.0)
 			Knew._place(room.rook, PIKE_AT + Vector3(1.05, 0, -0.25), "left")
@@ -184,10 +188,12 @@ static func pose(room: Harbour, cue: String) -> bool:
 			room.rook.set_pose("")
 			Knew._frame(room, JOSS_AT + Vector3(0.05, 0.2, 0.05), 24, 17, false)
 		"escape":
-			var car := _prop(_ensure_stage(room), "Car", "foster_car", GATE + Vector3(1.2, 0, -2))
-			car.flip_h = true
-			car.create_tween().tween_property(car, "position:x", car.position.x + 6, 1.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			Knew._frame(room, GATE + Vector3(0.55, 0.36, -0.6), 30, 21, false)
+			# The hill road is out of sight from the yard, so the car is only heard.
+			# Everyone looks up from the ramp towards it.
+			for who in [room.rook, room.wick, room.find_npc("cost_crew")]:
+				if who:
+					room.acting._face(who, "right")
+			Knew._frame(room, GATE + Vector3(0.2, 0.36, -0.3), 28, 21, false)
 		"custody":
 			var stage := _ensure_stage(room)
 			for i in 2:

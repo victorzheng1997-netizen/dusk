@@ -249,7 +249,7 @@ func test_last_light_stage_cleanup():
 	Eight.before(room, "light_custody")
 	T.ok(room.has_node("World/CostStage/Launch/Books"))
 	var escort := room.get_node("Npcs/Escort") as Npc
-	T.ok(escort.frames_dir.ends_with("/driver") and escort.facing == "right")
+	T.ok(escort.frames_dir.ends_with("/driver") and escort.facing == "left")
 	Game.state.set_flag("chapter_eight_done")
 	Eight.setup(room)
 	T.ok(boat.visible and not room.has_node("World/CostStage/Launch"))

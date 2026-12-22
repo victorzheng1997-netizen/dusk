@@ -2,6 +2,18 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Visual review and its 18 fixes | 21 December 2026
+
+Vic asked for a look over the whole game for visual bugs and blocked staging. Opus had both story bots play at reading pace with a picture taken of every settled line, then fixed all 18 findings. `test_visual_review.gd` holds the ones a test can see.
+
+- **Out of the way.** The tree at Alder's moved along the street. Tobias leaves the frame at Ada's door and during Pike's call, and the phone box does in Clover's garden (`_stand_aside` in `harbour_acting.gd`). Wick waits in front of the upturned boat when Kit is met from the right. Rook stands on the far side of Kit at the washhouse when coming from the left.
+- **Closer shots.** Tobias's first talk and the ferry clerk in Chapter 5 have close-ups, and the clerk stands clear of the lamp.
+- **Fights.** A bystander or wild creature who would be seen against a fighter leaves until it's over (`see_through.gd`). Rook stands further back on Marsh Road and West Road, where one step forward used to cover the second friend.
+- **Coyle's launch** floats at the waterline, west of the steps, and leaves that way. The near side of the boat is cut from the same painting at run time and drawn over the passengers, so they sit inside it (`_near_side` in `chapter_eight.gd`).
+- **Fight screen.** Plates allow for long conditions and keep a gap. "Withdraw" stands clear of "Effort". Plates move over when the owner speaks and there's no room above. If a friend's plate is in the way, the words go below the owner's feet. Long lines stay on screen.
+- **Text.** A scene can open with choices alone. The shade follows a line lifted for a long menu. Notices split evenly. The city flat's lines match its one room, and Alder's has a line before its choice.
+- **Smaller.** Coyle's car is heard past the works and no longer drives through the yard. The pale plate by the door hinge that burned out in the lamplight is gone.
+
 ## A telephone on the quay for Pike | 21 December 2026
 
 Pike's Chapter 7 scene says he waits by the quay telephone, but the quay had none, so he took his call from thin air. Astra painted a small call box on a post, with the receiver on its hook and with it off. It stands between the inn and Ada's cottage (`QUAY_PHONE` in `harbour_layout.gd`) and stays there all game.
