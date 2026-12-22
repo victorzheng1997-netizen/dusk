@@ -36,6 +36,8 @@ var pose := ""
 ## standing up. Movement, interactions and Continue use the real facing.
 var pose_facing := ""
 
+## No wind, so nobody standing still makes a lamp draw its shadows again.
+const STILL := preload("res://world/shaders/actor_still.gdshader")
 static var _frame_cache := {}
 static var _exists_cache := {}
 static var _blank_tex: Texture2D
@@ -58,6 +60,7 @@ func _ready() -> void:
 	_sprite.position.y = -WorldScale.px(foot_inset_px)
 	_sprite.layers = 1 | CHAR_LAYER
 	_lighting = actor_material(_sprite.texture, candle_flame)
+	_lighting.shader = STILL
 	_sprite.material_override = _lighting
 	add_child(_sprite)
 	if OS.is_debug_build() and player_controlled:
@@ -274,6 +277,15 @@ func show_icon(icon: String) -> void:
 
 func _has_frame(name: String) -> bool:
 	return frames_dir != "" and ResourceLoader.exists("%s/%s.png" % [frames_dir, name])
+
+
+## Has the lamps nearby draw this one's shadow again. Godot does it whenever
+## the sprite or its place changes, but not when the camera turns and the sprite
+## turns with it (Harbour._turn_shadows).
+func recast() -> void:
+	if _sprite:
+		RenderingServer.instance_geometry_set_cast_shadows_setting(_sprite.get_instance(),
+			_sprite.cast_shadow as RenderingServer.ShadowCastingSetting)
 
 
 ## Turns to look at a world point (an NPC turning to Rook, Rook to a door).

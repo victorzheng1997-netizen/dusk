@@ -3,6 +3,9 @@
 // Sprite3D's own material: the top edge leans in whole texels while the
 // base stays put, so the pixel art stays crisp. Optional Y billboard as
 // in WorldScale.sprite().
+//
+// Define STILL for things that never sway. Godot redraws a lamp's shadows every
+// frame while anything near it has a shader that reads TIME, moving or not.
 render_mode cull_disabled, depth_draw_opaque;
 
 uniform sampler2D tex : source_color, filter_nearest;
@@ -64,6 +67,7 @@ void vertex() {
 		vec2 pixel = origin.xy / origin.w * (0.5 * VIEWPORT_SIZE);
 		PROJECTION_MATRIX[2].xy -= (round(pixel) - pixel) * 2.0 / VIEWPORT_SIZE;
 	}
+#ifndef STILL
 	if (amp_px != 0.0 || bob_px != 0.0) {
 		vec2 w = MODEL_MATRIX[3].xz;
 		if (amp_px != 0.0) {
@@ -82,6 +86,7 @@ void vertex() {
 			VERTEX.y += round(sin(TIME * 1.1 + w.x * 0.7) * bob_px) * TEXEL;
 		}
 	}
+#endif
 }
 
 void fragment() {
@@ -111,9 +116,11 @@ void fragment() {
 	vec3 em = vec3(0.0);
 	if (glow_energy > 0.0) {
 		float pulse = 1.0;
+#ifndef STILL
 		if (pulse_speed > 0.0) {
 			pulse = 0.3 + 0.7 * pow(max(cos(TIME * pulse_speed), 0.0), 6.0);
 		}
+#endif
 		em = texture(glow, UV).rgb * (glow_energy * pulse);
 	}
 	if (self_glow > 0.0) {

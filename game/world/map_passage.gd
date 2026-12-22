@@ -95,6 +95,9 @@ func cover(opaque := true) -> void:
 func _change(origin: Node, door: Array) -> void:
 	if not _shade:
 		cover(false)
+	# Load the next room while this one fades, so the dark is shorter.
+	var ahead := Game.map_path(_leads_to(door)[0])
+	var loading := ResourceLoader.load_threaded_request(ahead) == OK
 	var sound := origin.get_node("HarbourSound") as HarbourSound
 	sound.score.leaving = true
 	var fade := create_tween()
@@ -108,13 +111,11 @@ func _change(origin: Node, door: Array) -> void:
 	# Future trips use the connecting path at the top of the steps.
 	if door[0] == "harbour" and Game.state.has_flag("funeral_pending"):
 		at = HarbourLayout.SPAWN
-	# The return bus opens a fresh copy of the same stop nine years later.
-	var to: String = door[0]
-	var returning: bool = Game.state.has_flag("prologue_pending") and Game.state.map in ["churchyard", LongOpening.BUS] and to == "churchyard"
-	# The longer opening has a first night in the city before those years.
-	if returning and Game.state.map == "churchyard" and LongOpening.under_way():
-		to = LongOpening.LAUNDRY
-		returning = false
+	var way := _leads_to(door)
+	var to: String = way[0]
+	var returning: bool = way[1]
+	# Held until the change of scene has picked it up.
+	var _room: Resource = ResourceLoader.load_threaded_get(ahead) if loading else null
 	var err := Game.travel(to, at, door[2])
 	if err == OK:
 		if to == LongOpening.BUS:
@@ -131,3 +132,14 @@ func _change(origin: Node, door: Array) -> void:
 	if err == OK:
 		get_tree().current_scene.arrive()
 	queue_free()
+
+
+## The map a door opens on, and whether it's the bus home to the present.
+func _leads_to(door: Array) -> Array:
+	# The return bus opens a fresh copy of the same stop nine years later.
+	var to: String = door[0]
+	var returning: bool = Game.state.has_flag("prologue_pending") and Game.state.map in ["churchyard", LongOpening.BUS] and to == "churchyard"
+	# The longer opening has a first night in the city before those years.
+	if returning and Game.state.map == "churchyard" and LongOpening.under_way():
+		return [LongOpening.LAUNDRY, false]
+	return [to, returning]

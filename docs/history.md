@@ -2,6 +2,17 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Faster rooms and doors | 22 December 2026
+
+Vic asked for more speed with no loss of picture quality. Old and new code were timed in turn, because the Mac's own speed drifts by up to 20% between runs.
+
+- **Lamp shadows.** Godot redraws a lamp's shadows every frame while anything near it has a shader that reads `TIME`. People shared the plants' wind shader, so every lit room did this all the time. Walkers now use `actor_still.gdshader`, the same shader with the wind compiled out. GPU time fell 18 to 27% in the tavern, cottage, bedroom, office and chapel. Places with plants or nets by the lamps, such as the quay, are unchanged. Upright sprites turn with the camera, so `Harbour._turn_shadows` has their shadows redrawn while a staged camera swings.
+- **Doors.** `MapPassage` loads the next room during the fade.
+- **Arrivals.** `particle_warmup.gd` plays out steady mist, birds and dust in 4 steps a second instead of 30 before the first frame. Moths and leaves swirl, so they keep the short steps.
+- **Picture check.** All 43 benchmark views match the old version to within its own flicker. In a separate shadow test, about 30 pixels on a wall seam in the inn differ by up to 11 levels out of 255. The cause isn't known.
+- **`tools/compare.sh` works again.** It still read a creature `status` that went with the old battle system. Routes with fights can differ between runs of the same code, because enemies pick moves at random.
+- **Tried and dropped.** Fewer texture reads on walls, and a quicker move lookup in battle. Neither gained anything measurable.
+
 ## Greyhallow in gouache | 21 December 2026
 
 The navigation map uses four painted views based on the Godot miniature. The afternoon illustration sets the layout for the morning mist, dusk and night versions. The labels, routes, pins, shimmer and notebook stay separate. The scene builder now writes reference renders outside the game.

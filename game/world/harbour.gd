@@ -83,6 +83,11 @@ var battle: BattleScene
 var case_ui: CaseFileUI
 var pause_menu: PauseMenu
 var _walked := 0.0
+## The way the camera faced when the walkers' shadows were last drawn, and when
+## to stop drawing them again: the camera eases between physics ticks.
+const TURN_SETTLES := 200
+var _heading := Vector3.INF
+var _turned_until := 0
 
 @onready var rook: Walker = $Rook
 @onready var wick: Walker = $Wick
@@ -92,6 +97,7 @@ var _walked := 0.0
 
 
 func _ready() -> void:
+	RenderingServer.frame_pre_draw.connect(_turn_shadows)
 	preload("res://world/greyhallow_art.gd").dress(self)
 	Game.options.apply_graphics(self)
 	LongOpening.tell()
@@ -123,6 +129,7 @@ func _ready() -> void:
 		CostStage.setup(self)
 		Eight.setup(self)
 	preload("res://world/light_air.gd").dress(self)
+	preload("res://world/particle_warmup.gd").hurry(self)
 	if not run_dialogue:
 		return
 	_add_screens()
@@ -142,6 +149,25 @@ func _ready() -> void:
 		place.start()
 	_recap()
 	dev.record(self)
+
+
+## Upright sprites turn with the camera, and so do their shadows. Lamps only
+## notice what moves, so tell them while a staged camera swings round.
+func _turn_shadows() -> void:
+	if not is_inside_tree():
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var heading := camera.global_basis.x
+	if not heading.is_equal_approx(_heading):
+		_heading = heading
+		_turned_until = Time.get_ticks_msec() + TURN_SETTLES
+	elif Time.get_ticks_msec() > _turned_until:
+		return
+	for walker in find_children("*", "CharacterBody3D", true, false):
+		if walker is Walker:
+			walker.recast()
 
 
 ## Just loaded: remind the player where things stand, unless a scene is already

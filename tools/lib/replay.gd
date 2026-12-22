@@ -48,7 +48,7 @@ class Watch extends Node:
 		now["case file"] = JSON.stringify(state.case_file.to_dict())
 		for i in state.party.size():
 			var c = state.party[i]
-			now["party %d" % (i + 1)] = "%s level %d, %d HP, %d XP %s" % [c.species_id, c.level, c.hp, c.xp, c.status]
+			now["party %d" % (i + 1)] = "%s level %d, %d HP, %d XP" % [c.species_id, c.level, c.hp, c.xp]
 
 	func _map(map: Node) -> void:
 		now["map"] = map.map_id
