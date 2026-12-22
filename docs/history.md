@@ -2,6 +2,19 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Character pages in the notebook | 21 December 2026
+
+Vic wanted Rook's notebook to say who people are, for fun and world building. Twenty people have full pages, opened with confirm on the People tab. Rook, Wick, Ada, Kit, Pip and Grace get the most, then Gull and Jean. Bryony, Pike, Harrow, Sam, Tobias, Lettie, Coyle, Croft, Lane, Ferris, Joss and the vet have shorter ones. Opus wrote them and Astra reviewed the text. See the [design](superpowers/specs/2026-12-21-dusk-character-pages-design.md).
+
+- **The look.** Vic found the first version "just text after the picture" and picked a mix of two mock-ups. The left page stays put: a taped photo, quick facts, a thing or two that belongs to them and the faces of people they know. The right page turns through Before, What they're like, Stories and Lately.
+- **Stories.** Vic asked for fun memories for the people closest to Rook. Then Vic asked for more of them later on, so they now arrive from the bus in Chapter 1 through to Home. Some come from the approved histories and some are new. Vic approved them all, along with the ones taken from the draft notes for Pip, Gull, Grace and Joss.
+- **Pages that grow.** Notes, facts and faces join as the story earns them. When Rook was wrong, the old line is crossed out on a card with the correction. Wick, Kit and Ada add the odd remark.
+- **What's new.** A NEW tag marks a changed page, with dots on the People tab and the section. They clear once the new notes have been turned to (`notes_read` in the save). Old saves fill in from their flags.
+- **Where it lives.** `game/data/profiles.json`, read by `game/case/profiles.gd` and drawn by `profile_view.gd`. Tests fail if a line waits on a flag the game never sets, a picture is missing or anything runs off the page.
+- **New on the People tab:** Rook, Ada and Jean from the bus in Chapter 1, Pip once Kit hands over the key, Sam once he's introduced and the vet from the first visit.
+- **New flags** remember six optional remarks, so a page only mentions what this player heard: `heard_slipper`, `heard_door_marks`, `heard_pip_speech`, `heard_sheet_bets`, `heard_lettie_knock` and `heard_lettie_lent`.
+- `tools/shots/people_pages.json` films them. No new art was needed.
+
 ## The showcase runs to 21 December | 21 December 2026
 
 Vic asked for a video of how the game has changed, and for `showcase/` to catch up with it.

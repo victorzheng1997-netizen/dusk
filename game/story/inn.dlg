@@ -118,6 +118,7 @@ rook(neutral): Did you get to see her that last night?
 
 === lettie_will
 @set lettie_challenge
+@set heard_lettie_knock
 lettie(neutral): I'm going to challenge it. Do you know how many people have a key to that house?
 lettie(neutral): I have to knock.
 lettie(neutral): I'm Ada's cousin, Rook. I have to stand there and knock.
@@ -228,6 +229,7 @@ rook(warm): Yeah. I'd like that.
 @end
 
 === lettie_after
+@set heard_lettie_lent
 lettie(shaken): Ada would have lent it to me. That was the worst of it.
 @end
 

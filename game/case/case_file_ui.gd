@@ -14,6 +14,8 @@ enum Page { EVIDENCE, PEOPLE, PLACES, DEDUCTIONS }
 const Style := preload("res://ui/menu_style.gd")
 const Journal := preload("res://ui/journal.gd")
 const Pages := preload("res://case/case_pages.gd")
+const Profiles := preload("res://case/profiles.gd")
+const ProfileView := preload("res://case/profile_view.gd")
 const TABS := ["Evidence", "People", "Places", "Deductions"]
 const EMPTY := ["No clues yet.", "No one noted yet.", "No places yet.", "No deductions yet."]
 const ROWS := 6
@@ -45,6 +47,11 @@ var _last_shown := ""
 
 var _root: Control
 var _paper: Panel
+## The list and its details, hidden while a person's page is open.
+var _leaf: Control
+var view: ProfileView
+## A dot on the People tab while a page there has something new.
+var _news: ColorRect
 var _tabs: Array[Label] = []
 var _count: Label
 var _list: VBoxContainer
@@ -104,6 +111,7 @@ func _turn_up() -> void:
 	_marked.clear()
 	_show_card(false)
 	_root.visible = true
+	_show_page(false)
 	for i in _tabs.size():
 		_tabs[i].visible = _question == "" or i == Page.EVIDENCE
 	set_page(Page.EVIDENCE)
@@ -155,6 +163,32 @@ func set_page(i: int) -> void:
 						_entries.append(d)
 						break
 	select(_positions.get(_page, 0))
+
+
+## Opens somebody's full page, if they have one.
+func read_page(id: String) -> void:
+	if not Profiles.has(id):
+		return
+	view.open(id)
+	_show_page(true)
+	_count.text = ""
+	_update_hint()
+
+
+func close_page() -> void:
+	_show_page(false)
+	select(maxi(0, entry_ids().find(view.id)))
+
+
+func _show_page(showing: bool) -> void:
+	view.visible = showing
+	_leaf.visible = not showing
+
+
+## The next person up or down the list with a page of their own.
+func _next_page(step: int) -> void:
+	var readable := entry_ids().filter(Profiles.has)
+	read_page(readable[posmod(readable.find(view.id) + step, readable.size())])
 
 
 func select(i: int) -> void:
@@ -273,6 +307,9 @@ func _process(delta: float) -> void:
 	if _question != "":
 		_answer()
 		return
+	if view.visible:
+		_read()
+		return
 	if Input.is_action_just_pressed("cancel"):
 		Controls.click("back")
 		if _marked.is_empty():
@@ -301,6 +338,9 @@ func _process(delta: float) -> void:
 		if _page == Page.DEDUCTIONS:
 			Controls.click("choose")
 			_read_card(_entries[_index])
+		elif _page == Page.PEOPLE and Profiles.has(_entries[_index].id):
+			Journal.rustle(_root, true)
+			read_page(_entries[_index].id)
 		elif _page == Page.EVIDENCE:
 			if _marked.size() == 2:
 				# A pair that leads nowhere knocks, under the words that say so.
@@ -308,6 +348,23 @@ func _process(delta: float) -> void:
 			else:
 				Controls.click("choose")
 				mark()
+
+
+func _read() -> void:
+	if Input.is_action_just_pressed("cancel"):
+		Controls.click("back")
+		close_page()
+	elif Input.is_action_just_pressed("case_file") or Input.is_action_just_pressed("pause"):
+		Controls.click("back")
+		close()
+	for way in [["move_left", -1], ["move_right", 1]]:
+		if Input.is_action_just_pressed(way[0]) and view.turn(way[1]):
+			Journal.rustle(_root, true)
+			_update_hint()
+	for way in [["move_up", -1], ["move_down", 1]]:
+		if Input.is_action_just_pressed(way[0]):
+			Journal.rustle(_root, true)
+			_next_page(way[1])
 
 
 func _answer() -> void:
@@ -387,9 +444,14 @@ func _update_slots() -> void:
 
 
 func _update_hint() -> void:
+	_news.visible = _question == "" and Pages.people(Game.state).any(func(p): return Profiles.unread(p.id, Game.state))
 	if _question != "":
 		var act := "{up_down}  Select    {confirm}  Show this    " if not _entries.is_empty() else ""
 		Controls.prompt(_hint, act + "{cancel}  Back")
+		return
+	if view.visible:
+		var turn := "{left_right}  Turn page    " if view.spreads() > 1 else ""
+		Controls.prompt(_hint, turn + "{up_down}  Person    {cancel}  Back")
 		return
 	var keys := ["{left_right}  Tabs"]
 	if _entries.size() > 1:
@@ -403,6 +465,8 @@ func _update_hint() -> void:
 			keys.append("{confirm}  Unmark" if _marked.has(_entries[_index].id) else "{confirm}  Mark second")
 	elif _page == Page.DEDUCTIONS and not _entries.is_empty():
 		keys.append("{confirm}  Read card")
+	elif _page == Page.PEOPLE and not _entries.is_empty() and Profiles.has(_entries[_index].id):
+		keys.append("{confirm}  Open page")
 	keys.append("{cancel}  Close" if _marked.is_empty() else "{cancel}  Undo    {case_file}  Close")
 	Controls.prompt(_hint, "    ".join(keys))
 
@@ -428,6 +492,8 @@ func _add_row(entry: Dictionary, selected: bool) -> void:
 		var cursor: TextureRect = row.get_node("Cursor")
 		cursor.position = Vector2(6, 10)
 	_list.add_child(row)
+	if _page == Page.PEOPLE and Profiles.unread(entry.id, Game.state):
+		row.add_child(PartyRoster.new_tag(Vector2(238, 10)))
 	var slot := _marked.find(entry.id) if _page == Page.EVIDENCE else -1
 	if slot >= 0:
 		var number := _label(row, Rect2(242, 0, 26, 32), GOLD if selected else MARK)
@@ -477,26 +543,32 @@ func _build() -> void:
 	book.rect(-20, 310, 640, 1, Color(Journal.DUST, 0.35))
 	_count = _label(_paper, Rect2(508, 4, 74, 30), CREAM)
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_news = book.rect(int(_tabs[Page.PEOPLE].position.x) + 108, 9, 4, 4, Journal.BRASS)
+	_leaf = Control.new()
+	_paper.add_child(_leaf)
+	view = ProfileView.new()
+	view.visible = false
+	_paper.add_child(view)
 	_list = VBoxContainer.new()
 	_list.position = Vector2(16, 50)
-	_paper.add_child(_list)
+	_leaf.add_child(_list)
 	_portrait = TextureRect.new()
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.position = Vector2(312, 54)
 	_portrait.size = Vector2(88, 88)
-	_paper.add_child(_portrait)
-	_title = _label(_paper, Rect2(), MARK, 19, "Baskerville")
-	_body = _label(_paper, Rect2(312, 84, 270, 126), INK, 15, "Baskerville")
+	_leaf.add_child(_portrait)
+	_title = _label(_leaf, Rect2(), MARK, 19, "Baskerville")
+	_body = _label(_leaf, Rect2(312, 84, 270, 126), INK, 15, "Baskerville")
 	_body.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.add_theme_constant_override("line_spacing", 0)
-	_source = _label(_paper, Rect2(), FADED)
-	_rule(_paper, Rect2(18, 246, 564, 1))
-	_slots.append(_label(_paper, Rect2(20, 250, 270, 32), MARK))
-	_slots.append(_label(_paper, Rect2(312, 250, 270, 32), MARK))
-	_msg = _label(_paper, Rect2(18, 250, 564, 32), MARK, 16)
+	_source = _label(_leaf, Rect2(), FADED)
+	_rule(_leaf, Rect2(18, 246, 564, 1))
+	_slots.append(_label(_leaf, Rect2(20, 250, 270, 32), MARK))
+	_slots.append(_label(_leaf, Rect2(312, 250, 270, 32), MARK))
+	_msg = _label(_leaf, Rect2(18, 250, 564, 32), MARK, 16)
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint = _label(_paper, Rect2(18, 313, 564, 36), CREAM, 20, "")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

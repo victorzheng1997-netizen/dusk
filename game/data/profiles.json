@@ -1,0 +1,821 @@
+{
+  "rook": {
+    "relation": "Me",
+    "bust": "rook_wry", "tone": "#A9A2A8", "props": [{"id": "case_shut"}],
+    "facts": [
+      {"label": "Age", "text": "Twenty-seven."},
+      {"label": "Job", "text": "City detective. On leave."},
+      {"label": "Job", "when": ["home_open"], "text": "City detective. Kennels on Tuesdays."},
+      {"label": "Home", "text": "The flat above the laundry."},
+      {"label": "Home", "when": ["missing_letter_read"], "text": "Ada's cottage, for now."},
+      {"label": "Boots", "text": "Ada's."}
+    ],
+    "knows": [
+      {"name": "Wick", "bust": "wick_happy"}, {"name": "Ada", "bust": "ada_neutral"}, {"name": "Kit", "bust": "kit_neutral"},
+      {"name": "Jean", "bust": "jean_neutral"},
+      {"name": "Grace", "bust": "grace_neutral", "when": ["spoke_grace"]},
+      {"name": "Gull", "bust": "gull_trusting", "when": ["gull_befriended"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "owner", "text": "Property of Rook. If found, please return to 6 Laundry Row.", "struck": ["fire_heard"]},
+        {"id": "owner_now", "when": ["fire_heard"], "text": "Property of Rook. If found, please return to Ada's cottage, Greyhallow."},
+        {"id": "owner_wick", "who": "wick", "text": "You never put it down."},
+        {"id": "five", "text": "I was five when I came to live with Ada. For most of that first year I followed her everywhere. She had to ask me to wait outside the bathroom."},
+        {"id": "dishes", "text": "Left at eighteen to wash dishes at a café in the city. I wanted to live somewhere I got to introduce myself."}
+      ]},
+      {"title": "What I'm like", "notes": [
+        {"id": "listener", "text": "Good listener.", "struck": ["fire_heard"]},
+        {"id": "listener_now", "when": ["fire_heard"], "text": "Good listener, until I think I know the answer."},
+        {"id": "maps", "text": "I draw things out on whatever's in my pocket. Jean once got her shopping list back with a floor plan on it."},
+        {"id": "handles", "text": "When I don't know what to say to somebody, I tighten a cupboard handle for them. Nothing rattles in our flat."},
+        {"id": "weekend", "text": "If I've got something hard to say, I'll tell you I'm saving it for the weekend."},
+        {"id": "light", "text": "I always tell Wick I'll turn the light off in a minute."},
+        {"id": "light_wick", "who": "wick", "text": "You said that two pillows ago."},
+        {"id": "questions", "when": ["asked_kit"], "text": "When I'm frightened I start asking questions and forget to wait for the answers."},
+        {"id": "questions_kit", "when": ["asked_kit"], "who": "kit", "text": "You sound like Pike."}
+      ]},
+      {"title": "Stories", "notes": [
+        {"id": "table", "title": "Under the table", "text": "One birthday, everybody turned round and sang at me, so I got under the table and stayed there. Ada crawled in after me with the cake. We ate it with our hands and she passed slices out to anybody who asked nicely."},
+        {"id": "wave", "title": "The tidal wave", "prop": "repair_tools", "text": "A cinema promised me a tidal wave and it happened between scenes. Jean came up for a screwdriver and caught me on the phone asking for my money back. A week later she put a listing under my door with a box drawn round “actual footage”."},
+        {"id": "library", "title": "What happens to the library", "when": ["chapter_two_done"], "text": "I told Jean I hadn't seen the one with the flood. I had. There's a bit where the whole library goes down a drain, and I wanted to see her face. She says I whispered “here it comes” three times. It was once."},
+        {"id": "plates", "title": "Eleven plates", "when": ["fire_heard"], "prop": "enamel_bowl", "text": "That's how many I broke in my first week at the café. The owner kept count in chalk on the kitchen door. When I left to join the police he gave me the twelfth one to keep."},
+        {"id": "plates_wick", "when": ["fire_heard"], "who": "wick", "text": "That's my dinner plate."},
+        {"id": "barrow", "title": "The wheelbarrow", "when": ["chapter_five_done"], "text": "The first statement I ever took was from a man who'd lost a wheelbarrow. Four people had told him not to waste our time. It took two hours and was mostly about his brother. We did find the wheelbarrow. His brother had it."},
+        {"id": "toffee", "title": "Toffee", "when": ["home_done"], "text": "When I left for the city, Ada told me to ask at the laundry how you get toffee out of wool. I did ask. They said you don't. I've just found my old school coat in Kit's cupboard, and they were right."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "leave", "text": "I've been on leave for three weeks. Wick still asks if we're going to work every time I put my coat on."},
+        {"id": "hid", "when": ["kit_confided"], "text": "Sat right at the back of the bus so nobody could tell me how sorry they were. I've told Kit that, and nobody else."},
+        {"id": "hand", "when": ["pike_won"], "text": "Four fingernail marks in my palm after Pike. I hadn't noticed till Wick made me open my hand."},
+        {"id": "ask", "when": ["split_read"], "text": "I spent nine years dreading Ada asking me to take over the kennels. She never did. I'd have liked her to ask."},
+        {"id": "coat", "when": ["fire_heard"], "text": "A witness told me she recognised a coat. I wrote down that she'd recognised the man, and he spent the night in a cell for it."},
+        {"id": "sorry", "when": ["fire_heard"], "text": "I went to tell him I was sorry. He asked me to go away, so I did."},
+        {"id": "tuesdays", "when": ["home_open"], "text": "I do Tuesday nights at the kennels now. The station can have the rest of the week, if it wants me."},
+        {"id": "walk", "when": ["home_done"], "text": "Went for a walk with Wick and didn't look for anything."}
+      ]}
+    ]
+  },
+  "wick": {
+    "relation": "My partner",
+    "bust": "wick_happy", "tone": "#C9A9A0", "props": [{"id": "wick_dish"}, {"id": "city_loaf"}],
+    "facts": [
+      {"label": "Age", "text": "Nine."},
+      {"label": "Job", "text": "Smells things. Has the final say."},
+      {"label": "Favourite food", "text": "The crunchy end of the loaf."},
+      {"label": "Ribbon", "text": "Ada tied it."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Ada", "bust": "ada_neutral"}, {"name": "Kit", "bust": "kit_neutral"},
+      {"name": "Jean", "bust": "jean_neutral"},
+      {"name": "Pip", "bust": "pip_neutral", "when": ["ada_key"]},
+      {"name": "Gull", "bust": "gull_trusting", "when": ["gull_befriended"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "ticket", "text": "She was eight weeks old when Ada put her on the bus with me. She had her own ticket. Child fare."},
+        {"id": "named", "text": "I named her on our first night in the city. All I could see was her tail sticking out of my blanket, like a candle wick."},
+        {"id": "bakeries", "text": "I worked nights when she was little, so she got my mornings. We tried every bakery within an hour of the flat, and she won't go in the nearest one."},
+        {"id": "bakeries_wick", "who": "wick", "text": "The baker never gives me the end."}
+      ]},
+      {"title": "What she's like", "notes": [
+        {"id": "potatoes", "text": "Won't eat potatoes.", "struck": [""]},
+        {"id": "potatoes_ada", "text": "Ada said she ate them every time we came home."},
+        {"id": "stops", "text": "If she stops on a walk, she isn't tired. She says stopping is one of the things she came out to do."},
+        {"id": "vacuum", "text": "Can sleep through every machine downstairs on full spin. Leaves the room if I get the hoover out."},
+        {"id": "shelter", "text": "She found Jean's dad behind a bus shelter. I'd looked at the bench and decided nobody was there."},
+        {"id": "pillows", "when": ["bed_claimed"], "text": "Took both pillows at the Lantern."},
+        {"id": "pillows_wick", "when": ["bed_claimed"], "who": "wick", "text": "I left you the wall."}
+      ]},
+      {"title": "Stories", "notes": [
+        {"id": "vents", "title": "The three vents", "text": "The laundry has three warm air vents out the back, and they come on one at a time. I thought she was tracking somebody down there. Then I saw she had her eyes shut and her chin up."},
+        {"id": "vents_wick", "who": "wick", "text": "You have to wait for the third one."},
+        {"id": "tail", "title": "Eleven days without a boiler", "when": ["missing_letter_read"], "text": "It packed up in the middle of winter. I slept in my coat with both hands round the warm end of her tail. The boiler's been fine for years, but she still brings her tail over when my fingers are cold."},
+        {"id": "door", "title": "The revolving door", "when": ["fire_heard"], "text": "On my first day as a detective she got into the revolving door at the station and went round four times. Everybody stopped to watch. The desk sergeant wanted to know if she needed help."},
+        {"id": "door_wick", "when": ["fire_heard"], "who": "wick", "text": "I was choosing a side."},
+        {"id": "interview", "title": "“I'll let you get on”", "when": ["chapter_five_done"], "text": "She can sleep through a whole interview under somebody's chair. The second I say “Well, I'll let you get on,” she's at the door. I've started saying it when I want to go home."},
+        {"id": "interview_wick", "when": ["chapter_five_done"], "who": "wick", "text": "It works."},
+        {"id": "class", "title": "The tracking class", "when": ["cost_decided"], "text": "We did tracking classes on Sundays when she was three. She had it after one lesson. It took me weeks to stop pointing at where I thought she ought to go. At the end she got a certificate and I got a leaflet."},
+        {"id": "class_wick", "when": ["cost_decided"], "who": "wick", "text": "I ate the certificate."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "sleeve", "when": ["service_done"], "text": "Growled at the mayor in front of the whole chapel. She'd smelled sweet smoke on his sleeve."},
+        {"id": "stairs", "when": ["homecoming"], "text": "She wanted to sit where she used to wait for Ada. I sat with her."},
+        {"id": "ribbon", "when": ["ribbon_seen"], "text": "I offered her a new ribbon and she said no. She knows who tied the old one."},
+        {"id": "gate", "when": ["pike_won"], "text": "Got between me and Pike at the cannery gate. Afterwards I asked to see her paws."},
+        {"id": "gate_wick", "when": ["pike_won"], "who": "wick", "text": "Yours first."},
+        {"id": "sun", "when": ["gull_befriended chapter_two_done"], "text": "Gull found the warm patch on the kitchen floor first. Wick put one paw on the edge and waited for the sun to move round. By lunch she had most of it."},
+        {"id": "hinge", "when": ["heard_door_marks"], "text": "Ada marked her height on the kitchen door too. It's right down by the bottom hinge."},
+        {"id": "hinge_wick", "when": ["heard_door_marks"], "who": "wick", "text": "I was sitting down for that one."},
+        {"id": "hearing", "when": ["fire_heard"], "text": "She lay on my feet all through the hearing. I'd told the reviewer she only does it so she knows when I'm getting up."},
+        {"id": "home", "when": ["home_done"], "text": "Fast asleep by the kitchen table, nowhere near the door."}
+      ]}
+    ]
+  },
+  "ada": {
+    "title": "Ada Morrow",
+    "relation": "My aunt",
+    "bust": "ada_warm", "tone": "#93A9A6", "props": [{"id": "cottage_kettle"}, {"id": "cottage_boots"}],
+    "facts": [
+      {"label": "To me", "text": "Mum's big sister. Raised me."},
+      {"label": "Job", "text": "Bred pups up on the headland."},
+      {"label": "On Sundays", "text": "Asked how many potatoes."},
+      {"label": "Boots", "text": "Mine."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Kit", "bust": "kit_neutral"}, {"name": "Wick", "bust": "wick_happy"},
+      {"name": "Lettie", "bust": "lettie_neutral", "when": ["service_done"]},
+      {"name": "Gull", "bust": "gull_trusting", "when": ["gull_befriended"]},
+      {"name": "Bryony", "bust": "bryony_neutral", "when": ["met_bryony"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "took_in", "text": "I was five when Mum died. Ada had the kennels to run and no idea what I ate."},
+        {"id": "card", "text": "At six I made her a Mother's Day card and spelt “happy” with an extra p. She had to wait outside the school gate so I could give it to her in front of everybody. She took it down to the quay to show the girls on the boats."},
+        {"id": "weekend", "text": "I told her we'd be home next weekend. I'd said that before."}
+      ]},
+      {"title": "What she was like", "notes": [
+        {"id": "up", "text": "I was usually sitting down when she said it."},
+        {"id": "up_ada", "who": "ada", "text": "While you're up, Rook..."},
+        {"id": "breakfast", "text": "If a litter got her up at three, she'd make tea and call it breakfast. It saved going back to bed."},
+        {"id": "kennels", "text": "She always wanted me to take over the kennels.", "struck": ["split_read"]},
+        {"id": "kennels_kit", "when": ["split_read"], "text": "She left the kennels to Kit. All she ever asked me was how many potatoes to peel."},
+        {"id": "knots", "when": ["marsh_arrived"], "text": "When we searched the marsh for Nell, she came along behind me and tied every one of my knots again."},
+        {"id": "boots", "when": ["homecoming"], "text": "We swapped boots the day I left. She wore mine for nine years and never asked for hers back."},
+        {"id": "room", "when": ["met_bryony"], "text": "Paid for a room at the Lantern every Christmas in case I wanted some peace. I had to hear that from Bryony."},
+        {"id": "garden", "when": ["saw_thistlehop"], "text": "Pegged a net over every row in the vegetable patch except one."}
+      ]},
+      {"title": "Stories", "notes": [
+        {"id": "impression", "title": "Mum's impression", "when": ["split_read"], "text": "Mum used to do an impression of her big sister asking for things, and it had me in fits. I don't remember much about Mum, but I can still do her doing Ada."},
+        {"id": "sea", "title": "Who has to be the sea", "when": ["met_lettie"], "prop": "inn_tankards", "text": "Ada sang at the Lantern once a week. She liked a long, miserable one about a sailor's wife, and she'd get Lettie round to rehearse it. They once spent half an hour arguing over which of them had to be the sea."},
+        {"id": "list", "title": "Third on the list", "when": ["ada_key"], "text": "She kept the list of singers and put herself last, so three weeks running Bryony called time before her turn. Kit rubbed her out and moved her up to third. Ada told her off all the way there. She sang four verses."},
+        {"id": "list_kit", "when": ["ada_key"], "who": "kit", "text": "My pie went cold."},
+        {"id": "seaweed", "title": "The seaweed job", "when": ["service_done"], "prop": "bladderwrack", "text": "When the Harrows lost their boat, Ada paid Silas to haul seaweed up to her garden. Then she paid his brother to haul it back down. She kept it going all winter with a straight face. They both got a hot dinner."},
+        {"id": "biscuits", "title": "The other pocket", "when": ["gull_befriended"], "text": "She kept biscuits for Wick in my old coat. Gull learnt to pull it off the peg and get the biscuits out while Wick stood on the sleeve. So Ada moved them to the other pocket."},
+        {"id": "biscuits_wick", "when": ["gull_befriended"], "who": "wick", "text": "That took us a day."},
+        {"id": "seasick", "title": "All in the mind", "when": ["trust_cards_ear"], "text": "Ada could get seasick on a boat that was tied up. If she had to take the ferry she stood at the front with a bag of mints, holding on with both hands, and told everybody else it was all in the mind."},
+        {"id": "scuttle", "title": "Coal Scuttle", "when": ["cost_decided"], "text": "She never named the pups, because that was up to the families. She called them after wherever they slept. One of them went off to a very smart house in the city and wouldn't answer to anything but Coal Scuttle."}
+      ]},
+      {"title": "Found out", "notes": [
+        {"id": "hair", "when": ["spoke_grace"], "text": "The week before she died she asked Grace what Nell had in her hair. She wouldn't say why. “Let me be sure first.”"},
+        {"id": "note", "when": ["clue:ada_note"], "text": "It took her three goes to write “Midnight. End of the pier. I need to tell you what I found.”"},
+        {"id": "friday", "when": ["friday_read"], "text": "Two animals came back from Coyle hurt in eight days, and on the Friday she sold him another. Kit had asked her to wait."},
+        {"id": "old_dog", "when": ["clue:buyback_card"], "text": "She paid Coyle to get an old dog back, one she'd bred herself. She asked the vet to look after his collar."},
+        {"id": "door", "when": ["missing_letter_read"], "text": "Left me the cottage. If I sell it, I'm to take the kitchen door off first, because it's got all my heights on it."},
+        {"id": "ferry", "when": ["trust_cards_ear"], "text": "She took the first ferry out to ask Coyle's old driver about two signatures. He hadn't written either of them."},
+        {"id": "orders", "when": ["trust_cards_done"], "text": "Cancelled all her orders and rang every family herself. She'd finished with breeding."},
+        {"id": "blankets", "when": ["chapter_five_done"], "text": "When she'd found somebody a home, she'd turn up on the doorstep with an armful of blankets."},
+        {"id": "sorry", "when": ["knew_letter"], "text": "She wrote to Kit to say sorry about the driver. “I've written it down in case I start explaining myself again.”"},
+        {"id": "sam", "when": ["cost_testimony"], "text": "Somebody heard Sam Harrow tell Coyle he wanted her dead. She used to give him his dinner on Wednesdays."},
+        {"id": "tin_kettle", "when": ["home_done miss_kettle"], "text": "There was a note in the biscuit tin from the day I left. “Take the paper out before they ring.” She wanted me to hear the kettle."},
+        {"id": "tin_paws", "when": ["home_done miss_pups"], "text": "There was a note in the biscuit tin from the day I left. She was going to take the phone out to the hall so I could hear the paws on the stairs."},
+        {"id": "tin_joke", "when": ["home_done miss_ada"], "text": "There was a note in the biscuit tin from the day I left. “Think of something funny before they ring.”"}
+      ]}
+    ]
+  },
+  "kit": {
+    "relation": "As good as my little sister",
+    "bust": "kit_delighted", "tone": "#B9A58A", "props": [{"id": "wicker_basket"}],
+    "facts": [
+      {"label": "Age", "text": "Thirteen.", "struck": [""]},
+      {"label": "", "text": "Twenty-two. I keep doing that."},
+      {"label": "Job", "text": "Helped Ada with the pups."},
+      {"label": "Job", "when": ["ward_lead", "kit_partial", "kit_private_note", "missing_private_account", "trust_signed"], "text": "Nights on the ward at Coyle's."},
+      {"label": "Job", "when": ["home_kit"], "text": "Finding everybody a home."},
+      {"label": "Job", "when": ["home_open"], "text": "Runs the kennels."},
+      {"label": "Lives with", "text": "Her mum."},
+      {"label": "Lives with", "when": ["ada_key"], "text": "Her mum, Pip and any pup that's cold."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Ada", "bust": "ada_neutral"}, {"name": "Wick", "bust": "wick_happy"},
+      {"name": "Pip", "bust": "pip_neutral", "when": ["ada_key"]},
+      {"name": "Bryony", "bust": "bryony_neutral", "when": ["met_bryony"]},
+      {"name": "Coyle", "bust": "coyle_neutral", "when": ["kit_private_note", "missing_private_account", "trust_signed"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "grew_up", "text": "Grew up round Ada's kennels. Her mum worked nights, so she ate with us."},
+        {"id": "keys", "text": "Used to charge me biscuits to get my own keys back."},
+        {"id": "race", "text": "Always gave me a start when we raced home. She always won, and she always told Ada about the start."}
+      ]},
+      {"title": "What she's like", "notes": [
+        {"id": "yes", "text": "Can find a bed for anything in ten minutes. Then she has to go and tell her mum there's something in it."},
+        {"id": "handle", "when": ["ada_key"], "text": "Tells you how to do a thing, then remembers you're the one who taught her."},
+        {"id": "pip", "when": ["ada_key"], "text": "Pip steals her buttons and she takes his side."},
+        {"id": "pip_wick", "when": ["ada_key"], "who": "wick", "text": "He'll trade for a biscuit."},
+        {"id": "order", "when": ["service_done"], "text": "Folded the order of service into a paper boat at the funeral. One corner was damp."},
+        {"id": "lamps", "when": ["ada_key"], "text": "Turned the lamps off at the cottage, saw how it looked, and went back in to put them on for me."}
+      ]},
+      {"title": "Stories", "notes": [
+        {"id": "sit", "title": "He sat!", "text": "When she was twelve she spent a whole afternoon on the quay teaching a pup to sit. He kept looking at the gulls, so I stood in the way. Down he went. She checked I'd seen it, then remembered she'd told Ada she'd do it on her own."},
+        {"id": "sit_kit", "who": "kit", "text": "He sat! Did you see?"},
+        {"id": "sneeze", "title": "Two in a coat", "when": ["ada_key"], "text": "She got the last two puppies home inside her coat. Her mum asked why she was walking funny, and then one of them sneezed."},
+        {"id": "slipper", "title": "The good slipper", "when": ["heard_slipper"], "prop": "city_slipper", "text": "The smallest pup fell asleep in her mum's good slipper. Nobody wanted to move him, so her mum took the other one off."},
+        {"id": "boats", "title": "The penny rule", "when": ["chapter_three_done"], "text": "Kit and her mum race paper boats down the gutter when it rains, from the drainpipe to the baker's step. The boat has to carry a penny. Her mum says it still counts if the penny gets there in the same wave. They both want me to settle it and I'm staying out of it."},
+        {"id": "hair", "title": "The haircut", "when": ["chapter_four_done"], "text": "She had a long plait till she was seventeen. Then a pup was sick in it, and she took the whole lot off with the kennel clippers. Ada tidied up the back and charged her for a small spaniel."},
+        {"id": "knots", "title": "The airing cupboard", "when": ["clue:barney_book"], "prop": "green_blankets", "text": "When she was eight, Ada gave her a penny to tie a knot in one dog's blanket. By teatime she'd knotted the whole airing cupboard."},
+        {"id": "sign", "title": "Ring first", "when": ["home_open home_done"], "text": "Kit put a sign on the kennel gate that said “Ring first”. The first family stood there and rang the bell. The second went all the way home and telephoned. She's painting a new one."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "ward", "when": ["ward_lead", "kit_partial", "kit_private_note", "missing_private_account", "trust_signed"], "text": "Works nights looking after the animals at Coyle's. I'd never thought to ask what she did for work."},
+        {"id": "told", "when": ["kit_private_note", "missing_private_account", "trust_signed"], "text": "She told Coyle when and where she was meeting Ada. He wouldn't let her go, and she couldn't get Ada to pick up."},
+        {"id": "will", "when": ["split_read"], "text": "Ada left her the kennels. Kit asked me to read that bit again."},
+        {"id": "visitor", "when": ["trust_cards_family"], "text": "Rang a family to ask about one dog's torn ear, then stayed on the phone to tell them how he was."},
+        {"id": "towel", "when": ["knew_letter"], "text": "Ada tracked down the pup Kit had made a bed for. He's a grown dog now and he still won't eat fish."},
+        {"id": "meeting", "when": ["light_kit"], "text": "Stood up at the council meeting and told them herself what she'd said to Coyle."},
+        {"id": "tuesdays", "when": ["home_open"], "text": "She's opening the kennels again. I've got Tuesdays, because nobody else wanted them."}
+      ]}
+    ]
+  },
+  "pip": {
+    "relation": "Kit's, when it suits him",
+    "bust": "pip_sly", "tone": "#8FA7A3", "props": [{"id": "pebbles"}, {"id": "city_heel"}],
+    "facts": [
+      {"label": "What he is", "text": "A Brindlefin."},
+      {"label": "Lives", "text": "Kit's kitchen, and the marsh."},
+      {"label": "Kit's advice", "text": "Hold out for two biscuits."},
+      {"label": "Says", "text": "Nothing."}
+    ],
+    "knows": [
+      {"name": "Kit", "bust": "kit_neutral"}, {"name": "Ada", "bust": "ada_neutral"},
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Wick", "bust": "wick_happy"}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "week", "text": "Kit and Ada found him hurt and nursed him. Ada told me on the phone he'd be gone in a week. She said the same thing the next week."},
+        {"id": "back", "text": "Every time Kit let him go, he came back. In the end she stopped carrying him down there."}
+      ]},
+      {"title": "What he's like", "notes": [
+        {"id": "button", "text": "Showed me one of Kit's brass buttons, with the thread still on it. I bent down for a look and he tucked it under his chin."},
+        {"id": "button_kit", "who": "kit", "text": "Two, Pip. Hold out for two."},
+        {"id": "silent", "text": "Never makes a sound. Kit talks to him as if he'd just said something."},
+        {"id": "follow", "text": "Halfway down the bank he'll turn round and go all the way back. Kit's been late for work following him."},
+        {"id": "chair", "text": "I went to move him off a chair and ended up fetching myself another one."},
+        {"id": "chair_wick", "who": "wick", "text": "You should have sat on him."}
+      ]},
+      {"title": "Stories", "notes": [
+        {"id": "stream", "title": "The leaf that comes back", "prop": "tuft_b", "text": "There's a stone in the marsh where the stream curls round and runs backwards. Pip puts a leaf in and it comes back to him. Then he tries a feather. He'll do it all afternoon if Kit's watching. If she turns round to talk to me, he keeps the leaf."},
+        {"id": "clean", "title": "“He's very clean”", "when": ["heard_pip_speech"], "prop": "laundry_pile", "text": "Kit wrote a speech to talk Ada into letting him stay. She got as far as “He's very clean”. He was sitting in the middle of Ada's washing."},
+        {"id": "lump", "title": "The lump in the blanket", "when": ["chapter_two_done"], "text": "Kit had a shivering pup on her lap. Pip tried one knee, then the other, then crawled under the blanket. The pup put its head down on the lump and went to sleep. Pip wriggled out backwards, ever so slowly, and pulled the blanket straight."},
+        {"id": "spoon", "title": "The spoon", "when": ["chapter_three_done"], "text": "He pushed a spoon across the table at me, very slowly, with one paw. I knew that spoon. I got up to check the drawer, and when I sat down again he'd had the crust off my plate."},
+        {"id": "stone", "title": "The green stone", "when": ["chapter_five_done"], "prop": "pebbles", "text": "Kit was on her back step with nothing left in her pockets. Pip climbed up, put a smooth green stone on her knee and kept his paw on it till she took it. Then he sat down next to her."},
+        {"id": "scales", "title": "In the book", "when": ["home_open home_done"], "text": "Kit was weighing the little ones before breakfast. Pip got on the scales after the last of them and sat there till she wrote it down. He's in the book now, just underneath the smallest puppy."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "beds", "when": ["cost_decided"], "text": "Kit couldn't tell who she'd rung. Pip had a paw over the last two boxes on her envelope."},
+        {"id": "phone_book", "when": ["home_kit"], "text": "Fell asleep on the phone book with every box ticked. I had to get the number out from under his chin."}
+      ]}
+    ]
+  },
+  "grace": {
+    "relation": "Nell's mum",
+    "bust": "grace_soft", "tone": "#A8A0A6", "props": [{"id": "cottage_note"}, {"id": "gingham", "when": ["missing_stitches"]}],
+    "facts": [
+      {"label": "To me", "text": "I drew her map of the marsh."},
+      {"label": "On Thursdays", "text": "Darts, with Bryony."},
+      {"label": "If I hear anything", "text": "Ring her once I'm sure.", "struck": ["spoke_grace"]},
+      {"label": "", "when": ["spoke_grace"], "text": "Ring her. Sure or not."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Ada", "bust": "ada_neutral"},
+      {"name": "Bryony", "bust": "bryony_neutral"},
+      {"name": "Sam", "bust": "sam_neutral", "when": ["missing_stitches"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "map", "text": "I was seventeen when Nell went missing. The ink was running on Grace's search list. I could still make out three routes, so I drew them on the back."},
+        {"id": "star", "when": ["spoke_grace", "missing_stitches"], "text": "I put a little star on it to show her where she was standing. She's kept it for ten years."},
+        {"id": "nell", "text": "Nell was nine. She'd be nineteen now."}
+      ]},
+      {"title": "What she's like", "notes": [
+        {"id": "useful", "text": "Asks you something you can answer, then gives you something to do about it. She kept track of every search party."},
+        {"id": "supper", "text": "If you say you'll ring after supper, she'll want to know what time you eat."},
+        {"id": "flights", "text": "Buys violently pink flights for her darts. Half of Greyhallow will walk off with a plain set."},
+        {"id": "crowd", "text": "Throws beautifully when the Lantern's packed. Hopeless if anybody turns the music down for her."}
+      ]},
+      {"title": "Stories", "notes": [
+        {"id": "eight", "title": "Double eight", "text": "She missed double eight six times with the cup at stake. She'd love an away match, somewhere that's all they know about her. She reckons she'd get it this time."},
+        {"id": "crab", "title": "The crab", "when": ["stayed_at_star"], "text": "Nell's pockets were full of acorns and marbles. Once there was a crab in there, alive, and it got me on the nose. Grace rang the house that night. Nell wanted to know if I could still smell."},
+        {"id": "sheets", "title": "Sheets on the roof", "when": ["heard_sheet_bets"], "text": "When the wind took somebody's washing up onto the chandler's roof, Grace and Nell had bets on how long it would stay there."},
+        {"id": "winner", "title": "A word with the winner", "when": ["home_memorial"], "text": "Nell used to do a commentary on the washing going up, with a wooden spoon for a microphone. Grace did the voice for me. “And coming up on the outside, Mum's enormous pants.” The man next door once leaned over the fence and asked for a word with the winner."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "stitches", "when": ["missing_stitches"], "text": "She knew her own sewing the moment she saw it. The scrap in Ada's coat came off a ribbon she'd made for Nell."},
+        {"id": "told", "when": ["knew_told"], "text": "I told her how Nell died. She worked out for herself how old the dog had been. He was four."},
+        {"id": "gate", "when": ["chapter_six_done"], "text": "Marked the yard gate on the map herself."},
+        {"id": "barney", "when": ["home_memorial"], "text": "Asked me for a copy of Barney's photograph. She's glad he got a home."},
+        {"id": "bench", "when": ["home_memorial"], "text": "Picked the bench west of the pier for Nell. She'll decide on the words when she's sat there a few more times."}
+      ]}
+    ]
+  },
+  "bryony": {
+    "relation": "Runs the Drowned Lantern",
+    "bust": "bryony_warm", "tone": "#D8A58C", "props": [{"id": "inn_bowl"}, {"id": "inn_tankards"}],
+    "facts": [
+      {"label": "To me", "text": "I took her bowls back for pie."},
+      {"label": "To Ada", "text": "Lent her every bowl she owned."},
+      {"label": "On Thursdays", "text": "Darts, with Grace."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Wick", "bust": "wick_happy"}, {"name": "Ada", "bust": "ada_neutral"},
+      {"name": "Grace", "bust": "grace_neutral"},
+      {"name": "Lettie", "bust": "lettie_neutral", "when": ["clue:inn_drink"]},
+      {"name": "Coyle", "bust": "coyle_neutral", "when": ["coyle_insurance"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "bowls", "text": "Ada was always borrowing her bowls and I was always taking them back. I only ever got the ends of the pie."},
+        {"id": "poster", "text": "The first poster for Nell went up in her window. We put it down low, where Nell would see it."}
+      ]},
+      {"title": "What she's like", "notes": [
+        {"id": "hello", "text": "Says hello to Wick first. She's kept the mixing bowl Wick used to sleep in."},
+        {"id": "hello_wick", "who": "wick", "text": "She smells of pie."},
+        {"id": "tip_jar", "text": "Tried to give Ada her money back for my room. It turned up in the tip jar."},
+        {"id": "darts", "text": "She throws with one arm still in her coat, because it annoys Grace."},
+        {"id": "radio", "text": "She keeps entering a competition to get the Lantern read out on harbour radio. Her first nine tries were all about the food. She forgot to say there were rooms."},
+        {"id": "rattled", "text": "Nothing rattles Bryony.", "struck": ["coyle_insurance"]},
+        {"id": "rattled_now", "when": ["coyle_insurance"], "text": "Coyle rattles Bryony. She'd just never let me see it."},
+        {"id": "fares", "title": "Both fares", "when": ["home_memorial"], "text": "Grace keeps getting Bryony to promise she'll come to an away match, then backs out herself. This time Bryony wouldn't say yes till Grace had paid for both ferry tickets. They go on Saturday."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "port", "when": ["clue:inn_drink"], "text": "The night Ada died, she made Lettie a port and hot water just before midnight. Then she locked up."},
+        {"id": "window", "when": ["coyle_insurance"], "text": "She missed one payment to Coyle and lost the window by the stairs. He calls it insurance. He sent her the bill for the glass."},
+        {"id": "deducted", "when": ["window_confirmed"], "text": "Took the cost of the glass out of his next payment. He hasn't noticed yet, and she's kept the bill in case he does."}
+      ]}
+    ]
+  },
+  "pike": {
+    "relation": "Town police",
+    "bust": "pike_neutral", "tone": "#8E9BA6", "props": [{"id": "ward_rota"}],
+    "facts": [
+      {"label": "To me", "text": "The voice on the phone at ten past four."},
+      {"label": "On Saturdays", "text": "The crossword, with Tobias."},
+      {"label": "Favourite word", "text": "Established."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Tobias", "bust": "keeper_neutral"},
+      {"name": "Coyle", "bust": "coyle_neutral", "when": ["ded_payoff"]},
+      {"name": "Harrow", "bust": "harrow_neutral", "when": ["cost_pike"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "phone", "text": "He rang at ten past four in the morning to tell me Ada was missing. At twenty past six he rang again."},
+        {"id": "crossword", "text": "Splits the Saturday paper with Tobias at the Lantern. Tobias gets the boats and the weather, and Pike makes a start on the crossword."}
+      ]},
+      {"title": "What he's like", "notes": [
+        {"id": "passive", "text": "Things get filed, secured and established. If I want to know who did it, I have to ask twice."},
+        {"id": "book", "text": "Does everything by the book.", "struck": ["clue:early_report"]},
+        {"id": "book_wrong", "when": ["clue:early_report"], "text": "Signed Ada's accident report at 4:10. The boats didn't bring her in till 6:10. I heard his pen going while we were on the phone."},
+        {"id": "umbrella", "title": "One umbrella, returned", "when": ["cost_pike"], "text": "Bryony says he once drove two villages over to give a woman her umbrella back. It was pouring by the time he got there, so she had to lend it to him to get back to the car. He'd already filed it as returned."},
+        {"id": "seal", "when": ["pike_won"], "text": "He told me the seal at the cannery gets left in a crate all night. I hadn't asked."},
+        {"id": "seal_wick", "when": ["pike_won"], "who": "wick", "text": "He smells of that seal."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "cards", "when": ["pike_shift_checked"], "text": "Checked the time cards for the night Ada died. He didn't talk to one person on the crew."},
+        {"id": "paid", "when": ["ded_payoff"], "text": "There's a payment to him in Coyle's book with Ada's report number on it."},
+        {"id": "finding", "when": ["cost_finding"], "text": "The mayor's finding blames him for the whole thing."},
+        {"id": "scared", "when": ["pike_tried"], "text": "Too scared of Coyle to put his name to it.", "struck": ["cost_pike"]},
+        {"id": "statement", "when": ["cost_pike"], "text": "Wrote it all down and signed it. He heard the mayor say “Ada can't make that meeting.” He asked me for a minute so he could get the order right."},
+        {"id": "meeting", "when": ["light_pike"], "text": "Said it all again with the mayor standing there."},
+        {"id": "inquiry", "when": ["light_vote"], "text": "County police are looking into him as well. He did sign that report."}
+      ]}
+    ]
+  },
+  "jean": {
+    "relation": "My neighbour in the city",
+    "bust": "jean_relieved", "tone": "#A9958F", "props": [{"id": "city_shoe"}, {"id": "city_slipper"}],
+    "facts": [
+      {"label": "Lives", "text": "Downstairs, with her dad."},
+      {"label": "On Sundays", "text": "The cinema, with me."},
+      {"label": "Favourite film", "text": "Anything with a flood in it."},
+      {"label": "Sweets", "text": "A bag each. Hands off hers."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Wick", "bust": "wick_happy"}, {"name": "Her dad", "bust": "dunmore_coat"}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "buses", "text": "Her dad drove the buses for years. Some mornings he still gets up for the ten to six."},
+        {"id": "slippers", "text": "We hardly knew each other till the morning he went out in his slippers. Wick took one sniff of his shoe and went and found him."},
+        {"id": "slippers_wick", "who": "wick", "text": "Soap. And toast."}
+      ]},
+      {"title": "What she's like", "notes": [
+        {"id": "trailers", "text": "She gets one free afternoon a week and likes it to start on time. We've missed the trailers twice, both times because of me."},
+        {"id": "coat", "text": "She never asks if I'd like some company. She tells me the dam goes in the first ten minutes, then waits while I find my coat."},
+        {"id": "comes", "text": "Laughs at the sad bits and cries when they rescue the dog."}
+      ]},
+      {"title": "Stories", "notes": [
+        {"id": "fares", "title": "Fares, please", "text": "Her dad doesn't let anybody sit next to him without a ticket. So far he's accepted a slice of bread, a button and my library card. He always gives you change."},
+        {"id": "les", "title": "Les", "when": ["chapter_three_done"], "text": "I stay for the credits to see who built the models. Jean used to stand in the aisle with her coat on. Then she noticed that every dam we'd ever seen burst was made by a man called Les. Now she claps when his name comes up."},
+        {"id": "church", "title": "The same church", "when": ["chapter_five_done"], "text": "We once saw a church fall down in an earthquake, and I was sure I knew the clock. It had been washed away in a different film the month before. Jean says that if I ever go missing, she'll tell them to try the front row."},
+        {"id": "comedy", "title": "The comedy", "when": ["light_vote"], "text": "Jean went to the comedy without me and rang up to tell me about it. Apparently it was set in a hotel. She stayed right through the credits in case it fell down."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "leave", "text": "I told her I had some holiday owing. She said that was nice, and left it there. She knows I never take holidays."},
+        {"id": "listing", "when": ["chapter_two_done"], "text": "She's posted me the cinema listings. It's a comedy this week. She's drawn a circle round the time."},
+        {"id": "tuesdays", "when": ["home_open"], "text": "I rang and told her about Tuesdays. She wanted to know if Greyhallow has a cinema."}
+      ]}
+    ]
+  },
+  "gull": {
+    "relation": "Ada's Greywing",
+    "bust": "gull_trusting", "tone": "#A7B0A4", "props": [{"id": "driftwood"}],
+    "facts": [
+      {"label": "What it is", "text": "A Greywing. Not a gull."},
+      {"label": "Lives", "text": "Ada's kitchen, and the boat."},
+      {"label": "Likes", "text": "Wind, and other people's books."},
+      {"label": "Dislikes", "text": "The armchair."}
+    ],
+    "knows": [
+      {"name": "Ada", "bust": "ada_neutral"}, {"name": "Wick", "bust": "wick_happy"},
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Kit", "bust": "kit_neutral"}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "notes", "text": "Ada had three notes she whistled when she wanted Gull in. I can still do them."},
+        {"id": "name", "text": "I asked Ada once why she'd called a Greywing Gull. She said it was the first thing she'd shouted."}
+      ]},
+      {"title": "What Gull's like", "notes": [
+        {"id": "sit", "text": "Won't be walked up to. You have to sit down and look as if you've come about something else."},
+        {"id": "sit_wick", "who": "wick", "text": "I just said hello."},
+        {"id": "chair", "text": "Pulls a thread out of the armchair whenever nobody's watching. There isn't a lot of armchair left."},
+        {"id": "book", "text": "If I put this notebook down open, there's a foot on it."}
+      ]},
+      {"title": "Stories", "notes": [
+        {"id": "ferry", "title": "The best seat on the ferry", "text": "Gull likes to ride the ferry backwards, standing on the stern rail with both wings open. The best spot is in the middle. There's an old bird who always gets there first and won't be shifted. Gull has spent whole crossings trying to groom it out of the way."},
+        {"id": "page", "title": "Turning the page", "when": ["chapter_two_done"], "text": "When Ada read in the kitchen, Gull held the book open with one foot. She'd knock on the table near the bottom of the page and up it came. Sometimes it came up early and took the page with it. Ada learned to read fast."},
+        {"id": "line", "title": "Washing day", "when": ["chapter_three_done"], "text": "If it was windy, Ada got the washing in before the ferry docked. Otherwise Gull would be up on the line with both wings out, leaning into it, and we'd be fetching pillowcases out of next door's hedge."},
+        {"id": "middle", "title": "The middle of the rail", "when": ["chapter_six_done"], "text": "We took the ferry across, and the old bird wasn't there. Gull had the middle of the rail all the way over. I've never seen anybody look round so many times."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "boat", "text": "Was sitting out on the upturned boat when we got here, and wouldn't come down for me. It took Wick."},
+        {"id": "planks", "when": ["clue:sawn_planks"], "text": "Pulled two plank ends out from under the quay steps. Somebody had sawn them. I'd been up and down those steps all day."},
+        {"id": "home", "when": ["home_done"], "text": "Sleeps by the kitchen table now, with one foot on Wick's tail."},
+        {"id": "home_wick", "when": ["home_done"], "who": "wick", "text": "I can't move till morning."}
+      ]}
+    ]
+  },
+  "harrow": {
+    "title": "Silas Harrow",
+    "relation": "Mayor of Greyhallow",
+    "bust": "harrow_amused", "tone": "#A3A08F", "props": [{"id": "bladderwrack"}, {"id": "council_finding", "when": ["cost_finding"]}],
+    "facts": [
+      {"label": "To Ada", "text": "One of the boys she fed."},
+      {"label": "On Tuesdays", "text": "Seaweed, up to the garden."},
+      {"label": "On Wednesdays", "text": "His brother's problem."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Ada", "bust": "ada_neutral"},
+      {"name": "Lettie", "bust": "lettie_neutral", "when": ["lettie_truth"]},
+      {"name": "Pike", "bust": "pike_neutral", "when": ["cost_finding"]},
+      {"name": "Sam", "bust": "sam_neutral", "when": ["sam_approved"]},
+      {"name": "Coyle", "bust": "coyle_neutral", "when": ["cost_pike"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "boat", "text": "He was fifteen when his father lost the boat. He had his dinner at Ada's that winter, and so did his brother."},
+        {"id": "dish", "when": ["spoke_harrow"], "text": "He'd always wondered how Ada's blue dish got its chip. I told him it was me. I'd kept that quiet for about twenty years."}
+      ]},
+      {"title": "What he's like", "notes": [
+        {"id": "story", "text": "Tells a good story, and lets somebody else have the best line. At the funeral he gave it to his brother."},
+        {"id": "names", "text": "Knows everybody's name, and uses it when he thanks them."},
+        {"id": "wreath", "title": "The wrong funeral", "when": ["met_bryony"], "text": "The town puts on a comedy every winter, and every winter he thanks people for lending the chairs. What he'd really like is a small part. There's a man who walks into the wrong funeral with an enormous wreath. Bryony says he practises it in the hall mirror."},
+        {"id": "generous", "text": "Generous. Half the town will tell you he's helped them out.", "struck": ["lettie_truth"]},
+        {"id": "generous_lettie", "when": ["lettie_truth"], "text": "Lettie owes him about what Ada's house is worth. He called that helping out, too."},
+        {"id": "toaster", "title": "The toaster", "when": ["light_vote"], "text": "Bryony told me he once tried the wreath bit out at home, with a cushion. His brother was having his supper with his back to the door. “Too early,” he said. “You didn't even turn round,” said Silas. Sam pointed at the toaster."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "sleeve", "when": ["service_done"], "text": "Said all the right things at the funeral. Wick growled at his cuff."},
+        {"id": "sleeve_wick", "when": ["service_done"], "who": "wick", "text": "Sweet smoke."},
+        {"id": "initials", "when": ["denied_initials"], "text": "I showed him the S.H. on Pike's payment. He said they were his initials and he hadn't written them."},
+        {"id": "chairs", "when": ["fund_request"], "text": "Warned me there are only two chairs at County Records. Ada used to bring her own."},
+        {"id": "finding", "when": ["cost_finding"], "text": "He's signed a finding that puts the whole thing on Pike. The ink was still wet when he turned it round to show me."},
+        {"id": "left_out", "when": ["light_corroborated"], "text": "He admitted leaving Sam out of it. With his name on that sheet, Sam would have had to answer for every penny that went through the office."},
+        {"id": "meant", "when": ["light_vote"], "text": "County police are looking into him now. I keep going back over what he said about Ada at the funeral. I think he meant it."}
+      ]}
+    ]
+  },
+  "keeper": {
+    "relation": "Lighthouse keeper",
+    "bust": "keeper_fond", "tone": "#93A3AD", "props": [{"id": "storm_lantern"}],
+    "facts": [
+      {"label": "Eyesight", "text": "Excellent. He'll tell you."},
+      {"label": "Knee", "text": "Same scar as mine."},
+      {"label": "On Saturdays", "text": "The boats and the weather."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"}, {"name": "Ada", "bust": "ada_neutral"}, {"name": "Pike", "bust": "pike_neutral"},
+      {"name": "Lettie", "bust": "lettie_neutral", "when": ["met_lettie"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "knee", "text": "I fell on the quay steps when I was small and he carried me up to Ada's. I bled all over his good shirt."},
+        {"id": "step", "text": "He's got a scar of his own off the same step. Nobody's ever fixed it."}
+      ]},
+      {"title": "What he's like", "notes": [
+        {"id": "cast", "when": ["met_keeper"], "text": "He can tell you who's out fishing by the way they cast, from his bedroom window."},
+        {"id": "puzzle", "text": "Pike sets the puzzle in the parish magazine. Tobias finishes it by Tuesday and then lodges a complaint. He once sent “ship” back with a drawing of a very large boat."},
+        {"id": "blue", "title": "A blue one", "text": "He's trying to grow a sweet pea the exact blue of his biscuit tin. The summer I was nineteen he wrote to the seed people to complain, because theirs came up purple. They wrote back and asked how long he'd had the tin."},
+        {"id": "blue_wick", "who": "wick", "text": "There aren't any biscuits in it."},
+        {"id": "fish", "title": "The fish on the bench", "text": "One night the sea came over the wall and left a fish on a bench. Pike walked all the way back to fetch him so he could see it. They stood in a gale arguing about what sort it was, until a gull took it."},
+        {"id": "light", "title": "Who left that on?", "when": ["chapter_five_done"], "text": "He got out of bed once, furious, to find out who'd left a light on. He had his coat on before he worked out it was the lighthouse."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "hymn", "when": ["spoke_keeper_pew"], "text": "He says they all used to lose the tune in the same hymn, and Ada just sang louder."},
+        {"id": "flowers", "when": ["spoke_keeper"], "text": "Brought Ada flowers from his window box. She'd dug them up for him herself, years ago."},
+        {"id": "steps", "when": ["met_keeper"], "text": "He heard me on the quay steps and thought I was Ada. It's the boots."},
+        {"id": "people", "when": ["met_keeper"], "text": "Saw two people on the pier at about midnight.", "struck": [""]},
+        {"id": "shadows", "when": ["met_keeper"], "text": "Saw a lamp and two shadows. It could have been one person. He made me change it."},
+        {"id": "boots", "when": ["met_keeper"], "text": "He got as far as putting his boots on that night. He sat there in them for a while, then went back to bed."},
+        {"id": "grandson", "when": ["quay_match_steam_won"], "text": "His grandson told him steam and a bell couldn't be beaten. When I beat them he couldn't wait to get home and tell him."}
+      ]}
+    ]
+  },
+  "lettie": {
+    "relation": "Ada's cousin",
+    "bust": "lettie_fond", "tone": "#B39AA6", "props": [{"id": "tea_pair"}],
+    "facts": [
+      {"label": "To Ada", "text": "Cousin, and her worst critic."},
+      {"label": "Job", "text": "Alterations."},
+      {"label": "At the cottage", "when": ["heard_lettie_knock"], "text": "Has to knock."}
+    ],
+    "knows": [
+      {"name": "Ada", "bust": "ada_neutral"}, {"name": "Me", "bust": "rook_warm"}, {"name": "Kit", "bust": "kit_neutral"},
+      {"name": "Bryony", "bust": "bryony_neutral", "when": ["met_bryony"]},
+      {"name": "Harrow", "bust": "harrow_neutral", "when": ["lettie_truth"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "coat", "text": "When Kit was sixteen, Lettie took up her first grown-up coat. Kit's still got it."},
+        {"id": "flat", "text": "Ada always asked her to listen when she was practising. Everybody else said it sounded lovely. Lettie told her where she'd gone flat."}
+      ]},
+      {"title": "What she's like", "notes": [
+        {"id": "sit", "text": "If you're buying a coat, she makes you go back in and sit down in it before you spend a penny."},
+        {"id": "two", "text": "She's always having two conversations. One's with me. The other's with anybody who might be listening."},
+        {"id": "brooch", "title": "The brooches", "when": ["lettie_kind"], "text": "She and Ada used to swap brooches at school, to see how long it took their mothers to notice. Their mothers never got the chance. Ada would be laughing before they were halfway home."},
+        {"id": "dance", "title": "Since he could walk", "text": "Her dancing partner can talk all the way through a quickstep as long as she steers. I asked how long they'd been dancing together. “Since he could walk,” she said. “Four years,” he called from the door."},
+        {"id": "pin", "title": "The pin", "when": ["chapter_five_done"], "text": "Lettie let out a dress for Ada to wear to a wedding, and Ada sat through the whole meal on a pin. She thought it was the chair. Lettie had worked it out by the soup. She waited till they'd cut the cake to say so."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "headache", "when": ["met_lettie"], "text": "Missed the funeral with a headache. Then she told me she couldn't face all those people."},
+        {"id": "train", "when": ["clue:city_alibi"], "text": "Was in the city the night Ada died. Came back on the first train.", "struck": ["ded_alibi"]},
+        {"id": "port", "when": ["ded_alibi"], "text": "Was in the Lantern just before midnight, with a port and hot water."},
+        {"id": "gate", "when": ["lettie_truth"], "text": "She'd gone to ask Ada for some money and never got past the gate. She stood there so long that the dog next door gave up barking."},
+        {"id": "glass", "when": ["lettie_truth lettie_kind"], "text": "She tried to sell her brooch. That's how she found out it was glass."},
+        {"id": "lent", "when": ["heard_lettie_lent"], "text": "She said Ada would have lent it to her, and that was the worst of it."},
+        {"id": "hedge", "when": ["quay_match_hedge_won"], "text": "I beat her pair on the quay. She handed over the ticket as if that had been her idea."}
+      ]}
+    ]
+  },
+  "coyle": {
+    "relation": "Owns the cannery",
+    "bust": "coyle_neutral", "tone": "#8F9A8C", "props": [{"id": "cannery_ledger"}, {"id": "foster_claim"}],
+    "facts": [
+      {"label": "Job", "text": "The cannery upstairs. The ward downstairs."},
+      {"label": "Filing", "when": ["clue:vet_906"], "text": "Perfect, except for bill 906."},
+      {"label": "Last seen", "when": ["read_ledger"], "text": "He wasn't. The chair was still warm."},
+      {"label": "Last seen", "when": ["cost_escaped"], "text": "His car, going up the hill."},
+      {"label": "Last seen", "when": ["cost_caught"], "text": "On the slip, with two officers."}
+    ],
+    "knows": [
+      {"name": "Ada", "bust": "ada_neutral", "when": ["breeder_checked"]},
+      {"name": "Kit", "bust": "kit_neutral", "when": ["ward_lead", "kit_partial", "kit_private_note", "missing_private_account", "trust_signed"]},
+      {"name": "Pike", "bust": "pike_neutral", "when": ["ded_payoff"]},
+      {"name": "Bryony", "bust": "bryony_neutral", "when": ["coyle_insurance"]},
+      {"name": "Sam", "bust": "sam_neutral", "when": ["trust_bill_paid"]},
+      {"name": "Croft", "bust": "croft_neutral", "when": ["knew_account"]}
+    ],
+    "sections": [
+      {"title": "Before", "notes": [
+        {"id": "fridays", "text": "When I was little he came up to Ada's on Fridays to collect the pups. He knew what shift everybody was on and when their last bus went. People liked him for it."}
+      ]},
+      {"title": "What he's like", "notes": [
+        {"id": "insurance", "when": ["coyle_insurance"], "text": "Bryony pays him for insurance. When her window got broken, he sent her the bill."},
+        {"id": "bill", "when": ["trust_bill_paid"], "text": "Rang the vet in a state because he'd lost bill 906. They posted him another copy, and he claimed the money on both."},
+        {"id": "money", "when": ["knew_account"], "text": "The council put up the money for two people on nights. He told Croft there wasn't any."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "hour", "when": ["kit_private_note", "missing_private_account", "trust_signed"], "struck": ["cost_pike"], "text": "Wouldn't give Kit an hour off to meet Ada. I put it down to him being short of staff."},
+        {"id": "hour_told", "when": ["cost_pike"], "text": "He went and told Sam and the mayor what she'd said, right down to the minute. Pike was in the room."},
+        {"id": "nell", "when": ["knew_account"], "text": "Croft saw him carry Nell out towards the marsh. He's let Grace look for her for ten years."},
+        {"id": "order", "when": ["cost_testimony"], "text": "Somebody heard Sam Harrow tell him he wanted Ada dead."},
+        {"id": "ledger", "when": ["cost_caught"], "text": "Offered me the top ledger at the slip, as if I'd be happy with one. He had three. The officers took the lot."},
+        {"id": "car", "when": ["cost_escaped"], "text": "Drove off while we were getting the last one down the ramp. Kit needed somebody on the other end, so I let him go."},
+        {"id": "poster", "when": ["cost_escaped chapter_eight_done"], "text": "Nobody's found him yet. Kit's put his face up at the ferry landing, where you can see it from the boat."}
+      ]}
+    ]
+  },
+  "sam": {
+    "relation": "Town clerk",
+    "bust": "sam_neutral", "tone": "#B3AD8E", "props": [{"id": "bladderwrack"}, {"id": "city_loaf"}],
+    "facts": [
+      {"label": "Family", "text": "A Harrow. Same initials as the mayor."},
+      {"label": "Family", "when": ["billing_index"], "text": "The mayor's brother."},
+      {"label": "At work", "when": ["light_vote"], "text": "Suspended."},
+      {"label": "Lunch", "when": ["dispatch_heard"], "text": "Sandwiches. Silas makes them."},
+      {"label": "To Wick", "text": "Half a sandwich, on offer."},
+      {"label": "To Wick", "when": ["shared_lunch"], "text": "Half a sandwich."}
+    ],
+    "knows": [
+      {"name": "Silas", "bust": "harrow_neutral", "when": ["billing_index"]},
+      {"name": "Kit", "bust": "kit_neutral"},
+      {"name": "Ada", "bust": "ada_neutral", "when": ["billing_index"]},
+      {"name": "Pike", "bust": "pike_neutral", "when": ["sam_approved"]},
+      {"name": "Grace", "bust": "grace_neutral", "when": ["missing_stitches"]},
+      {"name": "Coyle", "bust": "coyle_neutral", "when": ["trust_bill_paid"]}
+    ],
+    "sections": [
+      {"title": "How we met", "notes": [
+        {"id": "half", "text": "I went up to his window with a note from the mayor. He looked at Wick and asked if she was allowed half his lunch."},
+        {"id": "half_wick", "who": "wick", "text": "I like him."}
+      ]},
+      {"title": "What he's like", "notes": [
+        {"id": "roof", "when": ["dispatch_heard"], "text": "A gale took the roof off his rooms three years ago, so he moved in with Silas. His boxes are still in the hall. They keep the telephone on them."},
+        {"id": "loaf", "when": ["dispatch_heard"], "text": "He spent a winter taking his loaves round to the baker in a bag and asking where he'd gone wrong. She says he can bake one now."},
+        {"id": "penny", "title": "A penny more", "when": ["billing_index"], "prop": "bladderwrack", "text": "Ada paid him on Wednesdays to haul seaweed back to her gate. He always asked for a penny more than last week. One Wednesday she gave it to him, and he spent the whole of the next one trying to decide if he could ask again."},
+        {"id": "helpful", "when": ["dispatch_heard"], "struck": ["cost_testimony"], "text": "He's the helpful one. He passed Kit his own telephone and rang the pen to make sure W42 got fed."},
+        {"id": "helpful_now", "when": ["cost_testimony"], "text": "By the time he did all that, he'd already told Coyle he wanted Ada dead."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "hair", "when": ["missing_stitches"], "text": "Grace told him Ada had been asking about Nell's hair. She only wanted to know if it was in the old search records."},
+        {"id": "boards", "when": ["cost_timber"], "text": "Ordered two boards for the end of the pier and took the slip to dispatch himself. That was before midnight. Ada wasn't due till then."},
+        {"id": "keys", "when": ["sam_keys_returned"], "text": "Left his keys on the counter and asked if I'd let him explain. I told him to explain it to the police."},
+        {"id": "charged", "when": ["home_kit"], "text": "They've charged him."}
+      ]}
+    ]
+  },
+  "croft": {
+    "relation": "Ward attendant",
+    "bust": "croft_relieved", "tone": "#B99C82", "props": [{"id": "ward_bowl"}, {"id": "wash_pail"}],
+    "facts": [
+      {"label": "Job", "text": "Days on the ward. It used to be nights."},
+      {"label": "Four o'clock", "text": "The feed. I got ten minutes."},
+      {"label": "Every Christmas", "when": ["knew_called"], "text": "A card to Kit's mum."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"},
+      {"name": "Kit", "bust": "kit_neutral"},
+      {"name": "Kit's mum", "bust": "mum_neutral", "when": ["knew_called"]},
+      {"name": "Coyle", "bust": "coyle_neutral"},
+      {"name": "Grace", "bust": "grace_neutral", "when": ["chapter_six_done"]}
+    ],
+    "sections": [
+      {"title": "How we met", "notes": [
+        {"id": "step", "text": "Told me to mind the bottom step before Kit had got as far as our names."},
+        {"id": "snore", "when": ["knew_account"], "title": "The snoring list", "text": "When Kit took over the nights, Croft left her a list of which animals snore. If one of them goes quiet, that's the one to check. Croft was at the bottom of it, so she wouldn't worry about the noise from the chair."}
+      ]},
+      {"title": "What they're like", "notes": [
+        {"id": "two", "when": ["knew_staff"], "struck": ["knew_account"], "text": "The council paid for two people on nights, so there were two people on the ward."},
+        {"id": "one", "when": ["knew_account"], "text": "There was just Croft, on both floors. Coyle had said there wasn't the money for anybody else."},
+        {"id": "bell", "when": ["knew_account"], "text": "The bell rang upstairs and Croft ran up to see to it. Nell was already at the pen by the time they were halfway back down."},
+        {"id": "ring", "when": ["knew_account"], "text": "Croft got Barney off her, but she died. They still wish they'd let the bell ring."},
+        {"id": "alive", "when": ["knew_account"], "text": "Asked me if Barney was still alive. I said he was fourteen and he'd got a home."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "scared", "when": ["knew_account"], "text": "They never told anybody. They were scared they'd be asked why the ward was left on its own."},
+        {"id": "grace", "when": ["chapter_six_done"], "text": "Came down to the yard gate with us and told Grace they should have said something years ago."},
+        {"id": "statement", "when": ["home_memorial"], "text": "The county inspector's got Croft's statement. The search for Nell starts from the yard gate."}
+      ]}
+    ]
+  },
+  "lane": {
+    "relation": "Used to do nights at the cannery",
+    "bust": "lane_warm", "tone": "#9DAF9F", "props": [{"id": "dock_gloves"}, {"id": "kit_pencil"}],
+    "facts": [
+      {"label": "Job", "text": "Fish boxes, and the paperwork for them."},
+      {"label": "Behind her ear", "text": "A pencil."},
+      {"label": "Calls Wick", "text": "All sorts. I haven't been called anything yet."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"},
+      {"name": "Wick", "bust": "wick_happy"},
+      {"name": "Kit", "bust": "kit_neutral"},
+      {"name": "Croft", "bust": "croft_neutral", "when": ["trust_nell_counter_done"]}
+    ],
+    "sections": [
+      {"title": "How we met", "notes": [
+        {"id": "asked", "text": "She was on nights when Nell went missing. I was the first person to ask her about it in ten years."},
+        {"id": "herring", "when": ["trust_nell_steps_done"], "text": "Told Wick to be careful of the empty fish boxes. They'd had herring in them till seven."},
+        {"id": "herring_wick", "when": ["trust_nell_steps_done"], "who": "wick", "text": "And cod."}
+      ]},
+      {"title": "What she's like", "notes": [
+        {"id": "spike", "when": ["trust_nell_counter_done"], "text": "Keeps the fish dockets on a spike. She says the one you want is always at the bottom."},
+        {"id": "steps", "when": ["trust_nell_steps_done"], "struck": ["trust_nell_steps_done"], "text": "Lane could see the steps the whole way up to the bridge, so Nell can't have come past her."},
+        {"id": "steps_bend", "when": ["trust_nell_steps_done"], "text": "We walked it together. One step past the drainpipe the wall's in the way, and I couldn't see Wick."},
+        {"id": "morning", "title": "Good morning", "when": ["chapter_six_done"], "text": "All those years of nights have stuck, and Lane still says good morning on her way home. She said it to the whole queue at the chip shop once. Three of them said it back."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "certain", "when": ["trust_nell_steps_done"], "text": "She'd told herself for ten years that Nell never went that way. Now she can't say it for certain. I was sorry to be the one who asked."},
+        {"id": "binder", "when": ["trust_nell_counter_done"], "text": "Got out the old shift binder, all warped with salt, and found me Croft's name."},
+        {"id": "bend", "when": ["chapter_six_done"], "text": "Grace stopped at Lane's bend on the way to the yard gate. She'd been looking at the back of that wall from the tide gauge."}
+      ]}
+    ]
+  },
+  "ferris": {
+    "relation": "Night watch at the marsh gate",
+    "bust": "ferris_neutral", "tone": "#C2A97A", "props": [{"id": "storm_lantern"}, {"id": "clock_mantel"}],
+    "facts": [
+      {"label": "Hours", "text": "Ten till six."},
+      {"label": "Afternoons off", "text": "Wrestling. He's the villain."},
+      {"label": "On the record", "text": "“It's Ferris. Write it down.”"}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"},
+      {"name": "The lad", "bust": "lad_sneer"},
+      {"name": "Coyle", "bust": "coyle_neutral"},
+      {"name": "Silas", "bust": "harrow_neutral", "when": ["light_cards"]}
+    ],
+    "sections": [
+      {"title": "How we met", "notes": [
+        {"id": "chain", "text": "Pointed at the chain on the marsh gate and told me the last bloke who lifted it for somebody lost his job."},
+        {"id": "fight", "when": ["marsh_gate_won"], "text": "We fought over it and he lost. The first thing he wanted to know was what I was going to ask his brother."},
+        {"id": "light", "when": ["ferris_confided"], "text": "I asked him about the light on the pier. He read Ada's note twice before he said anything."}
+      ]},
+      {"title": "What he's like", "notes": [
+        {"id": "committee", "title": "A word with the committee", "text": "He's the villain at the wrestling club, so when he starts losing he asks for a word with the committee. The chairman stood up in the front row. Ferris looked under his chair and asked for a word with the rest of the committee."},
+        {"id": "towel", "when": ["ferris_confided"], "text": "He gives a boy in the front row his good towel to mind. The boy hands it to the other wrestler every time."},
+        {"id": "towel_wick", "who": "wick", "when": ["ferris_confided"], "text": "I'd have kept it."},
+        {"id": "fall", "title": "The last match", "when": ["chapter_six_done"], "text": "The friend who taught him how to fall is moving inland. She's offered to let him win their last match and he won't have it. He wants to lose it properly."},
+        {"id": "brother", "struck": ["light_cards"], "text": "He'd say anything to keep his little brother out of this."},
+        {"id": "brother_now", "when": ["light_cards"], "text": "Told the whole council he wouldn't put his brother anywhere he hadn't seen him."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "cards", "text": "Punched the whole crew out himself so nobody lost a night's pay. Coyle told him to burn the cards and blame his brother. He kept them."},
+        {"id": "page", "when": ["found_watch_page"], "text": "Coyle tore a page out of his watch book. I found it behind Pike's payment slip, and Ferris has still got the strip it came off."},
+        {"id": "friday", "when": ["light_cards"], "text": "The mayor said he was trying to help the crew. Ferris said he could start by getting the pay out on Friday."}
+      ]}
+    ]
+  },
+  "worker": {
+    "relation": "Council works crew",
+    "bust": "worker_neutral", "tone": "#93A8B0", "props": [{"id": "repair_tools"}, {"id": "cottage_note"}],
+    "facts": [
+      {"label": "Who knows", "text": "Me. Nobody else gets the name."},
+      {"label": "Who knows", "when": ["home_kit"], "text": "Me and the county inspector."},
+      {"label": "Still owed", "text": "One night, at the night rate."},
+      {"label": "Before work", "text": "Chalks up the tides."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"},
+      {"name": "Wick", "bust": "wick_happy"},
+      {"name": "Kit", "bust": "kit_neutral"},
+      {"name": "Sam", "bust": "sam_neutral", "when": ["cost_testimony"]},
+      {"name": "Coyle", "bust": "coyle_neutral", "when": ["cost_testimony"]}
+    ],
+    "sections": [
+      {"title": "How we met", "notes": [
+        {"id": "queue", "struck": ["cost_testimony"], "text": "Next to us at County Records, arguing about a night's pay. I thought that was all it was."},
+        {"id": "queue_now", "when": ["cost_testimony"], "text": "They'd heard Sam give the order. They still had to queue up on Fridays for him to call out their name."},
+        {"id": "pressed", "when": ["trust_pressed_worker cost_testimony"], "text": "I asked them about the pier with the works window open beside us. I've said sorry for that."},
+        {"id": "space", "when": ["trust_gave_space cost_testimony"], "text": "Didn't want to talk at the works, so we let them go. They told me not many people do that."}
+      ]},
+      {"title": "What they're like", "notes": [
+        {"id": "diary", "when": ["cost_testimony"], "text": "Every shift for Coyle goes in a pocket diary, in pencil. Start, finish, what he promised and what he paid."},
+        {"id": "tides", "when": ["cost_testimony"], "text": "Does the tide board every morning before work, because their dad did. Nobody pays them. They'd soon hear about it from the boats if they stopped."},
+        {"id": "tides_wick", "when": ["cost_testimony"], "who": "wick", "text": "I got the dry side."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "hut", "when": ["cost_testimony"], "text": "Sat in the hut at the shore end till morning with their coat on, waiting for the repair gang. All they could see was the road. They didn't know Ada was coming."},
+        {"id": "mayor", "when": ["light_order"], "text": "The mayor asked me for a name in front of everybody. He didn't get one."},
+        {"id": "inspector", "when": ["home_kit"], "text": "Gave the inspector their name after all, and she read the whole thing back to them. I hadn't asked them to do that."},
+        {"id": "room", "when": ["home_kit"], "text": "Rang to say they're safe. They've got a room with the crew."}
+      ]}
+    ]
+  },
+  "vet": {
+    "title": "The vet",
+    "relation": "Greyhallow Practice",
+    "bust": "vet_amused", "tone": "#A8B7A2", "props": [{"id": "green_blankets"}, {"id": "wick_dish"}],
+    "facts": [
+      {"label": "Job", "text": "Everybody's vet. Mostly terriers."},
+      {"label": "Glasses", "text": "On the end of the nose. For looking over."},
+      {"label": "To Wick", "text": "The one with the clippers."}
+    ],
+    "knows": [
+      {"name": "Me", "bust": "rook_warm"},
+      {"name": "Wick", "bust": "wick_happy"},
+      {"name": "Kit", "bust": "kit_neutral"},
+      {"name": "Ada", "bust": "ada_neutral"},
+      {"name": "Coyle", "bust": "coyle_neutral", "when": ["read_ledger"]}
+    ],
+    "sections": [
+      {"title": "How we met", "notes": [
+        {"id": "phone", "text": "We'd only spoken on the phone. The vet rang to say there was another card under Ada's name. That was the first I'd heard of the old dog."},
+        {"id": "towels", "text": "Kit rang to ask for a bed for W42 and said to hide the good towels. The vet said “Oh, him” and put the old ones down."}
+      ]},
+      {"title": "What they're like", "notes": [
+        {"id": "paid", "when": ["read_ledger"], "struck": ["clue:vet_906"], "text": "Got paid twice for bill 906."},
+        {"id": "paid_once", "when": ["clue:vet_906"], "text": "Got paid once. Coyle had rung up in a state asking for another copy, and the vet couldn't wait to tell me."},
+        {"id": "collar", "when": ["council_collection"], "text": "Somebody from the council wants Ada's collar. They can't have it until the vet gets a name."},
+        {"id": "clippers", "when": ["trust_nell_done"], "text": "I told Wick we were only going in to look at an old book, and nobody was getting their nails clipped."},
+        {"id": "clippers_wick", "when": ["trust_nell_done"], "who": "wick", "text": "You said that last time."},
+        {"id": "terrier", "title": "Off his food", "when": ["chapter_five_done"], "text": "A terrier ate the vet's sandwich off the counter, then the appointment card, then the end of the pen. The owner had brought him in because he was off his food."}
+      ]},
+      {"title": "Lately", "notes": [
+        {"id": "barney", "when": ["missing_address"], "text": "Rang round and got us an afternoon with Barney. Ada had found him a home before she even brought him in to be looked at."},
+        {"id": "daybook", "when": ["trust_nell_done"], "text": "Still had the last vet's emergency books in the back cupboard, ten years on. Croft's name was in one of them."},
+        {"id": "tea", "when": ["cost_caught chapter_seven_done"], "text": "Let Kit stay the night with the last two, as long as she brought her own tea."}
+      ]}
+    ]
+  }
+}

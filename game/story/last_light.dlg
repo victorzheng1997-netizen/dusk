@@ -236,6 +236,7 @@ grace(soft): They've read it, then.
 @goto light_bench
 
 === light_lines
+@set heard_sheet_bets
 rook(neutral): Somebody's got a sheet caught on the roof of the chandler's.
 grace(soft): Nell and I used to take bets on how long they'd stay up there.
 @goto light_bench

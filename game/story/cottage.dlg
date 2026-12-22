@@ -67,6 +67,7 @@ kit(neutral): Give the handle a lift when you turn it.
 kit(sheepish): Sorry. You know that. You showed me.
 
 === kit_again_warm
+@set heard_slipper
 kit(sheepish): The littlest one's asleep in Mum's good slipper.
 kit(delighted): I thought about moving him. Mum took the other slipper off.
 

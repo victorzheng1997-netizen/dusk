@@ -133,6 +133,7 @@ ada(soft): I've put the spare hinges in the tin with the screws. You'll need som
 * Fold the letter and put it in your pocket. -> missing_fold
 
 === missing_marks
+@set heard_door_marks
 @listen wick neutral
 @pose wick heights
 > Wick puts her nose against a short pencil line beside the bottom hinge.

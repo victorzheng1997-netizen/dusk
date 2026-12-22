@@ -1194,6 +1194,7 @@ rook(grieving): I don't know. I'd have liked her to ask.
 @goto paper_terms_end
 
 === paper_speech
+@set heard_pip_speech
 rook(warm): What did you say about Pip?
 kit(sheepish): I got as far as “He's very clean.”
 kit(neutral): He was sitting in the middle of her washing.

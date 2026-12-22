@@ -5,7 +5,7 @@ extends RefCounted
 
 static func _person(id: String, relation: String, fact: String, mood := "neutral", title := "") -> Dictionary:
 	var speaker := GameData.speaker(id)
-	var path := "%s/%s_%s.png" % [speaker.get("portrait_dir", ""), id, mood]
+	var path := "%s/%s_%s.png" % [speaker.get("portrait_dir", "res://art/busts"), id, mood]
 	return {
 		"id": id, "title": title if title != "" else speaker.get("name", id.capitalize()),
 		"relation": relation, "text": fact, "portrait": path,
@@ -16,6 +16,14 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 	var notes: Array[Dictionary] = []
 	var file := s.case_file
 	var party := (s.party + s.resting).map(func(c): return c.species_id)
+	var arrived := s.has_flag("bus_arrived") or s.has_flag("service_done") or s.has_flag("intro_done")
+	if arrived:
+		var me := "City detective, on leave. Home for Ada's funeral."
+		if s.has_flag("fire_heard"):
+			me = "City detective, on leave. The review will write to me here."
+		if s.has_flag("home_open"):
+			me = "City detective. Tuesday nights at the kennels."
+		notes.append(_person("rook", "Me", me))
 	if "wick" in party:
 		var wick := "Leans against my leg when she wants me to stay still."
 		if s.has_flag("photo_seen") or s.has_flag("wick_bus_ride"):
@@ -23,6 +31,25 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		elif s.has_flag("service_done"):
 			wick = "She growled until the mayor took his hand away."
 		notes.append(_person("wick", "My partner", wick))
+	if arrived:
+		var ada := "She raised me in the cottage above the quay."
+		if s.has_flag("intro_done"):
+			ada = "Pike says she went off the end of the pier and it was an accident. Who saw her fall?"
+		if s.has_flag("ded_sabotage"):
+			ada = "Somebody sawed through the boards at the end of the pier before she got there."
+		if s.has_flag("ded_meeting"):
+			ada = "She'd asked somebody to meet her at the end of the pier at midnight."
+			if s.has_flag("ded_sabotage"):
+				ada += " Somebody sawed through the boards first."
+		if s.has_flag("cost_testimony"):
+			ada = "Somebody heard Sam Harrow tell Coyle he wanted her dead."
+		if s.has_flag("home_kit"):
+			ada = "They've charged Sam Harrow."
+		notes.append(_person("ada", "My aunt", ada, "neutral", "Ada Morrow"))
+		var jean := "Lives downstairs from us in the city, with her dad."
+		if s.has_flag("chapter_two_done"):
+			jean = "Sent me the cinema listings. It's a comedy. She's circled the time."
+		notes.append(_person("jean", "My neighbour in the city", jean))
 	if s.has_flag("service_done") or s.has_flag("spoke_harrow"):
 		var harrow := "Ada found work for him and his brother when the family went hungry."
 		if s.has_flag("spoke_harrow"):
@@ -60,6 +87,23 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("home_kit"):
 			harrow = "Silas admitted leaving Sam out. Sam has been charged. Silas and Pike are still under investigation."
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))
+	if s.has_flag("introduced_sam"):
+		var sam := "Passed Kit his telephone so she could find W42."
+		if s.has_flag("sam_approved"):
+			sam = "Approved the payment to Pike. What was it for?"
+		if s.has_flag("missing_stitches"):
+			sam = "Grace told him Ada was asking about Nell's hair."
+		if s.has_flag("trust_bill_paid"):
+			sam = "Cleared both of Coyle's claims for bill 906."
+		if s.has_flag("cost_testimony"):
+			sam = "Told Coyle he wanted Ada dead. I can't say who heard him."
+		if s.has_flag("cost_timber"):
+			sam = "Took the order for the boards to dispatch himself, before midnight."
+		if s.has_flag("light_vote"):
+			sam = "Suspended. County police have the daybook."
+		if s.has_flag("home_kit"):
+			sam = "They've charged him."
+		notes.append(_person("sam", "Town clerk", sam))
 	if s.has_flag("spoke_grace") or s.has_flag("grace_called") or s.has_flag("missing_grace_rang") or s.has_flag("missing_trust_done"):
 		var grace := "She kept my map. Last week Ada asked what Nell wore in her hair."
 		if s.has_flag("grace_called"):
@@ -112,6 +156,18 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 		if s.has_flag("home_kit"):
 			kit = "Kit's reopening for injured animals. I'm taking Tuesday nights." if s.has_flag("home_open") else "Kit's calling each family before passing the list to the independent pen."
 		notes.append(_person("kit", "Helped at Ada's", kit))
+	if s.has_flag("ada_key"):
+		var pip := "Showed me one of Kit's buttons, then hid it under his chin."
+		if s.has_flag("home_kit"):
+			pip = "Asleep on Kit's phone book. I needed the number underneath."
+		notes.append(_person("pip", "Kit's Brindlefin", pip))
+	if s.has_flag("missing_greeted"):
+		var vet := "Holding on to Ada's collar until somebody gives a name."
+		if s.has_flag("missing_address"):
+			vet = "Rang round and got us a visit to Barney."
+		if s.has_flag("trust_nell_done"):
+			vet = "Kept the old daybook with Croft's name in it."
+		notes.append(_person("vet", "Greyhallow Practice", vet, "neutral", "The vet"))
 	if file.has_clue("working_late"):
 		notes.append(_person("lad", "Cannery crew",
 				"I asked about the steps. He gave me an alibi for the whole shift.", "rattled"))

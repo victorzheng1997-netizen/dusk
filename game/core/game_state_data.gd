@@ -23,6 +23,8 @@ var facing := Vector2.DOWN
 ## What each examined thing would say next, as a hash of its words.
 ## It twinkles again once the story changes them.
 var looked := {}
+## The notes on people's pages the player has turned to (case/profiles.gd).
+var notes_read := {}
 ## The latest things said, oldest first: {kind, who, text}. A "break" starts
 ## each conversation.
 var log: Array[Dictionary] = []
@@ -172,6 +174,7 @@ func to_dict() -> Dictionary:
 		"position": [position.x, position.y, position.z] if has_position() else null,
 		"facing": [facing.x, facing.y],
 		"looked": looked.duplicate(),
+		"notes_read": notes_read.keys(),
 		"log": log.duplicate(true),
 	}
 
@@ -228,6 +231,10 @@ static func from_dict(d: Dictionary) -> GameStateData:
 		for label in seen:
 			if label is String and (seen[label] is float or seen[label] is int):
 				s.looked[label] = int(seen[label])
+	var turned = d.get("notes_read")
+	for key in (turned if turned is Array else []):
+		if key is String:
+			s.notes_read[key] = true
 	var said = d.get("log")
 	for e in (said if said is Array else []):
 		if e is Dictionary and e.get("kind") in LOG_KINDS and e.get("text", "") is String and e.get("who", "") is String:
