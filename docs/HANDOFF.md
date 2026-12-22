@@ -33,7 +33,7 @@ Before you change something, read what governs it:
 - **A blind playtest** of the prologue from start to finish, then Chapter 1, on a real DualSense with rumble. Pause at the latch for reactions before Chapter 2. Keep the [solution](story/chapter-2-options.md#d-the-brothers), the browser rehearsals and the [writers' notes](story/character-bible.md#ada-morrow) out of it.
 - **After it,** ask which clues led to Vic's conclusion. Watch for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct. Use that to decide where Chapter 1 needs work.
 - **Scenes that may drag:** the third County Records visit (about 49 lines; if it does, break it when the dock worker arrives) and the Pike scene (27 boxes at its longest).
-- **How fights feel:** Pike, Ferris, Drownbell, the Marsh Road driver and his whistle, and Coyle with Tug and with Crumb and Brim.
+- **How fights feel:** Pike, Ferris, Drownbell, the Marsh Road driver and his whistle, Coyle with Tug and with Crumb and Brim, and whether it is clear how to calm the Sootmouse in Chapter 4.
 - **Chapter 3:** a play through, then whether to keep the optional Moss spar and expand the search sheet beyond its [three named lines](story/chapter-3-preproduction.md#review-before-locking-dialogue). Moss's name and the hearing notice are drafts.
 - **Chapters 6 to 8:** a creative read of 6, a look at 7's visuals and balance, and in 8 the Tuesday night commitment and final staging. Vic approved their sound from a one-minute clip. A full listening pass is still open.
 - **Drafts:** the [dock worker's history](story/worker.html). Vic named them Joss.

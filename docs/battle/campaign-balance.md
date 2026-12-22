@@ -90,3 +90,17 @@ First try wins against Coyle, resting, 1,000 playthroughs a row:
 | Every fight done | 94% to 94% | 86% to 88% |
 
 Wick and Gull alone are now the hardest party for him, but only for a player who leaves Tug behind. Dropping his order for a round after a faint was also tried, and made the fight too easy for a masher with the story party.
+
+## The Sootmouse | 21 December 2026
+
+Chapter 4 now has one required fight, `fire_mouse`, a level 15 Sootmouse with 3 guard. It ends when Rook calms it, at half health or with its guard broken. It pays 117 experience, which leaves Wick at 15 and Gull at 14, so the typed starts for Chapters 5 to 7 go up by that much.
+
+Resting, 300 playthroughs a row:
+
+| Party | Player | First try | Rounds | Health left | A friend fainted |
+|---|---|---|---|---|---|
+| Wick and Gull | Casual | 100% | 4 | 69% | 2% |
+| Wick and Gull | Masher | 100% | 4 | 58% | 16% |
+| Four companions | Casual | 100% | 4 | 85% | 1% |
+
+Coyle and the foreman stay in their usual range on all six campaign paths.

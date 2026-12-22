@@ -238,8 +238,12 @@ func handle_battle_end(battle_id: String, result: String) -> String:
 			return b.on_finish
 		return {"won": "spar_win", "left": "spar_stop"}.get(result, "spar_loss")
 	if b.get("wild", false):
-		if result == "left":
+		if result == "left" and b.get("joins", true):
 			return b.on_leave
+		if result == "befriended" and not b.get("joins", true):
+			# Settled, but it has a home of its own to go to.
+			state.set_flag(battle_id + "_won")
+			return b.on_friend
 		if result == "befriended":
 			var species: String = b.enemies[0].species
 			if state.knows(species):

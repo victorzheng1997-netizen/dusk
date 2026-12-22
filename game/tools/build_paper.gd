@@ -79,7 +79,7 @@ const MAPS := {
 		],
 	},
 	"kennels": {
-		"bounds": [-9.0, -4.0, 9.0, 4.0], "spawn": Vector3(-7.6, 0, 2.4), "facing": "right", "outdoor": true,
+		"bounds": [-9.0, -4.0, 9.0, 4.0], "spawn": Vector3(-7.6, 0, 2.4), "facing": "right", "outdoor": true, "stage": true,
 		"camera": {"fov": 25.0, "distance": 24.0, "pitch": 31.0, "x": Vector2(-3.0, 3.0), "z": Vector2(-2.3, 0.6), "ahead": -1.6},
 		"solids": [["Runs", -8.8, -4.0, -3.2, -1.6, 2.0], ["Washhouse", -2.4, -4.0, 1.6, -2.4, 3.0],
 			["OfficeWall", 2.6, -4.0, 2.85, -0.8, 3.0], ["Desk", 4.8, -3.1, 7.2, -2.1, 0.8],

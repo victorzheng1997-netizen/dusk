@@ -335,7 +335,7 @@ func _interaction_target() -> Dictionary:
 	var best_d := INF
 	var best_actor: Walker = null
 	var best_spot: Trigger = null
-	var cands: Array = [[wick, "wick_idle"]] if wick.visible else []
+	var cands: Array = [[wick, "wick_idle"]] if wick.visible and not ChapterTwo.Visitor.comes_first(self) else []
 	for n in npcs():
 		if n.visible and n.dlg_label != "":
 			cands.append([n, n.dlg_label])
@@ -362,7 +362,7 @@ func _interaction_target() -> Dictionary:
 
 
 ## Creatures and animals in the story: Confirm walks up to them.
-const APPROACH := ["gull", "ring", "paper_w42", "paper_dog", "spar_moss", "spar_tug", "garden_clover", "west_road_wall"]
+const APPROACH := ["gull", "ring", "paper_w42", "paper_dog", "spar_moss", "spar_tug", "garden_clover", "west_road_wall", "fire_mouse"]
 
 
 ## The word beside the key: what Confirm does to this target.
@@ -425,7 +425,7 @@ func _creature_name(label: String, who: Walker) -> String:
 	var kind: String = who._species() if who is Npc else ""
 	if label == "gull":
 		kind = "gull"
-	elif label == "west_road_wall":
+	elif label in ["west_road_wall", "fire_mouse"]:
 		kind = who.frames_dir.get_file()
 	if kind == "" or not DlgRunner.holds(Game.state, "seen_" + kind):
 		return ""
@@ -627,6 +627,8 @@ func _story_action(cue: String) -> void:
 				walk.tween_property(wick, "position", target, 0.65)
 				walk.tween_callback(wick.set_pose.bind("chin"))
 				acting._close_up(Vector3(6.12,0.4,-1.42), 23, 12)
+		"mouse_rest", "mouse_awake":
+			ChapterTwo.Visitor.pose(self, cue)
 		"lane":
 			acting._close_up(Vector3(-4.2,0.37,-1.25), 36, 12)
 		"desk":

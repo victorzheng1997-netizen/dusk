@@ -90,6 +90,7 @@ class Unit:
 	var plans: Array = []   # [{move, place, stopped}], stopped is "", "open" or "asleep"
 	var was_stopped := false
 	var alert := false      # stopped last round, so it keeps its moves this one
+	var struck := false     # a friend has hit it since it last planned
 	var trait_id := ""      # a friend's trait
 	var spent := {}         # traits that have gone off as often as they may
 	var atk := 0
@@ -140,6 +141,7 @@ class Unit:
 		u.habits = habits
 		u.was_stopped = was_stopped
 		u.alert = alert
+		u.struck = struck
 		u.trait_id = trait_id
 		u.atk = atk
 		u.def = def
@@ -648,6 +650,8 @@ func _rook(id: String, target: String, ev: Array) -> void:
 				e.reason = "wrong"
 			elif u.hp * 2 > u.top and u.open == 0:
 				e.reason = "wary"
+			elif target == "wick" and wick() == "":
+				e.reason = "absent"
 			else:
 				result = "befriended"
 	_tell(ev, e)
@@ -705,6 +709,7 @@ func _use(u: Unit, id: String, at: Array, ev: Array, plan := 0) -> void:
 			_spend(units[t[0]], t[1], ev)
 		target.hp = maxi(target.hp - h.amount, 0)
 		target.known = target.known or (target.foe and h.mult != 1.0)
+		target.struck = true
 		if not _quiet:
 			_tell(ev, {"t": "hit", "who": u.id, "move": id, "target": target.id, "amount": h.amount,
 				"mult": h.mult, "combo": h.combo, "plan": plan})
@@ -1042,6 +1047,7 @@ func _new_round(ev: Array) -> void:
 		u.alert = u.was_stopped
 		u.was_stopped = false
 		u.plans = BattlePlans.choose(u, self)
+		u.struck = false
 	_tell(ev, {"t": "round", "n": round_no})
 
 

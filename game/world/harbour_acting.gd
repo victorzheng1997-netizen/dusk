@@ -64,6 +64,8 @@ func begin(label: String) -> void:
 		var lane: Walker = get_parent().find_npc("trust_lane_steps")
 		if lane:
 			_frame_beside(lane, lane.position + Vector3(1.25,0,0.3))
+	elif label == "fire_mouse":
+		ChapterTwo.Visitor.frame(get_parent())
 	elif label == "fire_corridor":
 		_framed = true
 		_rig.cut_story(Vector3(2.52, 0.42, -1.08), 19, 11.5)

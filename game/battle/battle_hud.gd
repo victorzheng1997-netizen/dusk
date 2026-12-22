@@ -714,9 +714,11 @@ func _show_row(row: Dictionary, d: Dictionary, on: bool) -> void:
 	row.icon.modulate.a = 1.0 if usable else 0.45
 
 
-## A fight can give Confront a name of its own.
+## A fight can give Confront or Befriend a name of its own.
 func _title(d: Dictionary) -> String:
-	return _battle.get("confront", {}).get("name", d.name) if d.get("id", "") == "confront" else d.get("name", "")
+	if d.get("id", "") in ["confront", "befriend"]:
+		return _battle.get(d.id, {}).get("name", d.name)
+	return d.get("name", "")
 
 
 func _way_out() -> String:

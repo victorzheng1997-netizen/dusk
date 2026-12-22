@@ -2,6 +2,15 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## A fight in Chapter 4, and a walk for Kit | 21 December 2026
+
+A story-only player went about 87 minutes, by a bot estimate, from the Marsh Road driver to Chapter 7 with no required fight. Vic picked Astra's idea from a short list: a frightened Sootmouse that comes back to the kennels for one of Ada's jumpers. Opus built it, and Astra painted the curled Sootmouse and the jumper and gave the scene a cold read. See [the scene](story/chapter-4-preproduction.md#the-one-who-came-back).
+
+- **Calm** replaces Befriend here. A battle can name the action, its reply and its lesson under `befriend`, and `"joins": false` settles a wild fight without anyone joining. Withdrawing from one of these heals the party.
+- **`eases_if_left`** is a new habit: it lashes out after a hit and braces after a quiet round, never twice running.
+- **Balance.** Four rounds. A casual player wins first time, ending on about 70% health with Wick and Gull. The finales hold steady. See the [report](battle/campaign-balance.md#the-sootmouse--21-december-2026).
+- **Kit walks.** Kit had two near-identical stride frames. Astra painted a four-frame side walk (`walk_right_0` to `3`), used here and wherever `ward_motion.gd` walks Kit.
+
 ## Daytime water, unlit lamps and matching buttons | 21 December 2026
 
 By day the harbour water was a pale, flat sheet and the lamp glass still looked lit. The shader was written for night, where its ripples are faint light on dark water, and sun and low fog washed them out. Astra gave it daylight waves in bands, depth, contact shadows at the wall, pier and boat, and a few sun glints (`day_water` and `day_quay` in `water.gdshaderinc`). The amber was painted on the lamp post itself, so `day_lamp` in `sway.gdshaderinc` turns the glass grey with a dark wick. The low haze is lighter on the quay and at the cannery. Every other day map with water gets the new surface. Night and evening keep theirs. GPU time on the day quay is unchanged (1.7 ms at 1080p High on the M5 Max).

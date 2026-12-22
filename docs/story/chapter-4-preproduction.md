@@ -4,7 +4,7 @@ Working plan, 19 December 2026. Spoilers through Chapter 5. [Storyboard](storybo
 
 **What did you hear Rook say back to her?** Let the player hear their detective being helpful. Later, when the same answer comes back in the night team's report, let them hear who supplied it. Rook remembers every word. The player gets to catch up.
 
-Aim for one morning in Greyhallow, an afternoon in the city and a quiet evening at the flat. Budget roughly 25 to 35 minutes for a first visit, pending a timed rehearsal. One new room. No compulsory fight. Save the player's concentration for the recording.
+Aim for one morning in Greyhallow, an afternoon in the city and a quiet evening at the flat. Budget roughly 25 to 35 minutes for a first visit, pending a timed rehearsal. One new room. One short required fight, early, at the kennels ([the one who came back](#the-one-who-came-back)). Vic chose it on 21 December in place of the original plan for none. Save the player's concentration for the recording.
 
 ## Before the bus
 
@@ -35,6 +35,10 @@ Walk to Kit. She is matching phone numbers from Ada's list to the homes expectin
 Kit puts her finger on the next number. Let the player make the call or ask Kit to ring from work. If Rook helps, the woman explains why the driver needs to ring twice. Otherwise Rook hears Kit begin the call as they leave. Both establish the expected dog. Kit calls from the ward during her night shift. On a missed call Rook rings the ward back.
 
 Kit already knows Coyle entered the vet bill twice. A replacement copy exists. Keep the county reply, driver's return call and proof of payment for Chapter 5. Kit keeps her letter sealed. No forced disclosure on a low trust route.
+
+#### The one who came back
+
+After the call, something is in the washing. A Sootmouse went to a foster home yesterday and has walked back for the jumper of Ada's it used to sleep on. It lashes out when it's hit and braces when it's left alone, and only Wick can calm it. It doesn't join. Kit finds last night's message on the back of yesterday's sheet, so Rook stops asking her to stay home tonight. Its story ends before the bus, clear of the long-legged dog. Losing or withdrawing gives everyone a rest and another try, without the phone call again. The staging is in `kennel_visitor.gd`, and `tools/shots/kennel_visitor.json` films it.
 
 ### 3. Optional detour to Barney
 

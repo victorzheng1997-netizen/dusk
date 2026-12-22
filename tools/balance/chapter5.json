@@ -1,14 +1,14 @@
 {
 	"name": "Chapter 5",
-	"start": {"species": "wick", "level": 15, "xp": 3858},
+	"start": {"species": "wick", "level": 15, "xp": 3975},
 	"paths": {
 		"Wick and Gull on the quay": [
-			{"join": "gull", "level": 14, "xp": 2926},
+			{"join": "gull", "level": 14, "xp": 3043},
 			{"fight": "spar_tug"},
 			{"fight": "trust_lad"}
 		],
 		"Four companions on the quay": [
-			{"join": "gull", "level": 14, "xp": 2926},
+			{"join": "gull", "level": 14, "xp": 3043},
 			{"join": "tinclaw", "level": 14},
 			{"join": "haarmoth", "level": 14},
 			{"fight": "spar_tug"},

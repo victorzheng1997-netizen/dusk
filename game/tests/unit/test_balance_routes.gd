@@ -58,12 +58,18 @@ func test_later_chapters_start_with_what_the_story_pays():
 		if step.has("join") and step.join == "gull":
 			gull = Creature.create("gull", int(step.level))
 		elif step.has("fight"):
+			if step.fight == "fire_mouse":
+				_starts_with(["chapter3", "chapter4"], wick, gull)
 			if step.fight == "cost_crew":
+				_starts_with(["chapter5", "chapter6", "chapter7"], wick, gull)
 				break
 			for c: Creature in [wick, gull]:
 				if c:
 					c.gain_xp(BattleRules.reward(GameData.battle(step.fight)))
-	for id in ["chapter3", "chapter4", "chapter5", "chapter7"]:
+
+
+func _starts_with(chapters: Array, wick: Creature, gull: Creature) -> void:
+	for id: String in chapters:
 		var route := _route(id)
 		T.eq([int(route.start.level), int(route.start.xp)], [wick.level, wick.xp], id)
 		for path in route.paths:

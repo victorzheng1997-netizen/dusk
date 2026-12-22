@@ -236,7 +236,7 @@ func _play(path: String, habit: String, player: String, out: Dictionary) -> Arra
 					first.tries = attempt + 1
 					if r.result != "lost":
 						_pay(party + resting, id)
-					if r.result == "befriended":
+					if r.result == "befriended" and step.has("befriend"):
 						var d: Dictionary = GameData.battle(id).enemies[0]
 						party.append(Creature.create(d.species, int(d.level)))
 					if r.result != "lost":
@@ -282,6 +282,8 @@ func _fight(id: String, party: Array, player: String, friend: bool, confront := 
 	for c: Creature in party:
 		_choose_moves(c)
 	var b := GameData.battle(id)
+	# One that won't join is still settled Rook's way.
+	friend = friend or not b.get("joins", true)
 	var r := BattleRules.create(b, party, rng.randi())
 	r.events_on = false
 	r.can_confront = confront and not b.get("confront", {}).get("ways", []).is_empty()
@@ -293,7 +295,8 @@ func _fight(id: String, party: Array, player: String, friend: bool, confront := 
 		while not r.empty_places.is_empty():
 			r.send_in(r.reserves()[0].id)
 		var foe: BattleRules.Unit = r.foes()[0]
-		if friend and (foe.hp * 2 <= foe.top or foe.open > 0):
+		var can_settle := r.friend_action != "wick" or r.wick() != ""
+		if friend and can_settle and (foe.hp * 2 <= foe.top or foe.open > 0):
 			r.act("rook", "befriend", r.friend_action)
 		else:
 			match player:

@@ -29,6 +29,8 @@ const ARENAS := {
 	"wild_reedveil": {"centre": Vector3(-9.0, 0, 0.2), "spread": 2.20, "rook_back": 1.7},
 	"wild_roseshore": {"centre": Vector3(-4.0, 0, 0.2), "spread": 2.20, "rook_back": 1.7},
 	"wild_maplebur": {"centre": Vector3(1.0, 0, 0.2), "spread": 2.20, "rook_back": 1.7},
+	# The kennels (maps/kennels.tscn): the open yard before the washhouse.
+	"fire_mouse": {"centre": Vector3(-0.9, 0, 0.45), "spread": 2.1, "rook_back": 1.6},
 	# West Road (maps/west_road.tscn): the dry-stone wall skirmish.
 	"west_road": {"centre": Vector3(0.65, 0, 0.95), "spread": 2.0, "rook_back": 1.5},
 }

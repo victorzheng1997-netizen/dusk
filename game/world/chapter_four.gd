@@ -25,6 +25,8 @@ static func destination(s: GameStateData) -> Dictionary:
 		return {"map": "cottage", "scene": "fire_offer", "goal": "Talk to Wick to start Chapter 4."}
 	if not s.has_flag("fire_notice"):
 		return {"map": "cottage", "scene": "fire_morning", "goal": "Check the hearing notice at Ada's cottage."}
+	if s.has_flag("fire_noise") and not s.has_flag("fire_calls"):
+		return {"map": "kennels", "scene": "fire_mouse", "goal": "See who's in the washing by the kennel washhouse."}
 	if not s.has_flag("fire_calls"):
 		return {"map": "kennels", "scene": "fire_kennels", "goal": "Meet Kit in the kennel office beside Ada's cottage."}
 	if s.map == "fire_city":
@@ -124,12 +126,14 @@ static func scene_for(map: String, label: String) -> String:
 			"missing_carer": return "fire_carer"
 			"missing_dog", "wick_idle": return "fire_dog"
 	if map == "kennels" and label == "paper_kit":
+		if s.has_flag("fire_noise") and not s.has_flag("fire_calls"):
+			return "fire_kit_yard"
 		return "fire_kennels" if not s.has_flag("fire_calls") else "fire_goodbye"
 	if wick:
 		if not s.has_flag("fire_notice"):
 			return "fire_morning" if map == "cottage" else "fire_home"
 		if not s.has_flag("fire_calls"):
-			return "fire_office"
+			return "fire_yard" if s.has_flag("fire_noise") else "fire_office"
 		if map == "west_road":
 			return "fire_wait" if s.has_flag("fire_bus") else "fire_fork"
 		return "fire_west"
@@ -155,6 +159,11 @@ static func after_dialogue(room: Harbour, label: String) -> Array:
 		return Five.after_dialogue(room, label)
 	if label == "fire_fork" and Game.state.has_flag("fire_bus"):
 		Game.post_notice("Talk to Wick when you're ready to board.")
+	elif label == "fire_kennels" and Game.state.has_flag("fire_noise"):
+		ChapterTwo.Visitor.walk_kit(room, true)
+		Game.post_notice("See who's in the washing by the washhouse.")
+	elif label == "fire_mouse" and Game.state.has_flag("fire_calls"):
+		ChapterTwo.Visitor.walk_kit(room, false)
 	elif label == "fire_steps":
 		Game.state.set_flag("fire_outside")
 		Game.post_notice("Number 6 is just east of the lane.")

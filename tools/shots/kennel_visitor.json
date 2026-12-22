@@ -1,0 +1,8 @@
+{"name":"kennel_visitor","beat":0.45,"max_seconds":300,"steps":[
+ {"party":["wick","gull"]},
+ {"teleport":[14.6,-4.1]},{"face":"kennel_drive"},{"door":"kennels"},{"wait":0.8},
+ {"teleport":[6.5,-1.2]},{"face":"paper_kit"},{"dialogue":"fire_kennels"},{"wait":0.5},{"talk":true,"beat":0.05},{"choose":1},{"talk":true,"beat":0.2,"stills":{"noise":5}},{"wait":0.7},{"still":"kit_walks"},
+ {"walk_to":[3.4,0.0]},{"walk_to":[1.35,-0.6]},{"face":"fire_mouse"},{"wait":0.6},{"still":"found"},
+ {"talk":true,"stills":{"jumper":1,"kit":2,"cinders":4}},{"still":"choice"},{"choose":0},
+ {"battle":["rook read e0","p1 peck e0"],"then":"befriend","seed":4,"beat":0.4,"text_time":0.5,"stills":{"menu":"fight","befriend":"calm"}},
+ {"talk":true,"stills":{"asleep":1,"sheet":3,"shrank":10}},{"wait":0.5},{"still":"after"}]}

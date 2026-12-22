@@ -239,7 +239,10 @@ func _introduce() -> void:
 		await hud.say("%s block%s the way." % [" and ".join(names), "s" if names.size() == 1 else ""], "e0")
 	await _hint("pair_lesson", rules.field.size() > 1, PAIR_HINT)
 	await _hint("switch_hint_seen", not rules.reserves().is_empty(), SWITCH_HINT)
-	await _hint("wild_lesson", rules.wild, WILD_HINT)
+	if _battle.has("befriend"):
+		await _hint("lesson_" + _battle_id, true, _battle.befriend.lesson)
+	else:
+		await _hint("wild_lesson", rules.wild, WILD_HINT)
 
 
 ## Waits for a press, within reason.
@@ -518,8 +521,13 @@ func _rook(e: Dictionary) -> void:
 			return
 		"befriend":
 			stage.encourage(ROOK_POSE.befriend, "", tint)
+			if e.reason == "absent":
+				await hud.say("Rook looks round for Wick. She can't come over yet.", "rook")
+				return
 			await hud.say(FRIEND_LINES[on], "rook")
 			var reply: String = FRIEND_REPLIES[e.reason]
+			if e.reason == "":
+				reply = _battle.get("befriend", {}).get("reply", reply)
 			await hud.say(reply % hud.name_of("e0"), "e0")
 			return
 	stage.encourage(ROOK_POSE[e.id], on, tint, e.id == "patch")

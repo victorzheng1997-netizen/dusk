@@ -17,6 +17,8 @@ const PICKS_ON_WEAKER := 0.4
 ##   "focus_exposed": locks aimed moves onto an exposed friend, or the weaker
 ##     friend when the owner is directing an order. When a friend has just
 ##     fallen, an order goes at whoever steps in, and otherwise they split up.
+##   "eases_if_left": lashes out after a hit, and braces after a round in which
+##     nobody touched it, though never twice running.
 static func choose(u: BattleRules.Unit, r: BattleRules) -> Array:
 	var out := []
 	var aim := _focus_target(r) if "focus_exposed" in u.habits else -1
@@ -61,6 +63,8 @@ static func _pick(u: BattleRules.Unit, r: BattleRules, already: Array) -> String
 ## quiet moves in one round.
 static func _worth_it(id: String, u: BattleRules.Unit, r: BattleRules, already: Array) -> bool:
 	var m := GameData.move(id)
+	if "eases_if_left" in u.habits:
+		return (m.get("self", "") == "Braced") == (r.round_no > 1 and not u.struck and not u.braced)
 	if m.category != "status":
 		return true
 	if already.any(func(a): return GameData.move(a).category == "status"):

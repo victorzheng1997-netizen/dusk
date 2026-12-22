@@ -12,6 +12,7 @@ const Desk := preload("res://ui/paper_trail.gd")
 const SCENERY := "res://world/paper_scenery.gd"
 const SET_PIECE := "res://world/paper_stage.gd"
 ## Chapter 2's own maps (game/tools/build_paper.gd).
+const Visitor := preload("res://world/kennel_visitor.gd")
 const MAPS := ["records", "kennels", "marsh_road", "marsh_pen", "feed_room", "kit_home"]
 ## Chapter 1's maps the chapter walks through. Dressed only while it runs.
 const REUSED := ["harbour", "cottage", "bedroom", "marsh", "cannery", "office"]
@@ -158,6 +159,7 @@ func open() -> void:
 			_add_spot(d[0], d[1], d[2], "paper_morning")
 	if not active(s):
 		return
+	Visitor.add(room)
 	if room.map_id == "harbour" and s.has_flag("trust_signed"):
 		# Keep the kennel drive open between the bow and the barrow.
 		_quay_prop("tug_skiff", Vector3(11.78, 0, -1.65), Vector3(2.94, 1, 0.78))
@@ -452,6 +454,8 @@ func presence(npc: Npc) -> int:
 		return 0
 	if npc.dlg_label in ["spar_tug", "trust_deckhand"]:
 		return 1 if s.has_flag("trust_signed") and not s.knows("breakwater") else 0
+	if npc.dlg_label == "fire_mouse":
+		return Visitor.presence(s)
 	if npc.dlg_label == "garden_clover":
 		return 1 if s.has_flag("knew_letter") and not s.knows("thistlehop") else 0
 	if npc.dlg_label == "trust_ferry":
@@ -530,8 +534,7 @@ func presence(npc: Npc) -> int:
 func refresh() -> void:
 	var s := Game.state
 	if room.map_id == "kennels" and s.has_flag("fire_started"):
-		# Both sides of the handoff need the same depth, clear of the desk.
-		room.get_node("Npcs/Kit").position = Vector3(7.78, 0, -1.5)
+		Visitor.refresh(room)
 	var art := room.get_node_or_null("World/PaperScenery")
 	if art:
 		art.refresh(room)

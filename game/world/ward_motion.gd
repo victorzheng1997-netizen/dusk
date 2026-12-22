@@ -400,10 +400,14 @@ func _step_walk(id: String, to: Vector3, dur: float, walk_flip: bool, end_frame:
 	if delay > 0.0:
 		bob.tween_interval(delay)
 	for i in steps:
-		if id in ["kit", "croft"]:
+		var passing := "idle_right_0"
+		if id == "kit":
+			bob.tween_callback(_set_frame.bind(id, "walk_right_%d" % (i % 2 * 2), walk_flip))
+			passing = "walk_right_%d" % (i % 2 * 2 + 1)
+		elif id == "croft":
 			bob.tween_callback(_set_frame.bind(id, "pose_stride_%d" % (i % 2), walk_flip))
 		bob.tween_property(sp, "position:y", FOOT_Y + 0.025, half).set_trans(Tween.TRANS_SINE)
-		bob.tween_callback(_set_frame.bind(id, "idle_right_0", walk_flip))
+		bob.tween_callback(_set_frame.bind(id, passing, walk_flip))
 		if play_steps:
 			bob.tween_callback(_play_step.bind(id, surface, step_db))
 		bob.tween_property(sp, "position:y", FOOT_Y, half).set_trans(Tween.TRANS_SINE)

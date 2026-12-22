@@ -183,6 +183,8 @@ for who, gestures in [("kit", ["hesitate", "fidget", "key", "stride_0", "stride_
                       ("pike", ["report", "clutch", "lower"]), ("ferris", ["stop", "downcast"])]:
     CONTRACT["chars/" + who] = {n: (128, 128) for n in
                                ["idle_down_0", "idle_up_0", "idle_right_0"] + ["pose_" + g for g in gestures]}
+CONTRACT["chars/sootmouse"]["pose_curl"] = (96, 96)
+CONTRACT["chars/kit"].update({f"walk_right_{i}": (128, 128) for i in range(4)})
 CONTRACT["chars/croft"] = dict.fromkeys(
     ("idle_right_0", "pose_read", "pose_point", "pose_bow", "pose_stride_0", "pose_stride_1"), (128, 128))
 POSES = {
@@ -263,7 +265,7 @@ CONTRACT["props"].update(
     city_driver=(32, 32), city_wave=(32, 32),
     house_key=(32, 32), city_poster=(112, 104), city_bread=(80, 64), city_daffodils=(48, 48),
     laundry_folded=(80, 48), laundry_heap=(80, 48), laundry_cape=(80, 48),
-    laundry_pile=(80, 48), laundry_cover=(144, 48),
+    laundry_pile=(80, 48), mouse_jumper=(64, 24), laundry_cover=(144, 48),
     laundry_phone=(48, 48), laundry_handset=(32, 24), flat_phone=(48, 48), flat_handset=(32, 24))
 CONTRACT["props"].update(day_window=(112, 112), wicker_basket=(80, 48), wicker_front=(80, 48))
 

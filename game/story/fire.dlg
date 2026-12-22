@@ -144,7 +144,7 @@ rook(neutral): Big gate's up. Tell the driver to ring twice.
 kit(neutral): I'll put that on the sheet. Will you be at the flat tonight?
 rook(warm): Yes. Ring me from work, will you?
 @set fire_helped
-@goto fire_invitation
+@goto fire_noise
 
 === fire_later
 kit(neutral): Soon as I get a break. Have you still got the same number?
@@ -152,7 +152,92 @@ rook(wry): You rang me there every Sunday.
 kit(sheepish): Ada dialled it. I just got handed the phone.
 > Rook writes the number in the margin. Kit puts a finger in the dial, then stops.
 @set fire_kit_called
+@goto fire_noise
+
+=== fire_noise
+@sound creak
+@pose wick notice
+> Out in the yard, the wash basket creaks.
+wick(alert): There's somebody in the washing.
+kit(neutral): Have a look, will you? I'll catch you up.
+@set fire_noise
+@end
+
+=== fire_kit_yard
+kit(worried): Go easy. She's frightened.
+@end
+
+=== fire_yard
+wick(alert): There's still somebody in the washing.
+@end
+
+=== fire_mouse
+@if fire_calls -> fire_mouse_asleep
+@if fire_mouse_won -> fire_mouse_sheet
+@if fire_mouse_seen -> fire_mouse_again
+@set fire_mouse_seen
+> A Sootmouse has dragged one of Ada's old jumpers out of the wash basket and sat down on it.
+kit(worried): She went to her new home yesterday. It's right up past the chapel.
+rook(concerned): Did she walk all the way back?
+@sound bedding
+> Rook reaches for the sleeve. Hot cinders go everywhere.
+rook(wry): All right. You hang on to it.
+wick(uneasy): She's shaking.
+* Stay and calm her down. -> fire_mouse_fight
+* Give her a minute. -> fire_mouse_wait
+
+=== fire_mouse_again
+> The Sootmouse has both front feet on the jumper.
+* Stay and calm her down. -> fire_mouse_fight
+* Give her a minute. -> fire_mouse_wait
+
+=== fire_mouse_wait
+@end
+
+=== fire_mouse_fight
+@battle fire_mouse
+
+=== fire_mouse_retry
+@pose stage mouse_awake
+> Kit gets everyone back a few steps. The Sootmouse goes straight back to the jumper. Everyone has a rest.
+* Try again. -> fire_mouse_fight
+* Give her a minute. -> fire_mouse_wait
+
+=== fire_mouse_calm
+@pose stage mouse_rest
+@sound bedding
+> Wick lies down beside the jumper. The Sootmouse watches her for a bit, then climbs into the neck and curls up.
+wick(neutral): She's warmer now.
+@goto fire_mouse_sheet
+
+=== fire_mouse_win
+@pose stage mouse_rest
+@sound bedding
+> The Sootmouse coughs up one last cinder and crawls into the neck of the jumper. Wick lies down next to her.
+wick(neutral): She's warmer now.
+@goto fire_mouse_sheet
+
+# A save taken after the win but before the follow-up lands here.
+=== fire_mouse_sheet
+@pose stage mouse_rest
+@sound page
+> Kit's brought yesterday's sheet to look up the number. She turns it over.
+kit(worried): There's a message on the back.
+> Kit's mum's handwriting. "Sootmouse won't settle. Did she have something she slept on?"
+rook(neutral): When did they ring?
+kit(sad): Last night. Mum took the call while I was at work. I've had that sheet in front of me all morning.
+kit(sheepish): And I'd put her jumper in the wash.
+kit(neutral): I'll take her back up there myself. She can keep it.
+rook(warm): Ada won't mind.
+kit(sheepish): She'd mind that I shrank it.
+rook(thinking): You should be there tonight. When the dog goes.
+kit(neutral): That's what I said.
+rook(wry): I know. I'll stop asking.
 @goto fire_invitation
+
+=== fire_mouse_asleep
+> Fast asleep, with one ear sticking out of the neck of the jumper.
+@end
 
 === fire_invitation
 kit(neutral): Going past Barney's on your way to the bus?
@@ -160,7 +245,7 @@ rook(warm): I could do.
 kit(neutral): They said to call in. I sent them a picture of him as a pup.
 kit(neutral): Wait till you see those feet.
 @if fire_helped -> fire_road
-> As Rook leaves, Kit gets through.
+> As Rook leaves, Kit goes back to the phone and gets through.
 kit(neutral): Hello, it's Kit. Are you still expecting that long-legged dog tonight?
 @goto fire_road
 

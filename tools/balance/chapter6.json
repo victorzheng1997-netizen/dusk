@@ -1,14 +1,14 @@
 {
 	"name": "Chapter 6",
-	"start": {"species": "wick", "level": 15, "xp": 3858},
+	"start": {"species": "wick", "level": 15, "xp": 3975},
 	"paths": {
 		"Wick, Gull and Tug at the stall": [
-			{"join": "gull", "level": 14, "xp": 2926},
+			{"join": "gull", "level": 14, "xp": 3043},
 			{"join": "breakwater", "level": 14},
 			{"fight": "quay_match_steam"}
 		],
 		"Four companions at the stall": [
-			{"join": "gull", "level": 14, "xp": 2926},
+			{"join": "gull", "level": 14, "xp": 3043},
 			{"join": "tinclaw", "level": 14},
 			{"join": "haarmoth", "level": 14},
 			{"fight": "quay_match_steam"}

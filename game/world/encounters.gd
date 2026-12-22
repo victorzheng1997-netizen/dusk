@@ -44,7 +44,7 @@ func fight(battle_id: String) -> void:
 		await room.stage.exit()
 		if rescue:
 			Harbour.CostStage.battle_view(room, false)
-		if result in ["left", "lost"] or battle_id in ["ring", "spar_moss", "spar_tug"]:
+		if result in ["left", "lost"] or battle_id in ["ring", "spar_moss", "spar_tug", "fire_mouse"]:
 			for b: Npc in beasts:
 				b.show()
 	var label := Game.handle_battle_end(battle_id, result)

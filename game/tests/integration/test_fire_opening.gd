@@ -39,7 +39,16 @@ func test_fire_opening_and_continue():
 		await rig._play(room, [] if helped else ["later"])
 		T.ok(room.acting._props == null, "no pencil left in the air")
 		T.eq(room.get_node("World/PaperScenery/DeskReceiver").rotation.z, 0.0)
+		ChapterTwo.Visitor.land_kit(room)
 		T.eq(room.find_npc("paper_kit").pose, "")
+		T.eq(Game.state.has_flag("fire_calls"), false, "the washing first")
+		T.ok(Game.continue_game())
+		T.ok(previous._lead("kennels", "washhouse"))
+		room = await rig._enter("kennels")
+		room.battle.autoplay = "win"
+		room.battle.text_time = 0.0
+		T.ok(rig._use(room, "fire_mouse"))
+		T.eq(await rig._play(room, []), 1, "one fight")
 		T.ok(Game.continue_game())
 		T.eq(Game.state.has_flag("fire_helped"), helped)
 		T.eq(Game.state.has_flag("fire_kit_called"), not helped)
@@ -99,12 +108,16 @@ func test_fire_continuous_walk():
 	var previous := Previous.new()
 	rig._start(END + ["missing_invited_wick"])
 	var room := await rig._enter("marsh", Vector3(-10, 0, 2), Vector2.RIGHT)
-	for label in ["wick_idle", "go_out", "kennel_drive", "paper_kit", "kennels_out", "west_sign"]:
+	for label in ["wick_idle", "go_out", "kennel_drive", "paper_kit", "fire_mouse", "kennels_out", "west_sign"]:
 		if not rig._use(room, label):
 			T.ok(false, "%s unavailable in %s" % [label, room.map_id])
 			rig._done()
 			return
-		if label in ["wick_idle", "paper_kit"]:
+		if label in ["paper_kit", "fire_mouse"]:
+			room.battle.autoplay = "win"
+			room.battle.text_time = 0.0
+			await rig._play(room, [])
+		elif label == "wick_idle":
 			await rig._play(room, [])
 			room = await previous._after_fade(rig)
 		else:
