@@ -241,7 +241,7 @@ func _stage(build: Callable, hold := 0.0) -> void:
 		t.tween_interval(hold)
 	var since := 0.0
 	while t.is_valid():
-		await get_tree().physics_frame
+		await Controls.next_step()
 		since += draft._dt()
 		if since > 0.35 and t.is_valid() and ((draft.auto and draft.fast) or Input.is_action_just_pressed("confirm")):
 			draft._finish_gesture()
@@ -318,7 +318,7 @@ func vigil() -> void:
 	if _light.is_valid():
 		_light.set_speed_scale(8.0)
 		while _light.is_valid():
-			await get_tree().physics_frame
+			await Controls.next_step()
 	Game.busy = false
 
 

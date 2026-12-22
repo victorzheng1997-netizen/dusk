@@ -58,6 +58,21 @@ static func destination(s: GameStateData) -> Dictionary:
 	return {}
 
 
+## Wick stays outside with Kit through the consultation. Called before the
+## curtain lifts, so she's already there when Rook comes out.
+static func setup(room: Harbour) -> void:
+	if room.map_id == "west_road" and Game.state.has_flag(MP.OFFICE_DONE) and MP.can_depart(Game.state):
+		wick_waits(room)
+
+
+static func wick_waits(room: Harbour) -> void:
+	var wick := room.wick
+	wick.global_position = Vector3(-3.04, 0, -0.52)
+	wick.story_mark = wick.global_position
+	wick.reset_physics_interpolation()
+	wick.face_toward(Vector3(-3.1, 0, -0.84))
+
+
 static func arrive(room: Harbour) -> bool:
 	var s := Game.state
 	if s.has_flag(MP.DONE):

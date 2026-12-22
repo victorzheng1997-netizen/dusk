@@ -125,6 +125,7 @@ func _ready() -> void:
 	place.furnish()
 	chapter_two.furnish()
 	if run_dialogue:
+		ChapterThree.setup(self)
 		KnewStage.setup(self)
 		CostStage.setup(self)
 		Eight.setup(self)

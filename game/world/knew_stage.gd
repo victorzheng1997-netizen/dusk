@@ -62,12 +62,12 @@ static func before_dialogue(room: Harbour, label: String) -> void:
 				return
 			var grace := room.find_npc("knew_grace")
 			if grace:
-				_place(grace, Vector3(-1.15, 0, -0.92), "right")
+				room.acting._face(grace, "right")
 			var kit := room.find_npc("knew_grace_kit")
 			if kit:
-				_place(kit, Vector3(1.75, 0, -0.62), "left")
-			_place(room.rook, Vector3(0.45, 0, -0.45), "left")
-			_hold_wick(room, Vector3(1.05, 0, 0.28), "left", "sit")
+				room.acting.walk_to(kit, Vector3(1.75, 0, -0.62), "left")
+			room.acting.walk_to(room.rook, Vector3(0.45, 0, -0.45), "left")
+			room.acting.walk_to(room.wick, Vector3(1.05, 0, 0.28), "left", "sit")
 			_frame(room, Vector3(-0.05, 0.16, -0.58), 28.0, 17.5, false)
 
 

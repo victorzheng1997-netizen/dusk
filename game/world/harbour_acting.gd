@@ -3,6 +3,7 @@ extends Node
 ## Choreography for the harbour's @pose beats. Each actor can interrupt
 ## their own gesture. The text runner never waits for the animation.
 
+const ChapterThree := preload("res://world/chapter_three.gd")
 const DOWN := ["ready", "bend", "lower", "crouch", "kneel"]
 const UP := ["crouch", "lower", "bend", "ready", ""]
 const BEAT := 0.095
@@ -132,11 +133,7 @@ func begin(label: String) -> void:
 	elif label == "missing_front":
 		_wick.story_mark = Vector3(-3.04, 0, -0.52)
 	elif label == "missing_outside":
-		# Wick has stayed outside with Kit through the consultation.
-		_wick.global_position = Vector3(-3.04, 0, -0.52)
-		_wick.story_mark = _wick.global_position
-		_wick.reset_physics_interpolation()
-		_wick.face_toward(Vector3(-3.1, 0, -0.84))
+		ChapterThree.wick_waits(get_parent())
 		_close_up(Vector3(-1.38, 0.24, -0.45), 23, 17.5)
 	elif label in ["missing_desk", "missing_vet"]:
 		_close_up(Vector3(0, 0.15, -0.74), 29, 16.5)
@@ -259,6 +256,60 @@ func _frame_beside(person: Walker, mark: Vector3, pitch := 26.0, max_x := INF, a
 	_close_up(aim, pitch, 13.3 if is_finite(max_x) else 17.0)
 
 
+## Somebody the scene wants elsewhere walks there, round anyone in the way, then
+## turns and takes up their pose. A new pose or the end of the scene puts them
+## straight on the mark.
+func walk_to(actor: Walker, mark: Vector3, direction: String, pose := "") -> void:
+	_face(actor, direction)
+	actor.velocity = Vector3.ZERO
+	if actor == _wick:
+		_wick.input_override = Vector2.ZERO
+	var speed := actor.run_speed if actor == _wick else actor.walk_speed
+	var t := _track(actor)
+	t.set_meta("walk", true)
+	if actor.position.distance_to(mark) > 0.05:
+		var way := Curve3D.new()
+		way.add_point(actor.position)
+		var round_them := _way_round(actor, mark)
+		if round_them.is_finite():
+			way.add_point(round_them)
+		way.add_point(mark)
+		var far := way.get_baked_length()
+		t.tween_method(func(gone: float):
+			var next := way.sample_baked(gone)
+			var step := Vector2(next.x - actor.position.x, next.z - actor.position.z)
+			actor.position = next
+			if step.length() > 0.001:
+				actor._face(step)
+			actor._walk_time = gone / actor.walk_speed
+			actor._animate(0.0, actor.walk_speed)
+		, 0.0, far, maxf(0.3, far / speed)).set_trans(Tween.TRANS_SINE)
+	t.tween_callback(func():
+		actor.position = mark
+		_face(actor, direction)
+		actor.set_pose(pose))
+
+
+## A point beside whoever stands on the straight line to `mark`, nearer the
+## camera if there's floor there. INF when the way is clear.
+func _way_round(actor: Walker, mark: Vector3) -> Vector3:
+	const ROOM := 0.45
+	const BERTH := 0.65
+	for who: Npc in get_parent().npcs():
+		if who == actor or not who.visible or _tracks.has(who):
+			continue
+		var near := Geometry3D.get_closest_point_to_segment(who.position, actor.position, mark)
+		if Vector2(near.x - who.position.x, near.z - who.position.z).length() > ROOM:
+			continue
+		if near.distance_to(actor.position) < 0.1 or near.distance_to(mark) < 0.1:
+			continue
+		for z in [BERTH, -BERTH]:
+			var at := actor.footing(who.position + Vector3(0, 0, z))
+			if at.is_finite():
+				return at
+	return Vector3.INF
+
+
 ## Keep the brim clear of Grace, Sam at the window and the tide gauge.
 func _beside_grace(mark: Vector3, obstruction_x := INF) -> void:
 	var grace: Walker = get_parent().find_npc("missing_guide")
@@ -375,10 +426,16 @@ func _interrupt(actor: Walker) -> void:
 	if not _original.has(actor):
 		_original[actor] = actor.facing
 	if _tracks.has(actor):
+		_land_walk(_tracks[actor])
 		_tracks[actor].kill()
 		_tracks.erase(actor)
 	if actor == _wick and _approach and _approach.is_valid():
 		_approach.custom_step(60.0)  # Her steps would undo the new pose.
+
+
+func _land_walk(t: Tween) -> void:
+	if t.is_valid() and t.has_meta("walk"):
+		t.custom_step(60.0)
 
 
 func _hold(actor: Walker, frame: String) -> void:
@@ -940,6 +997,7 @@ func finish() -> void:
 	_wick.story_mark = Vector3.INF
 	_unghost_posts()
 	for t in _tracks.values():
+		_land_walk(t)
 		t.kill()
 	_tracks.clear()
 	if _pike_move and _pike_move.is_valid():

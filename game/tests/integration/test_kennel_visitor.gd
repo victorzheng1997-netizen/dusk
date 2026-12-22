@@ -40,7 +40,10 @@ func test_kit_follows_rook_out_and_goes_back_to_the_phone():
 	T.ok(kit._sprite.flip_h, "facing the way Kit is going")
 	# Talking to the mouse before Kit arrives.
 	T.ok(rig._use(room, "fire_mouse"))
-	T.ok(not kit.has_meta("walk"))
+	T.ok(kit.has_meta("walk"), "still on the way, not there at once")
+	for i in 150:
+		await rig.tree.physics_frame
+	T.ok(not kit.has_meta("walk"), "there before long")
 	T.ok(kit.position.is_equal_approx(Visitor.KIT))
 	T.eq(kit.collision_layer, 1)
 	T.eq(_options(room), ["fire_mouse_fight", "fire_mouse_wait"])

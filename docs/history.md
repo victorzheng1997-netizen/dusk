@@ -2,6 +2,17 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Walks for six scenes, and a pause for a lost controller | 22 December 2026
+
+- **Six scenes.** People now walk to their marks in `light_posters`, `knew_grace`, `light_finish` and `paper_safe_trip`. `walk_to` in `harbour_acting.gd` takes them round anyone in the way. A new pose or the end of the scene puts them on the mark.
+- **The Sootmouse.** If Rook gets there before Kit, Kit hurries over during the first line instead of appearing there.
+- **Outside the practice.** Wick is by Kit before the picture comes up.
+- **The walk to the bench.** Holding Confirm to skip it now fades to dark and back.
+- **`step_to`** allows for getting up to speed, so its last step is no longer a quarter of a metre long. Every scene that uses it gains.
+- **Controller.** If the one in use drops out, the whole game pauses, fights and the prologue included, and a card says so. Confirm on the keyboard or the reconnected controller carries on. Nothing happens on the title or when playing on the keyboard. The card is `ui/controller_lost.gd`, opened by `controls.gd`.
+- **Loops that move people in code** should wait with `Controls.next_step()`, because the tree's own frame signals keep going while the game is paused.
+- `test_staged_arrivals.gd` plays the six scenes and fails if anybody moves over 0.2 m in one step. `test_controller_lost.gd` covers the pause. It hasn't been tried by unplugging a real controller.
+
 ## Second visual review | 22 December 2026
 
 A shorter look at what the review of 21 December left out: motion, skipping, controller prompts and the newer screens. Prompts, the map, character pages, the loading note and chapter select were fine, and skipping leaves everyone on their marks. `test_visual_review.gd` holds the fixes.
@@ -10,11 +21,11 @@ A shorter look at what the review of 21 December left out: motion, skipping, con
 - **Croft's scene.** The ward rota hung behind Rook's head and looked tucked into the hat. It's on the back wall now. Kit lowers their hand once Croft has the papers.
 - **Wick trots over** when a scene starts with her further than a step from Rook. She used to slide there in 0.32 seconds from any distance (`_pair` in `harbour_acting.gd`).
 - **Menus.** The field guide's unread marks end with the rule instead of running off the book. The save card names the place once, unless the last save was somewhere else.
-- **Still to do.** People jump to their marks in full view in `light_posters`, `paper_safe_trip`, `fire_mouse`, `knew_grace`, `light_finish` and `missing_outside`. Each needs its own walk. Motion in fights and the prologue at reading pace weren't checked.
+- **Still to do.** People jumped to their marks in full view in six scenes (fixed the same day, above). Motion in fights and the prologue at reading pace weren't checked.
 
 ## Chapter select and auto-advance | 22 December 2026
 
-Two more from the quality of life list of 21 December. Bigger text, changeable buttons and a pause when the controller drops out are still undone.
+Two more from the quality of life list of 21 December. Bigger text and changeable buttons are still undone.
 
 - **Chapters** joins the title once a game has finished Home, and stays even if that game is replaced. Pick a chapter, then a slot. It asks before replacing a game. Loading shows the usual note about where to go.
 - **Where a chapter starts.** The game now keeps a copy of the player's save as each chapter begins, so their choices and party carry over. The latest time they reached a chapter counts. Without a copy, the chapter starts from a ready-made game recorded by the thorough bot, with everyone befriended and the van route taken. The hint above the list says which it will be.

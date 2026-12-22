@@ -234,6 +234,10 @@ func test_last_light_hold_and_replay_slot():
 	T.ok(Eight.walk_step(room, 0.8), "a deliberate hold can")
 	T.ok(not room.dialogue.toast_visible(), "skipping clears the prompt")
 	Input.action_release("confirm")
+	for i in 120:
+		if room.dialogue.is_open():
+			break
+		await rig.tree.process_frame
 	await visits._follow(rig, room, [])
 	T.ok(Game.state.has_flag("home_done"))
 	T.ok(room.rook.position.x < Eight.BENCH.x)

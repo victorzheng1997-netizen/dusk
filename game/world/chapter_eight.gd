@@ -54,10 +54,24 @@ static func walk_step(room: Harbour, delta: float) -> bool:
 	elif held >= 0:
 		held += delta
 	room.set_meta("walk_hold", held)
-	if reached or held >= 0.85:
+	if reached:
 		room.play_scene("light_finish")
-		return true
-	return false
+	elif held >= 0.85:
+		_skip_walk(room)
+	return reached or held >= 0.85
+
+
+## The rest of the walk goes by in the dark.
+static func _skip_walk(room: Harbour) -> void:
+	var dark := MapPassage.new()
+	dark.name = "SkippedWalk"
+	room.dialogue.dismiss_toast()
+	room.add_child(dark)
+	dark.cover(false)
+	await dark.create_tween().tween_property(dark._shade, "modulate:a", 1.0, 0.28).finished
+	room.play_scene("light_finish")
+	await dark.create_tween().tween_property(dark._shade, "modulate:a", 0.0, 0.32).finished
+	dark.queue_free()
 
 
 static func scene_for(map: String, label: String) -> String:
@@ -189,12 +203,16 @@ static func before(room: Harbour, label: String) -> void:
 				pose(room, "reaction")
 		"light_posters", "light_custody":
 			room.acting._ghost_posts(18.0, 23.0, -0.2)
-			Shot._place(room.rook, FERRY + Vector3(-1, 0, 0.15), "right")
-			Shot._hold_wick(room, FERRY + Vector3(-1.8, 0, 0.4), "right", "sit")
+			var rook_at := FERRY + Vector3(-1, 0, 0.15)
+			var wick_at := FERRY + Vector3(-1.8, 0, 0.4)
 			if label == "light_custody":
+				Shot._place(room.rook, rook_at, "right")
+				Shot._hold_wick(room, wick_at, "right", "sit")
 				_launch(room)
 			else:
-				Shot._frame(room, FERRY, 22, 18, true)
+				room.acting.walk_to(room.rook, rook_at, "right")
+				room.acting.walk_to(room.wick, wick_at, "right", "sit")
+				Shot._frame(room, FERRY, 22, 18, false)
 		"light_home":
 			Stage.before_dialogue(room, "cost_choice")
 			var book := Stage._prop(Stage._ensure_stage(room), "Book", "cannery_ledger", Vector3(6.5, 0.82, -2.19))
@@ -239,11 +257,17 @@ static func before(room: Harbour, label: String) -> void:
 			room.dialogue.dismiss_toast()
 			var long_way := Game.state.has_flag("home_long")
 			var p := BENCH + Vector3(-0.67 if long_way else 0.67, 0, 0.45)
-			Shot._place(room.rook, p, "right" if long_way else "left")
+			var wick_at := p + Vector3(1.65 if long_way else -0.85, 0, 0.12)
+			var ways := ["right", "left"] if long_way else ["left", "right"]
+			var skipped := room.has_node("SkippedWalk")
+			if skipped:
+				Shot._place(room.rook, p, ways[0])
+				Shot._place(room.wick, wick_at, ways[1])
+			room.acting.walk_to(room.rook, p, ways[0])
+			if not long_way: # Otherwise "return" brings her round the bench.
+				room.acting.walk_to(room.wick, wick_at, ways[1], "sit")
 			room.acting._ghost_posts(-5, -1.7, BENCH.z)
-			Shot._hold_wick(room, p + Vector3(1.65 if long_way else -0.85, 0, 0.12),
-					"left" if long_way else "right", "" if long_way else "sit")
-			Shot._frame(room, BENCH + Vector3(0, 0.15, 0.65), 20, 17, false)
+			Shot._frame(room, BENCH + Vector3(0, 0.15, 0.65), 20, 17, skipped)
 
 
 ## Where the near rim runs across the painting of the boat, left to right.
@@ -353,9 +377,7 @@ static func pose(room: Harbour, cue: String) -> void:
 			room.acting._hold(room.wick, "chin")
 			room.wick.position = room.rook.position + Vector3(0.93, 0, 0.1)
 		"return":
-			var back := room.acting._track(room.wick)
-			room.wick.stroll(back, Vector3(BENCH.x + 0.16, room.wick.position.y, room.wick.position.z), 0.5)
-			back.tween_callback(room.wick.set_pose.bind("sit"))
+			room.acting.walk_to(room.wick, BENCH + Vector3(0.16, 0, 0.57), "left", "sit")
 		"dusk":
 			Shot._frame(room, BENCH + Vector3(0, 0, 4.55), 29, 24, false)
 			var sun := Stage._ensure_stage(room).get_node_or_null("LastLight") as DirectionalLight3D
@@ -411,13 +433,11 @@ static func pose(room: Harbour, cue: String) -> void:
 			likeness.scale = Vector3.ONE * 0.14
 			likeness.position = Vector3(0, 0.05, 0.02)
 			poster.add_child(likeness)
-			Shot._place(room.rook, FERRY + Vector3(0.41, 0, 0.08), "right")
 			var kit := room.find_npc("light_landing")
 			if kit:
-				Shot._place(kit, FERRY + Vector3(1.96, 0, 0.08), "left")
+				room.acting.walk_to(kit, FERRY + Vector3(1.96, 0, 0.08), "left", "take")
+			room.acting.walk_to(room.rook, FERRY + Vector3(0.41, 0, 0.08), "right", "reach")
 			Shot._frame(room, FERRY + Vector3(1.18, 0.12, 0), 21, 16, false)
-			room.acting._hold(room.rook, "reach")
-			Stage._hold(room, "light_landing", "take")
 		"ferry":
 			var boat := Stage._ensure_stage(room).get_node_or_null("Launch") as Sprite3D
 			if boat:

@@ -181,7 +181,10 @@ func step_to(t: Tween, mark: Vector3) -> void:
 	var walk := Vector2(mark.x - position.x, mark.z - position.z)
 	if walk.length() > 0.05:
 		t.tween_callback(func(): input_override = walk.normalized())
-		t.tween_interval(walk.length() / walk_speed)
+		# Getting up to speed takes a moment. Without it the last step is a jump.
+		var run_up := walk_speed * walk_speed / (2.0 * accel)
+		t.tween_interval(sqrt(2.0 * walk.length() / accel) if walk.length() < run_up
+				else (walk.length() + run_up) / walk_speed)
 	t.tween_callback(func():
 		input_override = null
 		velocity = Vector3.ZERO

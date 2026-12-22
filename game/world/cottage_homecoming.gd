@@ -59,7 +59,7 @@ func _walk(who: Walker, to: Vector2) -> void:
 		if d.length() < 0.055:
 			break
 		who.input_override = (d / 0.54).limit_length(1.0)
-		await get_tree().physics_frame
+		await Controls.next_step()
 	who.input_override = Vector2.ZERO
 	who.velocity = Vector3.ZERO
 
@@ -79,7 +79,7 @@ func _flight(descend: bool) -> void:
 		wick._animate(get_physics_process_delta_time(), 3.6)
 		if i % 12 == 2:
 			sound.play_cue("paw")
-		await get_tree().physics_frame
+		await Controls.next_step()
 	wick.set_pose("")
 	if descend:
 		wick.set_physics_process(true)

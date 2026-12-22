@@ -61,12 +61,12 @@ func play() -> void:
 		if d.length() < 0.055:
 			break
 		rook.input_override = (d / 0.54).limit_length()
-		await get_tree().physics_frame
+		await Controls.next_step()
 	rook.input_override = Vector2.ZERO
 	rook.velocity = Vector3.ZERO
 	rook.face_toward(rook.position + Vector3.LEFT)
 	rig.frame_story(Vector3(-2.06, 0.4, -0.92), 22, 15.0)
-	await get_tree().create_timer(0.82).timeout
+	await get_tree().create_timer(0.82, false).timeout
 	await get_parent().dialogue.run("bed_claimed")
 	Game.busy = true
 	set_process(false)
@@ -114,7 +114,7 @@ func rest(first_visit := false) -> void:
 	if first_visit:
 		_wake()
 	Game.state.heal_everyone()
-	await get_tree().create_timer(0.75).timeout
+	await get_tree().create_timer(0.75, false).timeout
 	await create_tween().tween_property(shade, "modulate:a", 0.0, 0.58).finished
 	curtain.queue_free()
 	get_parent().dialogue.show_toast("Party fully rested")

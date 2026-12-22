@@ -648,6 +648,7 @@ func after_dialogue(_label: String) -> Array:
 
 
 func before_battle(_battle_id: String) -> void:
+	Visitor.land_kit(room)
 	room.acting.finish()
 
 

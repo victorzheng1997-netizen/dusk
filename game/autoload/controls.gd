@@ -56,6 +56,8 @@ var _pad := -1
 ## The move_* action the stick is holding down, or "".
 var _step := ""
 var _clicks := {}
+## The note that holds the game while the controller is missing.
+var _lost: CanvasLayer
 
 ## What a menu sounds like. Levels are baked into the files (docs/audio/menus.md).
 const CLICKS := {
@@ -182,12 +184,39 @@ func _use_pad(pad: int) -> void:
 	use(PLAYSTATION if is_playstation(Input.get_joy_name(pad), Input.get_joy_info(pad)) else GAMEPAD)
 
 
+## Not on the title, where nothing is going on without the player.
+func _playing() -> bool:
+	var scene := get_tree().current_scene
+	return scene == null or scene.scene_file_path != ProjectSettings.get_setting("application/run/main_scene")
+
+
+## The controller in use dropped out. Everything waits until the player is ready.
+func _hold_the_game() -> void:
+	if not is_instance_valid(_lost):
+		_lost = load("res://ui/controller_lost.gd").new()
+		get_tree().root.add_child.call_deferred(_lost)
+	_lost.tell(false)
+	get_tree().paused = true
+
+
+## The next physics step, however long the game is held. For loops that move
+## somebody a step at a time: the tree's own signal keeps going while paused.
+func next_step() -> void:
+	await get_tree().physics_frame
+	while get_tree().paused:
+		await get_tree().physics_frame
+
+
 func _on_connection(pad: int, connected: bool) -> void:
 	if connected:
 		_use_pad(pad)
+		if is_instance_valid(_lost):
+			_lost.tell(true)
 		return
 	if pad == _pad:
 		_pad = -1
+		if device != KEYS and _playing():
+			_hold_the_game()
 	if Input.get_connected_joypads().is_empty():
 		use(KEYS)
 

@@ -1644,11 +1644,11 @@ func _px(n: float) -> float:
 
 
 func _dt() -> float:
-	return get_physics_process_delta_time()
+	return 0.0 if get_tree().paused else get_physics_process_delta_time()
 
 
 func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds, true, true).timeout
+	await get_tree().create_timer(seconds, false, true).timeout
 
 
 # ---------------------------------------------------------------- sound
@@ -1661,7 +1661,7 @@ func bell_shaking() -> bool:
 func _buzz() -> void:
 	for start: float in CallSounds.STRIKES:
 		if start > 0.0:
-			await get_tree().create_timer(start).timeout
+			await get_tree().create_timer(start, false).timeout
 		if _ringing:
 			Controls.rumble("bell")
 

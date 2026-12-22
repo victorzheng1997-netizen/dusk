@@ -10,6 +10,9 @@ const LABELS := {
 	"cottage": "Ada’s kitchen", "works_gate": "The staff gate", "cups": "Ada’s kitchen",
 	"walk": "Evening", "van": "Loading gate",
 }
+const Knew := preload("res://world/knew_stage.gd")
+## Seconds Kit takes to reach the carrier.
+const KIT_WALK := 0.6
 var lens: Camera3D
 var current := ""
 var actors := {}
@@ -465,11 +468,15 @@ func direct(cue: String) -> void:
 			_approach(Vector3(-1.58,0.13,-0.97),0.44)
 			approach.parallel().tween_property(actors.w42, "scale", Vector3.ONE * 0.64, 0.44)
 			shadows.w42.hide()
-			approach.tween_property(hinge, "quaternion", Quaternion(Vector3.UP, -PI), 0.48).set_trans(Tween.TRANS_SINE)
-			_pose("kit","pose_unlock")
-			actors.kit.position = Vector3(0.27,-0.125,-0.23)
-			shadows.kit.position.x = 0.27
-			shadows.kit.position.z = -0.23
+			# Kit walks over and shuts the door behind him.
+			var kit: Sprite3D = actors.kit
+			var to := Vector3(0.27,-0.125,-0.23)
+			var shadow_to := Vector3(to.x, shadows.kit.position.y, to.z)
+			var walk := kit.create_tween()
+			Knew.walk_prop(walk, kit, kit, "kit", to, KIT_WALK)
+			walk.tween_callback(_pose.bind("kit", "pose_unlock"))
+			walk.tween_property(hinge, "quaternion", Quaternion(Vector3.UP, -PI), 0.48).set_trans(Tween.TRANS_SINE)
+			kit.create_tween().tween_property(shadows.kit, "position", shadow_to, KIT_WALK)
 		"phone_ring", "call":
 			_pose("rook","pose_phone_sit" if current == "stair" else "pose_phone")
 		"envelope", "notebook":

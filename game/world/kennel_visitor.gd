@@ -14,6 +14,7 @@ const KIT_DESK := Vector3(7.78, 0, -1.5)
 const KIT_ROUTE := [KIT_DESK, Vector3(7.3, 0, -0.75), Vector3(3.4, 0, -0.1), Vector3(0.6, 0, 0.1), KIT]
 const KIT_SPEED := 2.9
 const STRIDE := 0.11
+const HURRY := 1.8
 
 
 static func _here(s: GameStateData) -> bool:
@@ -99,15 +100,19 @@ static func land_kit(room: Harbour) -> void:
 
 ## The three of them round the jumper.
 static func frame(room: Harbour) -> void:
-	land_kit(room)
 	var acting := room.acting
+	var kit := room.get_node("Npcs/Kit") as Walker
 	var mouse := room.find_npc("fire_mouse")
 	if not mouse:
 		return
 	var west := room.rook.position.x < (KIT.x + MOUSE.x) * 0.5
 	acting._step_clear(ROOK_WEST if west else ROOK)
 	acting._face(room.rook, "right" if west else "left")
-	acting._face(room.get_node("Npcs/Kit"), "right")
+	if kit.has_meta("walk"):
+		# Rook got here first. Kit hurries over while they talk.
+		(kit.get_meta("walk") as Tween).set_speed_scale(HURRY)
+	else:
+		acting._face(kit, "right")
 	mouse.facing = "right"
 	# Head towards the mouse, with the flame on her tail well clear of it.
 	var wick := room.wick
