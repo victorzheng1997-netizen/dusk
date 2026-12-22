@@ -293,7 +293,7 @@ rook(warm): About four months. He could walk under that table without ducking.
 > An inch of white border. That's as far as Barney will let it go.
 carer(neutral): I'd leave it. He'll be up in a minute.
 rook(thinking): How can you tell?
-carer(neutral): Next door's just opened a tin.
+carer(amused): Next door's just opened a tin.
 @goto fire_tin
 
 === fire_sit
@@ -302,13 +302,13 @@ carer(neutral): Next door's just opened a tin.
 @pose visit paw
 @beat 430
 rook(warm): Weight of that.
-carer(neutral): Try having it on your bladder at six in the morning.
+carer(amused): Try having it on your bladder at six in the morning.
 @goto fire_tin
 
 === fire_tin
 @pose visit listen
 > Next door, a spoon scrapes the inside of a tin.
-carer(neutral): He knows perfectly well they've only got a cat.
+carer(amused): He knows perfectly well they've only got a cat.
 @pose visit pin
 @sound paper
 @pose paper fridge
@@ -320,7 +320,7 @@ carer(neutral): He knows perfectly well they've only got a cat.
 === fire_look
 @pose paper fridge
 rook(thinking): Hang on. That's my shoe under his ear.
-carer(neutral): Your feet have come on a bit since then.
+carer(amused): Your feet have come on a bit since then.
 @pose paper clear
 @pose rook watch
 > Rook looks down at their shoes.

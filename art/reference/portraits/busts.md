@@ -127,3 +127,28 @@ listener too, since that expression can remain visible during a reply.
 Puppy Wick reacts silently through `show_listener` in the prologue.
 A portrait change needs no extra pause. Reserve body movement for an
 action the other character could notice, such as withdrawing a hand.
+
+## Quay and council expressions
+
+Lane and Mrs Vale now face left. In PhotoCraft, mirror the original neutrals
+once, defringe by 3 px and contract the hair mask by 2 px with a 0.8 px feather.
+Tone down the pale outer hair tips with a feathered Curves selection,
+leaving the interior streaks intact. Use the same corrected Lane neutral
+under both face masks.
+
+The paired sources have 887 px halves. The singles are 1254 px square.
+Measure each square crop from its own half in (x, y, side) pixels, then
+resize to 640 square with Lanczos. Blend the painted expressions over the
+neutral with a clipped face mask. Feather it by 18 px, or 10 px for the
+driver. Keep the nose between selections for wary. Include the full brow,
+nose and mouth in one mask for troubled. Keep the
+neutral hair, pencils, clothes and silhouette. Soften the outer 4 px of
+the coats where they meet the sides of the canvas.
+
+| Source | First or only crop | Second crop |
+| --- | --- | --- |
+| [Vet](expressions/vet_amused_concerned.png) | Amused (-8, 3, 879) | Concerned (-11, 3, 882) |
+| [Lane](expressions/lane_warm_shaken.png) | Warm (20, -59, 922) | Shaken (-34, -54, 933) |
+| [Driver](expressions/driver_wary_troubled.png) | Wary, not used. Vic turned down the blend (21 December) | Troubled (2, 6, 887) |
+| [Carer](expressions/carer_amused.png) | Amused (8, 10, 1231) | |
+| [Coyle](expressions/coyle_angry.png) | Angry (19, 34, 1199) | |

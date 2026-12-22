@@ -889,7 +889,7 @@ rook(neutral): Dispatch had W42 down as collected yesterday. Look who's on your 
 > The driver checks the number on his receipt against the copy.
 driver(neutral): Yesterday? I was on the other run yesterday.
 rook(wary): Have you seen him yet?
-driver(neutral): No. And if he isn't there, that's my name saying I've got him.
+driver(troubled): No. And if he isn't there, that's my name saying I've got him.
 > He pockets the unsigned receipt. He calls his dog back.
 driver(neutral): Come on, then. We'll count him together.
 @reward marsh_driver
@@ -957,7 +957,7 @@ kit(neutral): W42. That's him.
 @set tag_checked
 @if papers_shown -> paper_ask_transfer
 rook(neutral): Before you sign, dispatch says he went yesterday. He's on today's sheet as well.
-driver(neutral): Then as soon as I sign for him they'll want to know what I did with the first one.
+driver(troubled): Then as soon as I sign for him they'll want to know what I did with the first one.
 @goto paper_ask_transfer
 
 === paper_ask_transfer
@@ -980,7 +980,7 @@ kit(neutral): There's a phone in the feed room. Come with me, or stay with him.
 kit(neutral): It's Kit from the ward. Have you got a bed free? I've got one whose dressing needs changing tonight.
 vet(neutral): What's his number?
 kit(neutral): W42. Better hide the good towels.
-vet(neutral): Oh, him. I'll put the old ones down. We've got room.
+vet(amused): Oh, him. I'll put the old ones down. We've got room.
 @set vet_called
 kit(neutral): Come on. Let's get him ready.
 @end
@@ -1122,7 +1122,7 @@ kit(neutral): I know. I kept waiting for you to ask.
 vet(neutral): Rook? It's the practice. I was filing the transfer Kit brought in and I found another card under Ada's name.
 vet(neutral): An old dog she bred. She'd just bought him back. She brought him in last week.
 rook(concerned): Where's the dog now?
-vet(neutral): I'll have to check. I'll send you a copy of the card with the afternoon visits.
+vet(concerned): I'll have to check. I'll send you a copy of the card with the afternoon visits.
 @pose props hang
 @pose stage study
 @pose paper envelope
@@ -1312,12 +1312,12 @@ vet(neutral): No. She made me write her name on the envelope while she watched.
 @goto paper_council
 
 === paper_council
-vet(neutral): Someone from the council rang after Kit left. They've arranged to pick up anything we're holding for Ada.
+vet(concerned): Someone from the council rang after Kit left. They've arranged to pick up anything we're holding for Ada.
 rook(wary): Did they ask for the collar?
-vet(neutral): It says “Personal effects, for the estate.” That's all we've got of hers.
+vet(concerned): It says “Personal effects, for the estate.” That's all we've got of hers.
 @set council_collection
 rook(wary): Who's coming for them?
-vet(neutral): No name on the message. Just “Council”. I'll want a name before I hand anything over.
+vet(concerned): No name on the message. Just “Council”. I'll want a name before I hand anything over.
 rook(neutral): Will you put my name down to see it first?
 vet(neutral): I'll put you down for opening time.
 @pose props hang

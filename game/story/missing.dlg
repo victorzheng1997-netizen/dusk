@@ -298,12 +298,12 @@ vet(neutral): I thought I knew the voice. I've got the morning to myself till th
 > Personal effects, for the estate. Collect on behalf of the council. No name.
 @if ded_estate -> missing_collar_estate
 rook(concerned): Is that all they said?
-vet(neutral): That's all reception got out of them. I'll ring the council myself. Until I get a name it stays here.
+vet(concerned): That's all reception got out of them. I'll ring the council myself. Until I get a name it stays here.
 @goto missing_collar_note
 
 === missing_collar_estate
 rook(wary): Ada left her things to me. Did they say I'd sent them?
-vet(neutral): No. They didn't mention you. I'll ring the council myself, and until I get a name it stays here.
+vet(concerned): No. They didn't mention you. I'll ring the council myself, and until I get a name it stays here.
 @goto missing_collar_note
 
 === missing_collar_note
@@ -337,12 +337,12 @@ vet(neutral): I'll take one for the file and one for you.
 
 === missing_bill_check
 rook(neutral): I've got two entries in Coyle's books for the same bill. Number 906.
-vet(neutral): Oh, don't tell me he's lost it again.
+vet(amused): Oh, don't tell me he's lost it again.
 rook(thinking): Again?
 > The vet turns back a few pages. A second sheet is stamped COPY.
-vet(neutral): He rang up in a state about his accounts. Could I please send another one before the end of the day.
+vet(amused): He rang up in a state about his accounts. Could I please send another one before the end of the day.
 rook(neutral): He's got both down as paid.
-vet(neutral): Well, I'd be delighted if he'd paid me twice. Look.
+vet(amused): Well, I'd be delighted if he'd paid me twice. Look.
 @pose paper invoice
 > One payment against bill 906. The date falls in the previous quarter.
 rook(wry): Oh. I spent yesterday going through the wrong month.
@@ -407,7 +407,7 @@ rook(warm): Please. We'll be at Ada's kennels.
 @end
 
 === missing_kept
-vet(neutral): I'll keep the collar here till I've spoken to the council.
+vet(concerned): I'll keep the collar here till I've spoken to the council.
 @end
 
 === missing_outside
@@ -663,15 +663,15 @@ carer(neutral): Come in. Give Barney a bit of room. He likes to do the introduct
 @beat 1150
 > The carer turns the rug round. Barney tucks his nose into the frayed corner.
 kit(sad): Oh, Barney.
-carer(neutral): He likes that end. I'm under strict instructions never to mend it.
+carer(amused): He likes that end. I'm under strict instructions never to mend it.
 * Ask how long they've been doing that. -> missing_rug
 * Wait by the door with Kit. -> missing_stay
 
 === missing_rug
 rook(warm): Did you have to show him which end was his?
-carer(neutral): First day I put it down, he stood there till I turned it. Second day I tried it the other way to see if he'd do it again.
+carer(amused): First day I put it down, he stood there till I turned it. Second day I tried it the other way to see if he'd do it again.
 kit(neutral): And the third?
-carer(neutral): By then I'd got the hang of it.
+carer(amused): By then I'd got the hang of it.
 @goto missing_offer_room
 
 === missing_stay
@@ -695,7 +695,7 @@ carer(neutral): Oh, Barney's staying. There's a list on the fridge if you've got
 kit(neutral): Were those two crossed off when he came?
 carer(neutral): Both places had gone by then. Ada stood where you're standing and rang right down to the bottom.
 kit(neutral): Mind if I copy these down?
-carer(neutral): Go on. Put me down as full while you're there.
+carer(amused): Go on. Put me down as full while you're there.
 @sound paper
 > Kit writes “full” beside the carer's name. Barney snores through it.
 @pose missing homes

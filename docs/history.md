@@ -2,6 +2,14 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Faces for the vet, Lane, the driver, the carer and Coyle | 21 December 2026
+
+Five people with real scenes still spoke every line with one face. Astra painted seven more, and 31 lines now use them. No words changed.
+
+- **New faces.** The vet is amused and concerned, Lane warm and shaken, the Marsh Road driver troubled, the practice carer amused and Coyle angry. A wary driver was painted too, but Vic turned down the finished portrait, so those lines keep his neutral face.
+- **Looking the right way.** Lane and Mrs Vale looked off the screen, away from Rook. Both are mirrored, and the pale fringe round their hair is gone.
+- **A test for missing faces.** A line tagged with a mood nobody has painted shows the calm face without any warning. `test_every_mood_in_the_story_has_been_painted` now looks for those.
+
 ## Visual review and its 18 fixes | 21 December 2026
 
 Vic asked for a look over the whole game for visual bugs and blocked staging. Opus had both story bots play at reading pace with a picture taken of every settled line, then fixed all 18 findings. `test_visual_review.gd` holds the ones a test can see.

@@ -20,6 +20,7 @@ listed here, people and models alike.
   The telephone box on the quay.
   Walkable scenery, Marsh Road wildlife, field guide entries, quay jobs and practice bouts.
   Wick, Gull and Clover dialogue portraits, Croft and Sam's expressions,
+  new faces for the vet, Lane, the Marsh Road driver, the carer and Coyle,
   close-ups of Tug, Reedveil, Roseshore and Maplebur,
   and expression captures.
   Portraits and moods for Ada and Rook at eighteen.

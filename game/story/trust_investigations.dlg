@@ -329,7 +329,7 @@ kit(neutral): We'll ring them from the kennels once everything else is done.
 @if trust_nell_counter_done -> trust_nell_steps_second
 @set trust_nell_met_porter
 > At the cannery steps, Lane is stacking empty fish boxes onto a hand truck. Wick slows down to sniff one.
-lane(neutral): Careful, love. Those had herring in them till seven.
+lane(warm): Careful, love. Those had herring in them till seven.
 rook(neutral): You were on nights here when Nell Ashby went missing.
 lane(neutral): I was. Nobody's ever asked me about it.
 @if fire_route -> trust_nell_steps_route
@@ -343,7 +343,7 @@ lane(neutral): Right here, taking ice in for the quay. She'd have had to come pa
 
 === trust_nell_steps_second
 > Lane is out at the cannery steps, stacking empty fish boxes onto a hand truck. Wick slows down to sniff one.
-lane(neutral): Careful, love. Those had herring in them till seven.
+lane(warm): Careful, love. Those had herring in them till seven.
 lane(neutral): This is where I was. She'd have had to come past me.
 @goto trust_nell_walk_round
 
@@ -362,7 +362,7 @@ lane(neutral): Only to check the lock on the ice store, up by the bridge. You ca
 * Not until the footbridge. -> trust_nell_blind_bridge
 
 === trust_nell_blind_top
-lane(neutral): No, I can still see your dog. Keep going.
+lane(warm): No, I can still see your dog. Keep going.
 @goto trust_nell_blindspot
 
 === trust_nell_blind_bridge
@@ -373,13 +373,13 @@ lane(neutral): Go back a bit. We'd lost them before that.
 @set trust_nell_steps_done
 @pose paper lane_bend
 > One step past the drainpipe, the wall hides the steps, and Wick with them.
-lane(neutral): I'd have sworn you could see them from here. I suppose I never looked back.
+lane(shaken): I'd have sworn you could see them from here. I suppose I never looked back.
 rook(neutral): How long did it take you?
-lane(neutral): Five minutes. Every couple of hours, all night.
+lane(shaken): Five minutes. Every couple of hours, all night.
 @beat 900
-lane(neutral): Ten years I've been telling myself she can't have come this way.
+lane(shaken): Ten years I've been telling myself she can't have come this way.
 rook(concerned): She might not have.
-lane(neutral): No. But I can't say it for certain now, can I?
+lane(shaken): No. But I can't say it for certain now, can I?
 @sound pen
 > Rook shades the bend on Grace's map.
 @pose paper clear
@@ -395,7 +395,7 @@ lane(neutral): I've got dockets to sort in the weigh office. Come in if you've g
 @if trust_nell_counter_done -> trust_nell_counter_after
 @set trust_nell_met_porter
 > Lane pushes fish dockets onto a spike. Wick rests her chin on the ledge.
-lane(neutral): Sorry, girl. It's all paper in here.
+lane(warm): Sorry, girl. It's all paper in here.
 @if trust_nell_steps_done -> trust_nell_counter_ask
 rook(neutral): You were on nights here when Nell Ashby went missing.
 lane(neutral): I was. Nobody's ever asked me about it.

@@ -598,11 +598,11 @@ coyle(neutral): Here. Take the top one. Every penny the ward cost me, right back
 
 === cost_books
 > Coyle tucks the bottom book under his arm.
-coyle(neutral): That's got people's names in it.
+coyle(angry): That's got people's names in it.
 @goto cost_fight2
 
 === cost_ear
-coyle(neutral): Nine a night. By the time you've paid for the drops you're down to six.
+coyle(angry): Nine a night. By the time you've paid for the drops you're down to six.
 rook(neutral): You claimed for a family to do that.
 @sound paper_soft
 > Coyle pulls the bag shut.

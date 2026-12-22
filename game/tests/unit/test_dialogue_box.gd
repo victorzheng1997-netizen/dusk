@@ -337,6 +337,21 @@ func test_everyone_with_a_face_has_a_large_portrait():
 		T.ok(found, id)
 
 
+## A missing face falls back to the calm one without a word, so look for them.
+func test_every_mood_in_the_story_has_been_painted():
+	var line := RegEx.create_from_string("(?m)^([a-z_]+)\\(([a-z_]+)\\):")
+	var missing := {}
+	for file in DirAccess.get_files_at("res://story"):
+		if not file.ends_with(".dlg"):
+			continue
+		for m in line.search_all(FileAccess.get_file_as_string("res://story/" + file)):
+			var who := m.get_string(1)
+			if ResourceLoader.exists("res://art/busts/%s_neutral.png" % who) \
+					and not ResourceLoader.exists("res://art/busts/%s_%s.png" % [who, m.get_string(2)]):
+				missing["%s_%s" % [who, m.get_string(2)]] = file
+	T.eq(missing, {}, "tagged but never painted")
+
+
 func test_words_wait_for_the_box_and_the_portraits():
 	var b := _box()
 	b.begin("two")
