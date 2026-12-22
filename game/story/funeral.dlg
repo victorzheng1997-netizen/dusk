@@ -88,7 +88,7 @@ rook(concerned): Do you think Ada found something?
 grace(neutral): I asked her three times.
 grace(soft): “Let me be sure first, Grace.”
 rook(concerned): I'm sorry. She didn't tell me.
-grace(soft): If you find out, I don't need you to be sure. Just call me.
+grace(soft): If you find out, I don't need you to be sure. Just ring me.
 @set spoke_grace
 
 === grace_again

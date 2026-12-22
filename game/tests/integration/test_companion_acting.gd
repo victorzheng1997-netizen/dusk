@@ -206,7 +206,7 @@ func test_quay_memory_goes_down_together_and_stands_for_the_question():
 	_to(h, "You kept asking him")
 	await _ticks(65)
 	T.eq(h.wick.pose, "chin")
-	_to(h, "Then he calls back")
+	_to(h, "Then he rings back")
 	await _ticks(25)
 	T.eq([h.rook.pose, h.wick.pose], ["offer", "chin"])
 	_to(h, "So who saw her fall?")

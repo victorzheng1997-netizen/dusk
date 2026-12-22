@@ -50,7 +50,7 @@
   "early_report": {
     "id": "early_report",
     "title": "Pike's report",
-    "text": "A17. Pike signed the accident report at 4:10 a.m. The boats brought Ada in at 6:10. He knew they were still looking.",
+    "text": "A17. Pike signed the accident report at 4:10 am. The boats brought Ada in at 6:10. He knew they were still looking.",
     "source": "Police report"
   },
   "ledger": {
@@ -164,7 +164,7 @@
   "cart_318": {
     "id": "cart_318",
     "title": "The timber cart",
-    "text": "Issue 318. A cart took two pier boards out of the yard at 5:05 a.m.",
+    "text": "Issue 318. A cart took two pier boards out of the yard at 5:05 am.",
     "source": "Yard delivery book"
   },
   "ticket_318": {

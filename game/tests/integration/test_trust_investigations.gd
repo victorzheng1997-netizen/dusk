@@ -231,9 +231,6 @@ func test_lead_c_both_orders_and_routes():
 			for visit in order.size():
 				var stop: String = order[visit]
 				var plan := []
-				if visit == 0 and how == "":
-					# Rook picks a question here if Chapter 4 left none.
-					plan.append("trust_nell_pick_route_" + stop)
 				if stop == "steps":
 					plan += ["trust_nell_blind_top", "trust_nell_blind_bridge", "trust_nell_blind_right"]
 				else:
@@ -242,13 +239,16 @@ func test_lead_c_both_orders_and_routes():
 				var who := "trust_lane_" + ("steps" if stop == "steps" else "counter")
 				T.ok(room.find_npc(who) != null, "%s: Lane is there" % why)
 				var menus := await _talk(rig, room, who, plan)
-				T.eq(menus.size(), 4 if visit == 0 and how == "" else 3, "%s: %s retries" % [why, stop])
+				T.eq(menus.size(), 3, "%s: %s retries" % [why, stop])
 				T.ok(Game.state.has_flag("trust_nell_met_porter"))
 				T.ok(Game.state.has_flag("trust_nell_%s_done" % stop), "%s: %s done" % [why, stop])
 				if visit == 0:
 					T.eq(Five.scene_for("practice", "missing_desk"), "trust_nell_practice_early", "%s: the daybook waits for both" % why)
-			if how == "":
-				T.ok(Game.state.has_flag("fire_route"), "%s: the picked question sticks" % why)
+			# Rook asks whichever question the notebook held after Chapter 4.
+			T.eq(_said("Who else was on with you?"), how == "fire_rota", "%s: the names question" % why)
+			T.eq(_said("Where were you working that night?"), how == "fire_route" and order[0] == "steps",
+					"%s: the place question" % why)
+			T.ok(_said("I can't say it for certain now"), "%s: Lane isn't sure any more" % why)
 			T.eq(Five.scene_for("practice", "missing_desk"), "trust_nell_practice")
 			T.ok(Pages.people(Game.state).any(func(n): return n.id == "lane" and "blind spot" in n.text and "M. Croft" in n.text),
 					"%s: Lane's note has both finds" % why)

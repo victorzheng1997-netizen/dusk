@@ -29,7 +29,7 @@ kit(worried): I asked him that. He's gone out to have a look. I've got his radio
 kit(neutral): Twenty minutes, if you're not stopping.
 rook(thinking): Twenty there, twenty back.
 @sound pen
-> Rook writes 8.00 and 8.10 side by side and draws a line under them.
+> Rook writes 8:00 and 8:10 side by side and draws a line under them.
 kit(worried): He never got there, did he?
 @goto trust_radio
 

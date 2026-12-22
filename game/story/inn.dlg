@@ -97,7 +97,7 @@ bryony(neutral): Three, top of the stairs. Extra blanket in the drawer.
 @if ded_alibi -> lettie_question
 @if met_lettie -> lettie_repeat
 @pose lettie brooch
-lettie(defensive): If this is about Ada's will, talk to my lawyer.
+lettie(defensive): If this is about Ada's will, talk to my solicitor.
 rook(neutral): I was going to ask if I could sit down.
 lettie(neutral): Oh.
 lettie(neutral): Look, if anyone asks, I had a headache. That's why I missed the service.
@@ -200,7 +200,7 @@ rook(neutral): Could you see Ada from there?
 lettie(shaken): I saw a lamp move behind the curtains. I told myself she was going up to bed.
 @pose lettie reset
 lettie(shaken): By the time I got here I was so cold Bryony put the kettle on without asking.
-rook(neutral): Lettie, you could've called me.
+rook(neutral): Lettie, you could've rung me.
 lettie(shaken): Have you got enough to buy Ada's house?
 rook(neutral): What?
 lettie(shaken): That's about what I owe Silas Harrow. A bit more now.

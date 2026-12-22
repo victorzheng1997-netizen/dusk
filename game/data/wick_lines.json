@@ -4,5 +4,5 @@
   "broken": ["It's open. Now.", "Its guard's gone, Rook."],
   "weak": ["There. That's where it hurts.", "Did you see it flinch?"],
   "friend_low": ["{name}'s hurt, Rook.", "{name} can't take much more."],
-  "won": ["Can we go home now?", "Can I have my crust now?"]
+  "won": ["All clear, Rook.", "Can I have my crust now?"]
 }

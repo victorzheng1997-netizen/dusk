@@ -221,10 +221,10 @@ static func _notes(s: GameStateData, id: String, friend: bool) -> Array[String]:
 				notes.append("I thought somebody had left a kettle on the step.")
 		"drownbell":
 			if s.has_flag("saw_drownbell"):
-				notes.append("I thought it was a broken bell. Then it blinked. There's a scar just under the eye.")
+				notes.append("I thought it was a broken bell. Then she blinked. There's a scar just under the eye.")
 			if s.has_flag("wick_helped_seal"):
 				notes.append("Wick put her chin on the step. After a while Drownbell did the same.")
 			if s.has_flag("bell_tied"):
-				notes.append("I tied the rope down. Both eyes shut at once. How long had it been waiting to sleep?")
+				notes.append("I tied the rope down. Both eyes shut at once. How long had she been waiting to sleep?")
 	notes.reverse()
 	return notes

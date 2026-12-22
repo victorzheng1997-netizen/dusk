@@ -157,7 +157,7 @@ rook(thinking): Could you leave that open? I've got the blue one copied out.
 @goto cost_cart
 
 === cost_cart
-> Yard docket: Cart out at 5:05 a.m. Two pier boards. Issue 318.
+> Yard docket: Cart out at 5:05 am. Two pier boards. Issue 318.
 * Two orders. One white, one blue. -> cost_two
 * One order. The cart went out hours later. -> cost_one
 
@@ -288,7 +288,7 @@ rook(wary): She had a house full of things. Why start with a collar?
 @pose cost silas_notes
 > Silas turns a folder towards Rook. The signature at the bottom is still wet.
 @pose cost finding
-> Finding: Sergeant Pike alone arranged the damage to the pier. Attached are the accident report signed at 4:10 a.m. and the payment bearing its reference, A17.
+> Finding: Sergeant Pike alone arranged the damage to the pier. Attached are the accident report signed at 4:10 am and the payment bearing its reference, A17.
 * Is that everything? -> cost_missing
 * May I take a copy to Pike? -> cost_copy
 
@@ -332,7 +332,7 @@ pike(neutral): Where's the rest of it?
 * What did you think he'd put in? -> cost_alone
 
 === cost_brother
-pike(afraid): Himself and all. He told me he'd put down who was in the room.
+pike(afraid): And himself. He told me he'd put down who was in the room.
 @goto cost_room
 
 === cost_rest
@@ -654,9 +654,9 @@ kit(neutral): Four settled before we got here. These are the last two.
 @pose cost nose
 > A nose appears. Wick backs up to give it room.
 rook(neutral): They've put Coyle's picture up at the ferry. Nobody knows where he's gone.
-kit(neutral): Could you see from the gate?
+kit(neutral): Did you see Coyle go?
 * I saw his car. -> cost_car
-* I could've sent someone after him. -> cost_stay
+* Yeah. I could've sent someone after him. -> cost_stay
 
 === cost_car
 kit(neutral): I heard it. I was halfway down the ramp.

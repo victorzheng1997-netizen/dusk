@@ -108,6 +108,10 @@ static func after_dialogue(room: Harbour, label: String) -> Array:
 			and s.has_flag("trust_nell_steps_done") and s.has_flag("trust_nell_counter_done") \
 			and not s.has_flag("trust_nell_done"):
 		Game.post_notice("Check the emergency daybook at Greyhallow Practice.")
+	elif label == "trust_nell_steps" and s.has_flag("trust_nell_steps_done") and not s.has_flag("trust_nell_counter_done"):
+		Game.post_notice("Check the old shift sheets with Lane in the weigh office.")
+	elif label == "trust_nell_counter" and s.has_flag("trust_nell_counter_done") and not s.has_flag("trust_nell_steps_done"):
+		Game.post_notice("Meet Lane outside by the cannery steps.")
 	elif ready_to_close(s) and not s.has_flag("chapter_five_done") and label != "trust_close":
 		Game.post_notice("Meet Kit back at the kennels.")
 	if room.has_meta("trust_trip"):

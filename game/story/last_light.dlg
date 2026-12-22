@@ -138,9 +138,17 @@ kit(sheepish): Tuesday's the one nobody wants. Could you take it?
 @sound telephone
 @pose light private
 > A private call for Rook at the kennels.
-worker(neutral): I'm safe. I've got a room with the crew. Nobody's come asking.
+worker(neutral): I'm safe. I've got a room with the crew.
 rook(warm): I'm glad you rang. I've been worrying about you.
+worker(neutral): I gave the inspector my name. She read it all back to me, window and all.
+rook(concerned): You didn't have to.
+worker(neutral): I know. They've charged Sam.
+@beat 900
 @pose light replace
+kit(neutral): Was that about Sam?
+rook(neutral): They've charged him.
+kit(sad): Good.
+@beat 900
 > All six boxes on Kit's envelope are ticked. Pip has his eyes shut on the phone book.
 kit(neutral): Could you get me the number for the independent pen?
 rook(wry): It's under his chin.
@@ -149,7 +157,7 @@ kit(sheepish): I know. I was hoping you'd do it.
 
 === light_open
 @set home_open
-rook(neutral): I told the station I'd need Tuesdays clear, whatever they decide about the review.
+rook(neutral): I'll tell the station I need Tuesdays clear, whatever they decide about the review.
 kit(neutral): I'm opening again. Injured ones only, and I'll put you down for Tuesdays.
 kit(neutral): Families can come straight to me or go to the pen. I'll ring round and see what suits them.
 @goto light_offers
@@ -520,7 +528,7 @@ rook(concerned): You're right. Will you read them what you wrote?
 @clear light_pointed
 @sound paper
 @pose light statement
-> Kit lifts one of the mugs and slides her statement underneath.
+> Kit lifts one of the mugs and slides a copy of her statement underneath.
 kit(guarded): I told him. I asked for an hour off to meet Ada here at midnight. He said no.
 harrow(sympathetic): I'm sorry, Kit. I wish you'd come to me.
 @set light_kit

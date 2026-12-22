@@ -376,7 +376,7 @@ func test_connections_made_early_pay_off():
 	T.ok(s.has_flag("light_vote"), "straight from Kit to Pike")
 	for case in [
 		["cost_silas", ["cost_early", "cost_missing"], "ded_advance_order", "It was Wednesday", "cost_finding"],
-		["cost_pike", ["cost_hand", "cost_brother", "cost_left"], "ded_omission", "Himself and all", "cost_pike"],
+		["cost_pike", ["cost_hand", "cost_brother", "cost_left"], "ded_omission", "And himself", "cost_pike"],
 		["trust_nell_practice", [], "ded_barney_ward", "What did you ring the vet about", "trust_nell_done"],
 		["missing_request", [], "ded_vet_receipt", "every claim he's made", ""],
 	]:

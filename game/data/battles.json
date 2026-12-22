@@ -88,7 +88,7 @@
   },
   "ring": {
     "enemies": [{"species": "drownbell", "level": 15, "health": 1.75, "might": 0.98, "guard": 5, "acts": 2, "plans": {"lunge": 4, "brine_spray": 3, "deep_breath": 3, "low_growl": 2}}],
-    "helper": {"every": 2, "bonus": 1.3, "sign": "The bell's about to ring.", "say": ["", "The bell rings. Drownbell throws itself forward."], "sound": "bell"},
+    "helper": {"every": 2, "bonus": 1.3, "sign": "The bell's about to ring.", "say": ["", "The bell rings. Drownbell throws herself forward."], "sound": "bell"},
     "opponent": "ring", "win": "",
     "confront": {"name": "Hold the rope", "note": "Keeps the bell quiet. Takes 1 guard.", "nothing": "Something keeps setting it off. Rook hasn't found out what.", "ways": [
       {"needs": "saw_pulley", "say": [["", "Rook grabs the bell rope and holds it still. The ringing stops."]]}]},

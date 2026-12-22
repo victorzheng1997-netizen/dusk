@@ -130,7 +130,7 @@ pike(afraid): Rook, please. Just go home.
 * Walk away. -> works_end
 
 === pike_rematch
-rook(neutral): Show me the report or I'll go ask Coyle.
+rook(neutral): Show me the report or I'll go and ask Coyle.
 pike(afraid): I can't let you in there.
 @battle pike
 
@@ -144,9 +144,9 @@ pike(resigned): Go. I can still say nobody came through here.
 @sound paper
 pike(resigned): Here. A copy. The original stays on file.
 @pose pike lower
-> A17. Ada Morrow. Accidental death. Signed by Pike at {4:10 a.m.}
-rook(shocked): That's when you called me.
-pike(defensive): I know when I called you.
+> A17. Ada Morrow. Accidental death. Signed by Pike at {4:10 am.}
+rook(shocked): That's when you rang me.
+pike(defensive): I know when I rang you.
 rook(neutral): You said the boats were still out looking for her.
 pike(resigned): They were.
 rook(angry): I could hear your pen.
@@ -235,7 +235,7 @@ wick(comforting): Yours first.
 @if ring_tried -> ring_retry
 > At first it looks like a broken bell on the office steps. Then the grey seal breathes and the whole rim rises with it.
 @pose wick listen
-drownbell(neutral): The scar under Drownbell's eye puckers as it blinks. It's watching Wick.
+drownbell(neutral): The scar under Drownbell's eye puckers as she blinks. She's watching Wick.
 rook(concerned): Easy. We just need to get by.
 @goto ring_options
 
@@ -318,7 +318,7 @@ rook(relieved): There. It won't ring again.
 @end
 
 === ring_companion
-> Without opening its eyes, Drownbell shifts over just far enough for Wick.
+> Without opening her eyes, Drownbell shifts over just far enough for Wick.
 @end
 
 === office_door

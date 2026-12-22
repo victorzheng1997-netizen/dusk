@@ -52,7 +52,7 @@ rook(concerned): I can't take this to Grace. What if it's some other kid's?
 @goto mitten_wool
 
 === mitten_grace
-wick(neutral): Grace said to call even if you weren't sure.
+wick(neutral): Grace said to ring even if you weren't sure.
 rook(neutral): I know. I'm trying to think how I'd start that call.
 @goto mitten_wool
 
@@ -192,7 +192,7 @@ ferris(weary): These are the time cards from the night Ada died.
 @sound paper
 @pose ferris cards
 @beat 750
-> Every card in Rook's hand is stamped 6:00 a.m.
+> Every card in Rook's hand is stamped 6:00 am.
 * Which one's your brother's? -> gate_brother
 * Check the signatures. -> gate_signatures
 

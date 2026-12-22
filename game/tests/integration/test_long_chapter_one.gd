@@ -5,7 +5,7 @@ extends RefCounted
 
 const SAVE := "user://test_long_chapter_one.json"
 const MEMORIES := ["miss_kettle", "miss_pups", "miss_ada"]
-const KETTLE := ["so I could hear that rattle", "all those paws on the stairs", "I called Ada that night"]
+const KETTLE := ["so I could hear that rattle", "all those paws on the stairs", "I rang Ada that night"]
 const NEW_GRAVE := "I never told you what Wick did last Sunday."
 const NEW_QUAY := "I don't remember hanging up."
 
@@ -199,7 +199,7 @@ func test_continue_from_the_funeral_to_the_quay_keeps_the_calls_and_goodbye():
 			h = await _title()
 			said = await _heard(h)
 			T.ok(NEW_QUAY in said and "So who saw her fall?" in said, msg + ": %s" % [said])
-			T.ok(not said.any(func(line): return line.begins_with("Remember when Sergeant Pike called?")), msg)
+			T.ok(not said.any(func(line): return line.begins_with("Remember when Sergeant Pike rang?")), msg)
 			await _in_control(h, msg + ", on the quay")
 			h = await _title()
 			await _in_control(h, msg + ", Continue on the quay")

@@ -57,6 +57,8 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 				harrow = "Left Sam out of the finding. " + harrow
 		if s.has_flag("light_vote"):
 			harrow = "Silas admitted leaving Sam out. County police have the daybook and are investigating both brothers and Pike."
+		if s.has_flag("home_kit"):
+			harrow = "Silas admitted leaving Sam out. Sam has been charged. Silas and Pike are still under investigation."
 		notes.append(_person("harrow", "Greyhallow's mayor", harrow))
 	if s.has_flag("spoke_grace") or s.has_flag("grace_called") or s.has_flag("missing_grace_rang") or s.has_flag("missing_trust_done"):
 		var grace := "She kept my map. Last week Ada asked what Nell wore in her hair."
@@ -157,7 +159,9 @@ static func people(s: GameStateData) -> Array[Dictionary]:
 	elif s.has_flag("saw_thistlehop"):
 		notes.append(_person("thistlehop", "Nature / Wind", "In the open row of Ada's vegetable patch.", "neutral", "Thistlehop"))
 	if s.has_flag("cost_testimony"):
-		notes.append(_person("worker", "Private statement", "Heard Sam tell Coyle, “I want Ada dead. Do you understand me?” Keep their name private."))
+		notes.append(_person("worker", "Witness", "Gave the inspector their name and what they heard at the window. Sam has been charged.")
+				if s.has_flag("home_kit") else
+				_person("worker", "Private statement", "Heard Sam tell Coyle, “I want Ada dead. Do you understand me?” Keep their name private."))
 	if s.has_flag("cost_timber"):
 		notes.append(_person("dispatch_clerk", "Dispatch", "Sam brought ticket 318 in before midnight. The cart took the two boards out at 5:05."))
 	if s.has_flag("cost_manifest"):
@@ -476,7 +480,7 @@ static func _chapter_two(s: GameStateData, notes: Array[Dictionary]) -> void:
 						note.text = "Ada left me the cottage. Friends who aren't travelling rest here."
 				"cannery":
 					if s.has_flag("trust_nell_done"):
-						note.text = "Lane showed me the blind spot behind the yard wall where the cannery steps vanish."
+						note.text = "Lane and I found the bend where the yard wall hides the cannery steps. Lane never knew."
 					elif s.has_flag("trust_nell_steps_done") and s.has_flag("trust_nell_counter_done"):
 						note.text = "Blind spot marked and 14 August shift sheet copied. Check the daybook at Greyhallow Practice."
 					elif s.has_flag("trust_nell_steps_done"):

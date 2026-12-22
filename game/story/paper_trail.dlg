@@ -126,7 +126,7 @@ rook(warm): Yes. Food, then bed.
 @end
 
 === paper_seal_wick
-> Without opening its eyes, Drownbell shifts over just far enough for Wick.
+> Without opening her eyes, Drownbell shifts over just far enough for Wick.
 wick(comforting): Just for a minute.
 @end
 
@@ -875,7 +875,7 @@ driver(neutral): Mind the door. It comes open all the way or it doesn't come ope
 rook(neutral): Are you collecting from the marsh pen?
 driver(neutral): Yes, and I've got three more stops after that.
 @pose paper companion
-> Beyond the van, his companion guards the path to the pen.
+> Beyond the van, his dog guards the path to the pen.
 driver(neutral): He keeps people off the loading path. You'll have to wait till I've signed.
 rook(wary): I need to get in there before you sign.
 * Show him the two collection dates. -> paper_papers
@@ -890,7 +890,7 @@ rook(neutral): Dispatch had W42 down as collected yesterday. Look who's on your 
 driver(neutral): Yesterday? I was on the other run yesterday.
 rook(wary): Have you seen him yet?
 driver(neutral): No. And if he isn't there, that's my name saying I've got him.
-> He pockets the unsigned receipt. He calls his companion back.
+> He pockets the unsigned receipt. He calls his dog back.
 driver(neutral): Come on, then. We'll count him together.
 @reward marsh_driver
 > Kit's waiting at the end of the footpath with the gate key.
@@ -899,7 +899,7 @@ driver(neutral): Come on, then. We'll count him together.
 === paper_challenge
 rook(wary): Can you call him back?
 @sound whistle
-> The driver whistles. His companion plants its feet.
+> The driver whistles. The dog plants its feet.
 driver(neutral): That's a battle, then. Are you sure you want to do this?
 * Battle for the path. -> paper_road_fight
 * Back off and show him the dates instead. -> paper_papers
@@ -910,7 +910,7 @@ driver(neutral): That's a battle, then. Are you sure you want to do this?
 
 === paper_road_win
 @set battle_won
-> The driver whistles his companion back into the cab and steps aside.
+> The driver whistles his dog back into the cab and steps aside.
 driver(neutral): All right. You can go ahead. I'm coming in with you.
 > Further along the path, Kit has the staff gate open.
 @goto paper_to_pen
@@ -932,14 +932,14 @@ rook(neutral): That's enough, love. Come back.
 @goto paper_another_way
 
 === paper_another_way
-> The driver opens the cab door for the companion. Rook still has the driver's copy.
+> The driver opens the cab door for the dog. Rook still has the driver's copy.
 * Show the driver the paperwork. -> paper_papers
 * Follow the van with Wick. -> paper_follow
 
 === paper_follow
 @set followed_van
 @pose paper follow
-> The driver takes his companion along. The van's back door rattles as it disappears behind the reeds. The track forks twice before the next bend.
+> The driver takes his dog along. The van's back door rattles as it disappears behind the reeds. The track forks twice before the next bend.
 > Wick stops at the second fork and lifts one ear.
 wick(alert): I can hear that loose bit on the back.
 > Wick takes the left path. Round the bend, the driver is getting out beside the loading gate.
@@ -1190,7 +1190,7 @@ rook(grieving): When I left I was scared she'd ask me to take over.
 > Rook smooths the page with the back of one hand.
 rook(grieving): The last few years, every time she rang I thought she might ask.
 kit(neutral): Would you have come?
-rook(grieving): I don't know. I'd have liked the call.
+rook(grieving): I don't know. I'd have liked her to ask.
 @goto paper_terms_end
 
 === paper_speech
@@ -1336,9 +1336,9 @@ rook(thinking): Sam approved Pike's payment. Did he make this call?
 @goto paper_chapter_end
 
 === paper_grace_choice
-rook(thinking): Grace asked me to call even if I wasn't sure.
+rook(thinking): Grace asked me to ring even if I wasn't sure.
 * Ring Grace now. -> paper_ring_grace
-* Leave a reminder to call Grace. -> paper_defer_grace
+* Leave a reminder to ring Grace. -> paper_defer_grace
 
 === paper_defer_grace
 @set grace_pending

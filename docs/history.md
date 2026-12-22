@@ -2,6 +2,16 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Dialogue review and Sam's ending | 21 December 2026
+
+Opus read every scene from New Game through Home, plus the fight banter, clues and deductions. Vic approved the fixes and chose the ending. Neon gave the new lines a cold read.
+
+- **Sam is charged.** Home never said what happened to him. Now Joss rings to say they gave the inspector their name, and Rook tells Kit. The case notes for Joss and Silas follow.
+- **Two slips.** Kit posted her statement in Chapter 5 and had it at the pier in Chapter 8, so it's now a copy. Rook had already told the station about Tuesdays before Kit asked.
+- **Clearer lines** for the ferry log, the family who moved out, Barney's blanket, Pike and the finding, and Kit asking about Coyle.
+- **Consistency.** People ring each other and Lettie has a solicitor. The Marsh Road driver has a dog. Drownbell is "she" once Pike has said so. Times read "4:10 am".
+- **Lane's scene is shorter and has a turn in it.** Nobody ever asked Lane about that night, and Lane was sure Nell couldn't have come past the steps. The walk to the bridge shows otherwise. Both visit orders and the notebook question from Chapter 4 carry through, the map no longer marks the bend before the player answers, and a notice points to the other half of the lead.
+
 ## A fight in Chapter 4, and a walk for Kit | 21 December 2026
 
 A story-only player went about 87 minutes, by a bot estimate, from the Marsh Road driver to Chapter 7 with no required fight. Vic picked Astra's idea from a short list: a frightened Sootmouse that comes back to the kennels for one of Ada's jumpers. Opus built it, and Astra painted the curled Sootmouse and the jumper and gave the scene a cold read. See [the scene](story/chapter-4-preproduction.md#the-one-who-came-back).

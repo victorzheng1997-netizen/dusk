@@ -8,7 +8,7 @@
 @if trust_bill_opened -> trust_bill_vouchers
 @set trust_bill_opened
 > The county treasurer's reply is waiting at the records counter.
-records_clerk(neutral): You're the one who wanted both quarters?
+records_clerk(neutral): You're the one asking about bill 906?
 rook(neutral): Yes. Sorry, did you have to go down to the cellar?
 records_clerk(neutral): Twice. You'll want the backs as well.
 > Kit reads over Rook's shoulder. One receipt from the practice for bill 906.
@@ -186,7 +186,7 @@ family_woman(neutral): What happened to his ear?
 kit(sad): Who came to collect him?
 family_woman(neutral): Coyle did. Is this about that date again?
 kit(neutral): Which date?
-family_woman(neutral): He put us down for the Friday. We handed the keys back Tuesday.
+family_woman(neutral): He put us down for the Friday. We'd moved out by the Tuesday.
 family_woman(neutral): I rang Ada to get it changed, a few weeks before she died.
 family_woman(neutral): She rang straight back to ask who else was in the van.
 kit(sad): Sorry, I'm still on about his ear. Was he all right when he left?
@@ -234,7 +234,7 @@ kit(neutral): Meet me at Ada's kitchen table. Bring that timetable.
 @goto trust_ferry_dates
 
 === trust_ferry_dates
-> Which dates rule out a mainland run by the driver's van?
+> Which days did the van never leave the island?
 * [!trust_ferry_third] Look up 3 April, K16. -> trust_ferry_third_check
 * [!trust_ferry_eleven] Look up 11 April, K61. -> trust_ferry_eleven_check
 * Both days. -> trust_ferry_both
@@ -283,7 +283,7 @@ rook(thinking): We know whose name is on the page. Who saw somebody write it?
 
 === trust_ferry_turn
 rook(thinking): She's done her sums on the back.
-rook(shocked): That's a phone number. I think one's on Kit's list from Barney's.
+rook(shocked): Those are phone numbers. I think one's on Kit's list from Barney's.
 @end
 
 === trust_ferry_done
@@ -328,196 +328,124 @@ kit(neutral): We'll ring them from the kennels once everything else is done.
 @if trust_nell_steps_done -> trust_nell_steps_after
 @if trust_nell_counter_done -> trust_nell_steps_second
 @set trust_nell_met_porter
-> At the cannery steps, Lane is stacking empty fish boxes onto a hand truck.
-> Wick slows down to sniff a slat.
+> At the cannery steps, Lane is stacking empty fish boxes onto a hand truck. Wick slows down to sniff one.
 lane(neutral): Careful, love. Those had herring in them till seven.
-lane(neutral): You're Ada's Rook, aren't you? I'm on days now, usually at the counter.
-rook(neutral): I'm asking about ten years ago. The night Nell Ashby went missing.
-rook(neutral): Fourteenth of August. It's written in the corner of Grace's search map.
-lane(neutral): Oh. I never saw her. Only the lamps out on the marsh.
+rook(neutral): You were on nights here when Nell Ashby went missing.
+lane(neutral): I was. Nobody's ever asked me about it.
 @if fire_route -> trust_nell_steps_route
-@if fire_rota -> trust_nell_steps_rota
-> Rook opens the notebook beside Grace's search map. Half a page is blank.
-* Ask where Lane was working that night. -> trust_nell_pick_route_steps
-* Ask who else was on shift with Lane. -> trust_nell_pick_rota_steps
-
-=== trust_nell_pick_route_steps
-@set fire_route
-@goto trust_nell_steps_route
-
-=== trust_nell_pick_rota_steps
-@set fire_rota
-@goto trust_nell_steps_rota
-
-=== trust_nell_steps_route
-rook(neutral): I'm not asking if she came in. I'm checking where you worked that night.
-> Rook unfolds Grace's search map.
-lane(neutral): Top of these steps, taking late ice for the quay. Give us the pencil.
-@pose stage lane
-@pose paper lane_cross
-> Lane puts a neat cross by the cannery steps on Grace's map.
-lane(neutral): Every couple of hours I walked up to the bridge to check the ice store lock.
-rook(thinking): Could you still see the steps from the path?
-lane(neutral): Come up to the bend and look for yourself. Easier than pointing at paper.
+lane(neutral): I was right here, taking ice in for the quay. She'd have had to come past me.
 @goto trust_nell_walk_round
 
-=== trust_nell_steps_rota
-rook(neutral): Nobody's saying you saw her. I came down to look at the steps first.
-lane(neutral): The names are in the binder inside the office. Give us your pencil a minute.
-@pose stage lane
-@pose paper lane_cross
-> Lane puts a neat cross by the cannery steps on Grace's map.
-lane(neutral): I worked the ice deliveries here. Every couple of hours I checked the bridge lock.
-rook(thinking): Could you still see the steps from the path?
-lane(neutral): Come up to the bend and have a look.
+=== trust_nell_steps_route
+rook(neutral): Where were you working that night?
+lane(neutral): Right here, taking ice in for the quay. She'd have had to come past me.
 @goto trust_nell_walk_round
 
 === trust_nell_steps_second
-@if fire_route -> trust_nell_steps_second_route
-> Outside by the steps, Lane wipes ink off a thumb and borrows Rook's pencil.
-@pose stage lane
-@pose paper lane_cross
-> Lane puts a neat cross by the cannery steps on Grace's map.
-lane(neutral): You've got both names in that column now. I worked here and Croft had the ward.
-lane(neutral): Every couple of hours I walked up to the bridge lock. Come and see.
-@goto trust_nell_walk_round
-
-=== trust_nell_steps_second_route
-> Outside by the steps, Lane taps M. Croft's name in Rook's notebook and borrows the pencil.
-@pose stage lane
-@pose paper lane_cross
-> Lane puts a neat cross at the top of the steps on Grace's map and points up the path.
-lane(neutral): Every couple of hours I checked the lock by the bridge. Come and see.
+> Lane is out at the cannery steps, stacking empty fish boxes onto a hand truck. Wick slows down to sniff one.
+lane(neutral): Careful, love. Those had herring in them till seven.
+lane(neutral): This is where I was. She'd have had to come past me.
 @goto trust_nell_walk_round
 
 === trust_nell_walk_round
-@pose paper clear
-> Wick waits on the top step. Rook walks toward the footbridge.
-@pose paper lane_bend
-> The path bends past a drainpipe on the yard wall. Before the first plank, Wick is out of sight.
-lane(neutral): Look back from here. Tell me where the steps went.
+rook(neutral): Did you ever leave the steps?
+lane(neutral): Only to check the lock on the ice store, up by the bridge. You can see the steps the whole way. Come on.
+@pose stage lane
+@pose paper lane_cross
+> Wick waits on the top step. Rook follows Lane up the path.
 @goto trust_nell_blindspot
 
 === trust_nell_blindspot
-> Looking back along the path, mark where the cannery steps drop out of sight.
-* Right at the top of the steps. -> trust_nell_blind_top
-* At the bend behind the yard wall. -> trust_nell_blind_right
-* Only once you reach the footbridge. -> trust_nell_blind_bridge
+> Look back. Where do the steps go out of sight?
+* Right at the top. -> trust_nell_blind_top
+* At the bend, past the drainpipe. -> trust_nell_blind_right
+* Not until the footbridge. -> trust_nell_blind_bridge
 
 === trust_nell_blind_top
-> Rook traces the first few paces. Wick's paws were still in view there.
-lane(neutral): You'd have to shut your eyes to miss them there. Walk past the wall.
+lane(neutral): No, I can still see your dog. Keep going.
 @goto trust_nell_blindspot
 
 === trust_nell_blind_bridge
-> By the bridge planks, the steps have already been hidden for twenty paces.
-lane(neutral): Too far. They went long before the timber. Look at the stonework on the bend.
+lane(neutral): Go back a bit. We'd lost them before that.
 @goto trust_nell_blindspot
 
 === trust_nell_blind_right
 @set trust_nell_steps_done
-> Right at the bend, the yard wall cuts across the path. One step past the pipe, they vanish.
-lane(neutral): Soon as I passed that pipe, I couldn't see the steps for five minutes.
+@pose paper lane_bend
+> One step past the drainpipe, the wall hides the steps, and Wick with them.
+lane(neutral): I'd have sworn you could see them from here. I suppose I never looked back.
+rook(neutral): How long did it take you?
+lane(neutral): Five minutes. Every couple of hours, all night.
+@beat 900
+lane(neutral): Ten years I've been telling myself she can't have come this way.
+rook(concerned): She might not have.
+lane(neutral): No. But I can't say it for certain now, can I?
+@sound pen
+> Rook shades the bend on Grace's map.
 @pose paper clear
-> Rook whistles for Wick.
-@if trust_nell_counter_done -> trust_nell_steps_both
-> Rook shades the blind spot behind the wall onto Grace's map.
-rook(neutral): That doesn't mean anyone went in at the top of the steps.
-lane(neutral): No. Only means I couldn't swear nobody did.
-lane(neutral): Come inside the weigh office when you're ready. I'll pull the summer binder.
+@if trust_nell_counter_done -> trust_nell_practice_hint
 @end
-
-=== trust_nell_steps_both
-> Rook shades the blind spot beside the cross and M. Croft's name.
-rook(neutral): While you checked the lock, the steps were hidden. And Croft had the ward.
-lane(neutral): If Croft had an animal in trouble that night, the vet's daybook will say so.
-@goto trust_nell_practice_hint
 
 === trust_nell_steps_after
 @if trust_nell_counter_done -> trust_nell_practice_short
-lane(neutral): Come inside the weigh office and I'll show you that summer's shift binder.
+lane(neutral): I've got dockets to sort in the weigh office. Come in if you've got more questions.
 @end
 
 === trust_nell_counter
 @if trust_nell_counter_done -> trust_nell_counter_after
-@if trust_nell_steps_done -> trust_nell_counter_second
 @set trust_nell_met_porter
-> Inside the weigh office, Lane clips fish dockets onto a spike. Wick rests her chin on the ledge.
-lane(neutral): Sorry, girl, nothing down here but dry paper. What are you after, Rook?
-rook(neutral): Ten years back. The night Nell Ashby went missing.
-rook(neutral): Fourteenth of August. It's written in the corner of Grace's search map.
-lane(neutral): I was on nights then. I never saw her. Only the search lamps on the marsh.
-@if fire_route -> trust_nell_counter_route
+> Lane pushes fish dockets onto a spike. Wick rests her chin on the ledge.
+lane(neutral): Sorry, girl. It's all paper in here.
+@if trust_nell_steps_done -> trust_nell_counter_ask
+rook(neutral): You were on nights here when Nell Ashby went missing.
+lane(neutral): I was. Nobody's ever asked me about it.
+@goto trust_nell_counter_ask
+
+=== trust_nell_counter_ask
 @if fire_rota -> trust_nell_counter_rota
-> Rook opens the notebook beside Grace's search map. Half a page is blank.
-* Ask who else was on shift with Lane. -> trust_nell_pick_rota_counter
-* Ask where Lane was working that night. -> trust_nell_pick_route_counter
-
-=== trust_nell_pick_rota_counter
-@set fire_rota
-@goto trust_nell_counter_rota
-
-=== trust_nell_pick_route_counter
-@set fire_route
-@goto trust_nell_counter_route
+rook(neutral): Was anybody else on that night?
+@goto trust_nell_pull_binder
 
 === trust_nell_counter_rota
-rook(neutral): I'm not asking if you saw her. I'm asking who else was on shift with you.
-lane(neutral): Someone from the ward was on with me. I can't give you the name now. Let me pull the binder.
-@goto trust_nell_pull_binder
-
-=== trust_nell_counter_route
-rook(neutral): I'm not asking if you saw her. Where were you working that night?
-lane(neutral): Steps and quay round. Somebody had the ward downstairs. Let me get the binder.
-@goto trust_nell_pull_binder
-
-=== trust_nell_counter_second
-> Inside the office, Lane eyes the cross and shaded drainpipe bend on Grace's map.
-lane(neutral): Looks even narrower on paper. Let me pull that summer's binder down.
+rook(neutral): Who else was on with you?
 @goto trust_nell_pull_binder
 
 === trust_nell_pull_binder
+lane(neutral): Somebody had the animal ward. I couldn't tell you who, not after ten years. It'll be in the binder.
 @sound page
-> Lane hauls a salt-warped binder onto the desk and turns to 14 August, ten years ago.
-lane(neutral): Lane. That's me. You've got the quay and the ward on the same sheet.
+> The binder's warped with salt. Lane finds 14 August.
 @goto trust_nell_sheet_ask
 
 === trust_nell_sheet_ask
 @pose paper august_shifts
-> Which two worked the night of 14 August?
-* J. Aldridge and T. Lane. -> trust_nell_sheet_day
-* T. Lane and M. Croft. -> trust_nell_sheet_right
-* M. Croft and R. Shaw. -> trust_nell_sheet_morning
+> Who worked that night?
+* Aldridge and Lane. -> trust_nell_sheet_day
+* Lane and Croft. -> trust_nell_sheet_right
+* Croft and Shaw. -> trust_nell_sheet_morning
 
 === trust_nell_sheet_day
-> J. Aldridge signed off at 6 pm, right as Lane came on.
-lane(neutral): Aldridge went home for his tea. Check the hours.
+lane(neutral): Aldridge went home for his tea at six.
 @goto trust_nell_sheet_ask
 
 === trust_nell_sheet_morning
-> R. Shaw came on at 6 am next morning, as M. Croft's shift ended.
-lane(neutral): Shaw didn't set foot in the yard till morning. Look for the night lines.
+lane(neutral): Shaw didn't start till the morning.
 @goto trust_nell_sheet_ask
 
 === trust_nell_sheet_right
 @pose paper clear
 @set trust_nell_counter_done
-> Both Lane and M. Croft worked 6 pm to 6 am on 14 August. Rook copies the sheet.
+lane(neutral): Croft. That was it.
 > Beside Croft's name there's a stamp. “Emergency treatments at Greyhallow Practice.”
-lane(neutral): I used to file the bills. The practice kept a book for those night calls.
-@if trust_nell_steps_done -> trust_nell_counter_both
-> Rook writes M. Croft's name into the notebook.
-lane(neutral): Before you head to the vet's, step outside by the cannery steps with me.
-lane(neutral): That sheet makes it look like I stood on the steps all night. I didn't.
+lane(neutral): That's who the ward rang if they needed a vet in the night. They kept a book up there.
+@sound pen
+> Rook writes down both names.
+@if trust_nell_steps_done -> trust_nell_practice_hint
+lane(neutral): I was out on the steps that night, taking ice in. Come out there if you want to see the spot.
 @end
-
-=== trust_nell_counter_both
-> Rook writes M. Croft's name beside the cross and shaded bend.
-@goto trust_nell_practice_hint
 
 === trust_nell_counter_after
 @if trust_nell_steps_done -> trust_nell_practice_short
-lane(neutral): Step outside by the cannery steps and I'll show you the bend by the wall.
+lane(neutral): I'll be out by the steps if you want to see where I was.
 @end
 
 === trust_nell_binder_closed
