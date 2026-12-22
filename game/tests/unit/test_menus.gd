@@ -238,6 +238,12 @@ func test_greyhallow_map_return_routes_and_pin():
 	Game.state = GameStateData.from_dict(s.to_dict())
 	p.open_map()
 	T.eq(p._map.selected, "feed_room")
+	T.eq(p._map.find_children("Place_*", "Label", false, false).size(), 1)
+	T.ok(p._map.has_node("Place_feed_room"))
+	p._map.all_names = true
+	p._map._refresh()
+	T.eq(p._map.find_children("Place_*", "Label", false, false).size(), Game.MAPS.size())
+	T.eq(Game.state.map_pin, "feed_room")
 	T.eq(p._map.route("inn_room", "feed_room"), ["inn_room", "inn", "harbour", "marsh", "marsh_road", "marsh_pen", "feed_room"])
 	T.eq(p._map.route("marsh_pen", "marsh_road"), ["marsh_pen", "marsh_road"])
 	var count := p._map.get_child_count()
@@ -245,4 +251,48 @@ func test_greyhallow_map_return_routes_and_pin():
 	T.eq(p._map.get_child_count(), count)
 	p.close()
 	p.free()
+	Game.state = old
+
+
+func test_town_views_cover_the_map():
+	var map := preload("res://ui/town_map.gd")
+	T.eq(map.TOWN.size(), map.Light.size())
+	for plate in map.TOWN:
+		T.eq(plate.get_size(), Vector2(2006, 784))
+	for id in Game.MAPS:
+		T.ok(map.ANCHORS.has(id) and Rect2(0, 24, 640, 216).has_point(map.ANCHORS[id]), id)
+
+
+func test_field_map_uses_known_notes_and_preserves_pin():
+	var old := Game.state
+	Game.new_game()
+	var s := Game.state
+	s.map = "harbour"
+	s.map_pin = "cottage"
+	s.visited.cottage = true
+	s.set_flag("homecoming")
+	var town := preload("res://ui/town_map.gd").new()
+	_add(town)
+	var prompt := Label.new()
+	town.open(prompt)
+	town.selected = "harbour"
+	var entries := preload("res://case/case_pages.gd").places(s)
+	entries.append({"id": "fire_room", "text": "Off the map"})
+	town.open_field(entries, "cottage", prompt)
+	T.ok(town.field and town.selected == "cottage")
+	T.ok(not "fire_room" in town.places and not "marsh_pen" in town.places)
+	T.ok(not town.notes.cottage.is_empty() and town.stops.is_empty())
+	town.open(prompt, true)
+	T.ok(not town.field and town.selected == "harbour")
+	T.eq(s.map_pin, "cottage")
+	T.eq(town.phase(s), town.Light.DUSK)
+	s.set_flag("fund_request")
+	T.eq(town.phase(s), town.Light.NIGHT)
+	s.set_flag("paper_morning")
+	T.eq(town.phase(s), town.Light.MORNING)
+	s.set_flag("fire_started")
+	s.set_flag("missing_started")
+	T.eq(town.phase(s), town.Light.DAY)
+	town.free()
+	prompt.free()
 	Game.state = old

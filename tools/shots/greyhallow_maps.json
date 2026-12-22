@@ -1,0 +1,12 @@
+{
+ "name":"greyhallow_maps","beat":0.22,
+ "steps":[
+  {"wait":0.5},{"press":"town_map"},{"wait":0.3},{"still":"evening"},
+  {"press":"case_file"},{"wait":0.3},{"still":"notes"},{"press":"cancel"},{"press":"town_map"},
+  {"set_flags":["fund_request","ada_key","gate_open","service_done","met_bryony","quay_steps_searched","intro_done","farewell","marsh_arrived","homecoming","pen_open","marsh_lead","records_next","kennels_next","kit_home_next"]},
+  {"press":"town_map"},{"wait":0.3},{"still":"night"},{"press":"confirm"},{"press":"run"},{"wait":0.3},{"still":"names"},{"press":"run"},{"press":"confirm"},{"press":"town_map"},
+  {"set_flags":["paper_slept","paper_morning"]},{"press":"town_map"},{"wait":0.3},{"still":"morning"},{"press":"town_map"},
+  {"set_flags":["missing_started","missing_morning_done","chapter_two_done"]},{"press":"town_map"},{"wait":0.3},{"still":"day"},{"press":"town_map"},
+  {"press":"case_file"},{"press":"move_right"},{"press":"move_right"},{"press":"confirm"},{"press":"move_right"},{"wait":0.3},{"still":"case_map"},{"press":"run"},{"wait":0.3},{"still":"ink"},{"press":"run"},{"press":"cancel"},{"still":"places"},{"wait":0.3}
+ ]
+}

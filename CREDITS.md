@@ -157,7 +157,7 @@ listed here, people and models alike.
   and Wick's puppy portraits, the blanket, both telephones, Jean, Mr Dunmore, the coat change,
   the app icon's lantern, and the portraits of Sootmouse, Cindermoor and Steamussel.
 - **Codex built-in image generation** (OpenAI; the exact model was not
-  reported): the high-resolution reference paintings Sol and Astra worked from. They
+  reported): the Greyhallow notebook illustration and four painted navigation views based on the Godot miniature in `game/art/ui/` and the high-resolution reference paintings Sol and Astra worked from. The references
   are kept under `art/reference/` and the `work/` folders.
 
 ## Original score

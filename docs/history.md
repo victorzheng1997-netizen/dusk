@@ -2,6 +2,24 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Greyhallow in gouache | 21 December 2026
+
+The navigation map uses four painted views based on the Godot miniature. The afternoon illustration sets the layout for the morning mist, dusk and night versions. The labels, routes, pins, shimmer and notebook stay separate. The scene builder now writes reference renders outside the game.
+
+## Greyhallow from the playable scenery | 21 December 2026
+
+Replaced the navigation illustration with four Godot views of the town. The builder combines the harbour, churchyard, marsh and cannery scenery with the West Road, kennel, road and pen builders. Distances are compressed for the menu. County Records uses the town's building pieces and clock because the playable room is an interior. The map loads the finished views and keeps the glints, pin and prompts live. Rook's paper map keeps its own drawing and marker positions.
+
+## Greyhallow map labels | 21 December 2026
+
+Both maps start with small markers and a single name that fades in above the selection. Run toggles the names of all known places on the current map. Field notes uses the notebook's italic ink. On the town map a glowing white arrow marks Rook, pulsing gold diamonds mark next stops and a rose pin marks the player's choice. The three can share one place.
+
+## Greyhallow in two maps | 21 December 2026
+
+The town map now shows the harbour, the hill and the marsh in changing light. The story sets the time. A white arrow shows where Rook is, a gold diamond marks each next stop and a rose pin marks the player's choice. The strip below gives the walking route or warns when it is closed.
+
+Open Field notes from the map or confirm a Greyhallow entry in Case File, Places. Rook's paper map follows the same landmarks and shows the latest note on each known place. Browsing it leaves the player's pin alone. Places outside town stay in the list.
+
 ## Where was I, next stop and skipping | 21 December 2026
 
 Vic asked what quality of life features made sense and picked three of eight.

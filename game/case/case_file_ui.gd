@@ -46,6 +46,7 @@ var _only: Array = []
 var _last_shown := ""
 
 var _root: Control
+var _field := preload("res://ui/town_map.gd").new()
 var _paper: Panel
 ## The list and its details, hidden while a person's page is open.
 var _leaf: Control
@@ -122,6 +123,7 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
+	_field.hide()
 	_root.visible = false
 	if _question == "":
 		Game.busy = false
@@ -299,6 +301,15 @@ func _process(delta: float) -> void:
 			_update_slots()
 	if not _open or Engine.get_process_frames() == _opened_frame:
 		return
+	if _field.visible:
+		if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("case_file"):
+			_field.hide()
+			select(entry_ids().find(_field.selected))
+		elif Input.is_action_just_pressed("pause"):
+			close()
+		else:
+			_field.navigate()
+		return
 	if _card.visible:
 		if Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("cancel"):
 			Controls.click("back")
@@ -335,7 +346,9 @@ func _process(delta: float) -> void:
 		Controls.click("move")
 		select(posmod(_index + 1, _entries.size()))
 	elif Input.is_action_just_pressed("confirm"):
-		if _page == Page.DEDUCTIONS:
+		if _page == Page.PLACES and _entries[_index].id in _field.PLACES:
+			_field.open_field(_entries, _entries[_index].id, _hint)
+		elif _page == Page.DEDUCTIONS:
 			Controls.click("choose")
 			_read_card(_entries[_index])
 		elif _page == Page.PEOPLE and Profiles.has(_entries[_index].id):
@@ -463,6 +476,8 @@ func _update_hint() -> void:
 			keys.append("{confirm}  Mark clue")
 		else:
 			keys.append("{confirm}  Unmark" if _marked.has(_entries[_index].id) else "{confirm}  Mark second")
+	elif _page == Page.PLACES and not _entries.is_empty() and _entries[_index].id in _field.PLACES:
+		keys.append("{confirm}  Field map")
 	elif _page == Page.DEDUCTIONS and not _entries.is_empty():
 		keys.append("{confirm}  Read card")
 	elif _page == Page.PEOPLE and not _entries.is_empty() and Profiles.has(_entries[_index].id):
@@ -572,6 +587,8 @@ func _build() -> void:
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint = _label(_paper, Rect2(18, 313, 564, 36), CREAM, 20, "")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_root.add_child(_field)
+	_field.hide()
 	_build_card()
 
 

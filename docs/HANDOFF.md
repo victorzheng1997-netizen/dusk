@@ -89,7 +89,7 @@ battles. Target: 60 fps at 1080p on an M1 Pro MacBook Pro.
 | Conversation log | L | L1 |
 | Pause menu | Esc | Options |
 
-The map opens from Pause or its shortcut. Browse with left and right, then confirm to pin or unpin a place. Visits and the pin save separately from story flags. When adding a Greyhallow location, add its route and door labels to `game/ui/town_map.gd` and check the case notes in `game/case/case_pages.gd`.
+The map opens from Pause or its shortcut. Browse with left and right, then confirm to pin or unpin a place. Both maps start with just the selected name. Press Run to show or hide the other known names. Visits and the pin save separately from story flags. Field notes opens the paper map, also available by confirming a mapped place in Case File, Places. In `game/ui/town_map.gd`, `ANCHORS` places navigation markers and `PLACES` holds the routes and notebook positions. The four navigation paintings are `game/art/ui/town_*.png`. To check them against the 3D layout, run `godot --path game res://tools/build_town_view.tscn` with a graphics device. It writes references to `build/town-references/` and leaves the paintings alone. The small shimmer on top is in `game/ui/map_light.gdshader`. Check both maps with `tools/shoot.sh tools/shots/greyhallow_maps.json build/map-check`. When adding a Greyhallow location, add its route and door labels to `game/ui/town_map.gd` and check the case notes in `game/case/case_pages.gd`.
 
 Put every new prompt through `Controls.prompt(label, "{confirm}   Continue")` and never write a key's name in a label; a test looks for them. Never use Z or X.
 

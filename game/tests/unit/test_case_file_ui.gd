@@ -207,6 +207,17 @@ func test_eight_clues_keep_both_slots_across_tabs():
 		if tab == CaseFileUI.Page.PEOPLE:
 			T.ok(u.view.visible, "confirm opens Wick's page")
 			await _press("cancel")
+		elif tab == CaseFileUI.Page.PLACES:
+			T.ok(u._field.visible, "confirm opens the field map")
+			T.eq(u._field.selected, u.entry_ids()[u._index])
+			T.eq(u._field.find_children("Place_*", "Label", false, false).size(), 1)
+			await _press("run")
+			T.ok(u._field.all_names)
+			T.eq(u._field.find_children("Place_*", "Label", false, false).size(), u._field.places.size())
+			await _press("run")
+			T.ok(not u._field.all_names)
+			await _press("cancel")
+			T.ok(not u._field.visible and u.is_open())
 		T.eq(u.marked(), ["keepers_lamp", "inn_drink"])
 		T.ok(u._slots[0].is_visible_in_tree() and u._slots[1].is_visible_in_tree())
 		T.eq(u._slots[0].text, "[1]  " + GameData.clue("keepers_lamp").title)

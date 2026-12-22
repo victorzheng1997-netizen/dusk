@@ -670,6 +670,9 @@ func _process(_d: float) -> void:
 	if not _open or Engine.get_process_frames() == _opened_frame:
 		return
 	if _sub == "map":
+		if _map.field and Input.is_action_just_pressed("cancel"):
+			_map.open(_keys, true)
+			return
 		if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("town_map"):
 			Controls.click("back")
 			if _direct_map:
