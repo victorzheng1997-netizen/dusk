@@ -72,6 +72,20 @@ to every agent. Who has done what is in the credits in `README.md`.
   `Co-Authored-By: GPT-6.3 Astra (OpenAI Codex) <noreply@openai.com>`. New models or
   third-party assets also get a line in `CREDITS.md`.
 
+## Speed work
+
+- Find what is slow before changing anything.
+- Time a rough version first. Drop it if the gain is under about 5%.
+- Time with `tools/bench_ab.sh --only=<views it affects>`. It takes turns with
+  the old version, because the Mac's own speed drifts by up to 20%. Don't
+  judge a change by `tools/bench.sh`, which compares with saved times.
+- Check the picture with `tools/compare_shots.sh`. For shadows, also turn the
+  camera and move people: stills miss shadows that go stale.
+- Run the full set once, at the end: both tools, `tools/dev.sh`,
+  `tools/playthrough.sh` and `tools/compare.sh`. Time with nothing else running.
+- If Vic gives no time limit, stop after about 20 minutes. Report the gains so
+  far and list what is left.
+
 ## Writing
 
 - Use the [master dialogue and text guide](docs/story/dialogue-and-text.md) when writing, directing or reviewing scenes and player-facing text.

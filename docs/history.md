@@ -2,6 +2,15 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Quicker speed passes | 22 December 2026
+
+The pass below took far longer than it should have, mostly on repeated benchmarks and on tools that were then thrown away. Vic asked how to avoid that.
+
+- **`tools/bench_ab.sh`** times an older version and the current files in short turns. A view counts as faster or slower only when every round agrees by over 5%.
+- **`tools/compare_shots.sh`** photographs the benchmark's views in both versions and compares every pixel. It saves the old, the new and where they differ.
+- Both take their views from `BenchRunner`, so new benchmark views are covered too. Each was tried on planted changes as well as on matching versions.
+- `AGENTS.md` has a short routine for speed work, with a time limit.
+
 ## Faster rooms and doors | 22 December 2026
 
 Vic asked for more speed with no loss of picture quality. Old and new code were timed in turn, because the Mac's own speed drifts by up to 20% between runs.
