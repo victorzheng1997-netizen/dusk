@@ -118,3 +118,140 @@ func test_what_an_owner_says_stays_on_screen_and_off_the_plates():
 	h.free()
 	Game.state = before
 	Game.busy = false
+
+
+## Where a sprite is on the 640 by 360 screen, without its empty margins.
+func _on_screen(cam: Camera3D, s: Sprite3D) -> Rect2:
+	var art := s.texture.get_image().get_used_rect()
+	var tall := s.texture.get_height()
+	var foot := s.global_position + Vector3.UP * (s.offset.y - tall * 0.5) * s.pixel_size
+	var side := cam.global_basis.x * (art.size.x * 0.5 * s.pixel_size * s.global_basis.get_scale().x)
+	var low := foot + Vector3.UP * (tall - art.end.y) * s.pixel_size
+	var high := foot + Vector3.UP * (tall - art.position.y) * s.pixel_size
+	var scale := 360.0 / cam.get_viewport().get_visible_rect().size.y
+	var a := cam.unproject_position(high - side) * scale
+	var b := cam.unproject_position(low + side) * scale
+	return Rect2(a, b - a).abs()
+
+
+func test_kit_is_not_cut_in_half_when_the_vet_rings_back():
+	var rig := Rig.new()
+	rig._start(Rig.ROAD + ["home_next", "paper_cottage"])
+	var room := await rig._enter("cottage", Vector3(0, 0, 2.4), Vector2.UP)
+	var kit := room.find_npc("paper_kit")
+	T.ok(kit and kit.visible)
+	for shot in ["hall", "study"]:
+		room._story_action(shot)
+		room.rig._swing_tween.custom_step(10.0)
+		await _frames(3)
+		var at := _on_screen(room.rig.get_node("Camera"), kit._sprite)
+		var screen := Rect2(0, 0, 640, 360)
+		T.ok(screen.encloses(at) or not screen.intersects(at), "%s: %s" % [shot, at])
+	room.acting.finish()
+	rig._done()
+
+
+## The rota is pale and hangs at head height. Behind a hat it looks worn.
+func test_nobody_wears_the_ward_rota():
+	var rig := Rig.new()
+	rig._start(["cost_started"])
+	var room := await rig._enter("cannery")
+	var ward := preload("res://world/lower_ward.gd").new()
+	room.add_child(ward)
+	ward.begin(false)
+	var rota: Sprite3D
+	for s in ward.yard.find_children("*", "Sprite3D", true, false):
+		if s.texture and s.texture.resource_path.ends_with("ward_rota.png"):
+			rota = s
+	T.ok(rota != null)
+	for cue in ["enter", "bell", "yard", "stairs", "papers", "listen", "sightline", "account", "point"]:
+		ward.cue(cue)
+		ward.cast.settle()
+		if ward._move and ward._move.is_valid():
+			ward._move.custom_step(10.0)
+		await _frames(3)
+		var sheet := _on_screen(ward.camera, rota)
+		for id in ward.cast._sprites:
+			var who := _on_screen(ward.camera, ward.cast._sprites[id])
+			T.ok(not who.grow(3).intersects(sheet), "%s: %s behind %s" % [cue, sheet, id])
+	ward.close()
+	rig._done()
+
+
+func test_wick_walks_to_a_scene_that_starts_far_from_her():
+	var rig := Rig.new()
+	rig._start(["fire_started"])
+	var room := await rig._enter("harbour", Vector3(8.5, 0, -1.5), Vector2.LEFT)
+	room.wick.global_position = room.rook.global_position + Vector3(-3.2, 0, 0.3)
+	room.acting._pair()
+	var still := 0.0
+	var last := room.wick.global_position
+	for i in 90:
+		await _frames(1)
+		var moved := room.wick.global_position.distance_to(last)
+		last = room.wick.global_position
+		if not "walk" in room.wick._sprite.texture.resource_path:
+			still += moved
+	T.ok(still < 0.35, "slid %s m standing still" % still)
+	T.ok(absf(last.x - room.rook.global_position.x) < 1.2, "and she gets there")
+	T.ok("idle" in room.wick._sprite.texture.resource_path, room.wick._sprite.texture.resource_path)
+	room.acting.finish()
+	rig._done()
+
+
+func test_kit_lowers_their_hand_once_croft_has_the_papers():
+	var rig := Rig.new()
+	rig._start(["cost_started"])
+	var room := await rig._enter("cannery")
+	var ward := preload("res://world/lower_ward.gd").new()
+	room.add_child(ward)
+	ward.begin(false)
+	for cue in ["enter", "stairs", "papers"]:
+		ward.cue(cue)
+		ward.cast.settle()
+	T.ok(ward.cast._sprites.kit.texture.resource_path.ends_with("idle_right_0.png"), ward.cast._sprites.kit.texture.resource_path)
+	T.ok(ward.cast._sprites.croft.texture.resource_path.ends_with("pose_read.png"))
+	ward.close()
+	rig._done()
+
+
+func test_the_field_guides_marks_stay_on_the_page():
+	var before := Game.state
+	Game.new_game()
+	var view: Control = preload("res://ui/field_guide_view.gd").new()
+	var keys := Label.new()
+	var root := (Engine.get_main_loop() as SceneTree).root
+	root.add_child(keys)
+	root.add_child(view)
+	var pages: Array[Dictionary] = []
+	for i in 20:
+		var e: Dictionary = Game.state.guide.pages(Game.state)[0].duplicate()
+		e.unread = true
+		pages.append(e)
+	view.open(pages, keys)
+	var marks := view.find_children("*", "ColorRect", true, false).filter(func(r): return r.size == Vector2(4, 4))
+	T.eq(marks.size(), 19)
+	for m in marks:
+		T.ok(m.global_position.x >= 372 and m.global_position.x + 4 <= 552, str(m.global_position))
+	view.free()
+	keys.free()
+	Game.state = before
+
+
+func test_the_save_card_names_a_place_once():
+	var before := [Game.state, Game.save_path]
+	Game.new_game()
+	Game.save_path = "user://test_save_card.json"
+	Game.state.map = "cannery"
+	SaveSystem.save(Game.state, Game.save_path)
+	var card: Control = preload("res://ui/menu_preview.gd").new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(card)
+	for there in [["cannery", 1], ["marsh", 2]]:
+		Game.state.map = there[0]
+		card.show_item("Save")
+		var words := " ".join(card.find_children("*", "Label", true, false).map(func(l): return l.text))
+		T.eq(words.count(SaveSlots.PLACES.cannery) + words.count(SaveSlots.PLACES.marsh), there[1], words)
+	card.free()
+	DirAccess.remove_absolute(Game.save_path)
+	Game.state = before[0]
+	Game.save_path = before[1]

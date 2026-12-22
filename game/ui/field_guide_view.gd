@@ -77,7 +77,7 @@ func _draw_page() -> void:
 	book.rect(372, 90, 180, 1, Color("#C79E84"))
 	for i in pages.size():
 		if pages[i].unread:
-			book.rect(503 + i * 7, 87, 4, 4, Journal.WINE)
+			book.rect(548 - (pages.size() - 1 - i) * 7, 87, 4, 4, Journal.WINE)  # Ends with the rule.
 	_art(book, e)
 	book.rect(372, 260, 180, 1, Color("#9E8078"))
 	var status := "Encountered"

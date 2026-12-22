@@ -180,6 +180,8 @@ func _cue_papers() -> void:
 	t.tween_property(paper, "position", croft.position + Vector3(-0.34, 0.78, 0.1), 0.32).set_trans(Tween.TRANS_SINE)
 	t.tween_callback(paper.hide)
 	t.tween_callback(_set_frame.bind("croft", "pose_read", true))
+	if actors.has("kit"):
+		t.tween_callback(_set_frame.bind("kit", "idle_right_0", false))
 	t.tween_callback(_set_frame.bind("rook", "pose_ready", false))
 	t.tween_property(rook, "position", start_pos, 0.22).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(0.18)

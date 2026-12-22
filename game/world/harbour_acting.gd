@@ -315,7 +315,14 @@ func _pair(comfort := false, frame_pair := true, lens := 14.0, pitch := 19.0, ga
 		_hold(_wick, "lower")
 	_wick._side = side
 	_approach = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_approach.tween_property(_wick, "global_position", goal, 0.32).set_trans(Tween.TRANS_SINE)
+	var far := _wick.global_position.distance_to(goal)
+	if far < 0.35:
+		_approach.tween_property(_wick, "global_position", goal, 0.32).set_trans(Tween.TRANS_SINE)
+	else:
+		# Any further and she would skate, so she trots over.
+		_wick.stroll(_approach, goal, maxf(0.32, far / _wick.run_speed))
+		if comfort:
+			_approach.tween_callback(_wick.set_pose.bind("lower"))
 	if frame_pair:
 		_close_up(at.lerp(goal, 0.5) + Vector3.UP * 0.12, pitch, lens)
 		_ghost_posts(minf(at.x, goal.x), maxf(at.x, goal.x), at.z)
@@ -370,6 +377,8 @@ func _interrupt(actor: Walker) -> void:
 	if _tracks.has(actor):
 		_tracks[actor].kill()
 		_tracks.erase(actor)
+	if actor == _wick and _approach and _approach.is_valid():
+		_approach.custom_step(60.0)  # Her steps would undo the new pose.
 
 
 func _hold(actor: Walker, frame: String) -> void:

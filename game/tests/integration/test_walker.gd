@@ -176,6 +176,7 @@ func test_busy_ignores_keyboard():
 
 
 func test_keyboard_moves_when_not_busy():
+	Game.busy = false  # An earlier test may have left it on.
 	var r := _rook()
 	var x0 := r.global_position.x
 	Input.action_press("move_right")

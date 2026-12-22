@@ -2,6 +2,16 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Second visual review | 22 December 2026
+
+A shorter look at what the review of 21 December left out: motion, skipping, controller prompts and the newer screens. Prompts, the map, character pages, the loading note and chapter select were fine, and skipping leaves everyone on their marks. `test_visual_review.gd` holds the fixes.
+
+- **Cottage call.** The camera sits to the right when the vet rings back, so it no longer cuts Kit in half.
+- **Croft's scene.** The ward rota hung behind Rook's head and looked tucked into the hat. It's on the back wall now. Kit lowers their hand once Croft has the papers.
+- **Wick trots over** when a scene starts with her further than a step from Rook. She used to slide there in 0.32 seconds from any distance (`_pair` in `harbour_acting.gd`).
+- **Menus.** The field guide's unread marks end with the rule instead of running off the book. The save card names the place once, unless the last save was somewhere else.
+- **Still to do.** People jump to their marks in full view in `light_posters`, `paper_safe_trip`, `fire_mouse`, `knew_grace`, `light_finish` and `missing_outside`. Each needs its own walk. Motion in fights and the prologue at reading pace weren't checked.
+
 ## Chapter select and auto-advance | 22 December 2026
 
 Two more from the quality of life list of 21 December. Bigger text, changeable buttons and a pause when the controller drops out are still undone.

@@ -362,7 +362,6 @@ func _pen() -> void:
 	_prop("ward_bed", PEN.x - 0.32, 0.06, BACK_Z + 0.62)
 	_prop("ward_bowl", PEN.x + 0.58, 0.06, PEN_FRONT_Z - 0.38)
 	_box(Vector3(PEN.x + 0.45, 0.7, BACK_Z + 0.03), Vector3(0.1, 0.1, 0.05), "rock", IRON)
-	_prop("ward_rota", x1 + 0.12, 0.95, PEN_FRONT_Z + 0.08)
 
 
 # --- Dressing ---------------------------------------------------------------
@@ -375,6 +374,7 @@ func _clutter() -> void:
 	_prop("room_crates", 3.2, 0, -2.95)
 	_prop("straw_bales", 4.25, 0, -3.05, true)
 	_prop("lead_hooks", 2.05, 1.3, BACK_Z + 0.04)
+	_prop("ward_rota", 1.3, 1.42, BACK_Z + 0.05)  # Clear of everyone's hat in every shot.
 	_prop("first_aid", 0.3, 1.62, BACK_Z + 0.05)
 	_box(Vector3(0.35, 1.36, BACK_Z + 0.16), Vector3(1.2, 0.05, 0.3), "planks", "6e513e")
 	_prop("repair_tools", 0.62, 1.39, BACK_Z + 0.18)

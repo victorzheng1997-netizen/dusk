@@ -44,8 +44,11 @@ func show_item(item: String) -> void:
 			_note("No conversations yet", "You can read back what was said here.")
 		"Save":
 			var note := SaveSlots.describe(Game.save_path)
-			var previous := "No previous save." if note.empty else "Last save     %s\n%s" % [note.when, note.place]
-			_note("Save game" if _slot() == "" else "Save to" + _slot(), "%s\n%s" % [SaveSlots.PLACES.get(s.map, s.map.capitalize()), previous])
+			var here: String = SaveSlots.PLACES.get(s.map, s.map.capitalize())
+			var previous := "No previous save." if note.empty else "Last save     %s" % note.when
+			if not note.empty and note.place != here:
+				previous += "\n" + note.place
+			_note("Save game" if _slot() == "" else "Save to" + _slot(), "%s\n%s" % [here, previous])
 		"Options":
 			_note("Gameplay, audio and display", "Change dialogue speed, battle cues, sound levels and graphics. Changes take effect immediately.")
 		"Music credits":

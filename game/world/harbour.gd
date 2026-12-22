@@ -673,7 +673,8 @@ func _story_action(cue: String) -> void:
 			acting._close_up(Vector3(6.12, 0.39, -1.72), 25, 12.5)
 		"hall":
 			acting.props("rook_phone")
-			acting._close_up(rook.position + Vector3(0,0.45,0), 22, 11)
+			# Off to the right, for the phone table. Centred, the edge cuts Kit in half.
+			acting._close_up(rook.position + Vector3(0.7,0.45,0), 22, 11)
 		"will":
 			var kit := find_npc("paper_kit")
 			if kit:
