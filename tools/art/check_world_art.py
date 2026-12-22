@@ -288,6 +288,7 @@ for who in ("pike", "ferris"):  # Only ever seen walking away.
     CONTRACT["chars/" + who].update({f"walk_up_{i}": (128, 128) for i in range(4)})
 for who in ("kit", "pike"):
     CONTRACT["chars/" + who]["pose_phone"] = (128, 128)
+CONTRACT["props"].update(quay_phone=(64, 128), quay_phone_off=(64, 128))
 CONTRACT["props"].update(travel_carrier=(80, 72), tea_pair=(56, 24))
 
 

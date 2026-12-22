@@ -19,7 +19,7 @@ const STAGE_NODE := "CostStage"
 const BOARD_AT := Vector3(8.68, 0, 1.47)
 const JOSS_AT := BOARD_AT + Vector3(1.17, 0, 0.47)
 ## Pike by the west lamp, away from the pier and the kennel drive.
-const PIKE_AT := Vector3(-3.6, 0, 1.05)
+const PIKE_AT := HarbourLayout.QUAY_PHONE + Vector3(0.85, 0, 0.35)
 ## County Records, by the notices, clear of the counter and the works ledge.
 const SILAS_AT := Vector3(-3.0, 0, -2.45)
 const CLERK_AT := Vector3(6.13, 0, -1.94)
@@ -76,7 +76,8 @@ static func before_dialogue(room: Harbour, label: String) -> void:
 			Knew._hold_wick(room, BOARD_AT + Vector3(-0.52, 0, 0.84), "right", "sit")
 			Knew._frame(room, JOSS_AT + Vector3(0.05, 0.2, 0.05), 24.0, 17.0, true)
 		["harbour", "cost_pike"]:
-			room.acting._ghost_posts(-4.0, -1.0, PIKE_AT.z)
+			# The lamp in front stands further off than a close-up usually reaches.
+			room.acting._ghost_posts(PIKE_AT.x - 1.0, PIKE_AT.x + 2.5, PIKE_AT.z + 2.0)
 			Knew._place(room.rook, PIKE_AT + Vector3(1.05, 0, -0.25), "left")
 			Knew._hold_wick(room, PIKE_AT + Vector3(1.9, 0, 0.15), "left", "sit")
 			Knew._frame(room, PIKE_AT + Vector3(0.55, 0.2, -0.05), 26.0, 17.0, true)

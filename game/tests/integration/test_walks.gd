@@ -97,3 +97,20 @@ func test_whoever_is_on_the_phone_holds_it():
 	room.acting.finish()
 	T.ok(room.rook.pose != "phone" and (desk == null or desk.visible), "put back when the scene ends")
 	room.free()
+
+
+func test_pike_takes_the_quay_phone_off_its_hook():
+	var tree := Engine.get_main_loop() as SceneTree
+	var room := load("res://maps/harbour.tscn").instantiate() as Harbour
+	tree.root.add_child(room)
+	var box := room.get_node("Props/QuayPhone") as Sprite3D
+	var at := box.position + Vector3(0.85, 0, 0.35)
+	room.chapter_two._add_person("Pike", "cost_pike", "pike", at, "right")
+	var pike := room.find_npc("cost_pike")
+	room.acting.props("pike_phone")
+	T.eq(pike._sprite.texture.resource_path.get_file(), "pose_phone.png")
+	T.eq(pike.facing, "left", "facing the box")
+	T.eq(box.texture.resource_path.get_file(), "quay_phone_off.png")
+	room.acting.finish()
+	T.eq(box.texture.resource_path.get_file(), "quay_phone.png")
+	room.free()

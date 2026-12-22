@@ -2,6 +2,13 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## A telephone on the quay for Pike | 21 December 2026
+
+Pike's Chapter 7 scene says he waits by the quay telephone, but the quay had none, so he took his call from thin air. Astra painted a small call box on a post, with the receiver on its hook and with it off. It stands between the inn and Ada's cottage (`QUAY_PHONE` in `harbour_layout.gd`) and stays there all game.
+
+- **The call.** Pike turns to the box, the receiver leaves its hook and goes back when the scene ends (`call_box` in `fire_props.gd`). The lamp in front fades so it doesn't cover Wick.
+- **Why there.** His old spot by the west lamp is where the bench stands in Chapter 8.
+
 ## Real walks for eight more people, and phones held properly | 21 December 2026
 
 Vic noticed Kit gliding, so Opus checked everyone the story moves. Eight people slid or shuffled on one or two frames. Astra painted each a four-frame walk: Croft, the Marsh Road driver, Coyle, his handler, the foster woman and Grace from the side, Pike and Ferris from behind.

@@ -10,6 +10,8 @@ const PIER_X := Vector2(3.0, 5.0)
 const PIER_END_Z := 14.0
 const GULL_PERCH := Vector3(20.5, 0, 1.6)
 const LANDING := Vector3(22.5, 0, 2.0)
+## The quay telephone, between the inn and Ada's. Pike rings from it in Chapter 7.
+const QUAY_PHONE := Vector3(3.1, 0, -3.5)
 const SPAWN := Vector3(0, 0, 1)
 ## Fights in the world. `owner` moves whoever is behind one out of the way.
 const ARENAS := {
@@ -122,6 +124,7 @@ const PROPS := [
 	{"name": "LandingLamp", "tex": "lamp_post", "pos": LANDING + Vector3(1.55, 0, 0.14)},
 	{"name": "LandingPots", "tex": "lobster_pots", "pos": Vector3(23.4, 0, -2.6)},
 	{"name": "LandingNet", "tex": "net", "pos": Vector3(24.4, 0, -2.7)},
+	{"name": "QuayPhone", "tex": "quay_phone", "pos": QUAY_PHONE, "solid": Vector2(0.5, 0.3)},
 	{"name": "AdaBowl", "tex": "inn_bowl", "pos": Vector3(7.1, 0, -3.75)},
 	# Ada's vegetable patch, where Harrow hauled the seaweed. Clover eats from it in Chapter 6.
 	{"name": "AdaVegetables", "tex": "veg_patch", "pos": Vector3(3.0, 0, -7.0), "solid": Vector2(2.4, 0.7)},

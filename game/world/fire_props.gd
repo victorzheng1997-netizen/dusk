@@ -7,6 +7,7 @@ const HALF := preload("res://art/world/props/case_half.png")
 const SHUT := preload("res://art/world/props/case_shut.png")
 const BOWL := preload("res://art/world/props/wick_dish.png")
 const FILE := preload("res://art/world/props/cottage_note.png")
+const CALL_BOX := preload("res://art/world/props/quay_phone.png")
 const PENCIL := preload("res://art/world/props/kit_pencil.png")
 
 @onready var acting: HarbourActing = get_parent()
@@ -18,12 +19,16 @@ var pencil: Sprite3D
 var kit: Walker
 var receiver: Sprite3D
 var caller: Walker
+var call_box: Sprite3D
 
 
 func restore_receiver() -> void:
 	if is_instance_valid(receiver):
 		receiver.show()
 	receiver = null
+	if is_instance_valid(call_box):
+		call_box.texture = CALL_BOX
+	call_box = null
 
 
 func _prop(tex: Texture2D, at: Vector3) -> Sprite3D:
@@ -83,6 +88,10 @@ func play(cue: String) -> void:
 			var on_call := rook if cue == "rook_phone" else kit
 			if cue == "pike_phone":
 				on_call = room.find_npc("cost_pike")
+				call_box = room.get_node_or_null("Props/QuayPhone")
+				if on_call and call_box:
+					on_call.face_toward(call_box.global_position)
+					call_box.texture = preload("res://art/world/props/quay_phone_off.png")
 			if not on_call:
 				return
 			# The pose holds its own receiver, so the desk's is off its cradle.

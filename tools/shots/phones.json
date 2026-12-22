@@ -33,8 +33,16 @@
  {"face": "go_out"},
  {"door": "harbour"},
  {"wait": 0.4},
- {"teleport": [-2.4, 0.8]},
+ {"teleport": [5.0, -2.9]},
  {"face": "cost_pike"},
- {"dialogue": "cost_left"},
- {"talk": true, "stills": {"pike_call": 8}}]}
+ {"dialogue": "cost_pike"},
+ {"talk": true},
+ {"choose": 0},
+ {"talk": true, "stills": {"pike_reads": 1}},
+ {"choose": 0},
+ {"talk": true},
+ {"choose": 0},
+ {"talk": true, "stills": {"pike_call": 8}},
+ {"wait": 0.6},
+ {"still": "after"}]}
 ]}

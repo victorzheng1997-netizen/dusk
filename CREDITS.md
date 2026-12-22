@@ -17,6 +17,7 @@ listed here, people and models alike.
   Side-on battle staging, camera, UI, encounter flow and captures.
   Gull's harbour scenes, the landing, case file and animated ending card.
   Chapter 2 sets, lighting, Sam and the driver’s portraits, W42 and supporting sprites.
+  The telephone box on the quay.
   Walkable scenery, Marsh Road wildlife, field guide entries, quay jobs and practice bouts.
   Wick, Gull and Clover dialogue portraits, Croft and Sam's expressions,
   close-ups of Tug, Reedveil, Roseshore and Maplebur,
