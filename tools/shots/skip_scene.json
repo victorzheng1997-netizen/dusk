@@ -1,0 +1,71 @@
+{
+ "name": "skip_scene",
+ "beat": 0.4,
+ "steps": [
+  {
+   "read": [
+    "kit",
+    "kit_gentle",
+    "kit_direct",
+    "kit_key"
+   ]
+  },
+  {
+   "wait": 0.6
+  },
+  {
+   "face": "right"
+  },
+  {
+   "talk": {
+    "lines": 3,
+    "beat": 0.5
+   }
+  },
+  {
+   "wait": 0.6
+  },
+  {
+   "still": "hint"
+  },
+  {
+   "hold": "run"
+  },
+  {
+   "wait": 0.12
+  },
+  {
+   "still": "skipping"
+  },
+  {
+   "wait": 1.2
+  },
+  {
+   "still": "choice"
+  },
+  {
+   "release": "run"
+  },
+  {
+   "wait": 0.3
+  },
+  {
+   "choose": 0
+  },
+  {
+   "hold": "run"
+  },
+  {
+   "wait": 3.0
+  },
+  {
+   "still": "new_line"
+  },
+  {
+   "release": "run"
+  },
+  {
+   "wait": 1.0
+  }
+ ]
+}

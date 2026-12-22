@@ -1,0 +1,33 @@
+{
+ "name": "load_recap",
+ "beat": 0.4,
+ "steps": [
+  {
+   "wait": 0.5
+  },
+  {
+   "recap": true
+  },
+  {
+   "wait": 2.2
+  },
+  {
+   "still": "recap"
+  },
+  {
+   "press": "town_map"
+  },
+  {
+   "wait": 0.8
+  },
+  {
+   "still": "map"
+  },
+  {
+   "press": "town_map"
+  },
+  {
+   "wait": 0.6
+  }
+ ]
+}

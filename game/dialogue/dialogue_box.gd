@@ -44,6 +44,13 @@ const VOICE_GAP := 0.075
 const VOICE_LILT := [1.0, 1.04, 0.97, 1.02, 0.99]
 const TOAST_TIME := 2.5
 const LOOK := "Look through the case file."
+## Holding Run through lines read before.
+const SKIP := "Hold {run} to skip"
+const SKIPPING := "Skipping"
+## Game time each skipped line takes.
+const SKIP_PACE := 0.06
+## Lines read before, one after another, before the game offers to skip.
+const SKIP_OFFER := 2
 
 var _runner: DlgRunner
 var _label := ""
@@ -76,6 +83,14 @@ var _cast := {}
 ## Swap art for a memory without changing the speaker, voice or history.
 var portrait_cast := {}
 var _speaker := ""
+## Whether the line on screen had been read before, and how many in a row.
+var _known := false
+var _known_run := 0
+var _skipping := false
+var _skip_wait := 0.0
+## Run has been let go since the scene opened or came back from a fight, so
+## running into somebody never skips what they say.
+var _skip_ready := false
 
 var _root: Control
 var _slots := {}
@@ -91,6 +106,7 @@ var _choices: VBoxContainer
 var _spoken := false
 var _voice: AudioStreamPlayer
 var _toast: Label
+var _skip_note: Label
 var ending: EndingCard
 ## What was said earlier, to scroll back through.
 var past := ConversationLog.new()
@@ -124,6 +140,8 @@ func begin(label: String) -> bool:
 	_beat_left = 0.0
 	_open = true
 	_opened_frame = Engine.get_process_frames()
+	_skip_ready = false
+	_known_run = 0
 	Game.busy = true
 	_gestured = false
 	_cast.clear()
@@ -223,6 +241,7 @@ func resume(label := "") -> void:
 	if not _waiting_battle:
 		return
 	_waiting_battle = false
+	_skip_ready = false
 	if label != "":
 		_runner = DlgRunner.new(Game.story, Game.state)
 		if not _runner.start(label):
@@ -300,6 +319,7 @@ func _next() -> void:
 			"heal":
 				show_toast("Party recovered")
 			"battle":
+				_skipping = false
 				_waiting_battle = true
 				_ease_out()
 				request_battle.emit(e.id)
@@ -307,6 +327,7 @@ func _next() -> void:
 			"befriend":
 				request_befriend.emit(e.species, e.level)
 			"beat":
+				_know("", _runner.where())
 				_beat_left = e.ms / 1000.0
 				_gestured = false
 				_marker.hide()
@@ -341,6 +362,7 @@ func _show(speaker: String, mood: String, text: String) -> void:
 	_name.text = GameData.speaker_name(speaker, Game.state) if speaker != "" else ""
 	if info.get("silent", false) or (speaker != "wick" and not GameData.species(speaker).is_empty()):
 		_name.text = ""  # Behaviour under a portrait, with no spoken attribution.
+	_know(speaker, text)
 	Game.state.remember("line" if _name.text != "" else "narr", text, _name.text)
 	_portrait_path = _find_portrait(speaker, mood)
 	_voice_pitch = info.get("voice", 1.0) if _name.text != "" else 0.0
@@ -447,6 +469,11 @@ static func markup(text: String) -> String:
 
 
 func _ease_in() -> void:
+	if _skipping:
+		if not _root.visible:
+			_root.modulate.a = 0.0
+			_root.visible = true
+		return
 	if not _root.visible:
 		_root.modulate.a = 0.0
 		_root.position.y = DROP
@@ -486,6 +513,7 @@ func _find_portrait(speaker: String, mood: String) -> String:
 
 
 func _show_choices(options: Array) -> void:
+	_skipping = false
 	_choice_options = options
 	_choice_index = 0
 	_choice_wait = CHOICE_DELAY
@@ -588,6 +616,8 @@ func show_toast(message: String, seconds := TOAST_TIME) -> void:
 
 
 func _close() -> void:
+	_skipping = false
+	_skip_note.hide()
 	_spoken = false
 	_beat_left = 0.0
 	ending.dismiss()
@@ -647,6 +677,9 @@ func _process(delta: float) -> void:
 		if _toast_left <= 0.0:
 			_toast.visible = false
 	if not _open or _waiting_battle:
+		_skip_note.hide()
+		return
+	if _skip(delta):
 		return
 	if in_beat():
 		# Consume at most one transition per frame, including a confirm at expiry.
@@ -680,6 +713,55 @@ func _process(delta: float) -> void:
 			_pick(_choice_index)
 	elif Input.is_action_just_pressed("confirm"):
 		advance()
+
+
+## Notes the line down as read, and whether it already was.
+func _know(speaker: String, text: String) -> void:
+	_known = Game.read.mark(Game.read.key(_runner.label if _runner else "", speaker, text))
+	_known_run = _known_run + 1 if _known else 0
+
+
+## Run held through lines read before: they go by unseen, along with their
+## gestures, until something new, a choice, a fight or an ending card. True
+## while it's going.
+func _skip(delta: float) -> bool:
+	var held := Input.is_action_pressed("run")
+	_skip_ready = _skip_ready or not held
+	var can := _known and not choice_pending() and not ending.visible
+	if held and _skip_ready and can:
+		if not _skipping:
+			_skipping = true
+			_skip_wait = SKIP_PACE
+			_marker.hide()
+			_move_root(0.0, 0.0, EASE_OUT)
+			_offer_skip(SKIPPING)
+		_skip_note.visible = not _toast.visible
+		_skip_wait -= delta
+		if _skip_wait <= 0.0:
+			_skip_wait = SKIP_PACE
+			_next()
+		return true
+	if _skipping:
+		_skipping = false
+		if not in_beat() and not ending.visible:
+			_ease_in()
+	if can and _known_run >= SKIP_OFFER and not _toast.visible:
+		_offer_skip(SKIP)
+	else:
+		_skip_note.hide()
+	return false
+
+
+func _offer_skip(words: String) -> void:
+	if not _skip_note.visible or _skip_note.get_meta(Controls.PROMPTS, "") != words:
+		Controls.prompt(_skip_note, words)
+		_skip_note.show()
+		_place_skip()
+
+
+func _place_skip() -> void:
+	_skip_note.size = Vector2(ceilf(Controls.width(_skip_note)) + 2, 18)
+	_skip_note.position = Vector2(628 - _skip_note.size.x, 12)
 
 
 func _portrait_slot(left: bool) -> TextureRect:
@@ -803,3 +885,10 @@ func _build() -> void:
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_toast.modulate = Color(0.95, 0.8, 0.5)
 	add_child(_toast)
+	_skip_note = Label.new()
+	style_body(_skip_note)
+	_skip_note.add_theme_font_size_override("font_size", 12)
+	_skip_note.add_theme_color_override("font_color", CREAM)
+	_skip_note.hide()
+	add_child(_skip_note)
+	Controls.changed.connect(_place_skip)

@@ -220,7 +220,7 @@ func test_greyhallow_map_return_routes_and_pin():
 	s.set_flag("funeral_pending")
 	p.open_map()
 	T.ok(p.is_open() and p._map.visible)
-	T.eq(p._map.selected, "churchyard")
+	T.eq(p._map.selected, "chapel", "opens on the next stop")
 	T.ok(not "marsh_pen" in p._map.places)
 	T.ok(not p._map._open_path(p._map.route("churchyard", "harbour")))
 	s.set_flag("farewell")

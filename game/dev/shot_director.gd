@@ -357,6 +357,17 @@ func _run_step(step: Dictionary, _idx: int, shot_name: String, default_beat: flo
 		if step.options.has("graphics"):
 			Game.options.apply_graphics(_harbour)
 		return {"action": "options"}
+	if step.has("recap"):
+		# The note on loading, as if this were a save just opened.
+		Game.recap_due = true
+		_harbour._recap()
+		return {"action": "recap"}
+	if step.has("read"):
+		# {"read": ["kit"]} marks those scenes as read before, so Run skips them.
+		for label: String in step.read:
+			for c: Dictionary in Game.story.get(label, []):
+				Game.read.mark(Game.read.key(label, c.get("speaker", ""), c.get("text", "")))
+		return {"action": "read"}
 	if step.has("hold"):
 		# {"hold": "run"} keeps an action down until {"release": "run"}.
 		Input.action_press(str(step.hold))
@@ -473,6 +484,8 @@ func _step_talk(step: Dictionary, shot_name: String, default_beat: float, stills
 	var max_lines := int(cfg.get("lines", step.get("lines", 0)))
 	var line_stills: Dictionary = cfg.get("stills", step.get("stills", {}))
 	var open_timeout := float(cfg.get("timeout", step.get("timeout", DEFAULT_WAIT_TIMEOUT)))
+	if not is_instance_valid(_harbour):
+		return {"action": "talk"}  # Skipped to the end, and on to another map.
 	var dlg := _harbour.dialogue
 	if dlg == null:
 		return {"action": "talk", "timed_out": true, "detail": "no DialogueBox"}

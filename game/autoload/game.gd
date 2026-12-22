@@ -58,6 +58,10 @@ const DEV_SAVE := "user://dev_save.json"
 ## The one being played. The rehearsal and tests set their own.
 var save_path := first_save(OS.get_cmdline_user_args(), OS.is_debug_build())
 var options := Options.load_from()
+## The lines this player has read, across all their games.
+var read := preload("res://core/read_lines.gd").new()
+## A save has just been loaded: the map says where things stand.
+var recap_due := false
 ## A new friend found the party full. The map asks once the scene is over.
 var choose_who_rests := false
 var busy := false:
@@ -78,6 +82,7 @@ func first_save(args: PackedStringArray, debug: bool) -> String:
 
 
 func _ready() -> void:
+	read.load_file()
 	get_window().size_changed.connect(_on_resize, CONNECT_DEFERRED)
 	add_child(PerformanceStats.new())
 	if OS.is_debug_build() and not Engine.get_write_movie_path().is_empty():
@@ -112,6 +117,7 @@ func load_story() -> void:
 
 
 func new_game() -> void:
+	recap_due = false
 	state = GameStateData.new()
 	state.party.append(Creature.create("wick", 12))
 
@@ -142,6 +148,7 @@ func continue_game() -> bool:
 		s.position = Vector3.INF
 		s.facing = Vector2.DOWN
 	state = s
+	recap_due = true
 	if SaveSystem.recovered(save_path):
 		post_notice(RECOVERED)
 	return true
@@ -193,6 +200,9 @@ func save_now() -> Error:
 	var err := SaveSystem.save(state, save_path)
 	if err == OK:
 		_save_failing = false
+		# Tests, rehearsals and recordings have saves of their own.
+		if save_path in slots:
+			read.save_file()
 	return err
 
 

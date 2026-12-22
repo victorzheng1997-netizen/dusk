@@ -2,6 +2,16 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Where was I, next stop and skipping | 21 December 2026
+
+Vic asked what quality of life features made sense and picked three of eight.
+
+- **Where was I?** Loading a save shows a slip from Rook's notebook for about ten seconds: the last thing that happened, in Rook's words, and where to go next. It never stops play, and goes as soon as a scene or a menu opens. There are 71 lines, one for each turn of the story.
+- **Next stop.** The town map marks where the story goes next in gold and opens on it. In Chapter 5, where the leads can be followed in any order, it marks every open one. The player's own pin still comes first. Options, Gameplay, Next stop turns off the marker and the note's directions.
+- **Skipping.** Holding Run goes quickly through lines the player has read before, in any of their games. It stops at a new line, a choice, a fight or an ending card. Run has to be let go once after a scene opens, so running into somebody never skips them. After two old lines in a row, the corner says which button to hold. Skipped lines still go in the conversation log.
+- **Saves from before this** have no record of what was read, so scenes can be skipped only once they have been read again.
+- Two new bots hold Run through the prologue and through Chapters 1 to 8. `tools/shots/load_recap.json` and `skip_scene.json` film all three. No new art was needed.
+
 ## Character pages in the notebook | 21 December 2026
 
 Vic wanted Rook's notebook to say who people are, for fun and world building. Twenty people have full pages, opened with confirm on the People tab. Rook, Wick, Ada, Kit, Pip and Grace get the most, then Gull and Jean. Bryony, Pike, Harrow, Sam, Tobias, Lettie, Coyle, Croft, Lane, Ferris, Joss and the vet have shorter ones. Opus wrote them and Astra reviewed the text. See the [design](superpowers/specs/2026-12-21-dusk-character-pages-design.md).

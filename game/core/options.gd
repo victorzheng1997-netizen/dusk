@@ -32,6 +32,8 @@ var next_move := true
 var exp_bar := true
 ## The controller shakes when hits land.
 var rumble := true
+## Mark where the story goes next, on the map and in the note on loading.
+var next_stop := true
 var volume := 0.8
 var music := 1.0
 var ambience := 1.0
@@ -55,7 +57,7 @@ static func choices(key: String) -> Array:
 		"render_percent": return SCALES
 		"fps_limit": return FPS_LIMITS
 		"battle_speed": return BATTLE_SPEEDS.keys()
-		"vsync", "performance", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": return [true, false]
+		"vsync", "performance", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble", "next_stop": return [true, false]
 		"graphics": return GRAPHICS
 	return []
 
@@ -76,6 +78,7 @@ func save(path := PATH) -> Error:
 	for key in IN_BATTLE:
 		c.set_value("battle", key, get(key))
 	c.set_value("controls", "rumble", rumble)
+	c.set_value("map", "next_stop", next_stop)
 	c.set_value("audio", "volume", volume)
 	c.set_value("audio", "music", music)
 	c.set_value("audio", "ambience", ambience)
@@ -104,6 +107,9 @@ static func load_from(path := PATH) -> Options:
 	var shakes = c.get_value("controls", "rumble", o.rumble)
 	if shakes is bool:
 		o.rumble = shakes
+	var marked = c.get_value("map", "next_stop", o.next_stop)
+	if marked is bool:
+		o.next_stop = marked
 	for key in ["volume", "music", "ambience", "effects", "voices"]:
 		var v = c.get_value("audio", key, o.get(key))
 		if (v is float or v is int) and is_finite(float(v)):

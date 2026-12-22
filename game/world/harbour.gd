@@ -50,6 +50,7 @@ const RUN_HINT_AFTER := 2.0
 const RUN_HINT := "Hold {run} to run"
 ## How far Rook can reach (feet to feet, or feet to a trigger box), metres.
 const REACH := 1.3
+const RecapNote := preload("res://ui/recap_note.gd")
 ## Half-angle off Rook's facing that still counts as "in front".
 const FACE_CONE_DEG := 55.0
 ## Feet inside the boundary walls and no higher than the top terrace. The
@@ -139,7 +140,18 @@ func _ready() -> void:
 		return # MapPassage calls arrive once the curtain has lifted.
 	if not dev.play(self) and (not dev.active or map_id == "churchyard" or has_node("Prologue")):
 		place.start()
+	_recap()
 	dev.record(self)
+
+
+## Just loaded: remind the player where things stand, unless a scene is already
+## doing it.
+func _recap() -> void:
+	var due: bool = Game.recap_due
+	Game.recap_due = false
+	var said := RecapNote.words(Game.state)
+	if due and not Game.busy and not said.is_empty():
+		add_child(RecapNote.new(said, pause_menu.map_available()))
 
 
 ## Something the player should hear about once: a damaged save, a full disk.

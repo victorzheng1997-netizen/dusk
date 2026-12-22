@@ -7,17 +7,17 @@ signal open_log
 signal party_changed
 
 const LEVELS := ["volume", "music", "ambience", "effects", "voices"]
-const SETTINGS := ["text_speed", "rumble", "battle_speed", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects", "voices",
+const SETTINGS := ["text_speed", "rumble", "next_stop", "battle_speed", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects", "voices",
 	"window", "resolution", "render_percent", "fps_limit", "vsync", "performance", "graphics"]
-const TITLES := ["Text speed", "Controller rumble", "Battle speed", "Hold to speed up", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects", "Voices",
+const TITLES := ["Text speed", "Controller rumble", "Next stop", "Battle speed", "Hold to speed up", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects", "Voices",
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Performance stats", "Graphics"]
 
 const Style := preload("res://ui/menu_style.gd")
 const Journal := preload("res://ui/journal.gd")
 const GROUPS := ["Gameplay", "Battle", "Audio", "Display"]
-const STARTS := [0, 2, 8, 13]
+const STARTS := [0, 3, 9, 14]
 const GROUP_HELP := [
-	"Dialogue speed and controller rumble.",
+	"Dialogue speed, rumble and story hints.",
 	"How fast fights play out and what they show.",
 	"How loud everything is.",
 	"The window, frame rate and graphics quality.",
@@ -25,6 +25,7 @@ const GROUP_HELP := [
 const HELP := [
 	"How quickly dialogue appears on screen.",
 	"Shake the controller when hits land.",
+	"Show where to go next on the map and when you load.",
 	"How quickly fights play out. Choosing is never rushed.",
 	"Hold Run during a fight to play it three times as fast.",
 	"Move the camera closer to whoever is taking a turn.",
@@ -235,6 +236,10 @@ func open() -> bool:
 	Controls.prompt(_keys, _controls)
 	_root.visible = true
 	return true
+
+
+func map_available() -> bool:
+	return _map.available()
 
 
 func open_map() -> void:
@@ -624,7 +629,7 @@ func _draw_options() -> void:
 			"volume", "music", "ambience", "effects", "voices": caption = "%d%%" % roundi(value * 100)
 			"render_percent": caption = "%d%%" % value
 			"fps_limit": caption = "%d fps" % value if value else "Unlimited"
-			"vsync", "performance", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble": caption = "On" if value else "Off"
+			"vsync", "performance", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble", "next_stop": caption = "On" if value else "Off"
 			"resolution": caption = value
 			_: caption = value.capitalize()
 		var current := _in_section and i == _opt_index

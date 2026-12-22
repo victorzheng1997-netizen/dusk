@@ -12,6 +12,8 @@ const PARTY_FULL := "party_full"
 
 var _nodes: Dictionary
 var _state: GameStateData
+## The scene being played.
+var label := ""
 var _cmds: Array = []
 var _pc := 0
 var _active := false
@@ -24,13 +26,18 @@ func _init(nodes: Dictionary, state: GameStateData) -> void:
 	_state = state
 
 
-func start(label: String) -> bool:
-	if _active or not _nodes.has(label):
+func start(at: String) -> bool:
+	if _active or not _nodes.has(at):
 		return false
-	_jump(label)
+	_jump(at)
 	_active = true
 	_pending_choice = {}
 	return true
+
+
+## Names the command just run.
+func where() -> String:
+	return "%s:%d" % [label, _pc]
 
 
 func is_active() -> bool:
@@ -139,12 +146,12 @@ func choices_ahead() -> Array:
 
 ## The words a scene would show now, up to its first choice or battle.
 ## Runs on a copy, so nothing in the game changes.
-static func preview(nodes: Dictionary, state: GameStateData, label: String) -> String:
+static func preview(nodes: Dictionary, state: GameStateData, at: String) -> String:
 	var copy := state.to_dict()
 	copy.erase("log")
 	var ahead := DlgRunner.new(nodes, GameStateData.from_dict(copy))
 	var words := PackedStringArray()
-	if not ahead.start(label):
+	if not ahead.start(at):
 		return ""
 	for i in MAX_SILENT_STEPS:
 		var e := ahead.next()
@@ -202,8 +209,9 @@ static func holds(state: GameStateData, condition: String) -> bool:
 	return state.has_flag(condition)
 
 
-func _jump(label: String) -> void:
-	_cmds = _nodes.get(label, [])
+func _jump(to: String) -> void:
+	label = to
+	_cmds = _nodes.get(to, [])
 	_pc = 0
 
 

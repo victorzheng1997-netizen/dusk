@@ -19,6 +19,8 @@ var save_path: String
 ## is highlighted, as a player skipping everything would. Walking and doors
 ## still happen the normal way.
 var mash := false
+## Hold Run through every line, as if they had all been read before.
+var skip := false
 ## Answer with evidence by finding it in the case file, key by key.
 var shows := false
 ## Frames between presses while mashing.
@@ -30,6 +32,7 @@ var _old_save: String
 var _old_state: GameStateData
 var _section := ""
 var _began := 0
+var _old_read
 var _failures := -1  # how many failures there were when the run began
 
 
@@ -129,7 +132,9 @@ func play_part(actor: String, destination: String) -> void:
 ## One frame of play. While mashing, Confirm goes down every MASH_EVERY
 ## frames and comes up on the next.
 func _mash_frame(frame: int) -> void:
-	var down := mash and frame % MASH_EVERY == 0
+	var room := _tree().current_scene as Harbour
+	var going := skip and room and room.dialogue and room.dialogue._skipping
+	var down: bool = mash and frame % MASH_EVERY == 0 and not going
 	if down:
 		Input.action_press("confirm")
 	await _tree().process_frame
@@ -185,6 +190,10 @@ func start(quiet := false) -> void:
 	_old_state = Game.state
 	Game.save_path = save_path
 	clean()
+	if skip:
+		_old_read = Game.read
+		Game.read = AllRead.new()
+		_tree().root.add_child(RunHeld.new())
 	_failures = T.failures.size()
 	begin("prologue")
 	await launch("New Game")
@@ -280,10 +289,37 @@ func finish() -> void:
 	if h:
 		h.free()
 	clean()
+	if skip:
+		Game.read = _old_read
+		_tree().root.get_node("RunHeld").free()
+		Input.action_release("run")
 	Game.busy = false
 	Game.save_path = _old_save
 	Game.state = _old_state
 	Game.story = _old_story
+
+
+## Everything has been read before.
+class AllRead extends "res://core/read_lines.gd":
+	func mark(_line: int) -> bool:
+		skipped += 1
+		return true
+
+	var skipped := 0
+
+
+## Holds Run whenever people are talking, letting go between scenes.
+class RunHeld extends Node:
+	func _init() -> void:
+		name = "RunHeld"
+
+	func _process(_delta: float) -> void:
+		var room := get_tree().current_scene as Harbour
+		var talk: DialogueBox = room.dialogue if room else null
+		if talk and talk.is_open() and not talk.waiting_for_battle() and talk._skip_ready:
+			Input.action_press("run")
+		else:
+			Input.action_release("run")
 
 
 func clean() -> void:
@@ -529,6 +565,10 @@ func follow(plan: Array = [], how := "win", presses := 400) -> void:
 				await show_clue(id)
 			else:
 				await steps([{"choose": pick, "beat": 0.0}])
+		elif skip and box.is_open() and not box.ending.visible:
+			# Run is doing the reading.
+			for f in 5:
+				await _tree().process_frame
 		elif box.is_open():
 			await steps([{"talk": true, "timeout": 3, "beat": 0.0}])
 		else:
@@ -554,7 +594,7 @@ func talk_to_wick(plan: Array = []) -> void:
 	if stuck():
 		return
 	for i in 120:
-		if h.wick.global_position.distance_to(h.rook.global_position) < Harbour.REACH * 0.9:
+		if h.wick.global_position.distance_to(h.rook.global_position) < Harbour.REACH * 0.9 and h.wick.velocity.length() < 0.05:
 			break
 		await _tree().physics_frame
 	asked.clear()

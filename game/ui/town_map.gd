@@ -5,7 +5,9 @@ extends Control
 const Book := preload("res://ui/journal.gd")
 const Pages := preload("res://case/case_pages.gd")
 const Style := preload("res://ui/menu_style.gd")
+const NextStep := preload("res://core/next_step.gd")
 const SEA := Color("#29605D")
+const ARROW := preload("res://art/ui/turn_arrow.png")
 const PLACES := {
 	"chapel": ["Chapel", Vector2(160, 78), "churchyard", "chapel_door", "chapel_out"],
 	"churchyard": ["Churchyard", Vector2(160, 124), "harbour", "hill_road", "quay_road"],
@@ -48,6 +50,8 @@ const DIRECTIONS := {
 var places: Array = []
 var selected := ""
 var notes := {}
+## What to do at each place the story goes next. Empty when that option is off.
+var stops := {}
 var keys: Label
 
 
@@ -61,13 +65,17 @@ func open(prompt: Label) -> void:
 	notes.clear()
 	for note in Pages.places(s):
 		notes[note.id] = note.text
+	stops.clear()
+	for stop in NextStep.stops(s) if Game.options.next_stop else []:
+		if stop.map in PLACES:
+			stops[stop.map] = (stops.get(stop.map, "") + " " + stop.goal).strip_edges()
 	var known := {}
 	for id in PLACES:
-		if id == s.map or id in notes or id in s.visited:
+		if id == s.map or id in stops or id in notes or id in s.visited:
 			for stop in _branch(id):
 				known[stop] = true
 	places = PLACES.keys().filter(func(id): return id in known)
-	selected = s.map_pin if s.map_pin in places else s.map
+	selected = s.map_pin if s.map_pin in places else stops.keys()[0] if stops else s.map
 	show()
 	Book.rustle(self)
 	_refresh()
@@ -141,16 +149,18 @@ func _refresh() -> void:
 		var point: Vector2 = PLACES[id][1]
 		var current: bool = id == Game.state.map
 		var focus: bool = id == selected
-		var fill := SEA if current else Book.CREAM
+		var fill := SEA if current else Book.BRASS if id in stops else Book.CREAM
 		book.panel(point.x - 39, point.y - 12, 78, 24, fill, Book.WINE if focus else (SEA if current else Book.DUST), 6)
 		var label := book.text(PLACES[id][0], point.x - 38, point.y - 11, 76, 18, Book.CREAM if current else Book.INK, true)
 		Style.print_type(label, 13)
 		if focus:
 			book.rect(point.x - 21, point.y + 10, 42, 3, Book.WINE)
+		if id in stops:
+			book.image(ARROW, int(point.x) - 8, int(point.y) - 27, 16)
 		if id == Game.state.map_pin:
 			book.panel(point.x + 29, point.y - 16, 11, 11, Book.BRASS, Book.WINE, 6)
 	var pinned := selected == Game.state.map_pin
-	var title := "PINNED" if pinned else "LOCATION"
+	var title := "PINNED" if pinned else "NEXT STOP" if selected in stops else "LOCATION"
 	Style.print_type(book.text(title, 408, 26, 140, 16, Book.WINE), 12, "Baskerville", 1)
 	var count := book.text("%d / %d" % [places.find(selected) + 1, places.size()], 542, 26, 59, 16, Book.WINE)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -169,5 +179,5 @@ func _refresh() -> void:
 		var stops := path.map(func(id): return PLACES[id][0])
 		book.words("  /  ".join(stops), 408, 123, 193, 57, 14, Book.INK, "Gill Sans")
 	book.dots(408, 601, 186)
-	book.words(notes.get(selected, DIRECTIONS.get(selected, "")), 408, 197, 193, 84, 14, Book.WINE, "hand")
+	book.words(stops.get(selected, notes.get(selected, DIRECTIONS.get(selected, ""))), 408, 197, 193, 84, 14, Book.WINE, "hand")
 	Controls.prompt(keys, "{left_right}   Places      {confirm}   " + ("Unpin" if pinned else "Pin") + "      {cancel}   Back")

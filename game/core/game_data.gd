@@ -75,6 +75,11 @@ static func speaker_for_sprite(sprite: String) -> String:
 	return ""
 
 
+## What has happened so far, for the note on loading (core/next_step.gd).
+static func recap() -> Array:
+	return _table("recap").get("beats", [])
+
+
 static func deductions() -> Array:
 	var d = _load("deductions")
 	return d if d is Array else []

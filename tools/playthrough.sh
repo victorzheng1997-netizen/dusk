@@ -2,9 +2,10 @@
 # Bot players play from New Game through Home, the way a player
 # would, walking every door: hasty (the shortest path) and thorough (every
 # detour, lost fights, and Continue after every autosave). A third mashes
-# Confirm through the prologue. Prints how long each section took and
-# exits 1 if either player gets stuck or the story ends up wrong.
-# Usage: tools/playthrough.sh [--only=hasty|thorough] [--film]
+# Confirm through the prologue, and two hold Run to skip every line. Prints
+# how long each section took and exits 1 if any player gets stuck or the
+# story ends up wrong.
+# Usage: tools/playthrough.sh [--only=hasty|thorough|skipping] [--film]
 #   --film plays one player in a window and saves the run as a 720p clip at
 #   4x speed in build/playthrough (hasty unless --only says otherwise). It
 #   takes about 20 minutes and needs about 10 GB of temporary space, which
@@ -40,7 +41,7 @@ if [ -n "$film" ]; then
 	echo "playthrough: build/playthrough/$who.mp4"
 	exit $code
 fi
-out=$(python3 tools/lib/run_tests.py --playthrough --jobs=2 --only="$only")
+out=$(python3 tools/lib/run_tests.py --playthrough --jobs=5 --only="$only")
 code=$?
 echo "$out" | python3 -c '
 import sys

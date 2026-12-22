@@ -19,9 +19,30 @@ func test_mashing_player_gets_through_the_prologue():
 	bot.finish()
 
 
+## The prologue again, holding Run to skip every line.
+func test_skipping_player_gets_through_the_prologue():
+	bot = PlayBot.new("user://test_playthrough_skip_opening.json")
+	bot.mash = true
+	bot.skip = true
+	await bot.start(true)
+	T.ok(Game.state.has_flag("bus_arrived"), "skipping reaches the funeral")
+	bot.finish()
+
+
 ## Straight to the end of Home: no detours, every fight fought.
 func test_hasty_player_finishes_chapters_one_to_eight():
 	bot = PlayBot.new("user://test_playthrough_hasty.json")
+	await _hasty()
+
+
+## The same route in a second game, holding Run through every scene.
+func test_skipping_player_finishes_chapters_one_to_eight():
+	bot = PlayBot.new("user://test_playthrough_skip.json")
+	bot.skip = true
+	await _hasty()
+
+
+func _hasty() -> void:
 	await bot.start(true)
 	bot.begin("quay")
 	await bot.talk_to("lad")

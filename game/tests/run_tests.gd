@@ -25,6 +25,7 @@ func _run() -> void:
 	# A test that forgets its own save path must not reach the player's save.
 	root.get_node("Game").save_path = SAVE
 	root.get_node("Game").options = Options.new()
+	root.get_node("Game").read.path = "user://test_run_read.dat"
 	var only := ""
 	var shard := PackedStringArray(["0", "1"])
 	var times := {}

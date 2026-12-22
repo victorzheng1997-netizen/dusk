@@ -322,3 +322,22 @@ func test_running_is_mentioned_once_to_someone_walking_a_while():
 	walk.call(5.0)
 	T.ok(not h.dialogue.toast_visible(), "not to someone who already runs")
 	_done(h)
+
+
+func test_a_loaded_game_says_where_things_stand_once():
+	_begin(["intro_done", "service_done", "farewell"])
+	var h := _load_map()
+	var notes := func(room): return room.get_children().filter(func(c): return c is Harbour.RecapNote).size()
+	T.eq(notes.call(h), 0, "not on walking in")
+	Game.save_now()
+	h = _reload(h)
+	T.eq(notes.call(h), 1)
+	T.ok(not Game.busy, "Rook can walk on")
+	T.ok(not Game.recap_due)
+	_done(h)
+	_begin([])
+	Game.save_now()
+	Game.continue_game()
+	h = _load_map()
+	T.eq(notes.call(h), 0, "a scene that starts by itself comes first")
+	_done(h)
