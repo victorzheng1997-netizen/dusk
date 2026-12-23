@@ -386,6 +386,7 @@ harrow(neutral): Would somebody lend me a couple of those mugs? Empty ones, plea
 @pose light cups
 @sound mugs
 > Kit sets the mugs together on the cloth. The mayor thanks her by name.
+kit(neutral): Grace rang. She said if Nell comes up, say her name.
 kit(neutral): Before we go up there. Do you want to hear how the drops went at two?
 * Ask about the little one. -> light_animal
 * Let Kit know you're ready. -> light_ready
@@ -751,6 +752,13 @@ pike(afraid): I signed my name. Where's his brother's?
 harrow(regretful): Once I put Sam's name on that sheet he'd have to answer for every penny that went through that office.
 rook(neutral): So you left him out.
 harrow(solemn): Yes.
+rook(neutral): Ten years ago Sam approved a new latch for Coyle's yard gate. Nobody fitted it.
+rook(grieving): A week later Nell Ashby died in the lower ward.
+rook(grieving): Ada found a piece of Nell's ribbon. Then Sam heard Ada was asking about Nell's hair.
+rook(wary): Did he know Nell was dead?
+harrow(solemn): He wasn't there, Rook. Coyle rang him afterwards.
+rook(wary): And who did Sam ring?
+> The wind gets under the cloth. Silas doesn't answer.
 @beat 650
 @pose light reaction
 rook(grieving): That morning at Records, Sam asked if anyone had fed W42.

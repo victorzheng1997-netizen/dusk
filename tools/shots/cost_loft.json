@@ -6,6 +6,6 @@
     {"dialogue":"cost_settle"},
     {"talk":true,"stills":{"loft":2,"nose":4}},
     {"choose":0},
-    {"talk":true,"stills":{"foot":2,"chin":5}}
+    {"talk":true,"stills":{"foot":4,"chin":7}}
   ]
 }

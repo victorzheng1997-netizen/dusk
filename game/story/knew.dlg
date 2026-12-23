@@ -426,7 +426,7 @@ croft(neutral): I rang the practice about him that night. I signed for him. K03.
 > Rook opens the notebook at the copy of the practice entry.
 > “14 August, night shift. Lower ward, Coyle's Works. Kennel mark K03. Signed: M. Croft.”
 rook(grieving): Barney.
-croft(shaken): Is he still alive?
+croft(shaken): Coyle took him off the ward the next day. I never saw him again. Is he still alive?
 rook(neutral): He's fourteen. He's got a home.
 @if fire_photo -> knew_croft_photo
 @goto knew_croft_good

@@ -1350,9 +1350,9 @@ rook(thinking): Grace asked me to ring even if I wasn't sure.
 @pose paper call
 > Grace answers on the first ring.
 grace(neutral): Rook?
-rook(concerned): Ada asked the vet to keep a collar last week. The vet's still got it.
+rook(concerned): Ada asked the vet to keep a dog's collar for her. It was the same week she asked you about Nell's hair.
 grace(troubled): Is there something on it?
-rook(neutral): I haven't seen it yet. I don't know if it's anything to do with Nell.
+rook(neutral): I haven't seen it yet. It could be nothing.
 grace(neutral): When are you going?
 rook(neutral): When they open. Someone from the council's coming for Ada's things.
 grace(soft): I'll meet you outside.

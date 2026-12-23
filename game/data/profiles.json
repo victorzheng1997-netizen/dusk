@@ -376,6 +376,7 @@
         {"id": "finding", "when": ["cost_finding"], "text": "The mayor's finding blames him for the whole thing."},
         {"id": "scared", "when": ["pike_tried"], "text": "Too scared of Coyle to put his name to it.", "struck": ["cost_pike"]},
         {"id": "statement", "when": ["cost_pike"], "text": "Wrote it all down and signed it. He heard the mayor say “Ada can't make that meeting.” He asked me for a minute so he could get the order right."},
+        {"id": "early", "when": ["cost_pike"], "text": "The money was for signing it early. Coyle wanted it down as an accident before they brought Ada in."},
         {"id": "meeting", "when": ["light_pike"], "text": "Said it all again with the mayor standing there."},
         {"id": "inquiry", "when": ["light_vote"], "text": "County police are looking into him as well. He did sign that report."}
       ]}
@@ -639,6 +640,7 @@
       {"title": "Lately", "notes": [
         {"id": "hair", "when": ["missing_stitches"], "text": "Grace told him Ada had been asking about Nell's hair. She only wanted to know if it was in the old search records."},
         {"id": "boards", "when": ["cost_timber"], "text": "Ordered two boards for the end of the pier and took the slip to dispatch himself. That was before midnight. Ada wasn't due till then."},
+        {"id": "rang", "when": ["light_corroborated"], "text": "Coyle rang him the night Nell died. Silas said so on the pier. He wouldn't say who Sam rang."},
         {"id": "keys", "when": ["sam_keys_returned"], "text": "Left his keys on the counter and asked if I'd let him explain. I told him to explain it to the police."},
         {"id": "charged", "when": ["home_kit"], "text": "They've charged him."}
       ]}
@@ -669,7 +671,7 @@
         {"id": "one", "when": ["knew_account"], "text": "There was just Croft, on both floors. Coyle had said there wasn't the money for anybody else."},
         {"id": "bell", "when": ["knew_account"], "text": "The bell rang upstairs and Croft ran up to see to it. Nell was already at the pen by the time they were halfway back down."},
         {"id": "ring", "when": ["knew_account"], "text": "Croft got Barney off her, but she died. They still wish they'd let the bell ring."},
-        {"id": "alive", "when": ["knew_account"], "text": "Asked me if Barney was still alive. I said he was fourteen and he'd got a home."}
+        {"id": "alive", "when": ["knew_account"], "text": "Coyle took Barney off the ward the next day, and Croft never saw him again. Asked me if he was still alive. I said he was fourteen and he'd got a home."}
       ]},
       {"title": "Lately", "notes": [
         {"id": "scared", "when": ["knew_account"], "text": "They never told anybody. They were scared they'd be asked why the ward was left on its own."},

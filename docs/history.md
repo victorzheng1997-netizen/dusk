@@ -2,6 +2,18 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Lines the mystery was missing | 22 December 2026
+
+Opus read Chapters 2 to 8 in playing order and listed what a newcomer would never be told. Opus and Neon wrote these lines together, and Vic approved them.
+
+- **Why Sam did it.** At the pier Rook now names Nell, the latch and the ribbon. Silas says Coyle rang Sam the night she died, then won't say who Sam rang. Kit passes on Grace's leave to say Nell's name.
+- **Nell and Coyle.** Rook asks him where she is at the slip. If he got away, Rook and Kit talk about it in the net loft.
+- **Pike** says what he was paid for. **Joss** says the repair gang never came, and a cart went past after five.
+- **The yellow scrap.** Rook works out that it came from the collar. Croft says Coyle took Barney off the ward the next day.
+- **Rook's call to Grace** in Chapter 2 now gives the reason for ringing about a collar.
+- **New to the story:** Coyle asked Pike to sign early, and took Barney away the next day. The people pages for Sam, Pike and Croft match.
+- **Still open:** bill 906 goes nowhere after Chapter 5, Chapter 2 has a lot of codes, Chapter 5 gives away the ferry trip before Ada's letter, and Ada's letter in Chapter 3 already says she has finished with litters.
+
 ## Changeable buttons, and two unreliable tests | 22 December 2026
 
 **Buttons** is in Options, Gameplay, on the title and in the pause menu. It lists what each key does, or each controller button if that's what the player is holding.

@@ -84,6 +84,8 @@ rook(thinking): Could you see the boards from there?
 worker(guarded): All I could see was the road. I sat there till morning with my coat on.
 rook(concerned): Did you see Ada go past?
 worker(guarded): No. I didn't know she was coming.
+rook(thinking): Did the gang ever turn up?
+worker(guarded): Never came. A cart went past, gone five. I couldn't tell you who was on it.
 rook(neutral): Did you ring anyone?
 worker(guarded): No. I was the only one at that window. I wanted to get home in the morning.
 worker(guarded): Then everyone started saying the crew did it. And I've been queueing for my night rate as if that's what matters.
@@ -345,6 +347,8 @@ pike(neutral): His own bloody name, for a start.
 
 === cost_room
 pike(afraid): I signed the report. You can have me for that. I didn't arrange the pier.
+rook(wary): What was the rescue fund paying you for?
+pike(afraid): Signing it early. Coyle wanted it down as an accident before they brought her in.
 rook(wary): Who went through Ada's cottage with you?
 pike(afraid): Sam. I took the shelves. He pulled the drawers right out and felt underneath.
 rook(thinking): What was he looking for?
@@ -599,13 +603,20 @@ coyle(neutral): Here. Take the top one. Every penny the ward cost me, right back
 === cost_books
 > Coyle tucks the bottom book under his arm.
 coyle(angry): That's got people's names in it.
-@goto cost_fight2
+@goto cost_nell
 
 === cost_ear
 coyle(angry): Nine a night. By the time you've paid for the drops you're down to six.
 rook(neutral): You claimed for a family to do that.
 @sound paper_soft
 > Coyle pulls the bag shut.
+@goto cost_nell
+
+=== cost_nell
+rook(grieving): Where's Nell?
+coyle(neutral): That's going back a bit.
+rook(angry): Her mum's still looking for her.
+coyle(angry): I've got a ferry to catch.
 @goto cost_fight2
 
 === cost_fight2
@@ -667,6 +678,8 @@ kit(neutral): You left me somebody to hold the other end. I needed both hands.
 @goto cost_loft
 
 === cost_loft
+rook(concerned): I never got to ask him where Nell is.
+kit(sad): We know which way he took her. The police can start from the gate.
 @pose cost foot
 > The little one steps onto the blanket, turns twice and lies down on the woman's foot.
 kit(neutral): She's on first watch. I've shown her how to do his drops at two.
