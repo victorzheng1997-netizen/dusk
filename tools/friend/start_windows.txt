@@ -1,0 +1,17 @@
+DUSK
+A story about a detective, a dog and a town that knows more than it says.
+This is a beta: the whole story is here, from the prologue to the end.
+
+
+OPENING IT THE FIRST TIME
+
+1. If you're reading this inside the zip, go back, right-click the zip and
+   choose Extract All. Then open the Dusk folder it makes.
+2. Double-click Dusk.
+3. If a blue box says "Windows protected your PC", click More info, then
+   Run anyway.
+
+You only do this once. Windows asks because Dusk is a free game that isn't
+registered with Microsoft. It needs 64-bit Windows 10 or 11.
+
+If it won't start, update your graphics driver and try again.

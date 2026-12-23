@@ -1,7 +1,8 @@
 #!/bin/sh
 # Check this Mac: times Dusk's busiest places and writes a short report to the
-# Desktop to send back. Ships beside Dusk.app as "Check this Mac.command".
-# Double-click it (the first time, right-click it and choose Open).
+# Desktop to send back. Ships in Extras, beside Dusk.app, as "Check this
+# Mac.command". Double-click it. macOS blocks it the first time, like the app:
+# allow it in System Settings, Privacy & Security.
 # Everything it makes, apart from the report, is deleted when it ends.
 #
 # Developers:
@@ -26,14 +27,14 @@ for arg in "$@"; do
 done
 
 if [ -z "$app" ]; then
-	for c in "$here/Dusk.app" "$here/../build/Dusk/Dusk.app" "/Applications/Dusk.app" \
+	for c in "$here/Dusk.app" "$here/../Dusk.app" "$here/../build/Dusk/Dusk.app" "/Applications/Dusk.app" \
 		"$HOME/Applications/Dusk.app" "$HOME/Desktop/Dusk.app" "$HOME/Downloads/Dusk/Dusk.app"; do
 		if [ -x "$c/Contents/MacOS/Dusk" ]; then app="$c"; break; fi
 	done
 fi
 bin="$app/Contents/MacOS/Dusk"
 if [ -z "$app" ] || [ ! -x "$bin" ]; then
-	echo "Couldn't find Dusk.app. Put this file in the same folder as Dusk.app and try again."
+	echo "Couldn't find Dusk.app. Keep this file in the Extras folder, beside Dusk.app, and try again."
 	exit 1
 fi
 [ -d "$out" ] || mkdir -p "$out" || { echo "Can't write to $out"; exit 1; }

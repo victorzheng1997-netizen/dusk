@@ -1,0 +1,16 @@
+DUSK
+A story about a detective, a dog and a town that knows more than it says.
+This is a beta: the whole story is here, from the prologue to the end.
+
+
+OPENING IT THE FIRST TIME
+
+1. Drag Dusk out of this folder, onto your Desktop or into Applications.
+2. Double-click it. Your Mac will say it can't check the app. Click Done.
+   (Don't click Move to Trash.)
+3. Open System Settings and click Privacy & Security. Scroll down to the
+   message about Dusk and click Open Anyway.
+4. When it asks again, click Open Anyway or Open. It may want your password.
+
+You only do this once. Your Mac asks because Dusk is a free game that isn't
+registered with Apple.

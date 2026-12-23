@@ -1,0 +1,4 @@
+
+Is it smooth on your Mac? In Extras, "Check this Mac" takes five to ten
+minutes and leaves a report on your Desktop to send back. Your Mac will
+block it the first time too. Allow it the same way.

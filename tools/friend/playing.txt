@@ -1,0 +1,35 @@
+
+
+PLAYING
+
+Choose New Game. Dusk saves as you go, and Continue picks up where you left
+off. Headphones are nice.
+
+               Keyboard              PlayStation controller
+  Move         WASD or arrows        Left stick
+  Run          Shift                 R2
+  Talk, choose J, Space or Enter     Cross
+  Back         K or Backspace        Circle
+  Case file    I                     Triangle
+  Read back    L                     L1
+  Menu         Esc                   Options
+
+Other controllers work too. You can change the buttons in Options, under
+Gameplay. TV mode, in the same place, makes the words larger.
+
+If it runs slowly, open Options and lower Graphics or Render scale.
+
+In a fight, the line over an enemy is what it's about to do. Study shows
+what it's weak to. Hit that to break its guard and stop it.
+
+
+IF YOU GET STUCK
+
+Open the case file. It says where to go next. The Extras folder also has
+hints, with small spoilers.
+
+
+IF SOMETHING GOES WRONG
+
+Tell whoever sent you Dusk where you were and what happened. A picture of
+the screen helps a lot.

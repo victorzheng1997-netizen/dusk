@@ -1,0 +1,42 @@
+name: Windows check
+
+# Plays the Windows zip of a release on a real copy of Windows, and keeps the
+# pictures for a week. Works on a draft release too:
+#   gh workflow run "Windows check" -f tag=beta-2
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to check
+        required: true
+
+# Only someone who can write to the repository can see a draft release.
+permissions:
+  contents: write
+
+jobs:
+  play:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+          persist-credentials: false
+      - name: Download and unzip
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern Dusk-Windows.zip
+          Expand-Archive Dusk-Windows.zip game
+      - name: Play it
+        shell: pwsh
+        run: tools/windows_check.ps1 game/Dusk pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-check
+          path: pictures
+          retention-days: 7

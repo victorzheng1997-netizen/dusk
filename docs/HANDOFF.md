@@ -186,12 +186,14 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
 - `tools/compare.sh`: proves a cleanup changed nothing by replaying 13 recorded routes on the last commit and on your files (about two minutes). It can't hear sound or see shaders, particles and menus. Fights roll dice, so `harbour_ending`, `marsh`, `cannery` and `lad_loss` can differ with no change to the code.
 - `tools/balance.sh`: how hard each fight is, from thousands of simulated playthroughs (about 30 s). [How to read it](../tools/balance/README.md).
 - `tools/shoot.sh shots/x.json out/`: clip and stills from a shot list. Each shot gets 240 real seconds unless its list sets `max_seconds`. `tools/capture.sh` records a clip or, with a `.wav` name and `--part=N`, a prologue part's sound.
-- `Check this Mac.command` (`tools/check_this_mac.command`, shipped beside the app in the friend zip) is for people without the tools. It runs the benchmark on every view at 1080p, once on Vulkan (GPU timers) and once on Metal (what the game uses), in throwaway home folders, and writes `Dusk check <date>.txt` to the Desktop with the Mac's model, chip, memory, macOS and power state. About 4 minutes on the M5 Max. `--only=` and `--out=` are for trying it.
+- `Check this Mac.command` (`tools/check_this_mac.command`, in the Extras folder of the Mac friend zip) is for people without the tools. It runs the benchmark on every view at 1080p, once on Vulkan (GPU timers) and once on Metal (what the game uses), in throwaway home folders, and writes `Dusk check <date>.txt` to the Desktop with the Mac's model, chip, memory, macOS and power state. About 4 minutes on the M5 Max. `--only=` and `--out=` are for trying it.
 - A shader that reads `TIME` makes every lamp near it redraw its shadows each frame. People on maps use `actor_still.gdshader`, which has no wind. Keep `TIME` out of anything else that stands still by a lamp.
 - `tools/bench_ab.sh`: is this version faster than the last commit? Times both in turn (ten views in under two minutes, `--only=` for fewer). Use it to judge a change. `tools/bench.sh` checks every view against the 60 fps limit and saved times, and the Mac's own speed drifts by up to 20% between runs.
 - `tools/compare_shots.sh`: does it look the same as the last commit? Compares 43 views pixel by pixel in about a minute. Still pictures only, without particles.
 - `tools/bench.sh --suite=world` measures the heaviest views. `tools/bench_baseline.json` holds 43 views at 1080p High on the M5 Max, through Chapter 8. Measure with nothing else running. Another agent filming the game can make a view read several times slower. The baseline from 20 December was up to a third too slow and was replaced on 21 December. `--app` tests the exported build on ten 1080p views; add `--graphics=balanced` or `low` for the cheaper presets.
 - `tools/export_mac.sh`: builds and checks `build/Dusk/Dusk.app` after `tools/dev.sh` passes. To update the Desktop copy, replace `~/Desktop/Dusk.app` with it and verify the signature.
+- `tools/export_windows.sh`: builds and checks `build/Dusk-Windows.zip` on the Mac. It needs `windows_release_x86_64.exe` from Godot's export templates. Don't run it at the same time as the Mac export: they share Godot's cache. The words in both zips are in `tools/friend`.
+- **Sharing a build:** make a draft release holding both zips, run the **Windows check** workflow on its tag (`tools/windows_check.ps1` plays the real program on a Windows machine without a graphics card), look at the pictures it keeps, then publish. The README links always lead to the newest release, so keep the zip names.
 - `python3 tools/art/check_world_art.py --root game/art/world --palette art/palette/master_palette.txt --require all`
 
 ## Open items
@@ -216,5 +218,5 @@ For recordings, a battle step is a list like `"p0 lunge e1"`. `tools/shots/pike_
   (walking the quay) takes 2.26 ms on the M5 Max. Public benchmarks put that
   GPU at about 4 to 4.5 times an M1 Pro's, so expect about 9 to 10 ms there,
   against a 16.7 ms limit. That is an estimate, not a measurement. Send the friend zip to someone
-  with an M1 Pro: they double-click `Check this Mac.command` and send back the
+  with an M1 Pro: they double-click `Check this Mac.command` in Extras and send back the
   report it leaves on their Desktop.
