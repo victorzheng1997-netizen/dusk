@@ -2,6 +2,12 @@
 
 # Dusk
 
+**Play the beta:** [for Mac](https://github.com/victorzheng1997-netizen/dusk/releases/latest/download/Dusk-Mac.zip) or
+[for Windows](https://github.com/victorzheng1997-netizen/dusk/releases/latest/download/Dusk-Windows.zip) (64-bit Windows 10 or 11).
+Unzip it and read START HERE. Your computer will ask before opening it the
+first time, and START HERE shows what to click. The rest of this repository,
+including the files in `docs`, gives away the whole story.
+
 The [master design guide](docs/DESIGN.md) sets the direction for every chapter. See the [art and camera guide](docs/art/hd2d-style-guide.md#camera-direction) for Chapter 2’s camera angles and when to use them.
 
 Dusk is the working title of a story-driven creature RPG set in Greyhallow.
@@ -89,9 +95,10 @@ peak frame time of the last second, and CPU and GPU use at the top of the
 screen. The two percentages cover the whole Mac and need macOS.
 Recordings and benchmarks leave the strip out.
 
-For local development, run `tools/dev.sh`. With matching macOS export
+For local development, run `tools/dev.sh`. With matching export
 templates installed, `tools/export_mac.sh` creates an ad-hoc signed
-`build/Dusk/Dusk.app` and a shareable `build/Dusk-slice.zip`. Run
+`build/Dusk/Dusk.app` and a shareable `build/Dusk-Mac.zip`, and
+`tools/export_windows.sh` creates `build/Dusk-Windows.zip`. Run
 `tools/bench.sh --app` to measure the exported game. See the
 [handoff](docs/HANDOFF.md) for controls, captures and testing details.
 

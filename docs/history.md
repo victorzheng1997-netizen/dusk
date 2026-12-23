@@ -2,6 +2,15 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## A Windows version, and downloads for friends | 22 December 2026
+
+Both versions are on the [releases page](https://github.com/victorzheng1997-netizen/dusk/releases) as Beta 2, and the README links to the newest.
+
+- **Windows.** `tools/export_windows.sh` builds it on the Mac: one program with the game inside, so it can't lose its data file. The **Windows check** workflow plays it on a real copy of Windows and keeps pictures. That machine draws in software, so speed on a real PC is unknown.
+- **Mac.** The zip is now `Dusk-Mac.zip`. START HERE used to say right-click and Open, which current macOS no longer allows. It now gives the System Settings steps.
+- **START HERE** is one page without spoilers. The walkthrough, the music credits and Check this Mac are in Extras. The words are in `tools/friend`.
+- Neither version is registered with Apple or Microsoft, so both computers warn people the first time. Stopping that means paying for a developer account or certificate.
+
 ## Lines the mystery was missing | 22 December 2026
 
 Opus read Chapters 2 to 8 in playing order and listed what a newcomer would never be told. Opus and Neon wrote these lines together, and Vic approved them.
