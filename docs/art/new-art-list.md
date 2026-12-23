@@ -106,7 +106,7 @@ The new expressions are in the marsh, prologue and funeral dialogue.
 
 Vic, 15 December: leave the interiors for now and take these after the
 items above. They come from comparing the rooms with Octopath's interiors.
-The lighting and window views are done (4429a78, f5b99d1), so check new
+The lighting and window views are done (5f84e84, 8a7e04a), so check new
 pieces in the darker rooms, not against the old stills. Compare every room
 at gameplay distance, with a lamp pool and a dark corner in frame.
 
@@ -170,7 +170,7 @@ at gameplay distance, with a lamp pool and a dark corner in frame.
 - **Why:** each grassy bank in the marsh is a flat slab with a straight,
   square side, so from the camera it reads as a raised tile, not ground
   that runs into the water. Octopath breaks those edges with mud, roots
-  and turf that hangs over the waterline. The lamp pools (23b8611) now
+  and turf that hangs over the waterline. The lamp pools (ee23a9d) now
   light the banks, which makes the hard edge easier to see.
 - **Spec:** one sheet with:
   - a seamless bank side, 128 by 14 px (the banks stand 0.21 m high at

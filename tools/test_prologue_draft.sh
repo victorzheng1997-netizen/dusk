@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 log=$(mktemp "${TMPDIR:-/tmp}/dusk-rehearsal.XXXXXX")
 trap 'rm -f "$log"' EXIT
 export GODOT_ARGS="--headless --fixed-fps 60 --quit-after 96000"
-# Godot 4.7.2 headless shutdown baseline, measured on b589f6b. The replay
+# Godot 4.7.2 headless shutdown baseline, measured on fd09cb3. The replay
 # skips the city. Keep both diagnostics visible and reject other errors.
 dummy="^ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit[.]$"
 for mode in reading rapid; do

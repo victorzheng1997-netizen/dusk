@@ -536,7 +536,7 @@ New checkpoints follow the storm, supper, the poster and the cancelled visit. Th
 
 Vic established Ada as Rook's maternal aunt, who raised them from age five. The new opening lets the player find a Mother's Day card, tell Ada about the move and make tea on the last night. Opus reviewed voice and motivation. The card moved to the mending basket, Kit gets an introduction and the ticket hunt now follows up on the argument. Ada's last Sunday call echoes the opening request.
 
-The seven parts keep their save boundaries. Quitting before the boots restarts the first evening. Automated runs covered three choices at reading speed, rapid advances and all three skips. The rehearsal cap allows 15 minutes. A clean copy of b589f6b reproduced three dummy shader allocations on headless shutdown for the full route and two on replay. The rehearsal reports those counts and rejects other errors.
+The seven parts keep their save boundaries. Quitting before the boots restarts the first evening. Automated runs covered three choices at reading speed, rapid advances and all three skips. The rehearsal cap allows 15 minutes. A clean copy of fd09cb3 reproduced three dummy shader allocations on headless shutdown for the full route and two on replay. The rehearsal reports those counts and rejects other errors.
 
 ## Room props, chapel pews and marsh banks | 16 December 2026
 

@@ -17,4 +17,4 @@
 
 ## Balance evidence
 
-The single-creature tests and isolated Pike results are archived in this file at commit `9ae57f3`. Their damage and guard assumptions no longer apply. For the next comparison, record the build, party, levels, route, seed and strategy for all six live encounters. Compare first attempts, rounds, guard breaks and recovery use. Repeat with identical inputs when introducing [Ice and Electric encounters](weaknesses.md#order-of-meetings).
+The single-creature tests and isolated Pike results are archived in this file at commit `9eacdb5`. Their damage and guard assumptions no longer apply. For the next comparison, record the build, party, levels, route, seed and strategy for all six live encounters. Compare first attempts, rounds, guard breaks and recovery use. Repeat with identical inputs when introducing [Ice and Electric encounters](weaknesses.md#order-of-meetings).
