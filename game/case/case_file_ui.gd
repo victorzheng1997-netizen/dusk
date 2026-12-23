@@ -590,6 +590,7 @@ func _build() -> void:
 	_root.add_child(_field)
 	_field.hide()
 	_build_card()
+	GrowText.new(_root)
 
 
 func _build_card() -> void:

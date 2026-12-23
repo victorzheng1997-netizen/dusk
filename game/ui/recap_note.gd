@@ -10,6 +10,7 @@ const WAIT := 0.7
 const STAY := 10.0
 const AT := Vector2(14, 12)
 const WIDTH := 262
+const TV_WIDTH := 310
 const SLIDE := 8.0
 
 var _said: Dictionary
@@ -41,26 +42,27 @@ func _build() -> void:
 	_slip.modulate.a = 0.0
 	add_child(_slip)
 	var book := Book.new(_slip)
+	var width := TV_WIDTH if Tv.on() else WIDTH
 	# The words decide how tall the paper is, so they're written first.
 	var y := 10
-	Style.print_type(book.text("Where was I?", 14, y, 150, 14, Book.WINE), 12, "Baskerville", 1)
+	Style.print_type(book.text("Where was I?", 14, y, 190, 14, Book.WINE), Tv.pt(12), "Baskerville", 1)
 	y += 23
 	for part in [[_said.last, Book.INK, "hand"], [_said.next, Book.WINE, "Gill Sans"]]:
 		if part[0] == "":
 			continue
 		if y > 33:
-			book.dots(14, WIDTH - 14, y + 4)
+			book.dots(14, width - 14, y + 4)
 			y += 11
-		var l := book.words(part[0], 14, y, WIDTH - 28, 90, 13, part[1], part[2])
+		var l := book.words(part[0], 14, y, width - 28, 110, Tv.pt(13), part[1], part[2])
 		l.size.y = l.get_line_count() * l.get_line_height()
 		y += int(l.size.y)
 	if _map:
-		var keys := book.text("", 14, y + 7, WIDTH - 28, 14, Book.INK)
-		Style.print_type(keys, 12)
+		var keys := book.text("", 14, y + 7, width - 28, 14, Book.INK)
+		Style.print_type(keys, Tv.pt(12))
 		Controls.prompt(keys, "{town_map}   Map")
 		y += 24
 	var under := _slip.get_child_count()
-	book.sheet(0, 0, WIDTH, y + 10)
+	book.sheet(0, 0, width, y + (13 if Tv.on() else 10))
 	for i in _slip.get_child_count() - under:
 		_slip.move_child(_slip.get_child(under + i), i)
 

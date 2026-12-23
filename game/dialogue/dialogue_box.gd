@@ -19,6 +19,9 @@ const BUSTS := "res://art/busts/%s_%s.png"
 const FONT_SIZE := 15
 const ROW := 20
 const CHOICE_ROW := 23
+## In TV mode, how far a long line or menu may push the words up the picture
+## before they come down a size.
+const TALLEST := 84.0
 const CREAM := Color("#F3E5CC")
 const GOLD := Color("#F8C786")
 const TAN := Color("#DBB795")
@@ -80,6 +83,8 @@ var _beat_left := 0.0
 var _plain := ""
 ## How far the words are raised to leave room for the choices.
 var _lift := 0.0
+## The size of the words now. Rows are spaced to match.
+var _points := FONT_SIZE
 var _backing: TextureRect
 var _voice_pitch := 0.0
 var _voice_wait := 0.0
@@ -409,11 +414,17 @@ func _place(speaker: String, left: bool, text: String) -> void:
 		l = DialogueLayout.speech(left, _portrait_path != "")
 	_write(text, l.text, speaker == "")
 	_name.visible = _name.text != ""
+	_name.add_theme_font_size_override("font_size", Tv.pt(10))
 	_rule.visible = _name.visible
 	_name.size = l.name.size
 	# Leave room for the choices now, so the words never move once read.
 	_text.position = l.text.position
-	_lift = DialogueLayout.lift(_words_end() + CHOICE_GAP, _choices_height(_runner.choices_ahead()) if _runner else 0.0)
+	var ahead: Array = _runner.choices_ahead() if _runner else []
+	_lift = DialogueLayout.lift(_words_end() + CHOICE_GAP, _choices_height(ahead))
+	while _points > FONT_SIZE and _lift > TALLEST:
+		_write(text, l.text, speaker == "", _points - 1)
+		_text.position = l.text.position
+		_lift = DialogueLayout.lift(_words_end() + CHOICE_GAP, _choices_height(ahead))
 	_settle(l)
 	_reach_up()
 	if _swap:
@@ -450,13 +461,31 @@ func _place(speaker: String, left: bool, text: String) -> void:
 ## Puts the name, rule, words and end marker where the layout and lift say.
 func _settle(l: Dictionary) -> void:
 	_text.position = l.text.position - Vector2(0, _lift)
-	_name.position = l.name.position - Vector2(0, _lift)
+	_name.position = l.name.position - Vector2(0, _lift + (2.0 if Tv.on() else 0.0))
 	_rule.position = _name.position + Vector2(0, 20)
 	var last := maxi(_text.get_line_count() - 1, 0)
-	_marker_home = _text.position + Vector2(_text.get_line_width(last) + 16, last * ROW + 7)
+	_marker_home = _text.position + Vector2(_text.get_line_width(last) + 16, last * row() + 7 + (row() - ROW) / 2.0)
 
 
-func _write(text: String, area: Rect2, aside: bool) -> void:
+## The space each line of the words takes.
+func row() -> int:
+	return ROW + _points - FONT_SIZE
+
+
+func choice_row() -> int:
+	return maxi(CHOICE_ROW + _points - FONT_SIZE, ceili(type_face(FONT).get_height(_points)))
+
+
+func _size_words(points: int) -> void:
+	_points = points
+	for style in ["normal", "italics"]:
+		_text.add_theme_font_size_override(style + "_font_size", points)
+	var tall := maxf(FONT.get_height(points), ITALIC.get_height(points))
+	_text.add_theme_constant_override("line_separation", roundi(row() - tall))
+
+
+func _write(text: String, area: Rect2, aside: bool, points := Tv.pt(FONT_SIZE)) -> void:
+	_size_words(points)
 	_text.size = area.size
 	_text.add_theme_color_override("default_color", TAN if aside else CREAM)
 	_text.add_theme_font_override("normal_font", type_face(ITALIC if aside else FONT))
@@ -473,7 +502,7 @@ func _write(text: String, area: Rect2, aside: bool) -> void:
 
 
 func _words_end() -> float:
-	return _text.position.y + _text.get_line_count() * ROW
+	return _text.position.y + _text.get_line_count() * row()
 
 
 ## *word* leans on a word. {word} marks something worth remembering.
@@ -536,11 +565,17 @@ func _show_choices(options: Array) -> void:
 	for c in _choices.get_children():
 		c.free()
 	_menu = menu_rows(options)
-	for row in _menu:
+	# Every answer keeps to one line, and they all stay the same size.
+	var size := _points
+	for entry in _menu:
+		while size > FONT_SIZE and type_face(FONT).get_string_size(entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > DialogueLayout.COLUMN - 12:
+			size -= 1
+	for entry in _menu:
 		var l := Label.new()
 		style_body(l)
-		l.text = row[0]
-		l.custom_minimum_size = Vector2(DialogueLayout.COLUMN, CHOICE_ROW)
+		l.add_theme_font_size_override("font_size", size)
+		l.text = entry[0]
+		l.custom_minimum_size = Vector2(DialogueLayout.COLUMN, choice_row())
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_choices.add_child(l)
 	_highlight()
@@ -570,8 +605,8 @@ func _reach_up() -> void:
 	_backing.size.y = DialogueLayout.SHADE.size.y + extension
 
 
-static func _choices_height(options: Array) -> float:
-	return menu_rows(options).size() * float(CHOICE_ROW)
+func _choices_height(options: Array) -> float:
+	return menu_rows(options).size() * float(choice_row())
 
 
 func _highlight() -> void:
@@ -625,6 +660,7 @@ func _fit_toast() -> void:
 
 
 func show_toast(message: String, seconds := TOAST_TIME) -> void:
+	_toast.add_theme_font_size_override("font_size", Tv.pt(FONT_SIZE))
 	Controls.prompt(_toast, message)
 	_fit_toast()
 	_toast.visible = true
@@ -793,6 +829,7 @@ func _skip(delta: float) -> bool:
 
 func _offer_skip(words: String) -> void:
 	if not _skip_note.visible or _skip_note.get_meta(Controls.PROMPTS, "") != words:
+		_skip_note.add_theme_font_size_override("font_size", Tv.pt(12))
 		Controls.prompt(_skip_note, words)
 		_skip_note.show()
 		_place_skip()
@@ -875,10 +912,7 @@ func _build() -> void:
 	_text.scroll_active = false
 	_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for style in ["normal", "italics"]:
-		_text.add_theme_font_size_override(style + "_font_size", FONT_SIZE)
-	var tall := maxf(FONT.get_height(FONT_SIZE), ITALIC.get_height(FONT_SIZE))
-	_text.add_theme_constant_override("line_separation", roundi(ROW - tall))
+	_size_words(FONT_SIZE)
 	_shadow(_text)
 	# Lay the whole line out first, so a word never hops rows as it types.
 	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING

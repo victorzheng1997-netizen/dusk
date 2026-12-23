@@ -35,19 +35,27 @@ func show_friend(c: Creature, resting: Array = []) -> void:
 		var t := page.text("Trait   " + GameData.trait_of(c.trait_id).get("name", ""), X + 1, 132, 106, 14, Journal.WINE)
 		Style.print_type(t, 12)
 		t.name = "Trait"
+		t.set_meta(GrowText.WITH, "trait")
 	page.rect(X, 155, W, 1, Color("#9E8078"))
 	var said := page.words(sentence(c), X, 157, W, 34, 13, Journal.INK, "hand")
 	said.name = "Sentence"
 	var y := 163 + mini(int(said.get_line_count() * said.get_line_height()), 34)
+	var row := ROW
+	if Tv.on():
+		# Room for the sentence to need a second line, down to who is resting.
+		y = 198
+		row = 15
 	for key in Creature.STAT_NAMES:
 		var l := page.text(Creature.STAT_NAMES[key], X, y, 150, ROW - 4, Journal.INK)
 		Style.print_type(l, 12)
+		l.set_meta(GrowText.WITH, "stats")
 		page.dots(X + 4 + l.get_minimum_size().x, X + 192, y + 10)
 		var number := page.text(str(c.stat(key)), X + W - 40, y, 40, ROW - 4, Journal.WINE)
 		Style.print_type(number, 13)
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		number.name = key
-		y += ROW
+		number.set_meta(GrowText.WITH, "stats")
+		y += row
 	var names := ", ".join(resting.map(func(r: Creature): return r.own_name()))
 	var at_adas := page.words("At Ada's: " + names if names != "" else "", X, 272, W, 17, 12, Journal.WINE, "hand")
 	at_adas.name = "Resting"

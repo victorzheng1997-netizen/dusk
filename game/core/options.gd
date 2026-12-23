@@ -21,6 +21,8 @@ const GRAPHICS := ["max", "high", "balanced", "low"]
 const GraphicsQuality := preload("res://world/graphics_quality.gd")
 
 var text_speed := "normal"
+## Larger text, for playing on a television across the room (tv.gd).
+var tv_mode := false
 ## Lines move on without Confirm once there's been time to read them.
 var auto_advance := "off"
 var battle_speed := "normal"
@@ -63,7 +65,7 @@ static func choices(key: String) -> Array:
 		"render_percent": return SCALES
 		"fps_limit": return FPS_LIMITS
 		"battle_speed": return BATTLE_SPEEDS.keys()
-		"vsync", "performance", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble", "next_stop": return [true, false]
+		"vsync", "performance", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble", "next_stop", "tv_mode": return [true, false]
 		"graphics": return GRAPHICS
 	return []
 
@@ -86,6 +88,7 @@ func save(path := PATH) -> Error:
 	var c := ConfigFile.new()
 	c.set_value("text", "speed", text_speed)
 	c.set_value("text", "auto_advance", auto_advance)
+	c.set_value("text", "tv_mode", tv_mode)
 	c.set_value("battle", "battle_speed", battle_speed)
 	for key in IN_BATTLE:
 		c.set_value("battle", key, get(key))
@@ -112,6 +115,9 @@ static func load_from(path := PATH) -> Options:
 	var auto = c.get_value("text", "auto_advance", o.auto_advance)
 	if auto is String and AUTO_PACES.has(auto):
 		o.auto_advance = auto
+	var tv = c.get_value("text", "tv_mode", o.tv_mode)
+	if tv is bool:
+		o.tv_mode = tv
 	var pace = c.get_value("battle", "battle_speed", o.battle_speed)
 	if pace is String and BATTLE_SPEEDS.has(pace):
 		o.battle_speed = pace

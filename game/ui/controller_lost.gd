@@ -33,8 +33,9 @@ func _ready() -> void:
 	Style.print_type(_heading, 18, "Baskerville", 1)
 	_words = book.words("", 20, 44, int(SIZE.x) - 40, 34, 13, Book.INK, "Gill Sans")
 	var keys := book.text("", 20, 86, int(SIZE.x) - 40, 16, Book.INK)
-	Style.print_type(keys, 13)
+	Style.print_type(keys, Tv.pt(13))
 	Controls.prompt(keys, "{confirm}   Continue")
+	GrowText.new(slip)
 	tell(_back)
 
 

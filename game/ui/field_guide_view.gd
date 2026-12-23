@@ -139,6 +139,7 @@ func _body(panel: Control, words: String, y: int, points := 14, ink := Journal.I
 	while points > 11 and l.get_minimum_size().y + y > 285:
 		points -= 1
 		l.add_theme_font_size_override("font_size", points)
+	l.set_meta(GrowText.FOOT, 285)
 	return l
 
 

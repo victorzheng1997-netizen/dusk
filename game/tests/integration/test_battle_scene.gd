@@ -661,3 +661,27 @@ func test_rounds_play_faster_but_choosing_never_does():
 	T.eq(Engine.time_scale, 1.0, "back to normal once the fight is over")
 	Game.options = old
 	await _done(b)
+
+
+func test_the_panel_has_room_in_tv_mode():
+	Game.options.tv_mode = true
+	for id in ["lad_quay", "pike", "ring"]:
+		var b := await _open(id, [Creature.create("gull", 12)])
+		var hud := b.hud
+		T.ok(hud._rows[0].label.get_theme_font_size("font_size") > 15, "the moves are larger")
+		var last := 0.0
+		for tab in hud._tabs:
+			if tab.text != "":
+				last = tab.position.x + tab.get_minimum_size().x
+		T.ok(last < hud._effort_word.position.x, "%s: names stop short of Effort" % id)
+		for foe in b.rules.foes():
+			for extra in [PackedStringArray(), PackedStringArray(["Knocks it out."])]:
+				foe.known = true
+				hud._show_result({"who": foe.id, "damage": 19, "mult": 1.0, "combo": "", "guard": 0, "extra": extra})
+				for l: Label in hud._result.find_children("*", "Label", true, false):
+					if l.is_visible_in_tree() and l.text != "":
+						var end := l.position.y + l.get_minimum_size().y
+						T.ok(end <= 336, "%s: %s ends at %d" % [id, l.text, end])
+		T.ok(hud._keys.get_combined_minimum_size().x <= hud.KEYS, "the prompts fit")
+		await _done(b)
+	Game.options.tv_mode = false

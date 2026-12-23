@@ -76,6 +76,7 @@ var _target := {}
 var _time := 0.0
 var _tops := {}
 var _had_stars := false
+var _sized := 12
 
 
 func _init(room: Harbour) -> void:
@@ -119,6 +120,13 @@ func _ready() -> void:
 	Game.busy_changed.connect(_on_busy)
 
 
+func _size_words() -> void:
+	_sized = Tv.pt(12)
+	who.add_theme_font_size_override("font_size", Tv.pt(10))
+	for l: Label in [key, word]:
+		l.add_theme_font_size_override("font_size", _sized)
+
+
 static func _box(color: Color, left: int, right: int, tall: int) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = color
@@ -149,7 +157,8 @@ func update(delta: float) -> void:
 	if plate.visible:
 		var next_word := _room.action_for(_target)
 		var next_who := _room.name_for(_target)
-		if word.text != next_word or who.text != next_who:
+		if word.text != next_word or who.text != next_who or _sized != Tv.pt(12):
+			_size_words()
 			word.text = next_word
 			who.text = next_who
 			who.visible = next_who != ""

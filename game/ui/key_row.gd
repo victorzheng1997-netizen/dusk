@@ -60,23 +60,38 @@ func _init(label: Label) -> void:
 
 
 func write(template: String) -> void:
+	var plain := not _label.has_theme_font_override("font")
+	var points := Tv.pt(POINTS) if plain else _label.get_theme_font_size("font_size")
+	_lay(template, points, APART)
+	# The longest rows only just fit the bar at their usual size.
+	while plain and points > POINTS and _label.size.x > 1.0 and get_combined_minimum_size().x > _label.size.x:
+		points -= 1
+		_lay(template, points, NEAR * 2)
+
+
+## Another controller's button names can be longer.
+func fit_again() -> void:
+	if Tv.on():
+		write(_label.get_meta(Controls.PROMPTS))
+
+
+func _lay(template: String, points: int, apart: int) -> void:
 	for c in get_children():
 		c.free()
 	var plain := not _label.has_theme_font_override("font")
 	var font := DialogueBox.type_face(DialogueBox.FONT) if plain else _label.get_theme_font("font")
-	var points := POINTS if plain else _label.get_theme_font_size("font_size")
 	var from := 0
 	var after_cap := false
 	for found in _tokens.search_all(template):
-		_word(template.substr(from, found.get_start() - from), after_cap, font, points)
+		_word(template.substr(from, found.get_start() - from), after_cap, font, points, apart)
 		add_child(cap(found.get_string(1), points - 1))
 		after_cap = true
 		from = found.get_end()
-	_word(template.substr(from), after_cap, font, points)
+	_word(template.substr(from), after_cap, font, points, apart)
 	_follow()
 
 
-func _word(words: String, after_cap: bool, font: Font, points: int) -> void:
+func _word(words: String, after_cap: bool, font: Font, points: int, apart: int) -> void:
 	var said := words.strip_edges()
 	if after_cap and words != "":
 		_gap(NEAR)
@@ -94,7 +109,7 @@ func _word(words: String, after_cap: bool, font: Font, points: int) -> void:
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		add_child(l)
 		# "Hold [R2] to run" is one sentence. Wider spacing starts a new prompt.
-		_gap(APART if words.ends_with("  ") else NEAR)
+		_gap(apart if words.ends_with("  ") else NEAR)
 
 
 func _gap(width: int) -> void:

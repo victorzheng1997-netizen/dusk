@@ -38,6 +38,7 @@ const TAB := 20.0           # between names
 const LAST_TABS := 384.0    # End turn and Leave stand apart from them
 const TABS_END := 504.0     # and stop short of the word Effort
 const UNDERFOOT := 215.0    # where the owner's words end when the top is full, above the big face
+const KEYS := 300.0         # the button prompts, along the bottom
 const CLEAR := Vector2(6, 6) # between two plates
 
 
@@ -162,6 +163,7 @@ func open(fight: BattleRules, battle: Dictionary, on: BattleStage) -> void:
 	stage = on
 	_battle = battle
 	last_row.clear()
+	_size_words()
 	_who = "rook"
 	for p: Plate in _plates.values():
 		p.free()
@@ -362,7 +364,8 @@ func line(t: String, who := "", speaker := "") -> void:
 	var left: bool = who in ["rook", "glad"] or (rules.who_is(who) != null and not rules.who_is(who).foe)
 	_show_face(true, who if left else "")
 	_show_face(false, "" if left else who)
-	_text.size.x = 280 if _faces[false].visible else 336
+	_text.size = Vector2(280 if _faces[false].visible else 336, 60)
+	_fit_lines(_text, 15, 338 - _text.position.y)
 	_show_keys([["confirm", "Next"]])
 
 
@@ -406,7 +409,7 @@ func remark(by: String, t: String) -> bool:
 
 ## Breaks a line that needs two into halves, so no word is left on its own.
 func _in_two(t: String) -> String:
-	if _remark.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x < 118:
+	if _remark.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, Tv.pt(13)).x < _remark_wide() - 10:
 		return t
 	var best := -1
 	var least := 999
@@ -619,6 +622,7 @@ func _draw_menu() -> void:
 	var todo := ready_to_act()
 	var people := _people()
 	var x := COLUMN
+	_size_tabs(people)
 	for i in _tabs.size():
 		var who: String = people[i] if i < people.size() and not _replacing else ""
 		_tabs[i].text = {"end": "End turn", "leave": _way_out(), "": ""}.get(who, name_of(who) if who != "" else "")
@@ -626,7 +630,7 @@ func _draw_menu() -> void:
 			var last := _tabs[i].get_minimum_size().x
 			if "leave" in people:
 				last += TAB + _tabs[i].get_theme_font("font").get_string_size(_way_out(), HORIZONTAL_ALIGNMENT_LEFT, -1, _tabs[i].get_theme_font_size("font_size")).x
-			x = maxf(x, minf(LAST_TABS, TABS_END - last))
+			x = maxf(x, minf(LAST_TABS, TABS_END - _more() * 3 - last))
 		_tabs[i].position.x = x
 		var wide := _tabs[i].get_minimum_size().x
 		x += wide + TAB
@@ -640,9 +644,16 @@ func _draw_menu() -> void:
 	var here := _replacing or _who in todo
 	var listed := _listed()
 	# Six have to sit a little closer.
-	var gap := ROW if maxi(_targets.size() if listed else _list.size(), 1) < 6 else 16.4
+	var count := maxi(_targets.size() if listed else _list.size(), 1)
+	var gap := ROW if count < 6 else 16.4
+	# Larger words need the rows further apart, as long as there are few enough.
+	var points := 15
+	if Tv.on():
+		gap = minf(23.0, 99.0 / count)
+		points = clampi(int(gap) - 3, 15, Tv.pt(15))
 	for i in _rows.size():
-		_place_row(_rows[i], 258.5 + i * gap - (2.0 if gap < ROW else 0.0))
+		_rows[i].label.add_theme_font_size_override("font_size", points)
+		_place_row(_rows[i], 258.5 + i * gap - (2.0 if count >= 6 else 0.0), (points - 15) * 0.5)
 		if listed:
 			_show_row(_rows[i], _target_row(_targets[i]) if i < _targets.size() else {}, i == _aim)
 		else:
@@ -660,6 +671,7 @@ func _draw_menu() -> void:
 	_note.position = Vector2(NOTES, 276 if type != "" else 257)
 	_note.size = Vector2(268, 58)
 	_note.text = _describe(here)
+	_fit_lines(_note, 13, 337 - _note.position.y)
 	_pointer.visible = not _replacing and (not listed and (_targets.size() > 1 or Game.options.turn_arrow) if _aiming
 		else Game.options.turn_arrow and not _who in ["end", "leave"])
 	if stage:
@@ -695,11 +707,12 @@ func _target_row(t: String) -> Dictionary:
 	return {"name": name_of(t), "type": u.c.types()[0], "ok": true, "side": "%d/%d" % [u.hp, u.top]}
 
 
-func _place_row(row: Dictionary, y: float) -> void:
+## `more` is how far larger words start above where they did.
+func _place_row(row: Dictionary, y: float, more := 0.0) -> void:
 	row.bar.position.y = y
 	row.icon.position.y = y + 0.5
-	row.label.position.y = y - 3.5
-	row.side.position.y = y - 1
+	row.label.position.y = y - 3.5 - more
+	row.side.position.y = y - 1 - more
 	row.pips.position.y = y + 9
 
 
@@ -844,7 +857,7 @@ func _show_result(r: Dictionary) -> void:
 	# What it shrugs off comes last, crossed out.
 	for c in _result_types.get_children():
 		c.free()
-	_result_types.position = Vector2(NOTES + x + _result_tag.get_minimum_size().x + 4, 258)
+	_result_types.position = Vector2(NOTES + x + _result_tag.get_minimum_size().x + 4, 258 + _more() * 0.5)
 	if u.known:
 		var weak := weaknesses(r.who)
 		var types := weak + resists(r.who)
@@ -858,8 +871,10 @@ func _show_result(r: Dictionary) -> void:
 	_result_extra.text = " ".join(r.extra)
 	# The badge over its head says it too, so this goes first when space is short.
 	_result_next.text = next_words(r.who) if r.extra.is_empty() else ""
-	var gap := 17.0
-	var y := 275.0
+	Tv.fit(_result_next, 12, 268)
+	Tv.fit(_result_extra, 13, 268)
+	var gap := 17.0 + _more() * 0.4
+	var y := 275.0 + _more() * 0.5
 	for part in [_result.get_child(1), _result_damage]:
 		part.visible = hurts
 	if hurts:
@@ -874,10 +889,10 @@ func _show_result(r: Dictionary) -> void:
 		part.visible = guarded
 	if guarded:
 		_result_guard_word.position.y = y
-		_result_guard.position.y = y + 9.5
+		_result_guard.position.y = y + 9.5 + _more() * 0.5
 		_result_left.position.y = y
 		_result_guard.show_count(r.guard, u.full_guard, COLD)
-		_result_left.position.x = NOTES + 62 + u.full_guard * _result_guard.gap + 8
+		_result_left.position.x = NOTES + 62 + _more() * 4 + u.full_guard * _result_guard.gap + 8
 		_result_left.text = "Breaks" if r.guard == 0 else ("%d left" % r.guard if r.guard < u.guard else "No change")
 		y += gap
 	_result_extra.position.y = y
@@ -890,6 +905,7 @@ func _show_result(r: Dictionary) -> void:
 func _refuse(why: String) -> void:
 	Controls.click("refuse")
 	_note.text = why
+	_fit_lines(_note, 13, 337 - _note.position.y)
 	_note.add_theme_color_override("font_color", RUST)
 
 
@@ -1018,7 +1034,7 @@ func _follow() -> void:
 		p.coming.visible = _choosing and not _replacing and Game.options.next_move
 		if p.visible and stage.fighters.has(id):
 			var at := stage.over(id, true)
-			var room := 71.0 if rules.units[id].foe else 46.0
+			var room := (71.0 if rules.units[id].foe else 46.0) + _more()
 			# Two on a side need room next to each other.
 			if rules.units[id].foe and _plates.has("e1"):
 				at.x += 12 if id == "e0" else -12
@@ -1031,9 +1047,9 @@ func _follow() -> void:
 	_keep_off_faces()
 	if _remark.text != "":
 		var head := stage.over(_remark_by)
-		var tall := _remark.get_line_count() * 17.0
+		var tall := _remark.get_line_count() * (17.0 + _more())
 		# A label keeps its size from a longer line before this one.
-		_remark.size = Vector2(128, 0)
+		_remark.size = Vector2(_remark_wide(), 0)
 		var wide := _remark.size.x
 		_remark.position = Vector2(clampf(head.x - wide * 0.5, 6, 634 - wide), maxf(head.y - tall - 4, 5))
 		if _remark_by == "owner":
@@ -1070,8 +1086,8 @@ func _over_head(id: String) -> Vector2:
 	if not _plates.has(id):
 		return stage.over("rook") - Vector2(0, 2)
 	var p: Plate = _plates[id]
-	var up: float = 57.0 if rules.units[id].foe else 37.0
-	return p.position - Vector2(0, up + (13.0 if p.state.text != "" else 0.0))
+	var up: float = (57.0 if rules.units[id].foe else 37.0) + _more()
+	return p.position - Vector2(0, up + (13.0 + _more() if p.state.text != "" else 0.0))
 
 
 ## How far a plate may stand from the middle of whoever it belongs to, in pixels.
@@ -1126,8 +1142,8 @@ func _keep_off_faces() -> void:
 ## wide as its conditions when they run past it.
 func plate_rect(id: String) -> Rect2:
 	var p: Plate = _plates[id]
-	var above := 30.0 if p.state.text != "" else 16.0
-	var bottom := 0.0 if rules.units[id].foe else p.bar.position.y + 17.0
+	var above := (30.0 + _more() * 2) if p.state.text != "" else 16.0 + _more()
+	var bottom := 0.0 if rules.units[id].foe else p.bar.position.y + 17.0 + _more()
 	var wide := maxf(p.bar.size.x, p.state.get_minimum_size().x if p.state.text != "" else 0.0)
 	return Rect2(p.position.x - wide * 0.5, p.position.y + p.bar.position.y - above, wide, bottom - p.bar.position.y + above)
 
@@ -1167,6 +1183,50 @@ func _make_room(words: Rect2) -> bool:
 
 
 # Building --------------------------------------------------------------------
+
+## How much larger TV mode makes the words.
+func _more() -> float:
+	return Tv.MORE if Tv.on() else 0.0
+
+
+func _remark_wide() -> float:
+	return 152.0 if Tv.on() else 128.0
+
+
+## The parts that are built once, sized again for each fight.
+func _size_words() -> void:
+	for part in [[_type, 13], [_remark, 13], [_effort_word, 12], [_speaker, 10], [_result_tag, 12], [_result_damage, 16],
+			[_result_guard_word, 13], [_result_left, 13], [_result.get_child(0), 13], [_result.get_child(1), 13]]:
+		part[0].add_theme_font_size_override("font_size", Tv.pt(part[1]))
+	for row in _rows:
+		row.side.add_theme_font_size_override("font_size", Tv.pt(12))
+	var up := _more()
+	_speaker.position.y = 242 - up
+	_effort_word.position = Vector2(518 - up * 3, 230.5 - up * 0.7)
+	_result_damage.position.x = NOTES + 60 + up * 4
+	_result_guard.position.x = NOTES + 60 + up * 4
+
+
+## Wrapped words, larger in TV mode as long as they end within `tall`.
+func _fit_lines(l: Label, points: int, tall: float) -> void:
+	var size := Tv.pt(points)
+	l.add_theme_font_size_override("font_size", size)
+	while size > points and l.get_line_count() * l.get_line_height() > tall:
+		size -= 1
+		l.add_theme_font_size_override("font_size", size)
+
+
+## Everybody's names share one line with the word Effort.
+func _size_tabs(people: Array) -> void:
+	var words := people.map(func(who): return {"end": "End turn", "leave": _way_out()}.get(who, name_of(who) if not who in ["end", "leave"] else ""))
+	var font := _tabs[0].get_theme_font("font")
+	var points := Tv.pt(12)
+	while points > 12 and words.reduce(func(sum, w): return sum + font.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x + TAB, -TAB) > TABS_END - _more() * 3 - COLUMN:
+		points -= 1
+	for tab in _tabs:
+		tab.add_theme_font_size_override("font_size", points)
+		tab.position.y = 230.5 - (points - 12) * 0.7
+
 
 func _build() -> void:
 	var wash := DialogueBox._fade(Color("#14172500"), Color("#141725F5"), true)
@@ -1242,7 +1302,7 @@ func _build() -> void:
 	_keys.alignment = BoxContainer.ALIGNMENT_END
 	_keys.add_theme_constant_override("separation", 5)
 	_keys.position = Vector2(328, 337)
-	_keys.size = Vector2(300, 16)
+	_keys.size = Vector2(KEYS, 16)
 	add_child(_keys)
 	_pointer = TextureRect.new()
 	_pointer.texture = load(UiArt.DIR + "turn_arrow.png")
@@ -1264,23 +1324,24 @@ func _plate(u: BattleRules.Unit) -> Plate:
 	if u.foe:
 		half = 50.0
 	var y := -40.0 if u.foe else -20.0
-	p.who = _caps(p, 9)
+	var more := _more()
+	p.who = _caps(p, Tv.pt(9))
 	p.who.add_theme_color_override("font_color", CREAM)
-	p.level = _label(p, 10, TAN, 520)
+	p.level = _label(p, Tv.pt(10), TAN, 520)
 	if not u.foe:
-		p.hp = _label(p, 11, CREAM, 580)
+		p.hp = _label(p, Tv.pt(11), CREAM, 580)
 	# A long name makes the plate wider, so it never runs into the number.
 	p.who.text = name_of(u.id)
 	var number := p.level if u.foe else p.hp
 	number.text = "Lv %d" % u.c.level if u.foe else "%d/%d" % [u.top, u.top]
 	half = maxf(half, ceilf((p.who.get_minimum_size().x + number.get_minimum_size().x + 6) * 0.5))
-	p.who.position = Vector2(-half, y - 15)
+	p.who.position = Vector2(-half, y - 15 - more)
 	p.bar = Bar.new(half * 2)
 	p.bar.position = Vector2(-half, y)
 	p.add_child(p.bar)
-	p.state = _label(p, 10, COLD, 560)
+	p.state = _label(p, Tv.pt(10), COLD, 560)
 	p.state.size = Vector2(160, 12)
-	p.state.position = Vector2(-80, y - 29)
+	p.state.position = Vector2(-80, y - 29 - more * 2)
 	p.state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if not u.foe:
 		p.level.position = Vector2(-half, y + 3)
@@ -1293,11 +1354,11 @@ func _plate(u: BattleRules.Unit) -> Plate:
 		if Game.options.exp_bar:
 			_show_growth(p)
 		p.hp.size = Vector2(40, 16)
-		p.hp.position = Vector2(half - 40, y - 17)
+		p.hp.position = Vector2(half - 40, y - 17 - more)
 		p.hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		return p
 	p.level.size = Vector2(40, 12)
-	p.level.position = Vector2(half - 40, y - 16)
+	p.level.position = Vector2(half - 40, y - 16 - more)
 	p.level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	p.guard = Pips.new()
 	p.guard.position = Vector2(-half, y + 12)
@@ -1342,11 +1403,19 @@ func _build_result() -> void:
 
 
 func _show_keys(pairs: Array) -> void:
+	var points := Tv.pt(11)
+	_write_keys(pairs, points)
+	while points > 11 and _keys.get_combined_minimum_size().x > KEYS:
+		points -= 1
+		_write_keys(pairs, points)
+
+
+func _write_keys(pairs: Array, points: int) -> void:
 	for c in _keys.get_children():
 		c.free()
 	for i in pairs.size():
-		_keys.add_child(KeyRow.cap(pairs[i][0], 10))
-		_label(_keys, 11, CREAM).text = pairs[i][1] + ("   " if i + 1 < pairs.size() else "")
+		_keys.add_child(KeyRow.cap(pairs[i][0], points - 1))
+		_label(_keys, points, CREAM).text = pairs[i][1] + ("   " if i + 1 < pairs.size() else "")
 
 
 func _picture(parent: Node, rect: Rect2) -> TextureRect:

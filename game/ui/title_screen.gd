@@ -63,6 +63,7 @@ class SlotList extends MenuList:
 		label.position = Vector2(43, y)
 		label.size = Vector2(216, points + 2)
 		Style.print_type(label, 15 if points == 20 else 12)
+		label.set_meta(GrowText.WITH, "slots")
 		label.add_theme_color_override("font_color", ink)
 		label.add_theme_color_override("font_shadow_color", Color("#121424"))
 		label.add_theme_constant_override("shadow_offset_x", 1)
@@ -85,6 +86,9 @@ class ChapterList extends MenuList:
 			# Pinned to the row, so it stays level with the number.
 			title.set_anchors_preset(Control.PRESET_FULL_RECT)
 			title.offset_left = 46
+			title.grow_vertical = GROW_DIRECTION_BOTH
+			for words: Label in [row, title]:
+				words.set_meta(GrowText.WITH, "chapters")
 			title.add_theme_color_override("font_color", Style.GOLD if at == index else Style.PAPER)
 			row.add_child(title)
 			for words: Label in [row, title]:
@@ -178,6 +182,7 @@ func _ready() -> void:
 	_chapter_list.chosen.connect(choose)
 	_chapter_list.focused.connect(_chapter_hint)
 	_main_list = _menu
+	GrowText.new(_front)
 	_show_main()
 
 

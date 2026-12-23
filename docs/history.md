@@ -2,6 +2,18 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## TV mode | 22 December 2026
+
+Larger text for playing across a room. **TV mode** is second in Options, Gameplay, on the title and in the pause menu. It starts off, and shows at once when changed.
+
+- **In play.** Dialogue, choices, prompts, the conversation log, notes and hints are 3 points larger, about a fifth. Their sizes come from `Tv.pt` in `ui/tv.gd`. A very long line comes down a size before it climbs too far up the picture, and choices share one size that fits.
+- **Menus and books.** Put one `GrowText` (`ui/grow_text.gd`) inside a page and its labels grow until they would touch a neighbour or leave their panel. A new page needs nothing else. `WITH` makes labels share a size and `FOOT` says where words must end.
+- **Rook's notes** on people run over more pages instead of shrinking.
+- **Fights.** Names, numbers, moves and results are larger. A list of six commands has no room to grow, and neither do some long button prompts.
+- **Barely larger:** the chapter list, and the smallest labels on the party and people pages. They would need new layouts.
+- **Button prompts** are fitted again when the controller changes.
+- `test_tv_mode.gd` lays out every line and choice in the story, and turns the mode on and off in the menus.
+
 ## The rest of the visual review | 22 December 2026
 
 Motion in fights, and the whole prologue at reading pace. The Pike fight, the four newest learned moves, the older bold ones and three more rehearsed fights all read well, and nothing there needed changing. Every faulty moment was in the prologue.
@@ -35,7 +47,7 @@ A shorter look at what the review of 21 December left out: motion, skipping, con
 
 ## Chapter select and auto-advance | 22 December 2026
 
-Two more from the quality of life list of 21 December. Bigger text and changeable buttons are still undone.
+Two more from the quality of life list of 21 December. Bigger text came later the same day (above). Changeable buttons are still undone.
 
 - **Chapters** joins the title once a game has finished Home, and stays even if that game is replaced. Pick a chapter, then a slot. It asks before replacing a game. Loading shows the usual note about where to go.
 - **Where a chapter starts.** The game now keeps a copy of the player's save as each chapter begins, so their choices and party carry over. The latest time they reached a chapter counts. Without a copy, the chapter starts from a ready-made game recorded by the thorough bot, with everyone befriended and the van route taken. The hint above the list says which it will be.

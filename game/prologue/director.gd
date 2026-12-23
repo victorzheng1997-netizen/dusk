@@ -83,6 +83,7 @@ func _set_up() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(shade)
 	DialogueBox.style_body(hint)
+	hint.add_theme_font_size_override("font_size", Tv.pt(DialogueBox.FONT_SIZE))
 	hint.position = Vector2(0, 328)
 	hint.size = Vector2(640, 20)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -19,6 +19,7 @@ const GAP := 6
 ## A taped card needs this much more room below a line.
 const UNDER_TAPE := 5
 const POINTS := 12
+const FACT := 11
 ## Literata sets its lines wide. This pulls them back to a hand on ruled paper.
 const LEADING := -4
 const FADED := Color("#8A7475")
@@ -35,6 +36,8 @@ var _page := {}
 var _pages: Array[Dictionary] = []
 var _tabs: Array[Panel] = []
 var _number: Label
+## The size of the notes. Larger ones run over more pages.
+var _points := POINTS
 
 
 ## Words in Rook's hand, with a line through each row once they're crossed out.
@@ -50,6 +53,7 @@ class Words extends Control:
 		lines.line_spacing = LEADING
 		lines.add_string(said, Journal.HAND, points)
 		size = Vector2(ceilf(lines.get_size().x), ceilf(lines.get_size().y))
+		set_meta("solid", true)  # For GrowText, so labels keep off it.
 
 	func _draw() -> void:
 		lines.draw(get_canvas_item(), Vector2.ZERO, ink)
@@ -71,7 +75,9 @@ func open(person: String) -> void:
 	var book := Journal.new(self)
 	_finish_binding(book)
 	_who(book)
-	_lay_out()
+	_points = Tv.pt(POINTS)
+	while not _lay_out() and _points > POINTS:
+		_points -= 1
 	_section_tabs(book)
 	_number = book.text("", RIGHT, 264, WIDTH + 2, 12, Journal.WINE)
 	Style.print_type(_number, 12)
@@ -124,15 +130,18 @@ func _who(book: Journal) -> void:
 	photo.add_child(_face(_page.bust, Rect2(6, 6, 96, 96), _page.tone))
 	_tape(photo, Vector2(39, -4), 4)
 	_things()
+	var points := Tv.pt(FACT)
+	while points > FACT and _facts_height(points) > FACTS.size.y:
+		points -= 1
 	var y := FACTS.position.y
 	for fact in _page.facts:
 		if fact.label != "":
 			var label := book.text(fact.label.to_upper(), int(FACTS.position.x), int(y), int(FACTS.size.x), 9, Journal.WINE)
-			Style.print_type(label, 9, "Baskerville", 1)
-			y += 12
+			Style.print_type(label, points - 2, "Baskerville", 1)
+			y += points + 1
 		else:
 			y -= 5
-		var said := Words.new(fact.text, FACTS.size.x, 11, Journal.INK, fact.struck)
+		var said := Words.new(fact.text, FACTS.size.x, points, Journal.INK, fact.struck)
 		said.position = Vector2(FACTS.position.x, y)
 		said.set_meta("fact", true)
 		add_child(said)
@@ -146,6 +155,15 @@ func _who(book: Journal) -> void:
 		var called := book.text(friend.name, x - 6, 266, 36, 9, Journal.INK, true)
 		Style.print_type(called, 9)
 		x += 34
+
+
+func _facts_height(points: int) -> float:
+	var y := 0.0
+	for fact in _page.facts:
+		var said := Words.new(fact.text, FACTS.size.x, points, Journal.INK)
+		y += (points + 1.0 if fact.label != "" else -5.0) + said.size.y + 4
+		said.free()
+	return y
 
 
 ## A couple of things that belong to them, at the foot of the photo.
@@ -164,14 +182,20 @@ func _things() -> void:
 # The right page --------------------------------------------------------------
 
 ## Every section starts a page. A group never splits across two, and a
-## section's pages come out about as full as each other.
-func _lay_out() -> void:
+## section's pages come out about as full as each other. False if a group is
+## too tall for a page.
+func _lay_out() -> bool:
+	for p in _pages:
+		if is_instance_valid(p.sheet):
+			p.sheet.free()
 	_pages.clear()
+	var fits := true
 	for i in _page.sections.size():
 		var groups := _together(_page.sections[i].notes)
 		var stacks: Array = groups.map(_pieces)
 		var tall: Array = stacks.map(_height)
 		var room := FOOT - HEAD
+		fits = fits and tall.max() <= room
 		var fewest := _breaks(tall, room).size()
 		while room > tall.max() and _breaks(tall, room - 1).size() == fewest:
 			room -= 1
@@ -190,6 +214,7 @@ func _lay_out() -> void:
 				_pages[-1].sheet.add_child(piece)
 				y += int(piece.size.y + piece.get_meta("after"))
 			_pages[-1].notes.append_array(groups[g])
+	return fits
 
 
 func _height(stack: Array) -> int:
@@ -238,7 +263,7 @@ func _pieces(group: Array) -> Array[Control]:
 
 func _line(n: Dictionary) -> Control:
 	var c := Control.new()
-	var said := Words.new(n.text, WIDTH - 10, POINTS, Journal.INK)
+	var said := Words.new(n.text, WIDTH - 10, _points, Journal.INK)
 	said.position.x = 10
 	c.add_child(said)
 	c.add_child(_dot(Vector2(0, 7), Journal.ROSE if n.fresh else Journal.DUST))
@@ -261,7 +286,7 @@ func _card(own: Array) -> Control:
 		body.append(title)
 		y = 27
 	for n in own:
-		var said := Words.new(n.text, wide, POINTS, Journal.INK, n.struck)
+		var said := Words.new(n.text, wide, _points, Journal.INK, n.struck)
 		said.position = Vector2(11, y)
 		body.append(said)
 		y += said.size.y + 2
@@ -283,7 +308,7 @@ func _card(own: Array) -> Control:
 func _remark(n: Dictionary) -> Control:
 	var c := Control.new()
 	c.add_child(_face(VOICES[n.who], Rect2(10, 0, 28, 28), Color("#C9A9A0"), 1.35))
-	var said := Words.new("“%s”" % n.text, WIDTH - 62, POINTS, Journal.ROSE)
+	var said := Words.new("“%s”" % n.text, WIDTH - 62, _points, Journal.ROSE)
 	var bubble := Panel.new()
 	bubble.size = Vector2(said.size.x + 18, maxf(24, said.size.y + 6))
 	bubble.position = Vector2(43, maxf(0, (28 - bubble.size.y) / 2))

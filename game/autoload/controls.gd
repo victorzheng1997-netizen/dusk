@@ -98,6 +98,9 @@ func use(kind: int) -> void:
 	device = kind
 	for label: Label in get_tree().get_nodes_in_group(PROMPTS):
 		_write(label)
+	# The caps have other words on them now. Larger ones may have to shrink.
+	for label: Label in get_tree().get_nodes_in_group(PROMPTS).filter(func(l): return l.has_node("Keys")):
+		label.get_node("Keys").fit_again()
 	changed.emit()
 
 

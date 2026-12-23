@@ -8,6 +8,7 @@ signal closed
 const PANEL := Rect2(84, 16, 472, 278)
 const WORDS := Rect2(20, 10, 436, 258)
 const ROW := 20.0
+const KEYS := "{up_down}   Scroll        {left_right}   Page        {cancel}   Back"
 const PAGE := 220.0
 ## Pixels a second while a direction is held, and how long before that starts.
 const SPEED := 340.0
@@ -36,6 +37,9 @@ func open(entries: Array) -> void:
 	_opened_frame = Engine.get_process_frames()
 	_held = 0.0
 	_root.show()
+	for style in ["normal", "italics"]:
+		_text.add_theme_font_size_override(style + "_font_size", Tv.pt(DialogueBox.FONT_SIZE - 1))
+	Controls.prompt(keys, KEYS)
 	_text.text = page(entries)
 	# Start on the newest line.
 	_text.scroll_to_line(maxi(_text.get_line_count() - 1, 0))
@@ -72,8 +76,8 @@ static func page(entries: Array) -> String:
 			"line":
 				# One name for a run of lines from the same person.
 				if e.who != who:
-					out.append("[color=#%s][font_size=11]%s[/font_size][/color]\n%s" % [
-						DialogueBox.GOLD.to_html(false), e.who.to_upper(), said])
+					out.append("[color=#%s][font_size=%d]%s[/font_size][/color]\n%s" % [
+						DialogueBox.GOLD.to_html(false), Tv.pt(11), e.who.to_upper(), said])
 				else:
 					out.append(said)
 				who = e.who
@@ -132,8 +136,6 @@ func _build() -> void:
 	_text.add_theme_font_override("normal_font", DialogueBox.type_face(DialogueBox.FONT))
 	_text.add_theme_font_override("italics_font", DialogueBox.type_face(DialogueBox.ITALIC))
 	_text.add_theme_color_override("default_color", DialogueBox.CREAM)
-	for style in ["normal", "italics"]:
-		_text.add_theme_font_size_override(style + "_font_size", DialogueBox.FONT_SIZE - 1)
 	panel.add_child(_text)
 	for part in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
 		var slim := StyleBoxFlat.new()
@@ -151,4 +153,4 @@ func _build() -> void:
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	keys.modulate = DialogueBox.CREAM
 	controls.add_child(keys)
-	Controls.prompt(keys, "{up_down}   Scroll        {left_right}   Page        {cancel}   Back")
+	Controls.prompt(keys, KEYS)
