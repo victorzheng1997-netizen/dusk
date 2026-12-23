@@ -10,6 +10,7 @@ const GIVEN := "tv_given"    # the size it has now
 const AREA := "tv_area"      # its own size, before larger words stretched it
 const WITH := "tv_with"      # set by a page: this label sizes with these, not with its kind
 const FOOT := "tv_foot"      # set by a page: its words end above here, in its parent
+const OWN := "tv_own"        # set by a page: this label has seen to its own size
 const EDGE := 1.0            # inside a panel
 const APART := 4.0           # between two pieces of text on a line
 const LINES := 1.5           # and between one line's letters and the next
@@ -64,7 +65,7 @@ func _labels() -> Array[Label]:
 	for l: Label in _page.find_children("*", "Label", true, false):
 		# A button prompt sizes its own words. A lone symbol is a drawing.
 		var said := l.text.strip_edges()
-		if l.is_visible_in_tree() and (said.length() > 1 or said.is_valid_int()) and not l.has_node("Keys") and l.get_parent() is not KeyRow:
+		if l.is_visible_in_tree() and (said.length() > 1 or said.is_valid_int()) and not l.has_meta(OWN) and not l.has_node("Keys") and l.get_parent() is not KeyRow:
 			out.append(l)
 	return out
 

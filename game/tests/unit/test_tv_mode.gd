@@ -96,6 +96,7 @@ func test_menus_grow_and_go_back():
 		menu.close()
 		Game.busy = false
 		menu.open()
+	menu.close()
 	menu.free()
 	Game.new_game()
 
@@ -110,6 +111,7 @@ func test_prompts_fit_after_changing_controller():
 	for device in [Controls.PLAYSTATION, Controls.GAMEPAD, Controls.KEYS, Controls.PLAYSTATION]:
 		Controls.use(device)
 		T.ok(Controls.width(menu._keys) <= menu._keys.size.x, "%d: %s" % [Controls.width(menu._keys), menu._keys.text])
+	menu.close()
 	menu.free()
 	Controls.use(Controls.KEYS)
 	Game.options.tv_mode = false
@@ -134,6 +136,7 @@ func test_changing_it_in_options_shows_at_once():
 	menu._change_option(1)
 	T.ok(not Game.options.tv_mode)
 	T.eq(row.get_child(0).get_theme_font_size("font_size"), small)
+	menu.close()
 	menu.free()
 	Game.options.tv_mode = false
 	Game.new_game()

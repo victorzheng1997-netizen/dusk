@@ -97,7 +97,8 @@ func _change(origin: Node, door: Array) -> void:
 		cover(false)
 	# Load the next room while this one fades, so the dark is shorter.
 	var ahead := Game.map_path(_leads_to(door)[0])
-	var loading := ResourceLoader.load_threaded_request(ahead) == OK
+	# Not in tests: without a screen Godot can't make textures on two threads at once.
+	var loading := DisplayServer.get_name() != "headless" and ResourceLoader.load_threaded_request(ahead) == OK
 	var sound := origin.get_node("HarbourSound") as HarbourSound
 	sound.score.leaving = true
 	var fade := create_tween()

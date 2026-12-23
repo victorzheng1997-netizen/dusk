@@ -2,7 +2,8 @@ extends Node
 ## The "Controls" autoload: which device Rook is being played with, what its
 ## buttons are called, and how its stick works the menus.
 ##
-## The actions and their keys and buttons are in project.godot. The left stick
+## The actions are in project.godot, and which button does which is in
+## core/buttons.gd, where the player can change them. The left stick
 ## has its own four actions, so it can walk at any angle and speed. Menus listen
 ## to move_*, and a flick of the stick presses one of those once.
 
@@ -15,19 +16,6 @@ signal clicked(kind: String)
 
 enum {KEYS, PLAYSTATION, GAMEPAD}
 
-## What each action is called on KEYS, PLAYSTATION and GAMEPAD.
-const NAMES := {
-	"move": ["WASD", "L stick", "L stick"],
-	"up_down": ["W / S", "Up / Down", "Up / Down"],
-	"left_right": ["A / D", "Left / Right", "Left / Right"],
-	"confirm": ["J", "✕", "A"],
-	"cancel": ["K", "○", "B"],
-	"town_map": ["M", "R1", "RB"],
-	"case_file": ["I", "△", "Y"],
-	"log": ["L", "L1", "LB"],
-	"run": ["Shift", "R2", "RT"],
-	"pause": ["Esc", "Options", "Menu"],
-}
 const SONY := 0x054C
 const PROMPTS := &"control_prompts"
 const OWN_FONT := &"control_own_font"
@@ -56,6 +44,9 @@ var _pad := -1
 ## The move_* action the stick is holding down, or "".
 var _step := ""
 var _clicks := {}
+## While the player picks a new button, the next press goes here as a code from
+## Buttons.code_of.
+var listener := Callable()
 ## The note that holds the game while the controller is missing.
 var _lost: CanvasLayer
 
@@ -84,9 +75,10 @@ func _ready() -> void:
 		player.max_polyphony = 2
 		add_child(player)
 		_clicks[kind] = player
-	# Tests and recordings show the keys, whatever is plugged in.
+	# Tests and recordings show the usual keys, whatever the player has.
 	if DisplayServer.get_name() == "headless" or Engine.get_write_movie_path() != "":
 		return
+	Buttons.apply()
 	Input.joy_connection_changed.connect(_on_connection)
 	for pad in Input.get_connected_joypads():
 		_on_connection(pad, true)
@@ -96,6 +88,16 @@ func use(kind: int) -> void:
 	if kind == device:
 		return
 	device = kind
+	_refresh()
+
+
+## The player changed what a button does.
+func use_buttons() -> void:
+	Buttons.apply()
+	_refresh()
+
+
+func _refresh() -> void:
 	for label: Label in get_tree().get_nodes_in_group(PROMPTS):
 		_write(label)
 	# The caps have other words on them now. Larger ones may have to shrink.
@@ -106,10 +108,7 @@ func use(kind: int) -> void:
 
 ## "{confirm}   Select" with the button's name in it.
 func fill(template: String) -> String:
-	var names := {}
-	for action in NAMES:
-		names[action] = NAMES[action][device]
-	return template.format(names)
+	return template.format(Buttons.names(device != KEYS, device == PLAYSTATION))
 
 
 ## Sets a label's text and keeps the button names in it right, each on its own
@@ -233,6 +232,26 @@ func _input(event: InputEvent) -> void:
 		if absf(event.axis_value) >= FLICK:
 			_use_pad(event.device)
 		_let_go()
+	if listener.is_valid():
+		_hear(event)
+
+
+## A press while the player picks a new button does nothing else.
+func _hear(event: InputEvent) -> void:
+	var code := Buttons.code_of(event)
+	var pressed: bool = event.axis_value >= FLICK if event is InputEventJoypadMotion else event.is_pressed()
+	if code >= 0 and pressed and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		listener.call(code)
+
+
+## Whether a key, or a button on the controller in use, is still down.
+func is_down(code: int) -> bool:
+	if device == KEYS:
+		return Input.is_physical_key_pressed(code)
+	if code >= Buttons.TRIGGER:
+		return Input.get_joy_axis(_pad, code - Buttons.TRIGGER) >= LET_GO
+	return Input.is_joy_button_pressed(_pad, code)
 
 
 func _stick() -> Vector2:

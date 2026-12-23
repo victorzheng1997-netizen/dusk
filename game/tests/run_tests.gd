@@ -58,6 +58,7 @@ func _run() -> void:
 				# A key pressed at the end of the last test still counts as just
 				# pressed until the frame is over.
 				await process_frame
+				_start_fresh()
 				var inst = script.new()
 				if inst is Node:
 					root.add_child(inst)
@@ -88,6 +89,20 @@ func _run() -> void:
 		print("FAIL ", f)
 	print("PASS %d / FAIL %d" % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+## Each run deals the tests out differently, so what one leaves behind would
+## trip a different test each time: a menu still "open", an option, a held key.
+func _start_fresh() -> void:
+	paused = false
+	Engine.time_scale = 1.0
+	var game := root.get_node("Game")
+	game.busy = false
+	game.options = Options.new()
+	var controls := root.get_node("Controls")
+	controls.listener = Callable()
+	controls.device = controls.KEYS
+	controls.use_buttons()
 
 
 ## This copy's tests, by file. Every copy works out the same deal: longest

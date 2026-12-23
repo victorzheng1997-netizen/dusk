@@ -2,6 +2,22 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Changeable buttons, and two unreliable tests | 22 December 2026
+
+**Buttons** is in Options, Gameplay, on the title and in the pause menu. It lists what each key does, or each controller button if that's what the player is holding.
+
+- **Changing one.** Confirm on a row, then press the new button. If another action had it, the two swap, so nothing is doubled or left without one. Pressing the one it has now leaves it alone. The last row puts them all back for that device.
+- **Always the same.** The left stick and D-pad move. The D-pad, Caps Lock and the system's own buttons can't be given away.
+- **Spares** such as the arrows, Space, Enter and Square still work until the player gives them another job.
+- **Prompts** follow at once, and a row that gets too long shrinks to fit. Keys go by their place on the board and show the letter printed there.
+- **Where it lives.** `core/buttons.gd` has the usual buttons, names and rules. The page is `ui/buttons_page.gd`. Only changes are saved, in `options.cfg`. A saved set that makes no sense is ignored. Recordings show the usual ones.
+- `test_buttons.gd` presses real keys and a trigger through the page. It hasn't been tried on a real controller.
+
+**The tests.** Two had each failed once and passed the next time.
+
+- **Rook easing to a stop.** The new TV mode tests left the game marked busy, as if a menu were open. The tests are dealt out differently each run, so it only showed when the walking test came next in the same copy of Godot. `run_tests.gd` now clears that, the options, the buttons, the clock and the pause before every test.
+- **Crossing the marsh** (`Parameter "texture" is null`). Doors load the next room on a second thread. Without a screen, Godot can't safely make textures on two threads at once. A project with nothing in it but that gives about 140 errors a run, and none with a screen. `MapPassage` no longer loads ahead in tests. The game still does.
+
 ## TV mode | 22 December 2026
 
 Larger text for playing across a room. **TV mode** is second in Options, Gameplay, on the title and in the pause menu. It starts off, and shows at once when changed.
@@ -47,7 +63,7 @@ A shorter look at what the review of 21 December left out: motion, skipping, con
 
 ## Chapter select and auto-advance | 22 December 2026
 
-Two more from the quality of life list of 21 December. Bigger text came later the same day (above). Changeable buttons are still undone.
+Two more from the quality of life list of 21 December. Bigger text came later the same day (above). Changeable buttons came after that (above).
 
 - **Chapters** joins the title once a game has finished Home, and stays even if that game is replaced. Pick a chapter, then a slot. It asks before replacing a game. Loading shows the usual note about where to go.
 - **Where a chapter starts.** The game now keeps a copy of the player's save as each chapter begins, so their choices and party carry over. The latest time they reached a chapter counts. Without a copy, the chapter starts from a ready-made game recorded by the thorough bot, with everyone befriended and the van route taken. The hint above the list says which it will be.

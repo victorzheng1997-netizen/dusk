@@ -14,6 +14,7 @@ const NEAR := 5
 const APART := 16
 ## Prompts with no typeface of their own, in the menus' bottom bar.
 const POINTS := 14
+const SMALLEST := 10
 
 static var _tokens := RegEx.create_from_string(TOKEN)
 
@@ -28,7 +29,7 @@ static func wanted(template: String) -> bool:
 
 ## One button's cap. Fights and the prompt over someone's head use it too.
 static func cap(action: String, points: int) -> Label:
-	assert(action in Controls.NAMES, "no such button: " + action)
+	assert(Buttons.names(false, false).has(action), "no such button: " + action)
 	var l := Label.new()
 	l.add_theme_font_override("font", DialogueBox.type_face(DialogueBox.FONT, 640))
 	l.add_theme_font_size_override("font_size", points)
@@ -64,15 +65,14 @@ func write(template: String) -> void:
 	var points := Tv.pt(POINTS) if plain else _label.get_theme_font_size("font_size")
 	_lay(template, points, APART)
 	# The longest rows only just fit the bar at their usual size.
-	while plain and points > POINTS and _label.size.x > 1.0 and get_combined_minimum_size().x > _label.size.x:
+	while plain and points > SMALLEST and _label.size.x > 1.0 and get_combined_minimum_size().x > _label.size.x:
 		points -= 1
 		_lay(template, points, NEAR * 2)
 
 
-## Another controller's button names can be longer.
+## Another controller's button names can be longer, and so can the player's own.
 func fit_again() -> void:
-	if Tv.on():
-		write(_label.get_meta(Controls.PROMPTS))
+	write(_label.get_meta(Controls.PROMPTS))
 
 
 func _lay(template: String, points: int, apart: int) -> void:

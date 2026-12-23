@@ -7,17 +7,17 @@ signal open_log
 signal party_changed
 
 const LEVELS := ["volume", "music", "ambience", "effects", "voices"]
-const SETTINGS := ["text_speed", "tv_mode", "auto_advance", "rumble", "next_stop", "battle_speed", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects", "voices",
+const SETTINGS := ["text_speed", "tv_mode", "auto_advance", "rumble", "buttons", "next_stop", "battle_speed", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "volume", "music", "ambience", "effects", "voices",
 	"window", "resolution", "render_percent", "fps_limit", "vsync", "performance", "graphics"]
-const TITLES := ["Text speed", "TV mode", "Auto-advance", "Controller rumble", "Next stop", "Battle speed", "Hold to speed up", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects", "Voices",
+const TITLES := ["Text speed", "TV mode", "Auto-advance", "Controller rumble", "Buttons", "Next stop", "Battle speed", "Hold to speed up", "Turn zoom", "Turn arrow", "Enemy next move", "EXP in fights", "Master", "Music", "Ambience", "Effects", "Voices",
 	"Display mode", "Resolution", "Render scale", "Frame limit", "VSync", "Performance stats", "Graphics"]
 
 const Style := preload("res://ui/menu_style.gd")
 const Journal := preload("res://ui/journal.gd")
 const GROUPS := ["Gameplay", "Battle", "Audio", "Display"]
-const STARTS := [0, 5, 11, 16]
+const STARTS := [0, 6, 12, 17]
 const GROUP_HELP := [
-	"Text, rumble and story hints.",
+	"Text, buttons and story hints.",
 	"How fast fights play out and what they show.",
 	"How loud everything is.",
 	"The window, frame rate and graphics quality.",
@@ -27,6 +27,7 @@ const HELP := [
 	"Make text larger, for playing on a TV from across the room.",
 	"Move to the next line once there's been time to read it. Choices wait for you.",
 	"Shake the controller when hits land.",
+	"Choose what each key and controller button does.",
 	"Show where to go next on the map and when you load.",
 	"How quickly fights play out. Choosing is never rushed.",
 	"Hold Run during a fight to play it three times as fast.",
@@ -123,6 +124,7 @@ var _map := preload("res://ui/town_map.gd").new()
 var _direct_map := false
 var _guide := preload("res://ui/field_guide_view.gd").new()
 var _moves := preload("res://ui/moves_view.gd").new()
+var _buttons := preload("res://ui/buttons_page.gd").new()
 var _updated: ColorRect
 var _learned: ColorRect
 var _nav: Panel
@@ -161,7 +163,7 @@ func _ready() -> void:
 	_nav.add_child(_menu)
 	_updated = Style.rule(_nav, Rect2(146, 69, 5, 5), Style.GOLD)
 	_learned = Style.rule(_nav, Rect2(146, 48, 5, 5), Style.GOLD)
-	for page in [_guide, _moves, _map]:
+	for page in [_guide, _moves, _map, _buttons]:
 		_root.add_child(page)
 		page.hide()
 	_menu.chosen.connect(_on_chosen)
@@ -377,9 +379,7 @@ func _leave_detail() -> void:
 		_guide.hide()
 		_refresh_marker()
 	_sub = ""
-	_settings.hide()
-	_readout.get_parent().hide()
-	_sections.hide()
+	_show_settings(false)
 	if _title_only:
 		_title_only = false
 		_open = false
@@ -626,7 +626,7 @@ func _draw_options() -> void:
 			_groups[i].add_theme_color_override("font_color", Style.GOLD)
 	for i in SETTINGS.size():
 		var key: String = SETTINGS[i]
-		var value = o.get(key)
+		var value = o.get(key) if key != "buttons" else ""
 		var caption: String
 		match key:
 			"volume", "music", "ambience", "effects", "voices": caption = "%d%%" % roundi(value * 100)
@@ -634,6 +634,7 @@ func _draw_options() -> void:
 			"fps_limit": caption = "%d fps" % value if value else "Unlimited"
 			"vsync", "performance", "hold_speed", "turn_zoom", "turn_arrow", "next_move", "exp_bar", "rumble", "next_stop", "tv_mode": caption = "On" if value else "Off"
 			"resolution": caption = value
+			"buttons": caption = "Change"
 			_: caption = value.capitalize()
 		var current := _in_section and i == _opt_index
 		var row := _rows[i]
@@ -642,13 +643,18 @@ func _draw_options() -> void:
 		Style.row(row, current, false, Vector2(388, step - 2), 15)
 		row.size.y = step - 2
 		_values[i].size.y = step - 2
-		_values[i].text = "<  %s  >" % caption if current else caption
+		_values[i].text = "<  %s  >" % caption if current and key != "buttons" else caption
 	_update_readout()
 
 
 func _change_option(d: int) -> void:
 	var o := Game.options
 	var key: String = SETTINGS[_opt_index]
+	if key == "buttons":
+		if d > 0:
+			_show_settings(false)
+			_buttons.open(_keys)
+		return
 	if key in LEVELS:
 		o.set(key, clampf(snappedf(float(o.get(key)) + d * 0.1, 0.1), 0.0, 1.0))
 		o.apply(null)
@@ -669,6 +675,11 @@ func _change_option(d: int) -> void:
 	if key == "tv_mode":
 		Controls.prompt(_keys, _keys.get_meta(Controls.PROMPTS))
 	_draw_options()
+
+
+func _show_settings(on: bool) -> void:
+	for panel in [_settings, _sections, _readout.get_parent()]:
+		panel.visible = on
 
 
 func _process(_d: float) -> void:
@@ -694,6 +705,13 @@ func _process(_d: float) -> void:
 		else:
 			_guide.navigate()
 		return
+	if _sub == "options" and _buttons.visible:
+		if not _buttons.navigate():
+			_show_settings(true)
+			_enter_section(true)
+			_opt_index = SETTINGS.find("buttons")
+			_draw_options()
+		return
 	if _sub == "options":
 		if Input.is_action_just_pressed("case_file"):
 			Controls.click("move")
@@ -716,7 +734,7 @@ func _process(_d: float) -> void:
 			Controls.click("move")
 		elif Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("confirm"):
 			_change_option(1)
-			Controls.click("move")
+			Controls.click("choose" if _buttons.visible else "move")
 		elif Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("pause"):
 			Controls.click("back")
 			_leave_detail()

@@ -39,6 +39,9 @@ var next_move := true
 var exp_bar := true
 ## The controller shakes when hits land.
 var rumble := true
+## The keys and controller buttons the player has changed (buttons.gd).
+var keys := {}
+var pad := {}
 ## Mark where the story goes next, on the map and in the note on loading.
 var next_stop := true
 var volume := 0.8
@@ -93,6 +96,8 @@ func save(path := PATH) -> Error:
 	for key in IN_BATTLE:
 		c.set_value("battle", key, get(key))
 	c.set_value("controls", "rumble", rumble)
+	c.set_value("controls", "keys", keys)
+	c.set_value("controls", "pad", pad)
 	c.set_value("map", "next_stop", next_stop)
 	c.set_value("audio", "volume", volume)
 	c.set_value("audio", "music", music)
@@ -128,6 +133,8 @@ static func load_from(path := PATH) -> Options:
 	var shakes = c.get_value("controls", "rumble", o.rumble)
 	if shakes is bool:
 		o.rumble = shakes
+	o.keys = Buttons.checked(c.get_value("controls", "keys", {}), false)
+	o.pad = Buttons.checked(c.get_value("controls", "pad", {}), true)
 	var marked = c.get_value("map", "next_stop", o.next_stop)
 	if marked is bool:
 		o.next_stop = marked

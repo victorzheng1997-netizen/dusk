@@ -66,7 +66,7 @@ to bring everyone back to full health.
 Use the arrows or WASD to move and hold Shift to run. Face a person or
 object and press J to interact. I opens the case file, K goes back and
 Esc opens the pause menu. Choose Options there to change graphics,
-sound, text speed and display settings, or Quit game to save and close.
+sound, text, display settings and what each button does, or Quit game to save and close.
 The game saves as the story advances.
 
 New installations start in a 1080p window. Earlier settings carry over.

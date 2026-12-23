@@ -934,6 +934,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo() or not choosing():
 		return
 	var key: int = event.physical_keycode
+	if Buttons.action_on(key, false) != "":
+		return # The player gave it another job.
 	if key >= KEY_1 and key < KEY_1 + 1 + rules.field.size():
 		_turn_to(_people()[key - KEY_1])
 	elif key == KEY_TAB:
