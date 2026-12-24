@@ -43,7 +43,10 @@ to every agent. Who has done what is in the credits in `README.md`.
 - Do not install apps, brew packages or global Python packages. Project Python
   tools live in `tools/.venv` (created by `tools/setup.sh`, git-ignored).
 - Record clips only with `tools/shoot.sh` or `tools/capture.sh`; both delete
-  raw frames.
+  raw frames. To film several shot lists, use `tools/shoot.sh --together`, not a
+  loop.
+- To compare several fight changes, use `tools/balance.sh` with a `--try=` for
+  each, not a loop of `--set`.
 
 ## Code and git
 

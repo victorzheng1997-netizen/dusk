@@ -9,6 +9,10 @@
 #                                           game as it is. Repeat or separate
 #                                           with commas. Tables: battles,
 #                                           species, moves.
+#   tools/balance.sh --try=battles.pike.enemies.0.level=12 --try=battles.pike.enemies.0.level=13
+#                                           several changes at once, each with
+#                                           its own report. Takes what --set
+#                                           takes. Use this, not a loop.
 #   tools/balance.sh --moves=wick:lunge+ember_flick+kindle+black_flame
 #                                           bring these once they're learned,
 #                                           and compare with the usual four.
@@ -30,4 +34,7 @@
 set -eu
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 godot --headless --path "$repo/game" --import >/dev/null 2>&1 || true
+for arg in "$@"; do
+	case "$arg" in --try=*) exec python3 "$repo/tools/lib/balance_tries.py" "$@" ;; esac
+done
 exec godot --headless --no-header --path "$repo/game" --script res://tools/balance_sim.gd -- "--routes=$repo/tools/balance" "$@"

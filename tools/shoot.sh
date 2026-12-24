@@ -4,11 +4,15 @@
 # temporary file on exit, even on failure.
 #
 # Usage:
-#   tools/shoot.sh [--resolution=WxH] [--funeral|--prologue] <shot.json> [shot2.json ...] <out_dir>
+#   tools/shoot.sh [--together] [--resolution=WxH] [--funeral|--prologue] <shot.json> [shot2.json ...] <out_dir>
+#   --together films the shot lists side by side, each into <out_dir>/<its name>.
+#   At most three recordings run at once on this Mac, whoever started them.
+#   Any more wait their turn.
 #
 # Examples:
 #   tools/shoot.sh tools/shots/example_tobias.json build/tobias
 #   tools/shoot.sh shot_a.json shot_b.json build/batch
+#   tools/shoot.sh --together shot_a.json shot_b.json build/both
 set -e
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,13 +20,15 @@ repo="$(cd "$(dirname "$0")/.." && pwd)"
 
 start=""
 res="1920x1080"
+together=""
 while [ "$#" -gt 0 ]; do
 	case "$1" in
+		--together) together=1; shift ;;
 		--prologue) start=--dev-prologue; shift ;;
 		--funeral) start=--dev-funeral; shift ;;
 		--resolution=*) res="${1#--resolution=}"; shift ;;
 		-h|--help)
-			sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+			sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
 			exit 0
 			;;
 		*) break ;;
@@ -30,7 +36,7 @@ while [ "$#" -gt 0 ]; do
 done
 
 if [ "$#" -lt 2 ]; then
-	echo "usage: tools/shoot.sh [--resolution=WxH] <shot.json> [shot2.json ...] <out_dir>" >&2
+	echo "usage: tools/shoot.sh [--together] [--resolution=WxH] <shot.json> [shot2.json ...] <out_dir>" >&2
 	exit 2
 fi
 
@@ -49,6 +55,46 @@ ff="$(dusk_find_ffmpeg "$repo")"
 [ -n "$py" ] || { echo "shoot.sh: no python (run tools/setup.sh)" >&2; exit 1; }
 [ -n "$ff" ] || { echo "shoot.sh: no ffmpeg (run tools/setup.sh or set FFMPEG=...)" >&2; exit 1; }
 
+start_flag=""
+[ -z "$start" ] || start_flag="--${start#--dev-}"
+
+# Side by side: one ordinary run of this script for each shot list.
+if [ -n "$together" ]; then
+	logs="$(mktemp -d "${TMPDIR:-/tmp}/dusk-together.XXXXXX")"
+	pids=""
+	trap 'rm -rf "$logs"' EXIT
+	trap 'kill $pids 2>/dev/null || true; exit 130' INT TERM
+	names=""
+	for shot in "$@"; do
+		[ "$shot" != "$out_dir" ] || continue
+		name="$(basename "$shot" .json)"
+		case " $names " in
+			*" $name "*) echo "shoot.sh: two shot lists are called $name. Film them in one run without --together" >&2; exit 2 ;;
+		esac
+		[ -f "$shot" ] || { echo "shoot.sh: shot file not found: $shot" >&2; exit 1; }
+		names="$names $name"
+	done
+	for shot in "$@"; do
+		[ "$shot" != "$out_dir" ] || continue
+		name="$(basename "$shot" .json)"
+		"$repo/tools/shoot.sh" "--resolution=$res" $start_flag "$shot" "$out_dir/$name" >"$logs/$name" 2>&1 &
+		pids="$pids $!"
+	done
+	rc=0
+	for pid in $pids; do
+		wait "$pid" || rc=1
+	done
+	for name in $names; do
+		cat "$logs/$name"
+	done
+	exit "$rc"
+fi
+
+# Wait for one of this Mac's three turns to film.
+if [ -z "${DUSK_FILM_SLOT:-}" ]; then
+	exec "$py" "$repo/tools/lib/film_slot.py" "$repo/tools/shoot.sh" "--resolution=$res" $start_flag "$@"
+fi
+
 # A stalled shot records forever (~1 GB a minute of raw movie). Stop it
 # after 240 seconds a shot (a shot list's "max_seconds" for a long one), or
 # SHOOT_MAX_SECONDS if set, or 6 GB, whichever comes first.
@@ -64,7 +110,9 @@ mkdir -p "$out_dir"
 out_abs="$(cd "$out_dir" && pwd)"
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/dusk-shoot.XXXXXX")"
-trap 'rm -rf "$tmp"' EXIT INT TERM
+gpid=""
+trap '[ -z "$gpid" ] || kill "$gpid" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+trap 'exit 130' INT TERM
 
 # Resolve shot file(s) to absolute paths; merge into a single batch if >1.
 if [ "$shot_count" -eq 1 ]; then
@@ -116,6 +164,7 @@ while kill -0 "$gpid" 2>/dev/null; do
 	fi
 done
 wait "$gpid" 2>/dev/null || true
+gpid=""
 
 if [ ! -f "$report" ]; then
 	echo "shoot.sh: Godot did not write a shot report" >&2

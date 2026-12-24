@@ -33,6 +33,10 @@ SHOOT_ARGS="--dev-flags=fund_request,chapter_two_done,chapter_three_done,chapter
 
 # Multiple shots in one Godot launch (pays start-up once)
 tools/shoot.sh shot_a.json shot_b.json build/batch
+
+# Several shot lists side by side, each into its own folder. About twice as
+# fast as one after another.
+tools/shoot.sh --together tools/shots/cost_loft.json tools/shots/cost_practice.json build/check
 ```
 
 You can also run Godot directly in debug builds:

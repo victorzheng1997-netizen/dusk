@@ -2,6 +2,14 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Less waiting on tools | 24 December 2026
+
+Opus went through two weeks of agent history to see where time went, then timed each fix on a quiet M5 Max.
+
+- **Tests.** The check that Rook stays gender-neutral read the whole story again for every label. It now reads it once: 15.5 s to 0.01 s, and a full run from about 40 s to 29 s.
+- **Fights.** `tools/balance.sh` takes several `--try=` changes and runs them at once: four in 10 s, not 36 s, with the same reports.
+- **Filming.** `tools/shoot.sh --together` films shot lists side by side: three in 47 s, not 99 s. A clip can vary by a frame or two between takes, filmed together or alone. At most three `shoot.sh` recordings run at once, whichever agent started them. Stopping one now closes its copy of the game.
+
 ## A Windows version, and downloads for friends | 22 December 2026
 
 Both versions are on the [releases page](https://github.com/victorzheng1997-netizen/dusk/releases) as Beta 2, and the README links to the newest.

@@ -13,6 +13,8 @@ Use it when you add or change a fight, a move or a creature:
    change from the game as it is. Check the fights after it too.
    `--moves=wick:lunge+ember_flick+kindle+black_flame` tries a set of moves
    instead. Anything not learned yet is filled from the usual four.
+   To compare several changes, give each its own `--try=` in one command.
+   They run at once, about four times as fast as a loop of `--set`.
 4. Edit the file in `game/data` once Vic agrees, then run `tools/dev.sh`.
 
 ## Reading it

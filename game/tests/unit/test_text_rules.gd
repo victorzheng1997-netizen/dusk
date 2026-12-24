@@ -129,8 +129,9 @@ func test_required_labels_exist():
 
 func test_rook_gender_neutral():
 	var re := RegEx.create_from_string("(?i)\\b(he|she|him|her|his|hers|himself|herself)\\b")
-	for label in _merged():
-		for c in _merged()[label]:
+	var nodes := _merged()
+	for label in nodes:
+		for c in nodes[label]:
 			if c.op != "line" and c.op != "narr":
 				continue
 			var t: String = c.text
