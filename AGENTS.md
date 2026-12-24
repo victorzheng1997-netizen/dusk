@@ -50,9 +50,9 @@ to every agent. Who has done what is in the credits in `README.md`.
 
 ## Code and git
 
-- Use `main` for day-to-day development. When Vic asks for a push, commit
-  and push the requested work to `origin/main` unless Vic names another branch.
-  Only commit or push when the task calls for it.
+- Use `main` for day-to-day development. When Vic approves
+  finished work, commit and push it to `origin/main` without asking again,
+  unless Vic names another branch. Don't push work Vic hasn't approved.
 - Check the working tree and fetch the latest changes before starting.
   Coordinate overlapping edits with other agents and stage only your files.
   Run the tests before pushing. If the remote advances, integrate those
