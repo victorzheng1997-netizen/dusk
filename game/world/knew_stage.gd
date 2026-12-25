@@ -79,11 +79,9 @@ static func after_dialogue(room: Harbour, label: String) -> void:
 		if kit:
 			_place(kit, Vector3(7.78, 0, -1.5), "left")
 		_place(room.rook, Vector3(6.54, 0, -1.43), "right")
-		if room.wick:
-			_place(room.wick, Vector3(5.6, 0, -1.25), "right")
-		if room.rig:
-			room.rig.release(Vector3(6.54, 0, -1.43))
-	if room.wick and label in ["knew_letter", "knew_croft", "knew_grace", "knew_walk"]:
+		_place(room.wick, Vector3(5.6, 0, -1.25), "right")
+		room.rig.release(Vector3(6.54, 0, -1.43))
+	if label in ["knew_letter", "knew_croft", "knew_grace", "knew_walk"]:
 		room.wick.input_override = null
 	setup(room)
 
@@ -128,26 +126,17 @@ static func pose(room: Harbour, cue: String) -> bool:
 
 
 static func _setup_cannery(room: Harbour, s: GameStateData) -> void:
-	var croft_here := _croft_phase(s) or _walk_phase(s)
-	var croft := room.find_npc("knew_croft")
-	if croft_here:
-		croft = _ensure_croft(room)
-		_place(croft, CROFT_AT, "left")
-		croft.set_present(true)
-	elif croft:
-		croft.set_present(false)
+	var interview := _croft_phase(s)
+	if not interview and not _walk_phase(s):
 		return
-	else:
-		return
+	var croft := _ensure_croft(room)
+	_place(croft, CROFT_AT, "left")
+	croft.set_present(true)
 	var stage := _ensure_stage(room)
 	_prop(stage, "GateLatch", "ward_latch", Vector3(0.0, 0.88, -0.02))
-	if _croft_phase(s):
-		var kit := room.find_npc("paper_kit")
-		if kit and kit.visible:
-			_place(kit, Vector3(-2.1, 0, 0.32), "right")
-		else:
-			_person_prop(stage, "StageKit", "kit", Vector3(-2.1, 0, 0.32), false)
-	elif _walk_phase(s):
+	if interview:
+		_person_prop(stage, "StageKit", "kit", Vector3(-2.1, 0, 0.32), false)
+	else:
 		_person_prop(stage, "StageGrace", "grace", Vector3(-1.35, 0, 0.88), false)
 
 
@@ -175,22 +164,20 @@ static func _setup_kennels(room: Harbour, s: GameStateData) -> void:
 # --- Helpers ----------------------------------------------------------------
 
 
-static func _clear_stage(room: Harbour) -> void:
-	var world := room.get_node_or_null("World")
-	if world == null:
-		return
-	var old := world.get_node_or_null(STAGE_NODE)
+static func _clear_stage(room: Harbour, node_name := STAGE_NODE) -> void:
+	var world := room.get_node("World")
+	var old := world.get_node_or_null(node_name)
 	if old:
 		world.remove_child(old)
 		old.free()
 
 
-static func _ensure_stage(room: Harbour) -> Node3D:
+static func _ensure_stage(room: Harbour, node_name := STAGE_NODE) -> Node3D:
 	var world := room.get_node("World")
-	var stage := world.get_node_or_null(STAGE_NODE) as Node3D
+	var stage := world.get_node_or_null(node_name) as Node3D
 	if stage == null:
 		stage = Node3D.new()
-		stage.name = STAGE_NODE
+		stage.name = node_name
 		world.add_child(stage)
 	return stage
 
@@ -198,8 +185,8 @@ static func _ensure_stage(room: Harbour) -> Node3D:
 static func _ensure_croft(room: Harbour) -> Npc:
 	var croft := room.find_npc("knew_croft")
 	if croft == null:
-		room.chapter_two._add_person("Croft", "knew_croft", "croft", CROFT_AT, "left").set_meta("speaker", "croft")
-		croft = room.find_npc("knew_croft")
+		croft = room.chapter_two._add_person("Croft", "knew_croft", "croft", CROFT_AT, "left")
+		croft.set_meta("speaker", "croft")
 	return croft
 
 
@@ -312,9 +299,7 @@ static func _place(actor: Walker, at: Vector3, direction: String) -> void:
 
 
 static func _hold_wick(room: Harbour, at: Vector3, direction: String, pose_name: String) -> void:
-	if room.wick == null:
-		return
-	if room.acting and not room.acting._original.has(room.wick):
+	if not room.acting._original.has(room.wick):
 		room.acting._original[room.wick] = room.wick.facing
 	room.wick.input_override = Vector2.ZERO
 	_place(room.wick, at, direction)
@@ -322,10 +307,7 @@ static func _hold_wick(room: Harbour, at: Vector3, direction: String, pose_name:
 
 
 static func _frame(room: Harbour, aim: Vector3, pitch: float, fov: float, cut: bool) -> void:
-	if room.rig == null:
-		return
-	if room.acting:
-		room.acting._framed = true
+	room.acting._framed = true
 	if cut:
 		room.rig.cut_story(aim, pitch, fov)
 	else:

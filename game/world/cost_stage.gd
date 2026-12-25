@@ -57,8 +57,6 @@ static func setup(room: Harbour) -> void:
 
 
 static func before_dialogue(room: Harbour, label: String) -> void:
-	if not label.begins_with("cost_"):
-		return
 	match [room.map_id, label]:
 		["kennels", "cost_offer"], ["kennels", "cost_tell"], ["kennels", "cost_manifest"], ["kennels", "cost_choice"], ["kennels", "cost_kit"]:
 			var kit := _find_frames(room, "kit")
@@ -134,15 +132,11 @@ static func battle_view(room: Harbour, fighting: bool) -> void:
 	Knew._frame(room, aim, 26.0, 19.0, true)
 
 
-static func after_dialogue(room: Harbour, label: String) -> void:
-	if not label.begins_with("cost_"):
-		return
+static func after_dialogue(room: Harbour, _label: String) -> void:
 	_close_ending(room)
-	if room.wick:
-		room.wick.input_override = null
-		room.wick.set_pose("")
-	if room.rig:
-		room.rig.release(room.rook.global_position)
+	room.wick.input_override = null
+	room.wick.set_pose("")
+	room.rig.release(room.rook.global_position)
 	setup(room)
 
 
@@ -202,7 +196,7 @@ static func pose(room: Harbour, cue: String) -> bool:
 				var from := at + (Vector3(2.1, 0, -0.3) if i == 0 else Vector3.ZERO)
 				var officer := Knew._person_prop(stage, "Officer%d" % i, "driver" if i == 0 else "pike", from, true)
 				if i == 0:
-					Knew.walk_prop(officer.create_tween(), officer.get_child(0), officer, "driver", at, 0.8)
+					Knew.walk_prop(officer.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS), officer.get_child(0), officer, "driver", at, 0.8)
 				else:
 					var uniform := officer.get_child(0) as Sprite3D
 					uniform.texture = preload("res://art/world/chars/pike/idle_up_0.png")
@@ -223,8 +217,7 @@ static func pose(room: Harbour, cue: String) -> bool:
 		"ticket":
 			_hold(room, "cost_joss", "ticket")
 			var diary := _prop(_ensure_stage(room), "Diary", "cannery_ledger", JOSS_AT + Vector3(0, 0.79, 0.12))
-			if diary:
-				diary.scale = Vector3.ONE * 0.39
+			diary.scale = Vector3.ONE * 0.39
 		"joss_turn":
 			var diary := room.get_node_or_null("World/CostStage/Diary")
 			if diary:
@@ -259,8 +252,6 @@ static func pose(room: Harbour, cue: String) -> bool:
 			var beast := _find_frames(room, "rivetusk")
 			if beast:
 				beast.set_pose("")
-		"return":
-			after_dialogue(room, "cost_return")
 		_:
 			return false
 	return true
@@ -367,11 +358,7 @@ static func _find_frames(room: Harbour, frames: String) -> Npc:
 	return null
 
 
-## Skips a missing prop instead of failing the scene.
 static func _prop(parent: Node3D, node_name: String, key: String, at: Vector3) -> Sprite3D:
-	if not ResourceLoader.exists("res://art/world/props/%s.png" % key):
-		push_warning("CostStage: no prop %s" % key)
-		return null
 	var old := parent.get_node_or_null(node_name)
 	if old:
 		parent.remove_child(old)
@@ -386,18 +373,8 @@ static func _hold(room: Harbour, label: String, frame: String) -> void:
 
 
 static func _ensure_stage(room: Harbour) -> Node3D:
-	var world := room.get_node("World")
-	var stage := world.get_node_or_null(STAGE_NODE) as Node3D
-	if stage == null:
-		stage = Node3D.new()
-		stage.name = STAGE_NODE
-		world.add_child(stage)
-	return stage
+	return Knew._ensure_stage(room, STAGE_NODE)
 
 
 static func _clear_props(room: Harbour) -> void:
-	var world := room.get_node_or_null("World")
-	var old := world.get_node_or_null(STAGE_NODE) if world else null
-	if old:
-		world.remove_child(old)
-		old.free()
+	Knew._clear_stage(room, STAGE_NODE)

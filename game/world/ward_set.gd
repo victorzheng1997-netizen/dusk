@@ -6,16 +6,6 @@ extends "res://world/paper_fixtures.gd"
 ## Camera reference: from +Z facing -Z at 25 degrees pitch, about 10 m wide,
 ## main cast at z 0.5. The yard gate at x -3.4, z 0.4 and the bend outside
 ## belong to the stage script, so nothing here stands in x -4 to -3.
-##
-## API for staging:
-##   build()                      idempotent; call once after creating the node
-##   stair_point(t)               a spot on the stair centreline, 0 foot to 1 landing
-##   ring_bell(strength)          the WardBell pivot swings and settles
-##   set_pen_open(open, seconds)  PenGate swings on its hinge (starts open)
-##   drip(at, from_y)             one drop falls to `at` and rings out
-##   sun_block                    shadow-only roof and walls that keep the map's
-##                                sun out of the ward; hide it for a sunlit test
-##   STAIR_FOOT, LANDING, PEN, PEN_FRONT, BELL_AT, HALFWAY are local points.
 
 const WET := preload("res://world/shaders/wet_stone.gdshader")
 const Calls := preload("res://prologue/call_sounds.gd")
@@ -27,11 +17,7 @@ const STEPS := 12
 const RISE := 0.2
 const RUN := (5.0 - 1.0) / 12.0
 const STAIR_WIDTH := 1.1
-## Halfway down: the step where Croft first sees the pens.
-const HALFWAY := Vector3(2.83, 1.2, -1.25)
 const PEN := Vector3(-1.5, 0.0, -2.35)
-## Where someone stands to look into the open pen.
-const PEN_FRONT := Vector3(-1.5, 0.0, -0.95)
 const PEN_FRONT_Z := -1.3
 const PEN_OPEN := 1.2
 const BELL_AT := Vector3(4.55, 3.64, -3.12)
@@ -39,9 +25,7 @@ const RETURN_X := 7.6
 const IRON := "434852"
 
 var bell: Node3D
-var pen_gate: Node3D
 var lantern: Node3D
-var sun_block: Node3D
 ## Looping ambient drips sound only once the cast is inside the ward.
 var audio_active := false
 var _bell_energy := 0.0
@@ -50,18 +34,13 @@ var _bell_player: AudioStreamPlayer3D
 var _drip_players: Array[AudioStreamPlayer3D] = []
 var _drip_clips: Array[AudioStreamWAV] = []
 var _drip_next := 0
-var _sway: Array[Node3D] = []
 var _drips: Array[Dictionary] = []
 var _wet_floors: Array = []
 var _t := 0.0
-var _gate_tween: Tween
 
 
 func build() -> void:
-	if get_child_count() > 0:
-		return
 	scenery = self
-	set_notify_transform(true)
 	_floor()
 	_walls()
 	_upper_floor()
@@ -70,7 +49,6 @@ func build() -> void:
 	_pen()
 	_clutter()
 	_lights()
-	_sun_block()
 	_build_audio()
 	_drips_loop()
 	_update_wet()
@@ -102,49 +80,20 @@ func _build_audio() -> void:
 
 func stop_audio() -> void:
 	audio_active = false
-	if is_instance_valid(_bell_player):
-		_bell_player.stop()
+	_bell_player.stop()
 	for p in _drip_players:
-		if is_instance_valid(p):
-			p.stop()
-
-
-func _exit_tree() -> void:
-	stop_audio()
+		p.stop()
 
 
 # --- Staging API ------------------------------------------------------------
 
 
-func stair_point(t: float) -> Vector3:
-	t = clampf(t, 0.0, 1.0)
-	var x := lerpf(STAIR_FOOT.x, LANDING.x, t)
-	if t <= 0.0:
-		return STAIR_FOOT
-	var step := clampi(int((x - STAIR_FOOT.x) / RUN), 0, STEPS - 1)
-	return Vector3(x, (step + 1) * RISE, STAIR_FOOT.z)
-
-
 func ring_bell(strength := 1.0) -> void:
 	_bell_energy = clampf(maxf(_bell_energy, strength), 0.0, 1.5)
 	_bell_t = 0.0
-	if is_instance_valid(_bell_player) and is_inside_tree():
+	if is_inside_tree():
 		_bell_player.volume_db = 8.0 + linear_to_db(clampf(strength, 0.2, 1.2))
 		_bell_player.play()
-
-
-func set_pen_open(open: bool, seconds := 0.0) -> void:
-	if pen_gate == null:
-		return
-	var angle := PEN_OPEN if open else 0.0
-	if _gate_tween:
-		_gate_tween.kill()
-	if seconds <= 0.0 or not is_inside_tree():
-		pen_gate.rotation.y = angle
-		return
-	_gate_tween = create_tween()
-	_gate_tween.tween_property(pen_gate, "rotation:y", angle, seconds) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func drip(at: Vector3, from_y := LANDING.y - 0.1) -> void:
@@ -341,8 +290,8 @@ func _pen() -> void:
 		_box(Vector3(bx, 0.84, PEN_FRONT_Z), Vector3(0.035, 1.52, 0.035), "rock", IRON)
 		bx += 0.13
 	_box(Vector3(panel_end, 0.84, PEN_FRONT_Z), Vector3(0.07, 1.68, 0.07), "rock", IRON)
-	# The gate leaf swings on its hinge. It stands open.
-	pen_gate = Node3D.new()
+	# The gate stands open.
+	var pen_gate := Node3D.new()
 	pen_gate.name = "PenGate"
 	pen_gate.position = Vector3(hinge, 0, PEN_FRONT_Z)
 	add_child(pen_gate)
@@ -400,26 +349,12 @@ func _lights() -> void:
 	_high_window(-1.5, 3.0, 0.85)
 	_high_window(2.9, 3.25, 0.65)
 	# A hurricane lantern hangs from the beam over the aisle by the pen.
-	lantern = Node3D.new()
-	lantern.name = "AisleLantern"
-	lantern.position = Vector3(0.25, 4.84, -1.66)
-	add_child(lantern)
-	var chain := _box(Vector3(0, -0.36, 0), Vector3(0.02, 0.72, 0.02), "rock", "2c2f36")
-	chain.reparent(lantern, false)
 	var glass := _hanging_sprite("props/lantern_hanging")
 	glass.position.y = -0.72
-	glass.shaded = false
 	glass.modulate = Color(1.25, 1.12, 0.95)
-	lantern.add_child(glass)
-	var flame := _light(Vector3.ZERO, "ffb062", 2.3, 5.6, true)
-	flame.name = "AisleLanternLight"
-	flame.reparent(lantern, false)
-	flame.position = Vector3(0, -1.72, 0.06)
-	flame.set_meta("preset_shadow", true)
-	flame.shadow_enabled = Game.options.graphics != "low"
-	flame.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
-	flame.shadow_bias = 0.05
-	_sway.append(lantern)
+	lantern = _hanging_lantern("AisleLantern", Vector3(0.25, 4.84, -1.66), glass, Vector3(0, -1.72, 0.06), 2.3, 5.6)
+	var chain := _box(Vector3(0, -0.36, 0), Vector3(0.02, 0.72, 0.02), "rock", "2c2f36")
+	chain.reparent(lantern, false)
 	# Storm lantern on the newel post.
 	var storm := _prop("storm_lantern", STAIR_FOOT.x - 0.04, 1.31, STAIR_FOOT.z + STAIR_WIDTH / 2.0 + 0.06)
 	storm.shaded = false
@@ -449,23 +384,6 @@ func _high_window(x: float, y: float, dim: float) -> void:
 	haze.dim = dim
 
 
-## The ward is under the cannery. Invisible slabs shade it from the map's
-## sun so only the windows, lamps and the open gate light it.
-func _sun_block() -> void:
-	sun_block = Node3D.new()
-	sun_block.name = "SunBlock"
-	add_child(sun_block)
-	var slabs := [
-		[Vector3(2.4, 8.6, 0.0), Vector3(11.0, 0.4, 7.6)],
-		[Vector3(2.4, 4.3, 3.7), Vector3(11.0, 8.6, 0.3)],
-		[Vector3(RETURN_X + 0.45, 4.3, 0.0), Vector3(0.3, 8.6, 7.6)],
-	]
-	for slab in slabs:
-		var block := _box(slab[0], slab[1], "rock", "000000")
-		block.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		block.reparent(sun_block, false)
-
-
 # --- Water ------------------------------------------------------------------
 
 
@@ -485,7 +403,7 @@ func _wet(block: MeshInstance3D, lamps: Array) -> void:
 	_wet_floors.append([sheen, lamps])
 
 
-## The wet-stone shader works in world space. Move the reflections with the set.
+## The wet-stone shader works in world space. Place reflections after building the set.
 func _update_wet() -> void:
 	var origin := global_position if is_inside_tree() else position
 	for entry in _wet_floors:
@@ -497,11 +415,6 @@ func _update_wet() -> void:
 		var sheen: ShaderMaterial = entry[0]
 		sheen.set_shader_parameter("source_count", count)
 		sheen.set_shader_parameter("sources", sources)
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_TRANSFORM_CHANGED:
-		_update_wet()
 
 
 func _drips_loop() -> void:
@@ -582,8 +495,7 @@ func _step_drip(d: Dictionary, delta: float) -> bool:
 
 func _process(delta: float) -> void:
 	_t += delta
-	for i in _sway.size():
-		_sway[i].rotation.z = 0.03 * sin(_t * 1.1 + i * 1.7)
+	lantern.rotation.z = 0.03 * sin(_t * 1.1)
 	if bell:
 		if _bell_energy > 0.002:
 			_bell_t += delta

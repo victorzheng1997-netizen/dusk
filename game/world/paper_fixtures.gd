@@ -101,10 +101,29 @@ func _lamp(x: float, y: float, z: float, power := 3.4, fixture := "cottage_lamp"
 	lamp.shaded = false
 	lamp.modulate = Color(1.8,1.45,1)
 	var key := _light(Vector3(x,y+0.42,z+0.16), "ffb260", power, 5.4, true)
-	key.set_meta("preset_shadow", true)
-	key.shadow_enabled = Game.options.graphics != "low"
-	key.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
-	key.shadow_bias = 0.05
+	_cast_shadow(key)
+
+
+func _cast_shadow(light: OmniLight3D) -> void:
+	light.set_meta("preset_shadow", true)
+	light.shadow_enabled = Game.options.graphics != "low"
+	light.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+	light.shadow_bias = 0.05
+
+
+func _hanging_lantern(id: String, at: Vector3, glass: Sprite3D, offset: Vector3, power: float, reach: float) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = id
+	pivot.position = at
+	scenery.add_child(pivot)
+	glass.shaded = false
+	pivot.add_child(glass)
+	var flame := _light(Vector3.ZERO, "ffb062", power, reach, true)
+	flame.name = id + "Light"
+	flame.reparent(pivot, false)
+	flame.position = offset
+	_cast_shadow(flame)
+	return pivot
 
 
 func _window(x: float, z: float, day := true, dim := 1.0, inland := false) -> void:

@@ -1,9 +1,6 @@
 extends Node3D
-## Visual-only character blocking and animations for the Chapter 6 lower ward
-## cutaway: both the Croft interview (walk = false) and Grace's walk to the
-## yard gate (walk = true). Local space has y = 0 floor, camera from +Z at
-## pitch 25 looking -Z, gate at x = -3.4 (z = -0.6..1.65), stairs foot at
-## (1.0, 0, -1.25) ascending right, pen at (-1.5, 0, -2.35).
+## Cast and movement for the ward and both Chapter 7 endings.
+## Only the ward supplies foley. Grace's walk stays outside the yard gate.
 
 const FOOT_Y := -8.0 / WorldScale.TEXELS_PER_METRE
 const WALK_STEP_S := 1.0 / Walker.WALK_FPS
@@ -14,7 +11,6 @@ var _sprites := {}
 var _materials := {}
 var _tweens: Array[Tween] = []
 var _props := {}
-var _walk_mode := false
 var _settling := false
 var _wick_light: OmniLight3D
 var _wick_idle := ""
@@ -24,18 +20,12 @@ var _tex_cache := {}
 
 
 func build(walk: bool) -> void:
-	settle()
-	_clear()
-	_walk_mode = walk
-	_wick_idle = ""
-	_elapsed = 0.0
+	_spawn_actor("croft", Vector3(-2.6, 0.0, 0.45), true)
 	if walk:
-		_spawn_actor("croft", Vector3(-2.6, 0.0, 0.45), true)
 		_spawn_actor("grace", Vector3(-4.68, 0.0, 0.48), false)
 		_spawn_actor("rook", Vector3(-5.61, 0.0, 0.62), false)
 		_spawn_actor("wick", Vector3(-5.11, 0.0, 0.96), false)
 	else:
-		_spawn_actor("croft", Vector3(-2.6, 0.0, 0.45), true)
 		_spawn_actor("rook", Vector3(-5.16, 0.0, 1.21), false)
 		_spawn_actor("kit", Vector3(-5.96, 0.0, 0.39), false)
 		_spawn_actor("wick", Vector3(-5.81, 0.0, 1.64), false)
@@ -47,76 +37,59 @@ func settle() -> void:
 	_tweens.clear()
 	_settling = true
 	for t in active:
-		if is_instance_valid(t) and t.is_valid():
+		if t.is_valid():
 			t.custom_step(60.0)
 			t.kill()
 	_settling = false
 	for id in actors:
 		var holder: Node3D = actors[id]
-		if is_instance_valid(holder):
-			holder.position.y = 0.0
-			holder.reset_physics_interpolation()
-		var sp: Sprite3D = _sprites.get(id)
-		if is_instance_valid(sp):
-			sp.position.y = FOOT_Y
-			sp.reset_physics_interpolation()
-	for k in _props:
-		var p: Sprite3D = _props[k]
-		if is_instance_valid(p):
-			p.reset_physics_interpolation()
+		holder.position.y = 0.0
+		holder.reset_physics_interpolation()
+		var sp: Sprite3D = _sprites[id]
+		sp.position.y = FOOT_Y
+		sp.reset_physics_interpolation()
+	for prop in _props.values():
+		prop.reset_physics_interpolation()
 
 
 func cue(id: String) -> void:
-	if actors.is_empty():
-		return
-	settle()
 	match id:
 		"enter":
-			if not _walk_mode:
-				_cue_enter()
+			_cue_enter()
 		"bell":
 			_cue_bell()
 		"stairs":
-			if not _walk_mode:
-				_cue_stairs()
+			_cue_stairs()
 		"papers":
-			if not _walk_mode:
-				_cue_papers()
+			_cue_papers()
 		"account":
-			if not _walk_mode:
-				_cue_account()
+			_cue_account()
 		"point":
-			if not _walk_mode:
-				_cue_point()
+			_cue_point()
 		"bow":
 			_set_frame("croft", "pose_bow", true)
 		"listen":
 			_set_frame("croft", "idle_right_0", true)
 		"bend":
-			if _walk_mode:
-				_cue_bend()
+			_cue_bend()
 		"glasses":
-			if _walk_mode:
-				_cue_glasses()
+			_cue_glasses()
 		"gate":
-			if _walk_mode:
-				_cue_gate()
+			_cue_gate()
 		"rest":
 			_cue_rest()
 		"map":
-			if _walk_mode:
-				_cue_map()
+			_cue_map()
 		"mark":
-			if _walk_mode:
-				_cue_mark()
+			_cue_mark()
 
 
 func _process(delta: float) -> void:
 	for i in range(_tweens.size() - 1, -1, -1):
 		var t := _tweens[i]
-		if not is_instance_valid(t) or not t.is_valid():
+		if not t.is_valid():
 			_tweens.remove_at(i)
-	if _wick_idle == "" or not _tweens.is_empty() or not _sprites.has("wick"):
+	if _wick_idle == "" or not _tweens.is_empty():
 		return
 	_elapsed += delta
 	if _wick_idle == "sit":
@@ -131,9 +104,9 @@ func _process(delta: float) -> void:
 func _cue_enter() -> void:
 	_hide_props()
 	_wick_idle = ""
-	_step_walk("croft", Vector3(1.45, 0.0, 0.42), 1.05, false, "idle_right_0", true, 0.0, "stone", -2.0)
+	_step_walk("croft", Vector3(1.45, 0.0, 0.42), 1.05, false, "idle_right_0", true, 0.0, -2.0)
 	_walk_actor("rook", Vector3(-0.35, 0.0, 0.52), 1.18, "idle_right_0", false, 0.12, -1.0)
-	_step_walk("kit", Vector3(-1.35, 0.0, 0.28), 1.24, false, "idle_right_0", false, 0.22, "stone", -5.0, false)
+	_step_walk("kit", Vector3(-1.35, 0.0, 0.28), 1.24, false, "idle_right_0", false, 0.22, -5.0, false)
 	_walk_actor("wick", Vector3(-1.05, 0.0, 0.86), 1.2, "idle_right_0", false, 0.2, -2.5)
 
 
@@ -152,16 +125,15 @@ func _cue_bell() -> void:
 	w.tween_interval(0.45)
 	w.tween_callback(_set_frame.bind("wick", "pose_listen", false))
 	_set_frame("rook", "pose_ready", false)
-	if actors.has("kit"):
-		_set_frame("kit", "idle_right_0", false)
+	_set_frame("kit", "idle_right_0", false)
 
 
 func _cue_stairs() -> void:
 	_hide_props()
 	_wick_idle = ""
-	_step_walk("croft", Vector3(0.41, 0.0, -0.52), 0.72, false, "idle_right_0", true, 0.0, "stone", -2.5)
+	_step_walk("croft", Vector3(0.41, 0.0, -0.52), 0.72, false, "idle_right_0", true, 0.0, -2.5)
 	_walk_actor("rook", Vector3(-0.42, 0.0, 0.04), 0.78, "idle_right_0", false, 0.08, -1.5)
-	_step_walk("kit", Vector3(-1.98, 0.0, -0.32), 0.82, false, "idle_right_0", false, 0.16, "stone", -5.0, false)
+	_step_walk("kit", Vector3(-1.98, 0.0, -0.32), 0.82, false, "idle_right_0", false, 0.16, -5.0, false)
 	_walk_actor("wick", Vector3(-1.29, 0.0, 0.19), 0.8, "idle_right_0", false, 0.14, -3.0)
 
 
@@ -180,13 +152,11 @@ func _cue_papers() -> void:
 	t.tween_property(paper, "position", croft.position + Vector3(-0.34, 0.78, 0.1), 0.32).set_trans(Tween.TRANS_SINE)
 	t.tween_callback(paper.hide)
 	t.tween_callback(_set_frame.bind("croft", "pose_read", true))
-	if actors.has("kit"):
-		t.tween_callback(_set_frame.bind("kit", "idle_right_0", false))
+	t.tween_callback(_set_frame.bind("kit", "idle_right_0", false))
 	t.tween_callback(_set_frame.bind("rook", "pose_ready", false))
 	t.tween_property(rook, "position", start_pos, 0.22).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(0.18)
-	if actors.has("kit"):
-		_set_frame("kit", "pose_take", false)
+	_set_frame("kit", "pose_take", false)
 
 
 func _cue_account() -> void:
@@ -204,8 +174,7 @@ func _cue_account() -> void:
 		_wick_idle = "sit"
 		_elapsed = 0.5
 		_set_frame("wick", "pose_sit", false))
-	if actors.has("kit"):
-		_set_frame("kit", "idle_right_0", false)
+	_set_frame("kit", "idle_right_0", false)
 	var cs: Sprite3D = _sprites.croft
 	var ct := _new_tween()
 	ct.tween_property(cs, "position:y", FOOT_Y - 0.02, 0.18).set_trans(Tween.TRANS_SINE)
@@ -228,10 +197,9 @@ func _cue_point() -> void:
 	rt.tween_callback(_set_frame.bind("rook", "pose_turn", true))
 	rt.tween_interval(0.18)
 	rt.tween_callback(_set_frame.bind("rook", "idle_right_0", true))
-	if actors.has("kit"):
-		var kt := _new_tween()
-		kt.tween_interval(0.18)
-		kt.tween_callback(_set_frame.bind("kit", "idle_right_0", true))
+	var kt := _new_tween()
+	kt.tween_interval(0.18)
+	kt.tween_callback(_set_frame.bind("kit", "idle_right_0", true))
 	var wt := _new_tween()
 	wt.tween_interval(0.16)
 	wt.tween_callback(func():
@@ -249,7 +217,7 @@ func _cue_bend() -> void:
 	_hide_props()
 	_wick_idle = ""
 	var linked := Game.state.has_flag("knew_arm")
-	_step_walk("grace", Vector3(-4.38, 0.0, 0.45), 0.42, false, "pose_look", true, 0.0, "stone", -4.0)
+	_step_walk("grace", Vector3(-4.38, 0.0, 0.45), 0.42, false, "pose_look", true, 0.0, -4.0)
 	_walk_actor("rook", Vector3(-5.39, 0.0, 0.62), 0.42 if linked else 0.34, "idle_right_0", false, 0.0 if linked else 0.06, -2.5)
 	_walk_actor("wick", Vector3(-5.91, 0.0, 1.17), 0.36, "pose_listen", false, 0.08, -3.5)
 	_set_frame("croft", "idle_right_0", true)
@@ -281,15 +249,15 @@ func _cue_gate() -> void:
 	var linked := Game.state.has_flag("knew_arm")
 	# Grace leads only to the outside of the gatepost (x = -3.4), never enters.
 	# All steps settle well inside the 1300 ms beat before Croft says "Here."
-	_step_walk("grace", Vector3(-3.99, 0.0, 0.45), 0.64, false, "idle_right_0", false, 0.0, "stone", -4.0)
+	_step_walk("grace", Vector3(-3.99, 0.0, 0.45), 0.64, false, "idle_right_0", false, 0.0, -4.0)
 	_walk_actor("rook", Vector3(-5.07, 0.0, 0.58), 0.64 if linked else 0.56, "idle_right_0", false, 0.0 if linked else 0.12, -2.5)
 	_walk_actor("wick", Vector3(-4.43, 0.0, 1.22), 0.58, "idle_right_0", false, 0.12, -3.5)
-	_step_walk("croft", Vector3(-2.39, 0.0, 0.45), 0.48, true, "idle_right_0", true, 0.08, "stone", -3.0)
+	_step_walk("croft", Vector3(-2.39, 0.0, 0.45), 0.48, true, "idle_right_0", true, 0.08, -3.0)
 
 
 func _cue_rest() -> void:
 	_wick_idle = ""
-	var target := Vector3(-4.67, 0.0, 1.44) if _walk_mode else Vector3(-0.68, 0.0, 0.32)
+	var target := Vector3(-4.67, 0.0, 1.44)
 	_walk_actor("wick", target, 0.55, "pose_lower", false, 0.0, -4.0)
 	var t := _new_tween()
 	t.tween_interval(0.68)
@@ -352,14 +320,14 @@ func _cue_mark() -> void:
 # --- Movement and actor helpers ---------------------------------------------
 
 
-func _play_step(id: String, surface := "stone", gain_db := 0.0) -> void:
+func _play_step(id: String, gain_db := 0.0) -> void:
 	if _settling or foley == null or foley.active_voices() >= 4:
 		return
-	var cue := "paw" if id == "wick" else ("step_wood" if surface == "wood" else "step_stone")
+	var cue := "paw" if id == "wick" else "step_stone"
 	foley.play_cue(cue, gain_db)
 
 
-func _walk_actor(id: String, to: Vector3, dur: float, end_frame: String, end_flip: bool, delay := 0.0, step_db := -1.5, play_steps := true) -> void:
+func _walk_actor(id: String, to: Vector3, dur: float, end_frame: String, end_flip: bool, delay := 0.0, step_db := -1.5) -> void:
 	var holder: Node3D = actors[id]
 	var delta := to - holder.position
 	if delta.length() < 0.02:
@@ -381,13 +349,13 @@ func _walk_actor(id: String, to: Vector3, dur: float, end_frame: String, end_fli
 		anim.tween_interval(delay)
 	for i in steps:
 		anim.tween_callback(_set_frame.bind(id, "walk_%s_%d" % [dir, i % 4], walk_flip))
-		if play_steps and i % 2 == 0:
-			anim.tween_callback(_play_step.bind(id, "stone", step_db))
+		if foley and i % 2 == 0:
+			anim.tween_callback(_play_step.bind(id, step_db))
 		anim.tween_interval(dt)
 	anim.tween_callback(_set_frame.bind(id, end_frame, end_flip))
 
 
-func _step_walk(id: String, to: Vector3, dur: float, walk_flip: bool, end_frame: String, end_flip: bool, delay := 0.0, surface := "stone", step_db := -2.0, play_steps := true) -> void:
+func _step_walk(id: String, to: Vector3, dur: float, walk_flip: bool, end_frame: String, end_flip: bool, delay := 0.0, step_db := -2.0, play_steps := true) -> void:
 	var holder: Node3D = actors[id]
 	var sp: Sprite3D = _sprites[id]
 	var move := _new_tween()
@@ -408,8 +376,8 @@ func _step_walk(id: String, to: Vector3, dur: float, walk_flip: bool, end_frame:
 			passing = "walk_right_%d" % (i % 2 * 2 + 1)
 		bob.tween_property(sp, "position:y", FOOT_Y + 0.025, half).set_trans(Tween.TRANS_SINE)
 		bob.tween_callback(_set_frame.bind(id, passing, walk_flip))
-		if play_steps:
-			bob.tween_callback(_play_step.bind(id, surface, step_db))
+		if foley and play_steps:
+			bob.tween_callback(_play_step.bind(id, step_db))
 		bob.tween_property(sp, "position:y", FOOT_Y, half).set_trans(Tween.TRANS_SINE)
 	bob.tween_callback(_set_frame.bind(id, end_frame, end_flip))
 
@@ -441,14 +409,13 @@ func _spawn_actor(id: String, at: Vector3, flip_h: bool) -> void:
 		_wick_light.light_energy = 0.46
 		_wick_light.omni_range = 1.9
 		_wick_light.light_cull_mask = 1
+		_wick_light.set_meta("preset_shadow", true)
 		_wick_light.shadow_enabled = Game.options.graphics != "low"
 		holder.add_child(_wick_light)
 		_update_wick_flame("idle_right_0", flip_h)
 
 
 func _set_frame(id: String, frame: String, flip_h: bool) -> void:
-	if not _sprites.has(id):
-		return
 	var sp: Sprite3D = _sprites[id]
 	var tex := _tex("chars/%s/%s" % [id, frame])
 	sp.flip_h = flip_h
@@ -473,8 +440,7 @@ func _update_wick_flame(frame: String, flip_h: bool) -> void:
 			var row: Array = Follower.FLAME_TEXELS.get(dir, Follower.FLAME_TEXELS.right)
 			texel = row[clampi(idx, 0, row.size() - 1)]
 	_materials.wick.set_shader_parameter("flame_texel", texel + Vector2(0.5, 0.5))
-	if _wick_light:
-		_wick_light.position = Vector3(0.53 if flip_h else -0.53, 0.4, 0.05)
+	_wick_light.position = Vector3(0.53 if flip_h else -0.53, 0.4, 0.05)
 
 
 func _shadow(key: String) -> MeshInstance3D:
@@ -498,7 +464,7 @@ func _shadow(key: String) -> MeshInstance3D:
 
 func _prop(node_name: String, key: String, at: Vector3) -> Sprite3D:
 	var sp: Sprite3D = _props.get(node_name)
-	if not is_instance_valid(sp):
+	if sp == null:
 		var tex := _tex("props/" + key)
 		sp = WorldScale.sprite(tex)
 		sp.name = node_name
@@ -516,8 +482,7 @@ func _prop(node_name: String, key: String, at: Vector3) -> Sprite3D:
 func _hide_props() -> void:
 	for k in _props:
 		var sp: Sprite3D = _props[k]
-		if is_instance_valid(sp):
-			sp.hide()
+		sp.hide()
 
 
 func _new_tween() -> Tween:
@@ -530,14 +495,3 @@ func _tex(rel: String) -> Texture2D:
 	if not _tex_cache.has(rel):
 		_tex_cache[rel] = load("res://art/world/%s.png" % rel)
 	return _tex_cache[rel]
-
-
-func _clear() -> void:
-	for child in get_children():
-		remove_child(child)
-		child.free()
-	actors.clear()
-	_sprites.clear()
-	_materials.clear()
-	_props.clear()
-	_wick_light = null

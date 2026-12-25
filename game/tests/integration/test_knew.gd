@@ -115,12 +115,10 @@ func test_knew_ward_skip_and_camera_return():
 func test_knew_audio_cues_and_grace_room():
 	const Score := preload("res://audio/score.gd")
 	var foley := HarbourFoley.new()
-	for cue in ["ward_bell", "drip", "pencil_mark", "glasses", "door_wind", "paper_soft"]:
+	for cue in ["pencil_mark", "glasses", "door_wind", "paper_soft"]:
 		var clips := foley.clips_for(cue)
 		T.ok(not clips.is_empty() and clips[0].get_length() > 0.0, cue)
-	T.ok(foley.clips_for("ward_bell")[0].get_length() < 1.2, "ward bell finishes inside @beat 1200")
 	T.ok(foley.clips_for("pencil_mark")[0].get_length() < 0.5, "single pencil mark is brief")
-	T.eq(foley.clips_for("drip").size(), 3, "three seeded puddle drip variants")
 	foley.free()
 	var s := GameStateData.new()
 	s.set_flag("knew_started")
@@ -224,6 +222,11 @@ func test_knew_ward_acoustics_and_walk_silence():
 	T.ok(sound.roof_cutoff() <= 950.0, "Ambience bus low-passes to ~900 Hz under the roof")
 	T.ok(sound.water.volume_db <= open_water_db - 7.5, "outdoor cannery drops ~8 dB inside")
 	ward.cue("bell")
+	var bell := ward.yard._bell_player.stream.get_length()
+	T.ok(bell > 0 and bell < 1.2, "ward bell finishes inside @beat 1200")
+	T.eq(ward.yard._drip_clips.size(), 3, "three seeded puddle drip variants")
+	for clip in ward.yard._drip_clips:
+		T.ok(clip.get_length() > 0.0)
 	T.ok(ward.yard.get_node("WardBellAudio").playing, "ring_bell plays ward_bell on the swing")
 	ward.cue("drip")
 	var drip_played := false
