@@ -2,7 +2,7 @@
 
 `tools/balance.sh` plays a chapter's fights thousands of times with the
 game's real battle rules and prints how hard each one is. It never changes
-the game. The options are listed at the top of the script.
+the game. A full Chapter 1 run takes about a minute. The options are listed at the top of the script.
 
 Use it when you add or change a fight, a move or a creature:
 
@@ -48,7 +48,8 @@ Vic's playtests decide how a fight feels.
 
 ## Adding a chapter
 
-Copy `chapter1.json` to `chapter2.json` and run it with `--route=chapter2`.
+Choose an unused name. For example, copy `chapter1.json` to a new file
+called chapter9.json and run it with `--route=chapter9`.
 Each path is a list of steps in story order:
 
 | Step | Meaning |

@@ -11,69 +11,13 @@ including the files in `docs`, gives away the whole story.
 The [master design guide](docs/DESIGN.md) sets the direction for every chapter. See the [art and camera guide](docs/art/hd2d-style-guide.md#camera-direction) for Chapter 2’s camera angles and when to use them.
 
 Dusk is the working title of a story-driven creature RPG set in Greyhallow.
-The game runs in Godot 4.7.2. Choose New Game for the full
-seven-part prologue. After the pier, six-year-old Rook comes downstairs
-during a storm. Walk to the star by Ada and press J. Later, explore
-Greyhallow, help Grace with the search and tell Ada about the move.
-After the five o'clock feed, find the bus ticket and use the front door
-by the boots. Follow Rook and Wick through their years in the city.
+The game runs in Godot 4.7.2. Choose New Game for the full prologue.
+Pick one of three save slots. Dusk saves as you go. Continue opens the
+last game you played. Load lets you pick a different slot.
 
-Continue keeps the opening your save started with. Once you've finished
-the full prologue, press K during the first part of a new run to choose
-a goodbye and skip to the funeral.
-
-Nine years later, Rook and Wick return for Ada's funeral. From the bus
-stop walk right, then up the path to the chapel. Face the doors and press J.
-After the service, leave by the centre aisle. Ada's grave is east of
-the chapel. The two lamps mark the way down to the quay.
-
-From an earlier save you can visit the
-quiet churchyard at the top of the harbour steps. Kit waits to the
-right of Ada's cottage. Face a doorway, stairs or a front mat and press
-J to change rooms.
-
-West of the pier, the Drowned Lantern is open. Talk to Bryony at the
-bar for the key to Room Three. Both Bryony and Lettie remember the
-night Ada died. Press I and use left and right to switch between
-Evidence, People, Places and Deductions. On Evidence, mark two clues
-with J, then press J again to connect them. K undoes the last mark.
-You can review a deduction without replaying the conversation.
-
-Visit Kit and search Ada's downstairs desk. Once Gull recovers the
-boards and you have Ada's note, follow the planks east from the quay.
-Face the path and press J to enter the salt marsh. You can walk around
-the wild creatures. If you approach one, watch how it reacts to Rook.
-
-Beyond the marsh gate, head east to the cannery. Pike wants to see
-what you found on the pier. The tea under the awning restores your
-party between fights. Check the ledger in the office to finish Chapter 1.
-Examine the ledger again and choose **Chapter 2 · The Paper Trail**.
-Walk home, then use the west end of the quay to reach County Records.
-Ada's kennels are through the gate beside the cottage. The northern
-boardwalk in the salt marsh leads to Marsh Road. Follow the case file
-for the next stop. Continue resumes on the map where you saved.
-
-When a chapter ends, talk to Wick to start the next one. Chapters 3 to 8
-follow the case through West Road, the city, the kennels, the cannery and
-the pier. In Chapter 7 you choose one of two rescues, and both lead to the
-last chapter and *Home*. For Chapters 6 and 7, find Wick at the kennels.
-
-The board west of the inn lists three optional jobs. Trade tickets at
-the striped stall for lunch or a lesson, or ask for a practice bout.
-Reedveil, Roseshore and Maplebur live along the verge. You can pass
-all three and resolve the driver's stop without a fight.
-
-In battle, press Up from the top row of moves for Switch, Befriend or
-Leave. Switching costs a turn unless a companion has fainted. Befriend
-works at half health or less with the right approach. Leave ends a wild
-encounter immediately. Check the party with Esc and rest at the inn
-to bring everyone back to full health.
-
-Use the arrows or WASD to move and hold Shift to run. Face a person or
-object and press J to interact. I opens the case file, K goes back and
-Esc opens the pause menu. Choose Options there to change graphics,
-sound, text, display settings and what each button does, or Quit game to save and close.
-The game saves as the story advances.
+See [how to play](tools/friend/playing.txt) for controls and
+[hints](tools/friend/hints.txt) if you get stuck. The hints follow the
+story in order and give away a little of what happens.
 
 New installations start in a 1080p window. Earlier settings carry over.
 In Options, use left and right to choose 720p, 1080p, 1440p, 4K or Native.
