@@ -89,13 +89,21 @@ Multi-shot batch object (runs all shots in one Godot process, reloading Harbour 
 | `{"still": "name"}` | none | Marks the current rendered frame as a named still in the report and saves a lossless PNG when recording. |
 | `{"open": "case_file"}` | `timeout` (`2.0`) | Opens `"case_file"` or `"pause"` via its real input action. |
 | `{"close": "any"}` | none | Closes `"case_file"`, `"pause"`, or `"any"` open UI. |
+| `{"party": ["wick", "gull"]}` | `resting` (list), `xp` (0), `ask` (false) | Replaces both groups with level 12 friends, then adds the given experience to each. Set `ask` to show the last resting friend as a newcomer. |
+| `{"controls": "playstation"}` | none | Shows PlayStation prompts. Use `"gamepad"` for other pads or `"keys"` for keyboard prompts. |
+| `{"options": {"battle_speed": "fast"}}` | none | Sets options for the recording without saving. Graphics changes apply immediately. |
+| `{"recap": true}` | none | Shows the note seen when loading a save. |
+| `{"read": ["kit"]}` | none | Marks the lines in these scenes as read so Run can skip them. |
+| `{"hold": "run"}` | none | Keeps an action pressed until released. |
+| `{"release": "run"}` | none | Lets go of the named action. |
+| `{"weather": "rain"}` | none | Turns rain on where the map supports it. Use `"dry"` to turn it off. |
 | `{"set_flags": [...]}` | none | Sets story flags on `Game.state` and refreshes NPC visibility. |
 | `{"clear_flags": [...]}` | none | Clears story flags on `Game.state` and refreshes NPC visibility. |
 | `{"add_clues": [...]}` | none | Adds clue IDs to `Game.state.case_file`. |
 | `{"teleport": [x, z]}` | `snap_camera` (`true`) | Moves Rook to `[x, z]` (or `[x, y, z]`), places Wick beside Rook with cleared trail, and optionally snaps `CameraRig`. |
 | `{"dialogue": "label"}` | none | Directly starts a dialogue label via `Harbour.dialogue_requested`. |
 | `{"battle": ["rook read e0", "p0 lunge e0"]}` | `then` (`"win"`, `"lose"` or `"befriend"`), `beat` (0.45), `text_time` (1 is normal, 0 is instant), `seed` (7), `timeout` (120), `stills` | Follows a `talk` step that reached a battle. Makes each choice in order, then plays well until the follow-up dialogue. Continue with `talk`. |
-| `{"rehearse": "gull", "moves": ["gust", "pinch", "peck"]}` | `friends`, `foes` (lists of species), `at` (a battle id on this map, default `lad_quay`) | Plays the requested moves with nothing at stake. The lead faces a Tinclaw unless the lists say otherwise. A move goes to whoever knows it, or write `"e0 dive p0"`. Captures a still per move. Uses temporary actors and skips damage calculations, rewards and story flags. |
+| `{"rehearse": "gull", "moves": ["gust", "pinch", "peck"]}` | `friends`, `foes` (lists of species), `at` (a battle id on this map, default `lad_quay`), `conditions` (for example `{"e1": "Burned"}`), `impacts` (false) | Plays the requested moves with nothing at stake. The lead faces a Tinclaw unless the lists say otherwise. A move goes to whoever knows it, or write `"e0 dive p0"`. Sets starting conditions by fighter ID. Captures a still per move. With `impacts` on, also captures the first target getting hurt. Uses temporary actors and skips damage calculations, rewards and story flags. |
 
 A battle choice is who, what and at whom. Friends are `p0`, `p1` in party
 order and enemies `e0`, `e1`. Some have no one to aim at: `"p0 low_growl all"`,

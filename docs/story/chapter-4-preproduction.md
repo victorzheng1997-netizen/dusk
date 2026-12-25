@@ -1,6 +1,6 @@
 # Chapter 4 | The Fire
 
-Working plan, 19 December 2026. Spoilers through Chapter 5. [Storyboard](storyboard.md#4--the-fire) · [Read the full rehearsal](chapter-4-rehearsal.html) · [Try the hearing alone](chapter-4-hearing.html) · [Fire history](rook-and-wick.md#the-city-case)
+Working plan, 19 December 2026. Spoilers through Chapter 5. [Storyboard](storyboard.md#4--the-fire) · [Fire history](rook-and-wick.md#the-city-case)
 
 **What did you hear Rook say back to her?** Let the player hear their detective being helpful. Later, when the same answer comes back in the night team's report, let them hear who supplied it. Rook remembers every word. The player gets to catch up.
 
@@ -18,14 +18,14 @@ Start from the Chapter 3 checkpoint by talking to Wick or using the phone. Leave
 
 Pick up the notebook. Show Rook writing a heading for the interview they want with a night worker. Under it, in pencil, **Who let Nell into the cannery?** Leave the question visible as Kit rings to ask for a hand at the kennels. This is a new line written here. [Grace's map](../../game/story/missing.dlg) ends with a request for a witness. It doesn't already contain this claim.
 
-Resolve Wick’s [two departures](../../game/story/missing.dlg#L1019) before cutting away. Both routes take her to the city by her own choice.
+Resolve Wick’s [two departures](../../game/story/missing.dlg) (`missing_notice`) before cutting away. Both routes take her to the city by her own choice.
 
 * **Invited.** Wick noses the bag open. Rook takes the bowl out to make room for the file. Wick pushes it straight back. Rook carries the file under one arm. After the hearing Wick asks for her water in the flat, giving Rook an ordinary job to do.
 * **Offered a stay.** Before the notice scene, Wick wakes Rook just before the alarm sounds. Let the player hear her decide. “I want to come. Can we go home afterwards?” Rook asks which home. “Ours. I want a night in our bed.” At the flat she leaves Rook the strip by the wall. On an old save with neither flag, open on the bag and let Wick ask for the night at home. No invented invitation.
 
 ### 2. Kennels, handover
 
-Walk to Kit. She is matching phone numbers from Ada's list to the homes expecting animals tonight. She can explain the job while Rook holds the page flat. Establish that the lower ward is down the cellar steps at the cannery, even for someone who skipped the [office drawer](../../game/story/cannery.dlg#L358).
+Walk to Kit. She is matching phone numbers from Ada's list to the homes expecting animals tonight. She can explain the job while Rook holds the page flat. Establish that the lower ward is down the cellar steps at the cannery, even for someone who skipped the [office drawer](../../game/story/cannery.dlg) (`office_files`).
 
 > **Rook** Could you get somebody to cover tonight?
 > **Kit** You asked me that last time.
@@ -42,7 +42,7 @@ After the call, something is in the washing. A Sootmouse went to a foster home y
 
 ### 3. Optional detour to Barney
 
-Offer the detour at the fork before boarding. No clock, penalty or case reward. Kit posted a puppy photograph a few days ago. Set the hearing far enough after the search for it to arrive. The carer holds it at floor level to compare Barney's paws. He rests his chin on it. Let the player help slide it free or sit down beside him. He stays with the carer. Only one [original visit](../../game/story/missing.dlg#L592) mentions a photograph and neither choice sets a durable flag. Introduce the picture as today's post on both routes. A second look finds it safe on the fridge.
+Offer the detour at the fork before boarding. No clock, penalty or case reward. Kit posted a puppy photograph a few days ago. Set the hearing far enough after the search for it to arrive. The carer holds it at floor level to compare Barney's paws. He rests his chin on it. Let the player help slide it free or sit down beside him. He stays with the carer. Only one [original visit](../../game/story/missing.dlg) (`missing_doorway`) mentions a photograph and neither choice sets a durable flag. Introduce the picture as today's post on both routes. A second look finds it safe on the fridge.
 
 ## The hearing
 
@@ -59,7 +59,7 @@ One new interior. Establish the exit, chair, water and recorder in a wide shot. 
 > **Reviewer** All right.
 > **Rook** Could you read it?
 
-The review concerns a correction Rook **already filed**. Give control at the first playback. [Paper rehearsal](chapter-4-hearing.html) tests the evidence and feedback in isolation. Compare the summary with the interview, select the disputed words, then locate the exchange that belongs beside them. Allow replay, a complete transcript and a way to ask for help. Read the result aloud in the scene. No countdown or lost progress.
+The review concerns a correction Rook **already filed**. Give control at the first playback. Compare the summary with the interview, select the disputed words, then locate the exchange that belongs beside them. Allow replay, a complete transcript and a way to ask for help. Read the result aloud in the scene. No countdown or lost progress.
 
 ### 6. After the stop key
 

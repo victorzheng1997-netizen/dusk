@@ -1,6 +1,6 @@
 # Ada's funeral | Harrow and Grace
 
-Milestone 2 portrait comparison for Vic. Choose A or B independently for Mayor Silas Harrow (top) and Grace Ashby (bottom). The sheet is a design reference only. Both choices are open.
+Vic chose Mayor Silas Harrow A (top) and Grace Ashby A (bottom).
 
 ## Approved portrait references in input order
 

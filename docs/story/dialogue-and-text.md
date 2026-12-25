@@ -4,7 +4,7 @@ Use this when drafting, directing or reviewing any scene, including optional enc
 
 **Write the way people talk today. Make the situation easy to follow. Give players room to work out how people feel.**
 
-The [playable scripts](../../game/story) establish what players actually hear. Check [Rook and Wick](rook-and-wick.md) for their history. The [early dialogue drafts](dialogue-direction.md) and [research and rehearsals](writing-and-blocking.md) preserve earlier experiments. Use this guide for current practice. If the game and the outline disagree, flag the difference before building a new revelation on it.
+The [playable scripts](../../game/story) establish what players actually hear. Check [Rook and Wick](rook-and-wick.md) for their history. If the game and the outline disagree, flag the difference before building a new revelation on it.
 
 ## Start with the player
 
@@ -151,3 +151,15 @@ Case file, objective, save and retry effects
 First-time reaction, exact snag and proposed fix
 How it was verified and what remains uncertain
 ```
+
+## Further reading
+
+* [NomnomNami on writing visual novels and RPGs](https://nomnomnami.com/blog/posts/2023-04-18-tips-for-game-writers)
+* [Amanda Lynn Chartier on dialogue revision](https://www.gamedeveloper.com/game-platforms/10-tips-for-writing-better-mobile-game-dialogue)
+* [Scott Benson on Night in the Woods](https://cartridgelit.com/2018/05/15/interview-scott-benson/)
+* [Jon Ingold on Overboard!](https://www.pcgamer.com/how-the-studio-behind-80-days-made-one-of-the-best-games-of-2021-in-just-3-months/)
+* [Emily Short on interactive prose](https://emshort.blog/how-to-play/writing-if/my-articles/the-prose-medium-and-if/)
+* [Inkle on Heaven's Vault](https://www.inklestudios.com/2017/05/08/heavens_vault_progress)
+* [Yarn Spinner's annotated script example](https://github.com/YarnSpinnerTool/YSDocs/blob/main/docs/getting-started/writing-in-yarn/lines-nodes-and-options.md)
+* [Will Rogers' account of staging Reach](https://www.willnrogers.com/post/designing-a-narrative-scene)
+* [Emily Short on scene pacing](https://emshort.blog/2008/05/04/plot-scene-by-scene/)

@@ -18,7 +18,7 @@ Tune from actual Chapter 5 exit saves with Wick and Gull, no stall wins, no ward
 
 ## From Grace's walk to first light
 
-Leave [Grace's last line](../../game/story/knew.dlg#L574) alone. Wick asks to go home. Once the player chooses to start the next morning, Kit has a message from the dock worker. Coyle has announced the move ahead of an inspection. The crew will be left to answer for the pier. Meet by the steps before work.
+Leave [Grace's last line](../../game/story/knew.dlg) (`knew_walk_corner`) alone. Wick asks to go home. Once the player chooses to start the next morning, Kit has a message from the dock worker. Coyle has announced the move ahead of an inspection. The crew will be left to answer for the pier. Meet by the steps before work.
 
 Start wide enough to pick out the chalk moving on the board above the steps. Give Rook the walk across the empty quay. Wick sits on the dry side of the board. Joss keeps writing. Offer to hold the bottom edge or wait. If Rook helps, Joss can use both hands to straighten the board. If Rook waits, Joss checks who else is coming down the steps.
 
@@ -27,7 +27,7 @@ Start wide enough to pick out the chalk moving on the board above the steps. Giv
 > **Dock worker** I did. I'm Joss.\
 > **Joss** You can write my name down this time.
 
-Switch the worker label and prompt on the introduction with `@set knows_worker`. Both [ticket 318 paths](../../game/story/trust_investigations.dlg#L125) reach this meeting. Only recall Rook pressing Joss at the window if that happened. Let Joss decide when to put down the chalk. Bring the camera level with them as they turn. Let the chalk sound stop before the first dangerous thing they say.
+Switch the worker label and prompt on the introduction with `@set knows_worker`. Both [ticket 318 paths](../../game/story/trust_investigations.dlg) (`trust_worker_ticket`) reach this meeting. Only recall Rook pressing Joss at the window if that happened. Let Joss decide when to put down the chalk. Bring the camera level with them as they turn. Let the chalk sound stop before the first dangerous thing they say.
 
 Use the [draft history](worker.html) for the rehearsal. The pocket diary records hours. Joss knows Sam's voice from the pay queue and saw Silas leave. They could not see Sam's face. Let Rook ask how they recognised him or who else could hear. Give both answers either way. Check times against the cart sighting and Ferris before putting figures on screen.
 
@@ -66,12 +66,6 @@ Establish the practice's permission and overnight supervision before promising t
 - **Give me a minute.** Return to the yard with both choices intact.
 
 End by having the player help Kit settle the last carrier. At the loft a woman from the crew brings a blanket from home. At the practice four animals are already settled elsewhere. Rook offers to take first watch or helps open the bottle. Kit wants to give the drops herself at two. Carry the overnight arrangements and Coyle's custody or escape into Chapter 8. Both routes retain the same witnesses and timber evidence. Two officers meet Rook at the slip and take custody of Coyle and the books.
-
-## Interactive rehearsal
-
-[Read The Cost of Truth](chapter-7-rehearsal.html). The revised draft includes both Chapter 2 ticket histories, Opus’s tide board scene, both Chapter 5 approaches, the dispatch and foster checks, both rescue routes and the two endings. Battles use outcome buttons. Scene jumps supply sample progress. The rehearsal keeps its own history in memory.
-
-For the first read, start at dawn. For a second pass, try the other reply at the window and the other rescue. The sample tags, practice arrangements, crew loft, ferry officers and battle staging are draft details. The full private reveal is approved.
 
 ## Review before production
 

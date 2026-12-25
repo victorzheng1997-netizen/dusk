@@ -1,6 +1,6 @@
 # Battle Foley
 
-Call `play_cue` on the battle's `BattleFoley` node with the move ID at the start of windup. The launch is about 160 ms into the gesture. Play `impact` separately at contact so that the timing can follow the animation. Use `faint` when the creature falls. Four players share the Effects bus and let the sounds overlap. Freeing the node stops them all.
+Call `play_cue` on the battle's `BattleFoley` node with the move ID at the start of windup. The launch is about 160 ms into the gesture. Play `impact` separately at contact so that the timing can follow the animation. Use `faint` when the creature falls. Six players share the Effects bus and let the sounds overlap. Freeing the node stops them all.
 
 ## Recordings
 
@@ -32,7 +32,7 @@ FFmpeg and Python were used offline to cut, resample, filter, fade, layer and so
 
 ## Bold moves
 
-Mixed on 13 December 2026 from the finished cues above and the funeral [bell](funeral.md). No new recordings.
+Mixed on 13 December 2026 from existing battle cues and the funeral [bell](funeral.md). No new recordings.
 
 | Cue | Length | Source layers and timing |
 | --- | ---: | --- |
@@ -75,3 +75,7 @@ Eighteen moves borrowed another move's sound until 21 December 2026. Opus cut ni
 | `breaker_wall` | 870 ms | The same ice. nofeedbak, [one gentle wave crash](https://freesound.org/people/nofeedbak/sounds/431851/) | A fracture at 205 ms, a wave under it, and the wall breaking at 380 ms |
 
 The loudest 50 ms of each measures between -31.0 and -28.6 dBFS RMS, with `rime_shove` at -26.9 and `breaker_wall` at -25.0. Sample peaks stay under -15 dBFS. Levels, timing and spectra were measured. Neither model could listen.
+
+## Missing sources
+
+[BattleFoley](../../game/audio/battle_foley.gd) plays six cues whose original recordings have yet to be identified. Their file names are `banked_coal`, `kiln_heave`, `marsh_snare`, `undertow`, `bramble_rush` and `slate_charge`. Their source licenses are unconfirmed.

@@ -7,8 +7,8 @@ The scene excerpts give the characters' voices. The playable script lives in
 
 | At the start of Chapter 1 | |
 | --- | --- |
-| Rook | 27, they/them. A city detective on compulsory leave, back in Greyhallow for Ada Morrow's funeral. Player naming is planned. |
-| Wick | 9, female, she/her. A mature Ember and Gloom hound. Ada bred her. Rook has raised her since she was eight weeks old. |
+| Rook | 27, they/them. A city detective on compulsory leave, back in Greyhallow for Ada Morrow's funeral. |
+| Wick | 9, female, she/her. A mature Fire and Dark hound. Ada bred her. Rook has raised her since she was eight weeks old. |
 | Home | A rented flat in the city. Both still understand "home" to mean Ada's cottage on the headland, depending on who says it. |
 
 ## Wick's ribbon
@@ -87,13 +87,13 @@ Rook went off to the city in Ada's boots and still wears them. Ada wore
 Rook's old pair for the next nine years and never asked for hers back.
 Rook's are by her front door, with little teeth marks in the left one.
 
-That evening Rook phoned Ada from the hall of the boarding house. The pup
-was asleep on the bed, her tail sticking out from under the blanket like
+That evening Rook phoned Ada from their flat at 6 Laundry Row. The pup
+was under Rook’s blanket, her tail sticking out like
 the wick of a candle. By the end of the call she had a name.
 
 ## Learning to live together
 
-**Rook at nineteen, Wick at one.** Their first flat was above a laundry.
+**Rook at nineteen, Wick at one.** They still lived above the laundry.
 The floor shook when the big machines went into a spin. Wick learned to
 sleep through that in a week. To this day she leaves the room as soon as
 anyone opens the cupboard where the vacuum lives.
@@ -296,9 +296,9 @@ the rooms. Let the player hear her claws come back down the hall.
 > **Rook:** Yeah. Very funny.
 
 **At the ledger.** The sweet tobacco brings back the growl from the
-funeral. Rook knows what Wick recognises. The owner of that scent still
-has to answer for what he did. Let the mayor speak before Rook can put
-anything in the case file.
+funeral. In [the Records scene](../../game/story/paper_trail.dlg)
+(`paper_pipe`), Rook can ask which brother smokes a pipe. Sam says he
+does. The smell alone cannot put either brother on the pier.
 
 ## Continuity
 

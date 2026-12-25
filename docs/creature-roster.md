@@ -1,10 +1,10 @@
 # Dusk | Creature roster ideas
 
-Saved for Vic on 13 December 2026. This is a design reference. Chapter placements, story roles, move names and the 20 additions and 12 expansion candidates are proposals.
+The first two sections describe the game. The design reviews and proposed additions below record earlier ideas.
 
 ## Companions
 
-Vic chose a fixed cast on 13 December 2026, after a first draft by Astra. Ten creatures can travel with Rook. Every other species is an opponent or wildlife. Names from Reed down are working names, and so are their chapters.
+Wick, Gull and Tug join through the story. Seven other friends can join. Reed, Hob and Sparks remain proposals.
 
 | Chapter | Name | Species | Types | Joins | Who they are |
 |---|---|---|---|---|---|
@@ -12,14 +12,14 @@ Vic chose a fixed cast on 13 December 2026, after a first draft by Astra. Ten cr
 | 1 | Gull | Greywing | Wind | Story | Ada's companion |
 | 1 | Crumb | Tinclaw | Rock | Can be missed | The bait pot thief who saves half a biscuit |
 | 1 | Brim | Haarmoth | Wind / Dark | Can be missed | The moth that lands on Rook's hat |
-| 2 | Reed | Fenlure | Nature / Water | Story | Kit knows them from her marsh rounds |
-| 2 | Hob | Kilnback | Fire / Rock | Story | Rescued from a holding pen |
+| 2 | Reedveil | Reedveil | Wind / Nature | Can be missed | Wait on Marsh Road |
+| 2 | Roseshore | Roseshore | Water / Rock | Can be missed | Copies Wick on Marsh Road |
+| 2 | Maplebur | Maplebur | Nature | Can be missed | Follows the biscuit tin on Marsh Road |
 | 3 | Moss | Cairnram | Nature / Rock | Can be missed | Met while retracing the old search |
-| 4 | Sparks | Gutterjack | Electric | Story | From the station near Rook's city flat |
 | 5 | Tug | Breakwater | Ice | Story | A former working animal the harbour crews know |
 | 6 | Clover | Thistlehop | Nature / Wind | Can be missed | The vegetable thief from Ada's garden. Built: `garden_clover` in Chapter 6, no fight |
 
-Only these ten need full move sets, traits and scenes of their own. Opponents need a few good moves each.
+See [Marsh Road](../game/story/road_wildlife.dlg) and the [encounter data](../game/data/battles.json) for the wild friends.
 
 ## Scope
 
@@ -27,24 +27,35 @@ The planned roster has 28 battle species including Wick. Count a species once re
 
 Vic may expand to **40 battle species** later. The [12 expansion candidates](#optional-expansion-to-40) are saved for consideration. Vic has not committed to expanding. At eight poses each, 28 species need 224 battle frames and 40 need 320, before overworld and scene-specific art.
 
-| # | Species | Type | Chapter | Status |
-|---|---|---|---|---|
-| 01 | Wick | Fire / Dark | 1 | Playable partner |
-| 02 | Tinclaw | Rock | 1 | Playable encounter |
-| 03 | Greywing | Wind | 1 | Playable encounter |
-| 04 | Haarmoth | Wind / Dark | 1 | Playable encounter |
-| 05 | Drownbell | Water / Dark | 1 | Playable encounter |
-| 06 | Kilnback | Fire / Rock | 2 | [A approved](../art/reference/creatures/kilnback_ab.png) |
-| 09 | Cairnram | Nature / Rock | 3 | [B approved](../art/reference/creatures/cairnram_ab.png) |
-| 10 | Fenlure | Nature / Water | 3 | [A approved](../art/reference/creatures/fenlure_ab.png) |
+The [species data](../game/data/species.json) includes 19 species. Each has its own [weaknesses](battle/weaknesses.md). Gutterjack remains a proposal for Electric.
 
-Each creature has its own [weaknesses](battle/weaknesses.md). Gutterjack and Breakwater are the planned debuts for Electric and Ice. Neither is in the game yet.
+| Species | Types | Friend or example use |
+| --- | --- | --- |
+| Wick | Fire / Dark | Partner |
+| Tinclaw | Rock | Crumb |
+| Drownbell | Water / Dark | Cannery |
+| Haarmoth | Wind / Dark | Brim |
+| Greywing | Wind | Gull |
+| Kilnback | Fire / Rock | Battle data only |
+| Fenlure | Nature / Water | Coyle |
+| Cairnram | Nature / Rock | Moss |
+| Thistlehop | Nature / Wind | Clover |
+| Bellfry | Wind / Rock | Pike |
+| Rivetusk | Rock | Cannery gate |
+| Briarhound | Nature / Dark | Marsh Road driver |
+| Sootmouse | Fire | City |
+| Cindermoor | Fire / Nature | West Road wall |
+| Steamussel | Water / Fire | Quay matches |
+| Reedveil | Wind / Nature | Marsh Road |
+| Roseshore | Water / Rock | Marsh Road |
+| Maplebur | Nature | Marsh Road |
+| Breakwater | Ice | Tug |
 
-Numbers preserve the original pitch order. They are not game IDs. Across all 28, counting both types, Nature appears 9 times, Dark 8, Rock, Water, Fire and Wind 7 each, and Ice and Electric once each.
+Numbers in the proposals preserve the original pitch order. They are not game IDs. Across all 28, counting both types, Nature appears 9 times, Dark 8, Rock, Water, Fire and Wind 7 each, and Ice and Electric once each.
 
 ## Chapter 1 and 2 design review
 
-Vic approved the six designs below. Each has eight battle frames, two overworld idle frames, a gesture, prototype battle data, move effects and borrowed sound cues. Campaign encounters and story decisions remain open. Kilnback already has an approved design and battle frames.
+Vic approved the six designs below. Each has eight battle frames, two overworld idle frames, a gesture, prototype battle data, move effects and borrowed sound cues. See the status table above for current roles. Kilnback already has an approved design and battle frames.
 
 Vic chose on 14 December to let Sootmouse, Cindermoor and Steamussel visit Ada's bowl for practice fights in Chapter 1. Their story debuts stay in Chapter 2.
 

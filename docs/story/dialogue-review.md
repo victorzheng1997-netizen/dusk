@@ -1,6 +1,6 @@
 # Dusk dialogue review | 16 December 2026
 
-Astra and Claude Opus 5.5 reviewed the playable opening and Chapter 1. This includes the shorter opening for existing saves, optional visits, battle remarks, evidence, deductions and the ending. Later chapters are outlines. The notes below contain spoilers.
+Astra and Claude Opus 5.5 reviewed the playable opening and Chapter 1. This includes the shorter opening for existing saves, optional visits, battle remarks, evidence, deductions and the ending. The campaign is now playable through Home. This review covers the opening and Chapter 1. The notes below contain spoilers.
 
 ## The strongest through line
 

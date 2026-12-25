@@ -54,10 +54,7 @@ Part of the [master design guide](../DESIGN.md). Start with [visual continuity](
 - Reflections must sit where they would really fall: lamp light on water is drawn straight below the lamp.
 - Moonlight is dim and cool; warm light comes only from fire and windows.
 
-**Method (Vic's rule)**
-- Sprites are never plotted from code. Sol paints image-generation references first, then reduces, palette-maps and hand-cleans them. Scripts may only downscale, palette-map, assemble sheets and check.
-- Key designs (characters, creatures) need Vic's pick before they are turned into game frames.
-- Check art with: python3 tools/art/check_world_art.py --root game/art/world --palette art/palette/master_palette.txt --require all
+See the [art workflow](../../AGENTS.md#art) for production, approval and checks.
 
 **Dialogue busts are painted**
 - Vic approved smooth, full-colour paintings for the large dialogue portraits
@@ -148,8 +145,6 @@ were hidden.
   Test normal and rapid dialogue advance, repeat visits and changes of
   facing. Respect the player's reading speed and return control promptly.
 
-For a working example, see [the two taps on the quay](../superpowers/plans/2026-12-11-dusk-hd2d-slice.md#overworld-story-animations).
-
 Pip's [world pose sheet](../../art/reference/pip/poses.png) uses a larger
 face and broader fin than his [painted design](../../art/reference/pip/brindlefin-c.png).
 Read the poses from left to right as idle, show and hide. Each source
@@ -157,6 +152,28 @@ crop is 724 px square at x = 0, 720 or 1440. Reduce to 64 px square,
 palette map and center on 96 px with the soles at row 87. Keep the
 idle tail and feet registered in PhotoCraft across all three frames.
 Check him next to Kit and Wick with `tools/shots/kit_and_pip.json`.
+
+### Overworld story animations
+
+The first harbour pass is playable. Compare Rook and Wick in the same place
+on two occasions in `tools/shots/two_taps.json`.
+
+1. Rook turns towards Wick, crouches, settles with one knee raised and taps
+   twice. Match the hand contacts to the existing `two_taps` clip, 211 ms
+   apart. Wick rests her chin on the knee. When the player advances the
+   memory, she adds one paw, then the other.
+2. After the chain knocks, Rook makes the same invitation. This time Wick
+   rests only her chin. Hold the pose until the player advances.
+
+Rook also crouches to inspect the pier boards and check on Wick after
+a loss. Approaching Gull has a distinct seated silhouette. The boat
+and plank retrieval use Gull's eight story poses. Review those scenes
+with `tools/shots/acting.json` and `tools/shots/gull_retry.json`.
+
+For future scenes, follow the same rules. Keep feet anchored and avoid a visible slide when characters
+turn. Check both facing directions, fast text, skipped lines and the return
+to walking. The player should never have to wait for a repeated gesture.
+Use the approved sprites and the world art workflow.
 
 ## Look pass 3 rules (2026-12-11)
 

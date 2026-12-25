@@ -1,63 +1,8 @@
-# Chapter 2 | Four decisions
+# Chapter 2 | Approved case history
 
-**Options for Vic, 12 December 2026. Full spoilers. Vic settled decision 2 and Kit’s private history on 16 December. Vic approved [Option D](#d-the-brothers) and Sam’s history. Scene wording remains provisional. Vic approved trust-dependent disclosure for Kit. Vic approved the [split inheritance](#4-who-gets-the-house).** Claude wrote this from the playable Chapter 1 scripts, the [storyboard](storyboard.md) and the [character bible](character-bible.md). Read it after your playtest, because it will colour who you suspect.
-
-Neon has reviewed this version's first draft and disagrees with me on the first decision. Both views are below.
-
-[Preproduction plan](chapter-2-preproduction.md) · [Interactive desk rehearsal](chapter-2-rehearsal.html) · Both contain spoilers.
-
-## Earlier recommendations
-
-| Decision | Claude's pick | Neon's pick | Changes to Chapter 1 |
-| --- | --- | --- | --- |
-| 1. Who had Ada killed? | **The other S.H.**: the mayor's brother. The mayor is covering for him. | **The mayor, who never said it out loud.** | Claude's: one new face in the back pew and one rarely seen line. Neon's: none. |
-| 2. What did Ada know? | **Settled.** She trusted forged reports over Kit’s warning. | See decision 2 | None |
-| 3. What does Kit say in the morning? | Half of it. Ada asked her to come, and she was at work. | Same | None |
-| 4. Who gets the house? | Kit. Rook's room stays Rook's. | Same | None |
-
-The table records earlier recommendations. Vic chose D for the order, the timing of Kit’s disclosure and the inheritance.
+Full spoilers. See the [chapter plan](chapter-2-preproduction.md).
 
 ## 1. Who had Ada killed?
-
-By the end of Chapter 1, everything points at Mayor Silas Harrow. Wick growls at his sleeve in the chapel. She smells the same smoke in Ada's drawer and on the ledger. Lettie owes him money. The payment is approved by S.H. So "it was the mayor" may not surprise anyone. Neon read Chapter 1 before seeing these options and suspected him at 8.5 out of 10, held back only by how neatly everything pointed his way. Neon didn't suspect the brother at all.
-
-### A. The mayor ordered it
-
-This is the current storyboard. The question stops being who did it and becomes how Rook proves it.
-
-- **Good:** nothing to change. A clear villain everybody has met.
-- **Weak:** seven chapters confirming what the player already thinks. The last scene needs another surprise.
-- **Chapter 2:** Harrow calls the payment a rescue fund. Rook looks for the lie in it.
-
-### B. The mayor never said it out loud (Neon's pick)
-
-Harrow told Coyle that Ada couldn't make that meeting. Coyle sawed the boards. Harrow says he meant for someone to keep her at home. Pike heard him say it.
-
-- **Good:** the ending tests Rook's worst habit. In the city they wrote down more than the witness said. At the pier they have to write Harrow's exact words, even though a stronger version would convict him.
-- **Weak:** Coyle is the obvious pair of hands, and he hasn't appeared on screen yet. Some players will want a cleaner answer.
-- **Chapter 2:** almost the same as A.
-- **Chapter 1:** nothing changes. Nor do Chapters 7 and 8, beyond the wording of what Pike heard.
-
-### C. The other S.H. (Claude's pick)
-
-The mayor has a brother. Chapter 1 already says so, in the eulogy: "Years later I told my brother about that job. He said, 'Oh, I worked Wednesdays.'" Then someone in the back row laughs.
-
-Call him **Sam Harrow** for now. He's the town clerk, and he has always kept the rescue fund’s accounts. Coyle called him at home after Nell died. When Ada found the hair ribbon, he told Coyle to cut the boards. Silas sent the searchers the wrong way ten years ago to protect him, and he's still protecting him now. Silas is guilty of hiding Nell's death. Sam is guilty of Ada's.
-
-What makes this worth considering is that **the player makes the same mistake Rook made in the city.** There, a witness recognised a coat and Rook wrote down its owner. Here, Wick recognises smoke on a sleeve. By the end of Chapter 1, Rook's own notes on the mayor say, "The book smells like his tobacco." Nobody has seen him smoke. Chapter 4 plays the tape from the city, and a sharp player will think of the sleeve.
-
-| In the game now | How it reads afterwards |
-| --- | --- |
-| Wick: "Sweet smoke. On his sleeve." | On his sleeve, after a drive up the hill in his brother's car. |
-| Someone in the back row laughs. | Sam, hearing his own joke. |
-| Pike searched the cottage with "someone from the town council". | The council's clerk. |
-| Rook: "S.H. could be Silas Harrow." If Lettie has told the truth, just "Silas Harrow." | Rook fills in the name. They do say they still need a signature to compare. |
-
-- **Good:** a real surprise that belongs to Rook's story. Two brothers Ada once fed make a sadder ending than one bad mayor.
-- **Weak:** it splits one strong villain into two, and a killer we barely know would feel like a cheat. Sam has to be in every chapter from here and be good company: helpful, funny, fond of Wick.
-- **Cost:** a portrait, a sprite, and new outlines for Chapters 7 and 8. Pike is meant to testify that he heard Harrow give the order, and the pier scene is built on it. It also reverses the original design, where the mayor ordered Ada's death.
-- **The rule that keeps it fair:** Silas never claims the payment. Shown the slip, he says, "That's the rescue fund." It's true, and Rook hears a confession. My first draft had him say he approved it. Neon pointed out that a player who's been lied to hasn't made a mistake.
-- **Chapter 1:** put Sam in the back pew. Change one line that only very old saves reach, where Rook calls the tobacco "the mayor's blend".
 
 ### D. The brothers
 
@@ -75,19 +20,13 @@ What makes this worth considering is that **the player makes the same mistake Ro
 | Before the Chapter 7 choice | The original books timber for two pier-end boards **before midnight**, initialled S.H. under Sam’s staff number. Match the issue number with the yard delivery docket for the 5:05 cart. A dock worker kept the matching blue ticket to claim unpaid night rates. They heard Sam tell Coyle, “I want Ada dead. Do you understand me?” Pike independently places the three men together and saw Silas leave first. | The worker supplies the words. The copies document a single booking. The independent dispatch clerk remembers Sam bringing it in before the shift change. Establish the worker’s sightline and the clerk’s shift in earlier visits. No inference from initials alone. |
 | After the manifest | The vet’s return call reached Silas directly. The practice kept the collection request. Before the rescue, Rook presents the advance booking to Silas without naming the worker. He acknowledges Sam arranged it. Compare that exchange with his signed finding that Pike alone ordered the pier sabotage. Pike sees the finding after checking the manifest and agrees to speak. | These are acts of concealment. Neither proves what Silas intended when he left. |
 
-**Continuity pass before production.** In the pre-service fallback in [cannery.dlg](../../game/story/cannery.dlg) remove the assertion about the mayor’s blend and saucer. In [case_pages.gd](../../game/case/case_pages.gd) record the shared scent without attributing ownership. At the counter the player can ask Sam about his pipe. Keep Wick’s observation distinct from Rook’s guess. If the player missed Pike’s cart account, the delivery docket supplies the time. Ferris’s missing crew took the timber. The cards alone cannot establish who went. Pike is the sole organiser on paper. Silas later admits Coyle’s involvement while denying either brother had a part.
+**Continuity.** The [ledger](../../game/story/cannery.dlg) carries a scent. At the counter the player can ask Sam about his pipe. Keep Wick’s observation distinct from Rook’s guess. If the player missed Pike’s cart account, the delivery docket supplies the time. Ferris’s missing crew took the timber. The cards alone cannot establish who went. Pike is the sole organiser on paper. Silas later admits Coyle’s involvement while denying either brother had a part.
 
 **Getting the witness on both routes.** Introduce the worker at the Chapter 2 counter disputing the night rate. Their hours were paid at the ordinary rate, consistent with the ledger. Give them a reason to risk speaking. In Chapter 5 they let Kit copy the ticket but refuse to talk on the premises. When Coyle announces the move in Chapter 7, they realise he means to leave the crew behind to answer for it. They agree to meet Rook away from the works. Obtain the account before the rescue choice. If the player follows the paperwork early, let them identify the booking and approach the worker early. Keep the initial refusal and its reason visible.
 
 **Final question.** Let the player put Pike’s account beside the worker’s. If Rook attributes the explicit order to Silas, Pike interrupts at the point Silas left. Return the player to the two accounts. An accurate statement keeps Sam responsible and leaves Silas answerable for what he did afterwards. Give Grace separate evidence about the search through her map and the original dispatch instructions.
 
 **Stress test.** Play without Lettie’s confidence, Ferris’s page or Coyle in custody. Ask who actually heard each sentence, who signed which document and why the witnesses can now speak. If a player identifies Sam in Chapter 2, let that change Rook’s questions. Never force a false accusation to make the hearing work.
-
-### Earlier assessment of A, B and C
-
-**Pick C if you were certain it was the mayor and you'd enjoy writing Sam.** Pick B if you had doubts, or if a new lead suspect sounds like a lot to carry. I lean towards C, but not by much. Neon's case for B is a good one: no new cast, a villain who stays frightening, and an ending that tests the same flaw in Rook.
-
-I'd leave out Lettie, Tobias, Ferris and Bryony as the killer. Chapter 1 clears them or earns them too much trust, and nothing in it would look like a clue afterwards. Kit's part hurts more as an accident.
 
 ## 2. What did Ada know?
 
@@ -103,16 +42,6 @@ I'd leave out Lettie, Tobias, Ferris and Bryony as the killer. Chapter 1 clears 
 **Approved D · Trust determines when Kit speaks.** Keep the promised breakfast and let Kit tell Rook privately that she gave Coyle the time and place. Without an appointment, start at the counter. If Rook confided but never asked, a private question can open the full conversation. If Rook asked without confiding, begin with an apology and a partial account. Otherwise start with the tag. Give every player another opportunity at the kennels in Chapter 3. Respecting her boundaries matters. No visible trust score.
 
 In Chapter 5 everyone learns the full account at the latest. After the missing animal, Kit can risk bringing the register herself. On the distant route Rook recovers it at the works and Kit comes forward independently. Keep the handler’s signature and the earlier offer of a shift swap for this chapter. See the [route plan](chapter-2-preproduction.md#2-morning--adas-kitchen-or-the-records-queue).
-
-Earlier alternatives follow.
-
-| | What she says | What it does |
-| --- | --- | --- |
-| **A. Half of it (my pick)** | Ada asked her to come to the pier. She was at work. She looks after Coyle's animals at night. | Keeps the promise and gives Rook a real lead. Leaves out that Coyle knew the time. |
-| **B. All of it** | She also told Coyle where Ada would be. | Kit is a full partner from the start. Chapter 5 needs a new turning point. |
-| **C. She doesn't come** | The kitchen door stays unlocked. Nobody lifts the handle. | Good for one sad moment. Feels like a delay after she promised. |
-
-With A, the player can notice what's missing: Rook asks who else knew, and she talks about the animals instead.
 
 **Approved history.** [Kit’s sheet](kit.html) settles how Coyle found out. On the morning of her first night with the keys, Kit declined a swap. Later Ada asked to meet without saying why. Kit gave Coyle the time and place when asking to step out. He refused and she couldn’t reach Ada. She still believed she was doing rescue work.
 
@@ -152,59 +81,6 @@ Rook always offers help. Let the player offer feed money, morning shifts and rep
 
 Lettie’s threatened challenge lands primarily on Rook. They can help her investigate the debt to Silas. Lettie decides how to address it. Keep Kit unaware of the inheritance until the reveal.
 
-**Earlier alternatives**
-
-| | The will | What it does |
-| --- | --- | --- |
-| **A. Rook** | Everything goes to Rook. | What players expect. Makes Kit ask permission at the end. |
-| **B. Kit (my pick)** | The house and kennels go to Kit. Rook's room stays Rook's. | Rook is hurt, then has to admit it's right. They left. Kit stayed. |
-| **C. Split between them** | Both have to agree on what happens next. | Fair, but mostly paperwork. |
-
-B fits a scene already in the prologue. When Ada asks about Sunday dinners, young Rook asks, "Is that you asking me to come home?" Ada answers, "I just want to know how many potatoes to peel."
-
-Under the earlier B, Lettie’s challenge would have affected Kit directly.
-
-## Lead writer review | 13 December
-
-**Earlier preference, before D.** For the remaining decisions I lean towards B for the order, A for the morning and B for the house. Keep Claude's alternate below until after the blind playtest. Certainty about a suspect alone doesn't tell us whether a reveal works. Ask the player which pieces of evidence got them there and what would change their mind.
-
-* **The order.** With B, let the player reconstruct the actual words Pike heard, then prove what happened independently. Give them a satisfying way to show intent through a later choice, such as who authorised the cover-up after learning exactly how Ada died. A player who reports the words honestly should be able to finish the case. Don't make an ambiguous sentence carry the entire ending.
-* **Fairness if we choose C.** Put the clerk in ordinary contact with the player early. Give him a reason to matter beyond his initials. Let a curious player compare two examples of the handwriting as soon as both are in hand. The hearing can prompt a second look for everyone else. Check the notebook's claim about whose tobacco it is and the old-save fallback as well as the spoken scene.
-* **Ada's entries.** Let players turn the pages themselves. A shorter entry might just mean a busy day. Put a meticulous entry for a different customer on the same page as one of the dates. Let Kit notice that Ada still weighed every puppy to the gram. Save the verdict on what Ada understood.
-* **Kit's morning.** Honour `kit_tomorrow` before anyone opens the case file. She asked for Mum to be home. Establish that Mum is back from her shift and let Kit choose where they sit. With only `asked_kit`, let Rook apologise for asking outside. If they never asked, start with the tag. On all routes give Kit a concrete goal for the day and the player a way to follow it.
-* **Trust.** If pressed about who knew, let Kit set a limit out loud. Try “I can tell you where I was. Can we leave the rest till I've got them out?” Let Rook ask which animals. Give Kit a credible safety concern now and a change in circumstances before Chapter 5. Don't replay the same refusal for three chapters.
-* **The house.** Let the first breakfast belong to Kit and Rook. Give the letter its own return to the cottage after the rescue, away from the book and the last phone call. Make room for Rook to be hurt even if they agree. Establish what access Kit actually has while Lettie considers a challenge.
-
-## Earlier route for A, B and C
-
-This uses Claude's picks. It needs two new places: the council records room and a holding pen on the marsh. The cottage, the quay, the inn and the marsh are already built.
-
-1. **The door.** Silas comes in alone, without raising his voice. "That's the rescue fund," he says. Rook asks him to sign something and he does. It's his full name, and the slip only has initials, so it proves nothing either way. Rook says so.
-2. **Breakfast.** Kit talks, if she promised to. Pip wants the toast.
-3. **The records room.** Sam finds the right drawers, remembers Ada's Wednesdays and gives Wick half his sandwich. He initials the request form. Players have seen a duplicate bill, but cannot yet prove fraud. What they learn by matching ear tags to vet bills is **where the animals came from: Ada's kennels.**
-4. **The kennel book.** Kit turns to the page before Rook has finished explaining how the book works. The Friday sale sits just below the second injury. Kit asks them to read on to Monday’s visit to the front pens.
-5. **The driver.** A fight on the marsh road with the man who moves the animals. He drops the keys to the pen.
-6. **The holding pen.** Wick tracks the van. One patient won't come out. The player can wait, let Wick lie down, or send in a friend. Its tag leads to a vet's treatment card: last week Ada bought back one of her old dogs and asked the vet to keep its collar. The approved version below separates the ward animal from the old dog. The practice calls after the transfer.
-7. **The last line.** Rook rings the vet. The collar's still there. Someone from the council has already phoned to say they'll collect it.
-
-The will needs a quiet moment too, as a letter from Lettie's lawyer at breakfast or after the kennel book.
-
-**With A or B,** Silas owns up to the payment in step 1 and a stranger runs the records room. The rest stays the same.
-
-**With C,** the request form goes in the case file with Sam's initials on it. Nobody mentions them. After the tape in Chapter 4, Rook goes back and looks.
-
-### Revised playable route to rehearse
-
-1. **At the latch.** Resume with the report still beside the slip. Let the player choose what to show. A full signature can't settle initials. Leave with a records request and a reason to come back in daylight. Keep a way to check on Drownbell on either outcome.
-2. **At breakfast.** If promised, hear Kit first. Otherwise let her join over the tag at the records room. Give the other route the same shift information before it becomes evidence. Let Pip try to get a seat on Kit's lap while they eat. One ordinary interruption is enough.
-3. **At the counter.** Ask the player to match one numbered tag to a treatment bill. The seller's name points home. Give a player who returns to the counter the same documents, with their last comparison intact.
-4. **At the kennels.** Kit opens the book before Rook finishes explaining it. The player compares entries. Give Kit the decision to go check on an animal due for collection. Show a pickup time or destination so the next trip follows from something the player found.
-5. **On the road.** Let players show the driver the collection discrepancy and ask him to open the pen, or explicitly challenge him. Give him a reason to cooperate, such as a receipt he's expected to sign for an animal he hasn't seen. If he refuses, Wick can follow the van and Kit can use her work access. No dropped key required. Losing or walking away must leave a path back.
-6. **At the pen.** One frightened animal holds back. In the kitchen the player waited for Wick. Here they can step back and let her do the waiting. Allow a quiet route with just Wick, including after a battle. The treatment card stays available regardless of recruitment or party capacity. Check who can safely take the animal tonight.
-7. **Back home.** Give the house news space, then return control. Let the player place the call about the collar. End on the competing collection request. Keep the vet's number and the next destination in the case file.
-
-**Continuity checks.** Chapter 1 can end without questioning Kit about midnight, without the torn page, without Lettie's confidence and with either seal outcome. Don't assume those conversations. The office ending shows a latch lifting. The case page already names a visitor, so check when that page becomes readable. The old dog lives with his foster carer. Keep his record separate from W42’s. Track Grace's request separately from what the player can prove.
-
 ## Loose threads from Chapter 1
 
 Players will remember these. Each one needs an owner.
@@ -220,9 +96,3 @@ Players will remember these. Each one needs an owner.
 - **Drownbell.** It's asleep behind the boiler when Rook leaves. The next van is due in the morning.
 - **Grace's phone call.** "I don't need you to be sure. Just call me." The collar is the first real test of that.
 - **The torn watch page.** Rook has one piece and Ferris has the other.
-
-## What your playtest can settle
-
-1. Who did you think did it when you reached the office, and how sure were you? **If you were certain, that's the case for C.** If you had doubts, B still has some mystery in it.
-2. Did you notice the mayor's brother in the eulogy?
-3. Did you trust Kit?

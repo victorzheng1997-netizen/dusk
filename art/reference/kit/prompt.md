@@ -1,6 +1,6 @@
 # Kit A/B
 
-Milestone 1 design reference for Vic's pick. Made with Codex built-in image generation. The painted portraits and enlarged overworld studies share one sheet. Production frames and palette conversion await approval.
+Milestone 1 design reference for Vic's pick. Made with Codex built-in image generation. The painted portraits and enlarged overworld studies share one sheet. Vic chose Kit A.
 
 ## Reference images in order
 
@@ -9,7 +9,7 @@ Milestone 1 design reference for Vic's pick. Made with Codex built-in image gene
 - `art/lad/portraits/lad_rattled.png`
 - `art/reference/overworld/rook_b.png`
 
-See [the HD-2D style guide](../../../docs/art/hd2d-style-guide.md) and [Chapter 1](../../../docs/superpowers/specs/2026-12-10-dusk-chapter-1-design.md) for the cottage visit.
+See [the HD-2D style guide](../../../docs/art/hd2d-style-guide.md) and [the cottage script](../../../game/story/cottage.dlg) for the cottage visit.
 
 ## Generation prompt
 

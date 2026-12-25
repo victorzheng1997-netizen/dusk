@@ -1,6 +1,6 @@
 # Weaknesses
 
-**In the game since 13 December 2026.** Vic chose hand-picked weaknesses over a type chart, the way Octopath does it, and approved the list. Astra reviewed it. The data is `weak` and `resists` in [species.json](../../game/data/species.json). [Try the calculator](matchups.html) or return to the [battle bible](../battle-bible.md).
+**In the game since 13 December 2026.** Vic chose hand-picked weaknesses over a type chart, the way Octopath does it, and approved the list. Astra reviewed it. The data is `weak` and `resists` in [species.json](../../game/data/species.json). Return to the [battle bible](../battle-bible.md).
 
 Each creature has two or three weaknesses and one type it resists. Nothing multiplies and nothing cancels out, so two types on one creature never need working out.
 
@@ -25,6 +25,11 @@ Each creature has two or three weaknesses and one type it resists. Nothing multi
 | Sootmouse | Water, Rock | Fire | A match |
 | Cindermoor | Water, Wind | Nature | A smouldering bush |
 | Steamussel | Rock, Electric | Fire | A shell full of hot water |
+| Rivetusk | Water, Nature | Fire | Rock |
+| Reedveil | Fire, Rock, Ice | Water | Reeds and feathers |
+| Roseshore | Nature, Electric | Fire | A crystal shell |
+| Maplebur | Fire, Wind | Nature | Dry leaves |
+| Tug (Breakwater) | Fire, Water | Ice | Ice |
 
 ## Adding a creature
 
@@ -35,24 +40,3 @@ Planned, following Astra's review:
 | Creature | Weak to | Resists |
 | --- | --- | --- |
 | Gutterjack | Rock, Dark | Wind |
-| Breakwater | Fire, Water | Ice |
-
-## Order of meetings
-
-- **Chapter 2, Steamussel.** Rock is its only weakness the player can use yet, and Crumb can be missed. Its first required fight comes after Hob joins with Kiln Heave at level 13.
-- **Chapter 2, Kilnback.** Water is its only one. Reed joins before any required fight with it.
-- **Chapter 4, Gutterjack** brings in Electric. Under the railway platform, its pale stripe lights up just before the signal lamps do. It goes for Gull. Players can use Cover or answer with Rock or Black Flame. Rock friends don't resist Electric.
-- **Chapter 5, Breakwater** brings in Ice. Give the working walrus a crust of frozen spray and show one breaking ice around a stranded boat. It threatens Hob. Crumb takes ordinary damage from Ice and Moss can be missed.
-
-## Win rates
-
-First try, from `tools/balance.sh --quick` with 1,000 playthroughs a row and all four companions. Pike's shouted orders went from 1.45 to 1.6 times the damage at the same time, on Astra's suggestion, so that mashing attacks doesn't get easier than it should.
-
-| Player and fight | Old chart | Now |
-| --- | --- | --- |
-| Casual, rests, Ferris | 97% | 90% |
-| Casual, rests, Pike | 100% | 99% |
-| Casual, rests, Drownbell | 97% | 96% |
-| Casual, skips rests, Pike | 85% | 73% |
-| Button masher, rests, Pike | 73% | 90% |
-| Button masher, rests, Drownbell | 86% | 85% |

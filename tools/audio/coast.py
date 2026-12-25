@@ -80,7 +80,7 @@ def harbour(s):
         if i >= 16:
             inst = 71 if inst == 21 else 40
         line(s, inst, t, zip(phrase, lengths[len(phrase)]), 61 if inst == 21 else 69)
-        for beat, pitch in [(0,bass), (1.5,bass+7 if key not in 'C' else 45)]:
+        for beat, pitch in [(0,bass), (1.5,bass+7)]:
             s.note(32,t+beat,1.17,pitch,56 if beat == 0 else 47)
         for j, k in enumerate([0,1,2,0,3,2]):
             if i%4 != 3 or j < 4:

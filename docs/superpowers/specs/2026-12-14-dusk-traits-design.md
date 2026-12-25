@@ -1,6 +1,6 @@
 # Traits | design
 
-14 December 2026. By Claude, from Astra's [trait proposal](../../battle/progression.md#proposed-passives). Vic chose two traits to pick from in Chapter 1, over one fixed trait.
+14 December 2026. By Claude, from Astra's trait proposal. See the [current traits](../../battle/progression.md#traits). Vic chose two traits to pick from in Chapter 1, over one fixed trait.
 
 ## Why
 

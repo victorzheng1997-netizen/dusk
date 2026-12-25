@@ -11,8 +11,11 @@ off. Headphones are nice.
   Talk, choose J, Space or Enter     Cross
   Back         K or Backspace        Circle
   Case file    I                     Triangle
+  Map          M                     R1
   Read back    L                     L1
   Menu         Esc                   Options
+
+Once you get back to Greyhallow, the map shows where to go next.
 
 Other controllers work too. You can change the buttons in Options, under
 Gameplay. TV mode, in the same place, makes the words larger.

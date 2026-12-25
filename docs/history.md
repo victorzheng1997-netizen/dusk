@@ -333,7 +333,7 @@ Rehearse the [ten-move sequence](../tools/shots/combat_showcase.json) with `tool
 
 ## Max lighting and effects | 20 December 2026
 
-The [second Max pass](art/max-graphics.md#second-pass--20-december-2026) adds local bounce lights, moving foam, reflections in wet stone, drifting fog, wind gusts and elemental impact effects. High remains the default.
+The [second Max pass](art/max-graphics.md#what-changes) adds local bounce lights, moving foam, reflections in wet stone, drifting fog, wind gusts and elemental impact effects. High remains the default.
 
 ## Campaign dialogue revision | 20 December 2026
 
@@ -377,7 +377,7 @@ Opus built the net loft and the carrier sequence. Neon built the practice, alarm
 
 ## Chapter 7 first playable | 19 December 2026
 
-Vic chose to hear the whole order at the tide board. Astra and Opus drafted the [rehearsal](story/chapter-7-rehearsal.html). Opus and Neon reviewed both drafts. Astra wired the story, evidence, checkpoints, case file, audio and route tests. Opus staged the visits. Neon built the four encounters, partner cover, Coyle's targeting and the balance route. Astra integrated the staging, reused the van at the slip and adjusted the first battle pass. See the [playable route and open work](story/chapter-7-preproduction.md#first-godot-build).
+Vic chose to hear the whole order at the tide board. Astra and Opus drafted the rehearsal. Opus and Neon reviewed both drafts. Astra wired the story, evidence, checkpoints, case file, audio and route tests. Opus staged the visits. Neon built the four encounters, partner cover, Coyle's targeting and the balance route. Astra integrated the staging, reused the van at the slip and adjusted the first battle pass. See the [playable route and open work](story/chapter-7-preproduction.md#first-godot-build).
 
 ## Clover and the dock worker's history | 19 December 2026
 
@@ -443,7 +443,7 @@ Astra connected the city, interview room and flat, staged the recorder and paper
 
 ## Chapter 4 to the bus stop | 19 December 2026
 
-The first section of *The Fire* carries Wick's choice into Thursday morning at Ada's cottage. Kit checks foster homes before work. Rook can help with the last call and stop at Barney's on the way to the city bus. The case file follows the route and the save slot reads Chapter 4. The city hearing and evening at the flat remain in the [dialogue rehearsal](story/chapter-4-rehearsal.html).
+The first section of *The Fire* carries Wick's choice into Thursday morning at Ada's cottage. Kit checks foster homes before work. Rook can help with the last call and stop at Barney's on the way to the city bus. The case file follows the route and the save slot reads Chapter 4. The city hearing and evening at the flat remain in the dialogue rehearsal.
 
 ## Bots through Chapter 3 | 18 December 2026
 
@@ -495,7 +495,7 @@ Vic chose public rescue fraud as the central crime. Pike explains Drownbell’s 
 
 ## The Paper Trail rehearsal | 16 December 2026
 
-The [Chapter 2 rehearsal](story/latch-and-breakfast.html) now runs from the latch through the collar call. Vic approved the timing of Rook’s warning to Kit, the old dog’s history and the rescue fund’s genuine placements. Astra integrated those decisions after reviews with Opus and Neon. The [review log](story/chapter-2-review.md) records the final edits and verification.
+The Chapter 2 rehearsal now runs from the latch through the collar call. Vic approved the timing of Rook’s warning to Kit, the old dog’s history and the rescue fund’s genuine placements. Astra integrated those decisions after reviews with Opus and Neon.
 
 ## Kit and the inheritance | 16 December 2026
 
@@ -535,7 +535,7 @@ Astra and Opus read the whole playable script, prologue and Chapter 1, as first-
 
 ## Party and Moves journal | 16 December 2026
 
-Vic chose A, the Open Journal, from two Godot concepts in `tools/preview_party.command`. The other concept put the friend's big portrait over the world beside the pause panel. Party and Moves now open as the same bound book as the Field Guide and Case File, with Party and Moves as its tabs. The pause menu keeps the navy panel, and anything opened from it is the book. Options stays navy.
+Vic chose A, the Open Journal, from two Godot concepts. The other concept put the friend's big portrait over the world beside the pause panel. Party and Moves now open as the same bound book as the Field Guide and Case File, with Party and Moves as its tabs. The pause menu keeps the navy panel, and anything opened from it is the book. Options stays navy.
 
 The left page lists the party with painted portraits, health, experience and weaknesses. A ribbon out of the cover marks the chosen friend. The right page shows that friend's portrait, types, trait, plain sentence and stats, and who is resting at Ada's. While trading places, or when a newcomer joins a full party, the friends at Ada's take the right page. On Moves the left page holds the four and the trait. The right page explains the one under the cursor, then lists what could come in for it. New moves carry a NEW label instead of a gold square. Controls, trading and `Creature.swap_move` are unchanged. `test_party_book` checks that every word stays on its own page with level 100 friends, six at Ada's and fifteen known moves.
 
@@ -607,7 +607,7 @@ Filmed the harbour talk with Tobias and Wick and the whole inn visit with the te
 
 ## Octopath lighting, inside and out | 15 December 2026
 
-Vic asked how the rooms compare with Octopath Traveler. The answer was flat light, so every room and every outdoor map got pools of light. Needs-art gaps went to the [new art list](art/new-art-list.md) (items 9 to 13).
+Vic asked how the rooms compare with Octopath Traveler. The answer was flat light, so every room and every outdoor map got pools of light. Needs-art gaps went to the new art list (items 9 to 13).
 
 - **Pools of light in every room.** `BuildInterior.pools_of_light` gives each room a cool, low ambient (#6E7CA8 at 0.42), stronger warm lamps and fires that fall off faster, a faint fill on characters only (`CharFill`, the character layer) and a deeper vignette. The inn, cottage, cannery, office and chapel all use it. The chapel keeps its rose window and service light and lets only its candles glow.
 - **A view of its own for each window.** `window_view.gdshader` swaps the painted view inside a window pane for a crop of the existing sky and roof art, so the kitchen, dormer, north window, inn, inn room and office each look out on something different (sea, horizon, clouds, roofs). No new art. The story's day windows clear the shader before swapping in.
@@ -650,13 +650,13 @@ Vic found the outdoor maps plain, then parts of the game still empty. Both passe
 
 ## Wick in fights | 15 December 2026
 
-Vic wants Wick to feel like Rook's partner in fights and in how she grows ([design](superpowers/specs/2026-12-15-dusk-wick-in-fights-design.md), [plan](superpowers/plans/2026-12-15-dusk-wick-in-fights.md)). Merged and pushed on 15 December. Vic approved the lines and the clips.
+Vic wants Wick to feel like Rook's partner in fights and in how she grows ([design](superpowers/specs/2026-12-15-dusk-wick-in-fights-design.md)). Merged and pushed on 15 December. Vic approved the lines and the clips.
 
 - **Two Taps.** A Rook command from round two, once a fight, no effort, only while Wick stands on the field. Rook kneels and taps twice, Wick's flame flares and she answers "I'm here." Whatever condition she has ends, and she acts again this round (`BattleRules` "taps", `tapped`, `again`). The balance tool's casual player uses it. `test_two_taps` and `test_two_taps_stage` cover it, and `tools/shots/two_taps_fight.json` films it. Rook's kneel and two taps are the harbour's own animation (`HarbourActing.sound` on the `two_taps` cue, using `pose_lift` and `pose_tap`); the battle waits 1.1 s for it and never poses Rook over it.
 - **Her voice.** At most two short lines a fight (`BattleScene.WICK_MOST`) in the remark bubble over her own head, kept above her plate. Moments: round one, an enemy winding up, a broken guard, a weakness Study shows, a friend at a third of their health or less, the win. Lines live in `data/wick_lines.json`, and a fight can give her its own with `"by": "wick"` in its remarks. An opponent's line already showing wins. Nothing is said while she is down or resting. `test_wick_lines` covers it.
 - **Story moves.** Wick learns Behind Me when she steps in front of Rook in `pike_press`, not at level 13. The `@learn species move` story command teaches every friend of that kind, travelling or resting, and shows "Wick learns Behind Me.". A species' `"taught"` list of `[flag, move]` lets older saves catch up on load (`GameStateData.catch_up_story_moves`). Loading now keeps moves in the order they were learned. `test_story_moves` covers it. The balance routes have a `learn` step.
 - **Balance.** The casual player who rests, Wick and Gull fighting Ferris, first try before and after Two Taps: lad 100 to 100, Ferris 92 to 96, Pike 100 to 99, ring 94 to 95. Fewer go down at Ferris (34% to 24%) and the ring (22% to 17%).
-- **Later.** Two Taps' later steps and Wick's later story moves come with each chapter. Astra should review the growth part.
+- **Planned then.** Two Taps would grow in later chapters. That part is still open.
 
 ## Stats on the Party page | 15 December 2026
 
@@ -796,19 +796,12 @@ Run `tools/play_prologue_draft.sh --part=7` for the last bus. The first ride’s
 
 Vic paused after review to start a fresh thread. The [expanded prologue](story/prologue-expanded.md#review-and-production-handoff--13-december) has a scene-by-scene production handoff. Run `tools/play_prologue_draft.sh` for the separate rehearsal save. At that checkpoint, New Game used the short opening. Three automated routes reached the funeral in about nine simulated minutes. Check the new art rule in [AGENTS.md](../AGENTS.md) before production. No new art was made in this review.
 
-The [Chapter 2 options](story/chapter-2-options.md) include Astra's review and a proposed alternate route. Full spoilers. Keep the decisions open and out of the playtest. The storyboard is unchanged.
+The [case history](story/chapter-2-options.md) records the decisions Vic later approved.
 
-## Vic's Chapter 1 playtest
+## Vic's Chapter 1 playtest | 13 December 2026
 
-Give Vic a chance to play through Chapter 1 before starting Chapter 2.
 Vic is happy with the writing overall and dropped the strict 9/10 target.
 No more scoring rounds.
-
-The playable morning bus sequence is on `main`. Choose **New Game** to
-start in the cottage. Confirming a new game replaces the existing save.
-To see the opening without touching that save, use the clip in
-`build/prologue` or run
-`tools/shoot.sh --prologue tools/shots/prologue.json build/prologue`.
 
 Vic chose [Ada B, Rook A at 18 and Wick B at eight weeks](../art/reference/prologue/approved.png).
 The [production sheets](../art/reference/prologue/production/README.md)
@@ -832,27 +825,11 @@ A new object needs a point in `POINTS` (or a place in `NO_TWINKLE`); a test
 fails without one. Things without a `morning_` scene are plain scenery in the
 prologue. Ada's clock ticks once Rook winds it. [Design](superpowers/specs/2026-12-12-dusk-things-to-examine-design.md).
 
-### After the playtest
-
-- Use Vic's experience to decide where Chapter 1 still needs work. Watch
-  for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct.
-  Every fight uses the new battle rules as of 13 December. Ask Vic how
-  Pike, Ferris and Drownbell feel.
-- Read the [eight-chapter storyboard](story/storyboard.md) before planning
-  Chapter 2, *The Paper Trail*. **Vic is open to changing who the villain is.**
-  Harrow's role, Ada's responsibility, the motives and the ending are all
-  open to revision if it makes the story stronger. A useful question for
-  the playtest is what Vic thinks happened and which clues led there.
-  If the solution changes, revisit earlier clues so players can work it out
-  and the characters' choices still make sense in hindsight.
-- Check which old clips Vic wants to keep before removing anything from
-  earlier sessions.
-
 ## Chapter 1 build notes | 11 to 13 December 2026
 
 How Chapter 1 came together, milestone by milestone, with the routes and shot lists that cover each part.
 
-The current Chapter 1 preview ends in the cannery office.
+The preview at the time ended in the cannery office.
 
 - New Game starts with the lamp on the pier, then a playable memory of leaving home
   nine years ago. Find the tickets in the cottage and say goodbye at the bus.
@@ -927,23 +904,6 @@ The current Chapter 1 preview ends in the cannery office.
   fights through the reveal. The same route runs from the tide gauge
   in test_cannery with only Wick and Gull. The export check fights
   both guards with a boosted Wick and resumes in the office.
-- `game/world/harbour.gd` runs every map. What makes a location different
-  (who is there, its arrival scene, its sound, what follows a talk or a
-  fight) lives in `game/world/places`. To add a map, write a script there
-  and list it in `Harbour.PLACES` and `Game.MAPS`. `place.gd` explains each
-  moment it can act on. Fights and walk-offs are in `encounters.gd`, and
-  the `--dev-*` launch flags are in `game/dev/dev_start.gd`.
-- `tools/dev.sh` builds all ten maps. The yard and ledger room use
-  `game/tools/build_cannery.gd`. The marsh uses
-  `game/world/marsh_layout.gd` and `game/tools/build_marsh.gd`.
-  For the other areas edit the harbour layout,
-  `game/tools/build_cottage.gd`, `game/tools/build_chapel.gd` or
-  `game/tools/build_inn.gd`. The cottage and inn share the room shell
-  and furniture helpers in `game/tools/build_interior.gd`.
-  Keep the generated scenes untouched. All rooms
-  share Harbour, with the saved id on the interior root. MapPassage
-  carries the fade and input lock across loads. Game.travel changes maps
-  and the arrival autosave writes the existing version 2 format.
 - `tools/shoot.sh tools/shots/homecoming.json tools/shots/adas_note.json build/homecoming`
   follows both conversations. The same routes run in test_cottage.
   The old outline placed Gull in the marsh. Keep the quay encounter.
@@ -1021,7 +981,6 @@ The current Chapter 1 preview ends in the cannery office.
   saving disabled. The title water shader shares wave math with gameplay.
   Its beacon and flame reflections compile only into the title.
   Wick's three seated poses share the same flame anchor at (14, 71).
-  See [the reference and prompt](../art/reference/title/wick/prompt.md).
 - **World art.** Vic selected the 64 texels per metre version. See the
   [style guide](art/hd2d-style-guide.md) for the current canvas sizes.
   Earlier reference notes describe the source reductions at half size.
@@ -1032,12 +991,6 @@ The current Chapter 1 preview ends in the cannery office.
   138 temporary enlargements, including the height and glow maps.
   Regenerate the other 11 normal maps from their heights
   with `tools/.venv/bin/python tools/art/height_to_normal.py --strength 2`.
-- **Mac demo.** Run `tools/dev.sh` and then `tools/export_mac.sh` with the
-  Godot 4.7.2 release template installed. The script checks the pack,
-  including dialogue and JSON, plays the opening, saves and continues
-  in an isolated home, and verifies the ad-hoc signature again after
-  unzipping. Only a successful run replaces `build/Dusk/Dusk.app`,
-  `build/Dusk/START HERE.txt` and `build/Dusk-slice.zip`. No notarization.
 - **Options.** High is the default. Balanced removes volumetric fog.
   Low also removes depth of field and shadows from the two quay lamps.
   Resolution, moon shadows, contact shadows and reflections stay intact.

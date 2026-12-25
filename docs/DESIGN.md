@@ -1,8 +1,8 @@
 # Dusk | Master design guide
 
-**Direction for every chapter, including the ending.** Start here when planning a location, encounter or scene. The linked guides own the details. The [handoff](HANDOFF.md) tracks what is playable. The [original concept](CONCEPT.md) and dated proposals record earlier decisions.
+**Direction for every chapter, including the ending.** Start here when planning a location, encounter or scene. The linked guides own the details. The [handoff](HANDOFF.md) tracks what is playable.
 
-For town layout and future entrances, use the [internal Greyhallow map](greyhallow.html). Chapter filters contain spoilers. Vic approved the veterinary practice west of town, the lighthouse on the southwestern headland and the lower ward beneath the cannery. Dashed lines show possible approaches to those unbuilt locations.
+Use [ANCHORS and PLACES](../game/ui/town_map.gd) for town routes. Treat inland as north, increasing X as east and positive Z as seaward on the quay. West Road leads to the practice. The lower ward is beneath the cannery. Leave open water between the pier and the planned lighthouse on the southwestern headland. From his bedroom, [Tobias](../game/story/harbour.dlg) can see the lamp that night but cannot make out faces.
 
 ## What playing Dusk should feel like
 
@@ -29,9 +29,12 @@ Rook comes home to a fishing town where people remember them as a child. The pla
 | What does the space sound like? | [Harbour](audio/harbour.md), [weather](audio/weather.md) and [foley](audio/foley.md) |
 | How do we check the result? | [Scene brief](story/dialogue-and-text.md#copy-into-the-next-scene-brief), [shot recording](../tools/shots/README.md) and [build and test notes](HANDOFF.md) |
 
-## Example for Chapter 3
+## Checks when changing scenes
 
-**Proposed staging for the visit to the old dog.** Establish the room from the doorway with the dog, his carer and the route between them visible. Lower to their height when the carer goes through a familiar routine. Stay wide enough to see the dog anticipate it. Give Kit time to watch. Save the close view of the list on the fridge for the moment the player checks the names. Return to the doorway view with the way out visible. The player should understand that this is his home before anyone explains the paperwork.
+- Start New Game in the opening. Check debug starts separately.
+- Check autosaves on arrival and after conversations. Never save halfway through the conversation after a fight.
+- If nobody can fight, count a loss. Move health bars with their hits.
+- After a loss, check that the party recovers and Rook faces the opponent for a retry.
 
 ## What to bring to review
 

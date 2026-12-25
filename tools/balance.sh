@@ -1,7 +1,7 @@
 #!/bin/sh
 # Plays a chapter's fights thousands of times with the game's real battle
 # rules and reports how hard each one is. Changes nothing in the game.
-#   tools/balance.sh                        every fight in Chapter 1 (a few minutes)
+#   tools/balance.sh                        every fight in Chapter 1 (about a minute)
 #   tools/balance.sh --only=pike,ring       report just these fights
 #   tools/balance.sh --path="the crew"      only paths with this in their name
 #   tools/balance.sh --set=battles.pike.enemies.0.level=12
