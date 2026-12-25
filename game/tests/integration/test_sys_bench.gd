@@ -14,7 +14,7 @@ func test_sys_bench_runs_all_suites():
 	b.save_iters = 4
 	b.case_iters = 4
 	var res := await b.run(tree)
-	var expected_maps := Game.MAPS.size() + Game.VISITS.size() + (LongOpening.MAPS.size() if LongOpening.installed else 0)
+	var expected_maps := Game.MAPS.size() + Game.VISITS.size() + LongOpening.MAPS.size()
 	T.eq(res.maps.size(), expected_maps, "all maps benchmarked")
 	T.eq(res.physics.size(), SysBench.physics_maps().size(), "all outdoor physics maps")
 	T.eq(res.battle.size(), SysBench.BATTLES.size(), "all benchmark encounters")

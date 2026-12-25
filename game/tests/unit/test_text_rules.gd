@@ -34,16 +34,6 @@ func _merged() -> Dictionary:
 	return nodes
 
 
-## Keep both versions of shared scenes, including the short opening for old saves.
-func _all_versions() -> Dictionary:
-	var nodes := _merged()
-	var extra := DlgParser.parse(FileAccess.get_file_as_string(LongOpening.WORDS), nodes)
-	T.eq(extra.errors, [])
-	for label in extra.nodes:
-		nodes["expanded/" + label] = extra.nodes[label]
-	return nodes
-
-
 ## Every command in a node and the nodes it reaches by jumps and choices.
 func _reachable_ops(nodes: Dictionary, start: String) -> Array:
 	var seen := {}
@@ -76,6 +66,7 @@ func _op_text(c: Dictionary) -> String:
 
 
 func test_story_parses():
+	T.eq(Game.story_errors, [])
 	T.ok(_story_files().size() > 0)
 	for p in _story_files():
 		var r := DlgParser.parse(FileAccess.get_file_as_string(p))
@@ -83,7 +74,7 @@ func test_story_parses():
 
 
 func test_stage_directions_never_appear_as_player_text():
-	var nodes := _all_versions()
+	var nodes := Game.story
 	for label in nodes:
 		for c in nodes[label]:
 			if c.op in ["narr", "line"]:
@@ -104,7 +95,7 @@ func test_no_dashes():
 func test_line_fits_box():
 	var box := DialogueBox.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(box)
-	var nodes := _all_versions()
+	var nodes := Game.story
 	for label in nodes:
 		for c in nodes[label]:
 			if c.op != "line" and c.op != "narr":
@@ -148,7 +139,7 @@ func _about_someone_else(t: String) -> bool:
 func test_every_choice_fits_beside_the_speaker():
 	var box := DialogueBox.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(box)
-	var nodes := _all_versions()
+	var nodes := Game.story
 	for label in nodes:
 		for command in nodes[label]:
 			if command.op == "choice":
@@ -163,7 +154,7 @@ func test_every_choice_fits_beside_the_speaker():
 
 
 func test_scripted_expressions_have_matching_portraits():
-	var nodes := _all_versions()
+	var nodes := Game.story
 	for label in nodes:
 		for c in nodes[label]:
 			if c.op != "line" or c.mood == "neutral":

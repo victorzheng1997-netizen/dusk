@@ -33,11 +33,6 @@ func begin() -> void:
 	pass
 
 
-## The game opened on this map, with no door to come through.
-func start() -> void:
-	room.arrive()
-
-
 ## Rook has just come in.
 func arrive() -> void:
 	pass

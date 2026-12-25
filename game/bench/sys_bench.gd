@@ -34,7 +34,7 @@ static func physics_maps() -> Array[String]:
 	for id in PHYSICS_MAPS:
 		ids.append(id)
 	var lo = _long_opening()
-	if lo and lo.installed and not ids.has(lo.CITY):
+	if not ids.has(lo.CITY):
 		ids.append(lo.CITY)
 	return ids
 
@@ -109,10 +109,9 @@ func _bench_maps(tree: SceneTree) -> Array:
 		if not ids.has(id):
 			ids.append(id)
 	var lo = _long_opening()
-	if lo and lo.installed:
-		for id in lo.MAPS:
-			if not ids.has(id):
-				ids.append(id)
+	for id in lo.MAPS:
+		if not ids.has(id):
+			ids.append(id)
 	ids.sort()
 	var rows: Array = []
 	for id in ids:

@@ -25,6 +25,8 @@ func _spawn(story := false, args := PackedStringArray(), intro_done := true) -> 
 	Game.busy = false
 	if intro_done:
 		Game.state.set_flag("intro_done")
+	else:
+		Game.state.set_flag("funeral_pending")
 	var h: Harbour = load(HARBOUR).instantiate()
 	h.run_dialogue = story
 	h.dev_args = args
@@ -168,9 +170,9 @@ func test_pose_reaches_wick():
 	_done(h)
 
 
-func test_new_game_plays_intro_once():
+func test_first_arrival_after_the_funeral_plays_intro_once():
 	var h := _spawn(true, PackedStringArray(), false)
-	T.ok(h.dialogue.is_open(), "intro opens on a new game")
+	T.ok(h.dialogue.is_open(), "intro opens on arrival")
 	T.ok(Game.busy)
 	h.free()
 	Game.busy = false

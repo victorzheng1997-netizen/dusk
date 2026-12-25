@@ -137,10 +137,10 @@ func _change(origin: Node, door: Array) -> void:
 
 ## The map a door opens on, and whether it's the bus home to the present.
 func _leads_to(door: Array) -> Array:
-	# The return bus opens a fresh copy of the same stop nine years later.
 	var to: String = door[0]
-	var returning: bool = Game.state.has_flag("prologue_pending") and Game.state.map in ["churchyard", LongOpening.BUS] and to == "churchyard"
-	# The longer opening has a first night in the city before those years.
-	if returning and Game.state.map == "churchyard" and LongOpening.under_way():
-		return [LongOpening.LAUNDRY, false]
-	return [to, returning]
+	if Game.state.has_flag("prologue_pending") and to == "churchyard":
+		if Game.state.map == "churchyard":
+			return [LongOpening.LAUNDRY, false]
+		if Game.state.map == LongOpening.BUS:
+			return [to, true]
+	return [to, false]

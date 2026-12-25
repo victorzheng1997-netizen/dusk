@@ -111,10 +111,11 @@ func load_story() -> void:
 	var d := DirAccess.open(STORY_DIR)
 	if d == null:
 		return
-	var files := Array(d.get_files()).filter(func(f): return f.ends_with(".dlg"))
+	var files := Array(d.get_files()).filter(func(f): return f.ends_with(".dlg")).map(func(f): return STORY_DIR.path_join(f))
+	files.append(LongOpening.WORDS)
 	files.sort()
 	for f in files:
-		var r := DlgParser.parse(FileAccess.get_file_as_string(STORY_DIR + "/" + f))
+		var r := DlgParser.parse(FileAccess.get_file_as_string(f))
 		for e in r.errors:
 			story_errors.append("%s %s" % [f, e])
 			push_error("story: %s %s" % [f, e])
@@ -137,12 +138,9 @@ func continue_game() -> bool:
 	if s == null:
 		return false
 	if LongOpening.MAPS.has(s.map):
-		if not LongOpening.installed:
-			LongOpening.finish(s)
-		else:
-			# The scene rebuilds its actors and props at their starting marks.
-			s.position = Vector3.INF
-			s.facing = Vector2.DOWN
+		# The scene rebuilds its actors and props at their starting marks.
+		s.position = Vector3.INF
+		s.facing = Vector2.DOWN
 	# Chapter 2 used to play out at the office ledger.
 	ChapterTwo.migrate(s)
 	preload("res://world/chapter_eight.gd").recover_walk(s)
@@ -174,12 +172,12 @@ func take_notice() -> String:
 
 
 func has_map(id: String) -> bool:
-	return VISITS.has(id) or MAPS.has(id) or (LongOpening.MAPS.has(id) and LongOpening.installed)
+	return VISITS.has(id) or MAPS.has(id) or LongOpening.MAPS.has(id)
 
 
 ## The scene for a map id. An unknown id gives the harbour.
 func map_path(id: String) -> String:
-	if LongOpening.MAPS.has(id) and LongOpening.installed:
+	if LongOpening.MAPS.has(id):
 		return LongOpening.MAPS[id]
 	return VISITS.get(id, MAPS.get(id, MAPS[START_MAP]))
 

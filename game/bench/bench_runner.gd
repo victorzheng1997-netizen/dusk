@@ -68,7 +68,7 @@ const EXTRA_WORLD_STATIONS := {
 	"vale_home": ["vale_home", Vector3(0, 0, 2.18)],
 }
 
-## Expanded prologue scenes (LongOpening.MAPS), added to the world suite when installed.
+## Expanded prologue scenes (LongOpening.MAPS), added to the world suite.
 const PROLOGUE_STATIONS := {
 	"laundry_row": ["laundry_row", Vector3(2.7, 0, 1.2)],
 	"city_walk": ["city_walk", Vector3(0, 0, 0.6)],
@@ -171,10 +171,9 @@ static func build_station_list(suite_name: String, filter := "") -> Array[Dictio
 		for name in EXTRA_WORLD_STATIONS:
 			var v: Array = EXTRA_WORLD_STATIONS[name]
 			specs.append({"name": name, "kind": "map", "map": v[0], "pos": v[1], "rain": false})
-		if LongOpening.installed:
-			for name in PROLOGUE_STATIONS:
-				var v: Array = PROLOGUE_STATIONS[name]
-				specs.append({"name": name, "kind": "map", "map": v[0], "pos": v[1], "rain": false})
+		for name in PROLOGUE_STATIONS:
+			var v: Array = PROLOGUE_STATIONS[name]
+			specs.append({"name": name, "kind": "map", "map": v[0], "pos": v[1], "rain": false})
 	if suite_name in ["stress", "all"]:
 		for s in STRESS_SPECS:
 			specs.append(s.duplicate())

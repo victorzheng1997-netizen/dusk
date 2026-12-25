@@ -2,7 +2,6 @@ extends RefCounted
 
 const SAVE := "user://test_departure.json"
 var tree := Engine.get_main_loop() as SceneTree
-var old_story := Game.story
 var old_state := Game.state
 var old_path := Game.save_path
 var old_busy := Game.busy
@@ -28,7 +27,6 @@ func _finish() -> void:
 	tree.current_scene.free()
 	if FileAccess.file_exists(SAVE):
 		DirAccess.remove_absolute(SAVE)
-	Game.story = old_story
 	Game.state = old_state
 	Game.save_path = old_path
 	Game.busy = old_busy

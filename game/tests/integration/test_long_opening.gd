@@ -1,8 +1,6 @@
 extends RefCounted
 ## The default opening through the real title, bus and Laundry Row.
-## Continue keeps older saves on the route they started.
 
-const OPENING := preload("res://tests/integration/test_opening_saves.gd")
 const SAVE := "user://test_long_opening.json"
 const MEMORIES := ["miss_kettle", "miss_pups", "miss_ada"]
 const YOUNG := "res://art/world/chars/young_rook"
@@ -11,7 +9,6 @@ var tree := Engine.get_main_loop() as SceneTree
 var old_state := Game.state
 var old_path := Game.save_path
 var old_busy := Game.busy
-var old_story := Game.story
 
 
 func _begin() -> void:
@@ -21,19 +18,17 @@ func _begin() -> void:
 
 
 func _end() -> void:
-	LongOpening.installed = true
 	for node in tree.root.get_children():
 		if node is MapPassage:
 			node.free()
 	if tree.current_scene:
 		tree.current_scene.free()
-	for tail in ["", ".tmp", ".finished", ".finished.tmp"]:
+	for tail in ["", ".tmp", ".prev", ".finished", ".finished.tmp", ".finished.prev"]:
 		if FileAccess.file_exists(SAVE + tail):
 			DirAccess.remove_absolute(SAVE + tail)
 	Game.state = old_state
 	Game.save_path = old_path
 	Game.busy = old_busy
-	Game.story = old_story
 
 
 func _title(item: String) -> Harbour:
@@ -136,7 +131,7 @@ func _play_night(h: Harbour, until := "") -> Array:
 	return heard
 
 
-func _check_funeral(h: Harbour, answer: String, msg: String, full := false) -> void:
+func _check_funeral(h: Harbour, answer: String, msg: String) -> void:
 	T.eq(h.map_id, "churchyard", msg)
 	T.ok(h.congregation and h.wick.visible and not h.has_node("Prologue") and not h.has_node("Night"), msg)
 	T.eq(h.rook.frames_dir, "res://art/world/chars/rook", msg)
@@ -144,8 +139,7 @@ func _check_funeral(h: Harbour, answer: String, msg: String, full := false) -> v
 	var flags := saved.flags.keys()
 	flags.sort()
 	var expected := ["funeral_pending", "long_opening", "morning_began", "packed_ticket", "prologue_done", answer]
-	if full:
-		expected.append_array(["fed_litter", "heard_pike"])
+	expected.append_array(["fed_litter", "heard_pike"])
 	expected.sort()
 	T.eq(flags, expected, msg)
 	T.eq([saved.map, saved.party.size(), saved.case_file.clues], ["churchyard", 1, []], msg)
@@ -221,8 +215,8 @@ func test_every_goodbye_rides_to_laundry_row_and_on_to_the_funeral():
 			T.eq(heard.has(calls[i]), i == goodbye, "%s on the phone: %s" % [msg, calls[i]])
 		h = await _settled(room)
 		h = await _ride_home(h, msg, goodbye)
-		_check_funeral(h, msg, msg, true)
-		T.ok(not Game.story.has("d5_start"))
+		_check_funeral(h, msg, msg)
+		T.ok(Game.story.ada_grave.any(func(op): return op.get("text", "") == "I never told you what Wick did last Sunday."))
 		T.ok(Game.story.phone_memory.any(func(op): return op.get("text", "") == "I don't remember hanging up."))
 		_end()
 
@@ -276,39 +270,7 @@ func test_quitting_at_the_stop_asks_again_and_keeps_the_longer_road():
 	_end()
 
 
-func test_old_saves_still_take_the_short_route():
-	for stage: String in OPENING.OPENING:
-		if stage == "off the last bus":
-			continue
-		_begin()
-		var f := FileAccess.open(SAVE, FileAccess.WRITE)
-		f.store_string(OPENING.OPENING[stage] % OPENING.REST)
-		f.close()
-		var h := await _title("Continue")
-		T.ok(is_same(Game.story, old_story), stage)
-		if h.map_id == "cottage":
-			h = await _catch_the_bus(h)
-		var stop := h.get_instance_id()
-		var said := _read(h, 0)
-		T.eq(said[-1], "Nine years later. The last bus back to Greyhallow.", stage)
-		h = await _settled(stop)
-		T.eq(h.map_id, "churchyard", stage)
-		T.ok(h.congregation and not _saved().has_flag("long_opening") and _saved().has_flag("prologue_done"), stage)
-		T.eq(_answers(_saved()), ["miss_kettle"], stage)
-		_end()
-
-
-func test_new_game_starts_the_feed_without_a_launch_argument():
-	_begin()
-	var h := await _title("New Game")
-	var flags := Game.state.flags.keys()
-	flags.sort()
-	T.eq(flags, ["funeral_pending", "long_opening", "prologue_pending"], "New Game as it ships")
-	T.ok(Game.story.has("d1_start") and h.map_id == "cottage" and h.has_node("Feed"))
-	_end()
-
-
-func test_only_the_preview_argument_selects_a_separate_slot():
+func test_laundry_row_uses_the_builders_room():
 	T.ok(not Game.MAPS.has("laundry_row") and Game.has_map("laundry_row"))
 	T.eq(Game.map_path("laundry_row"), LongOpening.ROOM)
 	# One source: the builder's room with nothing changed but its id.
@@ -316,12 +278,6 @@ func test_only_the_preview_argument_selects_a_separate_slot():
 	T.ok('path="res://prologue/laundry.tscn"' in scene)
 	T.eq([scene.count("[node "), scene.count("[sub_resource"), scene.count("[ext_resource")], [1, 0, 1])
 	T.ok(Harbour.PLACES.has("laundry_row"))
-	LongOpening.select_slot(PackedStringArray())
-	T.eq(Game.save_path, old_path)
-	T.ok(LongOpening.SAVE not in ["user://save.json", "user://dev_save.json", "user://prologue_draft.json"])
-	LongOpening.select_slot(PackedStringArray(["--long-opening"]))
-	T.eq(Game.save_path, LongOpening.SAVE)
-	Game.save_path = old_path
 
 
 func _write(flags: Array, map: String) -> void:
@@ -332,40 +288,6 @@ func _write(flags: Array, map: String) -> void:
 	state.map = map
 	state.position = Vector3(1, 0, 1)
 	T.eq(SaveSystem.save(state, SAVE), OK)
-
-
-func test_missing_rooms_cannot_redirect_a_long_launch_to_the_ordinary_slot():
-	LongOpening.installed = false
-	LongOpening.select_slot(PackedStringArray(["--long-opening"]))
-	T.eq(Game.save_path, LongOpening.SAVE)
-	LongOpening.installed = true
-	Game.save_path = old_path
-
-
-## An incomplete installation can still load a city save.
-func test_a_build_without_laundry_row_takes_its_saves_to_the_funeral():
-	var flags := ["long_opening", "prologue_pending", "funeral_pending", "morning_began", "packed_ticket"]
-	_begin()
-	LongOpening.installed = false
-	T.ok(not Game.has_map("laundry_row"))
-	T.eq(Game.map_path("laundry_row"), Game.map_path("harbour"))
-	T.eq(Game.travel("laundry_row", Vector3.INF, Vector2.DOWN), ERR_DOES_NOT_EXIST)
-	_write(flags + ["miss_pups", "d_sitting"], "laundry_row")
-	var h := await _title("Continue")
-	T.ok(h.get_node("World/Bus").visible and Game.busy, "the last bus is leaving")
-	_check_funeral(h, "miss_pups", "stray night save")
-	_end()
-	# And one from the stop gets the short goodbye, whole.
-	_begin()
-	LongOpening.installed = false
-	_write(flags, "churchyard")
-	h = await _title("Continue")
-	T.ok(is_same(Game.story, old_story))
-	var stop := h.get_instance_id()
-	T.eq(_read(h, 0)[-1], "Nine years later. The last bus back to Greyhallow.")
-	h = await _settled(stop)
-	_check_funeral(h, "miss_kettle", "stray stop save")
-	_end()
 
 
 func test_c_never_opens_a_case_file_that_cannot_close():
@@ -380,22 +302,60 @@ func test_c_never_opens_a_case_file_that_cannot_close():
 	_end()
 
 
-func test_continue_restarts_each_city_scene_at_its_first_line():
-	for id in [LongOpening.CITY, LongOpening.FLAT, LongOpening.BUS]:
+## Write the beta 2 fields directly. A change to today's writer must not
+## change the input to this test. Each Continue plays into the next part.
+func test_beta_2_continue_in_each_part_of_the_opening():
+	var base := ["long_opening", "prologue_pending", "funeral_pending"]
+	var hunt := base + ["fed_litter", "morning_began"]
+	var stop := hunt + ["packed_ticket"]
+	var city := stop + ["miss_pups"]
+	for row in [
+		["cottage", base + ["home_storm_done", "home_summer_done"], "d1_search", "Feed", "cottage"],
+		["cottage", hunt, "", "", "churchyard"],
+		["churchyard", stop, "morning_goodbye", "", "laundry_row"],
+		["laundry_row", city + ["d_sitting"], "d4_start", "Night", "city_walk"],
+		["city_walk", city + ["d_jean_away"], "d5_start", "Years", "city_flat"],
+		["city_flat", city + ["postponed_visit"], "d6_start", "Years", "last_bus"],
+		["last_bus", city + ["heard_pike"], "d7_bus", "Years", "churchyard"],
+	]:
 		_begin()
-		var flags := ["long_opening", "prologue_pending", "funeral_pending", "miss_pups", "packed_ticket", "d_jean_away"]
-		if id == LongOpening.BUS:
-			flags.append("heard_pike")
-		_write(flags, id)
+		var file := FileAccess.open(SAVE, FileAccess.WRITE)
+		file.store_string(JSON.stringify({
+			"version": 2, "map": row[0], "flags": row[1], "position": [-1.95, 0, -1.6], "facing": [0, -1],
+			"party": [{"species_id": "wick", "level": 12, "xp": 1728, "hp": 35,
+				"moves": ["lunge", "ember_flick", "low_growl", "black_flame"],
+				"known": ["lunge", "ember_flick", "low_growl", "black_flame"], "trait": "low_light", "unseen": []}],
+			"case_file": {"clues": [], "deductions": []},
+		}))
+		file.close()
 		var h := await _title("Continue")
-		for frame in 300:
-			if h.dialogue.is_open():
-				break
-			await tree.process_frame
-		var opening := {LongOpening.CITY: "d5_start", LongOpening.FLAT: "d6_cancel", LongOpening.BUS: "d7_bus"}
-		T.eq([h.map_id, h.dialogue._label], [id, opening[id]])
-		T.eq(_answers(Game.state), ["miss_pups"])
-		T.ok(not Game.state.has_flag("d_jean_away"))
+		T.eq(h.map_id, row[0])
+		var id := h.get_instance_id()
+		if row[2] == "":
+			T.ok(not h.dialogue.is_open() and not Game.busy)
+			T.ok(h.rook.position.distance_to(Vector3(-1.95, 0, -1.6)) < 0.1)
+			h.dialogue_requested.emit("morning_ada_tea")
+			_read(h)
+			T.ok(MapPassage.available("morning_bus"))
+			MapPassage.cross(h, "morning_bus")
+		else:
+			for frame in 600:
+				if h.dialogue.is_open():
+					break
+				await tree.process_frame
+			T.eq(h.dialogue._label, row[2], row[0])
+			T.ok(not Game.state.has_flag("d_jean_away") and not Game.state.has_flag("d_sitting"))
+			if row[3] == "":
+				_read(h, 1)
+			else:
+				var director := h.get_node(row[3])
+				director.auto = true
+				director.fast = true
+		h = await _settled(id)
+		T.eq([h.map_id, _saved().map], [row[4], row[4]], row[0])
+		T.ok(_saved().has_flag("fed_litter"))
+		T.eq(_answers(_saved()), [] if row[0] == "cottage" else ["miss_pups"])
+		T.eq(_saved().has_flag("prologue_done"), row[0] == "last_bus")
 		_end()
 
 
@@ -416,22 +376,8 @@ func test_replay_from_the_title_remembers_the_last_goodbye_after_a_restart():
 		var id := h.get_instance_id()
 		feed.replay.picked.emit(choice)
 		h = await _settled(id)
-		_check_funeral(h, MEMORIES[choice], "title skip", true)
+		_check_funeral(h, MEMORIES[choice], "title skip")
 		T.ok(Game.story.phone_memory.any(func(op): return op.get("text", "") == "I don't remember hanging up."))
-		_end()
-
-
-func test_chapter_one_remembers_only_calls_that_were_played():
-	for heard in [true, false]:
-		_begin()
-		var flags := ["long_opening", "prologue_done", "funeral_pending", "miss_ada"]
-		if heard:
-			flags.append("heard_pike")
-		_write(flags, "churchyard")
-		await _title("Continue")
-		T.eq(Game.story.phone_memory.any(func(op): return op.get("text", "") == "I don't remember hanging up."), heard)
-		T.eq(Game.story.ada_grave.any(func(op): return op.get("text", "") == "I never told you what Wick did last Sunday."), heard)
-		T.ok(not Game.story.has("d1_start"))
 		_end()
 
 

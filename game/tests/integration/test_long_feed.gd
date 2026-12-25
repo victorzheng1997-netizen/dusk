@@ -2,7 +2,6 @@ extends RefCounted
 ## The five o'clock feed at the start of the default opening, and
 ## quitting in it or in the ticket hunt after it.
 
-const OPENING := preload("res://tests/integration/test_opening_saves.gd")
 const SAVE := "user://test_long_feed.json"
 const YOUNG := "res://art/world/chars/young_rook"
 const BASE := ["funeral_pending", "long_opening", "prologue_pending"]
@@ -11,11 +10,10 @@ var tree := Engine.get_main_loop() as SceneTree
 var old_state := Game.state
 var old_path := Game.save_path
 var old_busy := Game.busy
-var old_story := Game.story
 
 
 func _clear_slot() -> void:
-	for tail in ["", ".tmp", ".finished", ".finished.tmp"]:
+	for tail in ["", ".tmp", ".prev", ".finished", ".finished.tmp", ".finished.prev"]:
 		if FileAccess.file_exists(SAVE + tail):
 			DirAccess.remove_absolute(SAVE + tail)
 
@@ -29,7 +27,6 @@ func _begin() -> void:
 
 
 func _end() -> void:
-	LongOpening.installed = true
 	for node in tree.root.get_children():
 		if node is MapPassage:
 			node.free()
@@ -39,7 +36,6 @@ func _end() -> void:
 	Game.state = old_state
 	Game.save_path = old_path
 	Game.busy = old_busy
-	Game.story = old_story
 
 
 ## Start the game again and choose something on the real title.
@@ -151,35 +147,6 @@ func _check_hunt(h: Harbour, msg: String) -> void:
 		T.ok(not flag.begins_with("d_"), "%s: left %s behind" % [msg, flag])
 
 
-## The whole rehearsal script can be active in the kitchen without a line of
-## the feed or the hunt going missing or pointing nowhere.
-func test_the_whole_rehearsal_script_fits_round_the_feed_and_the_hunt():
-	_begin()
-	var h := await _title("New Game")
-	var words: Dictionary = DlgParser.parse(FileAccess.get_file_as_string(LongOpening.WORDS)).nodes
-	T.ok(not is_same(Game.story, old_story))
-	for label: String in words:
-		if label.begins_with("d1_") or label in ["before_we_left", "morning_ada_cups"]:
-			T.eq(Game.story.get(label), words[label], label)
-	Game.story.merge(words, true)
-	var id := h.get_instance_id()
-	await _play(h)
-	h = await _settled(id)
-	T.eq(await _first_words(h), "Eight o'clock. Rook's bus to the city leaves in half an hour.")
-	_read(h)
-	for spot in h.triggers():
-		if MapPassage.DOORS.has(spot.dlg_label):
-			continue
-		h.dialogue_requested.emit(spot.dlg_label)
-		T.ok(h.dialogue.is_open(), spot.dlg_label)
-		if spot.dlg_label == "morning_ada_cups":
-			T.eq(h.dialogue._plain, "This morning's bottles, upside down to dry. One has teeth marks.")
-		_read(h)
-	T.ok(Game.state.has_flag("packed_ticket") and MapPassage.available("morning_bus"))
-	T.eq(h.triggers().filter(func(t): return t.dlg_label.begins_with("morning_")).size(), h.triggers().size())
-	_end()
-
-
 func test_new_game_plays_the_feed_then_the_ticket_hunt():
 	_begin()
 	var h := await _title("New Game")
@@ -195,6 +162,17 @@ func test_new_game_plays_the_feed_then_the_ticket_hunt():
 	T.eq(await _first_words(h), "Eight o'clock. Rook's bus to the city leaves in half an hour.")
 	T.ok(h.rook.position.distance_to(Vector3(0, 0, 0.25)) < 0.05, "Prologue's own opening mark")
 	T.ok(Game.state.party.size() == 1 and Game.state.case_file.clues.is_empty())
+	_read(h)
+	for spot in h.triggers():
+		if MapPassage.DOORS.has(spot.dlg_label):
+			continue
+		h.dialogue_requested.emit(spot.dlg_label)
+		T.ok(h.dialogue.is_open(), spot.dlg_label)
+		if spot.dlg_label == "morning_ada_cups":
+			T.eq(h.dialogue._plain, "This morning's bottles, upside down to dry. One has teeth marks.")
+		_read(h)
+	T.ok(Game.state.has_flag("packed_ticket") and MapPassage.available("morning_bus"))
+	T.eq(h.triggers().filter(func(t): return t.dlg_label.begins_with("morning_")).size(), h.triggers().size())
 	_end()
 
 
@@ -258,52 +236,6 @@ func test_quitting_in_the_ticket_hunt_never_goes_back_to_the_feed():
 			T.ok(not h.dialogue.is_open() and not Game.busy, stage + ": Rook can walk")
 		T.eq(MapPassage.available("morning_bus"), stage == "both tickets", stage)
 		_end()
-
-
-## Longer saves from before the feed existed are already looking for tickets.
-func test_a_longer_save_without_a_feed_is_not_sent_back_to_one():
-	for began in [["morning_began"], ["morning_began", "packed_ticket"]]:
-		_begin()
-		var state := GameStateData.new()
-		state.party.append(Creature.create("wick", 12))
-		state.map = "cottage"
-		state.position = Vector3(-1.95, 0, -1.6)
-		for flag in BASE + began:
-			state.set_flag(flag)
-		T.eq(SaveSystem.save(state, SAVE), OK)
-		var h := await _continue()
-		T.ok(not h.has_node("Feed") and not h.has_node("Case") and not Game.busy)
-		T.ok(h.rook.position.distance_to(Vector3(-1.95, 0, -1.6)) < 0.1)
-		_end()
-
-
-func test_legacy_saves_and_incomplete_builds_have_no_feed():
-	_begin()
-	LongOpening.installed = false
-	var h := await _title("New Game")
-	T.ok(not h.has_node("Feed") and not h.has_node("Case") and h.get_node("World/Boots").visible)
-	T.eq(h.dialogue._plain, "Greyhallow, nine years ago. The morning Rook left for the city.")
-	T.eq(_saved_flags(), ["funeral_pending", "prologue_pending"])
-	T.ok(is_same(Game.story, old_story))
-	_end()
-	for stage in ["first line", "looking for the ticket", "both tickets"]:
-		_begin()
-		var f := FileAccess.open(SAVE, FileAccess.WRITE)
-		f.store_string(OPENING.OPENING[stage] % OPENING.REST)
-		f.close()
-		h = await _title("Continue")
-		T.ok(not h.has_node("Feed") and not h.has_node("Case"), stage)
-		T.ok(is_same(Game.story, old_story), stage)
-		_end()
-	# A longer save without the city maps gets the short morning.
-	_begin()
-	h = await _title("New Game")
-	LongOpening.installed = false
-	Game.story = old_story
-	h = await _continue()
-	T.ok(not h.has_node("Feed"))
-	T.eq(h.dialogue._plain, "Greyhallow, nine years ago. The morning Rook left for the city.")
-	_end()
 
 
 func test_quitting_as_the_boots_go_on_keeps_the_feed_finished():

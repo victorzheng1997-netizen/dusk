@@ -17,18 +17,17 @@ wick(uneasy): A little. Mostly fish now.
 
 === phone_memory
 > The wreath knocks against a post.
-rook(neutral): Remember when Sergeant Pike rang? I sat on the kitchen floor for an hour.
+rook(neutral): I don't remember hanging up.
 @pose wick chin
-wick(comforting): I brought you both slippers.
-rook(neutral): Yeah. It was 4:10 in the morning and you still went back for the other one.
+wick(comforting): You sat on the floor.
 @pose rook kneel
-rook(grieving): He kept telling me the boats were still out looking for Ada.
+rook(warm): You brought me both slippers.
 @pose wick listen
-rook(wary): And the whole time, scratch, scratch. I could hear his pen.
+rook(thinking): I can still hear his pen scratching away.
 @pose wick comfort
 wick(neutral): You kept asking him to say it again.
 @pose rook hold
-rook(neutral): Then he rings back and says she went off the pier. Just an accident.
+rook(wary): When he rang back, he was already sure it was an accident.
 @pose rook rise
 @pose wick look_up
 rook(wary): So who saw her fall?

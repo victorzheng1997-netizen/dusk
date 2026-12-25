@@ -1,10 +1,5 @@
 extends RefCounted
-## Every save the opening can leave behind, opened by the real title and
-## played on to the funeral. Runs with today's words and with the expanded
-## prologue's, which is what an old save would meet after a switch.
-##
-## When the opening gains a place of its own, quit there, add the save to
-## OPENING, and these tests say whether a player can still finish from it.
+## Rehearsal checkpoints and handoff.
 
 const SAVE := "user://test_opening_saves.json"
 const MEMORIES := ["miss_kettle", "miss_pups", "miss_ada"]
@@ -76,55 +71,8 @@ func _continue() -> Harbour:
 	return tree.current_scene as Harbour
 
 
-func _settled(old_id: int) -> Harbour:
-	for i in 600:
-		var h := tree.current_scene as Harbour
-		if h and h.get_instance_id() != old_id and not tree.root.has_node("MapPassage"):
-			return h
-		await tree.process_frame
-	T.ok(false, "the next place never opened")
-	return tree.current_scene as Harbour
-
-
-func _read(h: Harbour, answer := 2) -> void:
-	for i in 120:
-		if not h.dialogue.is_open():
-			return
-		if h.dialogue.choice_pending():
-			h.dialogue.choose(answer if h.dialogue._choice_options.size() == 3 else 0)
-		else:
-			h.dialogue.advance()
-	T.ok(false, "an unclosed conversation")
-
-
 func _answers(state: GameStateData) -> Array:
 	return MEMORIES.filter(func(flag): return state.has_flag(flag))
-
-
-## Plays whatever of the opening this save still has to come.
-func _to_the_funeral(h: Harbour, msg: String, answer := 2) -> Harbour:
-	if Game.state.has_flag("prologue_pending"):
-		T.ok(h.has_node("Prologue") and not h.wick.visible, msg + ": still nine years ago")
-		T.eq(h.rook.frames_dir, "res://art/world/chars/young_rook", msg)
-	if h.map_id == "cottage":
-		_read(h)
-		T.ok(not Game.busy, msg + ": Rook can look around")
-		if not Game.state.has_flag("packed_ticket"):
-			T.ok(not MapPassage.available("morning_bus"))
-			T.ok(h.triggers().any(func(t): return t.dlg_label == "morning_ada_tea"), msg)
-			h.dialogue_requested.emit("morning_ada_tea")
-			_read(h)
-		T.ok(MapPassage.available("morning_bus"), msg + ": the front door opens")
-		var house := h.get_instance_id()
-		MapPassage.cross(h, "morning_bus")
-		h = await _settled(house)
-	if h.has_node("Prologue"):
-		T.eq(h.map_id, "churchyard", msg)
-		T.ok(h.dialogue.is_open(), msg + ": the goodbye starts by itself")
-		var stop := h.get_instance_id()
-		_read(h, answer)
-		h = await _settled(stop)
-	return h
 
 
 func _check_funeral(h: Harbour, msg: String, answer: String) -> void:
@@ -135,39 +83,6 @@ func _check_funeral(h: Harbour, msg: String, answer: String) -> void:
 	T.ok(saved.has_flag("prologue_done") and saved.has_flag("funeral_pending"), msg)
 	T.ok(not saved.has_flag("prologue_pending"), msg)
 	T.ok(not MapPassage.available("quay_road"), msg + ": no way round the funeral")
-
-
-func test_every_save_in_the_opening_reaches_the_funeral():
-	for expanded in [false, true]:
-		for stage: String in OPENING:
-			var msg := "%s, %s words" % [stage, "expanded" if expanded else "today's"]
-			_begin(expanded)
-			_write(OPENING[stage] % REST)
-			var h := await _continue()
-			h = await _to_the_funeral(h, msg)
-			_check_funeral(h, msg, "miss_pups" if stage == "off the last bus" else "miss_ada")
-			_end()
-
-
-## The answer is only saved at the far end of the ride, so quitting before
-## then must ask again instead of keeping both.
-func test_quitting_mid_goodbye_never_leaves_two_answers():
-	_begin()
-	_write(OPENING["bus stop"] % REST)
-	var h := await _continue()
-	for i in 60:
-		if h.dialogue.choice_pending():
-			break
-		h.dialogue.advance()
-	h.dialogue.choose(0)
-	T.eq(_answers(Game.state), ["miss_kettle"])
-	h.dialogue.advance()
-	T.eq(_answers(SaveSystem.load_state(SAVE)), [])
-	h = await _continue()
-	T.ok(h.dialogue.is_open() and _answers(Game.state).is_empty())
-	h = await _to_the_funeral(h, "second try", 1)
-	_check_funeral(h, "second try", "miss_pups")
-	_end()
 
 
 ## The rehearsal's handoff, played through Part 7 or skipped to, as a save.

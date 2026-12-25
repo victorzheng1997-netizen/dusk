@@ -1,5 +1,4 @@
-# The longer prologue, from docs/story/prologue-expanded.md.
-# Nodes with the same name as one in story/ replace it during the longer opening.
+# The prologue. Parts 2 and 3 are in story/prologue.dlg.
 
 # 1. A storm, a summer errand and the volunteer search.
 
@@ -466,73 +465,6 @@ ada(warm): She's asleep on it. Take mine, they're by the door.
 === d1_boots
 > Ada's boots. They're a bit big.
 
-# 2. The ticket hunt. The rest of it is the real script.
-
-=== before_we_left
-> Eight o'clock. Rook's bus to the city leaves in half an hour.
-ada: Go on ahead. I'll be right behind you.
-young_rook: What are you doing up there?
-ada: Never mind. Got your ticket?
-@pose memory receipt
-young_rook: Right here.
-> A receipt for butter.
-young_rook(nervous): Okay, don't laugh. Have you seen my ticket?
-ada: Where did you last have it?
-* I was writing down my new address. -> morning_address
-* I was feeding the puppies. -> morning_feed
-* I thought you had it. -> morning_blame
-
-=== morning_ada_coat
-> The toffee's gone. The lining's still damp.
-@if packed_ticket -> morning_packed
-ada: So, are we still doing Sunday dinners?
-young_rook(happy): Is that you asking me to come home?
-ada(warm): I just want to know how many potatoes to peel.
-
-=== morning_ada_cups
-@sound glass
-> This morning's bottles, upside down to dry. One has teeth marks.
-@if packed_ticket -> morning_packed
-young_rook: It's not here.
-ada: Did you check under the teapot?
-
-# 3. The bus stop, with two new lines and no jump to nine years later.
-
-=== morning_goodbye
-@pose memory set_down
-@beat 1250
-@sound bedding
-@pose memory ears
-@beat 1650
-@pose memory boot
-@pose draft show_tickets
-young_rook(surprised): You bought her a bus ticket?
-ada(warm): The driver made me.
-@pose draft reach_in
-young_rook(surprised): You said somebody was taking her.
-@pose draft paw_up
-ada(soft): You are.
-@pose memory smooth
-@beat 900
-@pose memory lift
-@beat 750
-young_rook(happy): Hi, sweetheart. You're coming with me.
-@pose memory camera
-ada(warm): Over here, you two. Just one picture.
-@pose memory photograph
-@beat 1500
-@pose memory ask
-ada(soft): What are you going to miss most?
-* The kettle rattling at five in the morning. -> morning_kettle
-* All those paws on the stairs. -> morning_pups
-* You. -> morning_ada
-
-=== morning_taps
-@sound two_taps
-@beat 1150
-@pose memory sleep
-@beat 2600
-
 # 4. First night in the city
 
 === d4_start
@@ -988,49 +920,3 @@ rook(neutral): Come on, love.
 @pose draft last_knee
 @beat 1150
 > The last bus back to Greyhallow.
-
-# Two Chapter 1 scenes that used to explain those calls. Now the player has
-# heard them, so these pick up what was left unsaid.
-
-=== ada_grave
-@if farewell -> grave_again
-@ifnot funeral_pending -> grave_again
-@ifnot service_done -> too_soon
-> ADA MORROW. A curl of pale wood still clings to the last letter.
-@pose rook kneel
-@pose wick sit
-rook(neutral): I never told you what Wick did last Sunday.
-rook(wry): I said I wanted to see your face.
-* Tell Ada what Wick did -> tell_ada
-* Sit with Wick a little longer -> sit_quiet
-
-=== tell_ada
-@sound bus_memory
-rook(warm): You did the dinner whistle, and she went straight to the front door.
-@pose wick listen
-rook(wry): I had to sit down on the mat, I was laughing so hard.
-@pose rook falter
-@pose wick comfort
-rook(grieving): You were still on the phone. I could've just told you.
-@set told_ada
-@goto leave_grave
-
-=== phone_memory
-> The wreath knocks against a post.
-rook(neutral): I don't remember hanging up.
-@pose wick chin
-wick(comforting): You sat on the floor.
-@pose rook kneel
-rook(warm): You brought me both slippers.
-@pose wick listen
-rook(thinking): I can still hear his pen scratching away.
-@pose wick comfort
-wick(neutral): You kept asking him to say it again.
-@pose rook hold
-rook(wary): When he rang back, he was already sure it was an accident.
-@pose rook rise
-@pose wick look_up
-rook(wary): So who saw her fall?
-wick(skeptical): You're on leave.
-rook(neutral): I know. I just want to ask around.
-@set intro_done

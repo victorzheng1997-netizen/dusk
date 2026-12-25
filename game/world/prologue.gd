@@ -92,10 +92,8 @@ func _ready() -> void:
 		_bus_stop(world.environment)
 
 
-## Once the ticket hunt has begun, the feed is behind them even if the save
-## is older than the feed.
 func _feed_first() -> bool:
-	return LongOpening.under_way() and not [LongOpening.FED, "morning_began", "packed_ticket"].any(Game.state.has_flag)
+	return Game.state.has_flag(LongOpening.FLAG) and not Game.state.has_flag(LongOpening.FED)
 
 
 func _kitchen(air: Environment) -> void:

@@ -335,7 +335,7 @@ func test_a_loaded_game_says_where_things_stand_once():
 	T.ok(not Game.busy, "Rook can walk on")
 	T.ok(not Game.recap_due)
 	_done(h)
-	_begin([])
+	_begin(["funeral_pending"])
 	Game.save_now()
 	Game.continue_game()
 	h = _load_map()
