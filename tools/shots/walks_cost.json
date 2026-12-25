@@ -1,6 +1,6 @@
 {"shots":[
 {"name":"handler_crew","beat":0.25,"steps":[
- {"set_flags": ["quay_steps_searched", "pair_lesson", "switch_hint_seen"]},
+ {"set_flags": ["quay_steps_searched", "pair_lesson", "switch_hint_seen", "homecoming"]}, {"add_clues": ["ada_note"]},
  {"party": ["wick", "gull", "breakwater"]},
  {"teleport": [23, -0.5]},
  {"face": "marsh_path"},

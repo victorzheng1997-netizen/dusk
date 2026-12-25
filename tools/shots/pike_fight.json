@@ -1,7 +1,7 @@
 {
 	"name":"pike_fight", "beat":0.5,
 	"steps":[
-		{"set_flags":["intro_done","lad_gone","service_done","gate_open","marsh_arrived","gull_befriended","quay_steps_searched","ded_shift"]},
+		{"set_flags":["intro_done","lad_gone","service_done","gate_open","marsh_arrived","gull_befriended","quay_steps_searched","ded_shift", "homecoming"]}, {"add_clues": ["ada_note"]},
 		{"party":["wick","gull"]},
 		{"teleport":[23,-0.5]},{"face":"marsh_path"},{"door":"marsh"},{"teleport":[29,2]},{"face":"works_path"},{"door":"cannery"},
 		{"teleport":[-1.65,1]},{"face":"pike"},{"set_flags":["pike_shift_checked"]},{"dialogue":"pike_press"},{"talk":true,"beat":0.2},

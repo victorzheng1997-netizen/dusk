@@ -3,7 +3,7 @@
 	"steps":[
 		{"set_flags":["intro_done","lad_gone","service_done","gate_open","marsh_arrived","ded_sabotage"]},
 		{"teleport":[19.38,1.6]},{"face":"gull"},{"talk":true},{"choose":1},{"talk":true},{"choose":1},{"talk":true},
-		{"set_flags":["quay_steps_searched"]},{"add_clues":["sawn_planks","new_boards"]},
+		{"set_flags":["quay_steps_searched", "homecoming"]}, {"add_clues": ["ada_note"]},{"add_clues":["sawn_planks","new_boards"]},
 		{"teleport":[23,-0.5]},{"face":"marsh_path"},{"door":"marsh"},{"teleport":[24.45,2]},
 		{"walk_to":[29,2]},{"face":"works_path"},{"wait":0.42},{"still":"east"},{"door":"cannery"},
 		{"wait":0.85},{"still":"works"},{"walk_to":[-3.9,1]},{"wait":0.48},{"still":"bell"},
