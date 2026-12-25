@@ -739,16 +739,7 @@ func _flat_quad(tex: Texture2D) -> MeshInstance3D:
 
 ## Sol's contact shadow under a character's feet (fx/shadow_<kind>).
 func _shadow(who: Node3D, kind: String) -> void:
-	var tex := _tex("fx/shadow_" + kind)
-	var mi := _flat_quad(tex)
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = tex
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mi.material_override = m
-	mi.position = Vector3(0, 0.02, 0)
-	_add(who, mi, "Shadow")
+	_add(who, WorldScale.contact_shadow(_tex("fx/shadow_" + kind)), "Shadow")
 
 
 ## Ambient particles: HarbourLayout.FX plus moths and dust at every lamp.

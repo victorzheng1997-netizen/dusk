@@ -48,15 +48,13 @@ static func destination(s: GameStateData) -> Dictionary:
 
 static func arrive(room: Harbour) -> bool:
 	var s := Game.state
-	if not s.has_flag("fire_started"):
+	if not s.has_flag("fire_started") or s.has_flag("trust_signed"):
 		return false
-	if s.has_flag("trust_signed"):
-		return Five.arrive(room)
 	if s.has_flag("trust_friday"):
 		if room.map_id == "fire_flat":
 			_travel(room, "kennels")
 			return true
-		if room.map_id == "kennels" and not s.has_flag("trust_signed"):
+		if room.map_id == "kennels":
 			room.play_scene("trust_morning")
 			return true
 		return false

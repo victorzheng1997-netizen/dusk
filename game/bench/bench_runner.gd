@@ -462,10 +462,7 @@ func _load_lower_ward_view() -> void:
 	ward.begin(false)
 	ward.cue("open")
 	ward.cue("enter")
-	if ward._move and ward._move.is_valid():
-		ward._move.custom_step(60.0)
-		ward._move.kill()
-	ward.camera.reset_physics_interpolation()
+	ward._finish_move()
 	ward.cast.settle()
 	ward.yard.stop_audio()
 	_cam = ward.camera

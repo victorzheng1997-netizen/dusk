@@ -55,3 +55,22 @@ static func sprite(tex: Texture2D) -> Sprite3D:
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	s.offset = Vector2(0, tex.get_height() / 2.0)
 	return s
+
+
+## Round contact shadow under a person or creature.
+static func contact_shadow(tex: Texture2D = preload("res://art/world/fx/shadow_person.png")) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Shadow"
+	var quad := QuadMesh.new()
+	quad.orientation = PlaneMesh.FACE_Y
+	quad.size = facade_size(tex)
+	mesh.mesh = quad
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = tex
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mesh.material_override = mat
+	mesh.position.y = 0.02
+	return mesh

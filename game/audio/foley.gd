@@ -74,8 +74,6 @@ func clips_for(cue: String) -> Array:
 			"telephone": _generated[cue] = [Calls.ring()]
 			"pen": _generated[cue] = [Calls.pen()]
 			"pencil_mark": _generated[cue] = [Calls.pencil_mark()]
-			"ward_bell": _generated[cue] = [Calls.ward_bell()]
-			"drip": _generated[cue] = [Calls.drip(0), Calls.drip(1), Calls.drip(2)]
 			_: return []
 	return _generated[cue]
 

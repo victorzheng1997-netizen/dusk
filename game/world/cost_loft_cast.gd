@@ -26,10 +26,6 @@ var _carriers := {}
 
 
 func build_loft() -> void:
-	settle()
-	_clear()
-	_walk_mode = false
-	_elapsed = 0.0
 	_spawn_actor("rook", Vector3(-2.15, 0.0, -0.6), false)
 	_spawn_actor(WOMAN, WOMAN_AT, false)
 	_spawn_actor("kit", KIT_B, true)
@@ -59,13 +55,11 @@ func open_scene() -> void:
 	cloth.tween_property(blanket, "scale:x", 1.0, 1.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	cloth.tween_callback(_set_frame.bind(WOMAN, "pose_kneel", false))
 	_catch("b", 0.5)
-	_walk_actor("kit", KIT_A, 0.75, "pose_take", true, 1.15, -6.0, false)
+	_walk_actor("kit", KIT_A, 0.75, "pose_take", true, 1.15)
 	_catch("a", 2.15)
 
 
 func cue(id: String) -> void:
-	if actors.is_empty():
-		return
 	settle()
 	match id:
 		"nose":
@@ -112,12 +106,12 @@ func _cue_foot() -> void:
 	_arrive_open()
 	actors.wick.position = WICK_BACK
 	# Let the pup pass behind Wick, then clear the blanket for its turns.
-	_walk_actor("wick", Vector3(0.03, 0, 0.82), 0.65, "pose_sit", false, 0.0, -6.0, false)
+	_walk_actor("wick", Vector3(0.03, 0, 0.82), 0.65, "pose_sit", false)
 	var pup: Node3D = actors[PUP]
 	pup.visible = true
 	pup.position = DOOR_A + Vector3(-0.18, 0, 0.1)
 	var middle := Vector3(-0.45, 0.0, 0.05)
-	_step_walk(PUP, middle, 1.0, true, "idle_right_0", true, 0.0, "wood", -6.0, false)
+	_step_walk(PUP, middle, 1.0, true, "idle_right_0", true)
 	# Turns twice on the spot, then lies down on the woman's foot.
 	var turn := _new_tween()
 	turn.tween_interval(1.15)
@@ -139,7 +133,7 @@ func _cue_chin() -> void:
 	pup.position = FOOT
 	_set_frame(PUP, "pose_sleep", true)
 	_wick_idle = ""
-	_walk_actor("wick", WICK_CHIN, 1.0, "pose_lower", false, 0.35, -4.0)
+	_walk_actor("wick", WICK_CHIN, 1.0, "pose_lower", false, 0.35)
 	var chin := _new_tween()
 	chin.tween_interval(0.4)
 	chin.tween_callback(_set_frame.bind("kit", "idle_right_0", true))
@@ -191,9 +185,3 @@ func _cloth(tex: Texture2D, at: Vector3, size: Vector3, tint: String) -> void:
 	piece.position = at
 	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	blanket.add_child(piece)
-
-
-func _clear() -> void:
-	super._clear()
-	blanket = null
-	_carriers.clear()

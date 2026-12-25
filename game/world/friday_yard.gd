@@ -14,7 +14,7 @@ func _sprite(path: String, at: Vector3) -> Sprite3D:
 	actor.layers = 1 | Walker.CHAR_LAYER
 	actor.position = at
 	add_child(actor)
-	var shadow := Knew._person_shadow()
+	var shadow := WorldScale.contact_shadow()
 	shadow.top_level = true
 	actor.add_child(shadow)
 	if path.ends_with("foster_car"):

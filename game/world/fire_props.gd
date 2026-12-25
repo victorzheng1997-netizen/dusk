@@ -76,7 +76,6 @@ func play(cue: String) -> void:
 			var reader := room.find_npc("paper_kit")
 			if reader:
 				will_page = _prop(FILE, reader.position + Vector3(-0.66, 0.91, 0.04))
-				will_page.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 				will_page.rotation.x = -0.6
 		"file_away":
 			if will_page:
