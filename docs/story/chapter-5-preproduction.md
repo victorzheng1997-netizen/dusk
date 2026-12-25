@@ -94,7 +94,7 @@ Cut on Wick stretching out on Rook’s side of the bed. Morning on West Road, th
 
 Walk up from the bus stop. Give the dog room to turn on the ramp. Once the woman leaves, Kit asks Rook to walk with her to the works. Rook remains on leave. Kit chooses who hears her account and checks the words herself.
 
-* Use [MissingProgress.pier_known](../../game/core/missing_progress.gd#L263). Either `kit_private_note` or `missing_private_account` means Rook knows. Kit brings the register. She starts a fresh statement in her own words. Rook keeps the private page closed.
+* Use [MissingProgress.pier_known](../../game/core/missing_progress.gd). Either `kit_private_note` or `missing_private_account` means Rook knows. Kit brings the register. She starts a fresh statement in her own words. Rook keeps the private page closed.
 * With only `kit_partial`, Kit picks up after Ada’s invitation and explains what she told Coyle. With neither disclosure she gives the full account here. She told Coyle where and when Ada would meet her while asking for leave. He refused. She couldn't reach Ada. Rook obtains the register at the works counter while Kit goes to put her name to the statement. Give her the same decision without making her wait for Rook's permission.
 * On both routes the register proves she signed in. It cannot account for her whole shift. Keep Ferris's dock cards separate. Later, hanging the lead back up, she tells Rook she turned down a swap that morning, before Ada asked to meet.
 

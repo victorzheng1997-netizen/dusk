@@ -1,6 +1,6 @@
 # Inn ambience and Foley
 
-All four Freesound pages below list [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The edits use the recordists' high quality MP3 previews. All sound comes from these recordings. There is no score.
+All four Freesound pages below list [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The edits use the recordists' high quality MP3 previews. They supply the inn effects. The [score](../../game/audio/score.gd) plays The Bard's Tale in the taproom.
 
 ## Room and hearth
 

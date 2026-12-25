@@ -16,20 +16,20 @@ The [staging](../../game/world/knew_stage.gd) uses existing props, the approved 
 
 ## The walk Grace asked for
 
-Ten years ago Rook drew Grace a search map. In Chapter 3 she [kept the pencil](../../game/story/missing.dlg#L742). Let her bring it back. She gets to decide where the walk stops.
+Ten years ago Rook drew Grace a search map. In Chapter 3 she [kept the pencil](../../game/story/missing.dlg) (`missing_pencil`). Let her bring it back. She gets to decide where the walk stops.
 
 Build the chapter around two visits to the same gate. The first time, the player needs to understand the distance from the stairs to the yard. The second time, they know the way and have to let Grace set the pace. Keep the geography identical. Change who leads, where the camera waits and which sounds carry.
 
 ## 1. From the kennel desk to the washhouse
 
-Start at [the end of the first family call](../../game/story/trust_investigations.dlg#L644). Offer the chapter at the desk and through Kit. Keep the other family on the phone menu before and after starting. If the player stays in Chapter 5, leave Kit with the lead and the phone. A chapter start should be a deliberate choice.
+Start at [the end of the first family call](../../game/story/trust_investigations.dlg) (`trust_close_hang`). Offer the chapter at the desk and through Wick. Keep the other family on the phone menu before and after starting. If the player stays in Chapter 5, leave Kit with the lead and the phone. A chapter start should be a deliberate choice.
 
-**Try Opus's washhouse opening first.** Cut to the following morning. Walk across the yard with Kit to the doorway where [she made K72 a bed](../../game/story/paper_trail.dlg#L779). Keep the desk as a second staging option if the new location loses the privacy of the scene. Kit admits she expected instructions for running the kennels. Let Rook choose how to give her room.
+**Try Opus's washhouse opening first.** Cut to the following morning. Walk across the yard with Kit to the doorway where [she made K72 a bed](../../game/story/paper_trail.dlg) (`paper_friday`). Keep the desk as a second staging option if the new location loses the privacy of the scene. Kit admits she expected instructions for running the kennels. Let Rook choose how to give her room.
 
 * “Want me to go?” Kit says, “Stay. Just don't watch me read it.” Rook turns to face the yard with Wick.
 * “I'll put the kettle on.” Kit says, “Two sugars. I'll be a minute.” Let her call Rook back before they get far.
 
-Kit reads in silence. Keep the page facing her. Use the boiler man's number to bring them back together, then “Can I read you a bit?” Give Ada's words to Kit. Try the [original Thursday wording](../../game/story/paper_trail.dlg#L775) against the storyboard apology.
+Kit reads in silence. Keep the page facing her. Use the boiler man's number to bring them back together, then “Can I read you a bit?” Give Ada's words to Kit. Try the [original Thursday wording](../../game/story/paper_trail.dlg) (`paper_remember`) against the storyboard apology.
 
 > **Kit, reading** I said, “He's signed it, Kit.” He hadn't. I went over on the ferry and asked him.
 >
@@ -45,7 +45,7 @@ Kit hands over the photograph. Let the player turn it over. “Somebody’s give
 | The Christmas sofa picture from Chapter 5 | A different family surrendered their dog with his ear intact. Kit has already made that call. Keep the pictures visually distinct. |
 | K03, Barney | Ada bought him back while tracing returns. Finding gingham came later. The apology predates that discovery. |
 
-Give the player the phone back. [Grace asked for a name](../../game/story/missing.dlg#L937). Let Rook give her both workers and their posts before asking for an account. Kit can contact Croft through work without telling a colleague what Rook suspects. Until someone introduces the person at the gate, use a visible description for the speaker. Knowing a signature gives Rook no face to recognise.
+Give the player the phone back. [Grace asked for a name](../../game/story/missing.dlg) (`missing_solve`). Let Rook give her both workers and their posts before asking for an account. Kit can contact Croft through work without telling a colleague what Rook suspects. Until someone introduces the person at the gate, use a visible description for the speaker. Knowing a signature gives Rook no face to recognise.
 
 > **Rook** Lane was on the steps. M. Croft had the ward.
 >
@@ -64,7 +64,7 @@ Give the player the phone back. [Grace asked for a name](../../game/story/missin
 Give the player a question they can answer before meeting Croft. Who was meant to cover the ward while someone went upstairs?
 
 * **County Records.** Find the old yard gate repair claim filed under the works. Sam signed for a replacement latch. Let Rook check the location against the search sketch so the player knows which gate to look for. Approval alone says nothing about installation.
-* **Weigh office.** Check the ward staffing provision for that period against the 14 August sheet already copied in [Chapter 5](../../game/story/trust_investigations.dlg#L485). Sam approved payment for two ward staff each night. Lane was outside on the steps, Croft in the ward. Shaw came on at six the following morning. Let the player place the names beside their posts. Leave the second ward line empty.
+* **Weigh office.** Check the ward staffing provision for that period against the 14 August sheet already copied in [Chapter 5](../../game/story/trust_investigations.dlg) (`trust_nell_sheet_right`). Sam approved payment for two ward staff each night. Lane was outside on the steps, Croft in the ward. Shaw came on at six the following morning. Let the player place the names beside their posts. Leave the second ward line empty.
 
 Either order. Keep the first find when the player walks away. Once both are in hand, make the comparison available on the spot. If the player puts Lane inside, let Wick ask who was out by the steps. Show the copied sheet beside the provision. Never send them back for paper they already have.
 
@@ -94,7 +94,7 @@ Hold the view from the stairs. Let Rook put the notebook away and ask what Croft
 
 The first firm sighting in this draft is Nell at the open pen. Croft finds the yard gate open afterwards. Let the player trace a possible route on Rook’s copy of the map. Label that route as an inference. Only use the storyboard’s direct sighting at the gate if the stair view supports it. Barney was frightened. He attacked her and she died. Give that fact a plain sentence and room to land. No playable reconstruction, attack image, timed rescue or battle. Keep Wick with Rook. Return control at the foot of the stairs with a clear way out.
 
-**Before scripting:** settle the limit of Croft's sight as Coyle carried Nell into the marsh. Check the timing against [Lane’s lock rounds and the search lamps](../../game/story/trust_investigations.dlg#L329). Block a credible vantage for the part they witnessed. If the view ends at the gate, find support for the rest or leave it open in the file. Croft cannot supply Ada's motives or the later pier orders.
+**Before scripting:** settle the limit of Croft's sight as Coyle carried Nell into the marsh. Check the timing against [Lane’s lock rounds and the search lamps](../../game/story/trust_investigations.dlg) (`trust_nell_walk_round`). Block a credible vantage for the part they witnessed. If the view ends at the gate, find support for the rest or leave it open in the file. Croft cannot supply Ada's motives or the later pier orders.
 
 ## 4. Grace's room
 
@@ -112,7 +112,7 @@ Croft meets Grace and Rook at the works. Grace leads. Let her stop at Lane's ben
 >
 > **Grace** Yes. Can I have my glasses?
 
-Rook hands them back. Grace takes out her original map. The player can hold down the corner while she marks the gate. Reverse the [Chapter 3 handoff](../../game/story/missing.dlg#L933). Rook was the one who needed a copy then. End on Grace folding her map. Leave a visit, a photograph or neither for Grace to decide later.
+Rook hands them back. Grace takes out her original map. The player can hold down the corner while she marks the gate. Reverse the [Chapter 3 handoff](../../game/story/missing.dlg) (`missing_solve`). Rook was the one who needed a copy then. End on Grace folding her map. Leave a visit, a photograph or neither for Grace to decide later.
 
 ## Production questions for the rehearsal
 
@@ -127,10 +127,10 @@ Rook hands them back. Grace takes out her original map. The player can hold down
 
 | Starting state | Rehearsal check |
 | --- | --- |
-| `chapter_five_done` | [Kit and the books](../../game/world/chapter_five.gd#L71) both lead to the old call. Separate the chapter offer from the phone. Green means school first, blue means bakery first. Hide the second number only after `trust_other_family_rang`. |
-| [Grace's three routes](../../game/story/missing.dlg#L747) | Start with the shared request at the gauge. Only mention an earlier phone call if earned. Grace recognised her stitching and could not date the last wearing. The ribbon alone never places Nell in the ward. |
-| `trust_counter` or `trust_returned` | The register for the night Ada died is back at work either way. The [copied shift sheet](../../game/story/trust_investigations.dlg#L484) concerns Nell's disappearance ten years earlier. Both notebook questions converge on that copy. |
-| `fire_photo` or no detour | The [puppy picture](../../game/story/fire.dlg#L230) stays on the carer's fridge. Rook cannot hand it to Grace. If Grace later asks for a picture, ask the carer for one. |
+| `chapter_five_done` | [Wick and the books](../../game/world/chapter_six.gd) (`destination`) offer Chapter 6. Separate the chapter offer from the phone. Green means school first, blue means bakery first. Hide the second number only after `trust_other_family_rang`. |
+| [Grace's three routes](../../game/story/missing.dlg) (`missing_ribbon`) | Start with the shared request at the gauge. Only mention an earlier phone call if earned. Grace recognised her stitching and could not date the last wearing. The ribbon alone never places Nell in the ward. |
+| `trust_counter` or `trust_returned` | The register for the night Ada died is back at work either way. The [copied shift sheet](../../game/story/trust_investigations.dlg) (`trust_nell_sheet_right`) concerns Nell's disappearance ten years earlier. Both notebook questions converge on that copy. |
+| `fire_photo` or no detour | The [puppy picture](../../game/story/fire.dlg) (`fire_photo`) stays on the carer's fridge. Rook cannot hand it to Grace. If Grace later asks for a picture, ask the carer for one. |
 | `trust_lad_card` or no fight | The [intake card](../../game/story/trust_works.dlg) went back to the lad. Only the wording survives. Neither a battle win nor Tug joining unlocks the ward. |
 
 Refresh Kit, Grace and Sam's case notes when the player learns each fact. Keep K03's treatment entry distinct from Croft's testimony. The former driver denied signing the reports. Nobody here saw who wrote his name. Keep the cause of the other dogs' injuries open. Reserve the rescue count, the crew choice and the pier witnesses for later chapters.

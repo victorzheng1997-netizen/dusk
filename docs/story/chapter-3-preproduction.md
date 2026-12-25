@@ -1,6 +1,6 @@
 # The Missing | Chapter 3 preproduction
 
-**Working draft for Vic · Spoilers through Chapter 8.** [Play the full dialogue rehearsal](chapter-3-rehearsal.html) or [try the search alone](chapter-3-search.html) before reading the solution below. The browser rehearsal runs independently of Godot.
+**Spoilers through Chapter 8.**
 
 **Playable chapter in Godot.** After Chapter 2, talk to Wick and choose Start Chapter 3. The cottage phone also offers the start. If Kit rings at 3:30, visit Mum or the basket at Kit’s house on the top terrace, then return to the cottage. The other promises play out at home. After the letter, talk to Kit or check the books in the kennel office beside the cottage. Take the signpost by the water at the west end of the quay to West Road. At the practice, use the desk for the collar and bill, then the phone for the county request. Either check can come first. Step outside to show the photograph, then go back to Kit at the kennel office. After the address call, talk to Kit again. You can postpone the visit and return to Kit when ready. Barney’s home is outside Greyhallow, so it has no town map pin. Read the list on the fridge and use the front door to return. Back at the kennels, show Grace the stitching. Stop at Sam’s window at County Records and meet Grace at the tide gauge in the salt marsh. The sketch saves each traced route and leaves the town map pin alone. After the deduction, revisit the gauge to read Rook’s copy. On the way back, a Cairnram waits on the bank by the marsh gate. Approach for a friendly spar or walk past. Winning unlocks an invitation that stays available on a later visit. Going home to Ada’s cottage ends Chapter 3, even if you skip the spar.
 
@@ -17,8 +17,6 @@ The playable script records what Rook offered at the hearing notice. `missing_in
 Wick reminds Rook about the letter only on the folded route. On the collection route, `missing_feed_collected` records the return with the feed. The island ferry office keeps the message for Coyle's driver and Kit keeps the list of homes. Both leads remain in the case file after the search. Neither place adds a Greyhallow map pin.
 
 ## Reading the full draft
-
-Use Continue or Right for the next line, Left to go back, and the number keys for choices. The opening menu sets the promises and conversations Rook remembers. Notes follow the reading, including a private conversation only if Kit has had it. Scene jumps assume the first choice in earlier scenes. Sparring results are rehearsal controls.
 
 **Names in the records.** Barney is a working name. The player uses K03 to match the old dog’s treatment card to Ada’s entry. Her handwritten instructions about the blanket let Kit recognise him, and the rug at his new home shows why the detail matters. Keep the number beside his name when comparing documents. Use his name when people talk about him. K72 is the Friday pup. W42 belongs to the ward’s separate numbering system.
 
@@ -37,7 +35,7 @@ Vic approved [Barney B](../../art/reference/creatures/barney_ab.png), [Vet A and
 
 ## What carries over
 
-The [storyboard](storyboard.md#3--the-missing), [approved histories](chapter-2-options.md) and [town sheet](../greyhallow.html) set the boundaries. Scene order, sample lines, interactions and encounter design below are proposals. The [live ending](../../game/story/paper_trail.dlg) takes precedence over old rehearsals.
+The [storyboard](storyboard.md#3--the-missing), [approved histories](chapter-2-options.md) and [town map](../../game/ui/town_map.gd) set the boundaries. Scene order, sample lines, interactions and encounter design below are proposals. The [live ending](../../game/story/paper_trail.dlg) takes precedence over old rehearsals.
 
 | Read on entry | Pay it off |
 | --- | --- |
@@ -117,4 +115,4 @@ Pair these messages with a short rising sound, a softer falling sound for a retr
 3. Ask who sent searchers beyond the bridge, what the star meant and what the map actually establishes. Record the first mistaken inference before offering hints. Check that a player who missed the prologue can still solve it.
 4. Decide after rehearsal whether to expand the historical sheet beyond the three named lines and whether to keep the optional Moss spar. These remain design choices. The earlier chapters still need Vic’s playtests.
 
-**Evidence so far.** Script and design review plus 72 automated paths through the [search exercise](chapter-3-search.html). Three introductions, two coat questions and six tracing orders on both direct and retry paths reached the final entry, including backtracking and correction prompts. The exercise compresses the visit and the calls. It cannot establish whether a first reader finds the deduction fair. Camera, performances, timing, difficulty, saves and controller behaviour still need a playable build.
+**Evidence so far.** Script and design review plus 72 automated paths through the original search exercise. Three introductions, two coat questions and six tracing orders on both direct and retry paths reached the final entry, including backtracking and correction prompts. The exercise compresses the visit and the calls. It cannot establish whether a first reader finds the deduction fair. Camera, performances, timing, difficulty, saves and controller behaviour still need a playable build.

@@ -1,6 +1,6 @@
 # Harbour Foley
 
-The 15 one-shots under `game/audio/foley/` use three [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) packs. All edits were made offline with FFmpeg and Python. The WAV files are the finished assets. No source archives or runtime processing tools are needed.
+The first 15 of the 36 sounds under `game/audio/foley/` use three [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) packs. All edits were made offline with FFmpeg and Python. The WAV files are the finished assets. No source archives or runtime processing tools are needed.
 
 ## Recordings
 

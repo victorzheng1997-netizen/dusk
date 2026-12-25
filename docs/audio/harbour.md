@@ -1,6 +1,6 @@
 # Greyhallow harbour audio
 
-See the [score notes](../../music/README.md) for the twelve tracks and the [credits](../../CREDITS.md#additional-music) for the recordings and their licenses.
+See the [score notes](../../music/README.md) for the fifteen loops and the [credits](../../CREDITS.md#additional-music) for the recordings and their licenses.
 
 ## Music
 
@@ -29,6 +29,6 @@ Use `@sound cue_id` immediately before the line, narration or card that should t
 
 ## Review
 
-The pause menu saves Master, Music, Ambience and Effects separately. A previous options file keeps its master level. New submixes default to 100 percent.
+The pause menu saves Master, Music, Ambience, Effects and Voices separately. A previous options file keeps its master level. New submixes default to 100 percent.
 
-Run `tools/shoot.sh tools/shots/harbour_audio.json tools/shots/skyline_audio.json build/soundtrack`. The first shot walks through the Wick interactions and crosses the pier to get a clue. The second starts at the deduction to isolate the ending cue. Both capture scripts keep the stereo mix. Use the first shot to compare the physical taps with the later sprite animation.
+Run `tools/shoot.sh tools/shots/harbour_audio.json tools/shots/skyline_audio.json build/soundtrack`. The first shot walks through the Wick interactions and crosses the pier to get a clue. The second starts at the deduction to isolate the ending cue. Both capture scripts keep the stereo mix.

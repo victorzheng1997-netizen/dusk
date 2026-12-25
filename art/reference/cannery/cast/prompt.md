@@ -1,6 +1,6 @@
 # Cannery casting sheet
 
-Choose independently for [Sergeant Pike and Drownbell](choices.png). The top row shows Pike. The bottom row shows Drownbell. Both decisions are open.
+Vic chose Pike A (top) and Drownbell A (bottom) on the [casting sheet](choices.png).
 
 ## References in order
 

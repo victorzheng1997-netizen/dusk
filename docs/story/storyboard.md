@@ -2,7 +2,7 @@
 
 See the [four leads’ character bible](character-bible.md) for scene rehearsals, emotional arcs and unresolved continuity questions.
 
-**Working outline for Vic. Full spoilers.** The prologue and first two chapters are playable. Chapter 2 runs from the latch through the rescue, the will and the collar call. The histories of [Rook](rook.html), [Ada](ada.html), [Kit](kit.html), [Wick](wick.html), [Pip](pip.html), [Grace](grace.html), [Harrow](harrow.html), [Coyle](coyle.html), [Pike](pike.html), [Lettie](lettie.html), [Bryony](bryony.html), [Tobias](tobias.html) and [Ferris](ferris.html) are canon across versions. Vic approved [Sam Harrow](sam.html) and the brothers’ roles. This draft draws on [Rook and Wick](rook-and-wick.md) and the [original mystery outline](../superpowers/specs/2026-12-10-dusk-chapter-1-design.md#6-story-chapter-1).
+**Working outline for Vic. Full spoilers.** The prologue, all eight chapters and Home are playable. Chapter 2 runs from the latch through the rescue, the will and the collar call. The histories of [Rook](rook.html), [Ada](ada.html), [Kit](kit.html), [Wick](wick.html), [Pip](pip.html), [Grace](grace.html), [Harrow](harrow.html), [Coyle](coyle.html), [Pike](pike.html), [Lettie](lettie.html), [Bryony](bryony.html), [Tobias](tobias.html) and [Ferris](ferris.html) are canon across versions. Vic approved [Sam Harrow](sam.html) and the brothers’ roles. This draft draws on [Rook and Wick](rook-and-wick.md).
 
 **Approved solution.** Follow [Option D](chapter-2-options.md#d-the-brothers) and the [counter rehearsal](chapter-2-preproduction.md). Silas’s original intent remains ambiguous.
 
@@ -44,7 +44,7 @@ After the rescue, the will leaves Rook the cottage and Kit the kennels and groun
 
 ## 3 | The Missing
 
-[Working scene plan](chapter-3-preproduction.md), [full dialogue rehearsal](chapter-3-rehearsal.html) and [search rehearsal](chapter-3-search.html). The rehearsal tests how much the surviving routes establish.
+[Chapter 3 route and staging](chapter-3-preproduction.md) · [Search puzzle](../../game/ui/search_routes.gd)
 
 On the rota route Kit rings at half past three. Rook feeds the pups at four and hands back to Mum. Before setting out for the practice, Rook opens the letter in the dresser. Ada dated it two weeks before she died, before buying K03 back. She had just updated her will on retiring from breeding. On the early feed route leave the letter for the return from Kit’s, before the practice opens.
 
@@ -68,7 +68,7 @@ At the practice, make sure Rook asks for bill 906 before leaving. The vet dates 
 
 ## 4 | The Fire
 
-[Full dialogue rehearsal](chapter-4-rehearsal.html), [working scene plan](chapter-4-preproduction.md) and [isolated hearing puzzle](chapter-4-hearing.html). All three are drafts.
+[Chapter 4 route and staging](chapter-4-preproduction.md) · [Hearing](../../game/story/fire_hearing.dlg)
 
 Kit already knows about the duplicate entry for bill 906 when Rook asks her to stay away from the works during the hearing. Kit goes to her shift. She’s checking that the animals reach the people expecting them. One hasn’t arrived.
 
@@ -126,7 +126,7 @@ On the back of the ferry times Ada wrote the numbers of families still waiting f
 
 ## 6 | What Ada Knew
 
-At the kennel desk Kit opens the letter she took home with the will. She has been putting it off because she thought Ada would tell her how to run the place. Give her the first read in silence. On every route she chooses to share one part with Rook.
+In the washhouse doorway Kit opens the letter she took home with the will. She has been putting it off because she thought Ada would tell her how to run the place. Give her the first read in silence. On every route she chooses to share one part with Rook.
 
 > **Kit** She’s put the number for the boiler man at the top.
 >

@@ -5,17 +5,17 @@ loops in [game/audio/music](../game/audio/music). All fifteen loops share the
 Music volume control. A short piano cue takes the foreground for the bus
 memory and skyline. The flat falls quiet before the late call.
 
-| Preview start | MIDI | Scene | Lead colours |
-| --- | --- | --- | --- |
-| 0:00 | [Dusk](dusk.mid) | Title and the first bus stop | Horn, harp, strings |
-| 0:12 | [Ada](ada.mid) | Kitchen and first night | Piano and cello |
-| 0:24 | [Wick](wick.mid) | Five bottles and a missing puppy | Pizzicato and winds |
-| 0:36 | [City](city.mid) | The walk home | Clarinet, guitar and bass |
-| 0:48 | [Harbour](harbour.mid) | Greyhallow quay | Accordion and flute |
-| 1:00 | [Inquiry](inquiry.mid) | Marsh | Plucked strings and clarinet |
-| | [What We Knew](deep.mid) | The case from Chapter 5 on: the marsh, the roads, the practice, County Records and the council | Inquiry's first question on a low bassoon, twice as slow, with Ada's motif in the middle |
-| 1:12 | [Battle](battle.mid) | Wild creatures, sparring and everyday fights | Wick's melody in a faster arrangement |
-| 1:24 | [Farewell](farewell.mid) | Return, churchyard and chapel | Ada's theme in B minor |
+| MIDI | Scene | Lead colours |
+| --- | --- | --- |
+| [Dusk](dusk.mid) | Title and the first bus stop | Horn, harp, strings |
+| [Ada](ada.mid) | Kitchen and first night | Piano and cello |
+| [Wick](wick.mid) | Five bottles and a missing puppy | Pizzicato and winds |
+| [City](city.mid) | The walk home | Clarinet, guitar and bass |
+| [Harbour](harbour.mid) | Greyhallow quay | Accordion and flute |
+| [Inquiry](inquiry.mid) | Marsh | Plucked strings and clarinet |
+| [What We Knew](deep.mid) | The case from Chapter 5 on: the marsh, the roads, the practice, County Records and the council | Inquiry's first question on a low bassoon, twice as slow, with Ada's motif in the middle |
+| [Battle](battle.mid) | Wild creatures, sparring and everyday fights | Wick's melody in a faster arrangement |
+| [Farewell](farewell.mid) | Return, churchyard and chapel | Ada's theme in B minor |
 
 Two more play in serious fights. A fight names its piece with `music` in
 `game/data/battles.json`, and Battle plays when it doesn't.

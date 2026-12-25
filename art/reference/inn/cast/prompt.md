@@ -1,6 +1,6 @@
 # Drowned Lantern | Bryony Hale and Lettie Morrow
 
-[Milestone 3 casting sheet](choices.png) for Vic. Choose A or B independently for Bryony (top) and Lettie (bottom). Both choices are open. This is a painted design reference only.
+Vic chose Bryony B (top) and Lettie A (bottom) on the [casting sheet](choices.png).
 
 ## Reference images in input order
 

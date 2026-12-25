@@ -34,10 +34,3 @@ Bottom row left to right:
 4. Fainted on ground, completely flat horizontal pose, wings crumpled low over back, ribbons lying along ground to left, face resting down to right, eye closed, drooping antennae.
 Keep each complete moth inside its own cell, no clipping, no overlap.
 ```
-
-## Original casting prompt
-
-```text
-Make a square casting sheet, four refined painted dialogue portraits for the original sombre coastal mystery RPG Greyhallow. Match the three supplied references' textured palette knife portraits and blue-black plain #1B1E2F background. Two by two equal cells, no dividing lines or decoration. Only text is a small gold A or B in TOP LEFT corner of each cell. Row one two very different creature designs for Haarmoth, a ghostly wild moth that guides lost people out of a foggy salt marsh. Full body airborne in three-quarter view facing right, wings uncropped, dark expressive eyes, tiny feet, distinctive readable silhouette. A pale seafoam and ivory luna moth with long streaming swallowtail ribbons, fluffy pearl ruff, two small warm amber lantern marks on wings. B rounded deep indigo and rust chunky silkmoth with glowing gold eyespots like two little lighthouse beams on wings, comb antennae and fluffy collar. No accessories. Bottom row two head and upper chest painted portraits facing right of a second adult male cannery dockworker on gate duty for Coyle, tired and nervous, underpaid, a different man from the flat cap in the reference. A a tall wiry red-haired freckled man of 30 with ginger sideburns, faded yellow wool watch cap, thick blue pea coat and striped gansey. B a stocky brown-skinned man of 35 with close-cropped curls, stubble, a nick through one brow, dark teal work jacket with a rust collar and brass poppers. Moody late dusk lighting, warm edge, real faces, unified painterly style with genuine economy of mark. Must be a four equal cell sheet: A B across top row, A B across bottom.
-
-```

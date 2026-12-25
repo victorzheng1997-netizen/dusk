@@ -212,7 +212,7 @@ The middle column anchors the relationship. The last gives a possible scene to p
 
 ## Eight chapters
 
-Only the opening and Chapter 1 are playable. Later chapter anchors follow the [working outline](storyboard.md). The right column proposes how to stage changes. It doesn't require all four leads to appear in every scene.
+The full [campaign](storyboard.md) is playable through Home. The right column proposes how to stage changes. It doesn't require all four leads to appear in every scene.
 
 | Chapter | Anchor | Character work to try |
 | --- | --- | --- |
@@ -233,7 +233,7 @@ Only the opening and Chapter 1 are playable. Later chapter anchors follow the [w
 
 ## Open decisions
 
-When do they read the personal letters? How does Lettie pursue or withdraw her challenge? When can Kit count on using the kennels for rescue beds? Establish access before promising places.
+How does Lettie pursue or withdraw her challenge? When can Kit count on using the kennels for rescue beds? Establish access before promising places.
 
 ## Before a scene goes in
 

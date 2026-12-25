@@ -2,10 +2,6 @@
 
 **16 December 2026 · Working draft · Spoilers through Chapter 8**
 
-Before reading further, finish the [Chapter 1 playtest](#before-the-next-build). The [desk rehearsal](chapter-2-rehearsal.html) is a standalone exercise with temporary dates, numbers and lines. It covers the middle of the chapter. No game save is needed or changed.
-
-See the [full chapter review](chapter-2-review.md) for route checks and questions for the first playthrough.
-
 **What would you write down about someone you love?** Rook checks the mayor’s signature. If Kit tells Rook privately what she said to Coyle, the player decides how to record it. At the kennel desk the same standard applies to Ada. By the end, the player has used the records to get an animal out of immediate danger. Kit gets to see what Rook does when the truth hurts them personally.
 
 ## Before the next build
@@ -18,7 +14,7 @@ At the latch, before offering any theories, record Vic’s first suspect, strong
 | How much Kit says | Approved D. Trust shapes timing through Chapter 3. | Test every route through the Chapter 5 register handover. |
 | Inheritance | Approved D. Rook inherits the cottage. Kit inherits the kennels and grounds. | Test the private reveal after the rescue, apart from the call. |
 
-All three story choices are settled. [Alternatives and approved history](chapter-2-options.md) stay in effect. The four supporting character drafts are optional rehearsal material. No route requires a new backstory for Mum, Nell, Gull or Drownbell.
+All three story choices are settled. [Approved decisions and history](chapter-2-options.md) stay in effect. The four supporting character drafts are optional rehearsal material. No route requires a new backstory for Mum, Nell, Gull or Drownbell.
 
 ## First playable section
 
@@ -47,8 +43,6 @@ For the next pass, watch the shift from free movement to the notebook. Check whe
 ### Original rehearsal brief
 
 Start at the latch and stop when Kit opens Ada’s book and the player records the Friday sale. Use the existing office, yard and cottage, one temporary records counter and a tabletop view. Follow Kit into the kennel office. The rehearsal uses the desk there. Delay the van encounter, new recruit, will and final phone call until players can explain the sale in their own words.
-
-[Play The Paper Trail](latch-and-breakfast.html) after the blind playtest. Start at the office or jump to any morning route. Back one line restores the previous choices and notes. The rehearsal compresses travel. Open the book from the counter summary to carry the conversation forward. The desk exercise has its own reset and keeps no dialogue choices.
 
 ### 1. The latch | Weigh office, same night
 
@@ -92,8 +86,6 @@ Pike’s report is beside the glued slip. A17 is visible on both. Wick has turne
 
 ### 3. County records | First comparison
 
-[Start at County Records](latch-and-breakfast.html#records) for a quick read. For the payment-first question or Silas’s denial, play from the latch. The shortcut assumes the report came first and the warm routes took the private conversation.
-
 **At the glass.** Give the clerk one voice and one prop until [Sam](sam.html) gives Kit his name. Let Wick accept the sandwich only with Rook’s permission. Keep the result for Sam’s next lunch. The signed request opens the drawer. Report first gets a date without an hour. Payment first gets the other bills in Pike’s account. Both get the county carbon of A17 and this month’s paid bills. Rook looks for 906 and makes a private note to ask the practice for its date. On the delayed route Kit has yet to hear about it.
 
 **Before the counter.** After Kit finishes her account and explains the ward register, offer the ledger conversation only in the kitchen, courtyard or private corridor. The public queue goes straight to the counter. Keep this choice independent of the pier promise.
@@ -109,8 +101,6 @@ Pike’s report is beside the glued slip. A17 is visible on both. Wick has turne
 **Handoff.** At game speed, check the sandwich, telephone, index, receipt, carbon and the change of window with text up, muted and on skip. Sam stands behind the counter. Keep dispatch offscreen and let the worker offer the blue slip before opening the ledger. A return for A17 must leave Kit’s call, the wage dispute and the driver’s copy intact. Open Ada’s book at the breeder column for M8 before matching the two older cards.
 
 ### 4. Kennel book | Second comparison
-
-[Open Ada’s kennel book](latch-and-breakfast.html#kennels) for the private account route. For other histories, use Change route. Enter from County Records to retain the exact conversation. The shortcut assumes Kit has both older cards and the driver’s copy.
 
 **The breeder column.** Kit finds M8 while Rook is still explaining. The litter index names the kennels where the litter stayed. W42 left at eight weeks. The breeder column settles it. Keep W42 separate from the older returns and from the animal Ada bought back. The vet supplies that card after the rescue.
 
@@ -140,8 +130,6 @@ The desk rehearsal compresses page turns, travel and clerk dialogue. It tests wh
 
 ### 5. Marsh Road
 
-[Start at the lay-by](latch-and-breakfast.html#road) or take the road from the kennel book summary. The shortcut uses the selected cottage history. Play through breakfast for individual promises. Kit needs a named person to take over W42’s dressings. His file already says he went home. The morning transfer and the afternoon pickup use the same number. Only the pickup is still pending. Reading, stepping away and losing a battle never expire it.
-
 **Block the fork.** Kit hands Rook the driver’s copy and heads down the footpath with her key to the pen. The licensed rescue pen is independently run. Kit has staff access here without entering Coyle’s works. Keep the van on the road and the driver’s companion across the path. Frame the unsigned receipt against the wheel. The driver has more stops. His signature would make him responsible for an animal already marked collected.
 
 | Approach | What changes |
@@ -163,8 +151,6 @@ The desk rehearsal compresses page turns, travel and clerk dialogue. It tests wh
 **Production checks.** The driver, companion, van, bay, W42, carrier, carbon and card need staging. The rehearsal uses existing props and text. Test Kit turning the key, visible tag, blanket, Wick’s turn and loaded van at gameplay speed, muted and on skip. Keep the signature, admission and private card distinct on reload. Once the van reaches the pen it stays there until the transfer.
 
 ### 7. Ada’s will | Cottage kitchen
-
-[Start with the will](latch-and-breakfast.html#will) or return to Kit after the treatment card. The shortcut assumes the rescue is complete and Grace asked for a call. Use Change route for the other chapel history. To carry a specific promise to Kit’s mum, play from breakfast.
 
 **Keep the papers separate.** Leave the card by the hall phone. The solicitor’s packet is in the kitchen, addressed to both. Let Kit open it or have them open it together. Show the cottage first. Hold on Rook before Kit turns the page. The next page gives Kit the kennels, grounds, enclosures, office, washhouse, equipment and supplies. Both can use the drive. Neither has to stay or breed. Kit keeps her existing access. Leave both personal letters sealed. Lettie’s challenge concerns the cottage. Never assume Rook asked her about the will.
 
