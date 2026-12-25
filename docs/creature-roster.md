@@ -4,7 +4,7 @@ The first two sections describe the game. The design reviews and proposed additi
 
 ## Companions
 
-Wick, Gull and Tug join through the story. Seven other friends can join. Reed, Hob and Sparks remain proposals.
+Wick, Gull and Tug join through the story. Seven other friends can join. Reed, Hob and Sparks do not join (decided 24 December 2026).
 
 | Chapter | Name | Species | Types | Joins | Who they are |
 |---|---|---|---|---|---|

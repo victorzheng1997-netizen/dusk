@@ -1,6 +1,6 @@
 # Wick in fights and in growth
 
-**In the playable campaign:** Two Taps keeps its original effect through Home. Later growth is still a proposal. See [current moves and lessons](../../battle/progression.md).
+**In the playable campaign:** Two Taps keeps its original effect through Home. The later growth below was dropped on 24 December 2026. See [current moves and lessons](../../battle/progression.md).
 
 Short design, approved by Vic on 15 December 2026 ("sounds right, run with it").
 

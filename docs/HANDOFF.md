@@ -26,13 +26,10 @@ Before you change something, read what governs it:
 - **Dialogue:** the [dialogue review](story/dialogue-review.md), which gives Pike, Harrow and Kit voices of their own, and the [campaign review](story/campaign-pacing-review.md).
 - **The case:** [Ada's timeline](story/chapter-2-options.md#2-what-did-ada-know) and the [rescue fund](story/storyboard.md#the-rescue-fund--writers-only). The former driver who signed two of the reports is not the Marsh Road driver.
 - **Fights:** the [balance report](battle/campaign-balance.md) has the targets. Make a fight harder through what enemies do (`habits` in `battles.json`, run by `battle_plans.gd`), never by cutting the party's health. In required fights, only Coyle's and the foreman's creatures scale with Wick's level.
+- **Settled on 24 December 2026.** Vic left these to Opus. Reed, Hob and Sparks don't join: ten companions is the full set. Two Taps stays the same through Home. The [six battle sounds without sources](audio/battle.md#missing-sources) get remade from recordings with known licences.
 - **Saves:** keep the internal Drownbell encounter ID `ring`, which old saves use.
 
 ## Waiting on Vic
-
-- Are Reed, Hob and Sparks still coming as companions? They do not join in the current campaign.
-- Should Two Taps still grow as the story goes on? Its effect is the same through Home.
-- Can Astra or Neon identify the original recordings for the [six battle sounds without sources](audio/battle.md#missing-sources)?
 
 - **A blind playtest** of the prologue from start to finish, then Chapter 1, on a real DualSense with rumble. Pause at the latch for reactions before Chapter 2. Keep the [solution](story/chapter-2-options.md#d-the-brothers), the browser rehearsals and the [writers' notes](story/character-bible.md#ada-morrow) out of it.
 - **After it,** ask which clues led to Vic's conclusion. Watch for confusing leads and whether Ada, Bryony, Kit and Ferris sound distinct. Use that to decide where Chapter 1 needs work.

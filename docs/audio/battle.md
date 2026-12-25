@@ -78,4 +78,4 @@ The loudest 50 ms of each measures between -31.0 and -28.6 dBFS RMS, with `rime_
 
 ## Missing sources
 
-[BattleFoley](../../game/audio/battle_foley.gd) plays six cues whose original recordings have yet to be identified. Their file names are `banked_coal`, `kiln_heave`, `marsh_snare`, `undertow`, `bramble_rush` and `slate_charge`. Their source licenses are unconfirmed.
+[BattleFoley](../../game/audio/battle_foley.gd) plays six cues whose original recordings have yet to be identified. Their file names are `banked_coal`, `kiln_heave`, `marsh_snare`, `undertow`, `bramble_rush` and `slate_charge`. Their source licenses are unconfirmed. Decided 24 December 2026: remake the six from recordings listed on this page, then the cues mixed from them (`black_flame`, `dive`, `deep_breath`, `toll` and `impact_strong`). Somebody needs to listen before they go in.
