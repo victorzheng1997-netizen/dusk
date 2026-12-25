@@ -3,14 +3,6 @@ extends RefCounted
 var tree := Engine.get_main_loop() as SceneTree
 
 
-func _press(action: String) -> void:
-	await tree.process_frame
-	Input.action_press(action)
-	await tree.process_frame
-	Input.action_release(action)
-	await tree.process_frame
-
-
 func test_sightings_are_earned_without_requirements_to_fight():
 	var s := GameStateData.new()
 	s.party.append(Creature.create("wick", 12))
@@ -75,21 +67,21 @@ func test_guide_navigation_and_back():
 	var p := PauseMenu.new()
 	tree.root.add_child(p)
 	p.open()
-	await _press("move_down")
+	await T.press("move_down")
 	T.eq(p._menu.selected(), "Field Guide")
-	await _press("move_right")
+	await T.press("move_right")
 	T.eq(p._menu.selected(), "Options")
-	await _press("move_left")
+	await T.press("move_left")
 	T.eq(p._menu.selected(), "Field Guide")
 	T.ok(p._updated.visible)
-	await _press("confirm")
+	await T.press("confirm")
 	var view := p._guide
 	T.eq(view.pages.size(), 1)
 	T.ok(view._sprite.texture != null and view._frames.size() == 2)
-	await _press("move_right")
+	await T.press("move_right")
 	T.eq(view.tab, 1)
 	T.ok(view._portrait.texture != null and view._frames.size() == 2)
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(p.is_open() and p._menu.active and not p._updated.visible)
 	T.eq(p._menu.selected(), "Field Guide")
 	p.close()
@@ -97,17 +89,17 @@ func test_guide_navigation_and_back():
 	Game.state.guide.witness("haarmoth", "gust")
 	Game.state.guide.witness("haarmoth", "low_growl")
 	p.open()
-	await _press("move_down")
-	await _press("confirm")
+	await T.press("move_down")
+	await T.press("confirm")
 	T.eq(view.pages[view.index].id, "haarmoth")
-	await _press("move_left")
+	await T.press("move_left")
 	T.eq(view.tab, 3)
-	await _press("confirm")
+	await T.press("confirm")
 	T.eq(view.part, 1)
-	await _press("move_down")
+	await T.press("move_down")
 	T.eq([view.index, view.part], [0, 0])
-	await _press("pause")
-	await _press("pause")
+	await T.press("pause")
+	await T.press("pause")
 	T.ok(not p.is_open() and not Game.busy)
 	Game.state.set_flag("prologue_pending")
 	p.open()

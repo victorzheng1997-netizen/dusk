@@ -6,15 +6,11 @@ var _h: Harbour
 var _result := [""]
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _until(done: Callable, frames := 2400) -> void:
 	for i in frames:
 		if done.call():
 			return
-		await _tree().process_frame
+		await T.tree().process_frame
 	T.ok(false, "waited too long")
 
 
@@ -28,7 +24,7 @@ func test_two_taps_plays_out():
 	for flag in ["intro_done", "pair_lesson", "switch_hint_seen", "wild_lesson"]:
 		Game.state.set_flag(flag)
 	_h = load("res://maps/harbour.tscn").instantiate()
-	_tree().root.add_child(_h)
+	T.tree().root.add_child(_h)
 	var b := _h.battle
 	b.battle_seed = 3
 	b.text_time = 0.0
@@ -48,7 +44,7 @@ func test_two_taps_plays_out():
 	T.eq(_h.stage._rook_does, "tap")
 	var seen := [_h.stage._rook.pose]
 	for i in 120:
-		await _tree().process_frame
+		await T.tree().process_frame
 		if _h.stage._rook.pose != seen[-1]:
 			seen.append(_h.stage._rook.pose)
 	var at := seen.find("kneel")

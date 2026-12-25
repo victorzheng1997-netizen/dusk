@@ -2,64 +2,43 @@ extends RefCounted
 ## The conversation log and the button prompts in the real game.
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _harbour() -> Harbour:
 	Game.new_game()
 	Game.busy = false
 	var h: Harbour = load("res://maps/harbour.tscn").instantiate()
-	_tree().root.add_child(h)
+	T.tree().root.add_child(h)
 	for i in 3:
-		await _tree().process_frame
+		await T.tree().process_frame
 	while h.dialogue.is_open():
 		h.dialogue.advance()
 		if h.dialogue.choice_pending():
 			h.dialogue.choose(0)
-		await _tree().process_frame
+		await T.tree().process_frame
 	Game.busy = false
 	return h
-
-
-func _done(h: Harbour) -> void:
-	h.free()
-	Game.new_game()
-	Game.busy = false
-	Controls.use(Controls.KEYS)
-
-
-func _press(action: String) -> void:
-	await _tree().process_frame
-	Input.action_press(action)
-	await _tree().process_frame
-	Input.action_release(action)
-	await _tree().process_frame
 
 
 func test_log_opens_while_walking_and_closes_cleanly():
 	var h := await _harbour()
 	var past := h.dialogue.past
 	for way_out in ["log", "cancel", "pause"]:
-		await _press("log")
+		await T.press("log")
 		T.ok(past.is_open() and Game.busy, way_out)
-		await _press(way_out)
+		await T.press(way_out)
 		T.ok(not past.is_open() and not Game.busy, way_out + " closes it")
 		T.ok(not h.pause_menu.is_open(), way_out + " opens nothing else")
-	_done(h)
 
 
 func test_log_opens_from_the_pause_menu():
 	var h := await _harbour()
-	await _press("pause")
+	await T.press("pause")
 	T.ok(h.pause_menu.is_open())
 	h.pause_menu._menu.chosen.emit("Conversation log")
-	await _tree().process_frame
+	await T.tree().process_frame
 	T.ok(not h.pause_menu.is_open())
 	T.ok(h.dialogue.past.is_open() and Game.busy)
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(not Game.busy)
-	_done(h)
 
 
 func _width(l: Label) -> float:
@@ -104,7 +83,6 @@ func test_prompts_fit_and_name_the_right_buttons():
 	Controls.use(Controls.KEYS)
 	T.ok(h.case_ui._hint.text.contains("K  Close"))
 	h.case_ui.close()
-	_done(h)
 
 
 func test_no_prompt_is_stuck_on_the_keyboard():
@@ -131,52 +109,50 @@ func test_a_fifth_friend_is_asked_about_once_the_scene_is_over():
 		if not h.dialogue.is_open():
 			break
 		h.dialogue.advance()
-		await _tree().process_frame
+		await T.tree().process_frame
 	for i in 5:
-		await _tree().process_frame
+		await T.tree().process_frame
 	T.ok(h.pause_menu.is_open() and h.pause_menu._newcomer)
-	await _press("confirm")
+	await T.press("confirm")
 	T.ok(not h.pause_menu.is_open() and not Game.busy)
 	var saved := SaveSystem.load_state(Game.save_path)
 	T.eq(saved.party.map(func(c): return c.species_id), ["wick", "haarmoth", "tinclaw", "drownbell"])
 	T.eq(saved.resting.map(func(c): return c.species_id), ["gull"])
 	DirAccess.remove_absolute(Game.save_path)
 	Game.save_path = old
-	_done(h)
 
 
 func test_town_map_shortcut_and_pause_return():
 	var h := await _harbour()
 	var menu := h.pause_menu
 	Game.state.set_flag("prologue_pending")
-	await _press("town_map")
+	await T.press("town_map")
 	T.ok(not menu.is_open() and not Game.busy)
 	Game.state.set_flag("prologue_pending", false)
 	Game.state.set_flag("intro_done")
 	Game.state.visited["inn"] = true
-	await _press("town_map")
+	await T.press("town_map")
 	T.ok(menu._map.is_visible_in_tree() and Game.busy)
-	await _press("move_right")
+	await T.press("move_right")
 	T.eq(menu._map.selected, "inn")
-	await _press("confirm")
+	await T.press("confirm")
 	T.eq(Game.state.map_pin, "inn")
-	await _press("town_map")
+	await T.press("town_map")
 	T.ok(not menu.is_open() and not Game.busy)
-	await _press("pause")
-	await _press("town_map")
+	await T.press("pause")
+	await T.press("town_map")
 	T.ok(menu._map.is_visible_in_tree())
 	T.eq(menu._map.selected, "inn")
-	await _press("confirm")
+	await T.press("confirm")
 	T.eq(Game.state.map_pin, "")
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(menu._nav.is_visible_in_tree() and Game.busy)
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(not Game.busy)
-	_done(h)
 
 func test_a_prompt_puts_each_button_on_a_cap():
 	var l := Label.new()
-	_tree().root.add_child(l)
+	T.tree().root.add_child(l)
 	Controls.prompt(l, "Hold {run} to run")
 	var said := l.get_node("Keys").get_children().filter(func(c): return c is Label).map(func(c): return c.text)
 	T.eq(said, ["Hold", "Shift", "to run"])

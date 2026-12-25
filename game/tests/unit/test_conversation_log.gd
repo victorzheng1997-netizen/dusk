@@ -23,16 +23,12 @@ rook: After.
 """
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _box() -> DialogueBox:
 	Game.new_game()
 	Game.busy = false
 	Game.story = DlgParser.parse(SCRIPT).nodes
 	var b: DialogueBox = load("res://dialogue/dialogue_box.tscn").instantiate()
-	_tree().root.add_child(b)
+	T.tree().root.add_child(b)
 	return b
 
 
@@ -41,14 +37,6 @@ func _done(b: Node) -> void:
 	Game.new_game()
 	Game.load_story()
 	Game.busy = false
-
-
-func _press(action: String) -> void:
-	await _tree().process_frame
-	Input.action_press(action)
-	await _tree().process_frame
-	Input.action_release(action)
-	await _tree().process_frame
 
 
 func _turn(b: DialogueBox) -> void:
@@ -123,17 +111,17 @@ func test_opens_mid_line_and_gives_the_same_line_back():
 	b.begin("talk")
 	_turn(b)
 	b.advance()
-	await _tree().process_frame
-	await _press("log")
+	await T.tree().process_frame
+	await T.press("log")
 	T.ok(b.past.is_open())
 	T.ok(b.past.words().contains("You came back."), "markup is drawn, not shown")
-	await _press("confirm")
+	await T.press("confirm")
 	T.eq(b.visible_text(), "I found a ticket.", "confirm doesn't turn the page underneath")
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(not b.past.is_open())
 	T.ok(b.is_open() and Game.busy)
 	T.eq(b.visible_text(), "I found a ticket.")
-	await _press("confirm")
+	await T.press("confirm")
 	T.eq(b.speaker_name(), "", "and the talk goes on")
 	_done(b)
 
@@ -144,10 +132,10 @@ func test_opens_over_a_choice_without_moving_it():
 	for i in 3:
 		_turn(b)
 	T.ok(b.choice_pending())
-	await _press("log")
+	await T.press("log")
 	T.ok(b.past.is_open())
-	await _press("move_down")
-	await _press("log")
+	await T.press("move_down")
+	await T.press("log")
 	T.ok(not b.past.is_open())
 	T.ok(b.choice_pending())
 	T.eq(b._choice_index, 0)
@@ -175,7 +163,7 @@ func test_opens_while_walking_and_hands_control_back():
 	T.ok(b.open_log(), "even with nothing in it yet")
 	T.ok(Game.busy)
 	T.ok(b.past.words() != "")
-	await _press("pause")
+	await T.press("pause")
 	T.ok(not b.past.is_open() and not Game.busy)
 	Game.busy = true  # some other menu is up
 	T.ok(not b.open_log())
@@ -188,18 +176,18 @@ func test_starts_at_the_newest_line_and_scrolls():
 		Game.state.remember("line", "Line number %d, long enough to fill a little of the row." % i, "Rook")
 	b.open_log()
 	for i in 3:
-		await _tree().process_frame
+		await T.tree().process_frame
 	var bar := b.past.bar()
 	var bottom := bar.max_value - bar.page
 	T.ok(bottom > 500.0, "there is more than one screen")
 	T.ok(absf(bar.value - bottom) < 2.0, "opens at the end: %s of %s" % [bar.value, bottom])
-	await _press("move_up")
+	await T.press("move_up")
 	var one := bar.value
 	T.ok(one < bottom, "up goes back")
-	await _press("move_left")
+	await T.press("move_left")
 	T.ok(bar.value < one - 100.0, "left goes back a page")
-	await _press("move_right")
-	await _press("move_right")
+	await T.press("move_right")
+	await T.press("move_right")
 	T.ok(absf(bar.value - bottom) < 2.0)
 	b.past.close()
 	_done(b)

@@ -7,10 +7,6 @@ const SAVE := "user://test_shot_director_save.json"
 var _old_save := ""
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _spawn(args := PackedStringArray()) -> Harbour:
 	_old_save = Game.save_path
 	Game.save_path = SAVE
@@ -20,14 +16,14 @@ func _spawn(args := PackedStringArray()) -> Harbour:
 	var h: Harbour = load(HARBOUR).instantiate()
 	h.run_dialogue = true
 	h.dev_args = args
-	_tree().root.add_child(h)
+	T.tree().root.add_child(h)
 	return h
 
 
 func _done(h: Harbour) -> void:
 	if is_instance_valid(h):
 		h.queue_free()
-		await _tree().process_frame
+		await T.tree().process_frame
 	Game.busy = false
 	if FileAccess.file_exists(SAVE):
 		DirAccess.remove_absolute(SAVE)

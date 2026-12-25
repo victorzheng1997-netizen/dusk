@@ -25,14 +25,6 @@ func _menu() -> PauseMenu:
 	return p
 
 
-func _press(action: String) -> void:
-	await tree.process_frame
-	Input.action_press(action)
-	await tree.process_frame
-	Input.action_release(action)
-	await tree.process_frame
-
-
 func _done(p: Node = null) -> void:
 	if p:
 		p.free()
@@ -120,9 +112,9 @@ func test_with_nobody_resting_there_is_nothing_to_trade():
 	T.eq(p._roster.selected, 0)
 	T.ok(not "Trade" in p._keys.text)
 	await tree.process_frame
-	await _press("case_file")
+	await T.press("case_file")
 	T.eq([p._resting.selected, p._sub], [-1, "party"])
-	await _press("cancel")
+	await T.press("cancel")
 	T.eq(p._sub, "")
 	_done(p)
 
@@ -135,11 +127,11 @@ func test_trading_waits_for_somewhere_to_rest():
 	p.open()
 	p._on_chosen("Party")
 	await tree.process_frame
-	await _press("move_down")
+	await T.press("move_down")
 	T.ok(not "Trade" in p._keys.text)
 	var hint: Label = p._card.get_node("Resting")
 	T.ok(hint.is_visible_in_tree() and "Drownbell" in hint.text and "Rest to swap" in hint.text, hint.text)
-	await _press("case_file")
+	await T.press("case_file")
 	T.eq(p._resting.selected, -1)
 	_done(p)
 
@@ -155,26 +147,26 @@ func test_swap_from_the_party_page():
 	T.ok(p._card.visible and "Drownbell" in p._card.find_child("Resting", true, false).text, "the card names who's at Ada's")
 	T.eq(p._roster.selected, 0)
 	T.ok(not "Trade" in p._keys.text)
-	await _press("case_file")
+	await T.press("case_file")
 	T.eq(p._resting.selected, -1, "Wick always comes along")
-	await _press("move_up")
+	await T.press("move_up")
 	T.eq(p._roster.selected, 3)
-	await _press("move_down")
-	await _press("move_down")
-	await _press("move_down")
+	await T.press("move_down")
+	await T.press("move_down")
+	await T.press("move_down")
 	T.ok("Trade" in p._keys.text)
-	await _press("case_file")
+	await T.press("case_file")
 	T.eq(p._resting.selected, 0)
 	T.ok(p._resting.get_parent().visible and not p._card.visible, "the list replaces the card while trading")
-	await _press("cancel")
+	await T.press("cancel")
 	T.eq([p._resting.selected, p._roster.selected, p._sub], [-1, 2, "party"], "one step back")
-	await _press("case_file")
-	await _press("move_down")
-	await _press("confirm")
+	await T.press("case_file")
+	await T.press("move_down")
+	await T.press("confirm")
 	T.eq(_species(s.party), ["wick", "gull", "gull", "haarmoth"])
 	T.eq(_species(s.resting), ["drownbell", "tinclaw"])
 	T.ok(p.is_open())
-	await _press("cancel")
+	await T.press("cancel")
 	T.eq(p._sub, "")
 	_done(p)
 
@@ -188,7 +180,7 @@ func test_choosing_who_rests_for_a_new_friend():
 		T.ok(Game.busy)
 		T.eq([p._resting.selected, p._roster.selected], [0, 1])
 		await tree.process_frame
-		await _press("cancel" if leave else "confirm")
+		await T.press("cancel" if leave else "confirm")
 		T.eq(_species(s.resting), ["drownbell"] if leave else ["gull"])
 		T.ok(not p.is_open() and not Game.busy, "straight back to the world")
 		_done(p)

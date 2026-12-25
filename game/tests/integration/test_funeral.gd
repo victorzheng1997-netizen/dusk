@@ -3,25 +3,12 @@ extends RefCounted
 
 const SAVE := "user://test_funeral.json"
 var tree := Engine.get_main_loop() as SceneTree
-var old_state := Game.state
-var old_path := Game.save_path
-var old_busy := Game.busy
 
 
 func _start() -> void:
 	Game.busy = false
 	Game.save_path = SAVE
 	Game.new_game()
-
-
-func _end() -> void:
-	if tree.current_scene:
-		tree.current_scene.free()
-	if FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(SAVE)
-	Game.save_path = old_path
-	Game.state = old_state
-	Game.busy = old_busy
 
 
 func _route(data: Dictionary) -> void:
@@ -52,7 +39,6 @@ func test_playable_funeral_shot_and_mourners():
 	T.eq(Game.state.map,"harbour")
 	T.eq(Game.state.case_file.clues, [])
 	T.ok(not Game.state.has_flag("funeral_pending") and not Game.busy)
-	_end()
 
 
 func test_after_the_service_walk_up_and_back_without_a_second_funeral():
@@ -84,7 +70,6 @@ func test_after_the_service_walk_up_and_back_without_a_second_funeral():
 	T.ok(h.rook.position.distance_to(Vector3(0,4,-18.5)) < 0.1)
 	var saved := SaveSystem.load_state(SAVE)
 	T.ok(saved.has_flag("service_done") and saved.has_flag("farewell"))
-	_end()
 
 
 func test_interrupted_service_restarts_and_locks_the_road_until_farewell():
@@ -124,4 +109,3 @@ func test_interrupted_service_restarts_and_locks_the_road_until_farewell():
 	T.eq(h.wick.pose,"")
 	T.eq(h.wick.input_override,null)
 	T.ok(SaveSystem.load_state(SAVE).has_flag("service_done"))
-	_end()

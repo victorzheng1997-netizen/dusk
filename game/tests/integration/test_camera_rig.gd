@@ -3,19 +3,10 @@ extends RefCounted
 var _h: Node3D
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
-func _ticks(n: int) -> void:
-	for i in n:
-		await _tree().physics_frame
-
-
 func _rig() -> CameraRig:
 	_h = load("res://maps/harbour.tscn").instantiate()
 	_h.run_dialogue = false
-	_tree().root.add_child(_h)
+	T.tree().root.add_child(_h)
 	return _h.get_node("CameraRig")
 
 
@@ -35,9 +26,9 @@ func test_follows_and_clamps():
 	_clear_npcs()
 	rook.running = true
 	rook.input_override = Vector2(1, 0)
-	await _ticks(260)
+	await T.ticks(260)
 	rook.input_override = Vector2.ZERO
-	await _ticks(180)
+	await T.ticks(180)
 	T.ok(rook.global_position.x > 19.0, "rook x %.2f" % rook.global_position.x)
 	T.ok(absf(rig.global_position.x - rig.limits_x.y) < 0.1, "rig x %.2f" % rig.global_position.x)
 	_h.free()
@@ -68,9 +59,9 @@ func test_rook_in_frame_at_bounds():
 		_clear_npcs()
 		rook.running = true
 		rook.input_override = Vector2(dir, 0)
-		await _ticks(360)
+		await T.ticks(360)
 		rook.input_override = Vector2.ZERO
-		await _ticks(120)
+		await T.ticks(120)
 		var cam: Camera3D = rig.get_node("Camera")
 		var p := cam.unproject_position(rook.global_position + Vector3(0, 0.9, 0))
 		var w := cam.get_viewport().get_visible_rect().size.x

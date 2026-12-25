@@ -94,15 +94,6 @@ func test_max_channel_across_map_and_preset_changes():
 	Game.options = old
 
 
-func _press(action: String) -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	await tree.process_frame
-	Input.action_press(action)
-	await tree.process_frame
-	Input.action_release(action)
-	await tree.process_frame
-
-
 func test_pause_graphics_keyboard_layout_and_reload():
 	var old := Game.options
 	var busy := Game.busy
@@ -115,68 +106,68 @@ func test_pause_graphics_keyboard_layout_and_reload():
 	T.ok(menu.open())
 	await (Engine.get_main_loop() as SceneTree).process_frame
 	for i in 3:
-		await _press("move_up")
-	await _press("confirm")
+		await T.press("move_up")
+	await T.press("confirm")
 	T.eq(menu._sub, "credits")
 	T.ok(menu._detail.text.contains("Scott Buckley"))
 	T.ok(Rect2(Vector2.ZERO, menu._detail.get_parent().size).encloses(menu._detail.get_rect()))
-	await _press("cancel")
-	await _press("move_up")
-	await _press("confirm")
+	await T.press("cancel")
+	await T.press("move_up")
+	await T.press("confirm")
 	# The sections come first: moving through them never changes a setting.
 	T.ok(menu._groups[0].has_node("Cursor") and not menu._rows[0].has_node("Cursor"))
-	await _press("move_right")
+	await T.press("move_right")
 	T.ok(menu._rows[0].visible and not menu._in_section)
-	await _press("move_up")
+	await T.press("move_up")
 	T.ok(menu._groups[-1].has_node("Cursor") and menu._rows[-1].visible and not menu._rows[0].visible)
-	await _press("confirm")
-	await _press("move_up")
+	await T.press("confirm")
+	await T.press("move_up")
 	T.ok(menu._rows[-1].has_node("Cursor"))
-	await _press("move_right")
+	await T.press("move_right")
 	T.eq(Game.options.graphics, "balanced")
 	T.ok(not h.get_node("Environment").environment.volumetric_fog_enabled)
 	var panel := menu._settings
 	T.ok(menu._values[-1].text.contains("Balanced") and menu._keys.text.contains("K   Sections"))
 	T.ok(Rect2(Vector2.ZERO, Options.GRID).encloses(panel.get_rect()))
 	T.ok(menu._readout.get_visible_line_count() == 4)
-	await _press("confirm")
+	await T.press("confirm")
 	T.eq(Game.options.graphics, "low")
 	T.ok(not h.get_node("Lights/LampWestLight").shadow_enabled)
-	await _press("move_right")
+	await T.press("move_right")
 	T.eq(Game.options.graphics, "max")
 	T.ok(menu._values[-1].text.contains("Max"))
 	T.eq(h.get_viewport().positional_shadow_atlas_size, 4096)
-	await _press("move_right")
+	await T.press("move_right")
 	T.eq(Game.options.graphics, "high")
 	T.ok(h.get_node("Lights/LampWestLight").shadow_enabled)
-	await _press("move_left")
+	await T.press("move_left")
 	T.eq(Game.options.graphics, "max")
-	await _press("move_left")
+	await T.press("move_left")
 	T.eq(Game.options.graphics, "low")
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(not menu._in_section and panel.visible, "Back goes to the sections first")
 	for i in PauseMenu.SETTINGS.size():
 		if i in PauseMenu.STARTS:
 			# Down from the last row stays in this section.
 			if i:
-				await _press("move_down")
+				await T.press("move_down")
 				T.ok(not menu._rows[i].visible)
-				await _press("cancel")
-			await _press("move_down")
-			await _press("confirm")
+				await T.press("cancel")
+			await T.press("move_down")
+			await T.press("confirm")
 		else:
-			await _press("move_down")
+			await T.press("move_down")
 		var row := menu._rows[i]
 		T.ok(row.has_node("Cursor"), row.text)
 		T.ok(Rect2(Vector2.ZERO, panel.size).encloses(row.get_rect()), row.text)
 		T.ok(Rect2(Vector2.ZERO, row.size).encloses(menu._values[i].get_rect()), row.text)
 		if i:
 			T.ok(not row.get_rect().intersects(menu._rows[i - 1].get_rect()), row.text)
-	await _press("cancel")
-	await _press("cancel")
+	await T.press("cancel")
+	await T.press("cancel")
 	T.ok(menu.is_open() and menu._menu.active and not panel.visible)
 	T.eq(menu._menu.selected(), "Options")
-	await _press("pause")
+	await T.press("pause")
 	T.ok(not menu.is_open() and not Game.busy)
 	h.free()
 
@@ -240,17 +231,17 @@ func test_keyboard_display_settings_survive_restart():
 	T.ok(menu.open())
 	menu._on_chosen("Options")
 	for i in PauseMenu.GROUPS.find("Display"):
-		await _press("move_down")
-	await _press("confirm")
-	await _press("move_right")
-	await _press("move_down")
+		await T.press("move_down")
+	await T.press("confirm")
+	await T.press("move_right")
+	await T.press("move_down")
 	for res in ["1440p", "4K", "Native", "720p", "1080p", "1440p"]:
-		await _press("move_right")
+		await T.press("move_right")
 		T.eq(Options.load_from(OPTS).resolution, res)
 		T.ok(menu._values[PauseMenu.SETTINGS.find("resolution")].text.contains(res))
 	for i in 3:
-		await _press("move_down")
-		await _press("move_left")
+		await T.press("move_down")
+		await T.press("move_left")
 	var back := Options.load_from(OPTS)
 	T.eq(back.window, "fullscreen")
 	T.eq(back.render_percent, 75)

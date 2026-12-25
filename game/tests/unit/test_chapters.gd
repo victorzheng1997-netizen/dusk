@@ -57,14 +57,6 @@ func _title() -> Node:
 	return t
 
 
-func _press(action: String) -> void:
-	await tree.process_frame
-	Input.action_press(action)
-	await tree.process_frame
-	Input.action_release(action)
-	await tree.process_frame
-
-
 func test_reached_follows_the_story():
 	T.eq(Chapters.reached(_state(["prologue_pending"])), 0)
 	T.eq(Chapters.reached(_state()), 1)
@@ -183,18 +175,18 @@ func test_picking_a_chapter_and_a_slot():
 		var title: Label = row.get_children().filter(func(c): return c is Label)[0]
 		T.eq(title.size.y, row.size.y, "level with its number")
 	for i in 6:
-		await _press("move_down")
+		await T.press("move_down")
 	T.eq(t.selected_item(), "The Cost of Truth")
 	T.ok("your own game" in t._prompt.text, t._prompt.text)
 	T.ok(t._prompt.get_minimum_size().x <= t._prompt.size.x)
-	await _press("confirm")
+	await T.press("confirm")
 	T.eq(t.selected_item(), "Slot 2", "a free slot first")
-	await _press("cancel")
+	await T.press("cancel")
 	T.eq(t.selected_item(), "The Cost of Truth", "back to the chapters")
-	await _press("confirm")
+	await T.press("confirm")
 	t.choose("Slot 1")
 	T.ok(t.confirming() and not t._departing, "asks before replacing a game")
-	await _press("cancel")
+	await T.press("cancel")
 	T.eq(t.selected_item(), "Slot 1")
 	T.eq(FileAccess.get_file_as_string(SLOTS[0]), before)
 	t.choose("Slot 2")

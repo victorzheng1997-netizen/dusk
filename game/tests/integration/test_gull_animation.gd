@@ -3,14 +3,10 @@ extends RefCounted
 ## dialogue or autosaves. The party tests cover the actual choices.
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _spawn() -> GullScene:
 	var h: Harbour = load("res://maps/harbour.tscn").instantiate()
 	h.run_dialogue = false
-	_tree().root.add_child(h)
+	T.tree().root.add_child(h)
 	var scene := GullScene.new()
 	h.add_child(scene)
 	return scene
@@ -19,7 +15,7 @@ func _spawn() -> GullScene:
 func _observe(bird: Walker, ticks: int) -> Array[String]:
 	var seen: Array[String] = []
 	for i in ticks:
-		await _tree().physics_frame
+		await T.tree().physics_frame
 		var frame := bird._sprite.texture.resource_path.get_file().get_basename()
 		if seen.is_empty() or seen[-1] != frame:
 			seen.append(frame)

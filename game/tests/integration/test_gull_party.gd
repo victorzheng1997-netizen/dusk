@@ -13,10 +13,6 @@ var _old_state: GameStateData
 var _old_busy := false
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 ## Wick plus `others` more creatures in the party.
 func _spawn(others: int) -> Harbour:
 	_old_save = Game.save_path
@@ -30,18 +26,8 @@ func _spawn(others: int) -> Harbour:
 	for i in others:
 		Game.state.party.append(Creature.create("tinclaw", 8))
 	var h: Harbour = load(HARBOUR).instantiate()
-	_tree().root.add_child(h)
+	T.tree().root.add_child(h)
 	return h
-
-
-func _done(h: Harbour) -> void:
-	h.free()
-	Game.save_path = _old_save
-	Game.state = _old_state
-	Game.busy = _old_busy
-	for path in [SAVE, SAVE + ".tmp"]:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(path)
 
 
 ## Talks to Gull the patient way and returns every text shown. Bounded, so a
@@ -63,7 +49,7 @@ func _befriend(h: Harbour) -> String:
 		if said.is_empty() or said[-1] != text:
 			said.append(text)
 		h.dialogue.advance()
-		await _tree().process_frame
+		await T.tree().process_frame
 	T.ok(not h.dialogue.is_open(), "conversation finished")
 	return "\n".join(said)
 
@@ -86,14 +72,12 @@ func test_patience_adds_one_gull():
 	var h := _spawn(0)
 	var said := await _befriend(h)
 	_check_joined(h, said, 2)
-	_done(h)
 
 
 func test_gull_takes_the_last_place():
 	var h := _spawn(2)
 	var said := await _befriend(h)
 	_check_joined(h, said, 4)
-	_done(h)
 
 
 ## The quay can't be left without Gull, so this never comes up. If it ever does,
@@ -104,7 +88,6 @@ func test_gull_rests_when_four_already_travel():
 	T.eq(Game.state.party.size(), 4, "still four")
 	T.eq(Game.state.resting.map(func(c): return c.species_id), ["gull"])
 	T.ok(Game.state.has_flag("gull_befriended"))
-	_done(h)
 
 
 func test_approach_from_steps_finds_evidence_once():
@@ -115,7 +98,7 @@ func test_approach_from_steps_finds_evidence_once():
 	h.wick.global_position = h.rook.global_position + Vector3.RIGHT
 	h.rook.face_toward(gull.global_position)
 	for i in 5:
-		await _tree().physics_frame
+		await T.tree().physics_frame
 	T.ok(steps.overlaps_body(h.rook), "already on the landing")
 	T.ok(not steps.is_active(Game.state))
 	var requested := []
@@ -126,7 +109,7 @@ func test_approach_from_steps_finds_evidence_once():
 			h.dialogue.choose(PATIENT)
 		else:
 			h.dialogue.advance()
-		await _tree().process_frame
+		await T.tree().process_frame
 		if Game.state.has_flag("quay_steps_searched"):
 			break
 	T.eq(requested, ["gull", "quay_steps"])
@@ -137,4 +120,3 @@ func test_approach_from_steps_finds_evidence_once():
 	T.ok(not h.dialogue.is_open() and not Game.busy)
 	var saved := SaveSystem.load_state(SAVE)
 	T.ok(saved != null and saved.has_flag("quay_steps_searched"))
-	_done(h)

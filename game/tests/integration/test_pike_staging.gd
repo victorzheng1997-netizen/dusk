@@ -4,9 +4,7 @@ const SAVE := "user://test_pike_staging.json"
 const NAV := preload("res://tests/harbour_nav.gd")
 
 var tree := Engine.get_main_loop() as SceneTree
-var previous := Game.state
 var busy := Game.busy
-var path := Game.save_path
 
 
 func _start() -> void:
@@ -19,16 +17,6 @@ func _start() -> void:
 	for id in ["sawn_planks", "new_boards"]:
 		Game.state.case_file.add_clue(id)
 	T.eq(Game.make_deduction("sawn_planks", "new_boards"), "d_sabotage")
-
-
-func _done() -> void:
-	if tree.current_scene:
-		tree.current_scene.free()
-	Game.save_path = path
-	Game.state = previous
-	Game.busy = busy
-	if FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(SAVE)
 
 
 func _enter(at := Vector3(-1.66, 0, 1), toward := Vector2.RIGHT) -> Harbour:
@@ -116,7 +104,6 @@ func test_pike_gives_ground_and_looks_at_window():
 	T.ok(not Game.busy and pike.visible and not gate.disabled)
 	T.ok(pike.position.distance_to(home) < 0.005, "Pike resets to home after battle loss")
 	T.ok(absf(gate.global_position.x - gate_world_x) < 0.01, "Gate restored at home")
-	_done()
 
 
 func test_pike_leaves_before_private_wick_exchange():
@@ -176,7 +163,6 @@ func test_pike_leaves_before_private_wick_exchange():
 	# Gate is genuinely navigable after the aftermath.
 	var nav := NAV.new(h, h.rook.position)
 	T.ok(not nav.spots_for(h.find_npc("ring")).is_empty(), "Rook can reach Drownbell past the open gap")
-	_done()
 
 
 func test_pike_staging_retries_fast_skips_and_saved_state():
@@ -235,4 +221,3 @@ func test_pike_staging_retries_fast_skips_and_saved_state():
 	gate = pike.get_node("Gate") as CollisionShape3D
 	latch = h.get_node("World/Latch") as Node3D
 	T.ok(not pike.visible and gate.disabled and not latch.visible)
-	_done()

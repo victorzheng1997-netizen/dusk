@@ -4,15 +4,6 @@ extends RefCounted
 const PATH := "user://test_buttons.cfg"
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
-func _frames(n := 2) -> void:
-	for i in n:
-		await _tree().process_frame
-
-
 func _key(code: int, down: bool) -> void:
 	var e := InputEventKey.new()
 	e.physical_keycode = code
@@ -23,9 +14,9 @@ func _key(code: int, down: bool) -> void:
 
 func _tap(code: int) -> void:
 	_key(code, true)
-	await _frames()
+	await T.frames(2)
 	_key(code, false)
-	await _frames()
+	await T.frames(2)
 
 
 func _trigger(value: float) -> void:
@@ -52,13 +43,13 @@ func _on(action: String) -> Array:
 func _open() -> PauseMenu:
 	Game.new_game()
 	var menu := PauseMenu.new()
-	_tree().root.add_child(menu)
+	T.tree().root.add_child(menu)
 	menu.open()
 	menu._on_chosen("Options")
 	menu._enter_section(true)
 	menu._opt_index = PauseMenu.SETTINGS.find("buttons")
 	menu._draw_options()
-	await _frames()
+	await T.frames(2)
 	await _tap(KEY_J)
 	T.ok(menu._buttons.visible, "confirm opens the page")
 	return menu
@@ -143,13 +134,13 @@ func test_changing_a_key_on_the_page():
 	await _tap(KEY_CAPSLOCK)
 	T.ok(page.waiting, "still asking after one it can't have")
 	_key(KEY_K, true)
-	await _frames()
+	await T.frames(2)
 	T.ok(page.visible and not page.waiting, "Back's own key is heard as the new one, not as Back")
 	T.eq(Buttons.of("log", false), KEY_K)
 	T.eq(Buttons.of("cancel", false), KEY_L)
 	T.ok("Back" in page._help.text, page._help.text)
 	_key(KEY_K, false)
-	await _frames()
+	await T.frames(2)
 	T.ok(Options.load_from().keys == Game.options.keys, "saved at once")
 	T.ok("L" in menu._keys.text, "the prompt follows: " + menu._keys.text)
 	await _tap(KEY_L)
@@ -172,20 +163,20 @@ func test_a_trigger_can_be_confirm():
 	_trigger(0.3)
 	T.ok(page.waiting, "a light touch isn't a press")
 	_trigger(0.7)
-	await _frames()
+	await T.frames(2)
 	T.eq(Buttons.of("confirm", true), Buttons.TRIGGER + JOY_AXIS_TRIGGER_RIGHT)
 	T.eq(Buttons.of("run", true), JOY_BUTTON_A)
 	_trigger(1.0)
-	await _frames()
+	await T.frames(2)
 	T.ok(not page.waiting, "pulling it further doesn't press Confirm")
 	_trigger(0.0)
-	await _frames()
+	await T.frames(2)
 	_trigger(1.0)
-	await _frames()
+	await T.frames(2)
 	T.ok(page.waiting, "the next pull does")
 	_trigger(0.0)
 	_key(KEY_Q, true)
-	await _frames()
+	await T.frames(2)
 	T.ok(not page.waiting and Game.options.keys.is_empty(), "the keyboard takes over without changing anything")
 	_key(KEY_Q, false)
 	_done(menu)
@@ -215,8 +206,8 @@ func test_the_page_and_prompts_fit_the_longest_names():
 		Game.options.tv_mode = tv
 		Controls.use_buttons()
 		page.open(menu._keys)
-		await _frames(4)
-		for row: Label in _tree().get_nodes_in_group(&"button_rows"):
+		await T.frames(4)
+		for row: Label in T.tree().get_nodes_in_group(&"button_rows"):
 			T.ok(row.position.y + row.size.y <= page._list.size.y - 4, "%s ends at %d" % [row.text, row.position.y + row.size.y])
 			for cap in row.get_children():
 				if cap is Label:

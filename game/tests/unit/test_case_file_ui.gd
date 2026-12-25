@@ -13,11 +13,6 @@ func _ui() -> Node:
 	return u
 
 
-func _done(u: Node) -> void:
-	u.free()
-	Game.busy = false
-
-
 func test_wrong_pair_message_no_record():
 	var u := _ui()
 	u.open()
@@ -33,7 +28,6 @@ func test_wrong_pair_message_no_record():
 	u.close()
 	u.open()
 	T.eq(u._msg.text, "", "no feedback left over from the last session")
-	_done(u)
 
 
 func test_right_pair_calls_make_deduction():
@@ -51,7 +45,6 @@ func test_right_pair_calls_make_deduction():
 	T.eq(labels, ["deduce_d_sabotage"])
 	T.eq(u.submit_pair("new_boards", "sawn_planks"), "", "already made")
 	Game.load_story()
-	_done(u)
 
 
 func test_cannot_open_while_busy():
@@ -65,7 +58,6 @@ func test_cannot_open_while_busy():
 	T.ok(not u.open(), "no stacked open")
 	u.close()
 	T.ok(not Game.busy)
-	_done(u)
 
 
 func test_marking_two_clues_submits():
@@ -83,7 +75,6 @@ func test_marking_two_clues_submits():
 	T.eq(u.marked(), ["sawn_planks", "new_boards"])
 	T.eq(u.confirm_marked(), "d_sabotage")
 	T.eq(u.marked(), [])
-	_done(u)
 
 
 func test_all_six_clues_fit():
@@ -108,16 +99,6 @@ func test_all_six_clues_fit():
 		T.eq(u._body.get_visible_line_count(), u._body.get_line_count(), info.title)
 		T.ok(u._body.get_rect().end.y <= u._source.position.y, info.title)
 		T.eq(u._source.text, "Source: " + info.source)
-	_done(u)
-
-
-func _press(action: String) -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	await tree.process_frame
-	Input.action_press(action)
-	await tree.process_frame
-	Input.action_release(action)
-	await tree.process_frame
 
 
 func test_keyboard_pair_and_dismiss():
@@ -125,28 +106,27 @@ func test_keyboard_pair_and_dismiss():
 	var labels := []
 	u.deduction_dialogue.connect(func(l): labels.append(l))
 	u.open()
-	await _press("move_up")
-	await _press("confirm")
+	await T.press("move_up")
+	await T.press("confirm")
 	T.eq(u.marked(), ["sawn_planks"], "wrap to last clue")
 	T.ok(u._hint.text.contains("Unmark"))
-	await _press("move_down")
+	await T.press("move_down")
 	T.ok(u._list.get_child(0).has_node("Cursor"), "wrap to first clue")
 	T.ok(u._hint.text.contains("Mark second"))
-	await _press("confirm")
-	await _press("cancel")
+	await T.press("confirm")
+	await T.press("cancel")
 	T.eq(u.marked(), ["sawn_planks"], "undo only the last mark")
-	await _press("move_down")
-	await _press("confirm")
+	await T.press("move_down")
+	await T.press("confirm")
 	T.ok(u._hint.text.contains("Connect pair"))
-	await _press("confirm")
+	await T.press("confirm")
 	T.ok(u.card_visible() and not u._paper.visible, "only the deduction is visible")
 	T.eq(u._card_title.text, u.message())
 	T.eq(u._card_text.get_visible_line_count(), u._card_text.get_line_count())
 	T.eq(labels, [])
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(not u.card_visible())
 	T.eq(labels, ["deduce_d_sabotage"])
-	_done(u)
 
 
 func _full_notebook() -> CaseFileUI:
@@ -170,71 +150,69 @@ func test_empty_tabs_wrap_and_reopen():
 	T.eq(u.page(), CaseFileUI.Page.EVIDENCE)
 	T.eq(u._title.text, "No clues yet.")
 	T.ok(u._hint.text.contains(Controls.fill("{left_right}")))
-	await _press("move_left")
+	await T.press("move_left")
 	T.eq(u.page(), CaseFileUI.Page.DEDUCTIONS)
 	T.eq(u._title.text, "No deductions yet.")
 	for action in ["move_down", "move_up", "confirm", "move_right", "confirm", "move_right"]:
-		await _press(action)
+		await T.press(action)
 	T.eq(u.page(), CaseFileUI.Page.PEOPLE)
 	T.eq(u.entry_ids(), [])
 	T.eq(u._list.get_child_count(), 0)
 	T.eq(u.marked(), [])
 	T.ok(not u.card_visible())
-	await _press("move_right")
+	await T.press("move_right")
 	T.eq(u.entry_ids(), ["churchyard", "chapel"])
 	T.eq(u._source.text, "You are here")
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(not Game.busy)
 	u.open()
 	T.eq(u.page(), CaseFileUI.Page.EVIDENCE)
-	_done(u)
 
 
 func test_eight_clues_keep_both_slots_across_tabs():
 	var u := _full_notebook()
 	T.eq(u.entry_ids(), u.clues())
 	T.eq(u.clues().size(), 8)
-	await _press("confirm")
-	await _press("move_up")
+	await T.press("confirm")
+	await T.press("move_up")
 	T.eq(u._index, 7)
 	T.eq(u._count.text, "8 / 8")
 	T.eq(u._list.get_child(5).text, GameData.clue("inn_drink").title)
-	await _press("confirm")
+	await T.press("confirm")
 	for tab in [CaseFileUI.Page.PEOPLE, CaseFileUI.Page.PLACES, CaseFileUI.Page.DEDUCTIONS]:
-		await _press("move_right")
+		await T.press("move_right")
 		T.eq(u.page(), tab)
-		await _press("confirm")
+		await T.press("confirm")
 		if tab == CaseFileUI.Page.PEOPLE:
 			T.ok(u.view.visible, "confirm opens Wick's page")
-			await _press("cancel")
+			await T.press("cancel")
 		elif tab == CaseFileUI.Page.PLACES:
 			T.ok(u._field.visible, "confirm opens the field map")
 			T.eq(u._field.selected, u.entry_ids()[u._index])
 			T.eq(u._field.find_children("Place_*", "Label", false, false).size(), 1)
-			await _press("run")
+			await T.press("run")
 			T.ok(u._field.all_names)
 			T.eq(u._field.find_children("Place_*", "Label", false, false).size(), u._field.places.size())
-			await _press("run")
+			await T.press("run")
 			T.ok(not u._field.all_names)
-			await _press("cancel")
+			await T.press("cancel")
 			T.ok(not u._field.visible and u.is_open())
 		T.eq(u.marked(), ["keepers_lamp", "inn_drink"])
 		T.ok(u._slots[0].is_visible_in_tree() and u._slots[1].is_visible_in_tree())
 		T.eq(u._slots[0].text, "[1]  " + GameData.clue("keepers_lamp").title)
 		T.eq(u._slots[1].text, "[2]  " + GameData.clue("inn_drink").title)
 		T.eq(u.confirm_marked(), "")
-	await _press("cancel")
+	await T.press("cancel")
 	T.eq(u.marked(), ["keepers_lamp"])
-	await _press("move_right")
+	await T.press("move_right")
 	T.eq(u._index, 7, "return to the selected clue")
-	await _press("move_down")
+	await T.press("move_down")
 	T.eq(u._index, 0)
 	T.ok(u._list.get_child(0).has_node("Cursor"))
-	await _press("case_file")
+	await T.press("case_file")
 	T.ok(not u.is_open())
 	u.open()
 	T.eq(u.marked(), [])
-	_done(u)
 
 
 func test_three_earned_cards_review_without_story_or_state_changes():
@@ -249,28 +227,27 @@ func test_three_earned_cards_review_without_story_or_state_changes():
 	var before := Game.state.to_dict()
 	u.set_page(CaseFileUI.Page.EVIDENCE)
 	u.mark()
-	await _press("move_left")
+	await T.press("move_left")
 	T.eq(u.entry_ids(), ["d_alibi", "d_sabotage", "d_meeting"])
 	for i in 3:
 		var title := u._title.text
 		T.eq(u._index, i)
 		T.eq(u._body.get_visible_line_count(), u._body.get_line_count(), title)
-		await _press("confirm")
+		await T.press("confirm")
 		T.ok(u.card_visible() and not u._paper.visible)
 		T.eq(u._card_title.text, title)
 		T.eq(u._card_text.text, u._body.text)
 		T.eq(u._card_text.get_visible_line_count(), u._card_text.get_line_count(), title)
 		T.ok(u._card_text.get_rect().end.y <= 196, title)
-		await _press("move_right")
+		await T.press("move_right")
 		T.eq(u.page(), CaseFileUI.Page.DEDUCTIONS)
-		await _press("cancel" if i == 0 else "confirm")
+		await T.press("cancel" if i == 0 else "confirm")
 		T.ok(u.is_open() and not u.card_visible())
 		T.eq(u.marked(), ["keepers_lamp"])
-		await _press("move_down")
+		await T.press("move_down")
 	T.eq(u._index, 0)
 	T.eq(labels, [])
 	T.eq(Game.state.to_dict(), before)
-	_done(u)
 
 
 func test_people_and_places_only_reveal_earned_facts():
@@ -313,7 +290,6 @@ func test_people_and_places_only_reveal_earned_facts():
 	Game.state.set_flag("lettie_truth")
 	u.set_page(CaseFileUI.Page.PEOPLE)
 	T.ok(u._body.text.contains("owes Harrow"))
-	_done(u)
 
 
 func test_long_pages_fit_parchment_and_follow_cursor():
@@ -344,9 +320,9 @@ func test_long_pages_fit_parchment_and_follow_cursor():
 		var total := u.entry_ids().size()
 		T.ok(total > 6)
 		u.select(0)
-		await _press("move_up")
+		await T.press("move_up")
 		T.eq(u._index, total - 1)
-		await _press("move_down")
+		await T.press("move_down")
 		T.eq(u._index, 0)
 		for i in total:
 			u.select(i)
@@ -378,7 +354,6 @@ func test_long_pages_fit_parchment_and_follow_cursor():
 				T.ok(not u._portrait.get_rect().intersects(u._body.get_rect()), title)
 			else:
 				T.ok(not u._portrait.visible, title)
-	_done(u)
 
 
 func test_every_record_and_card_in_the_campaign_fits():
@@ -410,7 +385,6 @@ func test_every_record_and_card_in_the_campaign_fits():
 		u.select(i)
 		await u.get_tree().process_frame
 		T.eq(u._body.get_visible_line_count(), u._body.get_line_count(), u._title.text)
-	_done(u)
 
 
 func test_says_when_a_link_is_waiting_or_already_made():
@@ -425,7 +399,6 @@ func test_says_when_a_link_is_waiting_or_already_made():
 	u.close()
 	u.open()
 	T.eq(u.message(), "Check Places for your next lead.")
-	_done(u)
 
 
 func test_shows_one_record_for_a_conversation():
@@ -438,24 +411,23 @@ func test_shows_one_record_for_a_conversation():
 	u.present("Who saw it?")
 	T.eq(u.message(), "Who saw it?")
 	T.eq(u.entry_ids(), ["keepers_lamp", "new_boards", "sawn_planks"])
-	await _press("move_right")
+	await T.press("move_right")
 	T.eq(u.page(), CaseFileUI.Page.EVIDENCE, "no other pages")
 	T.ok(not u._tabs[1].visible)
-	await _press("move_down")
-	await _press("confirm")
+	await T.press("move_down")
+	await T.press("confirm")
 	T.eq(shown, ["new_boards"])
 	T.ok(not u.is_open() and Game.busy, "the conversation still holds the game")
 	u.present("Who saw it?")
 	T.eq(u._index, 1, "back where the player was")
 	T.eq(u.marked(), [])
-	await _press("cancel")
+	await T.press("cancel")
 	T.eq(backs.size(), 1)
 	T.ok(not u.is_open() and Game.busy)
 	u.present("Who saw it?", ["sawn_planks", "ledger"])
 	T.eq(u.entry_ids(), ["sawn_planks"], "only what is listed and held")
-	await _press("case_file")
+	await T.press("case_file")
 	Game.busy = false
 	T.ok(u.open())
 	T.ok(u._tabs[1].visible)
 	T.eq(u.entry_ids().size(), 3)
-	_done(u)

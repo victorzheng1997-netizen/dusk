@@ -211,15 +211,6 @@ func test_terrace_walls_wear_a_fringe():
 	h.free()
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
-func _ticks(n: int) -> void:
-	for i in n:
-		await _tree().physics_frame
-
-
 func test_harbour_has_npcs_and_triggers():
 	var h := _scene()
 	for n in ["Tobias", "Lad", "Gull"]:
@@ -243,7 +234,7 @@ func test_harbour_has_npcs_and_triggers():
 
 func test_npcs_stand_on_the_quay():
 	var h := _scene()
-	await _ticks(2)
+	await T.ticks(2)
 	var space := h.get_world_3d().direct_space_state
 	for n in h.get_node("Npcs").get_children():
 		var from: Vector3 = n.global_position + Vector3(0, 1, 0)
@@ -258,7 +249,7 @@ func _walk_east(h: Node3D, z: float, ticks: int) -> float:
 	r.reset_physics_interpolation()
 	r.running = true
 	r.input_override = Vector2(1, 0)
-	await _ticks(ticks)
+	await T.ticks(ticks)
 	r.input_override = Vector2.ZERO
 	return r.global_position.x
 
@@ -332,9 +323,9 @@ func test_terraces_do_not_go_round_the_lad():
 		r.reset_physics_interpolation()
 		r.running = true
 		r.input_override = Vector2(1, 0)
-		await _ticks(150)
+		await T.ticks(150)
 		r.input_override = Vector2(0, 1)
-		await _ticks(150)
+		await T.ticks(150)
 		r.input_override = Vector2.ZERO
 		T.ok(r.global_position.x < 16.4, "from %s ended at %s" % [start, r.global_position])
 	h.free()
@@ -535,7 +526,7 @@ func test_dev_weather_flag_starts_rain():
 	var h: Node3D = load("res://maps/harbour.tscn").instantiate()
 	h.run_dialogue = false
 	h.dev_args = PackedStringArray(["--dev-weather=rain"])
-	_tree().root.add_child(h)
+	T.tree().root.add_child(h)
 	T.ok(h.get_node("CameraRig/Weather").raining, "raining")
 	h.get_node("CameraRig/Weather").set_rain(false)
 	h.free()

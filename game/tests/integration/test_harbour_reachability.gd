@@ -9,10 +9,6 @@ const BEHIND_LAD := ["gull", "quay_steps", "marsh_path"]
 var _old_state: GameStateData
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _spawn(flags := []) -> Harbour:
 	_old_state = Game.state
 	Game.new_game()
@@ -20,9 +16,9 @@ func _spawn(flags := []) -> Harbour:
 		Game.state.set_flag(f)
 	var h: Harbour = load(HARBOUR).instantiate()
 	h.run_dialogue = false
-	_tree().root.add_child(h)
+	T.tree().root.add_child(h)
 	for i in 2:
-		await _tree().physics_frame
+		await T.tree().physics_frame
 	return h
 
 

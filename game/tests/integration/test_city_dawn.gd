@@ -69,4 +69,3 @@ func test_dawn_applied_twice_looks_the_same():
 	T.eq(street.material_override.get_shader_parameter("strength"), CityDawn.WET)
 	T.eq((room.get_node("Lights").get_children().filter(func(l): return l.name.begins_with("Lamp"))[0] as FlickerLight).base_energy, CityDawn.LAMP)
 	room.free()
-

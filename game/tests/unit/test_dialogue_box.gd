@@ -44,12 +44,6 @@ func _box() -> Node:
 	return b
 
 
-func _done(b: Node) -> void:
-	b.free()
-	Game.load_story()
-	Game.busy = false
-
-
 func test_busy_during_run():
 	var b := _box()
 	T.ok(b.begin("two"))
@@ -64,7 +58,6 @@ func test_busy_during_run():
 	b.advance()  # end
 	T.ok(not Game.busy)
 	T.ok(not b.is_open())
-	_done(b)
 
 
 func test_begin_while_open_rejected():
@@ -72,14 +65,12 @@ func test_begin_while_open_rejected():
 	T.ok(b.begin("two"))
 	T.ok(not b.begin("bye"))
 	T.eq(b.speaker_name(), "Wick")
-	_done(b)
 
 
 func test_unknown_label_does_not_lock_game():
 	var b := _box()
 	T.ok(not b.begin("nope"))
 	T.ok(not Game.busy)
-	_done(b)
 
 
 func test_advance_never_skips_choice():
@@ -93,16 +84,6 @@ func test_advance_never_skips_choice():
 	T.ok(not b.choice_pending())
 	b.advance()
 	T.eq(b.visible_text(), "Rook leaves.")
-	_done(b)
-
-
-func _press(action: String) -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	await tree.process_frame
-	Input.action_press(action)
-	await tree.process_frame
-	Input.action_release(action)
-	await tree.process_frame
 
 
 ## A mashed Confirm cannot pick a choice the moment it appears, and the guard
@@ -114,13 +95,12 @@ func test_choice_ignores_confirm_for_a_quarter_second_of_game_time():
 		if not b.choice_pending():
 			b.advance()
 	T.ok(b.choice_pending(), "the choice is up")
-	await _press("confirm")
+	await T.press("confirm")
 	T.ok(b.choice_pending(), "a press as the choice appears is ignored")
 	for i in 15:
 		await (Engine.get_main_loop() as SceneTree).process_frame
-	await _press("confirm")
+	await T.press("confirm")
 	T.ok(not b.choice_pending(), "a press after the delay picks the choice")
-	_done(b)
 
 
 ## Rook can talk to someone who cannot answer: they face Rook, lit, until
@@ -134,7 +114,6 @@ func test_listen_puts_a_silent_listener_opposite_rook():
 	b.advance()
 	b.advance()
 	T.ok(str(b.get("_cast").get(false, "")).get_file().begins_with("ada"), "Ada takes the seat when she speaks")
-	_done(b)
 
 
 func test_portrait_and_fallback():
@@ -144,7 +123,6 @@ func test_portrait_and_fallback():
 	b.advance()
 	b.advance()
 	T.ok(b.portrait_path().ends_with("rook_neutral.png"), b.portrait_path())
-	_done(b)
 
 
 func test_battle_waits_for_resume():
@@ -162,7 +140,6 @@ func test_battle_waits_for_resume():
 	T.eq(b.visible_text().length() >= 0, true)
 	b.advance()
 	T.eq(b.visible_text(), "After.")
-	_done(b)
 
 
 func test_resume_with_label_continues_elsewhere():
@@ -173,7 +150,6 @@ func test_resume_with_label_continues_elsewhere():
 	b.resume("bye")
 	b.advance()
 	T.eq(b.visible_text(), "Rook leaves.")
-	_done(b)
 
 
 func test_clue_toast():
@@ -183,7 +159,6 @@ func test_clue_toast():
 	b.begin("clue")
 	T.eq(got, ["keepers_lamp"])
 	T.ok(b.toast_visible())
-	_done(b)
 
 
 func test_toast_fits_after_wrapped_notice():
@@ -197,7 +172,6 @@ func test_toast_fits_after_wrapped_notice():
 	T.ok(b._toast.size.x < 180 and b._toast.size.y < 40)
 	T.eq(b._toast.get_line_count(), 1)
 	T.eq(b._toast.get_rect().end.x, 628.0)
-	_done(b)
 
 
 func test_words_never_hop_rows_while_typing():
@@ -213,7 +187,6 @@ func test_words_never_hop_rows_while_typing():
 		if label.get_line_count() != rows:
 			T.ok(false, "rows changed at character %d" % n)
 			break
-	_done(b)
 
 
 func test_breaths_only_where_the_line_carries_on():
@@ -233,7 +206,6 @@ func test_confirm_skips_the_gesture_beat():
 	T.eq(b.visible_text(), "")
 	b.advance()
 	T.eq(b.visible_text(), "Listen.")
-	_done(b)
 
 
 func test_control_returns_before_the_box_fades():
@@ -244,7 +216,6 @@ func test_control_returns_before_the_box_fades():
 	T.ok(not b.is_open() and not Game.busy)
 	T.ok(b.begin("two"), "a new conversation can start during the fade")
 	T.eq(b.speaker_name(), "Wick")
-	_done(b)
 
 
 func test_choices_sit_under_their_line_without_moving_it():
@@ -268,7 +239,6 @@ rook: Four ten in the morning. I was sitting on the kitchen floor with the phone
 	T.ok(b._choices.position.y >= b._words_end(), "choices start under the words")
 	T.ok(b._choices.position.y + b._choices.size.y <= DialogueLayout.FLOOR, "and stay on screen")
 	T.eq(b._choices.position.x, b._text.position.x)
-	_done(b)
 
 
 func test_the_speaker_stands_closer_and_clear_of_the_words():
@@ -292,7 +262,6 @@ func test_markup_styles_words_without_changing_them():
 	b.advance()
 	T.eq(b.visible_text(), "You knew about the lamp?")
 	T.ok(b._text.text.contains("[i]knew[/i]") and b._text.text.contains("]lamp[/color]"), b._text.text)
-	_done(b)
 
 
 func test_no_word_is_left_alone_on_the_last_row():
@@ -301,7 +270,6 @@ func test_no_word_is_left_alone_on_the_last_row():
 	b._write("Greyhallow, nine years ago. The morning Rook left home.", area, true)
 	T.eq(b._text.get_line_count(), 2)
 	T.ok(b._text.get_line_width(1) >= area.size.x * DialogueBox.STRAY, "%d wide" % b._text.get_line_width(1))
-	_done(b)
 
 
 func test_people_have_voices_and_narration_does_not():
@@ -315,7 +283,6 @@ func test_people_have_voices_and_narration_does_not():
 	b.begin("bye")
 	b._type(10.0)
 	T.eq(b._voiced, heard, "narration is silent")
-	_done(b)
 
 
 func test_pip_shows_the_button_without_speaking():
@@ -326,7 +293,6 @@ func test_pip_shows_the_button_without_speaking():
 		T.eq(b.speaker_name(), "")
 		T.eq(b._voiced, 0)
 		T.eq(b.portrait_path(), "res://art/busts/pip_%s.png" % mood)
-	_done(b)
 
 
 func test_everyone_with_a_face_has_a_large_portrait():
@@ -370,7 +336,6 @@ func test_words_wait_for_the_box_and_the_portraits():
 	T.eq(b._slots[true].modulate, Color.WHITE, "Confirm lights the new speaker immediately")
 	T.eq(b._slots[true].position, DialogueLayout.portrait(true, true).position)
 	T.eq(b._slots[false].modulate, DialogueBox.DIMMED, "the previous speaker is listening")
-	_done(b)
 
 
 func test_the_memory_shows_rook_at_eighteen():
@@ -380,7 +345,6 @@ func test_the_memory_shows_rook_at_eighteen():
 	b.begin("call")
 	T.ok(b.portrait_path().ends_with("ada_neutral.png"), b.portrait_path())
 	T.ok(str(b._cast[true]).ends_with("young_rook_neutral.png"), str(b._cast[true]))
-	_done(b)
 
 
 func test_beats_hide_text_and_advance_independently():
@@ -404,7 +368,6 @@ func test_beats_hide_text_and_advance_independently():
 	T.eq(b.visible_text(), "After.")
 	b.advance()
 	T.ok(not Game.busy)
-	_done(b)
 
 
 func test_stranger_is_named_once_rook_learns_it():
@@ -416,7 +379,6 @@ func test_stranger_is_named_once_rook_learns_it():
 	T.eq(b.speaker_name(), "Ferris")
 	var said: Array = Game.state.log.filter(func(e): return e.kind == "line").map(func(e): return e.who)
 	T.eq(said, ["Night watchman", "Ferris"], "the log keeps what Rook knew at the time")
-	_done(b)
 
 
 ## The first notice in a place used to keep the height it had before layout.
@@ -425,7 +387,6 @@ func test_first_toast_is_one_line_tall():
 	b.show_toast("Clover joined the party")
 	await (Engine.get_main_loop() as SceneTree).process_frame
 	T.ok(b._toast.size.y < 40, "first notice is %s tall" % b._toast.size.y)
-	_done(b)
 
 
 func test_a_scene_can_open_with_its_choices():
@@ -435,7 +396,6 @@ func test_a_scene_can_open_with_its_choices():
 	T.ok(b.choice_pending())
 	T.eq(b._choices.position.x, DialogueLayout.narration().text.position.x)
 	T.ok(b._choices.position.y > DialogueLayout.TOP, "down where a line would be: %s" % b._choices.position)
-	_done(b)
 
 
 func test_a_long_menu_keeps_its_shade_behind_the_line():
@@ -444,7 +404,6 @@ func test_a_long_menu_keeps_its_shade_behind_the_line():
 	b.begin("many")
 	T.ok(not b.choice_pending(), "still on the line")
 	T.ok(b._backing.position.y < b._text.position.y - 40, "%s above %s" % [b._backing.position.y, b._text.position.y])
-	_done(b)
 
 
 func test_notices_leave_no_word_on_its_own():
@@ -454,4 +413,3 @@ func test_notices_leave_no_word_on_its_own():
 		await (Engine.get_main_loop() as SceneTree).process_frame
 		if b._toast.get_line_count() > 1:
 			T.ok(b._toast.size.x < 300, "%s: %s" % [t, b._toast.size.x])
-	_done(b)

@@ -10,10 +10,6 @@ var _old_busy := false
 var _asked: Array[String] = []
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _spawn(autoplay: String, args := PackedStringArray()) -> Harbour:
 	_old_save = Game.save_path
 	_old_state = Game.state
@@ -25,7 +21,7 @@ func _spawn(autoplay: String, args := PackedStringArray()) -> Harbour:
 	var h: Harbour = load(HARBOUR).instantiate()
 	h.dev_args = args
 	h.dialogue_requested.connect(func(label): _asked.append(label))
-	_tree().root.add_child(h)
+	T.tree().root.add_child(h)
 	h.battle.autoplay = autoplay
 	h.battle.text_time = 0.0
 	if not args.is_empty():
@@ -37,16 +33,6 @@ func _spawn(autoplay: String, args := PackedStringArray()) -> Harbour:
 	return h
 
 
-func _done(h: Harbour) -> void:
-	h.free()
-	Game.save_path = _old_save
-	Game.state = _old_state
-	Game.busy = _old_busy
-	for path in [SAVE, SAVE + ".tmp"]:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(path)
-
-
 ## advance() has no effect during the fight. Bound the wait so a missing
 ## resume fails the test rather than hanging the suite.
 func _finish(h: Harbour) -> void:
@@ -54,7 +40,7 @@ func _finish(h: Harbour) -> void:
 		if not h.dialogue.is_open():
 			break
 		h.dialogue.advance()
-		await _tree().process_frame
+		await T.tree().process_frame
 	T.ok(not h.dialogue.is_open(), "dialogue closed")
 	T.ok(not Game.busy, "control returned to Rook")
 
@@ -72,7 +58,6 @@ func test_win_runs_follow_up_and_opens_the_gate():
 	for shape in lad.find_children("*", "CollisionShape3D", true, false):
 		T.ok(shape.disabled, "gate open")
 	T.ok(h.wick.visible)
-	_done(h)
 
 
 func test_dev_battle_skips_opening_but_runs_follow_up():
@@ -83,12 +68,11 @@ func test_dev_battle_skips_opening_but_runs_follow_up():
 	for i in 2400:
 		if h.dialogue.is_open() or not Game.busy:
 			break
-		await _tree().process_frame
+		await T.tree().process_frame
 	T.ok(Game.state.has_flag("lad_quay_won"))
 	T.ok(h.dialogue.is_open())
 	await _finish(h)
 	T.ok(Game.state.has_flag("lad_gone"))
-	_done(h)
 
 
 func test_loss_puts_rook_in_front_of_lad():
@@ -110,7 +94,6 @@ func test_loss_puts_rook_in_front_of_lad():
 	T.eq(_asked, ["lad", "lad"])
 	await _finish(h)
 	T.ok(Game.state.has_flag("lad_gone"), "retry won")
-	_done(h)
 
 
 func test_win_saves_only_after_follow_up():
@@ -121,7 +104,7 @@ func test_win_saves_only_after_follow_up():
 		if Game.state.has_flag("lad_quay_won") or not h.dialogue.is_open():
 			break
 		h.dialogue.advance()
-		await _tree().process_frame
+		await T.tree().process_frame
 	T.ok(Game.state.has_flag("lad_quay_won"))
 	T.ok(h.dialogue.is_open() and Game.busy, "follow-up in progress")
 	T.ok(not Game.state.has_flag("lad_gone"))
@@ -135,4 +118,3 @@ func test_win_saves_only_after_follow_up():
 	if saved:
 		T.ok(saved.has_flag("lad_quay_won") and saved.has_flag("lad_gone"))
 		T.ok(saved.case_file.has_clue("working_late"))
-	_done(h)

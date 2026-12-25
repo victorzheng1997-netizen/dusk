@@ -22,15 +22,6 @@ func _quay(flags := ["lad_gone"]) -> Harbour:
 	return h
 
 
-func _done(h: Harbour) -> void:
-	h.free()
-	if FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(SAVE)
-	Game.save_path = "user://test_run_save.json"
-	Game.new_game()
-	Game.busy = false
-
-
 func _at_the_bowl(h: Harbour) -> void:
 	var bowl := h.get_node("Triggers/AdaBowl") as Trigger
 	h.rook.global_position = bowl.global_position + Vector3(0, 0, 0.9)
@@ -57,7 +48,6 @@ func test_the_bowl_is_only_a_bowl_until_the_lad_has_gone():
 	T.ok(h.interact())
 	T.eq(await _offers(h), [])
 	T.ok(not Game.busy and not Game.state.has_flag("fed_strays"))
-	_done(h)
 
 
 func test_visitors_come_once_rook_has_met_them():
@@ -87,7 +77,6 @@ func test_visitors_come_once_rook_has_met_them():
 	await _pick(h, "bowl_fill")
 	await _pick(h, "bowl_leave")
 	T.eq(await _offers(h), [])
-	_done(h)
 
 
 func test_a_game_costs_nothing_and_can_go_again():
@@ -118,7 +107,6 @@ func test_a_game_costs_nothing_and_can_go_again():
 	var page: Dictionary = Game.state.guide.pages(Game.state).filter(func(e): return e.id == "sootmouse")[0]
 	T.eq(page.places, ["harbour"])
 	T.ok(page.notes.size() == 1 and not page.moves.is_empty() and not page.friend)
-	_done(h)
 
 
 func test_stop_ends_the_game():
@@ -138,7 +126,6 @@ func test_stop_ends_the_game():
 	T.eq(Game.state.party[0].hp, Game.state.party[0].max_hp())
 	await _pick(h, "bowl_leave")
 	await _offers(h)
-	_done(h)
 
 
 func test_every_visitor_matches_wick_and_has_art_and_a_page():

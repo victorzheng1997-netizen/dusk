@@ -5,10 +5,6 @@ extends RefCounted
 const DIRECTIONS := ["move_up", "move_down", "move_left", "move_right"]
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _button(button: JoyButton, down := true) -> void:
 	var e := InputEventJoypadButton.new()
 	e.button_index = button
@@ -66,19 +62,19 @@ func test_a_sloppy_flick_is_one_clean_step():
 	# Mostly down with some sideways in it. In the case file a stray
 	# sideways press would change the page.
 	_stick(Vector2(0.45, 0.85))
-	await _tree().process_frame
-	await _tree().process_frame
+	await T.tree().process_frame
+	await T.tree().process_frame
 	T.eq(_held(), ["move_down"])
 	# Wobbling near the top of the tilt isn't a second press.
 	_stick(Vector2(0.4, 0.5))
-	await _tree().process_frame
+	await T.tree().process_frame
 	T.eq(_held(), ["move_down"])
 	_stick(Vector2.ZERO)
 	T.eq(_held(), [], "let go straight away")
 	# Resting thumbs don't press anything.
 	_stick(Vector2(0.0, -0.3))
-	await _tree().process_frame
-	await _tree().process_frame
+	await T.tree().process_frame
+	await T.tree().process_frame
 	T.eq(_held(), [])
 	_stick(Vector2.ZERO)
 	Controls.use(Controls.KEYS)
@@ -86,15 +82,15 @@ func test_a_sloppy_flick_is_one_clean_step():
 
 func test_a_flick_moves_a_menu_once():
 	var menu := MenuList.new()
-	_tree().root.add_child(menu)
+	T.tree().root.add_child(menu)
 	menu.set_items(["one", "two", "three"])
-	await _tree().process_frame
+	await T.tree().process_frame
 	_stick(Vector2(0, 1))
 	for i in 5:
-		await _tree().process_frame
+		await T.tree().process_frame
 	T.eq(menu.selected(), "two")
 	_stick(Vector2.ZERO)
-	await _tree().process_frame
+	await T.tree().process_frame
 	menu.free()
 	Controls.use(Controls.KEYS)
 
@@ -102,10 +98,10 @@ func test_a_flick_moves_a_menu_once():
 func test_the_stick_walks_at_any_angle_and_speed():
 	var rook := Walker.new()
 	rook.frames_dir = "res://art/world/chars/rook"
-	_tree().root.add_child(rook)
+	T.tree().root.add_child(rook)
 	rook.set_physics_process(false)
 	_stick(Vector2(0.5, -0.5))
-	await _tree().process_frame
+	await T.tree().process_frame
 	var way := rook._read_input()
 	T.ok(way.x > 0.1 and is_equal_approx(way.x, -way.y), "diagonal: %s" % way)
 	T.ok(way.length() < 0.9, "half a tilt is a slower walk")
@@ -120,7 +116,7 @@ func test_the_stick_walks_at_any_angle_and_speed():
 func test_prompts_follow_the_last_thing_touched():
 	Controls.use(Controls.KEYS)
 	var label := Label.new()
-	_tree().root.add_child(label)
+	T.tree().root.add_child(label)
 	Controls.prompt(label, "{confirm}   Select     {cancel}   Back")
 	T.eq(label.text, "J   Select     K   Back")
 	_button(JOY_BUTTON_A)
@@ -181,7 +177,7 @@ func test_button_shapes_come_and_go_with_the_controller():
 	Controls.use(Controls.KEYS)
 	var label := Label.new()
 	DialogueBox.style_body(label)
-	_tree().root.add_child(label)
+	T.tree().root.add_child(label)
 	var own := label.get_theme_font("font")
 	var circle := "○".unicode_at(0)
 	T.ok(not own.has_char(circle))

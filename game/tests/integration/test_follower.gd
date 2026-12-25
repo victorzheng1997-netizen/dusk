@@ -3,19 +3,10 @@ extends RefCounted
 var _h: Node3D
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _load() -> void:
 	_h = load("res://maps/harbour.tscn").instantiate()
 	_h.run_dialogue = false
-	_tree().root.add_child(_h)
-
-
-func _ticks(n: int) -> void:
-	for i in n:
-		await _tree().physics_frame
+	T.tree().root.add_child(_h)
 
 
 func test_trails_behind():
@@ -23,9 +14,9 @@ func test_trails_behind():
 	var rook: Walker = _h.get_node("Rook")
 	var wick: Follower = _h.get_node("Wick")
 	rook.input_override = Vector2(1, 0)
-	await _ticks(90)
+	await T.ticks(90)
 	rook.input_override = Vector2.ZERO
-	await _ticks(30)
+	await T.ticks(30)
 	var d := Vector2(wick.global_position.x - rook.global_position.x, wick.global_position.z - rook.global_position.z).length()
 	T.ok(d >= 0.8 and d <= 1.5, "distance %.2f" % d)
 	T.eq(wick.facing, "right")
@@ -38,18 +29,18 @@ func test_follows_round_a_corner():
 	var wick: Follower = _h.get_node("Wick")
 	rook.global_position = Vector3(-4, 0, -2)
 	wick.global_position = Vector3(-5, 0, -2)
-	await _ticks(2)
+	await T.ticks(2)
 	rook.input_override = Vector2(1, 0)
-	await _ticks(60)
+	await T.ticks(60)
 	var corner_x := rook.global_position.x
 	rook.input_override = Vector2(0, 1)
-	await _ticks(60)
+	await T.ticks(60)
 	# Mid second leg: down the trail, shifted to one side, not cutting the corner.
 	T.ok(wick.global_position.z > -1.5, "wick went down the second leg, z %.2f" % wick.global_position.z)
 	var off := absf(wick.global_position.x - corner_x)
 	T.ok(off > 0.3 and off < 1.0, "wick a little to the side of the trail: %.2f" % off)
 	rook.input_override = Vector2.ZERO
-	await _ticks(90)
+	await T.ticks(90)
 	_assert_beside(rook, wick)
 	_h.free()
 
@@ -59,11 +50,11 @@ func test_stands_beside_when_stopped_walking_down():
 	var rook: Walker = _h.get_node("Rook")
 	var wick: Follower = _h.get_node("Wick")
 	rook.input_override = Vector2(0, 1)
-	await _ticks(60)
+	await T.ticks(60)
 	# Walking down, Wick must not be hidden straight behind Rook.
 	T.ok(absf(wick.global_position.x - rook.global_position.x) > 0.4, "wick off to the side while walking down")
 	rook.input_override = Vector2.ZERO
-	await _ticks(90)
+	await T.ticks(90)
 	_assert_beside(rook, wick)
 	T.eq(wick.facing, rook.facing)
 	_h.free()
@@ -77,12 +68,12 @@ func test_stands_clear_of_a_lamp_post():
 	var wick: Follower = _h.get_node("Wick")
 	rook.global_position = Vector3(5.0, 0, 1.0)
 	wick.global_position = Vector3(4.0, 0, 1.0)
-	await _ticks(2)
+	await T.ticks(2)
 	rook.input_override = Vector2(1, 0)
 	while rook.global_position.x < HarbourLayout.EAST_LAMP_X + 0.6:
-		await _ticks(1)
+		await T.ticks(1)
 	rook.input_override = Vector2.ZERO
-	await _ticks(120)
+	await T.ticks(120)
 	var gap := absf(wick.global_position.x - HarbourLayout.EAST_LAMP_X)
 	T.ok(gap >= Follower.POST_CLEAR - 0.1, "wick clear of the post: %.2f" % gap)
 	var reach := absf(wick.global_position.x - rook.global_position.x)

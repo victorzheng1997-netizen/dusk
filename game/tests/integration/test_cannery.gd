@@ -3,9 +3,7 @@ extends RefCounted
 const SAVE := "user://test_works.json"
 const NAV := preload("res://tests/harbour_nav.gd")
 var tree := Engine.get_main_loop() as SceneTree
-var previous := Game.state
 var busy := Game.busy
-var path := Game.save_path
 
 
 func _start() -> void:
@@ -17,16 +15,6 @@ func _start() -> void:
 		Game.state.set_flag(f)
 	for id in ["sawn_planks","new_boards"]:
 		Game.state.case_file.add_clue(id)
-
-
-func _done() -> void:
-	if tree.current_scene:
-		tree.current_scene.free()
-	Game.save_path = path
-	Game.state = previous
-	Game.busy = busy
-	if FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(SAVE)
 
 
 func test_ending_from_tide_gauge_with_no_wild_recruits():
@@ -61,7 +49,6 @@ func test_ending_from_tide_gauge_with_no_wild_recruits():
 		T.ok(s.has_flag(f),f)
 	T.eq(s.case_file.deductions,["d_sabotage","d_payoff"])
 	T.eq(s.party.size(),2)
-	_done()
 
 
 func _enter(id: String, at: Vector3, toward: Vector2) -> Harbour:
@@ -117,7 +104,6 @@ func test_pike_requires_the_boards_and_stays_after_loss():
 	T.ok(h.interact())
 	await _finish(h,1)
 	T.ok(not Game.state.has_flag("pike_won"))
-	_done()
 
 
 func test_ring_retry_and_quiet_route():
@@ -142,7 +128,6 @@ func test_ring_retry_and_quiet_route():
 	T.ok(Game.state.has_flag("ring_won") and MapPassage.available("office_door"))
 	T.ok(Game.state.has_flag("bell_tied") and not Game.state.has_flag("wick_helped_seal"))
 	T.ok(h.get_node("World/Sleeper").visible and not h.find_npc("ring").visible)
-	_done()
 
 
 func test_payoff_away_from_the_book_then_replay():
@@ -169,7 +154,6 @@ func test_payoff_away_from_the_book_then_replay():
 	T.ok(h.interact())
 	T.ok(await _finish(h,2))
 	T.eq(Game.state.case_file.deductions, ["d_payoff"])
-	_done()
 
 
 func test_loading_apron_and_office_reachability():
@@ -194,7 +178,6 @@ func test_loading_apron_and_office_reachability():
 			T.ok(narrow.spots_for(h.find_npc("ring")).is_empty(), "no slipping round the rail")
 		for cell in nav.ground:
 			T.ok(h._footing(h.rook,nav.point(cell)).is_finite(),id)
-	_done()
 
 
 func test_battle_sightlines_clear_of_yard_props():
@@ -220,7 +203,6 @@ func test_battle_sightlines_clear_of_yard_props():
 					for y in [0.2, 0.55, 1.0]:
 						T.ok(box.intersects_segment(camera.global_position, feet + Vector3(x,y,0)) == null,
 							"%s side %d obscured by %s" % [id, side, prop.name])
-	_done()
 
 
 func test_investigation_opens_both_gates_without_combat():
@@ -254,7 +236,6 @@ func test_investigation_opens_both_gates_without_combat():
 	T.ok(runner.start("ring_reward"))
 	T.eq(runner.next().t, "end")
 	T.eq(saved.party[0].xp, wick.xp)
-	_done()
 
 
 func test_optional_evidence_reaches_pike_and_the_ledger():
@@ -298,7 +279,6 @@ func test_optional_evidence_reaches_pike_and_the_ledger():
 				saw_reference = true
 		T.ok(branch.case_file.has_clue("ledger") and branch.has_flag("found_watch_page"))
 		T.ok(saw_reference and not r.is_active())
-	_done()
 
 
 # A player can arrive with either lead and any subset of the optional evidence.

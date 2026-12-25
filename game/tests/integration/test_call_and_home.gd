@@ -18,16 +18,6 @@ func _party(resting: Array) -> void:
 		Game.state.set_flag(f)
 
 
-func _done() -> void:
-	if tree.current_scene:
-		tree.current_scene.free()
-	if FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(SAVE)
-	Game.save_path = "user://test_run_save.json"
-	Game.new_game()
-	Game.busy = false
-
-
 func _home() -> Harbour:
 	T.eq(Game.travel("cottage", Vector3(0, 0, 2.4), Vector2.UP), OK)
 	await tree.scene_changed
@@ -69,7 +59,6 @@ func test_friends_at_home_stand_about_the_kitchen_and_can_come_along():
 	await tree.process_frame
 	var now := _residents(h).map(func(n): return n.dlg_label)
 	T.ok(not "home_tinclaw" in now and now.size() == 6, "Crumb left and somebody else came home")
-	_done()
 
 
 func test_trading_places_needs_a_roof_or_a_rest():
@@ -83,7 +72,6 @@ func test_trading_places_needs_a_roof_or_a_rest():
 	p._on_chosen("Party")
 	T.ok("Crumb" in p._card.find_child("Resting", true, false).text and not "Trade" in p._keys.text, "shown, but not to be moved from here")
 	p.free()
-	_done()
 
 
 func test_every_kind_at_home_can_answer_the_whistle():
@@ -142,7 +130,6 @@ func test_call_plays_out_on_the_stage():
 			b.send_in(b.rules.reserves()[0].id)
 		await tree.process_frame
 	await h.stage.exit()
-	_done()
 
 
 func test_friends_at_home_keep_up():
@@ -154,7 +141,6 @@ func test_friends_at_home_keep_up():
 	T.eq(crumb.level, Game.state.party[1].level)
 	T.ok("Ada's" in lines[-1] and not lines[-1].contains("Crumb"), "one line for all of them")
 	T.ok(not "Ada's" in Game.state.reward(1)[-1], "and only when somebody grew")
-	_done()
 
 
 ## Everyone who can live at Ada's has a line of their own, told beside their portrait.

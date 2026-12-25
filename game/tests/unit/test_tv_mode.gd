@@ -4,15 +4,6 @@ extends RefCounted
 const PATH := "user://test_tv_mode.cfg"
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
-func _frames(n := 3) -> void:
-	for i in n:
-		await _tree().process_frame
-
-
 func _all_nodes() -> Dictionary:
 	var out := {}
 	for f in DirAccess.get_files_at("res://story"):
@@ -33,7 +24,7 @@ func test_the_option_is_kept():
 func test_every_line_and_menu_in_the_story_fits():
 	Game.options.tv_mode = true
 	var box := DialogueBox.new()
-	_tree().root.add_child(box)
+	T.tree().root.add_child(box)
 	var nodes := _all_nodes()
 	for label in nodes:
 		for c in nodes[label]:
@@ -75,21 +66,21 @@ func test_menus_grow_and_go_back():
 	Game.new_game()
 	Game.busy = false
 	var menu := PauseMenu.new()
-	_tree().root.add_child(menu)
+	T.tree().root.add_child(menu)
 	menu.open()
 	for item in ["", "Party", "Field Guide", "Options"]:
 		if item != "":
 			menu._on_chosen(item)
-		await _frames()
+		await T.frames(3)
 		var before := _sizes(menu._root)
 		Game.options.tv_mode = true
-		await _frames()
+		await T.frames(3)
 		var grown := _sizes(menu._root)
 		T.eq(_collisions(menu._root), [], item)
 		T.ok(range(before.size()).any(func(i): return grown[i][1] > before[i][1]), "larger: " + item)
 		T.ok(not range(before.size()).any(func(i): return grown[i][1] < before[i][1]), "never smaller: " + item)
 		Game.options.tv_mode = false
-		await _frames()
+		await T.frames(3)
 		var after := _sizes(menu._root)
 		for i in before.size():
 			T.eq(after[i], before[i], "just as it was: " + item)
@@ -106,7 +97,7 @@ func test_prompts_fit_after_changing_controller():
 	Game.new_game()
 	Game.busy = false
 	var menu := PauseMenu.new()
-	_tree().root.add_child(menu)
+	T.tree().root.add_child(menu)
 	menu.open()
 	for device in [Controls.PLAYSTATION, Controls.GAMEPAD, Controls.KEYS, Controls.PLAYSTATION]:
 		Controls.use(device)
@@ -122,10 +113,10 @@ func test_changing_it_in_options_shows_at_once():
 	Game.new_game()
 	Game.busy = false
 	var menu := PauseMenu.new()
-	_tree().root.add_child(menu)
+	T.tree().root.add_child(menu)
 	menu.open()
 	menu._on_chosen("Options")
-	await _frames()
+	await T.frames(3)
 	var row: KeyRow = menu._keys.get_node("Keys")
 	var small: int = row.get_child(0).get_theme_font_size("font_size")
 	menu._enter_section(true)

@@ -10,14 +10,6 @@ const RIGHT := Rect2(Journal.SPINE, 57, 576 - 10 - Journal.SPINE, 234)
 var tree := Engine.get_main_loop() as SceneTree
 
 
-func _press(action: String) -> void:
-	await tree.process_frame
-	Input.action_press(action)
-	await tree.process_frame
-	Input.action_release(action)
-	await tree.process_frame
-
-
 func _open() -> PauseMenu:
 	Game.new_game()
 	Game.busy = false
@@ -34,13 +26,6 @@ func _open() -> PauseMenu:
 	p._on_chosen("Party")
 	await tree.process_frame
 	return p
-
-
-func _done(p: Node) -> void:
-	p.free()
-	Controls.use(Controls.KEYS)
-	Game.new_game()
-	Game.busy = false
 
 
 ## Every visible word under `root` sits inside one page and fits its box.
@@ -69,13 +54,12 @@ func test_the_party_and_its_card_stay_on_their_pages():
 	T.ok(p._roster.get_child(1).has_node("New"), "a new move is marked in words")
 	T.ok(p._card.find_child("Resting", true, false).text.begins_with("At Ada's: Drownbell"))
 	p._show_party(1)
-	await _press("case_file")
+	await T.press("case_file")
 	T.ok(p._resting.get_parent().visible, "trading with Gull")
 	for i in Game.state.resting.size():
 		p._resting.refresh(Game.state.resting, i)
 		await tree.process_frame
 		_on_pages(p._book, "trading %d" % i)
-	_done(p)
 
 
 func test_the_moves_pages_stay_on_their_pages():
@@ -84,7 +68,7 @@ func test_the_moves_pages_stay_on_their_pages():
 	for id in GameData._table("moves"):
 		if GameData.move(id).has("note") and not id in wick.known and wick.known.size() < 15:
 			wick.known.append(id)
-	await _press("confirm")
+	await T.press("confirm")
 	T.ok(p._moves.visible and not p._book.visible, "the moves spread replaces the party's")
 	for device in [Controls.PLAYSTATION, Controls.KEYS]:
 		Controls.use(device)
@@ -100,7 +84,6 @@ func test_the_moves_pages_stay_on_their_pages():
 			p._moves._draw_page()
 			await tree.process_frame
 			_on_pages(p._moves, "bring in %d" % right)
-	await _press("cancel")
-	await _press("cancel")
+	await T.press("cancel")
+	await T.press("cancel")
 	T.ok(p._book.visible and not p._moves.visible, "back to the party's spread")
-	_done(p)

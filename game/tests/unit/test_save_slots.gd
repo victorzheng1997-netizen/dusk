@@ -56,14 +56,6 @@ func _title() -> Node:
 	return t
 
 
-func _press(action: String) -> void:
-	await tree.process_frame
-	Input.action_press(action)
-	await tree.process_frame
-	Input.action_release(action)
-	await tree.process_frame
-
-
 func test_the_first_slot_is_the_save_everyone_already_has():
 	var game = load("res://autoload/game.gd").new()
 	T.eq(game.slots.size(), 3)
@@ -152,9 +144,9 @@ func test_load_opens_the_one_picked_and_skips_empty_slots():
 	t.choose("Load")
 	T.eq(t.selected_item(), "Slot 3", "starts on the latest")
 	T.ok(t._menu.is_disabled(1))
-	await _press("move_up")
+	await T.press("move_up")
 	T.eq(t.selected_item(), "Slot 1")
-	await _press("confirm")
+	await T.press("confirm")
 	T.eq(Game.save_path, SLOTS[0])
 	T.eq(Game.state.map, "harbour")
 	t.free()
@@ -169,7 +161,7 @@ func test_new_game_starts_in_a_free_slot_and_leaves_the_others_alone():
 	t.choose("New Game")
 	T.eq(t.selected_item(), "Slot 2", "starts on a free one")
 	T.ok(not t._departing)
-	await _press("confirm")
+	await T.press("confirm")
 	T.ok(t._departing)
 	T.eq(Game.save_path, SLOTS[1])
 	T.eq(FileAccess.get_file_as_string(SLOTS[0]), before)
@@ -186,10 +178,10 @@ func test_replacing_a_save_asks_first():
 	t.choose("Slot 2")
 	T.ok(t.confirming() and not t._departing)
 	T.eq(t.selected_item(), "No")
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(not t.confirming())
 	T.eq(t.selected_item(), "Slot 2", "back to the slots, not the front page")
-	await _press("cancel")
+	await T.press("cancel")
 	T.eq(t.selected_item(), "Continue")
 	T.eq(Game.save_path, SLOTS[0], "backing out changes nothing")
 	t.choose("New Game")
@@ -317,17 +309,17 @@ func test_title_options_return_to_same_row_without_touching_save():
 	var t := _title()
 	T.eq(t._prompt.text, "Slot 1     /     The Drowned Lantern")
 	T.ok(t._prompt.get_minimum_size().x <= 288)
-	await _press("move_down")
-	await _press("move_down")
+	await T.press("move_down")
+	await T.press("move_down")
 	T.eq(t.selected_item(), "Options")
-	await _press("confirm")
+	await T.press("confirm")
 	T.ok(t._settings.is_open() and not t._menu.active)
 	for first in PauseMenu.STARTS.slice(1) + [0]:
-		await _press("case_file")
+		await T.press("case_file")
 		T.eq(t._settings._opt_index, first)
 		T.ok(t._settings._rows[first].is_visible_in_tree())
 		T.ok(not t._settings._rows[first - 1].is_visible_in_tree())
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(not t._settings.is_open() and t._menu.active)
 	T.eq(t.selected_item(), "Options")
 	T.eq(FileAccess.get_file_as_string(SLOTS[0]), before)

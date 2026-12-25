@@ -30,10 +30,6 @@ var _old_read
 var _old_story: Dictionary
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _box() -> DialogueBox:
 	_old_read = Game.read
 	_old_story = Game.story
@@ -42,7 +38,7 @@ func _box() -> DialogueBox:
 	Game.busy = false
 	Game.story = DlgParser.parse(SCRIPT).nodes
 	var b: DialogueBox = load("res://dialogue/dialogue_box.tscn").instantiate()
-	_tree().root.add_child(b)
+	T.tree().root.add_child(b)
 	return b
 
 
@@ -52,11 +48,6 @@ func _done(b: Node) -> void:
 	Game.read = _old_read
 	Game.story = _old_story
 	Game.busy = false
-
-
-func _frames(n: int) -> void:
-	for i in n:
-		await _tree().process_frame
 
 
 ## Reads a scene through by hand, picking `pick` at any choice.
@@ -123,9 +114,9 @@ func test_only_the_players_own_games_write_it():
 func test_run_never_skips_a_new_line():
 	var b := _box()
 	b.begin("old")
-	await _frames(2)
+	await T.frames(2)
 	Input.action_press("run")
-	await _frames(60)
+	await T.frames(60)
 	T.ok("One." in b._plain, b._plain)
 	_done(b)
 
@@ -135,19 +126,19 @@ func test_run_skips_read_lines_and_gestures_and_stops_at_the_choice():
 	_read(b, "old")
 	T.ok(not b.is_open())
 	b.begin("old")
-	await _frames(2)
+	await T.frames(2)
 	Input.action_press("run")
-	await _frames(4)
+	await T.frames(4)
 	T.ok(b._skip_note.visible and b._skip_note.text == "Skipping")
-	await _frames(60)
+	await T.frames(60)
 	T.ok(b.choice_pending(), "stopped at the choice")
 	T.eq(b.visible_text(), "Four.", "with the question still there")
 	T.ok(b._root.visible and not b._skip_note.visible)
-	await _frames(30)
+	await T.frames(30)
 	T.ok(b._root.modulate.a > 0.9)
 	T.eq(Game.state.log.filter(func(e): return e.text == "Two.").size(), 2, "skipped lines are in the log")
 	b.choose(0)
-	await _frames(30)
+	await T.frames(30)
 	T.eq(b._plain, "Five.", "stops at a line not read before")
 	T.ok(b.is_open() and b._root.modulate.a > 0.9)
 	_done(b)
@@ -158,16 +149,16 @@ func test_running_into_a_scene_or_out_of_a_fight_does_not_skip():
 	_read(b, "fight")
 	Input.action_press("run")
 	b.begin("fight")
-	await _frames(40)
+	await T.frames(40)
 	T.eq(b._plain, "Before.", "Run was already down")
 	Input.action_release("run")
-	await _frames(2)
+	await T.frames(2)
 	Input.action_press("run")
-	await _frames(20)
+	await T.frames(20)
 	T.ok(b.waiting_for_battle(), "the fight still happens")
 	T.ok(not b._skip_note.visible)
 	b.resume()
-	await _frames(40)
+	await T.frames(40)
 	T.eq(b._plain, "After.", "and Run held through it speeds the fight, not the talk")
 	_done(b)
 
@@ -177,18 +168,18 @@ func test_ending_cards_wait_and_the_hint_needs_a_scene():
 	_read(b, "end_card")
 	_read(b, "old")
 	b.begin("end_card")
-	await _frames(3)
+	await T.frames(3)
 	T.ok(not b._skip_note.visible, "one old line isn't worth a hint")
 	Input.action_press("run")
-	await _frames(40)
+	await T.frames(40)
 	T.ok(b.is_open() and b.ending.visible, "the card stays up")
 	Input.action_release("run")
 	b._next()
 	b.begin("old")
-	await _frames(3)
+	await T.frames(3)
 	b.advance()
 	b.advance()
-	await _frames(3)
+	await T.frames(3)
 	T.ok(b._skip_note.visible)
 	T.eq(b._skip_note.text, "Hold Shift to skip")
 	_done(b)

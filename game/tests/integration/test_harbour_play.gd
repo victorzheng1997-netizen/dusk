@@ -9,15 +9,6 @@ var _asked: Array[String] = []
 var _old_save := ""
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
-func _ticks(n: int) -> void:
-	for i in n:
-		await _tree().physics_frame
-
-
 func _spawn(story := false, args := PackedStringArray(), intro_done := true) -> Harbour:
 	_old_save = Game.save_path
 	Game.save_path = SAVE
@@ -32,7 +23,7 @@ func _spawn(story := false, args := PackedStringArray(), intro_done := true) -> 
 	h.dev_args = args
 	_asked = []
 	h.dialogue_requested.connect(func(l): _asked.append(l))
-	_tree().root.add_child(h)
+	T.tree().root.add_child(h)
 	return h
 
 
@@ -138,16 +129,16 @@ func test_step_trigger_once_per_entry():
 	h.refresh()
 	var r := _put(h, Vector3(22.5, 0.05, 0.4), Vector3(22.5, 0, 2))
 	(h.get_node("Wick") as Walker).global_position = Vector3(10, 0, 0)
-	await _ticks(2)
+	await T.ticks(2)
 	r.input_override = Vector2(0, 1)
-	await _ticks(60)
+	await T.ticks(60)
 	r.input_override = Vector2.ZERO
-	await _ticks(60)
+	await T.ticks(60)
 	T.eq(_asked, ["quay_steps"], "once while standing in it")
 	r.input_override = Vector2(0, -1)
-	await _ticks(50)
+	await T.ticks(50)
 	r.input_override = Vector2(0, 1)
-	await _ticks(50)
+	await T.ticks(50)
 	r.input_override = Vector2.ZERO
 	T.eq(_asked, ["quay_steps", "quay_steps"], "again after stepping off and on")
 	_done(h)
@@ -156,9 +147,9 @@ func test_step_trigger_once_per_entry():
 func test_step_trigger_needs_its_flag():
 	var h := _spawn()
 	var r := _put(h, Vector3(22.5, 0.05, 0.4), Vector3(22.5, 0, 2))
-	await _ticks(2)
+	await T.ticks(2)
 	r.input_override = Vector2(0, 1)
-	await _ticks(60)
+	await T.ticks(60)
 	T.eq(_asked, [])
 	_done(h)
 
@@ -178,7 +169,7 @@ func test_first_arrival_after_the_funeral_plays_intro_once():
 	Game.busy = false
 	Game.state.set_flag("intro_done")
 	var again: Harbour = load(HARBOUR).instantiate()
-	_tree().root.add_child(again)
+	T.tree().root.add_child(again)
 	T.ok(not again.dialogue.is_open(), "not again once intro_done")
 	_done(again)
 
@@ -202,11 +193,11 @@ func test_dev_keys_press_confirm():
 	_put(h, Vector3(6.2, 0, 1.0), Vector3(7.2, 0, 1.0))
 	h.run_dialogue = true  # read input, but no dialogue box: catch the request
 	h.set_process(true)
-	await _ticks(8)
+	await T.ticks(8)
 	# After a load the engine catches up several physics ticks in one frame;
 	# the press is read on the next process frames.
 	for i in 3:
-		await _tree().process_frame
+		await T.tree().process_frame
 	h.run_dialogue = false
 	T.eq(_asked, ["keeper"], "one press, one request")
 	_done(h)
@@ -233,7 +224,7 @@ func test_door_behind_does_not_answer():
 func test_two_taps_on_both_sides_then_back_to_walking():
 	for side in [-1, 1]:
 		var h := _spawn(true)
-		await _ticks(3)
+		await T.ticks(3)
 		var at := h.rook.global_position
 		h.wick.global_position = at + Vector3.RIGHT * side
 		h.rook.face_toward(h.wick.global_position)
@@ -246,7 +237,7 @@ func test_two_taps_on_both_sides_then_back_to_walking():
 		var taps := 0
 		var last := ""
 		for tick in 65:
-			await _ticks(1)
+			await T.ticks(1)
 			if h.rook.pose == "tap" and last != "tap":
 				taps += 1
 			last = h.rook.pose
@@ -256,13 +247,13 @@ func test_two_taps_on_both_sides_then_back_to_walking():
 		T.eq(h.wick._sprite.flip_h, side > 0)
 		T.ok(absf(h.wick.global_position.x - at.x - side * WorldScale.px(58)) < 0.01)
 		h.dialogue.advance()
-		await _ticks(20)
+		await T.ticks(20)
 		T.eq(h.wick.pose, "chin")
 		for i in 6:
 			if h.dialogue._text.text.begins_with("I still fit."):
 				break
 			h.dialogue.advance()
-		await _ticks(45)
+		await T.ticks(45)
 		T.eq(h.wick.pose, "paws")
 		for i in 5:
 			h.dialogue.advance()
@@ -270,7 +261,7 @@ func test_two_taps_on_both_sides_then_back_to_walking():
 		T.eq(h.wick.input_override, null)
 		T.eq(Game.state.facing, facing)
 		h.rook.input_override = Vector2.DOWN
-		await _ticks(30)
+		await T.ticks(30)
 		T.eq(h.rook.pose, "")
 		T.eq(h.rook.facing, "down")
 		T.eq(h.wick.pose, "")
@@ -279,15 +270,15 @@ func test_two_taps_on_both_sides_then_back_to_walking():
 
 func test_fast_dialogue_does_not_leave_a_gesture_in_the_next_scene():
 	var h := _spawn(true)
-	await _ticks(3)
+	await T.ticks(3)
 	h.dialogue_requested.emit("wick_two_taps")
-	await _ticks(8)
+	await T.ticks(8)
 	for i in 16:
 		h.dialogue.advance()
 	h.dialogue_requested.emit("ada_door")
 	h.dialogue.advance()
 	h.dialogue.advance()
-	await _ticks(145)
+	await T.ticks(145)
 	T.eq(h.rook.pose, "bow")
 	T.eq(h.wick.pose, "")
 	for i in 5:
@@ -303,17 +294,17 @@ func test_pier_profile_never_changes_the_direction_saved_during_a_rise():
 	h.dialogue_requested.emit("pier_end")
 	h.dialogue.advance()
 	h.dialogue.advance()
-	await _ticks(42)
+	await T.ticks(42)
 	T.eq(r.pose, "offer")
 	T.ok(r._sprite.flip_h, "inspect to the left")
 	for i in 5:
 		h.dialogue.advance()
-	await _ticks(2)
+	await T.ticks(2)
 	T.ok(not Game.busy and r.pose != "", "play resumes while standing up")
 	T.ok(r._sprite.flip_h, "keep the same profile through the rise")
 	T.eq(r.facing, "down")
 	T.eq(SaveSystem.load_state(SAVE).facing, Vector2.DOWN)
-	await _ticks(26)
+	await T.ticks(26)
 	T.eq(r.pose, "")
 	T.ok(not r._sprite.flip_h)
 	_done(h)
@@ -326,10 +317,10 @@ func test_tobias_lowers_the_light_with_his_lantern():
 	var light := keeper.get_node("Lantern") as OmniLight3D
 	var idle := light.position
 	h.dialogue_requested.emit("keeper_again")
-	await _ticks(8)
+	await T.ticks(8)
 	T.eq(keeper.pose, "dip")
 	T.ok(is_equal_approx(light.position.y, idle.y - WorldScale.px(8)))
-	await _ticks(17)
+	await T.ticks(17)
 	T.eq(keeper.pose, "regret")
 	T.ok(is_equal_approx(light.position.y, idle.y - WorldScale.px(21)))
 	h.dialogue.advance()

@@ -9,15 +9,6 @@ var _old_save := Game.save_path
 var _old_state := Game.state
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
-func _ticks(n: int) -> void:
-	for i in n:
-		await _tree().physics_frame
-
-
 func _begin(flags := ["intro_done"]) -> void:
 	Game.save_path = SAVE
 	Game.new_game()
@@ -28,7 +19,7 @@ func _begin(flags := ["intro_done"]) -> void:
 
 func _load_map() -> Harbour:
 	var h: Harbour = load(HARBOUR).instantiate()
-	_tree().root.add_child(h)
+	T.tree().root.add_child(h)
 	return h
 
 
@@ -56,7 +47,7 @@ func _stand(h: Harbour, at: Vector3, look: Vector3) -> void:
 	h.rook.global_position = at
 	h.rook.velocity = Vector3.ZERO
 	h.rook.reset_physics_interpolation()
-	await _ticks(20)
+	await T.ticks(20)
 	h.rook.face_toward(h.rook.global_position + look)
 
 
@@ -83,7 +74,7 @@ func test_continue_restores_every_kind_of_ground():
 		T.ok(h.wick.global_position.distance_to(at) < 1.5, "%s: Wick at %s" % [spot, h.wick.global_position])
 		var rig: CameraRig = h.get_node("CameraRig")
 		_near(rig.global_position, rig._goal(), "%s: camera already framed" % spot)
-		await _ticks(40)
+		await T.ticks(40)
 		_near(h.rook.global_position, at, "%s after settling" % spot)
 		T.ok(absf(h.wick.global_position.y - h.rook.global_position.y) < 1.0, "%s: Wick on the same level" % spot)
 	_done(h)
@@ -166,7 +157,7 @@ func test_continue_on_the_landing_resumes_the_search():
 	Game.state.position = HarbourLayout.LANDING
 	var h := _load_map()
 	for i in 10:
-		await _tree().physics_frame
+		await T.tree().physics_frame
 		if h.dialogue.is_open():
 			break
 	T.ok(h.dialogue.is_open(), "Gull searches the steps")
@@ -179,7 +170,7 @@ func test_dev_position_beats_the_saved_one():
 	Game.state.position = Vector3(-11, 0, 1)
 	var h: Harbour = load(HARBOUR).instantiate()
 	h.dev_args = PackedStringArray(["--dev-pos=4,8"])
-	_tree().root.add_child(h)
+	T.tree().root.add_child(h)
 	T.ok(absf(h.rook.global_position.x - 4) < 0.01 and absf(h.rook.global_position.z - 8) < 0.01)
 	_done(h)
 
@@ -192,15 +183,15 @@ func test_title_continue_opens_the_harbour_at_the_save():
 	Game.save_now()
 	Game.new_game()
 	var title: Node = load("res://ui/title_screen.tscn").instantiate()
-	_tree().root.add_child(title)
+	T.tree().root.add_child(title)
 	T.eq(title.selected_item(), "Continue")
 	title.choose("Continue")
 	for i in 10:
-		await _tree().process_frame
-		if _tree().current_scene is Harbour:
+		await T.tree().process_frame
+		if T.tree().current_scene is Harbour:
 			break
 	title.free()
-	var h := _tree().current_scene as Harbour
+	var h := T.tree().current_scene as Harbour
 	T.ok(h != null, "harbour opened")
 	if h:
 		_near(h.rook.global_position, Vector3(-11, 0, 1), "title Continue")
@@ -212,7 +203,7 @@ func test_title_stays_usable_when_the_save_vanishes():
 	_begin()
 	Game.save_now()
 	var title: Node = load("res://ui/title_screen.tscn").instantiate()
-	_tree().root.add_child(title)
+	T.tree().root.add_child(title)
 	DirAccess.remove_absolute(SAVE)
 	title.choose("Continue")
 	T.ok(not title.continue_enabled(), "Continue greys out")

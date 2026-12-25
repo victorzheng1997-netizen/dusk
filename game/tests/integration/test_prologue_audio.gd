@@ -27,11 +27,6 @@ func _night() -> Array:
 	return [h, night]
 
 
-func _ticks(n: int) -> void:
-	for i in n:
-		await tree.physics_frame
-
-
 func test_calls_machines_and_confirm():
 	var old := [Game.state, Game.save_path, Game.busy, Game.story]
 	var made: Array = await _night()
@@ -70,9 +65,9 @@ func test_calls_machines_and_confirm():
 	night._sound("rumble")
 	T.ok(night.rumble.playing)
 	night._wind_down()
-	await _ticks(12)
+	await T.ticks(12)
 	T.ok(night.rumble.playing and night.rumble.volume_linear < 0.9, "winding down")
-	await _ticks(40)
+	await T.ticks(40)
 	T.ok(not night.rumble.playing, "stopped")
 
 	tree.current_scene.free()

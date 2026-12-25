@@ -12,10 +12,6 @@ var _old_busy := Game.busy
 var _old_story := Game.story
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _begin() -> void:
 	_clean()
 	Game.save_path = SAVE
@@ -30,8 +26,8 @@ func _clean() -> void:
 
 
 func _done() -> void:
-	if _tree().current_scene:
-		_tree().current_scene.free()
+	if T.tree().current_scene:
+		T.tree().current_scene.free()
 	_clean()
 	Game.busy = _old_busy
 	Game.state = _old_state
@@ -53,15 +49,15 @@ func _write_unknown_map(id: Variant) -> void:
 ## Waits for the scene change, then says which scene is open.
 func _opened(path: String) -> String:
 	for i in 10:
-		await _tree().process_frame
-		if _tree().current_scene and _tree().current_scene.scene_file_path == path:
+		await T.tree().process_frame
+		if T.tree().current_scene and T.tree().current_scene.scene_file_path == path:
 			break
-	return _tree().current_scene.scene_file_path if _tree().current_scene else ""
+	return T.tree().current_scene.scene_file_path if T.tree().current_scene else ""
 
 
 func _choose(items: Array, path: String) -> String:
 	var title: Node = load("res://ui/title_screen.tscn").instantiate()
-	_tree().root.add_child(title)
+	T.tree().root.add_child(title)
 	for item in items:
 		title.choose(item)
 	var got: String = await _opened(path)
@@ -145,7 +141,7 @@ func test_title_continue_from_an_unknown_map_opens_the_harbour_spawn():
 	_begin()
 	_write_unknown_map("lighthouse")
 	T.eq(await _choose(["Continue"], Game.map_path("harbour")), Game.map_path("harbour"))
-	var h := _tree().current_scene as Harbour
+	var h := T.tree().current_scene as Harbour
 	if h:
 		T.ok(h.rook.global_position.distance_to(HarbourLayout.SPAWN) < 0.06, str(h.rook.global_position))
 	_check_progress(Game.state, "unknown map")
@@ -159,7 +155,7 @@ func test_new_game_over_an_indoor_save_starts_in_the_prologue():
 	T.eq(Game.save_now(), OK)
 	T.eq(await _choose(["New Game", "Yes"], Game.map_path("cottage")), Game.map_path("cottage"))
 	T.eq(Game.state.map, "cottage")
-	T.ok(Game.state.has_flag("prologue_pending") and _tree().current_scene.has_node("Feed"))
+	T.ok(Game.state.has_flag("prologue_pending") and T.tree().current_scene.has_node("Feed"))
 	T.ok(not Game.state.has_flag("slice_complete"))
 	_done()
 
@@ -169,10 +165,10 @@ func test_travel_to_an_unknown_map_changes_nothing():
 	Game.state.map = "cottage"
 	Game.state.position = Vector3(1, 0, 2)
 	Game.state.facing = Vector2.LEFT
-	var scene := _tree().current_scene
+	var scene := T.tree().current_scene
 	T.eq(Game.travel("lighthouse", Vector3.ZERO, Vector2.UP), ERR_DOES_NOT_EXIST)
-	await _tree().process_frame
-	T.ok(_tree().current_scene == scene, "same map still open")
+	await T.tree().process_frame
+	T.ok(T.tree().current_scene == scene, "same map still open")
 	T.eq(Game.state.map, "cottage")
 	T.eq(Game.state.position, Vector3(1, 0, 2))
 	T.eq(Game.state.facing, Vector2.LEFT)
@@ -203,7 +199,7 @@ func test_travel_in_and_out_saves_the_new_map():
 
 	T.eq(Game.travel("harbour", Vector3(-11, 0, 1), Vector2.LEFT), OK)
 	T.eq(await _opened(Game.map_path("harbour")), Game.map_path("harbour"))
-	var h := _tree().current_scene as Harbour
+	var h := T.tree().current_scene as Harbour
 	if h:
 		T.ok(h.rook.global_position.distance_to(Vector3(-11, 0, 1)) < 0.06, str(h.rook.global_position))
 		T.eq(h.rook.facing, "left")

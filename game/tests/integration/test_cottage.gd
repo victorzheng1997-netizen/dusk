@@ -4,9 +4,6 @@ extends RefCounted
 const NAV := preload("res://tests/harbour_nav.gd")
 const SAVE := "user://cottage_visit_test.json"
 var tree := Engine.get_main_loop() as SceneTree
-var old_state := Game.state
-var old_path := Game.save_path
-var old_busy := Game.busy
 
 
 func _start() -> void:
@@ -14,16 +11,6 @@ func _start() -> void:
 	Game.save_path = SAVE
 	Game.busy = false
 	Game.state.set_flag("intro_done")
-
-
-func _clean() -> void:
-	if tree.current_scene:
-		tree.current_scene.free()
-	Game.busy = old_busy
-	Game.save_path = old_path
-	Game.state = old_state
-	if FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(SAVE)
 
 
 func _route(id: String) -> void:
@@ -70,7 +57,6 @@ func test_kit_to_upstairs_and_continue():
 	T.ok(facing.is_equal_approx(h.rook.facing_vec))
 	T.ok(not Game.busy)
 	T.ok(not h.has_node("Homecoming"))
-	_clean()
 
 
 func test_direct_question_to_evidence_and_back():
@@ -82,7 +68,6 @@ func test_direct_question_to_evidence_and_back():
 	T.ok(saved.has_flag("ded_meeting"))
 	T.eq(saved.case_file.deductions, ["d_meeting"])
 	T.eq(saved.case_file.clues, ["keepers_lamp", "changed_lock", "ada_note"])
-	_clean()
 
 
 func test_every_room_interaction_reachable_and_can_return():
@@ -102,7 +87,6 @@ func test_every_room_interaction_reachable_and_can_return():
 		for cell in nav.ground:
 			T.ok(h._footing(h.rook, nav.point(cell)).is_finite(), str(cell))
 		h.free()
-	_clean()
 
 
 func test_returning_downstairs_faces_the_room_and_does_not_restart():
@@ -123,7 +107,6 @@ func test_returning_downstairs_faces_the_room_and_does_not_restart():
 	T.ok(not Game.busy and not h.has_node("Homecoming"))
 	T.ok(h.rook.position.distance_to(Vector3(5, 0, 1.15)) < 0.06)
 	T.eq(SaveSystem.load_state(SAVE).map, "cottage")
-	_clean()
 
 
 func test_quitting_during_search_restarts_at_door_then_never_repeats():
@@ -159,7 +142,6 @@ func test_quitting_during_search_restarts_at_door_then_never_repeats():
 	await tree.process_frame
 	T.ok(not Game.busy and h.wick.input_override == null and h.rook.input_override == null)
 	T.ok(SaveSystem.load_state(SAVE).has_flag("homecoming"))
-	_clean()
 
 
 func _read_scene(s: GameStateData, label: String) -> String:

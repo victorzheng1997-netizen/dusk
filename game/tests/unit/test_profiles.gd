@@ -46,15 +46,6 @@ func _all_known() -> void:
 		Game.state.set_flag(f)
 
 
-func _press(action: String) -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	await tree.process_frame
-	Input.action_press(action)
-	await tree.process_frame
-	Input.action_release(action)
-	await tree.process_frame
-
-
 func _open_people() -> Node:
 	var u: Node = load(UI).instantiate()
 	(Engine.get_main_loop() as SceneTree).root.add_child(u)
@@ -243,7 +234,7 @@ func test_the_dot_clears_with_the_last_new_note():
 	u.read_page("ada")
 	T.ok(u._news.visible)
 	while u.view.spread < u.view.spreads() - 1:
-		await _press("move_right")
+		await T.press("move_right")
 	T.ok(not u._news.visible)
 	_done(u)
 
@@ -254,23 +245,23 @@ func test_the_page_opens_from_people_and_back():
 	T.eq(u.entry_ids().slice(0, 3), ["rook", "wick", "ada"])
 	T.ok(u._list.get_child(1).has_node("New"))
 	T.ok(u._news.visible)
-	await _press("move_down")
-	await _press("move_down")
+	await T.press("move_down")
+	await T.press("move_down")
 	T.ok(u._hint.text.contains("Open page"))
-	await _press("confirm")
+	await T.press("confirm")
 	T.ok(u.view.visible and not u._leaf.visible)
 	T.eq(u.view.id, "ada")
 	T.eq(u.view.spread, 0)
-	await _press("move_right")
+	await T.press("move_right")
 	T.eq(u.view.spread, 1)
 	T.eq(u.page(), CaseFileUI.Page.PEOPLE, "left and right turn the page, not the tab")
-	await _press("move_down")
+	await T.press("move_down")
 	T.ok(u.view.id != "ada" and Profiles.has(u.view.id))
-	await _press("cancel")
+	await T.press("cancel")
 	T.ok(u.is_open() and u._leaf.visible and not u.view.visible)
 	T.eq(u.entry_ids()[u._index], u.view.id, "back to whoever was being read")
-	await _press("confirm")
-	await _press("case_file")
+	await T.press("confirm")
+	await T.press("case_file")
 	T.ok(not u.is_open())
 	u.open()
 	T.ok(u._leaf.visible and not u.view.visible, "always opens on the list")
@@ -283,7 +274,7 @@ func test_people_without_a_page_have_nothing_to_open():
 	var u := _open_people()
 	u.select(u.entry_ids().find("lad"))
 	T.ok(not u._hint.text.contains("Open page"))
-	await _press("confirm")
+	await T.press("confirm")
 	T.ok(not u.view.visible)
 	_done(u)
 
@@ -309,8 +300,8 @@ func test_marked_clues_survive_reading_a_page():
 	u.mark()
 	var held: Array = u.marked().duplicate()
 	u.set_page(CaseFileUI.Page.PEOPLE)
-	await _press("confirm")
-	await _press("cancel")
+	await T.press("confirm")
+	await T.press("cancel")
 	T.eq(u.marked(), held)
 	_done(u)
 

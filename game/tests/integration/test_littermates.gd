@@ -10,8 +10,6 @@ const SPOTS: Array[Vector3] = [
 ]
 const SAVE := "user://test_littermates.json"
 var tree := Engine.get_main_loop() as SceneTree
-var previous := Game.state
-var path := Game.save_path
 var busy := Game.busy
 
 
@@ -27,16 +25,6 @@ func _enter_kitchen() -> Harbour:
 	await tree.scene_changed
 	await tree.physics_frame
 	return tree.current_scene as Harbour
-
-
-func _done() -> void:
-	if tree.current_scene:
-		tree.current_scene.free()
-	Game.save_path = path
-	Game.state = previous
-	Game.busy = busy
-	if FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(SAVE)
 
 
 func test_five_littermates_spawn_with_supplied_sprites_and_no_colliders():
@@ -60,7 +48,6 @@ func test_five_littermates_spawn_with_supplied_sprites_and_no_colliders():
 		T.ok(shadow != null, "contact shadow present")
 		_near(shadow.position.y, 0.02, 0.001, "shadow on floor")
 		T.ok(p.get_node_or_null("Flame") is OmniLight3D, "tail flame light present")
-	_done()
 
 
 func test_each_pose_lights_its_own_tail_on_both_sides():
@@ -84,7 +71,6 @@ func test_each_pose_lights_its_own_tail_on_both_sides():
 				var y := floori(tex.get_height() - Littermates.FOOT_PX - tip.y)
 				var color := tex.get_image().get_pixel(x, y).to_html()
 				T.ok(color in ["f8c786ff", "eea964ff"], "%s %s left=%s light at %d,%d on %s" % [p.name, frame, left, x, y, color])
-	_done()
 
 
 func test_staggered_entrances_distinct_paths_and_skid_overshoot():
@@ -154,7 +140,6 @@ func test_staggered_entrances_distinct_paths_and_skid_overshoot():
 		var screen := Vector2(320.0 + local.x * scale, 180.0 - local.y * scale)
 		T.ok(screen.x > 60.0 and screen.x < 580.0, "pup %d on screen x=%d" % [i, screen.x])
 		T.ok(screen.y > 40.0 and screen.y < 262.0, "pup %d clears dialogue shade y=%d" % [i, screen.y])
-	_done()
 
 
 func test_safe_skip_lands_cleanly_without_audio_or_late_motion():
@@ -186,7 +171,6 @@ func test_safe_skip_lands_cleanly_without_audio_or_late_motion():
 	for _t in 10:
 		litter.step(1.0 / 60.0)
 	T.ok(litter.pups[0].position.is_equal_approx(SPOTS[0]))
-	_done()
 
 
 func test_scatter_climbs_stairs_clear_of_bannister_and_hides():
@@ -218,4 +202,3 @@ func test_scatter_climbs_stairs_clear_of_bannister_and_hides():
 	for i in Littermates.COUNT:
 		T.ok(climbed[i], "pup %d climbed the stairs" % i)
 		T.ok(not litter.pups[i].visible, "pup %d hid at top of stairs" % i)
-	_done()

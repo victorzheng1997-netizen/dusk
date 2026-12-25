@@ -8,15 +8,6 @@ func _note(kind: String) -> void:
 	heard.append(kind)
 
 
-func _press(action: String) -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	await tree.process_frame
-	Input.action_press(action)
-	await tree.process_frame
-	Input.action_release(action)
-	await tree.process_frame
-
-
 func test_every_click_has_a_short_sound_on_the_effects_level():
 	for kind: String in Controls.CLICKS:
 		var clip: AudioStream = Controls.CLICKS[kind]
@@ -32,12 +23,12 @@ func test_a_list_ticks_on_moves_and_chooses_on_confirm():
 	var list := MenuList.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(list)
 	list.set_items(["One", "Two", "Three"], ["Two"])
-	await _press("move_down")
+	await T.press("move_down")
 	T.eq(list.selected(), "Three")
-	await _press("confirm")
+	await T.press("confirm")
 	T.eq(heard, ["move", "choose"])
 	list.set_items(["One", "Two"], ["One", "Two"])
-	await _press("confirm")
+	await T.press("confirm")
 	T.eq(heard.size(), 2, "nothing to choose, no sound")
 	list.free()
 	Controls.clicked.disconnect(_note)

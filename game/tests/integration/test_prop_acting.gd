@@ -29,11 +29,6 @@ func _done() -> void:
 		DirAccess.remove_absolute(SAVE)
 
 
-func _ticks(count: int) -> void:
-	for i in count:
-		await tree.physics_frame
-
-
 func _visible_pose(actor: Walker, pose: String) -> void:
 	T.eq(actor.pose, pose)
 	# Walker silently substitutes idle for an unimported pose.
@@ -45,12 +40,12 @@ func test_kit_stops_fidgeting_when_the_key_is_offered():
 	var kit := h.actor_named("kit")
 	h.dialogue_pose("kit", "hesitate")
 	h.dialogue_pose("kit", "fidget")
-	await _ticks(6)
+	await T.ticks(6)
 	_visible_pose(kit, "fidget")
-	await _ticks(14)
+	await T.ticks(14)
 	_visible_pose(kit, "hesitate")
 	h.dialogue_pose("kit", "key")
-	await _ticks(22)
+	await T.ticks(22)
 	_visible_pose(kit, "key")
 	h.dialogue_pose("kit", "handover")
 	h.acting.land_beat()
@@ -66,7 +61,7 @@ func test_kit_turns_to_pip_then_back_to_rook():
 		var kit := h.actor_named("kit")
 		h.wick.hide()
 		h.rook.position = kit.position + Vector3(side * 0.85, 0, 0)
-		await _ticks(55)
+		await T.ticks(55)
 		h.dialogue_pose("pip", "show")
 		h.dialogue_pose("kit", "watch_pip")
 		T.eq(kit.facing, "right" if side < 0 else "left")
@@ -81,13 +76,13 @@ func test_harrow_straightens_then_stops_on_the_condolence():
 	var h := await _enter("chapel", Vector3(-0.65, 0, -0.48))
 	var mayor := h.actor_named("harrow")
 	h.dialogue_pose("harrow", "straighten")
-	await _ticks(26)
+	await T.ticks(26)
 	_visible_pose(mayor, "adjust")
 	h.acting.land_beat()
 	_visible_pose(mayor, "notes")
 	h.dialogue_pose("harrow", "straighten")
 	h.dialogue_pose("harrow", "open")
-	await _ticks(48)
+	await T.ticks(48)
 	_visible_pose(mayor, "open")
 	h.acting.finish()
 	T.eq(mayor.pose, "")
@@ -100,12 +95,12 @@ func test_pike_refuses_the_reach_and_releases_the_report():
 	var home := pike.position
 	h.dialogue_pose("pike", "report")
 	h.dialogue_pose("pike", "clutch")
-	await _ticks(5)
+	await T.ticks(5)
 	_visible_pose(h.rook, "reach")
 	_visible_pose(pike, "report")
-	await _ticks(11)
+	await T.ticks(11)
 	_visible_pose(pike, "clutch")
-	await _ticks(18)
+	await T.ticks(18)
 	T.eq(h.rook.pose, "")
 	T.eq(pike.position, home)
 	h.dialogue_pose("pike", "hesitate")
@@ -113,7 +108,7 @@ func test_pike_refuses_the_reach_and_releases_the_report():
 	_visible_pose(pike, "lower")
 	h.dialogue_pose("pike", "clutch")
 	h.acting.finish()
-	await _ticks(30)
+	await T.ticks(30)
 	T.eq(pike.pose, "")
 	T.eq(h.rook.pose, "")
 	T.eq(h.rook.pose_facing, "")

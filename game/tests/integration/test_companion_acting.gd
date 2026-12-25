@@ -16,7 +16,7 @@ func _enter(map: String, at: Vector3, toward: Vector2, flags := []) -> Harbour:
 		Game.state.set_flag(flag)
 	T.eq(Game.travel(map, at, toward), OK)
 	await tree.scene_changed
-	await _ticks(2)
+	await T.ticks(2)
 	return tree.current_scene as Harbour
 
 
@@ -31,11 +31,6 @@ func _done() -> void:
 	Game.busy = busy
 	if FileAccess.file_exists(SAVE):
 		DirAccess.remove_absolute(SAVE)
-
-
-func _ticks(count: int) -> void:
-	for i in count:
-		await tree.physics_frame
 
 
 ## Skip ahead to a line without giving any gesture time to play.
@@ -92,18 +87,18 @@ func test_wick_comes_to_rook_after_the_hand_falters():
 	var at := h.rook.position
 	h.dialogue_requested.emit("ada_grave")
 	_to_choice(h)
-	await _ticks(45)
+	await T.ticks(45)
 	T.eq([h.rook.pose, h.wick.pose], ["kneel", "sit"])
 	h.dialogue.choose(0)
 	_to(h, "I had to sit down on the mat")
-	await _ticks(5)
+	await T.ticks(5)
 	T.eq(h.wick.pose, "listen")
 	_to(h, "You were still on the phone")
 	var gap := h.wick.position - at
-	await _ticks(24)
+	await T.ticks(24)
 	T.ok(h.rook.pose in ["lift", "kneel"], "Rook still has the hand up")
 	T.eq(h.wick.pose, "listen", "Wick watches before she moves")
-	await _ticks(50)
+	await T.ticks(50)
 	T.eq([h.rook.pose, h.wick.pose], ["crouch", "chin"])
 	T.ok((h.wick.position - at).is_equal_approx(gap), "contact needs no slide")
 	_to(h, "The candles flicker")
@@ -129,10 +124,10 @@ func test_sitting_quietly_and_coming_back_reach_the_same_comfort():
 	_to_choice(h)
 	h.dialogue.choose(1)
 	_to(h, "I know it's you")
-	await _ticks(90)
+	await T.ticks(90)
 	T.eq([h.rook.pose, h.wick.pose], ["crouch", "sit"])
 	_to(h, "The candles flicker")
-	await _ticks(70)
+	await T.ticks(70)
 	T.eq([h.rook.pose, h.wick.pose], ["offer", "chin"])
 	_to(h, "I want to see where she fell")
 	h.dialogue.advance()
@@ -141,7 +136,7 @@ func test_sitting_quietly_and_coming_back_reach_the_same_comfort():
 	await _released(h, at)
 	h.dialogue_requested.emit("ada_grave")
 	_to(h, "Hello, Ada.")
-	await _ticks(70)
+	await T.ticks(70)
 	T.eq([h.rook.pose, h.wick.pose], ["kneel", "chin"])
 	h.dialogue.advance()
 	h.dialogue.advance()
@@ -182,7 +177,7 @@ func _race(h: Harbour, gap: int, choice := 0) -> void:
 		else:
 			h.dialogue.advance()
 		if h.dialogue.is_open():
-			await _ticks(gap)
+			await T.ticks(gap)
 
 
 func test_quay_memory_goes_down_together_and_stands_for_the_question():
@@ -190,7 +185,7 @@ func test_quay_memory_goes_down_together_and_stands_for_the_question():
 	var at := h.rook.position
 	h.dialogue_requested.emit("intro")
 	_to(h, "Wick leans against")
-	await _ticks(40)
+	await T.ticks(40)
 	T.eq(h.wick.pose, "chin")
 	T.ok(absf(absf(h.wick.position.x - at.x) - WorldScale.px(54)) < 0.01, "her muzzle meets the coat")
 	var left := h.wick.position.x < at.x
@@ -201,16 +196,16 @@ func test_quay_memory_goes_down_together_and_stands_for_the_question():
 	T.eq(stroke.slice(1), ["reach", "pet", "reach", "pet", "reach", "ready"])
 	T.eq(h.wick.pose, "chin")
 	_to(h, "I can still hear his pen")
-	await _ticks(40)
+	await T.ticks(40)
 	T.eq(h.rook.pose, "kneel")
 	_to(h, "You kept asking him")
-	await _ticks(65)
+	await T.ticks(65)
 	T.eq(h.wick.pose, "chin")
 	_to(h, "When he rang back")
-	await _ticks(25)
+	await T.ticks(25)
 	T.eq([h.rook.pose, h.wick.pose], ["offer", "chin"])
 	_to(h, "So who saw her fall?")
-	await _ticks(45)
+	await T.ticks(45)
 	T.eq([h.rook.pose, h.wick.pose], ["", "alert"])
 	for i in 8:
 		h.dialogue.advance()
@@ -225,20 +220,20 @@ func test_wick_sees_rooks_head_drop_once_pike_is_gone():
 	h.dialogue.advance()
 	h.dialogue.advance()
 	T.ok(h.dialogue.in_beat() and not h.find_npc("pike").visible)
-	await _ticks(20)
+	await T.ticks(20)
 	T.eq([h.rook.pose, h.rook.pose_facing, h.wick.pose], ["", "up", "alert"])
-	await _ticks(24)
+	await T.ticks(24)
 	T.eq([h.rook.pose, h.wick.pose], ["bow", "listen"])
 	h.dialogue.advance()
 	T.ok(h.dialogue.in_beat(), "both silent beats remain")
-	await _ticks(30)
+	await T.ticks(30)
 	T.eq([h.rook.pose, h.wick.pose], ["", "chin"])
 	T.ok(h.rook.pose_facing in ["left", "right"], "Rook turns to her")
 	_to(h, "What's wrong, love?")
-	await _ticks(45)
+	await T.ticks(45)
 	T.eq(h.rook.pose, "offer")
 	_to(h, "Yours first.")
-	await _ticks(50)
+	await T.ticks(50)
 	T.eq([h.rook.pose, h.wick.pose], ["lift", "paws"])
 	_to(h, "Rook opens a fist.")
 	var palm: Array = await _watch(h.rook, 50)
@@ -254,7 +249,7 @@ func test_a_new_gesture_replaces_the_one_before_it():
 	var h := await _grave()
 	h.acting.begin("ada_grave")
 	h.dialogue_pose("rook", "kneel")
-	await _ticks(45)
+	await T.ticks(45)
 	# Kneeling again must not bounce through a standing frame.
 	for action in ["hold", "falter", "open", "kneel"]:
 		h.dialogue_pose("rook", action)
@@ -263,13 +258,13 @@ func test_a_new_gesture_replaces_the_one_before_it():
 	# Wick was about to come in. Looking up cancels that for good.
 	h.dialogue_pose("wick", "sit")
 	h.dialogue_pose("wick", "comfort")
-	await _ticks(20)
+	await T.ticks(20)
 	h.dialogue_pose("wick", "look_up")
 	T.ok("chin" not in await _watch(h.wick, 80))
 	T.eq(h.wick.pose, "alert")
 	# End the scene partway up. Rook finishes standing instead of snapping.
 	h.dialogue_pose("rook", "rise")
-	await _ticks(3)
+	await T.ticks(3)
 	h.acting.finish()
 	var rest: Array = await _watch(h.rook, 45)
 	T.ok("bend" in rest and rest[-1] == "", str(rest))
@@ -287,7 +282,7 @@ func test_close_up_fades_the_lamp_post_in_front():
 	var air = h.get_node("Lights/LampEastLight/LightAir")
 	h.wick.global_position = Vector3(HarbourLayout.EAST_LAMP_X - 0.3, 0, 1.0)
 	h.acting._pair()
-	await _ticks(30)
+	await T.ticks(30)
 	T.ok(post.modulate.a < 0.5, "post faded: %.2f" % post.modulate.a)
 	T.ok(air.dim < 0.5, "shaft faded: %.2f" % air.dim)
 	T.eq(far.modulate.a, 1.0)
@@ -305,9 +300,9 @@ func test_a_very_short_talk_leaves_the_lamp_post_alone():
 	var air = h.get_node("Lights/LampEastLight/LightAir")
 	h.wick.global_position = Vector3(HarbourLayout.EAST_LAMP_X - 0.3, 0, 1.0)
 	h.acting._pair()
-	await _ticks(4)
+	await T.ticks(4)
 	h.acting.finish()
-	await _ticks(30)
+	await T.ticks(30)
 	T.eq(post.modulate.a, 1.0)
 	T.eq(air.dim, 1.0)
 	_done()

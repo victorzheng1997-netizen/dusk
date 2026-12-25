@@ -42,7 +42,6 @@ func test_rook_walks_off_the_kitchen_table_corner():
 	_close()
 
 
-
 func test_rook_leans_over_adas_desk_instead_of_kneeling():
 	Game.save_path = "user://test_furniture_corners.json"
 	Game.busy = false

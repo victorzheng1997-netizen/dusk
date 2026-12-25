@@ -6,10 +6,6 @@ var _h: Harbour
 var _result := [""]
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 ## Starts a fight on the quay and waits for the first menu.
 func _open(id: String, extra := [], resting := []) -> BattleScene:
 	Game.new_game()
@@ -19,7 +15,7 @@ func _open(id: String, extra := [], resting := []) -> BattleScene:
 	for flag in ["intro_done", "pair_lesson", "switch_hint_seen", "wild_lesson"]:
 		Game.state.set_flag(flag)
 	_h = load("res://maps/harbour.tscn").instantiate()
-	_tree().root.add_child(_h)
+	T.tree().root.add_child(_h)
 	var b := _h.battle
 	b.battle_seed = 3
 	b.text_time = 0.0
@@ -39,7 +35,7 @@ func _until(done: Callable, frames := 2400) -> void:
 	for i in frames:
 		if done.call():
 			return
-		await _tree().process_frame
+		await T.tree().process_frame
 	T.ok(false, "waited too long")
 
 
@@ -59,12 +55,12 @@ func _done(b: BattleScene) -> void:
 
 func _press(action: String) -> void:
 	# A press in the very frame a menu opens is the one that opened it.
-	await _tree().process_frame
-	await _tree().process_frame
+	await T.tree().process_frame
+	await T.tree().process_frame
 	Input.action_press(action)
-	await _tree().process_frame
+	await T.tree().process_frame
 	Input.action_release(action)
-	await _tree().process_frame
+	await T.tree().process_frame
 
 
 func test_the_whole_menu_works_from_the_keys():
@@ -252,7 +248,7 @@ func test_the_first_fight_teaches_one_thing_at_a_time():
 func test_nobody_able_to_fight_is_a_loss():
 	Game.new_game()
 	var b: BattleScene = load("res://battle/battle_scene.tscn").instantiate()
-	_tree().root.add_child(b)
+	T.tree().root.add_child(b)
 	Game.state.party[0].hp = 0
 	T.ok(not b.prepare("lad_quay"))
 	Game.state.party.clear()
@@ -501,9 +497,9 @@ func test_a_move_that_hits_everyone_throws_them_back_together():
 		for i in 2:
 			seen.times[i] += int(now[i] and not seen.away[i])
 		seen.away = now
-	_tree().physics_frame.connect(sample)
+	T.tree().physics_frame.connect(sample)
 	await b._show(b.rules.act("p1", "squall", "all"))
-	_tree().physics_frame.disconnect(sample)
+	T.tree().physics_frame.disconnect(sample)
 	T.ok(seen.together, "both at once")
 	T.eq(seen.times, [1, 1], "and only once each")
 	T.eq(b._caught, [])
@@ -533,7 +529,7 @@ func test_health_never_covers_a_face_or_a_partner():
 	for mate in ["gull", "tinclaw", "haarmoth", "roseshore", "maplebur"]:
 		var b := await _open("pike", [Creature.create(mate, 12)])
 		for i in 3:
-			await _tree().process_frame
+			await T.tree().process_frame
 		var rook := _h.stage.face_of("rook")
 		T.ok(rook.has_area() and Rect2(0, 0, 640, 360).encloses(rook), "Rook's face is on screen: %s" % rook)
 		var plates: Dictionary = b.hud._plates
@@ -564,7 +560,7 @@ func test_strong_and_weak_hits_read_differently():
 		var shown := _h.stage._fx.get_children().filter(func(c): return c is Sprite3D).map(func(c): return (c.material_override as ShaderMaterial).get_shader_parameter("f0").resource_path.get_file())
 		burst[mult] = [shown.any(func(f): return f.begins_with("glance")), shown.any(func(f): return f.begins_with("strong"))]
 		for i in 40:
-			await _tree().physics_frame
+			await T.tree().physics_frame
 	T.ok(size[0.5] < size[1.0] and size[1.0] < size[2.0], str(size))
 	T.eq(burst, {0.5: [true, false], 1.0: [false, false], 2.0: [false, true]})
 	var clips := ["impact", "impact_strong", "impact_weak"].map(func(c): return BattleFoley.CLIPS[c].resource_path)
@@ -578,14 +574,14 @@ func test_whoever_decides_steps_forward_and_the_camera_leans_in():
 	var bodies := {"rook": _h.rook, "p0": _h.stage.fighters.p0, "p1": _h.stage.fighters.p1}
 	b.hud._turn_to("end")
 	for i in 30:
-		await _tree().physics_frame
+		await T.tree().physics_frame
 	var still := bodies.values().map(func(n): return n.global_position.x)
 	T.ok(is_equal_approx(cam.fov, CameraRig.BATTLE_FOV) and is_zero_approx(cam.h_offset), "End turn shows everybody")
 	for i in 3:
 		var who: String = bodies.keys()[i]
 		b.hud._turn_to(who)
 		for j in 30:
-			await _tree().physics_frame
+			await T.tree().physics_frame
 		for j in 3:
 			T.ok(is_equal_approx(bodies.values()[j].global_position.x - still[j], BattleStage.STEP if i == j else 0.0), "%s steps forward alone" % who)
 		T.ok(cam.fov < CameraRig.BATTLE_FOV - 1.0 and cam.h_offset < 0.0, who)
@@ -593,7 +589,7 @@ func test_whoever_decides_steps_forward_and_the_camera_leans_in():
 			T.ok(Rect2(0, 0, 640, 360).encloses(b.hud.plate_rect(foe)), "%s: %s's plan stays on screen" % [who, foe])
 	b.hud._enter(true)
 	for i in 30:
-		await _tree().physics_frame
+		await T.tree().physics_frame
 	T.ok(is_equal_approx(cam.fov, CameraRig.BATTLE_FOV), "it stands back to aim")
 	await _done(b)
 
@@ -673,7 +669,7 @@ func test_rounds_play_faster_but_choosing_never_does():
 	Game.options = Options.new()
 	Game.options.battle_speed = "fast"
 	var b := await _open("pike", [Creature.create("gull", 10)])
-	await _tree().process_frame
+	await T.tree().process_frame
 	T.eq(Engine.time_scale, 1.0, "choosing runs at normal speed")
 	var seen := {}
 	_h.stage.pose_reached.connect(func(_pose): seen[Engine.time_scale] = true)
@@ -682,15 +678,15 @@ func test_rounds_play_faster_but_choosing_never_does():
 	await _until(func(): return seen.has(1.5) or b.pending())
 	T.ok(seen.has(1.5), "Fast plays the round at 1.5")
 	Input.action_press("run")
-	await _tree().process_frame
-	await _tree().process_frame
+	await T.tree().process_frame
+	await T.tree().process_frame
 	T.eq(Engine.time_scale, 3.0 if not b.pending() else 1.0, "holding Run")
 	Game.options.hold_speed = false
-	await _tree().process_frame
+	await T.tree().process_frame
 	T.eq(Engine.time_scale, 1.5 if not b.pending() else 1.0, "Run does nothing once turned off")
 	Input.action_release("run")
 	await _until(func(): return b.pending())
-	await _tree().process_frame
+	await T.tree().process_frame
 	T.eq(Engine.time_scale, 1.0)
 	b.autoplay = "lose"
 	b.end_turn()

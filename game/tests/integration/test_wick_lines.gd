@@ -5,15 +5,11 @@ var _h: Harbour
 var _result := [""]
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
 func _until(done: Callable, frames := 6000) -> void:
 	for i in frames:
 		if done.call():
 			return
-		await _tree().process_frame
+		await T.tree().process_frame
 	T.ok(false, "waited too long")
 
 
@@ -29,7 +25,7 @@ func _open(id: String, text_time := 0.05) -> BattleScene:
 	for flag in ["intro_done", "pair_lesson", "switch_hint_seen", "wild_lesson"]:
 		Game.state.set_flag(flag)
 	_h = load("res://maps/harbour.tscn").instantiate()
-	_tree().root.add_child(_h)
+	T.tree().root.add_child(_h)
 	var b := _h.battle
 	b.battle_seed = 3
 	b.text_time = text_time
@@ -123,7 +119,7 @@ func test_clear_of_the_turn_arrow():
 		await _quiet(b)
 		T.ok(b._wick_says(t))
 		for i in 10:
-			await _tree().process_frame
+			await T.tree().process_frame
 		T.ok(b.hud._pointer.visible, "the arrow is up")
 		var tall := b.hud._remark.get_line_count() * 17.0
 		var words := Rect2(b.hud._remark.position + Vector2(64 - 60, 0), Vector2(120, tall))
