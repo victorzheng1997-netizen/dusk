@@ -5,8 +5,8 @@
 ## Approved portrait references in input order
 
 1. [Harrow](../../../../game/art/portraits/harrow/harrow_neutral.png)
-2. [Rook](../../../../game/art/portraits/rook/rook_wary.png)
-3. [Wick](../../../../game/art/portraits/wick/wick_growl.png)
+2. [Rook](../../portraits/rook/rook_wary.png)
+3. [Wick](../../portraits/wick/wick_growl.png)
 
 ## Built-in imagegen prompt
 

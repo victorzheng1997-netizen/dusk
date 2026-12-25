@@ -31,7 +31,6 @@ rook: Met.
 @battle lad_quay
 @befriend gull 8
 @pose wick growl
-@icon wick alert
 """
 
 
@@ -68,7 +67,6 @@ func test_set_clear_and_events():
 	T.ok(not s.has_flag("seen"), "cleared after set")
 	T.eq(r.next(), {"t": "befriend", "species": "gull", "level": 8})
 	T.eq(r.next(), {"t": "pose", "actor": "wick", "pose": "growl"})
-	T.eq(r.next(), {"t": "icon", "actor": "wick", "icon": "alert"})
 	T.eq(r.next(), {"t": "end"})
 
 

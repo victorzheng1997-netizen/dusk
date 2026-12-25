@@ -84,7 +84,7 @@ Piano excerpts from Wolfgang_'s "Regret" accompany story moments. See the
 [music licenses](music/recordings.txt) and [full credits](CREDITS.md) for
 sources and edits.
 
-**Fonts:** Jersey 10 and Pixelify Sans, both under the SIL Open Font License.
+**Fonts:** Jersey 10 and Literata, both under the SIL Open Font License.
 
 **Made with:** [Godot](https://godotengine.org), PhotoCraft and
 [T3 Code](https://t3.codes).

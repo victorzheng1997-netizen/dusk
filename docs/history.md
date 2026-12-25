@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Unused game files | 24 December 2026
+
+Removed unused portraits, poses, frames and the Pixelify Sans font. Kept the spare scene props, close-ups and portrait inputs with the art references. Removed unreachable dialogue branches and the unused icon command. Trimmed unused Chapter 3 progress checks and the old title branch in the harbour water shader.
+
 ## Less waiting on tools | 24 December 2026
 
 Opus went through two weeks of agent history to see where time went, then timed each fix on a quiet M5 Max.

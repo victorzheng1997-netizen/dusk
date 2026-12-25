@@ -70,17 +70,16 @@ CONTRACT = {
         "flowers_a": (30, 24), "flowers_b": (36, 20), "weeds_wall": (128, 28), "pebbles": (32, 16),
         # Look pass 3: set dressing, foreground occluders, puddles.
         "string_lanterns": (384, 96), "washing_line": (320, 128), "lobster_pots": (128, 80),
-        "ada_sealed": (22, 14), "ada_open": (22, 21), "ada_letter": (20, 21),
-        "k72_photo": (18, 16), "k72_reverse": (18, 14), "grace_glasses": (14, 7),
+        "ada_sealed": (22, 14), "ada_open": (22, 21),
+        "grace_glasses": (14, 7),
         "repair_claim": (25, 24), "ward_rota": (23, 28), "green_blankets": (45, 36),
-        "ward_latch": (24, 14), "ward_latch_tied": (24, 15), "ward_bell": (23, 25),
+        "ward_latch": (24, 14), "ward_bell": (23, 25),
         "lead_hooks": (52, 48), "wash_pail": (26, 27), "first_aid": (37, 46),
         "ward_bed": (72, 46), "ward_bowl": (22, 14), "repair_tools": (34, 33),
         "van_manifest": (22, 24), "foster_claim": (21, 21), "transport_tag": (13, 5),
         "gingham": (24, 23), "ward_keys": (15, 15), "council_finding": (22, 21),
-        "dock_gloves": (22, 20), "pier_splinter": (57, 33), "storm_lantern": (19, 33),
-        "sea_thrift": (35, 30), "cow_parsley": (56, 53), "heather_rock": (52, 43),
-        "fern_stones": (48, 45), "marram": (58, 48), "foxgloves": (67, 74),
+        "dock_gloves": (22, 20), "storm_lantern": (19, 33),
+        "heather_rock": (52, 43),
         "driftwood": (81, 47), "mussel_rock": (39, 28), "bladderwrack": (50, 32),
         "tug_skiff": (208, 88), "fish_barrow": (124, 64), "towline": (69, 32),
         "moored_boat": (256, 128), "fg_post_rope": (64, 256), "fg_net_hanging": (128, 192),
@@ -139,18 +138,7 @@ CONTRACT["textures"].update({
 CONTRACT["heights"]["marsh_bank_side"] = (128, 14)
 CONTRACT["normals"] = CONTRACT["heights"].copy()
 CONTRACT["textures"].update(slate_roof_v2=TEX, decking=TEX, repairs=(128, 96))
-CONTRACT["inspection"] = {
-    "ada_sealed": (152, 99), "ada_open": (152, 145), "ada_letter": (142, 148),
-    "k72_photo": (180, 158), "k72_reverse": (180, 141), "grace_glasses": (106, 52),
-    "repair_claim": (142, 139), "ward_rota": (132, 158),
-
-    "ward_latch": (152, 91), "ward_latch_tied": (152, 93), "ward_bell": (114, 126),
-
-    "van_manifest": (144, 156), "foster_claim": (132, 133), "transport_tag": (160, 66),
-    "gingham": (124, 116), "ward_keys": (112, 112), "council_finding": (146, 136),
-    "dock_gloves": (122, 113), "pier_splinter": (184, 107), "storm_lantern": (90, 155),
-}
-CONTRACT["battle/placeholder/tinclaw"] = {pose: (96, 96) for pose in ["idle", "attack", "hurt"]}
+CONTRACT["inspection"] = {"k72_photo": (180, 158), "k72_reverse": (180, 141)}
 BATTLE_POSES = "idle breathe windup attack cast guard hurt faint".split()
 for species in ("wick", "tinclaw", "gull", "haarmoth", "drownbell", "kilnback", "fenlure", "cairnram"):
     CONTRACT[f"battle/{species}"] = {n: (128, 128) for n in BATTLE_POSES}
@@ -161,8 +149,10 @@ for species, gesture in {
     "sootmouse": "warm", "cindermoor": "sniff", "steamussel": "vent",
 }.items():
     CONTRACT[f"battle/{species}"] = dict.fromkeys(BATTLE_POSES, (128, 128))
-    size = (128, 128) if species in ("briarhound", "rivetusk") else (96, 96)
-    CONTRACT[f"chars/{species}"] = dict.fromkeys(("idle_right_0", "idle_right_1", f"pose_{gesture}"), size)
+    if species in ("briarhound", "rivetusk"):
+        CONTRACT[f"chars/{species}"] = dict.fromkeys(("idle_right_0", "idle_right_1", f"pose_{gesture}"), (128, 128))
+    elif species != "steamussel":
+        CONTRACT[f"chars/{species}"] = dict.fromkeys(("idle_right_0", f"pose_{gesture}"), (96, 96))
 CONTRACT["battle/effects"] = {
     "fire": (68, 40), "brine": (72, 48), "wind": (72, 44), "hit": (52, 48),
     "cut": (64, 52), "shards": (60, 56), "cry": (48, 56), "ward": (80, 48), "feather": (32, 24),
@@ -177,7 +167,7 @@ CONTRACT["battle/effects"] = {
 CHAR_CANVAS = {"rook": (128, 128), "wick": (96, 96), "tobias": (128, 128), "lad": (128, 128), "gull": (64, 64)}
 
 
-for who, gestures in [("kit", ["hesitate", "fidget", "key", "stride_0", "stride_1"]),
+for who, gestures in [("kit", ["hesitate", "fidget", "key"]),
                       ("harrow", ["notes", "adjust", "open"]), ("grace", ["fold", "look"]),
                       ("bryony", ["polish", "key"]), ("lettie", ["brooch", "lower"]),
                       ("pike", ["report", "clutch", "lower"]), ("ferris", ["stop", "downcast"])]:
@@ -186,7 +176,7 @@ for who, gestures in [("kit", ["hesitate", "fidget", "key", "stride_0", "stride_
 CONTRACT["chars/sootmouse"]["pose_curl"] = (96, 96)
 CONTRACT["chars/kit"].update({f"walk_right_{i}": (128, 128) for i in range(4)})
 CONTRACT["chars/croft"] = dict.fromkeys(
-    ("idle_right_0", "pose_read", "pose_point", "pose_bow", "pose_stride_0", "pose_stride_1"), (128, 128))
+    ("idle_right_0", "pose_read", "pose_point", "pose_bow"), (128, 128))
 POSES = {
     "rook": "ready bend lower crouch kneel kneel_book kneel_book_pass lift tap offer reach pet sit beckon lock key insert turn handle bow phone phone_sit unbutton "
             "fight_0 fight_1 study_0 study_1 encourage_0 encourage_1 cover_0 cover_1 patch_0 patch_1 "
@@ -255,7 +245,7 @@ CONTRACT["chars/baker"] = dict.fromkeys(["idle_right_0", "pose_give", "pose_lowe
 CONTRACT["chars/jean"] = dict.fromkeys(
     profile + ["pose_kneel", "pose_help"] + [f"walk_link_{i}" for i in range(4)], (128, 128))
 CONTRACT["chars/dunmore"] = dict.fromkeys(
-    profile + ["pose_" + n for n in "sleep awake shoes wave coat coat_shoes rise wave_stand".split()],
+    profile + ["pose_" + n for n in "sleep awake coat coat_shoes rise wave_stand".split()],
     (128, 128))
 CONTRACT["chars/rook_shirt"] = dict.fromkeys(
     profile + ["idle_down_0", "pose_coat", "pose_drape", "pose_sit"], (128, 128))
@@ -331,7 +321,7 @@ def check_file(path, rel, want, palette):
         problems.append(f"{rel}: art must be visible with binary alpha")
     if rel.startswith(("normals/", "heights/")) and alpha.getextrema()[0] != 255:
         problems.append(f"{rel}: surface maps must be opaque")
-    if rel.startswith(("chars/", "battle/", "props/city_", "props/laundry_", "props/flat_", "props/case_", "props/house_key")) and not rel.startswith(("battle/effects/", "battle/placeholder/")):
+    if rel.startswith(("chars/", "battle/", "props/city_", "props/laundry_", "props/flat_", "props/case_", "props/house_key")) and not rel.startswith("battle/effects/"):
         bounds = alpha.getbbox()
         airborne = rel.startswith(("chars/gull/pose_wings_", "chars/gull/walk_"))
         if not bounds or bounds[3] > want[1] - FOOT_INSET or (not airborne and bounds[3] != want[1] - FOOT_INSET):

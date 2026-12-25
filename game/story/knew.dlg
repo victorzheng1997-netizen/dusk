@@ -1,13 +1,12 @@
 # Chapter 6 | What Ada Knew
 # From docs/story/chapter-6-rehearsal.html. Entry labels are separate
 # interactions: knew_offer, knew_letter, knew_phone, knew_latch, knew_staff,
-# knew_croft, knew_grace, knew_walk, knew_hint, knew_done. Routing, travel and
+# knew_croft, knew_grace, knew_walk, knew_hint. Routing, travel and
 # repeats live in the world script.
 
 # === Offer: Kit at the kennel desk after Chapter 5 =========================
 
 === knew_offer
-@if knew_started -> knew_offer_done
 kit(neutral): I've still got Ada's letter at home. I haven't opened it.
 kit(neutral): Will you come round in the morning? I'd like somebody there when I do.
 @goto knew_offer_menu
@@ -31,14 +30,9 @@ kit(neutral): It'll keep. It's kept this long.
 @card Chapter 6   /   What Ada Knew
 @end
 
-=== knew_offer_done
-kit(neutral): Washhouse. First thing.
-@end
-
 # === The washhouse ==========================================================
 
 === knew_letter
-@if knew_letter -> knew_letter_done
 @card Saturday morning   /   The kennels
 > Kit stops in the washhouse doorway with the envelope. Wick goes ahead to sniff the drain.
 kit(guarded): I thought it'd be how to run the place. I've been putting it off since we got the will.
@@ -102,10 +96,6 @@ kit(sad): She'd have hated writing that. All of it.
 @clear score_hush
 > Kit slides the photograph inside the envelope and folds the flap twice.
 kit(neutral): Right. Grace wanted a name. Go and ring her.
-@end
-
-=== knew_letter_done
-kit(neutral): The phone's free. Grace'll be up.
 @end
 
 # === Ada's vegetable patch: Clover (optional, from the letter on) ===========
@@ -545,7 +535,6 @@ grace(neutral): I've got my coat on. Let's go.
 
 === knew_walk
 @set knows_croft
-@if chapter_six_done -> knew_walk_done
 > Croft waits at the works. Grace walks first. Nobody overtakes her.
 @if knew_arm -> knew_walk_arm
 > Rook holds the works door open until Grace is through.
@@ -594,14 +583,9 @@ grace(soft): You can walk me as far as the steps.
 @card End of Chapter 6   /   What Ada Knew
 @end
 
-=== knew_walk_done
-wick(neutral): Grace walked right to the steps. She didn't need the arm.
-@end
-
-# === Wick's hint and after the chapter ====================================
+# === Wick's hint ====================================
 
 === knew_hint
-@if chapter_six_done -> knew_hint_home
 @if knew_told -> knew_hint_walk
 @if knew_account -> knew_hint_grace
 @if knew_latch -> knew_hint_latch
@@ -646,15 +630,6 @@ wick(neutral): Grace said to come round after.
 
 === knew_hint_walk
 wick(neutral): Grace wants to see the gate.
-@end
-
-=== knew_hint_home
-wick(hopeful): Can we go home now?
-@end
-
-=== knew_done
-kit(neutral): I've put the letter in the bottom drawer.
-kit(delighted): His picture's going up by the phone.
 @end
 
 # Keep the outstanding family call available from the chapter handoff.

@@ -30,8 +30,6 @@ static func destination(s: GameStateData) -> Dictionary:
 static func scene_for(map: String, label: String) -> String:
 	var next := destination(Game.state)
 	if label == "wick_idle":
-		if next.is_empty():
-			return "cost_home"
 		if next.label == "cost_offer" and map == "kennels":
 			return "cost_offer"
 		return "cost_hint"
@@ -39,14 +37,14 @@ static func scene_for(map: String, label: String) -> String:
 		label = "paper_sam"
 	elif label in ["cost_ramp_kit", "cost_crew"]:
 		label = "cost_ramp"
-	if not next.is_empty() and next.map == map and (label == next.scene or
+	if next.map == map and (label == next.scene or
 			(map == "kennels" and label == "paper_kit")):
 		return next.label
 	if label.begins_with("cost_"):
-		return "cost_home" if next.is_empty() else "cost_hint"
+		return "cost_hint"
 	if Game.state.has_flag("cost_started"):
 		if map == "kennels" and label == "paper_kit":
 			return "cost_kit"
 		if map == "records" and label == "paper_sam" or map == "office" and label == "ledger":
-			return "cost_home" if next.is_empty() else "cost_hint"
+			return "cost_hint"
 	return ""

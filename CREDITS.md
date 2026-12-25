@@ -238,9 +238,6 @@ All of these sources are [CC0 1.0](https://creativecommons.org/publicdomain/zero
 - **Literata**, copyright 2017 The Literata Project Authors
   (github.com/googlefonts/literata), SIL Open Font License 1.1
   (`game/ui/fonts/OFL-Literata.txt`). Dialogue and choices.
-- **Pixelify Sans**, copyright 2021 The Pixelify Sans Project Authors
-  (github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1
-  (`game/ui/fonts/OFL-PixelifySans.txt`).
 
 ## Tools
 

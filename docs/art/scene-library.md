@@ -1,6 +1,6 @@
 # Dusk | Scene art library
 
-The kennel, ward and rescue scenes use props from these sheets. See [the ward set](../../game/world/ward_set.gd), [character pages](../../game/data/profiles.json) and [town view builder](../../game/tools/build_town_view.gd) for examples. Use live text for letters, tags and forms.
+The kennel, ward and rescue scenes use props from these sheets. See [the ward set](../../game/world/ward_set.gd), [character pages](../../game/data/profiles.json) and [town view builder](../../game/tools/build_town_view.gd) for examples. Unused [close-ups](../../art/reference/world/inspection) and [props](../../art/reference/world/props) stay with the references. Use live text for letters, tags and forms.
 
 [Creature design pairs](#creature-design-pairs) · [World art guide](hd2d-style-guide.md) · [Story beats](../story/storyboard.md)
 

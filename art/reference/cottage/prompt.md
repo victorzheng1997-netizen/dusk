@@ -1,6 +1,6 @@
 # Ada's cottage props
 
-Built-in imagegen produced [the transparent reference sheet](props.png). The portrait references were [Rook](../../../game/art/portraits/rook/rook_neutral.png) and [Wick](../../../game/art/portraits/wick/wick_happy.png). The small photo shows the two before leaving Greyhallow.
+Built-in imagegen produced [the transparent reference sheet](props.png). The portrait references were [Rook](../../../game/art/portraits/rook/rook_neutral.png) and [Wick](../portraits/wick/wick_happy.png). The small photo shows the two before leaving Greyhallow.
 
 PhotoCraft cropped the sheet and reduced the chair and bed directly with Lanczos. The other crops went to three times their final dimensions with Lanczos, then to game size with nearest sampling. Each uses a subset of the master palette without dithering and an alpha threshold of 128. PhotoCraft pencil cleanup picked out the coat pockets, lamp flame, crockery, faces, handwriting and worn edges.
 

@@ -244,7 +244,6 @@ kit(neutral): I'll stay with Wick. There's a bowl round here somewhere.
 @end
 
 === west_road_wall
-@if west_road_wall_won -> west_road_wall_done
 @if saw_west_road_wall -> west_road_wall_again
 @set saw_west_road_wall
 > A Cindermoor snuffles along the cobbles. A Bellfry sits beside it with its wings folded.
@@ -270,10 +269,6 @@ rook(wry): Until tonight.
 > Both of them settle back down on the cobbles. Everyone has a rest.
 * Try again. -> west_road_wall_fight
 * Leave them be. -> missing_pause
-
-=== west_road_wall_done
-> Only loose slate and wall weeds in the gap now.
-@end
 
 === missing_desk
 @goto missing_vet

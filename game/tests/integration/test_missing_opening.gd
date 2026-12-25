@@ -59,7 +59,7 @@ func test_missing_gate_to_feed_and_back():
 	T.ok(Game.state.has_flag("missing_folded"))
 	T.ok(Game.state.has_flag(MP.GRACE_RANG))
 	T.ok("another call" in _grace_note())
-	T.ok(not MP.grace_outside(Game.state))
+	T.eq(MP.grace_route(Game.state), "pending")
 	T.ok(_lead("kennels", "Meet Kit"))
 	room = await rig._enter("kennels")
 	T.ok(rig._reach(room, "paper_kit"))
@@ -216,7 +216,7 @@ func _next_options(room: Harbour) -> Array:
 
 
 func test_missing_search_routes():
-	for history in [[MP.SPOKE_GRACE, MP.GRACE_CALLED, MP.SHARED_LUNCH, MP.STAYED_AT_STAR], [MP.SPOKE_GRACE, MP.GRACE_RANG, MP.MARSH_STAR], []]:
+	for history in [[MP.SPOKE_GRACE, MP.GRACE_CALLED, "shared_lunch", "stayed_at_star"], [MP.SPOKE_GRACE, MP.GRACE_RANG, "marsh_star"], []]:
 		var rig := Rig.new()
 		rig._start(RETURNED + history)
 		Game.state.map_pin = "cottage"

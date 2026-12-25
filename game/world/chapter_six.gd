@@ -39,14 +39,10 @@ static func scene_for(map: String, label: String) -> String:
 			return "knew_offer" if label == "kennel_books" else "trust_close_done"
 		if not s.has_flag("knew_letter"):
 			return "knew_letter"
-		if label == "paper_kit" and s.has_flag("chapter_six_done"):
-			return "knew_done"
 		return "knew_phone"
 	if map == "grace_home" and label in ["knew_grace", "knew_grace_kit"]:
 		return "knew_grace"
 	if map == "cannery" and label == "knew_croft":
-		if s.has_flag("chapter_six_done"):
-			return "knew_hint"
 		if s.has_flag("knew_told"):
 			return "knew_walk"
 		return "knew_croft" if s.has_flag("knew_latch") and s.has_flag("knew_staff") else "knew_hint"
