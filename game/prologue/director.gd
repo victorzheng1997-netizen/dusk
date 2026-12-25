@@ -56,7 +56,6 @@ var tune := AudioStreamPlayer.new()
 # Whoever is on stage in this part.
 var ada: Sprite3D
 var pup: Sprite3D
-var baby_flame: OmniLight3D
 var props := {}
 var home := Vector3.ZERO
 var leading := false
@@ -931,8 +930,8 @@ func _on_pose(actor: String, what: String) -> void:
 				push_error("Jean left without the borrowed shoe")
 			_pose(r, "", "")
 			_to_cafe(room.get_node("Npcs/Jean"))
-		"answer":
-			props.Phone.answer(ended == "d6_night")
+		"answer", "answer_pike":
+			props.Phone.answer(what == "answer_pike")
 		"wick_looks":
 			wick.face_toward(r.position)
 			_pose(wick, "listen", "right")
@@ -1456,7 +1455,7 @@ func _baby(id: String, at: Vector3) -> Sprite3D:
 	light.light_energy = 0.22
 	light.omni_range = 1.1
 	light.light_specular = 0.0
-	light.position = Vector3(-_px(14), _px(20), 0.1)
+	light.position = preload("res://world/prologue.gd").puppy_light("idle_down_0", false)
 	s.add_child(light)
 	return s
 
@@ -1466,6 +1465,8 @@ func _frame(who: Sprite3D, frame: String, left := false) -> void:
 	var tex: Texture2D = load("%s/%s.png" % [who.get_meta("dir"), frame if plain else "pose_" + frame])
 	who.texture = tex
 	who.flip_h = left
+	if who == pup:
+		who.get_node("TailLight").position = preload("res://world/prologue.gd").puppy_light(frame, left)
 	if who.material_override:
 		who.material_override.set_shader_parameter("tex", tex)
 

@@ -299,8 +299,12 @@ func _look(who: Sprite3D, frame: String, left := false) -> void:
 	who.set_meta("frame", frame)
 	who.material_override.set_shader_parameter("tex", tex)
 	if who == pup and flame:
-		var tip: Vector2 = PUP_FLAME[frame]
-		flame.position = Vector3(WorldScale.px(-tip.x if left else tip.x), WorldScale.px(tip.y), 0.1)
+		flame.position = puppy_light(frame, left)
+
+
+static func puppy_light(frame: String, left: bool) -> Vector3:
+	var tip: Vector2 = PUP_FLAME[frame]
+	return Vector3(WorldScale.px(-tip.x if left else tip.x), WorldScale.px(tip.y), 0.1)
 
 
 func _rook(frame: String, left := false) -> void:

@@ -944,7 +944,7 @@ rook(warm): Next weekend.
 > Thursday. Ten past four in the morning.
 
 === d6_pike
-@pose draft answer
+@pose draft answer_pike
 @beat 900
 rook(neutral): Hello?
 pike(neutral): Rook? It's Sergeant Pike, in Greyhallow. I'm sorry about the hour.

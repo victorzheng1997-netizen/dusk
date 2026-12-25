@@ -459,3 +459,44 @@ func test_postponed_visit_resumes_on_sunday_without_repeating_friday():
 	T.ok(h.get_node("World/Letter").visible and not h.has_node("Case"))
 	T.eq(_answers(Game.state), ["miss_ada"])
 	_end()
+
+
+func test_chat_before_pikes_call_keeps_wick_on_the_bed():
+	_begin()
+	_write(["long_opening", "prologue_pending", "funeral_pending", "miss_ada", "packed_ticket", "postponed_visit"], LongOpening.FLAT)
+	var h := await _title("Continue")
+	var years := h.get_node("Years")
+	years.auto = true
+	years.fast = true
+	for frame in 3000:
+		if years.spots.has("d6_pike"):
+			break
+		await tree.process_frame
+	years.auto = false
+	years._auto_stop()
+	T.ok(years.spots.has("d6_pike"))
+	var bed := h.wick.position
+	h.dialogue_requested.emit("wick_idle")
+	T.ok("It's not Sunday." in _read(h))
+	h.dialogue_requested.emit("d6_pike")
+	T.eq(h.dialogue._label, "d6_pike")
+	h.dialogue.advance()
+	T.eq([h.wick.position, h.wick.pose], [bed, "alert"])
+	_end()
+
+
+func test_puppy_light_turns_with_her_on_the_first_night():
+	_begin()
+	_write(["long_opening", "prologue_pending", "funeral_pending", "miss_ada", "packed_ticket"], LongOpening.LAUNDRY)
+	var h := await _title("Continue")
+	var night := h.get_node("Night")
+	night.auto = true
+	night.fast = true
+	for frame in 1800:
+		if night.pup and night.pup.flip_h:
+			break
+		await tree.process_frame
+	T.ok(night.pup.flip_h)
+	var light := night.pup.get_node("TailLight") as OmniLight3D
+	T.eq(light.position, Vector3(WorldScale.px(16), WorldScale.px(21), 0.1))
+	_end()

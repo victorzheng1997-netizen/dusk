@@ -466,7 +466,7 @@ func night() -> void:
 	# Her curled tail is lower than in the standing frame. Let the warm
 	# spill reach the pillow once the table lamp goes out.
 	var flame := pup.get_node("TailLight") as OmniLight3D
-	flame.position = Vector3(-_px(17), _px(10), 0.26)
+	flame.position.z = 0.26
 	flame.omni_range = 1.45
 	flame.light_energy = 0.65
 	var sleeper: Sprite3D = draft._doll("Sleeper", draft.YOUNG, Vector3(-3.02, 0.65, -1.23), "pose_sleep")
