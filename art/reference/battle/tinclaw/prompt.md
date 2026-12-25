@@ -1,6 +1,6 @@
 # Tinclaw battle poses
 
-Built-in imagegen used [Tinclaw's original design sheet](../../../tinclaw/sheet.png) for [six battle poses](poses.png). Read across each row for idle and windup, attack and cast, then hurt and faint. Guard uses the original [withdrawn pose](../../../../game/art/world/battle/placeholder/tinclaw/hurt.png) flipped in PhotoCraft.
+Built-in imagegen used [Tinclaw's original design sheet](../../../tinclaw/sheet.png) for [six battle poses](poses.png). Read across each row for idle and windup, attack and cast, then hurt and faint. Guard uses the original [withdrawn pose](../../world/battle/placeholder/tinclaw/hurt.png) flipped in PhotoCraft.
 
 The reduced frames use the original thirteen battle colours. PhotoCraft edits sharpened the eye stalks and pincer separation. In breathe, the shell and eyes lift one pixel while the legs stay planted. All frames have their lowest contact on row 59.
 

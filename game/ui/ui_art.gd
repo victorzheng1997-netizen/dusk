@@ -3,7 +3,7 @@ extends RefCounted
 ## Dusk's painted UI pieces: nine-slice frames, the menu cursor and type icons.
 
 const DIR := "res://art/ui/"
-const MARGINS := {"dialogue_frame": 6, "menu_frame": 6, "battle_panel": 6, "paper_frame": 6, "nameplate": 5}
+const MARGINS := {"menu_frame": 6, "paper_frame": 6, "nameplate": 5}
 
 
 static func frame(name: String) -> StyleBoxTexture:

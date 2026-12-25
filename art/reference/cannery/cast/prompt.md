@@ -5,7 +5,7 @@ Vic chose Pike A (top) and Drownbell A (bottom) on the [casting sheet](choices.p
 ## References in order
 
 1. [Inn casting sheet](../../inn/cast/choices.png)
-2. [Ferris](../../../../game/art/portraits/ferris/ferris_weary.png)
+2. [Ferris](../../portraits/ferris/ferris_weary.png)
 3. [Tinclaw](../../../../game/art/portraits/tinclaw/tinclaw_neutral.png)
 4. [Gull](../../../../game/art/portraits/gull/gull_trusting.png)
 
