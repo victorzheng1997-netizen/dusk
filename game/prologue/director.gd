@@ -1,13 +1,7 @@
 extends Node
-## Stages the prologue's own scenes: the feed, Laundry Row, the city, the
-## telephone and the last bus. It puts the cast in a room that's already open,
-## plays the scene and waits for the player. Maps, saves and what comes next
-## belong to the scripts that extend this, in res://prologue for the game and
-## res://tools/draft for the rehearsal. docs/story/prologue-expanded.md is the
-## script it follows.
-##
-## `auto` and `fast` play a scene without a player. Only tests and the
-## rehearsal set them.
+## The map and passage own travel and saves. This stages the feed, Laundry
+## Row, the city, the telephone and the last bus in the room already open.
+## Tests and sound recordings set auto and fast.
 
 const Memories := preload("res://prologue/greyhallow.gd")
 var memories: Memories
@@ -23,22 +17,12 @@ const PUP := "res://art/world/chars/puppy_wick"
 const DUNMORE := "res://art/world/chars/dunmore"
 const ADA := "res://art/world/chars/ada"
 const PROPS := "res://art/world/props/"
-const LAUNDRY := "res://prologue/laundry.tscn"
-const CITY := "res://prologue/city.tscn"
-const FLAT := "res://prologue/flat.tscn"
 const DARK := Color("#100F1A")
 
-## The parts of the prologue this covers.
-var first := 1
-var through := 7
 var auto := false
 var fast := false
 var goodbye := 2
 var pick := -1
-## Offer the skip even to someone who hasn't finished the prologue.
-var offer := false
-## The saves that might know of a finished run. Empty means nobody asks.
-var known: Array = []
 var replay: Replay
 
 var room: Harbour
@@ -94,33 +78,15 @@ func _set_up() -> void:
 		add_child(player)
 
 
-## Only someone who has been to the funeral is told they can skip to it.
-func _offer_skip() -> void:
-	var before := Replay.recall(known)
-	if first != 1 or (before.is_empty() and not offer):
-		return
-	replay = Replay.new()
-	replay.name = "Replay"
-	replay.draft = self
-	replay.last = before.get("goodbye", -1)
-	replay.picked.connect(_skip_with)
-	add_child(replay)
-
-
 func _withdraw_skip() -> void:
 	if replay:
 		replay.queue_free()
 		replay = null
 
 
-## What Back does belongs to whoever owns the save, so the owner overrides this.
-func _skip_with(_answer: int) -> void:
-	_withdraw_skip()
-
-
-func _forget_rehearsal() -> void:
+func _clear_scene_flags() -> void:
 	for flag: String in Game.state.flags.keys():
-		if flag == "draft" or flag.begins_with("d_"):
+		if flag.begins_with("d_"):
 			Game.state.set_flag(flag, false)
 
 
@@ -159,7 +125,7 @@ func _evenings() -> void:
 
 
 func _feed() -> void:
-	await _open("cottage", true)
+	_listen()
 	_clear_spots()
 	memories = Memories.new()
 	await memories.play(self)
@@ -221,7 +187,7 @@ func _feed() -> void:
 
 ## 4. Laundry Row, the first night.
 func _first_night() -> void:
-	await _open(LAUNDRY, true)
+	_listen()
 	# The rehearsal opens the bare room, so tune the rain here as Laundry Row does.
 	var sound := room.get_node("HarbourSound") as HarbourSound
 	sound.indoors = true
@@ -419,10 +385,9 @@ func _to_cafe(jean: Npc) -> void:
 func _slippers() -> void:
 	GameData._table("speakers").merge({
 		"jean": {"name": "Jean", "voice": 1.08}, "dunmore": {"name": "Mr Dunmore", "voice": 0.66}})
-	await _open(CITY, false)
+	_listen()
 	CityDawn.apply(room)
 	_at_corner = false
-	_visited_cafe = false
 	_sat_low = false
 	_clear_spots()
 	var sound := room.get_node("HarbourSound") as HarbourSound
@@ -503,8 +468,6 @@ func _slippers() -> void:
 		await _say("d5_found")
 	else:
 		await _heard("d5_found")
-	if auto:
-		print("CITY cafe=%s leave=%s low=%s" % [_visited_cafe, Game.state.has_flag("d_walked_away"), _sat_low])
 	# Rook can't move again before the city fades out.
 	room.place.wick_chat = "d5_nothing"
 	_drop("d5_found")
@@ -537,7 +500,7 @@ func _slippers() -> void:
 
 ## 6. The flat. Ada's last call, then Pike's, then the suitcase.
 func _telephone() -> void:
-	await _open(FLAT, false)
+	_listen()
 	_clear_spots()
 	_fresh_air()
 	var phone := preload("res://prologue/telephone.gd").new()
@@ -751,7 +714,7 @@ func _trot(who: Walker, to: Vector3) -> void:
 
 ## 7. The same two on the last bus, then the real Chapter 1.
 func _last_bus() -> void:
-	await _open("churchyard", false)
+	_listen()
 	var mem := await _memory()
 	Game.busy = true
 	mem._board()
@@ -765,7 +728,6 @@ func _last_bus() -> void:
 	await _lift_curtain()
 	await room.dialogue.run("d7_bus")
 	await _drop_curtain()
-	await _hand_over()
 
 
 ## The bus panels are cut from the daylight exterior. Cool the upper
@@ -793,12 +755,6 @@ func _night_windows(wall: Node3D) -> void:
 				slide.tween_property(drop, "position:y", _px(22), duration).from(_px(35))
 				slide.parallel().tween_property(drop, "modulate:a", 0.72, duration * 0.3)
 				slide.parallel().tween_property(drop, "modulate:a", 0.0, duration * 0.4).set_delay(duration * 0.6)
-
-
-## The end of the last bus. The game's passage opens the funeral by itself, and
-## the rehearsal overrides this to do the same.
-func _hand_over() -> void:
-	pass
 
 
 # ---------------------------------------------------------------- acting
@@ -978,7 +934,6 @@ func _on_pose(actor: String, what: String) -> void:
 			r.velocity = Vector3.ZERO
 			_pose(r, "sit", "right" if r.position.x < room.wick.position.x else "left")
 			_close_up(Vector3(4.55, 0.34, 11.0), 2.5, 13)
-			_low_view()
 		"high":
 			if auto and (props.Dunmore.visible or not room.get_node("World/Slipper").visible):
 				push_error("The low view should reveal only the slipper")
@@ -1036,11 +991,6 @@ func _on_pose(actor: String, what: String) -> void:
 			t.tween_property(wick, "position", r.position + Vector3(0.8, 0, 0.1), 0.24)
 			t.tween_callback(_pose.bind(wick, "paws", "left"))
 			_close_up(r.position + Vector3(0.5, 0.45, 0), 18, 14)
-
-
-## The low view is brief. The rehearsal holds it long enough for a picture.
-func _low_view() -> void:
-	pass
 
 
 ## Two painted frames per footfall. Keep the bundle attached to the
@@ -1365,27 +1315,14 @@ func _lead(path: Array) -> void:
 
 # ---------------------------------------------------------------- stage
 
-## Every scene asks for its place first. Whoever owns the map overrides this
-## and has to leave `room` set and its dialogue connected (see _adopt).
-func _open(_place: String, _young: bool, _dress := true, _pending := false) -> void:
-	pass
-
-
-func _adopt() -> void:
-	room = get_tree().current_scene as Harbour
-	_listen()
-
-
 func _listen() -> void:
+	_clear_scene_flags()
 	room.dialogue.request_pose.connect(_on_pose)
 	room.dialogue.beat_finished.connect(_beat_over)
 	room.dialogue.closed.connect(_dialogue_closed)
 
 
 var _at_corner := false
-
-
-var _visited_cafe := false
 
 
 var _sat_low := false
@@ -1396,10 +1333,8 @@ func _dialogue_closed(label: String) -> void:
 		var mug := room.get_node("World/Mug") as Node3D
 		if not is_equal_approx(mug.position.x, 3.37) or not is_zero_approx(mug.rotation.z):
 			push_error("The mug did not settle on the shelf before the puppy hid.")
-		print("LAUNDRY after=", ended)
 	ended = label
 	if label == "d5_cafe":
-		_visited_cafe = true
 		_drop("d5_cafe")
 	elif label == "d5_low":
 		_sat_low = true
@@ -1409,15 +1344,9 @@ func _dialogue_closed(label: String) -> void:
 
 ## The goodbye's own stage, without the part that starts it.
 func _memory() -> Node:
-	var here := get_tree().current_scene as Harbour
-	if not here or here.map_id not in ["churchyard", LongOpening.BUS]:
-		await _open("churchyard", true)
-	elif here != room:
-		_adopt()
 	var mem = load("res://world/prologue.gd").new()
 	mem.name = "Memory"
 	room.add_child(mem)
-	Game.state.set_flag("prologue_pending")
 	await get_tree().physics_frame
 	return mem
 
@@ -1758,8 +1687,6 @@ func _autoplay(delta: float) -> void:
 				_pace = 0.0
 				var last := box._choice_options.size() - 1
 				var want := last if pick < 0 else mini(pick, last)
-				if box._choice_options[0].text.begins_with("The kettle"):
-					want = goodbye
 				# Never go round the same wrong answer for ever.
 				if want != last and Game.state.has_flag("d_auto_" + str(box._choice_options[want].label)):
 					want = last
@@ -1772,7 +1699,7 @@ func _autoplay(delta: float) -> void:
 				box.advance()
 		return
 	_pace = 0.0
-	if Game.busy or shade.modulate.a > 0.5 or part == 2:
+	if Game.busy or shade.modulate.a > 0.5:
 		return
 	if part == 5 and _city_detour():
 		return

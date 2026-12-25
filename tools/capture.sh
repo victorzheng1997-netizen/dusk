@@ -32,13 +32,13 @@ case "$out" in
 		done
 		tools/prologue_maps.sh --check
 		mkdir -p "$tmp/home/Library/Application Support"
-		# Run in real time. The rehearsal bounds the capture with a wall-clock timer.
+		# Run in real time. The dev launch stops recording at the next map.
 		HOME="$tmp/home" DUSK_MIX_PATH="$tmp/mix.wav" godot --headless --audio-driver Dummy \
-			--path game --max-fps 60 res://tools/draft/start.tscn \
-			-- "$@" --auto --part="$part" --through="$part" >"$tmp/godot.log" 2>&1 \
+			--path game --max-fps 60 \
+			-- "$@" --dev-part="$part" >"$tmp/godot.log" 2>&1 \
 			|| { tail -25 "$tmp/godot.log" >&2; exit 1; }
-		# Same known headless shutdown message as test_prologue_draft.sh.
-		dummy="^ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit[.]$"
+		# Ignore only the known dummy shader leak at headless shutdown.
+		dummy="^ERROR: [0-9]+ RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit[.]$"
 		if [ ! -s "$tmp/mix.wav" ] || ! grep -q "^PART $part:" "$tmp/godot.log" ||
 			grep -Ev "$dummy" "$tmp/godot.log" | grep -Eq 'SCRIPT ERROR:|^ERROR:'; then
 			tail -25 "$tmp/godot.log" >&2

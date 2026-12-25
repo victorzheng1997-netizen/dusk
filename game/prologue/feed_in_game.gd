@@ -1,12 +1,9 @@
 extends "res://prologue/night_in_game.gd"
-## The rehearsal's Part 1 inside the real game. Prologue owns the save and
-## the way on to the ticket hunt. This only performs the scene.
+## Part 1, from the storm to the five o’clock feed.
 
 
 func _ready() -> void:
 	super()
-	first = 1
-	through = 1
 	part = 1
 	# The cottage autosaves just after this. Remember a completed long
 	# opening before the new feed replaces it, even if the player quits.
@@ -14,17 +11,23 @@ func _ready() -> void:
 	var prior := SaveSystem.load_state(Game.save_path)
 	if prior and prior.has_flag("prologue_done") and prior.has_flag("heard_pike"):
 		Replay.remember(history, Replay.goodbye_in(prior))
-	known = [history] + SaveSlots.finished()
-	_offer_skip()
+	var before := Replay.recall([history] + SaveSlots.finished())
+	if not before.is_empty():
+		replay = Replay.new()
+		replay.name = "Replay"
+		replay.draft = self
+		replay.last = before.goodbye
+		replay.picked.connect(_skip_with)
+		add_child(replay)
 
 
 func play() -> void:
 	await _feed()
-	_forget_rehearsal()
+	_clear_scene_flags()
 
 
-func _open(place: String, young: bool, fit := true, pending := false) -> void:
-	await super(place, young, fit, pending)
+func _listen() -> void:
+	super()
 	# A save can leave Rook anywhere in the kitchen. Start the camera on the
 	# mark _feed uses, so it doesn't slide across as the curtain lifts.
 	room.rook.position = Vector3(3.2, 0, 1.6)
@@ -42,7 +45,7 @@ func _dialogue_closed(label: String) -> void:
 		"d1_posters": Game.state.set_flag(Memories.SEARCH)
 	if label == "d1_boots":
 		_clear_memories()
-		_forget_rehearsal()
+		_clear_scene_flags()
 		Game.state.set_flag(LongOpening.FED)
 
 
@@ -53,11 +56,8 @@ func _clear_memories() -> void:
 
 func _skip_with(answer: int) -> void:
 	_clear_memories()
-	# Leave this scene through the normal curtain. The rehearsal's skip
-	# would start another director and write to the wrong save slot.
 	_withdraw_skip()
 	set_physics_process(false)
-	_forget_rehearsal()
 	for flag in [LongOpening.FED, "morning_began", "packed_ticket", "heard_pike", Replay.MEMORIES[answer]]:
 		Game.state.set_flag(flag)
 	LongOpening.finish(Game.state)

@@ -23,6 +23,35 @@ func _init() -> void:
 	process_physics_priority = -1
 
 
+## Pick up a new dev game at the start of a real opening scene.
+static func opening_map(args: PackedStringArray) -> String:
+	var part := 0
+	var goodbye := 2
+	for arg in args:
+		if arg == "--dev-prologue":
+			part = 2 # Shot lists start with the ticket hunt.
+		elif arg.begins_with("--dev-part="):
+			part = arg.get_slice("=", 1).to_int()
+		elif arg.begins_with("--goodbye="):
+			goodbye = clampi(arg.get_slice("=", 1).to_int(), 0, 2)
+	if part < 1 or part > 7:
+		return ""
+	var maps := ["cottage", "cottage", "churchyard", LongOpening.LAUNDRY, LongOpening.CITY, LongOpening.FLAT, LongOpening.BUS]
+	var state := Game.state
+	for flag in [LongOpening.FLAG, "prologue_pending", "funeral_pending"]:
+		state.set_flag(flag)
+	if part >= 2:
+		state.set_flag(LongOpening.FED)
+	if part >= 3:
+		state.set_flag("morning_began")
+		state.set_flag("packed_ticket")
+	if part >= 4:
+		state.set_flag(preload("res://prologue/replay.gd").MEMORIES[goodbye])
+	if part == 7:
+		state.set_flag("heard_pike")
+	return maps[part - 1]
+
+
 ## Sets the story flags from --dev-flags before the map places anyone.
 static func set_flags(room: Harbour) -> void:
 	if not OS.is_debug_build():
@@ -93,8 +122,68 @@ func play(room: Harbour) -> bool:
 
 
 func record(room: Harbour) -> void:
+	if OS.is_debug_build() and active and OS.has_environment("DUSK_MIX_PATH"):
+		var args := OS.get_cmdline_user_args()
+		for arg in args:
+			if arg.begins_with("--dev-part="):
+				_record_part(room, arg.get_slice("=", 1).to_int(), args)
+				return
 	if _shot != "":
 		ShotDirector.attach(room, _shot)
+
+
+## Record until the passage to the next part starts. The ticket hunt
+## and goodbye use the same walking route and dialogue controls as shots.
+func _record_part(room: Harbour, part: int, args: PackedStringArray) -> void:
+	var pick := -1
+	var goodbye := 2
+	for arg in args:
+		if arg.begins_with("--pick="):
+			pick = clampi(arg.get_slice("=", 1).to_int(), 0, 2)
+		if arg.begins_with("--goodbye="):
+			goodbye = clampi(arg.get_slice("=", 1).to_int(), 0, 2)
+	var mix := AudioEffectRecord.new()
+	mix.format = AudioStreamWAV.FORMAT_16_BITS
+	AudioServer.add_bus_effect(0, mix)
+	mix.set_recording_active(true)
+	var tree := get_tree()
+	tree.create_timer(300.0).timeout.connect(tree.quit.bind(1))
+	var fast := "--fast" in args
+	if part in [2, 3]:
+		var shot := ShotDirector.new()
+		shot.quit_on_finish = false
+		var steps := []
+		if part == 2:
+			for step in ShotDirector.load_shot_file("tools/shots/prologue.json").shots[0].steps:
+				if step.has("choose") and pick >= 0:
+					step.choose = pick
+				steps.append(step)
+				if step.has("door"):
+					break
+		else:
+			steps = [{"talk": true}, {"choose": goodbye}, {"talk": true}, {"choose": 0 if pick == 0 else 1}, {"talk": true}]
+		shot.shot_data = {"steps": steps, "beat": 0.01 if fast else 1.2}
+		room.add_child(shot)
+		if part == 3:
+			await shot.finished # Release the last Confirm before unloading.
+	else:
+		var director := room.get_node("Feed" if part == 1 else ("Night" if part == 4 else "Years"))
+		director.pick = pick
+		director.fast = fast
+		director.auto = true
+	while not tree.root.has_node("MapPassage"):
+		await tree.process_frame
+	mix.set_recording_active(false)
+	var clip := mix.get_recording()
+	if clip == null or clip.save_to_wav(OS.get_environment("DUSK_MIX_PATH")) != OK:
+		push_error("Could not write the prologue mix")
+		tree.quit(1)
+		return
+	print("PART %d: %.1f s" % [part, clip.get_length()])
+	# Retire the map and its playing streams before the audio driver exits.
+	tree.root.get_node("MapPassage").queue_free()
+	tree.create_timer(0.25).timeout.connect(tree.quit)
+	tree.unload_current_scene.call_deferred()
 
 
 ## "120:confirm,180:case_file" -> [[120, "confirm"], [180, "case_file"]];

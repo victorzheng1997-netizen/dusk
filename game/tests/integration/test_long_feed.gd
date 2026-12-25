@@ -98,15 +98,18 @@ func _play(h: Harbour, until := "") -> Array:
 	return heard
 
 
-func _read(h: Harbour) -> void:
+func _read(h: Harbour, answer := 0) -> String:
+	var lines := PackedStringArray()
 	for i in 80:
 		if not h.dialogue.is_open():
-			return
+			return "\n".join(lines)
+		lines.append(h.dialogue._plain)
 		if h.dialogue.choice_pending():
-			h.dialogue.choose(0)
+			h.dialogue.choose(answer)
 		else:
 			h.dialogue.advance()
 	T.ok(false, "an unclosed conversation")
+	return ""
 
 
 func _saved_flags() -> Array:
@@ -248,4 +251,44 @@ func test_quitting_as_the_boots_go_on_keeps_the_feed_finished():
 	_check_hunt(h, "before the fade")
 	T.eq(await _first_words(h), "Eight o'clock. Rook's bus to the city leaves in half an hour.")
 	T.ok(h.rook.position.distance_to(Vector3(0, 0, 0.25)) < 0.05)
+	_end()
+
+
+func test_the_city_is_named_even_if_rook_never_reads_the_lease():
+	for answer in 3:
+		_begin()
+		Game.state.map = "cottage"
+		for flag in BASE + ["fed_litter"]:
+			Game.state.set_flag(flag)
+		T.eq(Game.save_now(), OK)
+		var h := await _continue()
+		T.ok("Rook's bus to the city" in await _first_words(h))
+		var heard := _read(h, answer)
+		h.dialogue_requested.emit("morning_ada_tea")
+		heard += _read(h)
+		T.ok("6 Laundry Row" not in heard and MapPassage.available("morning_bus"))
+		_end()
+
+
+func test_looking_twice_keeps_both_tickets_in_rooks_pocket():
+	_begin()
+	var h := await _title("New Game")
+	var id := h.get_instance_id()
+	await _play(h)
+	h = await _settled(id)
+	_read(h)
+	h.dialogue_requested.emit("morning_bus")
+	T.ok("forgetting your ticket" in _read(h))
+	T.ok(not MapPassage.available("morning_bus"))
+	h.dialogue_requested.emit("morning_ada_note")
+	T.ok("6 Laundry Row" in _read(h))
+	h.dialogue_requested.emit("morning_ada_cups")
+	T.ok("This morning's bottles" in _read(h))
+	h.dialogue_requested.emit("morning_ada_tea")
+	T.ok("Two bus tickets" in _read(h))
+	for label in ["morning_ada_tea", "morning_ada_note", "morning_ada_cups", "morning_ada_coat", "morning_ada_chair", "morning_go_up"]:
+		h.dialogue_requested.emit(label)
+		var again := _read(h)
+		T.ok("Both tickets are in Rook's pocket" in again, label)
+		T.ok("Two bus tickets" not in again and "Who's coming with me" not in again, label)
 	_end()

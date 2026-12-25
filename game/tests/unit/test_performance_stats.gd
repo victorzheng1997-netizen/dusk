@@ -1,6 +1,5 @@
 extends RefCounted
 
-const T := preload("res://tests/t.gd")
 const OPTS := "user://test_performance.cfg"
 
 

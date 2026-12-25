@@ -60,7 +60,7 @@ var story_errors: Array[String] = []
 var slots: Array[String] = ["user://save.json", "user://save_2.json", "user://save_3.json"]
 ## Where developer launches save, so they never touch the player's games.
 const DEV_SAVE := "user://dev_save.json"
-## The one being played. The rehearsal and tests set their own.
+## The one being played. Tests set their own.
 var save_path := first_save(OS.get_cmdline_user_args(), OS.is_debug_build())
 var options := Options.load_from()
 ## The lines this player has read, across all their games.

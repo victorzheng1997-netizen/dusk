@@ -65,7 +65,7 @@ var _sway: Tween
 
 
 func _ready() -> void:
-	if room.map_id == "cottage" and _feed_first():
+	if room.map_id == "cottage" and not Game.state.has_flag(LongOpening.FED):
 		# Before dawn the kitchen has its own light, cast and triggers.
 		feed = load("res://prologue/feed_in_game.gd").new()
 		feed.name = "Feed"
@@ -92,25 +92,20 @@ func _ready() -> void:
 		_bus_stop(world.environment)
 
 
-func _feed_first() -> bool:
-	return Game.state.has_flag(LongOpening.FLAG) and not Game.state.has_flag(LongOpening.FED)
-
-
 func _kitchen(air: Environment) -> void:
-	if Game.state.has_flag(LongOpening.FED):
-		# Rook has Ada's boots on, and nobody has moved the suitcase.
-		room.get_node("World/Boots").hide()
-		var case := WorldScale.sprite(load("res://art/world/props/case_upright.png"))
-		case.name = "Case"
-		case.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-		case.offset.y -= FOOT_PX
-		case.position = Vector3(0.95, 0, 2.95)
-		room.add_child(case)
+	# Rook has Ada's boots on, and nobody has moved the suitcase.
+	room.get_node("World/Boots").hide()
+	var case := WorldScale.sprite(load("res://art/world/props/case_upright.png"))
+	case.name = "Case"
+	case.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	case.offset.y -= FOOT_PX
+	case.position = Vector3(0.95, 0, 2.95)
+	room.add_child(case)
 	air.ambient_light_color = Color("#E1D9D6")
 	air.ambient_light_energy = 1.32
 	# Begin halfway across the kitchen, looking up to Ada on the stairs.
 	# Keep Rook above the dialogue panel by the table and the front door.
-	if not Game.state.has_position() or (Game.state.has_flag(LongOpening.FED) and not Game.state.has_flag("morning_began")):
+	if not Game.state.has_position() or not Game.state.has_flag("morning_began"):
 		rook.position = Vector3(0, 0, 0.25)
 		rook.face_toward(Vector3(5, 0, -1))
 		rook.reset_physics_interpolation()

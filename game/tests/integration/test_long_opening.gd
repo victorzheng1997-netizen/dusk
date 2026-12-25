@@ -116,7 +116,7 @@ func _check_room(h: Harbour, answer: String, msg: String) -> void:
 	T.ok(not saved.has_flag("prologue_done"), msg)
 
 
-## Plays the first night with the rehearsal's own hands. `until` stops early.
+## Plays the first night. `until` stops early.
 func _play_night(h: Harbour, until := "") -> Array:
 	var night := h.get_node("Night")
 	night.auto = true
@@ -166,6 +166,20 @@ func _ride_home(h: Harbour, answer: String, choice: int) -> Harbour:
 		else:
 			T.eq(sound.boot_cue(Vector3(-7, 0, 7)), "", "churchyard grass")
 		var years := h.get_node("Years")
+		if id == LongOpening.BUS:
+			for frame in 300:
+				if h.dialogue.is_open():
+					break
+				await tree.process_frame
+			var memory := h.get_node("Memory")
+			T.ok(years.shade.modulate.a < 0.01 and Game.busy)
+			T.eq([h.rook.frames_dir, h.rook.pose], ["res://art/world/chars/rook", "kneel"])
+			T.eq(h.rook.position, memory.RIDE)
+			T.ok(h.wick.visible and not memory.basket.visible)
+			T.ok(memory.ride.get_node("Lamp").visible and not memory.ride.get_node("Daylight").visible)
+			T.ok(absf(memory._shade.modulate.a) < 0.01)
+			T.ok(h.rig.global_position.distance_to(memory._stage(0.5)) < 0.01)
+			T.ok(absf((h.rig.get_node("Camera") as Camera3D).fov - 14.5) < 0.01)
 		years.auto = true
 		years.fast = true
 		years.pick = choice

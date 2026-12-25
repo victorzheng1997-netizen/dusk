@@ -115,13 +115,10 @@ func _ready() -> void:
 	if OS.is_debug_build() and Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--dev-")):
 		Game.save_path = Game.DEV_SAVE  # never touch the player's save
 		Game.new_game()
-		if "--dev-prologue" in OS.get_cmdline_user_args():
-			Game.state.set_flag(LongOpening.FLAG)
-			Game.state.set_flag(LongOpening.FED)
-			Game.state.set_flag("prologue_pending")
-			Game.state.set_flag("funeral_pending")
-			Game.state.map = "cottage"
-			get_tree().change_scene_to_file.call_deferred(Game.map_path("cottage"))
+		var opening := DevStart.opening_map(OS.get_cmdline_user_args())
+		if opening != "":
+			Game.state.map = opening
+			get_tree().change_scene_to_file.call_deferred(Game.map_path(opening))
 		elif "--dev-funeral" in OS.get_cmdline_user_args():
 			Game.state.set_flag("funeral_pending")
 			get_tree().change_scene_to_file.call_deferred(Game.map_path("churchyard"))
