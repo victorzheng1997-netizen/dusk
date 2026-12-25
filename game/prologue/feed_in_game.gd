@@ -26,16 +26,6 @@ func play() -> void:
 	_clear_scene_flags()
 
 
-func _listen() -> void:
-	super()
-	# A save can leave Rook anywhere in the kitchen. Start the camera on the
-	# mark _feed uses, so it doesn't slide across as the curtain lifts.
-	room.rook.position = Vector3(3.2, 0, 1.6)
-	room.rook.reset_physics_interpolation()
-	room.rig.global_position = room.rig._goal()
-	room.rig.reset_physics_interpolation()
-
-
 ## Harbour saves when the boots line closes, before the footstep and fade.
 func _dialogue_closed(label: String) -> void:
 	super(label)

@@ -13,6 +13,7 @@
   "foreman": {"name": "Foreman", "voice": 0.72},
   "crew_member": {"name": "Crew member", "voice": 0.9},
   "coyle": {"portrait_dir": "res://art/busts", "name": "Coyle", "voice": 0.77},
+  "dunmore": {"name": "Mr Dunmore", "voice": 0.66},
   "jean": {"portrait_dir": "res://art/busts", "name": "Jean", "voice": 1.08},
   "worker": {"portrait_dir": "res://art/busts", "name": "Joss", "stranger": "Dock worker", "voice": 0.95},
   "driver": {"name": "Driver", "voice": 0.9},

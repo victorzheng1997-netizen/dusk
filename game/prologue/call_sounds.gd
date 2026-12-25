@@ -1,5 +1,5 @@
 extends RefCounted
-## Temporary foley for the opening. All variation is local to the sound,
+## Foley for the opening and later chapters. All variation is local to the sound,
 ## so playing a cue never changes the game's random sequence.
 
 const RATE := 22050
@@ -53,20 +53,7 @@ static func pen() -> AudioStreamWAV:
 	samples.resize(roundi(1.54 * RATE))
 	for stroke in [[0.03, 0.12], [0.16, 0.068], [0.24, 0.15], [0.41, 0.08],
 			[0.55, 0.11], [0.83, 0.08], [0.92, 0.13], [1.07, 0.06], [1.18, 0.31]]:
-		var at := roundi(stroke[0] * RATE)
-		var n := roundi(stroke[1] * RATE)
-		var previous := 0.0
-		var current := 0.0
-		var pitch := rng.randf_range(1100.0, 2100.0)
-		for i in n:
-			var w := float(i) / n
-			var pressure := sin(PI * w)
-			var speed := 0.7 + 0.6 * pressure
-			var grain := rng.randf_range(-1, 1)
-			var next := 1.78 * cos(TAU * pitch * speed / RATE) * current - 0.81 * previous + grain
-			previous = current
-			current = next
-			samples[at + i] = (0.022 * next + 0.044 * grain) * pressure
+		_stroke(samples, rng, stroke[0], stroke[1], rng.randf_range(1100.0, 2100.0), 0.7)
 	return _clip(samples)
 
 
@@ -76,21 +63,25 @@ static func pencil_mark() -> AudioStreamWAV:
 	rng.seed = 629
 	var samples := PackedFloat32Array()
 	samples.resize(roundi(0.24 * RATE))
-	var at := roundi(0.02 * RATE)
-	var n := roundi(0.19 * RATE)
+	_stroke(samples, rng, 0.02, 0.19, 1480.0, 0.75)
+	return _clip(samples)
+
+
+static func _stroke(samples: PackedFloat32Array, rng: RandomNumberGenerator, start: float,
+		duration: float, pitch: float, speed: float) -> void:
+	var at := roundi(start * RATE)
+	var n := roundi(duration * RATE)
 	var previous := 0.0
 	var current := 0.0
-	var pitch := 1480.0
 	for i in n:
 		var w := float(i) / n
 		var pressure := sin(PI * w)
-		var speed := 0.75 + 0.55 * pressure
+		var rate := lerpf(speed, 1.3, pressure)
 		var grain := rng.randf_range(-1.0, 1.0)
-		var next := 1.78 * cos(TAU * pitch * speed / RATE) * current - 0.81 * previous + grain
+		var next := 1.78 * cos(TAU * pitch * rate / RATE) * current - 0.81 * previous + grain
 		previous = current
 		current = next
 		samples[at + i] = (0.022 * next + 0.044 * grain) * pressure
-	return _clip(samples)
 
 
 ## Small wire-pulled wall call bell above the lower ward stairs.

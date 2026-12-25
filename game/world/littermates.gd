@@ -29,12 +29,10 @@ const FRAME_FILES := {
 	"sleep": "pose_sleep.png",
 }
 
-## Kitchen stairs geometry from game/tools/build_interior.gd and prologue.gd.
-const STAIR_FOOT := Vector3(5.0, 0.263, 0.31)
-const STAIR_STEP := Vector3(0.0, 0.23, -0.32)
+const Prologue := preload("res://world/prologue.gd")
 const STAIR_EXIT_TREAD := 5
 
-## Default gather cluster matching the open kitchen centre in draft.gd.
+## Default gather cluster matching the open kitchen centre.
 const DEFAULT_ANCHOR := Vector3(0.18, 0.0, -0.35)
 const DEFAULT_SPOTS: Array[Vector3] = [
 	Vector3(-0.55, 0.0, -0.50),
@@ -43,7 +41,7 @@ const DEFAULT_SPOTS: Array[Vector3] = [
 	Vector3(-0.20, 0.0, 0.12),
 	Vector3(0.62, 0.0, 0.05),
 ]
-## Default exit aim at the foot of the stairs (matches draft.gd's stair side).
+## Default exit aim at the foot of the stairs.
 const DEFAULT_EXIT := Vector3(5.0, 0.0, 0.72)
 
 ## Kitchen solid footprints (x_min, z_min, x_max, z_max) from build_cottage.gd,
@@ -173,7 +171,7 @@ var pups: Array[Sprite3D] = []
 var state := "idle"
 ## Optional `func(cue: String)` callback for paw foley. Auto-discovers HarbourSound if unset.
 var sound_callback: Callable
-## Adds a subtle tail-candle OmniLight3D to each puppy (matches draft.gd).
+## Adds a subtle tail-candle OmniLight3D to each puppy.
 var enable_lights := true
 ## Gentle staggered idle hops and glances while gathered.
 var idle_fidgets := true
@@ -218,7 +216,7 @@ func spawn() -> Array[Sprite3D]:
 
 ## Calls all five littermates into the kitchen on staggered, curved paths with
 ## floorboards skids and corrective settle hops.
-## Pass `Vector3.INF` (default) to match draft.gd's kitchen centre cluster, or a
+## Pass `Vector3.INF` (default) to match the kitchen centre cluster, or a
 ## world position (such as Rook's feet) to gather safely around that point.
 func call_in(anchor := Vector3.INF) -> void:
 	spawn()
@@ -315,8 +313,8 @@ func scatter(exit_target := Vector3.INF, hide_on_arrive := true) -> void:
 			var mid_x := minf(3.35, maxf(start_feet.x + 0.8, lerpf(start_feet.x, 3.35, 0.75)))
 			var mid := _safe_floor(Vector3(mid_x, 0.0, float(prof["scatter_mid_z"])))
 			var foot := Vector3(stair_x, 0.0, 0.82 + float(i % 2) * 0.16)
-			var tread_0 := STAIR_FOOT + Vector3(stair_x - STAIR_FOOT.x, 0.0, 0.0)
-			var tread_top := tread_0 + STAIR_STEP * STAIR_EXIT_TREAD
+			var tread_0 := Prologue.STAIR_FOOT + Vector3(stair_x - Prologue.STAIR_FOOT.x, 0.0, 0.0)
+			var tread_top := tread_0 + Prologue.STAIR_STEP * STAIR_EXIT_TREAD
 			route.append(mid)
 			route.append(foot)
 			route.append(tread_0)

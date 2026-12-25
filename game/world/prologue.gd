@@ -236,12 +236,7 @@ func _bus_stop(air: Environment) -> void:
 		basket.add_child(side)
 	pup = _actor("Puppy", PUP, basket)
 	pup.material_override.set_shader_parameter("candle_energy", 0.45)
-	flame = OmniLight3D.new()
-	flame.name = "Flame"
-	flame.light_color = Color("#F8C786")
-	flame.light_energy = 0.3
-	flame.omni_range = 0.9
-	flame.light_specular = 0.0
+	flame = tail_light("Flame", 0.3, 0.9)
 	pup.add_child(flame)
 	_shade = ColorRect.new()
 	_shade.name = "Shade"
@@ -264,14 +259,19 @@ func _bus_stop(air: Environment) -> void:
 	room.dialogue.request_sound.connect(_cue)
 
 
-func _actor(id: String, dir: String, parent: Node = self) -> Sprite3D:
-	var tex: Texture2D = load(dir + "/idle_down_0.png")
+static func painted_actor(id: String, dir: String, initial := "idle_down_0") -> Sprite3D:
+	var tex: Texture2D = load(dir + "/" + initial + ".png")
 	var s := WorldScale.sprite(tex)
 	s.name = id
 	s.offset.y -= FOOT_PX
 	s.layers = 1 | Walker.CHAR_LAYER
-	s.material_override = Walker.actor_material(tex, id == "Puppy")
+	s.material_override = Walker.actor_material(tex, dir == PUP)
 	s.set_meta("dir", dir)
+	return s
+
+
+func _actor(id: String, dir: String, parent: Node = self) -> Sprite3D:
+	var s := painted_actor(id, dir)
 	parent.add_child(s)
 	if id == "Ada":
 		_shadow(s)
@@ -284,15 +284,31 @@ func _shadow(under: Node3D) -> void:
 
 
 ## Show a painted frame, named without its `pose_`. Frames face right.
-func _look(who: Sprite3D, frame: String, left := false) -> void:
+static func show_frame(who: Sprite3D, frame: String, left := false) -> void:
 	var path := "%s/%s.png" % [who.get_meta("dir"), frame if frame.begins_with("idle") or frame.begins_with("walk") else "pose_" + frame]
 	var tex: Texture2D = load(path)
 	who.texture = tex
 	who.flip_h = left
 	who.set_meta("frame", frame)
-	who.material_override.set_shader_parameter("tex", tex)
+	if who.material_override:
+		who.material_override.set_shader_parameter("tex", tex)
+
+
+func _look(who: Sprite3D, frame: String, left := false) -> void:
+	show_frame(who, frame, left)
 	if who == pup and flame:
 		flame.position = puppy_light(frame, left)
+
+
+static func tail_light(id: String, energy: float, reach: float) -> OmniLight3D:
+	var light := OmniLight3D.new()
+	light.name = id
+	light.light_color = Color("#F8C786")
+	light.light_energy = energy
+	light.omni_range = reach
+	light.light_specular = 0.0
+	light.position = puppy_light("idle_down_0", false)
+	return light
 
 
 static func puppy_light(frame: String, left: bool) -> Vector3:

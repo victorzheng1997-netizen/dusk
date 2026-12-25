@@ -16,6 +16,24 @@ var action_text := ""
 var prompt_point := Vector3.INF
 
 
+static func make(label: String, at: Vector3, size: Vector3) -> Trigger:
+	var t := Trigger.new()
+	t.name = label.to_pascal_case()
+	t.trigger_id = label
+	t.dlg_label = label
+	t.size = size
+	t.position = at + Vector3(0, size.y / 2.0, 0)
+	t.collision_layer = 0
+	t.collision_mask = 2
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.name = "Shape"
+	t.add_child(shape)
+	return t
+
+
 func is_active(state: GameStateData) -> bool:
 	if requires_flag != "" and not state.has_flag(requires_flag):
 		return false

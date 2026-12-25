@@ -203,8 +203,7 @@ func furnish() -> void:
 
 
 func _add_spot(label: String, at: Vector3, size: Vector3, requires := "") -> Trigger:
-	var t := Trigger.new()
-	t.name = label.to_pascal_case()
+	var t := Trigger.make(label, at, size)
 	t.prompt_point = {
 		"quay_key": Vector3(-7.4, 0.49, 3.61),
 		"quay_towels": Vector3(-1.89, 0.48, -2.24),
@@ -212,19 +211,7 @@ func _add_spot(label: String, at: Vector3, size: Vector3, requires := "") -> Tri
 		"quay_board": Vector3(-22.36, 1.46, -3.71),
 		"quay_stall": Vector3(-18.7, 2.71, -3.58),
 	}.get(label, Vector3.INF)
-	t.trigger_id = label
-	t.dlg_label = label
 	t.requires_flag = requires
-	t.size = size
-	t.position = at + Vector3(0, size.y / 2.0, 0)
-	t.collision_layer = 0
-	t.collision_mask = 2
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = size
-	shape.shape = box
-	shape.name = "Shape"
-	t.add_child(shape)
 	room.get_node("Triggers").add_child(t)
 	return t
 
