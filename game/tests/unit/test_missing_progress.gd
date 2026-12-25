@@ -20,24 +20,22 @@ func test_closed_until_chapter_two_ends():
 
 
 func test_history_reads_chapter_two_routes():
-	var h := MP.history(_save([]))
-	T.eq(h, {"morning": "", "last_night": "home", "kit": "far", "grace": "none", "star": "new", "lunch": false})
-	h = MP.history(_save(["early_feed", "mum_visit", "walked_kit", "kit_private_note",
-		"kit_limit_kept", "spoke_grace", "grace_called", "marsh_star", "stayed_at_star", "shared_lunch"]))
-	T.eq(h, {"morning": "feed", "last_night": "mum", "kit": "told", "grace": "called", "star": "crab", "lunch": true})
+	var empty := _save([])
+	T.eq(MP.morning_job(empty), "")
+	T.eq(MP.kit_trust(empty), "far")
+	var early := _save(["early_feed", "kit_private_note", "kit_limit_kept"])
+	T.eq(MP.morning_job(early), "feed")
+	T.eq(MP.kit_trust(early), "told")
 	T.eq(MP.morning_job(_save(["first_order"])), "order")
 	T.eq(MP.morning_job(_save(["linen_space"])), "shelves")
-	T.eq(MP.last_night(_save(["walked_kit"])), "gate")
 	T.eq(MP.kit_trust(_save(["kit_limit_kept"])), "wait")
-	T.eq(MP.star(_save(["marsh_star"])), "seen")
 
 
 func test_grace_routes():
 	T.eq(MP.grace_route(_save(["spoke_grace", "grace_pending"])), "pending")
 	T.eq(MP.grace_route(_save(["spoke_grace"])), "pending", "heard her but never reached the call")
 	T.eq(MP.grace_route(_save([])), "none")
-	T.ok(MP.grace_outside(_save(["spoke_grace", "grace_called"])))
-	T.ok(not MP.grace_outside(_save(["spoke_grace", "grace_pending"])))
+	T.eq(MP.grace_route(_save(["spoke_grace", "grace_called"])), "called")
 
 
 func test_older_save_without_a_promise_goes_to_the_letter():
@@ -64,7 +62,6 @@ func test_rota_route_runs_in_order_to_departure():
 	T.eq(MP.step(s), "depart")
 	T.ok(MP.depart(s) and not MP.depart(s))
 	T.eq(MP.step(s), "cupboard")
-	T.ok(MP.passed(s, "practice") and not MP.passed(s, "cupboard"))
 
 
 func test_deferred_call_comes_before_leaving_home():
@@ -124,7 +121,7 @@ func test_reload_midway_keeps_progress_and_history():
 	MP.do_task(s, "transfers")
 	MP.depart(s)
 	T.eq(MP.step(s), "cupboard")
-	T.eq(MP.history(s).grace, "pending", "the call honoured doesn't rewrite Chapter 2")
+	T.eq(MP.grace_route(s), "pending", "the call honoured doesn't rewrite Chapter 2")
 	T.ok(s.has_flag("chapter_two_done") and s.has_flag("grace_pending"))
 
 
@@ -201,7 +198,6 @@ func test_only_k03_names_barney_after_the_scrap():
 	T.ok(MP.identify(s, " k03 "))
 	T.ok(not MP.identify(s, "K03"))
 	T.eq(MP.step(s), "trust")
-	T.ok(MP.passed(s, "cupboard") and not MP.passed(s, "trust"))
 
 
 func test_identify_needs_the_practice_finished():
@@ -271,7 +267,6 @@ func test_visit_runs_rug_list_then_leave():
 	T.eq(MP.step(s), "leave")
 	T.ok(MP.finish_visit(s) and not MP.finish_visit(s))
 	T.eq(MP.step(s), "grace")
-	T.ok(MP.passed(s, "leave") and not MP.passed(s, "grace"))
 
 
 func test_visit_survives_a_reload():
@@ -336,7 +331,6 @@ func test_gauge_runs_align_trace_bridge_deduce():
 	T.ok(s.has_flag("missing_solved"))
 	T.eq(MP.step(s), "homeward")
 	T.eq(MP.gauge_stage(s), "")
-	T.ok(MP.passed(s, "gauge") and not MP.passed(s, "homeward"))
 
 
 func test_gauge_survives_a_reload_mid_trace():

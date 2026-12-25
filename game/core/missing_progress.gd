@@ -11,16 +11,11 @@ const CHAPTER_TWO_DONE := "chapter_two_done"
 const EARLY_FEED := "early_feed"
 const FIRST_ORDER := "first_order"
 const LINEN_SPACE := "linen_space"
-const MUM_VISIT := "mum_visit"
-const WALKED_KIT := "walked_kit"
 const KIT_PRIVATE_NOTE := "kit_private_note"
 const KIT_LIMIT_KEPT := "kit_limit_kept"
 const SPOKE_GRACE := "spoke_grace"
 const GRACE_CALLED := "grace_called"
 const GRACE_PENDING := "grace_pending"
-const MARSH_STAR := "marsh_star"
-const STAYED_AT_STAR := "stayed_at_star"
-const SHARED_LUNCH := "shared_lunch"
 
 ## Flags this chapter adds, in story order.
 const STARTED := "missing_started"
@@ -59,11 +54,6 @@ const ROUTES := ["steps", "gauge", "mill"]
 const BARNEY := "K03"
 const HEM_METHODS := ["snip", "light"]
 
-## The voluntary spar never gates the walk home.
-const STEPS := ["morning", "letter", "ring_grace", "office", "practice", "depart", "cupboard",
-	"trust", "visit", "fridge", "leave", "grace", "records", "gauge", "homeward", "done"]
-## Inside the "gauge" step, in order.
-const GAUGE_STAGES := ["align", "trace", "bridge", "deduce"]
 ## Practice tasks. Collar and bill in either order, the request after the bill.
 const PRACTICE_TASKS := ["collar", "bill", "transfers"]
 const _TASK_FLAGS := {"collar": COLLAR_CHECKED, "bill": BILL_DATED, "transfers": TRANSFERS_REQUESTED}
@@ -86,13 +76,6 @@ static func morning_job(s: GameStateData) -> String:
 	return ""
 
 
-## How last night ended: "mum" (Kit's, then the gate), "gate" or "home".
-static func last_night(s: GameStateData) -> String:
-	if s.has_flag(MUM_VISIT):
-		return "mum"
-	return "gate" if s.has_flag(WALKED_KIT) else "home"
-
-
 ## What Rook knows about the pier: "told" (Kit's private account), "wait"
 ## (Rook agreed to wait) or "far".
 static func kit_trust(s: GameStateData) -> String:
@@ -112,31 +95,7 @@ static func grace_route(s: GameStateData) -> String:
 	return "none"
 
 
-## Only the agreed meeting puts Grace outside the practice.
-static func grace_outside(s: GameStateData) -> bool:
-	return grace_route(s) == "called"
-
-
-## The tide gauge: "crab" (stayed with Wick), "seen" (found the star) or "new".
-static func star(s: GameStateData) -> String:
-	if s.has_flag(STAYED_AT_STAR):
-		return "crab"
-	return "seen" if s.has_flag(MARSH_STAR) else "new"
-
-
-## Everything Chapter 2 hands over, in one place for scene setup.
-static func history(s: GameStateData) -> Dictionary:
-	return {
-		"morning": morning_job(s),
-		"last_night": last_night(s),
-		"kit": kit_trust(s),
-		"grace": grace_route(s),
-		"star": star(s),
-		"lunch": s.has_flag(SHARED_LUNCH),
-	}
-
-
-## The step waiting on the player, from STEPS, or "" outside the chapter.
+## The step waiting on the player, or "" outside the chapter.
 static func step(s: GameStateData) -> String:
 	if not active(s):
 		return ""
@@ -159,13 +118,6 @@ static func step(s: GameStateData) -> String:
 		if not s.has_flag(pair[0]):
 			return pair[1]
 	return "done" if s.has_flag(DONE) else "homeward"
-
-
-## True once `name` from STEPS is behind the player.
-static func passed(s: GameStateData, name: String) -> bool:
-	var at := STEPS.find(step(s))
-	var i := STEPS.find(name)
-	return at >= 0 and i >= 0 and at > i
 
 
 ## Marks the chapter under way. True the first time.
@@ -290,7 +242,7 @@ static func finish_records(s: GameStateData) -> bool:
 	return _mark(s, POSTER, step(s) == "records")
 
 
-## Where the search is at the tide gauge, from GAUGE_STAGES, or "" outside it.
+## Where the search is at the tide gauge, or "" outside it.
 static func gauge_stage(s: GameStateData) -> String:
 	if step(s) != "gauge":
 		return ""

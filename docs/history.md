@@ -4,7 +4,7 @@ What each stretch of work added, newest first, moved out of the [handoff](HANDOF
 
 ## Unused game files | 24 December 2026
 
-Removed unused portraits, poses, frames and the Pixelify Sans font. Kept the spare scene props, close-ups and portrait inputs with the art references. Removed unreachable dialogue branches and the unused icon command.
+Removed unused portraits, poses, frames and the Pixelify Sans font. Kept the spare scene props, close-ups and portrait inputs with the art references. Removed unreachable dialogue branches and the unused icon command. Trimmed unused Chapter 3 progress checks and the old title branch in the harbour water shader.
 
 ## Less waiting on tools | 24 December 2026
 
