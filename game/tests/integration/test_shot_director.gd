@@ -44,12 +44,6 @@ func _run_shot(h: Harbour, data: Dictionary) -> Dictionary:
 
 
 func test_parse_shot_formats():
-	var arr := ShotDirector.parse_shot_value([{"wait": 0.1}], "clip")
-	T.ok(arr.ok, "bare step array")
-	T.ok(not arr.is_batch)
-	T.eq(arr.shots.size(), 1)
-	T.eq(arr.shots[0].name, "clip")
-
 	var single := ShotDirector.parse_shot_value({"name": "demo", "beat": 0.5, "steps": [{"wait": 0.1}]})
 	T.ok(single.ok, "single shot dict")
 	T.eq(single.shots[0].beat, 0.5)
@@ -64,6 +58,16 @@ func test_parse_shot_formats():
 
 	var empty_batch := ShotDirector.parse_shot_value({"shots": []})
 	T.ok(not empty_batch.ok, "empty shots fails")
+
+
+func test_bad_steps_report_the_index_and_reason():
+	var h := _spawn()
+	var rep := await _run_shot(h, {"steps": [42, {"waait": 1}, {"face": "no_such_actor"}]})
+	T.eq(rep.timed_out.size(), 3)
+	for i in rep.timed_out.size():
+		T.eq(rep.timed_out[i].step, i)
+		T.ok(not rep.timed_out[i].detail.is_empty())
+	await _done(h)
 
 
 func test_walk_to_and_face():

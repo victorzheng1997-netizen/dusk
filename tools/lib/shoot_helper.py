@@ -1,7 +1,7 @@
 """Helper for tools/shoot.sh: batch merging, mp4 encoding, and contact sheets.
 
 Subcommands:
-  merge <out_batch.json> <shot1.json> <shot2.json> ...
+  merge <out_batch.json> <shot1.json> ... <out_dir>  (prints the time limit)
   finish --movie <avi> --report <report.json> --stills-dir <dir>
          --out-dir <dir> --ffmpeg <bin>
 """
@@ -18,26 +18,31 @@ from PIL import Image, ImageDraw, ImageFont
 def cmd_merge(args):
     shots = []
     seen = {}
+    seconds = 0
+    batch = len(args.inputs) > 1
     for path in args.inputs:
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
+        if not os.path.isfile(path):
+            sys.exit(f"shoot.sh: shot file not found: {path}")
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except json.JSONDecodeError as error:
+            sys.exit(f"shoot.sh: {path}: {error}")
+        if not isinstance(data, dict):
+            sys.exit(f"shoot.sh: {path}: expected a shot object or a batch with 'shots'")
         fallback = os.path.splitext(os.path.basename(path))[0]
-        raw_items = []
-        if isinstance(data, list):
-            raw_items.append({"name": fallback, "steps": data})
-        elif isinstance(data, dict) and "shots" in data:
-            for i, s in enumerate(data["shots"]):
-                item = dict(s)
-                item.setdefault("name", f"{fallback}_{i}")
-                raw_items.append(item)
-        elif isinstance(data, dict):
-            item = dict(data)
-            item.setdefault("name", fallback)
-            raw_items.append(item)
-        else:
-            sys.stderr.write(f"shoot_helper: unsupported JSON in {path}\n")
-            sys.exit(1)
-        for item in raw_items:
+        items = data.get("shots", [data])
+        if not isinstance(items, list) or not items:
+            sys.exit(f"shoot.sh: {path}: expected a non-empty list of shots")
+        batch |= "shots" in data
+        for i, item in enumerate(items):
+            if not isinstance(item, dict) or not isinstance(item.get("steps"), list):
+                sys.exit(f"shoot.sh: {path}: shot {i} needs a 'steps' array")
+            limit = item.get("max_seconds", 240)
+            if type(limit) is not int or limit <= 0:
+                sys.exit(f"shoot.sh: {path}: max_seconds must be a positive integer")
+            seconds += limit
+            item.setdefault("name", f"{fallback}_{i}" if "shots" in data else fallback)
             base = str(item["name"])
             count = seen.get(base, 0) + 1
             seen[base] = count
@@ -45,7 +50,8 @@ def cmd_merge(args):
                 item["name"] = f"{base}_{count}"
             shots.append(item)
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump({"shots": shots}, f, indent=2)
+        json.dump({"shots": shots} if batch else shots[0], f)
+    print(seconds)
 
 
 def run_ffmpeg(ff, ff_args):
@@ -80,21 +86,8 @@ def encode_clip(ff, movie, out_mp4, start_frame, end_frame):
     ])
 
 
-def extract_frame_png(ff, movie, frame_idx, out_png):
-    n = max(0, int(frame_idx))
-    os.makedirs(os.path.dirname(out_png), exist_ok=True)
-    run_ffmpeg(ff, [
-        "-i", movie,
-        "-vf", f"select=eq(n\\,{n})",
-        "-frames:v", "1",
-        out_png,
-    ])
-
-
 def build_contact_sheet(entries, out_png):
     """Builds a labeled grid PNG from [(label, png_path), ...]."""
-    if not entries:
-        return
     tile_w, tile_h = 640, 360
     pad = 12
     label_h = 26
@@ -110,8 +103,6 @@ def build_contact_sheet(entries, out_png):
     font = ImageFont.load_default()
 
     for idx, (label, path) in enumerate(entries):
-        if not os.path.isfile(path):
-            continue
         r = idx // cols
         c = idx % cols
         x = pad + c * (tile_w + pad)
@@ -160,10 +151,9 @@ def cmd_finish(args):
                 dst = os.path.join(args.out_dir, f"{sname}.png")
                 label = f"{sname} (f{int(frame_num) - start_f})"
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            if os.path.isfile(src):
-                shutil.copy2(src, dst)
-            else:
-                extract_frame_png(args.ffmpeg, args.movie, int(frame_num), dst)
+            if not os.path.isfile(src):
+                sys.exit(f"shoot.sh: missing still {name}/{sname}.png")
+            shutil.copy2(src, dst)
             sheet_entries.append((label, dst))
 
     if sheet_entries:
@@ -189,6 +179,7 @@ def main():
     p_merge = sub.add_parser("merge")
     p_merge.add_argument("out")
     p_merge.add_argument("inputs", nargs="+")
+    p_merge.add_argument("out_dir")  # Last argument forwarded by shoot.sh.
     p_merge.set_defaults(func=cmd_merge)
 
     p_fin = sub.add_parser("finish")

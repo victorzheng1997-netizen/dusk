@@ -66,43 +66,32 @@ static func attach(harbour: Harbour, path: String) -> ShotDirector:
 	return d
 
 
-## Parses a raw JSON value (Dictionary or Array) into a normalized descriptor:
-## {ok, error, is_batch, report, shots: [{name, beat, timeout, steps}]}.
+## Normalize a single shot or a batch of shots.
 static func parse_shot_value(raw, fallback_name := "shot") -> Dictionary:
-	if raw is Array:
-		return {
-			"ok": true,
-			"error": "",
-			"is_batch": false,
-			"report": "",
-			"shots": [_normalize_shot({"name": fallback_name, "steps": raw}, fallback_name)],
-		}
 	if not (raw is Dictionary):
-		return {"ok": false, "error": "shot JSON must be an object or step array", "is_batch": false, "report": "", "shots": []}
+		return {"ok": false, "error": "shot JSON must be an object", "is_batch": false, "shots": []}
 	var d: Dictionary = raw
 	if d.has("shots"):
 		if not (d.shots is Array) or d.shots.is_empty():
-			return {"ok": false, "error": "'shots' must be a non-empty array", "is_batch": false, "report": "", "shots": []}
+			return {"ok": false, "error": "'shots' must be a non-empty array", "is_batch": false, "shots": []}
 		var list: Array = []
 		for i in d.shots.size():
 			var item = d.shots[i]
 			if not (item is Dictionary):
-				return {"ok": false, "error": "shot %d must be an object" % i, "is_batch": true, "report": "", "shots": []}
+				return {"ok": false, "error": "shot %d must be an object" % i, "is_batch": true, "shots": []}
 			list.append(_normalize_shot(item, "%s_%d" % [fallback_name, i]))
 		return {
 			"ok": true,
 			"error": "",
 			"is_batch": true,
-			"report": str(d.get("report", "")),
 			"shots": list,
 		}
 	if not d.has("steps") or not (d.steps is Array):
-		return {"ok": false, "error": "shot object requires a 'steps' array", "is_batch": false, "report": "", "shots": []}
+		return {"ok": false, "error": "shot object requires a 'steps' array", "is_batch": false, "shots": []}
 	return {
 		"ok": true,
 		"error": "",
 		"is_batch": false,
-		"report": str(d.get("report", "")),
 		"shots": [_normalize_shot(d, fallback_name)],
 	}
 
@@ -119,11 +108,11 @@ static func _normalize_shot(d: Dictionary, fallback_name: String) -> Dictionary:
 static func load_shot_file(path: String) -> Dictionary:
 	var resolved := _resolve_read_path(path)
 	if resolved == "" or not FileAccess.file_exists(resolved):
-		return {"ok": false, "error": "shot file not found: %s" % path, "is_batch": false, "report": "", "shots": []}
+		return {"ok": false, "error": "shot file not found: %s" % path, "is_batch": false, "shots": []}
 	var text := FileAccess.get_file_as_string(resolved)
 	var parsed = JSON.parse_string(text)
 	if parsed == null:
-		return {"ok": false, "error": "invalid JSON in %s" % path, "is_batch": false, "report": "", "shots": []}
+		return {"ok": false, "error": "invalid JSON in %s" % path, "is_batch": false, "shots": []}
 	var base := resolved.get_file().get_basename()
 	return parse_shot_value(parsed, base if base != "" else "shot")
 
@@ -167,8 +156,6 @@ func _begin() -> void:
 		return
 	_shots = loaded.shots
 	_is_batch = loaded.is_batch
-	if report_path == "" and loaded.report != "":
-		report_path = loaded.report
 	_shot_index = 0
 	_run_current_shot()
 
@@ -192,8 +179,9 @@ func _run_current_shot() -> void:
 	for i in steps.size():
 		var step = steps[i]
 		if not (step is Dictionary):
+			timed_out.append({"step": i, "action": "unknown", "detail": "step must be an object"})
 			continue
-		var res := await _run_step(step, i, shot_name, default_beat, default_timeout, stills)
+		var res := await _run_step(step, shot_name, default_beat, default_timeout, stills)
 		if res.get("timed_out", false):
 			timed_out.append({"step": i, "action": res.action, "detail": res.get("detail", "")})
 		if res.get("stuck", false):
@@ -298,7 +286,7 @@ func _write_report(path: String, report: Dictionary) -> void:
 	f.close()
 
 
-func _run_step(step: Dictionary, _idx: int, shot_name: String, default_beat: float, default_timeout: float, stills: Dictionary) -> Dictionary:
+func _run_step(step: Dictionary, shot_name: String, default_beat: float, default_timeout: float, stills: Dictionary) -> Dictionary:
 	if step.has("door"):
 		# Cross a real door with confirm. Keep this director and the movie
 		# clock alive while the outgoing room is freed.
@@ -390,8 +378,7 @@ func _run_step(step: Dictionary, _idx: int, shot_name: String, default_beat: flo
 		return await _step_teleport(step)
 	if step.has("dialogue"):
 		return await _step_dialogue(str(step.dialogue))
-	push_warning("ShotDirector: unknown step keys %s" % str(step.keys()))
-	return {"action": "unknown"}
+	return {"action": "unknown", "timed_out": true, "detail": "unknown step keys %s" % str(step.keys())}
 
 
 func _step_walk_to(step: Dictionary, default_timeout: float) -> Dictionary:
@@ -404,7 +391,6 @@ func _step_walk_to(step: Dictionary, default_timeout: float) -> Dictionary:
 	var run_mode := bool(step.get("run", false))
 	var timeout := float(step.get("timeout", default_timeout))
 	var stuck_timeout := float(step.get("stuck_timeout", DEFAULT_STUCK_TIMEOUT))
-	var stop_on_busy := bool(step.get("stop_on_busy", true))
 	var max_ticks := maxi(1, roundi(timeout * FIXED_FPS))
 	var stuck_limit := maxi(1, roundi(stuck_timeout * FIXED_FPS))
 
@@ -415,7 +401,7 @@ func _step_walk_to(step: Dictionary, default_timeout: float) -> Dictionary:
 	var result := {"action": "walk_to"}
 
 	while true:
-		if stop_on_busy and Game.busy:
+		if Game.busy:
 			break
 		var pos := Vector2(rook.global_position.x, rook.global_position.z)
 		var diff := goal - pos
@@ -460,8 +446,9 @@ func _step_face(step: Dictionary) -> Dictionary:
 		rook.face_toward(rook.global_position + Vector3(d.x, 0.0, d.y))
 	else:
 		var pt := _resolve_point(target)
-		if pt.ok:
-			rook.face_toward(Vector3(pt.xz.x, rook.global_position.y, pt.xz.y))
+		if not pt.ok:
+			return {"action": "face", "timed_out": true, "detail": "unknown target %s" % str(target)}
+		rook.face_toward(Vector3(pt.xz.x, rook.global_position.y, pt.xz.y))
 	await get_tree().physics_frame
 	await get_tree().process_frame
 	return {"action": "face"}
@@ -470,11 +457,10 @@ func _step_face(step: Dictionary) -> Dictionary:
 func _step_press(step: Dictionary) -> Dictionary:
 	var action := str(step.press)
 	var repeat := maxi(1, int(step.get("repeat", 1)))
-	var gap := float(step.get("gap", 0.12))
 	for i in repeat:
 		await _press_action(action)
-		if i + 1 < repeat and gap > 0.0:
-			await _wait_seconds(gap)
+		if i + 1 < repeat:
+			await _wait_seconds(0.12)
 	return {"action": "press"}
 
 
@@ -487,8 +473,6 @@ func _step_talk(step: Dictionary, shot_name: String, default_beat: float, stills
 	if not is_instance_valid(_harbour):
 		return {"action": "talk"}  # Skipped to the end, and on to another map.
 	var dlg := _harbour.dialogue
-	if dlg == null:
-		return {"action": "talk", "timed_out": true, "detail": "no DialogueBox"}
 
 	if not dlg.is_open():
 		await _press_action("confirm")
@@ -679,8 +663,6 @@ func _step_choose(step: Dictionary) -> Dictionary:
 	var timeout := float(step.get("timeout", DEFAULT_WAIT_TIMEOUT))
 	var beat := float(step.get("beat", 0.25))
 	var dlg := _harbour.dialogue
-	if dlg == null:
-		return {"action": "choose", "timed_out": true, "detail": "no DialogueBox"}
 
 	var max_ticks := maxi(1, roundi(timeout * FIXED_FPS))
 	var waited := 0
@@ -718,67 +700,48 @@ func _step_still(still_name: String, shot_name: String, stills: Dictionary) -> D
 func _step_open(kind: String, timeout: float) -> Dictionary:
 	var max_ticks := maxi(1, roundi(timeout * FIXED_FPS))
 	var waited := 0
-	match kind:
-		"case_file":
-			if _harbour.case_ui != null and not _harbour.case_ui.is_open():
-				await _press_action("case_file")
-				while not _harbour.case_ui.is_open() and waited < max_ticks:
-					await get_tree().physics_frame
-					await get_tree().process_frame
-					waited += 1
-			if _harbour.case_ui == null or not _harbour.case_ui.is_open():
-				return {"action": "open", "timed_out": true, "detail": "case_file did not open"}
-		"pause":
-			if _harbour.pause_menu != null and not _harbour.pause_menu.is_open():
-				await _press_action("pause")
-				while not _harbour.pause_menu.is_open() and waited < max_ticks:
-					await get_tree().physics_frame
-					await get_tree().process_frame
-					waited += 1
-			if _harbour.pause_menu == null or not _harbour.pause_menu.is_open():
-				return {"action": "open", "timed_out": true, "detail": "pause did not open"}
-		_:
-			return {"action": "open", "timed_out": true, "detail": "unknown ui '%s'" % kind}
+	var menu = {"case_file": _harbour.case_ui, "pause": _harbour.pause_menu}.get(kind)
+	if not menu:
+		return {"action": "open", "timed_out": true, "detail": "unknown ui '%s'" % kind}
+	if not menu.is_open():
+		await _press_action(kind)
+		while not menu.is_open() and waited < max_ticks:
+			await get_tree().physics_frame
+			await get_tree().process_frame
+			waited += 1
+	if not menu.is_open():
+		return {"action": "open", "timed_out": true, "detail": kind + " did not open"}
 	return {"action": "open"}
 
 
 func _step_close(kind: String) -> Dictionary:
-	if (kind == "case_file" or kind == "any" or kind == "true") and _harbour.case_ui != null and _harbour.case_ui.is_open():
+	if kind in ["case_file", "any"] and _harbour.case_ui.is_open():
 		_harbour.case_ui.close()
-	if (kind == "pause" or kind == "any" or kind == "true") and _harbour.pause_menu != null and _harbour.pause_menu.is_open():
+	if kind in ["pause", "any"] and _harbour.pause_menu.is_open():
 		_harbour.pause_menu.close()
 	await get_tree().process_frame
 	return {"action": "close"}
 
 
-func _step_set_flags(flags) -> Dictionary:
-	if flags is Array:
-		for f in flags:
-			Game.state.set_flag(str(f))
-	elif flags is String:
-		Game.state.set_flag(flags)
+func _step_set_flags(flags: Array) -> Dictionary:
+	for f in flags:
+		Game.state.set_flag(str(f))
 	_harbour.refresh()
 	await get_tree().process_frame
 	return {"action": "set_flags"}
 
 
-func _step_clear_flags(flags) -> Dictionary:
-	if flags is Array:
-		for f in flags:
-			Game.state.set_flag(str(f), false)
-	elif flags is String:
-		Game.state.set_flag(flags, false)
+func _step_clear_flags(flags: Array) -> Dictionary:
+	for f in flags:
+		Game.state.set_flag(str(f), false)
 	_harbour.refresh()
 	await get_tree().process_frame
 	return {"action": "clear_flags"}
 
 
-func _step_add_clues(clues) -> Dictionary:
-	if clues is Array:
-		for c in clues:
-			Game.state.case_file.add_clue(str(c))
-	elif clues is String:
-		Game.state.case_file.add_clue(clues)
+func _step_add_clues(clues: Array) -> Dictionary:
+	for c in clues:
+		Game.state.case_file.add_clue(str(c))
 	await get_tree().process_frame
 	return {"action": "add_clues"}
 
@@ -790,22 +753,7 @@ func _step_teleport(step: Dictionary) -> Dictionary:
 	var x := float(coords[0])
 	var y := 0.05 if coords.size() == 2 else float(coords[1])
 	var z := float(coords[1]) if coords.size() == 2 else float(coords[2])
-	var rook := _harbour.rook
-	var wick := _harbour.wick
-	rook.velocity = Vector3.ZERO
-	rook.global_position = Vector3(x, y, z)
-	rook.reset_physics_interpolation()
-	if wick != null:
-		wick.velocity = Vector3.ZERO
-		wick.global_position = rook.global_position + Vector3(-1.0, 0.0, 0.0)
-		if wick is Follower:
-			(wick as Follower)._trail.clear()
-		wick.reset_physics_interpolation()
-	if bool(step.get("snap_camera", true)):
-		var rig := _harbour.get_node_or_null("CameraRig") as CameraRig
-		if rig != null:
-			rig.global_position = rig._goal()
-			rig.reset_physics_interpolation()
+	_harbour.put_rook(Vector3(x, y, z))
 	await get_tree().physics_frame
 	await get_tree().process_frame
 	return {"action": "teleport"}

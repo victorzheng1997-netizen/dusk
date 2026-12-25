@@ -1,13 +1,11 @@
 class_name DevStart
 extends Node
-## The --dev-* launch flags: start somewhere else in the story, play one
-## scene or battle, or press keys on a schedule. Debug builds only.
+## The --dev-* launch flags: start somewhere else in the story, play a
+## battle, or press keys on a schedule. Debug builds only.
 
 ## Any --dev- flag was given, so the story shouldn't open by itself.
 var active := false
-var _label := ""
 var _battle := ""
-var _case := false
 var _shot := ""
 ## Scripted presses for captures: [[physics tick, action], ...].
 var _keys: Array = []
@@ -45,21 +43,11 @@ func apply(room: Harbour) -> void:
 		active = true
 		var value := a.substr(a.get_slice("=", 0).length() + 1)
 		match a.get_slice("=", 0):
-			"--dev-label":
-				_label = value
 			"--dev-battle":
 				if HarbourLayout.ARENAS.has(value) and not GameData.battle(value).is_empty():
 					_battle = value
 				else:
 					push_warning("Unknown harbour battle: " + value)
-			"--dev-clues":
-				for c in value.split(",", false):
-					Game.state.case_file.add_clue(c)
-			"--dev-case":
-				_case = true
-			"--dev-flags":
-				for f in value.split(",", false):
-					Game.state.set_flag(f)
 			"--dev-keys":
 				_keys = parse_keys(value)
 			"--dev-weather":
@@ -72,23 +60,17 @@ func apply(room: Harbour) -> void:
 				var p := value.split(",")
 				if p.size() == 2:
 					has_position = true
-					room.rook.global_position = Vector3(float(p[0]), 0.05, float(p[1]))
-					room.wick.global_position = room.rook.global_position + Vector3(-1, 0, 0)
-	if _battle != "" and not has_position and _label == "" and not _case:
+					room.put_rook(Vector3(float(p[0]), 0.05, float(p[1])))
+	if _battle != "" and not has_position:
 		room.encounters.place_after_loss(_battle)
 
 
-## Opens the scene, menu or battle that was asked for. False if none was.
+## Starts the requested battle, if any.
 func play(room: Harbour) -> bool:
-	if _label != "":
-		room.play_scene.call_deferred(_label)
-	elif _case:
-		room.case_ui.open.call_deferred()
-	elif _battle != "":
-		Game.busy = true
-		room.encounters.fight.call_deferred(_battle)
-	else:
+	if _battle == "":
 		return false
+	Game.busy = true
+	room.encounters.fight.call_deferred(_battle)
 	return true
 
 

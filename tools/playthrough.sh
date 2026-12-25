@@ -37,7 +37,7 @@ if [ -n "$film" ]; then
 	code=$?
 	grep -E "^(FAIL|STUCK|PASS)" "$tmp/log" | head -8
 	mkdir -p build/playthrough
-	"$ff" -loglevel error -y -i "$tmp/movie.avi" -vf "setpts=PTS/4,scale=1280:720" -r 30 -an -c:v libx264 -crf 24 \
+	"$ff" -loglevel error -y -i "$tmp/movie.avi" -vf "setpts=PTS/4,scale=1280:720:in_range=full:out_range=limited" -color_range tv -r 30 -an -c:v libx264 -crf 24 \
 		-pix_fmt yuv420p -movflags +faststart "build/playthrough/$who.mp4" || exit 1
 	echo "playthrough: build/playthrough/$who.mp4"
 	exit $code

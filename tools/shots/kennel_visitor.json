@@ -1,4 +1,5 @@
 {"name":"kennel_visitor","beat":0.45,"max_seconds":300,"steps":[
+ {"set_flags": ["intro_done", "lad_gone", "service_done", "gull_befriended", "pair_lesson", "chapter1_complete", "ded_payoff", "ring_won", "report_first", "fund_request", "paper_walkable", "paper_walk_home", "paper_slept", "paper_morning", "records_next", "at_records", "counter_ready", "paper_records", "ward_lead", "dispatch_heard", "dispatch_copy", "kennel_lead", "kennels_next", "paper_kennel", "book_open", "sale_recorded", "sheet_open", "marsh_lead", "chapter_two_done", "chapter_three_done", "fire_started", "fire_notice", "home_next", "paper_evening"]},
  {"party":["wick","gull"]},
  {"teleport":[14.6,-4.1]},{"face":"kennel_drive"},{"door":"kennels"},{"wait":0.8},
  {"teleport":[6.5,-1.2]},{"face":"paper_kit"},{"dialogue":"fire_kennels"},{"wait":0.5},{"talk":true,"beat":0.05},{"choose":1},{"talk":true,"beat":0.2,"stills":{"noise":5}},{"wait":0.7},{"still":"kit_walks"},

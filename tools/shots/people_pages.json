@@ -1,6 +1,7 @@
 {
 	"name": "people_pages", "beat": 0.4,
 	"steps": [
+		{"set_flags": ["bus_arrived", "service_done", "intro_done"]},
 		{"wait": 0.5},
 		{"press": "case_file"},
 		{"wait": 0.4},
