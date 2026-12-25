@@ -17,6 +17,11 @@ tools/shoot.sh tools/shots/gull_retry.json build/gull/retry
 # Inspect ring, lunge, spray and gull for a clear view of both fighters.
 tools/shoot.sh tools/shots/cannery.json build/cannery
 
+# These lists include the story flags and starting positions they need.
+tools/shoot.sh tools/shots/kennel_visitor.json build/kennel-visitor
+tools/shoot.sh tools/shots/skip_scene.json build/skip-scene
+tools/shoot.sh tools/shots/people_pages.json build/people-pages
+
 # Chapter 7. Let each visit place its cast before opening the dialogue.
 SHOOT_ARGS="--dev-flags=gull_befriended,lad_gone,chapter_six_done,cost_started" tools/shoot.sh tools/shots/cost_joss.json build/cost-joss
 SHOOT_ARGS="--dev-flags=gull_befriended,lad_gone,chapter_six_done,cost_started,cost_testimony,cost_timber,cost_told,cost_manifest,cost_finding,cost_pike,cost_decided,cost_van" tools/shoot.sh tools/shots/cost_slip.json build/cost-slip
@@ -63,7 +68,7 @@ Single shot object:
 - `beat` (optional float, default `1.2`): seconds to hold each fully typed dialogue line before advancing.
 - `timeout` (optional float, default `15.0`): default timeout in seconds for `walk_to`.
 - `max_seconds` (optional int, default `240`): how long `tools/shoot.sh` lets Godot record this shot, in real seconds, before it stops a stall. A batch adds up its shots. `marsh.json` and `cannery.json` run about four and a half minutes, so they ask for 480. The 6 GB limit on the raw movie still applies, so record long shots on their own.
-- `steps` (array): ordered list of step objects. A bare JSON array `[ ... ]` is also accepted.
+- `steps` (array): ordered list of step objects. Put them in an object with a `steps` key.
 
 Multi-shot batch object (runs all shots in one Godot process, reloading Harbour cleanly between shots):
 
@@ -80,9 +85,9 @@ Multi-shot batch object (runs all shots in one Godot process, reloading Harbour 
 
 | Step | Options | Behaviour |
 | --- | --- | --- |
-| `{"walk_to": [x, z]}` | `stop_distance` (default `0.2`, or `1.0` for names), `run` (`false`), `timeout` (`15.0`), `stuck_timeout` (`0.5`), `stop_on_busy` (`true`) | Steers Rook via `Walker.input_override` until within `stop_distance`, stuck, busy, or timed out. Target may also be `[x, y, z]` or an actor/trigger name (e.g. `"tobias"`, `"ada_door"`). |
+| `{"walk_to": [x, z]}` | `stop_distance` (default `0.2`, or `1.0` for names), `run` (`false`), `timeout` (`15.0`), `stuck_timeout` (`0.5`) | Steers Rook via `Walker.input_override` until within `stop_distance`, stuck, busy, or timed out. Target may also be `[x, y, z]` or an actor/trigger name (e.g. `"tobias"`, `"ada_door"`). |
 | `{"face": [x, z]}` | none | Turns Rook toward `[x, z]`, `[x, y, z]`, a direction (`"up"`, `"down"`, `"left"`, `"right"`), or an actor/trigger name. |
-| `{"press": "<action>"}` | `repeat` (`1`), `gap` (`0.12`) | Presses an InputMap action (`"confirm"`, `"cancel"`, `"case_file"`, `"pause"`, `"move_up"`, `"move_down"`, `"move_left"`, `"move_right"`) cleanly for one process frame. |
+| `{"press": "<action>"}` | `repeat` (`1`) | Presses an InputMap action (`"confirm"`, `"cancel"`, `"case_file"`, `"pause"`, `"move_up"`, `"move_down"`, `"move_left"`, `"move_right"`) cleanly for one process frame. |
 | `{"talk": true}` | `beat` (`1.2`), `lines` (`0` = all), `stills` (`{"name": line_num}`), `timeout` (`2.0`) | If dialogue is closed, presses `"confirm"` and waits for it to open. Advances each line after typing finishes + `beat`. Stops cleanly on a choice menu, on dialogue close, or after `lines` lines (leaving that line open for a standalone `still`, after which another `{"talk": true}` finishes the rest). Options may sit on the step object or inside `{"talk": { ... }}`. |
 | `{"choose": 1}` | `beat` (`0.25`), `timeout` (`2.0`) | Waits for a pending dialogue choice, moves the highlight down to 0-based index `1`, and selects it deterministically. |
 | `{"wait": 0.5}` | none | Waits `0.5` seconds in fixed physics ticks (60 Hz). |
@@ -100,7 +105,7 @@ Multi-shot batch object (runs all shots in one Godot process, reloading Harbour 
 | `{"set_flags": [...]}` | none | Sets story flags on `Game.state` and refreshes NPC visibility. |
 | `{"clear_flags": [...]}` | none | Clears story flags on `Game.state` and refreshes NPC visibility. |
 | `{"add_clues": [...]}` | none | Adds clue IDs to `Game.state.case_file`. |
-| `{"teleport": [x, z]}` | `snap_camera` (`true`) | Moves Rook to `[x, z]` (or `[x, y, z]`), places Wick beside Rook with cleared trail, and optionally snaps `CameraRig`. |
+| `{"teleport": [x, z]}` | none | Moves Rook to `[x, z]` (or `[x, y, z]`), places Wick beside Rook with cleared trail, and snaps `CameraRig`. |
 | `{"dialogue": "label"}` | none | Directly starts a dialogue label via `Harbour.dialogue_requested`. |
 | `{"battle": ["rook read e0", "p0 lunge e0"]}` | `then` (`"win"`, `"lose"` or `"befriend"`), `beat` (0.45), `text_time` (1 is normal, 0 is instant), `seed` (7), `timeout` (120), `stills` | Follows a `talk` step that reached a battle. Makes each choice in order, then plays well until the follow-up dialogue. Continue with `talk`. |
 | `{"rehearse": "gull", "moves": ["gust", "pinch", "peck"]}` | `friends`, `foes` (lists of species), `at` (a battle id on this map, default `lad_quay`), `conditions` (for example `{"e1": "Burned"}`), `impacts` (false) | Plays the requested moves with nothing at stake. The lead faces a Tinclaw unless the lists say otherwise. A move goes to whoever knows it, or write `"e0 dive p0"`. Sets starting conditions by fighter ID. Captures a still per move. With `impacts` on, also captures the first target getting hurt. Uses temporary actors and skips damage calculations, rewards and story flags. |
@@ -136,6 +141,10 @@ directly. Use `lad_loss.json` to include the fight. Two Taps plays all three
 Wick visits from the intro.
 
 ## Report Output
+
+Check `timed_out` for a step number and reason if a step fails. An unknown
+step, a step that is not an object or an unknown target also appears there.
+A missing still stops the recording script. It needs the original PNG.
 
 When finished, `ShotDirector` writes a JSON report and quits the game:
 

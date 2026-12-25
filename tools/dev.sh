@@ -50,24 +50,10 @@ builder="game/tools/build_harbour.gd"
 scene="game/maps/harbour.tscn"
 stamp="game/.godot/harbour_build.sha256"
 
-cur_hash="$(shasum -a 256 "$layout" "$builder" game/world/world_scale.gd game/tools/harbour_architecture.gd game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd game/tools/build_cannery.gd game/tools/build_paper.gd)"
-need_build=0
-if [ "$force_harbour" -eq 1 ] || [ ! -f game/maps/cannery.tscn ] || [ ! -f game/maps/office.tscn ] || [ ! -f game/maps/marsh.tscn ] || [ ! -f "$scene" ] || [ ! -f game/maps/cottage.tscn ] || [ ! -f game/maps/bedroom.tscn ] || [ ! -f game/maps/churchyard.tscn ] || [ ! -f game/maps/chapel.tscn ] || [ ! -f game/maps/inn.tscn ] || [ ! -f game/maps/inn_room.tscn ] \
-	|| [ ! -f game/maps/records.tscn ] || [ ! -f game/maps/kennels.tscn ] || [ ! -f game/maps/marsh_road.tscn ] \
-	|| [ ! -f game/maps/marsh_pen.tscn ] || [ ! -f game/maps/feed_room.tscn ] || [ ! -f game/maps/kit_home.tscn ] || [ ! -f game/maps/practice.tscn ] || [ ! -f game/maps/west_road.tscn ] || [ ! -f game/maps/barney_home.tscn ] \
-	|| [ ! -f game/maps/grace_home.tscn ] || [ ! -f game/maps/fire_room.tscn ] || [ ! -f game/maps/fire_city.tscn ] || [ ! -f game/maps/fire_flat.tscn ]; then
-	need_build=1
-elif [ -f "$stamp" ]; then
-	prev_hash="$(cat "$stamp")"
-	if [ "$cur_hash" != "$prev_hash" ] || [ "$layout" -nt "$scene" ] || [ "$builder" -nt "$scene" ]; then
-		need_build=1
-	fi
-else
-	need_build=1
-fi
-
+cur_hash="$(dusk_map_inputs)"
 harbour_status="skipped"
-if [ "$need_build" -eq 1 ]; then
+if [ "$force_harbour" -eq 1 ] || ! dusk_check_maps || [ ! -f "$stamp" ] \
+	|| [ "$cur_hash" != "$(cat "$stamp")" ] || [ "$layout" -nt "$scene" ] || [ "$builder" -nt "$scene" ]; then
 	# A rebuild that only reshuffles Godot's random node IDs keeps the old files.
 	dusk_maps_snapshot "$tmp/maps" game/maps/*.tscn
 	# Godot exits 0 when a --script fails to parse, so check the log too.
@@ -77,6 +63,7 @@ if [ "$need_build" -eq 1 ]; then
 		tail -20 "$tmp/harbour.log" >&2
 		exit 1
 	fi
+	dusk_check_maps
 	changed="$(dusk_maps_restore_same "$tmp/maps" game/maps/*.tscn)"
 	harbour_status="rebuilt ($changed changed)"
 fi

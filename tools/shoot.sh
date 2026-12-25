@@ -24,8 +24,7 @@ together=""
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--together) together=1; shift ;;
-		--prologue) start=--dev-prologue; shift ;;
-		--funeral) start=--dev-funeral; shift ;;
+		--prologue|--funeral) start="$1"; shift ;;
 		--resolution=*) res="${1#--resolution=}"; shift ;;
 		-h|--help)
 			sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
@@ -48,15 +47,11 @@ out_dir=""
 for arg in "$@"; do
 	out_dir="$arg"
 done
-shot_count=$(($# - 1))
 
 py="$(dusk_find_python "$repo")"
 ff="$(dusk_find_ffmpeg "$repo")"
 [ -n "$py" ] || { echo "shoot.sh: no python (run tools/setup.sh)" >&2; exit 1; }
 [ -n "$ff" ] || { echo "shoot.sh: no ffmpeg (run tools/setup.sh or set FFMPEG=...)" >&2; exit 1; }
-
-start_flag=""
-[ -z "$start" ] || start_flag="--${start#--dev-}"
 
 # Side by side: one ordinary run of this script for each shot list.
 if [ -n "$together" ]; then
@@ -77,7 +72,7 @@ if [ -n "$together" ]; then
 	for shot in "$@"; do
 		[ "$shot" != "$out_dir" ] || continue
 		name="$(basename "$shot" .json)"
-		"$repo/tools/shoot.sh" "--resolution=$res" $start_flag "$shot" "$out_dir/$name" >"$logs/$name" 2>&1 &
+		"$repo/tools/shoot.sh" "--resolution=$res" $start "$shot" "$out_dir/$name" >"$logs/$name" 2>&1 &
 		pids="$pids $!"
 	done
 	rc=0
@@ -92,20 +87,12 @@ fi
 
 # Wait for one of this Mac's three turns to film.
 if [ -z "${DUSK_FILM_SLOT:-}" ]; then
-	exec "$py" "$repo/tools/lib/film_slot.py" "$repo/tools/shoot.sh" "--resolution=$res" $start_flag "$@"
+	exec "$py" "$repo/tools/lib/film_slot.py" "$repo/tools/shoot.sh" "--resolution=$res" $start "$@"
 fi
 
 # A stalled shot records forever (~1 GB a minute of raw movie). Stop it
 # after 240 seconds a shot (a shot list's "max_seconds" for a long one), or
 # SHOOT_MAX_SECONDS if set, or 6 GB, whichever comes first.
-max_s="${SHOOT_MAX_SECONDS:-$("$py" -c '
-import json, sys
-total = 0
-for path in sys.argv[1:-1]:
-    total += int(json.load(open(path)).get("max_seconds", 240))
-print(total)
-' "$@")}"
-
 mkdir -p "$out_dir"
 out_abs="$(cd "$out_dir" && pwd)"
 
@@ -114,30 +101,10 @@ gpid=""
 trap '[ -z "$gpid" ] || kill "$gpid" 2>/dev/null || true; rm -rf "$tmp"' EXIT
 trap 'exit 130' INT TERM
 
-# Resolve shot file(s) to absolute paths; merge into a single batch if >1.
-if [ "$shot_count" -eq 1 ]; then
-	shot_in="$1"
-	case "$shot_in" in
-		/*) shot_abs="$shot_in" ;;
-		*) shot_abs="$(cd "$(dirname "$shot_in")" && pwd)/$(basename "$shot_in")" ;;
-	esac
-	[ -f "$shot_abs" ] || { echo "shoot.sh: shot file not found: $shot_in" >&2; exit 1; }
-else
-	# Build temporary batch JSON so Godot launches once for all shots.
-	merged="$tmp/batch.json"
-	DUSK_MERGE_OUT="$merged" "$py" -c '
-import os, subprocess, sys
-out = os.environ["DUSK_MERGE_OUT"]
-helper = sys.argv[1]
-inputs = [os.path.abspath(p) for p in sys.argv[2:-1]]
-for p in inputs:
-    if not os.path.isfile(p):
-        sys.stderr.write(f"shoot.sh: shot file not found: {p}\n")
-        sys.exit(1)
-sys.exit(subprocess.call([sys.executable, helper, "merge", out, *inputs]))
-' "$repo/tools/lib/shoot_helper.py" "$@"
-	shot_abs="$merged"
-fi
+shot_abs="$tmp/batch.json"
+seconds="$("$py" "$repo/tools/lib/shoot_helper.py" merge "$shot_abs" "$@")"
+max_s="${SHOOT_MAX_SECONDS:-$seconds}"
+if [ -n "$start" ]; then start="--dev-${start#--}"; fi
 
 movie="$tmp/movie.avi"
 report="$tmp/report.json"

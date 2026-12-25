@@ -1,5 +1,21 @@
-# Shared by tools/dev.sh and tools/prologue_maps.sh. Sourced, not run.
-#
+# Shared by dev, prologue and export scripts. Run from the repository root.
+# Game.MAPS and Game.VISITS together name every generated town scene.
+dusk_check_maps() {
+	maps="$(sed -nE '/^const (MAPS|VISITS) := \{/,/^}/s@.*"res://(maps/[^"]+\.tscn)".*@game/\1@p' game/autoload/game.gd)" || return 1
+	[ -n "$maps" ] || return 1
+	for map in $maps; do
+		[ -s "$map" ] || { echo "Missing $map" >&2; return 1; }
+	done
+}
+
+dusk_map_inputs() {
+	shasum -a 256 game/world/harbour_layout.gd game/tools/build_harbour.gd \
+		game/world/world_scale.gd game/tools/harbour_architecture.gd \
+		game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd \
+		game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd \
+		game/tools/build_cannery.gd game/tools/build_paper.gd
+}
+
 # Godot gives every node a new random unique_id each time a scene is saved,
 # and writes "shader_parameter/x = null" for uniforms left at their default
 # depending on how the material was built. Neither changes the map. These

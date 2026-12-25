@@ -109,7 +109,7 @@ func _report() -> int:
 	if why != "":
 		_explain(why)
 		return 0
-	_print_table(_simulate(players, rng_seed), before, sets)
+	_print_table(_simulate(players, rng_seed), before, sets, "planner" in players)
 	return 0
 
 
@@ -437,8 +437,9 @@ func _casual_rook(r: BattleRules) -> void:
 
 # Reports -------------------------------------------------------------------
 
-func _print_table(now: Dictionary, before: Dictionary, sets: PackedStringArray) -> void:
-	print("%s, %d playthroughs per row" % [route.get("name", "Route"), runs])
+func _print_table(now: Dictionary, before: Dictionary, sets: PackedStringArray, planner: bool) -> void:
+	var cap := ", %d for the planner" % PLANNER_RUNS if planner and runs > PLANNER_RUNS else ""
+	print("%s, %d playthroughs per row%s" % [route.get("name", "Route"), runs, cap])
 	if not before.is_empty():
 		print("Trying %s. Brackets show the change from the game as it is." % ", ".join(sets))
 	print("First try: fights won (or befriended) the first time. The rest describe wins, before the")

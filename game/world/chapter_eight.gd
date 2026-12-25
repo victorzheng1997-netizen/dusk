@@ -104,6 +104,18 @@ static func scene_for(map: String, label: String) -> String:
 	return ""
 
 
+static func evening_sun(stage: Node3D) -> void:
+	var sun := DirectionalLight3D.new()
+	sun.name = "LastLight"
+	sun.rotation_degrees = Vector3(-22, -55, 0)
+	sun.light_color = Color("ffb561")
+	sun.light_energy = 2.55
+	sun.set_meta("preset_shadow", true)
+	sun.shadow_enabled = Game.options.graphics != "low"
+	sun.directional_shadow_max_distance = 38.0
+	stage.add_child(sun)
+
+
 ## The quay and water store their lamp reflections separately from the lights.
 ## Keep the change local to this visit, including when the player skips the walk.
 static func _unlit_west_lamp(room: Harbour, stage: Node3D) -> void:
@@ -142,15 +154,7 @@ static func setup(room: Harbour) -> void:
 			# lamp with the rest of the evening scenery when Home closes.
 			var stage := Stage._ensure_stage(room)
 			_unlit_west_lamp(room, stage)
-			var sun := DirectionalLight3D.new()
-			sun.name = "LastLight"
-			sun.rotation_degrees = Vector3(-22, -55, 0)
-			sun.light_color = Color("ffb561")
-			sun.light_energy = 2.55
-			sun.set_meta("preset_shadow", true)
-			sun.shadow_enabled = Game.options.graphics != "low"
-			sun.directional_shadow_max_distance = 38.0
-			stage.add_child(sun)
+			evening_sun(stage)
 		if s.has_flag("home_memorial"):
 			Stage._prop(Stage._ensure_stage(room), "Bench", "bench", BENCH)
 		match next.get("scene", ""):

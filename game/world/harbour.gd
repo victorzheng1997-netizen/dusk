@@ -311,18 +311,27 @@ func _restore_rook() -> void:
 	if not at.is_finite():
 		push_warning("saved position %s is no good, using the spawn" % state.position)
 		return
-	rook.global_position = at
 	rook.face_direction(state.facing)
-	rook.reset_physics_interpolation()
 	# Her own place beside Rook, else in front or behind (the pier is narrow).
 	# Rook's own spot always has room for her.
-	wick.global_position = at
+	var offset := Vector3.ZERO
 	for side in [Vector3.LEFT, Vector3.RIGHT, Vector3.BACK, Vector3.FORWARD]:
 		var spot := _footing(wick, at + side * wick.idle_gap)
 		if spot.is_finite() and absf(spot.y - at.y) < 0.7:
-			wick.global_position = spot
+			offset = spot - at
 			break
 	wick.face_direction(state.facing)
+	put_rook(at, offset)
+
+
+## Place both walkers and cut straight to the walking camera.
+func put_rook(at: Vector3, wick_offset := Vector3.LEFT) -> void:
+	rook.velocity = Vector3.ZERO
+	rook.global_position = at
+	rook.reset_physics_interpolation()
+	wick.velocity = Vector3.ZERO
+	wick.global_position = at + wick_offset
+	(wick as Follower)._trail.clear()
 	wick.reset_physics_interpolation()
 	rig.global_position = rig._goal()
 	rig.reset_physics_interpolation()

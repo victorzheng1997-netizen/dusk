@@ -137,7 +137,6 @@ var _view_key := ""
 var _map: Harbour
 var _title: Node
 var _rook: Walker
-var _wick: Walker
 var _rig: CameraRig
 var _vp: RID
 var _res_i := 0
@@ -353,7 +352,6 @@ func _clear_view() -> void:
 		_map.free()
 		_map = null
 	_rook = null
-	_wick = null
 	_rig = null
 	_cam = null
 	_view_key = ""
@@ -366,7 +364,6 @@ func _load_map_view(id: String, key: String) -> void:
 	_sv.add_child(_map)
 	_rook = _map.get_node("Rook")
 	_rook.player_controlled = false
-	_wick = _map.get_node("Wick")
 	_rig = _map.get_node("CameraRig")
 	_cam = _rig.get_node("Camera")
 	_view_key = key
@@ -377,34 +374,15 @@ func _load_battle_view(spec: Dictionary) -> void:
 	var key := "battle:%s:%s" % [spec.map, spec.battle]
 	_load_map_view(spec.map, key)
 	var stage := _map.get_node("BattleStage") as BattleStage
-	var arena: Dictionary = HarbourLayout.ARENAS[spec.battle]
-	var centre: Vector3 = arena.centre
-	var left := centre - Vector3.RIGHT * float(arena.spread)
-	var right := centre + Vector3.RIGHT * float(arena.spread)
-	for actor in [_rook, _wick]:
-		actor.set_physics_process(false)
-		actor.velocity = Vector3.ZERO
-	_wick.hide()
-	var fx := BattleEffects.new()
-	stage.add_child(fx)
-	var friend_list: Array = spec.get("friends", [spec.get("player", "wick")])
-	var foe_list: Array = spec.get("foes", [spec.get("foe", "tinclaw")])
-	var friends: Array[BattleFighter] = []
-	for i in friend_list.size():
-		var at: Vector3 = centre + (BattleStage.FRIENDS[i] if friend_list.size() > 1 else Vector3.RIGHT * -float(arena.spread))
-		var f := stage._spawn("p%d" % i, friend_list[i], false, at)
-		f.set_physics_process(true)
-		friends.append(f)
-	var foes: Array[BattleFighter] = []
-	for i in foe_list.size():
-		var at: Vector3 = centre + (BattleStage.FOES[i] if foe_list.size() > 1 else Vector3.RIGHT * float(arena.spread))
-		var f := stage._spawn("e%d" % i, foe_list[i], true, at)
-		f.set_physics_process(true)
-		foes.append(f)
-	var p0 := friends[0]
-	var p1 := friends[1] if friends.size() > 1 else p0
-	var e0 := foes[0]
-	var e1 := foes[1] if foes.size() > 1 else e0
+	stage.enter(spec.battle, {"p0": spec.friends[0], "p1": spec.friends[1]},
+		{"e0": spec.foes[0], "e1": spec.foes[1]})
+	_rig._swing_tween.custom_step(CameraRig.SWING_TIME)
+	_rig.reset_physics_interpolation()
+	var fx := stage._fx
+	var p0: BattleFighter = stage.fighters.p0
+	var p1: BattleFighter = stage.fighters.p1
+	var e0: BattleFighter = stage.fighters.e0
+	var e1: BattleFighter = stage.fighters.e1
 	if spec.name == "battle_quay":
 		# Cycle fire, water and wind staging + Max water/wet-stone wakes.
 		var volley := fx.create_tween().set_loops()
@@ -423,12 +401,11 @@ func _load_battle_view(spec: Dictionary) -> void:
 		volley.tween_interval(0.10)
 		volley.tween_callback(fx.gather.bind(p1, "squall", 0.18))
 		volley.tween_interval(0.18)
-		volley.tween_callback(fx.launch.bind(p1, e0, "squall", 0.36, foes))
+		volley.tween_callback(fx.launch.bind(p1, e0, "squall", 0.36, [e0, e1]))
 		volley.tween_interval(0.36)
 		volley.tween_callback(func():
 			fx.impact(e0, "squall", 0.75)
-			if e1 != e0:
-				fx.impact(e1, "squall", 0.75)
+			fx.impact(e1, "squall", 0.75)
 		)
 		volley.tween_interval(0.15)
 	elif spec.name == "battle_ring":
@@ -446,61 +423,24 @@ func _load_battle_view(spec: Dictionary) -> void:
 		volley.tween_interval(0.22)
 		volley.tween_callback(func():
 			fx.eclipse(0.20, 0.46, 0.58)
-			fx.launch(e0, p0, "toll", 0.46, friends)
+			fx.launch(e0, p0, "toll", 0.46, [p0, p1])
 		)
 		volley.tween_interval(0.46)
 		volley.tween_callback(func():
 			fx.impact(p0, "toll", 0.75)
-			if p1 != p0:
-				fx.impact(p1, "toll", 0.75)
+			fx.impact(p1, "toll", 0.75)
 		)
 		volley.tween_interval(0.20)
-	var fill := _rook.get_node("Fill") as OmniLight3D
-	fill.light_energy = 4.4
-	fill.omni_range = 8.0
-	fill.position.x = float(arena.spread) + float(arena.rook_back)
-	_rook.global_position = left - Vector3.RIGHT * float(arena.rook_back)
-	_rook.face_toward(left)
-	_rook.reset_physics_interpolation()
-	# Match CameraRig.frame_battle final pose without waiting on an 0.8 s tween.
-	_rig._framing = true
-	var aim := centre + Vector3.UP * 0.47
-	var p := deg_to_rad(14.0)
-	var radius := 16.0
-	_rig.global_position = aim
-	_cam.position = Vector3(0.0, sin(p), cos(p)) * radius
-	_cam.rotation = Vector3(-p, 0.0, 0.0)
-	_cam.fov = CameraRig.BATTLE_FOV
-	var attrs := _cam.attributes as CameraAttributesPractical
-	if attrs:
-		attrs.dof_blur_far_distance = radius + 0.55
-		attrs.dof_blur_far_transition = 3.0
-		attrs.dof_blur_near_distance = radius * 0.6875
-	_rig.reset_physics_interpolation()
 
 
 func _load_last_light_view() -> void:
 	_load_map_view("harbour", "last_light")
 	var stage := CostStage._ensure_stage(_map)
 	ChapterEight._unlit_west_lamp(_map, stage)
-	var sun := DirectionalLight3D.new()
-	sun.name = "LastLight"
-	sun.rotation_degrees = Vector3(-22, -55, 0)
-	sun.light_color = Color("ffb561")
-	sun.light_energy = 2.55
-	sun.set_meta("preset_shadow", true)
-	sun.shadow_enabled = Game.options.graphics != "low"
-	sun.directional_shadow_max_distance = 38.0
-	stage.add_child(sun)
+	ChapterEight.evening_sun(stage)
 	CostStage._prop(stage, "Bench", "bench", ChapterEight.BENCH)
 	var p: Vector3 = ChapterEight.BENCH + Vector3(0.7, 0.0, 0.45)
-	for w in [_rook, _wick]:
-		w.velocity = Vector3.ZERO
-		w.global_position = p + (Vector3(1.1, 0, 0.15) if w == _wick else Vector3.ZERO)
-		w.reset_physics_interpolation()
-	(_wick as Follower)._trail.clear()
-	_rig.global_position = _rig._goal()
-	_rig.reset_physics_interpolation()
+	_map.put_rook(p, Vector3(1.1, 0, 0.15))
 	GraphicsQuality.apply(_map, graphics)
 
 
@@ -583,14 +523,7 @@ func _next_station() -> void:
 		if _view_key != "map:" + map_id:
 			_load_map_view(map_id, "map:" + map_id)
 		_set_rain(bool(spec.get("rain", false)))
-		var p: Vector3 = spec.pos
-		for w in [_rook, _wick]:
-			w.velocity = Vector3.ZERO
-			w.global_position = p + (Vector3(-1, 0, 0) if w == _wick else Vector3.ZERO)
-			w.reset_physics_interpolation()
-		(_wick as Follower)._trail.clear()
-		_rig.global_position = _rig._goal()
-		_rig.reset_physics_interpolation()
+		_map.put_rook(spec.pos)
 		if kind == "walk":
 			_walking = true
 			_walk_dir = 1.0

@@ -11,7 +11,7 @@
 		{"press": "cancel"}, {"wait": 0.4}, {"still": "back_at_the_choice"},
 		{"choose": 0, "beat": 0.5}, {"talk": true}, {"wait": 0.5},
 		{"press": "pause"}, {"wait": 0.5}, {"still": "pause"},
-		{"press": "move_up", "repeat": 3}, {"press": "confirm"}, {"wait": 0.5}, {"still": "options"},
+		{"press": "move_up", "repeat": 4}, {"press": "confirm"}, {"wait": 0.5}, {"still": "options"},
 		{"press": "cancel"}, {"press": "cancel"}, {"wait": 0.3},
 		{"press": "case_file"}, {"wait": 0.5}, {"still": "case_file"},
 		{"controls": "keys"}, {"wait": 0.4}, {"still": "case_file_keys"}, {"press": "cancel"}, {"wait": 0.3}

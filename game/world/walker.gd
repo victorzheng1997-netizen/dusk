@@ -27,7 +27,7 @@ var facing := "down"
 ## The true facing as a unit vector (8-way from input); `facing` is the
 ## 4-way sprite name derived from it. Talking and examining use this.
 var facing_vec := Vector2(0, 1)
-## When set to a Vector2, replaces keyboard input (tests, dev walks).
+## When set to a Vector2, replaces keyboard input (tests, shot lists).
 var input_override = null
 var running := false
 ## A held story pose (Wick's "alert", "sniff"...), cleared when they move.
@@ -46,7 +46,6 @@ var _lighting: ShaderMaterial
 var _frames := {}
 var _walk_time := 0.0
 var _walk_frame := -1  # Idle or a held pose.
-var _script_steps := []
 ## Walking on a controller's stick, at any angle.
 var _on_stick := false
 ## Whether a dialogue or menu held the player last tick.
@@ -63,10 +62,6 @@ func _ready() -> void:
 	_lighting.shader = STILL
 	_sprite.material_override = _lighting
 	add_child(_sprite)
-	if OS.is_debug_build() and player_controlled:
-		for a in OS.get_cmdline_user_args():
-			if a.begins_with("--dev-walk="):
-				_script_steps = parse_walk(a.substr(11))
 
 
 ## Wick's pale hair tips wash out to grey, so the fur is tinted back to the
@@ -95,19 +90,6 @@ static func actor_material(tex: Texture2D, candle: bool) -> ShaderMaterial:
 		mat.set_shader_parameter("coat", wick_coat(tex.resource_path))
 	mat.set_shader_parameter("tex", tex)
 	return mat
-
-
-## "R40,D20" -> [[Vector2(1,0), 40], [Vector2(0,1), 20]]. Letters U D L R,
-## with C for standing still; counts are physics ticks.
-static func parse_walk(spec: String) -> Array:
-	var out := []
-	var dirs := {"U": Vector2(0, -1), "D": Vector2(0, 1), "L": Vector2(-1, 0), "R": Vector2(1, 0), "C": Vector2.ZERO}
-	for part in spec.split(",", false):
-		var p := part.strip_edges()
-		if p.length() < 2 or not dirs.has(p[0]) or not p.substr(1).is_valid_int():
-			return []
-		out.append([dirs[p[0]], int(p.substr(1))])
-	return out
 
 
 func _physics_process(delta: float) -> void:
@@ -147,12 +129,6 @@ func _read_input() -> Vector2:
 	_on_stick = false
 	if input_override != null:
 		return (input_override as Vector2).limit_length(1.0)
-	if not _script_steps.is_empty():
-		var step: Array = _script_steps[0]
-		step[1] -= 1
-		if step[1] <= 0:
-			_script_steps.pop_front()
-		return step[0]
 	if not player_controlled or _game_busy():
 		return Vector2.ZERO
 	running = Input.is_action_pressed("run")

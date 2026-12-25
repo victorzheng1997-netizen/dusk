@@ -59,7 +59,7 @@ if grep -q 'SCRIPT ERROR:\|^ERROR:' "$tmp/godot.log"; then
 	exit 1
 fi
 [ -s "$tmp/movie.avi" ] || { echo "capture.sh: no movie written" >&2; tail -5 "$tmp/godot.log" >&2; exit 1; }
-"$ff" -y -loglevel error -i "$tmp/movie.avi" -t "$duration" -c:a aac -b:a 192k -c:v libx264 -pix_fmt yuv420p -crf 20 -preset fast -movflags +faststart "$out_abs"
+"$ff" -y -loglevel error -i "$tmp/movie.avi" -t "$duration" -c:a aac -b:a 192k -vf scale=in_range=full:out_range=limited -color_range tv -c:v libx264 -pix_fmt yuv420p -crf 20 -preset fast -movflags +faststart "$out_abs"
 base="${out_abs%.mp4}"
 for s in $(echo "$stills" | tr ',' ' '); do
 	"$ff" -y -loglevel error -i "$tmp/movie.avi" -vf "select=eq(n\\,$s)" -frames:v 1 "${base}_$s.png"

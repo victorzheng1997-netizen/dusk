@@ -53,7 +53,7 @@ fi
 # Print dependency paths (one per line) for a given room.
 # Keep shared builder scripts in sync with game/tools/build_prologue_maps.gd.
 room_deps() {
-	printf '%s\n' game/tools/build_prologue_maps.gd game/tools/build_harbour.gd game/world/world_scale.gd
+	printf '%s\n' game/tools/build_prologue_maps.gd game/tools/build_harbour.gd game/world/harbour_layout.gd game/world/world_scale.gd
 	case "$1" in
 		laundry|flat) printf '%s\n' game/tools/build_interior.gd ;;
 	esac

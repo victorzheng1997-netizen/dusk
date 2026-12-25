@@ -25,7 +25,7 @@ def main():
         solid(f"{root}/textures/grass.png", (128, 128), (1, 2, 3))          # off palette
         solid(f"{root}/textures/rock.png", (64, 64), (0x2C, 0x2C, 0x3E))  # wrong size
         solid(f"{root}/facades/inn_front_glow.png", (640, 384), (0, 0, 0))  # black allowed in glow
-        solid(f"{root}/placeholder/x.png", (7, 7), (1, 2, 3))             # skipped
+        solid(f"{root}/placeholder/x.png", (7, 7), (1, 2, 3))
         solid(f"{root}/battle/wick/attack.png", (128, 128), (0x2C, 0x2C, 0x3E))
         os.makedirs(f"{root}/battle/effects")
         Image.new("RGBA", (68, 40), (0x2C, 0x2C, 0x3E, 128)).save(f"{root}/battle/effects/fire.png")
@@ -42,7 +42,7 @@ def main():
             ("textures/rock.png" in out and "size" in out, "names wrong size"),
             ("cobbles" not in out, "good file not named"),
             ("inn_front_glow" not in out, "black glow allowed"),
-            ("placeholder" not in out, "placeholder skipped"),
+            ("unexpected placeholder/x.png" in out, "unknown folder reported"),
             ("battle/wick/attack.png: empty or off" in out, "checks battle feet"),
             ("battle/effects/fire.png: art must" in out, "rejects translucent battle effects"),
         ]
