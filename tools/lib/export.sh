@@ -1,15 +1,14 @@
 # Shared by tools/export_mac.sh and tools/export_windows.sh, which set $me,
 # $repo, $py, $build and $stage, and define die().
 
+. "$repo/tools/lib/maps.sh"
+
 # Stops if a map is older than the script that makes it, then imports.
 ready_to_export() {
-	# The map is generated, so don't ship one older than its layout.
-	for map in harbour cottage bedroom churchyard chapel inn inn_room marsh cannery office records kennels marsh_road marsh_pen feed_room kit_home; do
-		[ -s "game/maps/$map.tscn" ] || die "Missing $map map (run tools/dev.sh first)"
-	done
+	dusk_check_maps || die "Run tools/dev.sh to rebuild missing maps"
 	tools/prologue_maps.sh --check || die "Run tools/dev.sh to refresh prologue maps"
 	stamp="game/.godot/harbour_build.sha256"
-	if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$(shasum -a 256 game/world/harbour_layout.gd game/tools/build_harbour.gd game/world/world_scale.gd game/tools/harbour_architecture.gd game/tools/build_cottage.gd game/tools/build_chapel.gd game/tools/build_interior.gd game/tools/build_inn.gd game/tools/build_marsh.gd game/world/marsh_layout.gd game/tools/build_cannery.gd game/tools/build_paper.gd)" ]; then
+	if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$(dusk_map_inputs)" ]; then
 		die "harbour.tscn is out of date (run tools/dev.sh first)"
 	fi
 
