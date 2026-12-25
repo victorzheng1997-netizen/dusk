@@ -118,7 +118,7 @@ static func scene_for(map: String, label: String) -> String:
 		if map == "marsh" and label == "tide_staff":
 			return "missing_copy"
 		if label == "wick_idle":
-			return "missing_walk" if s.has_flag(MP.DONE) else "missing_homeward"
+			return "missing_homeward"
 	if label == "missing_guide" and next.get("map") == map:
 		return next.scene
 	if map == "records" and label == "paper_sam" and next.get("map") == map:

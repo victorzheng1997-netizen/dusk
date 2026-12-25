@@ -42,10 +42,6 @@ static func destination(s: GameStateData) -> Dictionary:
 	return {"map": "kennels", "scene": "paper_kit", "goal": "Meet Kit at the kennels to make the call after tea."}
 
 
-static func arrive(_room: Harbour) -> bool:
-	return false
-
-
 static func scene_for(map: String, label: String) -> String:
 	var s := Game.state
 	if not s.has_flag("trust_signed"):

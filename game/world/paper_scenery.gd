@@ -270,7 +270,7 @@ func _channel(center: Vector3, size: Vector2) -> void:
 	scenery.add_child(surface)
 
 
-func _interior(width: float, depth: float, wall: String, color: String, exit_x := 0.0) -> void:
+func _interior(width: float, depth: float, wall: String, color: String) -> void:
 	var far := -depth/2
 	var near := depth/2
 	_box(Vector3(0,-0.21,0),Vector3(width,0.42,depth),"planks_quiet","d0ae8b").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -282,7 +282,7 @@ func _interior(width: float, depth: float, wall: String, color: String, exit_x :
 			_box(Vector3(edge,y,0),Vector3(0.16,0.15,depth),"planks","855e4b")
 		for z in [far+0.1,0,near-0.2]:
 			_box(Vector3(edge,1.85,z),Vector3(0.23,3.7,0.24),"planks","694539")
-		var jamb: float = exit_x + side*1.14
+		var jamb: float = side*1.14
 		_box(Vector3((edge+jamb)/2,0.22,near),Vector3(absf(edge-jamb),0.44,0.3),"planks","673f36")
 		_box(Vector3(jamb,0.42,near),Vector3(0.24,0.84,0.28),"planks","563839")
 		_box(Vector3(jamb,0.85,near),Vector3(0.32,0.19,0.35),"planks","a57d4a")
@@ -290,9 +290,9 @@ func _interior(width: float, depth: float, wall: String, color: String, exit_x :
 		_box(Vector3(0,y,far),Vector3(width,0.14,0.2),"planks","895641")
 	for i in 5:
 		_box(Vector3(width*(i-2)/4,1.92,far+0.04),Vector3(0.2,3.84,0.24),"planks","734637")
-	_floor_art("props/cottage_mat",exit_x,near-0.54)
-	_box(Vector3(exit_x,-0.08,near+0.33),Vector3(2.25,0.16,0.7),"step_tread","cdb88a")
-	_light(Vector3(exit_x,1.3,near+0.23),"ffe1aa",2.3,4.3)
+	_floor_art("props/cottage_mat",0,near-0.54)
+	_box(Vector3(0,-0.08,near+0.33),Vector3(2.25,0.16,0.7),"step_tread","cdb88a")
+	_light(Vector3(0,1.3,near+0.23),"ffe1aa",2.3,4.3)
 
 
 func _counter(x: float, z: float, width: float) -> void:
