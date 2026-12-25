@@ -32,7 +32,7 @@ const BUST := 148.0
 const COLUMN := 152.0
 const NOTES := 356.0
 const ROW := 19.0
-const ROWS := 6
+const ROWS := 7
 const LATER := 0.72         # how big the second of two next moves is
 const TAB := 20.0           # between names
 const LAST_TABS := 384.0    # End turn and Leave stand apart from them
@@ -252,7 +252,7 @@ func resists(id: String) -> Array:
 
 
 func _met(id: String, list: String) -> Array:
-	return TypeChart.met(rules.units[id].c, list, int(_battle.get("chapter", 1)))
+	return TypeChart.met(rules.units[id].c, list, Game.state.chapter())
 
 
 func _state_of(id: String, u: Dictionary) -> String:
@@ -643,9 +643,9 @@ func _draw_menu() -> void:
 	_show_face(false, "")
 	var here := _replacing or _who in todo
 	var listed := _listed()
-	# Six have to sit a little closer.
+	# Six have to sit a little closer, and seven closer still.
 	var count := maxi(_targets.size() if listed else _list.size(), 1)
-	var gap := ROW if count < 6 else 16.4
+	var gap: float = {6: 16.4, 7: 14.2}.get(count, ROW)
 	# Larger words need the rows further apart, as long as there are few enough.
 	var points := 15
 	if Tv.on():
@@ -1077,7 +1077,8 @@ func _place_arrow() -> void:
 	if not _pointer.visible:
 		_marked = Vector2.INF
 		return
-	var to := _over_head(_targets[_aim] if _aiming else _who)
+	# A move for everyone or for themselves has nobody to point at.
+	var to := _over_head(_targets[_aim] if _aiming and _plates.has(_targets[_aim]) else _who)
 	_marked = to if _marked == Vector2.INF else _marked.lerp(to, 1.0 - exp(-20.0 * get_process_delta_time()))
 	var bob := 2 * sin(Time.get_ticks_msec() * 0.006) - 2
 	_pointer.position = (_marked + Vector2(-7, bob - _pointer.size.y)).max(Vector2(0, 1)).round()

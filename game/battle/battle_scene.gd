@@ -533,7 +533,8 @@ func _rook(e: Dictionary) -> void:
 	stage.encourage(ROOK_POSE[e.id], on, tint, e.id == "patch")
 	hud.refresh(e.now)
 	if e.id == "patch":
-		hud.pop(on, "+%d" % e.amount, BattleHud.GOLD)
+		# A friend in reserve isn't standing anywhere, so it goes over Rook.
+		hud.pop(on if stage.fighters.has(on) else "rook", "+%d" % e.amount, BattleHud.GOLD)
 	await hud.hold(0.9)
 	if e.id == "read" and _battle.has("hint"):
 		await hud.say(_battle.hint, on, "", 1.8)

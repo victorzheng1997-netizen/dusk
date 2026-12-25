@@ -159,7 +159,7 @@
     "spar": true, "arena": "spar"
   },
   "west_road_wall": {
-    "withdraw": true, "chapter": 3,
+    "withdraw": true,
     "enemies": [
       {"species": "bellfry", "level": 15, "health": 1.85, "might": 0.9, "guard": 4, "plans": {"gust": 5, "climb": 4, "echo_chamber": 3}, "habits": ["charges_the_weaker"]},
       {"species": "cindermoor", "level": 15, "health": 1.8, "might": 0.88, "guard": 4, "plans": {"ember_flick": 5, "bramble_rush": 4, "smouldercoat": 1}}],
@@ -168,7 +168,7 @@
     "on_win": "west_road_wall_win", "on_lose": "west_road_wall_retry", "on_leave": "west_road_wall_retry"
   },
   "fire_mouse": {
-    "wild": true, "joins": false, "withdraw": true, "chapter": 4,
+    "wild": true, "joins": false, "withdraw": true,
     "enemies": [{"species": "sootmouse", "level": 15, "health": 2.4, "might": 1.2, "guard": 3,
       "plans": {"cinder_scatter": 5, "ember_flick": 3, "hold_fast": 1}, "habits": ["eases_if_left"]}],
     "friend_action": "wick",
@@ -181,12 +181,11 @@
     "on_friend": "fire_mouse_calm", "on_leave": "fire_mouse_retry"
   },
   "spar_tug": {
-    "chapter": 5,
     "enemies": [{"species": "breakwater", "health": 1.65, "might": 0.65, "guard": 4, "acts": 2, "plans": {"rime_shove": 4, "brine_spray": 2, "rime_swell": 4, "hold_fast": 1}}],
     "spar": true, "arena": "spar", "on_win": "trust_tug_win", "on_lose": "trust_tug_lose", "on_leave": "trust_tug_stop"
   },
   "quay_match_tide": {
-    "withdraw": true, "chapter": 3,
+    "withdraw": true,
     "enemies": [
       {"species": "roseshore", "level": 15, "health": 1.6, "might": 1.25, "guard": 3, "plans": {"brine_spray": 4, "shell_up": 1, "lunge": 2}},
       {"species": "tinclaw", "level": 15, "health": 1.6, "might": 1.25, "guard": 3, "plans": {"pinch": 4, "brine_spray": 4, "shell_up": 2}}],
@@ -199,7 +198,7 @@
     "on_win": "quay_match_tide_win", "on_lose": "quay_match_lose", "on_leave": "quay_match_leave"
   },
   "quay_match_hedge": {
-    "withdraw": true, "chapter": 4,
+    "withdraw": true,
     "enemies": [
       {"species": "maplebur", "level": 17, "health": 1.6, "might": 1.2, "guard": 4, "plans": {"lunge": 4, "thornbound": 2, "hold_fast": 1}},
       {"species": "reedveil", "level": 17, "health": 1.6, "might": 1.2, "guard": 4, "plans": {"gust": 4, "echo_chamber": 2, "hold_fast": 1}}],
@@ -212,7 +211,7 @@
     "on_win": "quay_match_hedge_win", "on_lose": "quay_match_lose", "on_leave": "quay_match_leave"
   },
   "quay_match_steam": {
-    "withdraw": true, "chapter": 6,
+    "withdraw": true,
     "enemies": [
       {"species": "steamussel", "level": 16, "health": 1.25, "might": 0.9, "guard": 3, "plans": {"brine_spray": 4, "scalding_jet": 3, "shell_up": 3}},
       {"species": "bellfry", "level": 16, "health": 1.25, "might": 0.9, "guard": 3, "plans": {"gust": 4, "climb": 3, "echo_chamber": 3}}],
@@ -225,7 +224,7 @@
     "on_win": "quay_match_steam_win", "on_lose": "quay_match_lose", "on_leave": "quay_match_leave"
   },
   "trust_lad": {
-    "withdraw": true, "chapter": 5,
+    "withdraw": true,
     "enemies": [
       {"species": "rivetusk", "level": 17, "health": 1.6, "might": 1.22, "acts": 2, "guard": 4, "plans": {"lunge": 4, "pry": 2, "stamp_twice": 4, "low_growl": 2}}],
     "arena": "trust_lad", "opponent": "lad", "bust": "lad_sneer",

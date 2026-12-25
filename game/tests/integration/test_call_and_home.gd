@@ -87,7 +87,7 @@ func test_trading_places_needs_a_roof_or_a_rest():
 
 
 func test_every_kind_at_home_can_answer_the_whistle():
-	for id in ["gull", "tinclaw", "haarmoth", "kilnback", "fenlure", "cairnram", "thistlehop", "bellfry"]:
+	for id in ["gull", "tinclaw", "haarmoth", "kilnback", "fenlure", "cairnram", "thistlehop", "bellfry", "breakwater"]:
 		var r := BattleRules.create(GameData.battle("pike"), [Creature.create("wick", 12)], 3, [Creature.create(id, 12)])
 		T.ok(not r.commands("rook").filter(func(d): return d.id == "whistle")[0].ok, "costs 2")
 		r.effort = 2

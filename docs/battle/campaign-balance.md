@@ -6,6 +6,10 @@ By Claude Opus 5.5, for Vic. Simulated players, 1,000 playthroughs a row (100 fo
 
 From Chapter 2 on, a casual player who rests wins about 80 to 85% of story fights first time with the friends the story gives them, and a masher wins under half. Chapter 1 stays easy. Difficulty comes from what enemies do. Nothing here cuts the party's health.
 
+## Update, 24 December 2026
+
+A burn now lasts the same number of rounds whichever side it lands on. Before, one put on the party cost an extra round of damage. Rerun with 600 playthroughs a row. Only the foreman moved clearly: casual wins went from between 86 and 92% to between 93 and 96%, and mashers from about 50% to about 60%. Every other fight stayed within about 5 points. The foreman hasn't been retuned.
+
 ## What the tool had wrong
 
 - It never healed the party after a practice bout. The game does. Tobias's matches in Chapters 3 and 5 had been tuned around that mistake and were far easier in the game than in the reports.

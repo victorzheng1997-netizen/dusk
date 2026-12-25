@@ -11,10 +11,11 @@ func _tree() -> SceneTree:
 
 
 ## Starts a fight on the quay and waits for the first menu.
-func _open(id: String, extra := []) -> BattleScene:
+func _open(id: String, extra := [], resting := []) -> BattleScene:
 	Game.new_game()
 	Game.busy = false
 	Game.state.party.append_array(extra)
+	Game.state.resting.append_array(resting)
 	for flag in ["intro_done", "pair_lesson", "switch_hint_seen", "wild_lesson"]:
 		Game.state.set_flag(flag)
 	_h = load("res://maps/harbour.tscn").instantiate()
@@ -82,7 +83,7 @@ func test_the_whole_menu_works_from_the_keys():
 	T.eq(hud._who, "rook", "back to whoever came before")
 	await _press("move_right")
 	T.eq(hud._who, "p0")
-	T.eq(hud._rows.map(func(r): return r.label.text), ["Lunge", "Ember Flick", "Low Growl", "Black Flame", "", ""])
+	T.eq(hud._rows.map(func(r): return r.label.text), ["Lunge", "Ember Flick", "Low Growl", "Black Flame", "", "", ""])
 	T.eq(hud._type.text, "Nature")
 	await _press("move_up")
 	await _press("confirm")
@@ -357,17 +358,53 @@ func test_the_panel_shows_what_the_target_is_weak_to():
 
 func test_study_introduces_electric_then_ice():
 	var b := await _open("pike", [Creature.create("gull", 12)])
-	b.hud._battle = b.hud._battle.duplicate()
+	Game.state.set_flag("fire_started")
 	b.rules.units.e0.c = Creature.create("gull", 11)
-	b.hud._battle.chapter = 4
 	b.rules.units.e1.c = Creature.create("cairnram", 11)
 	T.eq(b.hud.weaknesses("e0"), ["Rock", "Electric"])
 	T.eq(b.hud.weaknesses("e1"), ["Nature"])
 	T.eq(b.hud.resists("e1"), ["Rock"])
-	b.hud._battle.chapter = 5
+	Game.state.set_flag("trust_callback")
 	T.eq(b.hud.weaknesses("e1"), ["Ice", "Nature"])
 	for type in ["Ice", "Electric"]:
 		T.ok(UiArt.type_icon(type) != null, type)
+	await _done(b)
+
+
+## Rook has seven things to do once somebody waits at Ada's and Two Taps opens.
+func test_every_command_has_a_row_on_screen():
+	var b := await _open("pike", [Creature.create("gull", 12)], [Creature.create("tinclaw", 12)])
+	b.rules.round_no = 2
+	for tv in [false, true]:
+		Game.options.tv_mode = tv
+		b.hud._turn_to("rook")
+		T.eq(b.hud._list.size(), 7)
+		var shown := b.hud._rows.filter(func(r): return r.label.text != "")
+		T.eq(shown.size(), 7)
+		T.ok(shown[-1].label.text.begins_with("Call") and shown[-1].bar.position.y + shown[-1].bar.size.y <= 360.0, "on screen")
+	await _done(b)
+
+
+func test_the_arrow_stays_on_whoever_picks_a_move_for_everyone():
+	var b := await _open("lad_quay", [Creature.create("gull", 12)])
+	b.hud._turn_to("p0")
+	for move in ["low_growl", "lunge"]:
+		b.hud.show_choice("p0", move, b.rules.targets("p0", move)[0])
+		b.hud._marked = Vector2.INF
+		b.hud._place_arrow()
+		T.eq(b.hud._marked, b.hud._over_head("p0" if move == "low_growl" else "e0"), move)
+	await _done(b)
+
+
+func test_patching_a_friend_in_reserve_shows_over_rook():
+	var b := await _open("lad_quay", [Creature.create("gull", 12), Creature.create("tinclaw", 12)])
+	b.hud.text_time = 1.0
+	var at := [Vector2.ZERO]
+	b.hud.child_entered_tree.connect(func(n): if n is Label: at[0] = n)
+	b._rook({"id": "patch", "target": "p2", "revived": false, "amount": 18, "now": b.rules.now()})
+	T.ok(at[0] is Label and at[0].text == "+18", "the number")
+	T.ok(absf(at[0].position.x + 80 - _h.stage.over("rook").x) < 1.0, "over Rook")
+	b.hud.text_time = 0.0
 	await _done(b)
 
 

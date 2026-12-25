@@ -619,6 +619,7 @@ func _rook(id: String, target: String, ev: Array) -> void:
 			tapped = true
 			e.cleared = units[target].status
 			units[target].status = ""
+			units[target].exposed = 0
 			if acted.has(target):
 				acted.erase(target)
 			else:
@@ -673,7 +674,7 @@ func _best_for(u: Unit, move: String) -> Array:
 	var m := GameData.move(move)
 	if m.get("all", false):
 		return foes()
-	if m.has("team") or m.get("self", "") != "":
+	if m.has("team") or (m.category == "status" and m.get("self", "") != ""):
 		return []
 	var best: Unit = null
 	var most := -1.0
@@ -1008,7 +1009,7 @@ func lands_on(p: Dictionary) -> String:
 
 func _tick(ev: Array) -> void:
 	for u: Unit in foes() + friends():
-		if u.status == "Burned":
+		if u.status == "Burned" and not u.fresh:
 			var n := maxi(1, roundi(u.top * BURN_SHARE))
 			u.hp = maxi(u.hp - n, 0)
 			if not _quiet:

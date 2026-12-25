@@ -28,7 +28,6 @@ func _swelling(more := {}) -> BattleRules:
 func test_spar_data():
 	var b: Dictionary = GameData.battle("spar_tug")
 	T.ok(b.spar)
-	T.eq(int(b.chapter), 5, "Chapter 5 unlocks Ice in Study")
 	T.ok(HarbourLayout.ARENAS.has(b.arena), "an arena that exists")
 	T.eq([b.on_win, b.on_lose, b.on_leave], ["trust_tug_win", "trust_tug_lose", "trust_tug_stop"])
 	T.eq(b.enemies.size(), 1)

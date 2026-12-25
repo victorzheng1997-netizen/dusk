@@ -326,6 +326,20 @@ func test_burn_ticks_and_flares_once():
 	T.eq(_of(r.end_round(), "burn").size(), 1)
 
 
+## Whoever starts it, it hurts at the end of three rounds.
+func test_a_burn_lasts_three_rounds_on_either_side():
+	for on in ["p0", "e1"]:
+		var r := _rules()
+		var from: String = "e1" if on == "p0" else "p0"
+		r._afflict(r.units[from], r.units[on], "Burned", [])
+		for u in r.foes():
+			u.plans = []
+		T.eq([0, 1, 2, 3, 4].map(func(_i):
+			var ev := []
+			r._tick(ev)
+			return _of(ev, "burn").size()).count(1), 3, on)
+
+
 func test_a_new_condition_replaces_the_old():
 	var r := _rules()
 	r.act("p0", "ember_flick", "e1")

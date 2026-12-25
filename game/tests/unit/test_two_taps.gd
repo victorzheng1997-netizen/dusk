@@ -102,3 +102,11 @@ func test_it_costs_no_effort():
 	var before := r.effort
 	T.ok(not _taps(r.act("rook", "taps", "p0")).is_empty(), "it happened")
 	T.eq(r.effort, before)
+
+
+func test_it_ends_exposed_too():
+	var r := _rules()
+	r.end_round()
+	r.units.p0.exposed = 2
+	r.act("rook", "taps", "p0")
+	T.eq(r.units.p0.exposed, 0)
