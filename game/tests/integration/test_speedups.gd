@@ -38,7 +38,6 @@ func test_walkers_wear_it():
 	var w := Walker.new()
 	Engine.get_main_loop().root.add_child(w)
 	T.eq(w._lighting.shader, Walker.STILL)
-	w.recast()
 	w.free()
 
 

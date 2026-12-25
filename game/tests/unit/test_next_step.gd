@@ -71,13 +71,7 @@ func test_recap_follows_the_story():
 
 ## A line that waits on a flag nothing sets would never be seen.
 func test_every_rule_can_be_met():
-	var sources := ""
-	for dir in ["res://story", "res://prologue", "res://world", "res://world/places", "res://core", "res://autoload"]:
-		for f in DirAccess.get_files_at(dir):
-			if f.get_extension() in ["gd", "dlg"]:
-				sources += FileAccess.get_file_as_string(dir + "/" + f)
-	for d in GameData.deductions():
-		sources += '"%s"' % d.get("sets_flag", "")
+	var flags := T.flags_set()
 	var rules := []
 	for beat in GameData.recap():
 		rules += beat.when
@@ -91,7 +85,7 @@ func test_every_rule_can_be_met():
 			if token.begins_with("clue:"):
 				T.ok(not GameData.clue(token.trim_prefix("clue:")).is_empty(), token)
 			else:
-				T.ok(("@set " + token) in sources or ('"%s"' % token) in sources, token)
+				T.ok(flags.has(token), "nothing sets " + token)
 
 
 func test_recap_note_fits_and_leaves_when_something_opens():

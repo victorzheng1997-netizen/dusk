@@ -124,5 +124,5 @@ func test_clear_of_the_turn_arrow():
 		var tall := b.hud._remark.get_line_count() * 17.0
 		var words := Rect2(b.hud._remark.position + Vector2(64 - 60, 0), Vector2(120, tall))
 		var arrow := Rect2(b.hud._pointer.position - Vector2(0, 4), b.hud._pointer.size + Vector2(0, 4))
-		T.ok(not words.intersects(arrow), "%s: %s over %s" % [t, words, arrow])
+		T.ok(words.end.y <= arrow.position.y, "%s: %s above %s" % [t, words, arrow])
 	await _done(b)

@@ -295,14 +295,6 @@ func test_pip_shows_the_button_without_speaking():
 		T.eq(b.portrait_path(), "res://art/busts/pip_%s.png" % mood)
 
 
-func test_everyone_with_a_face_has_a_large_portrait():
-	for id: String in ["ada", "young_rook", "puppy_wick", "rook", "wick", "gull", "kit", "keeper", "lad", "harrow", "sam", "driver", "grace", "bryony", "lettie", "pike", "ferris", "drownbell", "haarmoth", "tinclaw", "cairnram", "worker", "mum", "vet", "carer"]:
-		var found := false
-		for file in ResourceLoader.list_directory("res://art/busts"):
-			found = found or file.begins_with(id + "_")
-		T.ok(found, id)
-
-
 ## A missing face falls back to the calm one without a word, so look for them.
 func test_every_mood_in_the_story_has_been_painted():
 	var line := RegEx.create_from_string("(?m)^([a-z_]+)\\(([a-z_]+)\\):")

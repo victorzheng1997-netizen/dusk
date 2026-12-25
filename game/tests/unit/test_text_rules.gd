@@ -153,11 +153,16 @@ func test_every_choice_fits_beside_the_speaker():
 	box.free()
 
 
+## Voices that are only ever heard, or that nobody has painted.
+const FACELESS := ["bakery_woman", "clerk", "deckhand", "dispatch", "family_man", "family_woman",
+	"former_driver", "foster", "foster_yard", "records_clerk", "witness"]
+
+
 func test_scripted_expressions_have_matching_portraits():
 	var nodes := Game.story
 	for label in nodes:
 		for c in nodes[label]:
-			if c.op != "line" or c.mood == "neutral":
+			if c.op != "line" or c.speaker in FACELESS:
 				continue
 			var path := DialogueBox.BUSTS % [c.speaker, c.mood]
 			T.ok(ResourceLoader.exists(path), "%s needs %s" % [label, path])

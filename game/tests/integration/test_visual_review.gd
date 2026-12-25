@@ -41,10 +41,11 @@ func test_wick_waits_in_front_of_the_boat_when_kit_is_met_from_the_right():
 
 
 func test_rook_stays_off_kit_at_the_washhouse_from_either_side():
-	for x in [-1.6, 1.9]:
+	for x in [-1.6, -0.4, 0.9, 1.9]:
 		var rig := Rig.new()
-		rig._start(["chapter_two_done", "chapter_three_done", "fire_started", "fire_notice", "fire_noise"])
+		rig._start(preload("res://tests/integration/test_kennel_visitor.gd").CHAPTER + ["fire_noise", "fire_helped"])
 		var room := await rig._enter("kennels", Vector3(x, 0, 0.2))
+		T.ok(room.find_npc("fire_mouse") != null, "the Sootmouse is in the yard")
 		var kit := room.get_node("Npcs/Kit") as Walker
 		Visitor.land_kit(room)
 		Visitor.frame(room)
@@ -77,10 +78,14 @@ func test_nobody_else_is_seen_against_a_fighter():
 	var h: Harbour = load("res://maps/harbour.tscn").instantiate()
 	(Engine.get_main_loop() as SceneTree).root.add_child(h)
 	var stage := h.stage
-	await stage.enter("spar", {"p0": "wick", "p1": "gull"}, {"e0": "cindermoor", "e1": "sootmouse"})
 	var keeper := h.find_npc("keeper") as Npc
-	keeper.global_position = stage.to_global(stage.fighters.e0.home) - Vector3(0, 0, 0.8)
-	stage._clear_the_view()
+	var both := [{"p0": "wick", "p1": "gull"}, {"e0": "cindermoor", "e1": "sootmouse"}]
+	# Once to see where they stand, then again with Tobias already there.
+	await stage.enter("spar", both[0], both[1])
+	var behind := stage.to_global(stage.fighters.e0.home) - Vector3(0, 0, 0.8)
+	await stage.exit()
+	keeper.global_position = behind
+	await stage.enter("spar", both[0], both[1])
 	await _frames(30)
 	T.ok(keeper._sprite.modulate.a < 0.01 and not keeper.get_node("Shadow").visible, "gone from behind the fighter")
 	await stage.exit()

@@ -148,10 +148,13 @@ func test_confront_says_why_and_uses_what_rook_knows():
 	b.hud._refuse(b.hud._why_not(b.hud._list[4]))
 	T.eq(b.hud._note.text, GameData.battle("pike").confront.nothing)
 	await _done(b)
-	for flag in ["pike_shift_checked", "pike_page"]:
+	for flag in ["", "pike_shift_checked", "pike_page"]:
+		Game.new_game()
 		Game.state.set_flag(flag)
-		T.ok(not (GameData.battle("pike").confront.ways as Array).filter(func(w): return DlgRunner.holds(Game.state, w.needs)).is_empty())
-		Game.state.set_flag(flag, false)
+		b = BattleScene.new()
+		b.prepare("pike")
+		T.eq(b.rules.can_confront, flag != "", "with " + flag)
+		b.free()
 
 
 func test_someone_comes_in_after_a_faint():
@@ -434,10 +437,16 @@ func test_people_speak_up_once_without_stopping_the_fight():
 
 
 func test_every_remark_fits_over_its_speaker():
-	for id in ["lad_quay", "marsh_gate", "pike", "quay_match_tide", "quay_match_hedge", "quay_match_steam", "trust_lad"]:
-		for r: Dictionary in GameData.battle(id).remarks:
+	var b := await _open("ring")
+	var font := b.hud._remark.get_theme_font("font")
+	for id: String in GameData._table("battles"):
+		for r: Dictionary in GameData.battle(id).get("remarks", []):
 			T.ok(r.when in ["start", "broken", "down", "wick_hurt", "losing"], id)
-			T.ok(r.say.length() <= 38 and r.get("reply", "").length() <= 38, r.say)
+			for said: String in [r.say, r.get("reply", "")]:
+				var rows := b.hud._in_two(said).split("\n")
+				for row in rows:
+					var wide := font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+					T.ok(wide <= b.hud._remark_wide(), "%s: %s is %d wide" % [id, row, wide])
 
 
 func test_rook_stands_and_acts_with_poses_of_their_own():

@@ -139,8 +139,7 @@ func test_prompt_floats_over_the_target_while_walking_and_clear_of_rook():
 			rig.reset_physics_interpolation()
 			h.rook.reset_physics_interpolation()
 			h.cues.update(0.1)
-			if h._interaction_target().get("label", "") != t.dlg_label:
-				continue
+			T.eq(h._interaction_target().get("label", ""), t.dlg_label, "%s %s can be used" % [id, t.trigger_id])
 			var plate: Rect2 = h.cues.plate.get_rect()
 			T.ok(h.cues.plate.visible, "%s has a prompt" % t.trigger_id)
 			T.ok(Rect2(4, 4, 632, 352).encloses(plate), "%s on screen %s" % [t.trigger_id, plate])

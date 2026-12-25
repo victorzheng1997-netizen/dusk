@@ -102,7 +102,7 @@
     "remarks": [
       {"when": "start", "say": "I've got three more stops after this."},
       {"when": "broken", "say": "Easy, lad. Get your breath."},
-      {"when": "wick_hurt", "say": "Call her off. Nobody's paying us for this."},
+      {"when": "wick_hurt", "say": "Call her off. We're not paid for this."},
       {"when": "losing", "say": "All right! I'll not sign yet.", "reply": "That's all I'm asking."}],
     "confront": {"name": "Show the dates", "note": "Takes 1 guard, and stops the driver whistling.", "nothing": "Rook has nothing to show him yet.", "ways": [
       {"needs": "dispatch_copy", "say": [["rook", "Collected yesterday. Collected again at two. Which one are you signing for?"], ["driver", "Let me see that."]]}]},
@@ -315,7 +315,7 @@
       {"when": "start", "say": "Put the books back in the cab."},
       {"when": "broken", "of": "briarhound", "say": "Up. Stay on them."},
       {"when": "broken", "of": "fenlure", "say": "Don't give ground."},
-      {"when": "losing", "say": "I kept this service running when nobody else would."}],
+      {"when": "losing", "say": "I kept it running. Nobody else would."}],
     "confront": {
       "note": "Takes 1 guard from both, and breaks Coyle's focus order.",
       "nothing": "Rook has nothing that would rattle Coyle.",

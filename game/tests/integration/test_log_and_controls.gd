@@ -88,9 +88,9 @@ func test_prompts_fit_and_name_the_right_buttons():
 func test_no_prompt_is_stuck_on_the_keyboard():
 	# Every label that names a key has to go through Controls.
 	var key := RegEx.create_from_string("\"[^\"]*(\\b[JKIL]\\b {2,}|WASD|W / S|A / D|\\bEsc\\b|J or K)[^\"]*\"|text = \"J\"")
-	for dir in ["ui", "case", "dialogue", "world", "battle", "prologue"]:
+	for dir in ["ui", "case", "dialogue", "world", "world/places", "battle", "prologue", "core", "autoload"]:
 		for file in DirAccess.get_files_at("res://" + dir):
-			if file.ends_with(".gd"):
+			if file.ends_with(".gd") and file != "buttons.gd":  # where the names come from
 				var found := key.search(FileAccess.get_file_as_string("res://%s/%s" % [dir, file]))
 				T.ok(found == null, "%s: %s" % [file, found.get_string() if found else ""])
 

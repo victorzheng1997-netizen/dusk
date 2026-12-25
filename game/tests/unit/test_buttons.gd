@@ -216,8 +216,8 @@ func test_the_page_and_prompts_fit_the_longest_names():
 		for item in ["Back", "Party", "Options"]:
 			menu._focus_item(item)
 			T.ok(Controls.width(menu._keys) <= 584, "%d: %s" % [Controls.width(menu._keys), menu._keys.text])
-		for text in ["{up_down}   Select      {left_right}   Change      {case_file}   Next section      {cancel}   Sections"]:
-			Controls.prompt(menu._keys, text)
-			T.ok(Controls.width(menu._keys) <= 584, "%d: %s" % [Controls.width(menu._keys), menu._keys.text])
+		menu._on_chosen("Options")
+		menu._enter_section(true)
+		T.ok(Controls.width(menu._keys) <= 584, "%d: %s" % [Controls.width(menu._keys), menu._keys.text])
 	Game.options.tv_mode = false
 	_done(menu)

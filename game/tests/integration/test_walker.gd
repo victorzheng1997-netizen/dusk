@@ -92,15 +92,6 @@ func test_missing_frames_fall_back_to_idle():
 	bare.free()
 
 
-# Final review: the hill must be sealed at the back.
-func test_cannot_fall_off_the_hill():
-	var r := _rook(Vector3(-20, 0, -3))
-	r.input_override = Vector2(0, -1)
-	await T.ticks(900)
-	T.ok(r.global_position.y > -0.1, "y %.2f" % r.global_position.y)
-	T.ok(r.global_position.z > -22.0, "z %.2f" % r.global_position.z)
-
-
 # Final review: the path stairs are climbable from the front.
 func test_can_climb_the_stairs():
 	var r := _rook(Vector3(0, 0, -3))

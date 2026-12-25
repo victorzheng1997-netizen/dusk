@@ -220,7 +220,7 @@ func test_chapter_select_player_takes_the_other_route():
 		if bot.stuck():
 			break
 		await bot.follow()
-		T.ok(bot.h.rook.is_on_floor() or bot.h.rook.global_position.is_finite())
+		T.ok(bot.h.rook.is_on_floor(), "chapter %d: on the ground" % n)
 		T.eq(Chapters.reached(Game.state), n, "still at the start of chapter %d" % n)
 	await _cost(false)
 	bot.finish()

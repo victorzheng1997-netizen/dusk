@@ -123,7 +123,7 @@ func test_fire_continuous_walk():
 		else:
 			room = await rig._through_door()
 		if room.dialogue.is_open():
-			await rig._play(room, ["bus"])
+			await rig._play(room, ["bus"] if room.map_id == "west_road" else [])
 	T.eq(room.map_id, "west_road")
 	T.ok(Game.state.has_flag("fire_bus"))
 	T.ok(Game.state.has_flag("fire_helped"))

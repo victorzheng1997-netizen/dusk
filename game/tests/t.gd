@@ -28,6 +28,25 @@ static func allow_errors() -> void:
 	errors_allowed = true
 
 
+## Every flag something in the game can set. Only reading one doesn't count.
+static func flags_set() -> Dictionary:
+	var out := {}
+	var setter := RegEx.create_from_string("@set (\\w+)|set_flag\\(\"(\\w+)\"\\)")
+	for dir in ["story", "prologue", "world", "world/places", "core", "autoload", "case", "battle", "ui"]:
+		for f in DirAccess.get_files_at("res://" + dir):
+			if f.get_extension() in ["gd", "dlg"]:
+				for m in setter.search_all(FileAccess.get_file_as_string("res://%s/%s" % [dir, f])):
+					out[m.get_string(1) + m.get_string(2)] = true
+	for d in GameData.deductions():
+		out[d.get("sets_flag", "")] = true
+	for id in GameData._table("battles"):
+		out[id + "_won"] = true
+	for value in (load("res://core/missing_progress.gd") as GDScript).get_script_constant_map().values():
+		if value is String:
+			out[value] = true
+	return out
+
+
 static func tree() -> SceneTree:
 	return Engine.get_main_loop() as SceneTree
 

@@ -84,18 +84,18 @@ func test_whoever_is_on_the_phone_holds_it():
 	var tree := Engine.get_main_loop() as SceneTree
 	var room := load("res://maps/kennels.tscn").instantiate() as Harbour
 	tree.root.add_child(room)
-	var desk := room.get_node_or_null("World/PaperScenery/DeskReceiver") as Sprite3D
+	var desk := room.get_node("World/PaperScenery/DeskReceiver") as Sprite3D
 	var kit := room.find_npc("paper_kit")
 	room.acting.props("kit_phone")
 	T.eq(kit._sprite.texture.resource_path.get_file(), "pose_phone.png")
-	T.ok(desk == null or not desk.visible, "off the cradle")
+	T.ok(not desk.visible, "off the cradle")
 	room.acting.props("hang")
 	T.eq(kit.pose, "")
-	T.ok(desk == null or desk.visible)
+	T.ok(desk.visible)
 	room.acting.props("rook_phone")
 	T.eq(room.rook._sprite.texture.resource_path.get_file(), "pose_phone.png")
 	room.acting.finish()
-	T.ok(room.rook.pose != "phone" and (desk == null or desk.visible), "put back when the scene ends")
+	T.ok(room.rook.pose != "phone" and desk.visible, "put back when the scene ends")
 	room.free()
 
 

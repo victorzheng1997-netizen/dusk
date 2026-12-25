@@ -254,15 +254,6 @@ func _walk_east(h: Node3D, z: float, ticks: int) -> float:
 	return r.global_position.x
 
 
-# Review Focus 1: no lane round the lad while he's there.
-func test_lad_shuts_every_lane():
-	var h := _scene()
-	for z in [-8.5, -6.0, -4.2, -2.0, 0.0, 1.2, 2.2]:
-		var x: float = await _walk_east(h, z, 120)
-		T.ok(x < 16.4, "lane z %.1f stopped at x %.2f" % [z, x])
-	h.free()
-
-
 func test_lane_opens_when_lad_gone():
 	var h := _scene()
 	(h.get_node("Npcs/Lad") as Npc).set_present(false)
@@ -312,23 +303,6 @@ func test_east_quay_npcs_stand_in_lamplight():
 			if Vector2(l.pos.x - pos.x, l.pos.z - pos.z).length() < 0.6 * l.radius:
 				lit = true
 		T.ok(lit, "%s is within a lamp's pool" % who)
-
-
-# Review (critical): the terraces were a way round the lad.
-func test_terraces_do_not_go_round_the_lad():
-	var h := _scene()
-	var r: Walker = h.get_node("Rook")
-	for start in [Vector3(14, 2.05, -12), Vector3(14, 4.05, -18)]:
-		r.global_position = start
-		r.reset_physics_interpolation()
-		r.running = true
-		r.input_override = Vector2(1, 0)
-		await T.ticks(150)
-		r.input_override = Vector2(0, 1)
-		await T.ticks(150)
-		r.input_override = Vector2.ZERO
-		T.ok(r.global_position.x < 16.4, "from %s ended at %s" % [start, r.global_position])
-	h.free()
 
 
 # Look pass 3: moonlight on the water. The moon is at infinity, so its

@@ -99,9 +99,13 @@ func test_prompts_fit_after_changing_controller():
 	var menu := PauseMenu.new()
 	T.tree().root.add_child(menu)
 	menu.open()
-	for device in [Controls.PLAYSTATION, Controls.GAMEPAD, Controls.KEYS, Controls.PLAYSTATION]:
-		Controls.use(device)
-		T.ok(Controls.width(menu._keys) <= menu._keys.size.x, "%d: %s" % [Controls.width(menu._keys), menu._keys.text])
+	for page in ["front", "options"]:
+		if page == "options":
+			menu._on_chosen("Options")
+			menu._enter_section(true)
+		for device in [Controls.PLAYSTATION, Controls.GAMEPAD, Controls.KEYS, Controls.PLAYSTATION]:
+			Controls.use(device)
+			T.ok(Controls.width(menu._keys) <= menu._keys.size.x, "%d: %s" % [Controls.width(menu._keys), menu._keys.text])
 	menu.close()
 	menu.free()
 	Controls.use(Controls.KEYS)

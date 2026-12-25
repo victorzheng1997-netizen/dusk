@@ -276,7 +276,7 @@ func test_the_slot_list_fits_the_title():
 		Controls.use(device)
 		var k: Label = t._keys
 		T.ok(k.text.contains("Back"))
-		T.ok(k.get_theme_font("font").get_string_size(k.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x <= k.size.x, k.text)
+		T.ok(Controls.width(k) <= k.size.x, k.text)
 	for row in t._menu.get_children():
 		for l in [row] + row.find_children("*", "Label", true, false):
 			var wide: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x

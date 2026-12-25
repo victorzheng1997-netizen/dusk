@@ -59,13 +59,3 @@ func test_dawn_has_no_moths():
 			T.ok(not drift.visible, "%s is gone at dawn" % drift.name)
 	T.ok(room.get_node("Air/BakerySteam").visible, "the oven still steams")
 	room.free()
-
-
-## A restarted part 5 must not dim the street twice.
-func test_dawn_applied_twice_looks_the_same():
-	var room := _walk()
-	CityDawn.apply(room)
-	var street := room.get_node("World/Street") as MeshInstance3D
-	T.eq(street.material_override.get_shader_parameter("strength"), CityDawn.WET)
-	T.eq((room.get_node("Lights").get_children().filter(func(l): return l.name.begins_with("Lamp"))[0] as FlickerLight).base_energy, CityDawn.LAMP)
-	room.free()

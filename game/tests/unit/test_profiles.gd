@@ -110,19 +110,13 @@ func test_read_marks_survive_a_save_and_old_saves_load():
 
 ## A misspelled flag would hide a note for good without anyone noticing.
 func test_every_rule_names_something_the_game_records():
-	var said := ""
-	for dir in ["res://story/", "res://prologue/", "res://core/", "res://battle/", "res://world/", "res://data/"]:
-		for f in DirAccess.get_files_at(dir):
-			if f.get_extension() in ["dlg", "gd", "json"] and f != "profiles.json":
-				said += FileAccess.get_file_as_string(dir + f)
-	for id in GameData._table("battles"):
-		said += " %s_won" % id
+	var flags := T.flags_set()
 	for rule in _rules():
 		for t in rule.split(" ", false):
 			if t.begins_with("clue:"):
 				T.ok(not GameData.clue(t.trim_prefix("clue:")).is_empty(), t)
 			else:
-				T.ok("@set %s\n" % t in said or '"%s"' % t in said or " %s " % t in said + " ", t)
+				T.ok(flags.has(t), "nothing sets " + t)
 
 
 func test_notes_read_like_the_rest_of_the_game():

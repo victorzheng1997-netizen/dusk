@@ -55,7 +55,7 @@ func _enter(id: String, at := Vector3.INF, toward := Vector2.DOWN) -> Harbour:
 func _take(options: Array, plan: Array) -> int:
 	for p in plan:
 		for i in options.size():
-			if options[i].label in ["trust_" + p, "paper_" + p, "missing_" + p, "fire_" + p, "hearing_" + p]:
+			if options[i].label in [p, "trust_" + p, "paper_" + p, "missing_" + p, "fire_" + p, "hearing_" + p]:
 				plan.erase(p)
 				return i
 	return 0
@@ -84,6 +84,7 @@ func _play(h: Harbour, plan: Array) -> int:
 			await tree.process_frame
 	for i in 3:
 		await tree.process_frame
+	T.eq(plan, [], "choices that never came up")
 	return fights
 
 

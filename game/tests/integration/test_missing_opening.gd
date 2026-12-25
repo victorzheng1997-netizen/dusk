@@ -163,7 +163,9 @@ func test_missing_trust_and_visit():
 		Game.state.map_pin = "cottage"
 		var room := await rig._enter("kennels")
 		T.ok(rig._use(room, "paper_kit"))
-		await rig._play(room, ["space", "pause"] if flags.has(MP.KIT_LIMIT_KEPT) else ["privacy", "pause"])
+		# Kit doesn't need asking again if Rook has already kept a secret.
+		var plan := ["pause"] if flags.has(MP.KIT_PRIVATE_NOTE) else ["space", "pause"] if flags.has(MP.KIT_LIMIT_KEPT) else ["privacy", "pause"]
+		await rig._play(room, plan)
 		T.eq(MP.step(Game.state), "visit")
 		T.eq(Game.state.has_flag(MP.PRIVATE_ACCOUNT), flags.has(MP.KIT_LIMIT_KEPT))
 		T.eq(Game.state.has_flag(MP.KIT_PRIVATE_NOTE), flags.has(MP.KIT_PRIVATE_NOTE))
