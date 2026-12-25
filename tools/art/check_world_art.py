@@ -270,8 +270,10 @@ CONTRACT["props"].update(
 CONTRACT["props"].update(day_window=(112, 112), wicker_basket=(80, 48), wicker_front=(80, 48))
 
 
-for who in ("sam", "driver", "worker", "deckhand", "lane", "mrs_vale"):
+for who in ("vet", "carer", "sam", "driver", "worker", "deckhand", "lane", "mrs_vale"):
     CONTRACT["chars/" + who] = {"idle_right_0": (128, 128)}
+CONTRACT["chars/barney"] = dict.fromkeys(
+    ["idle_right_0", "pose_lower", "pose_passing", "pose_reach", "pose_rest", "pose_stride"], (128, 128))
 CONTRACT["chars/worker"]["pose_carbon"] = (128, 128)
 for who in ("dispatch_clerk", "handler", "crew_member", "foreman", "coyle"):
     CONTRACT["chars/" + who] = {"idle_right_0": (128, 128)}
@@ -367,6 +369,10 @@ def main():
         required = {k for k in CONTRACT if k in parts or k.split("/")[0] in parts}
 
     problems = []
+    for directory, _, names in os.walk(a.root):
+        folder = os.path.relpath(directory, a.root).replace(os.sep, "/")
+        if folder not in CONTRACT:
+            problems.extend(f"unexpected {folder}/{name}" for name in sorted(names) if name.endswith(".png"))
     for folder, files in CONTRACT.items():
         d = os.path.join(a.root, folder)
         present = {f[:-4] for f in os.listdir(d) if f.endswith(".png")} if os.path.isdir(d) else set()

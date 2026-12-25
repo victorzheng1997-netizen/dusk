@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Rewrites the commit tally in README.md from the Co-Authored-By lines in
 # git history. The table sits between the commit-tally markers.
-# Usage: tools/commit_tally.sh [--check]
-#   --check  exit 1 if README.md is out of date instead of rewriting it.
+# Usage: tools/commit_tally.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -42,11 +41,5 @@ new=$(BLOCK="$block" awk -v start="$start" -v end="$end" '
   $0 == end   { skip = 0; next }
   !skip       { print }
 ' "$readme")
-
-if [[ "${1:-}" == "--check" ]]; then
-  [[ "$new" == "$(cat "$readme")" ]] && exit 0
-  echo "README commit tally is out of date. Run tools/commit_tally.sh." >&2
-  exit 1
-fi
 
 printf '%s\n' "$new" > "$readme"

@@ -1,5 +1,4 @@
-# Shared helper sourced by tools/*.sh to locate the project-local Python
-# and ffmpeg (tools/.venv) before falling back to PATH.
+# Prefer project Python. For ffmpeg try FFMPEG, PATH, then the project link.
 
 dusk_find_python() {
 	_repo="$1"
@@ -23,9 +22,5 @@ dusk_find_ffmpeg() {
 	if [ -x "$_repo/tools/.venv/bin/ffmpeg" ]; then
 		echo "$_repo/tools/.venv/bin/ffmpeg"
 		return 0
-	fi
-	_py="$(dusk_find_python "$_repo")"
-	if [ -n "$_py" ]; then
-		"$_py" -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())" 2>/dev/null || true
 	fi
 }
