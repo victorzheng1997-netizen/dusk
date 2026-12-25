@@ -2,9 +2,19 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
-## Unused game files | 24 December 2026
+## A big tidy, and 23 bugs | 24 December 2026
 
-Removed unused portraits, poses, frames and the Pixelify Sans font. Kept the spare scene props, close-ups and portrait inputs with the art references. Removed unreachable dialogue branches and the unused icon command. Trimmed unused Chapter 3 progress checks and the old title branch in the harbour water shader.
+Opus read the whole project looking for code, tests, art and docs nobody needs, and found 23 bugs a player could meet. Vic asked for the lot to be fixed. Astra did five cleaning jobs. Opus fixed most of the bugs, then checked and merged everything.
+
+- **Fights.** Call was hidden once Rook had seven commands. Burns lasted a round too long on the party, so the Chapter 7 foreman is now a little easier ([numbers](battle/campaign-balance.md)). Two remarks too long for their space are shorter.
+- **World.** The chain across the marsh gate shows for the first time. Rook no longer overshoots a mark when Run is held, and a lamp no longer vanishes after a very short talk.
+- **Story.** Kit, the ledger, the kennel books and two phones keep up with what has already happened. The ready-made Chapter 6 starts with Wick rested.
+- **Menus.** Briarhound, Fenlure and Rivetusk have finished Field Guide pages, with their fight pictures standing in until somebody paints them. The Party page says when friends can swap. Prompts resize with TV mode.
+- **Old saves.** Every Beta 1 and Beta 2 save still loads. Repairs for saves older than Beta 1 are gone, and so are the first short opening and the rehearsal. `--dev-part=N` starts any part of the real one.
+- **Chapters 6 and 7** share one set of stage code.
+- **Unused files.** Removed unused portraits, poses, frames and the Pixelify Sans font. Kept the spare scene props, close-ups and portrait inputs with the art references. Removed unreachable dialogue branches and the unused icon command. Trimmed unused Chapter 3 progress checks and the old title branch in the harbour water shader.
+- **Tests.** The runner now clears up after every test and fails one that checks nothing, hangs or errors late. Twelve weak tests were rewritten, and six were proven by breaking the game on purpose.
+- **Left alone.** Thirteen `@pose paper` cues look unused but still clear the close-up before them. The harbour's rain mode stays. Repeats that would save only a few lines stay too.
 
 ## Less waiting on tools | 24 December 2026
 
