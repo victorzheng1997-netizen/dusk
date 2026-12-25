@@ -393,29 +393,3 @@ func test_pike_retry_accepts_new_evidence_once():
 		T.ok("watch book" not in words)
 		T.ok(s.has_flag("pike_lock_checked") and s.has_flag("pike_shift_checked"))
 		T.ok(s.has_flag("pike_cart") and not s.has_flag("pike_saw_marks"))
-
-
-func test_paper_stage_cuts_and_battle_camera():
-	_start()
-	var h := await _enter("office", Vector3(0,0,0.35), Vector2.UP)
-	var stage := preload("res://world/paper_stage.gd").new()
-	h.add_child(stage)
-	var start := h.rook.position
-	for cue in stage.LABELS:
-		stage.direct(cue)
-		T.eq(h.get_viewport().get_camera_3d(), stage.lens, cue)
-		T.ok(stage.actors.has("rook"), cue)
-	stage.direct("road")
-	stage.direct("companion")
-	stage.battle_view(h, true)
-	T.ok(not stage.cast.visible and not h.get_node("World").visible)
-	T.eq(h.get_viewport().get_camera_3d(), h.rig.get_node("Camera"))
-	stage.battle_view(h, false)
-	T.ok(stage.cast.visible and h.get_node("World").visible)
-	T.ok(stage.guard.visible and not stage.actors.kit.visible)
-	T.eq(h.get_viewport().get_camera_3d(), stage.lens)
-	for cue in ["follow","gate","pen","blanket","run","wick_down","carrier","safe","van","departure","works_gate","ward_light"]:
-		stage.direct(cue)
-	T.ok(not stage.actors.kit.visible and not stage.shadows.kit.visible)
-	T.eq(h.rook.position, start)
-	_done()

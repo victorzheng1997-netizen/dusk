@@ -10,7 +10,7 @@ extends RefCounted
 
 const Desk := preload("res://ui/paper_trail.gd")
 const SCENERY := "res://world/paper_scenery.gd"
-const SET_PIECE := "res://world/paper_stage.gd"
+const PaperStage := preload("res://world/paper_stage.gd")
 ## Chapter 2's own maps (game/tools/build_paper.gd).
 const Visitor := preload("res://world/kennel_visitor.gd")
 const MAPS := ["records", "kennels", "marsh_road", "marsh_pen", "feed_room", "kit_home"]
@@ -46,7 +46,7 @@ const CLOVER := Vector3(3.55, 0, -6.55)
 
 var room: Harbour
 var desk: Desk
-var cinema: Node3D
+var cinema: PaperStage
 var harrow: Npc
 
 
@@ -594,16 +594,12 @@ func _mayor_leaves() -> void:
 
 
 func _cut_away(cue: String) -> void:
-	if not ResourceLoader.exists(SET_PIECE):
-		return
 	if not cinema:
-		cinema = load(SET_PIECE).new()
+		cinema = PaperStage.new()
 		cinema.name = "PaperCutAway"
 		room.add_child(cinema)
-	if cinema.has_method("cut"):
-		cinema.cut(CINEMA[cue])
-	if cinema.has_method("direct"):
-		cinema.direct(cue)
+	cinema.cut(CINEMA[cue])
+	cinema.direct(cue)
 
 
 func _end_cut_away() -> void:
