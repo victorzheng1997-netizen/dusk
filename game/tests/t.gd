@@ -28,9 +28,33 @@ static func allow_errors() -> void:
 	errors_allowed = true
 
 
+static func tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+static func ticks(n := 1) -> void:
+	for i in n:
+		await tree().physics_frame
+
+
+static func frames(n := 1) -> void:
+	for i in n:
+		await tree().process_frame
+
+
+## Taps a button, with a frame either side for whatever is listening.
+static func press(action: String) -> void:
+	await frames()
+	Input.action_press(action)
+	await frames()
+	Input.action_release(action)
+	await frames()
+
+
 static func _is_num(v) -> bool:
 	return typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT
 
 
 static func _fail(text: String) -> void:
-	failures.append("%s: %s" % [current, text.strip_edges()])
+	# One line each, because tools/test.sh shows only the lines marked FAIL.
+	failures.append("%s: %s" % [current, text.strip_edges().replace("\n", " ")])

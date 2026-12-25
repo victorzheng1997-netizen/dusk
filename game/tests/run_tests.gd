@@ -8,6 +8,11 @@ const DIRS := ["res://tests/unit", "res://tests/integration"]
 const PLAYTHROUGH := "res://tests/playthrough"
 
 var dirs: Array = DIRS.duplicate()
+## What was there before the first test.
+var _nodes: Array
+var _files: Array
+var _was := {}
+var _story: Dictionary
 const SAVE := "user://test_run_save.json"
 
 
@@ -42,6 +47,11 @@ func _run() -> void:
 	# Menus ignore input on the frame they open, and frame 0 looks like one.
 	for i in 3:
 		await process_frame
+	_nodes = root.get_children()
+	_files = _saves()
+	for key in ["save_path", "slots", "recap_due"]:
+		_was[key] = root.get_node("Game").get(key)
+	_story = root.get_node("Game").story.duplicate()
 	var passed := 0
 	var failed := 0
 	for dir in dirs:
@@ -70,8 +80,9 @@ func _run() -> void:
 				print("TIME %d %s" % [Time.get_ticks_msec() - began, name])
 				if T.checks == 0:
 					T.failures.append("%s: checks nothing" % name)
-				if inst is Node:
-					inst.queue_free()
+				# Let calls that were still running finish before closing anything.
+				await process_frame
+				_clear_away()
 				# Scenes close on the next frame, and can fail as they do. A key
 				# pressed now also counts as just pressed until the frame is over.
 				await process_frame
@@ -107,6 +118,33 @@ func _start_fresh() -> void:
 	controls.listener = Callable()
 	controls.device = controls.KEYS
 	controls.use_buttons()
+
+
+## Closes whatever the test opened, deletes its saves and puts Game back, so no
+## test has to do that itself.
+func _clear_away() -> void:
+	if current_scene:
+		current_scene.free()
+	for node in root.get_children():
+		if node not in _nodes:
+			node.free()
+	var game := root.get_node("Game")
+	for key in _was:
+		game.set(key, _was[key])
+	# A copy, because some tests swap one scene of it for their own.
+	game.story = _story.duplicate()
+	game.new_game()
+	for path in _saves():
+		if path not in _files:
+			DirAccess.remove_absolute(path)
+
+
+func _saves() -> Array:
+	var out := []
+	for dir in Array(DirAccess.get_directories_at("user://")).filter(func(d): return d.ends_with("_chapters")) + [""]:
+		for file in DirAccess.get_files_at("user://" + dir):
+			out.append("user://".path_join(dir).path_join(file))
+	return out
 
 
 ## This copy's tests, by file. Every copy works out the same deal: longest
