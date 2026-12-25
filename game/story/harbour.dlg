@@ -340,7 +340,6 @@ wick(sad): Like me at the front door.
 === gull_close
 @pose gull approach
 wick(comforting): Easy, Gull. It's me.
-@if party_full -> gull_no_room
 @pose gull hop
 gull(trusting): One wing brushes Wick's back as Gull folds it away.
 @pose rook rise
@@ -348,11 +347,6 @@ gull(trusting): One wing brushes Wick's back as Gull folds it away.
 > At the top of the steps Gull stops and looks back.
 @befriend gull 10
 @set gull_befriended
-
-# No flag here, so Gull stays on the boat and Rook can come back.
-=== gull_no_room
-gull(trusting): Gull stretches toward Wick's flame, then settles back on the boat.
-rook(wry): Four of you already. I'll come back when there's room.
 
 === gull_again
 gull(trusting): Gull shuffles closer to Wick's flame.

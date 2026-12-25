@@ -37,7 +37,7 @@ func test_choice_groups_split_by_other_lines():
 
 
 func test_commands():
-	var c := _cmds("=== a\n@set f1\n@clear f2\n@clue keepers_lamp\n@goto b\n@if f1 -> b\n@ifnot f2 -> b\n@battle lad_quay\n@befriend gull 8\n@pose wick growl\n@icon wick alert\n@end\n=== b")
+	var c := _cmds("=== a\n@set f1\n@clear f2\n@clue keepers_lamp\n@goto b\n@if f1 -> b\n@ifnot f2 -> b\n@battle lad_quay\n@befriend gull 8\n@pose wick growl\n@end\n=== b")
 	T.eq(c[0], {"op": "set", "arg": "f1"})
 	T.eq(c[1], {"op": "clear", "arg": "f2"})
 	T.eq(c[2], {"op": "clue", "arg": "keepers_lamp"})
@@ -47,8 +47,7 @@ func test_commands():
 	T.eq(c[6], {"op": "battle", "arg": "lad_quay"})
 	T.eq(c[7], {"op": "befriend", "arg": "gull", "level": 8})
 	T.eq(c[8], {"op": "pose", "arg": "wick", "value": "growl"})
-	T.eq(c[9], {"op": "icon", "arg": "wick", "value": "alert"})
-	T.eq(c[10], {"op": "end"})
+	T.eq(c[9], {"op": "end"})
 
 
 func test_unknown_command_error():

@@ -1,5 +1,5 @@
 # Chapter 5 | The People We Trust: Coyle's lad in the cannery yard.
-# Optional. Present after trust_signed until the fight is won or the chapter ends.
+# Optional. Present from trust_signed until the chapter ends.
 
 === trust_lad
 @if trust_lad_won -> trust_lad_after

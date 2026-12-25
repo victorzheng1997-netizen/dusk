@@ -63,7 +63,6 @@
     {"when": ["cost_pike"], "text": "Pike heard Coyle tell Sam and the mayor when Kit was meeting Ada. He's written it down."},
     {"when": ["cost_decided"], "text": "We're getting the animals out of Coyle's today."},
     {"when": ["cost_clear"], "text": "Nearly all the animals are out. There's one more fight to get through."},
-    {"when": ["chapter_seven_done"], "text": "We got the animals away from Coyle."},
     {"when": ["cost_escaped"], "text": "All six animals are settled. Coyle got away."},
     {"when": ["cost_caught"], "text": "Coyle's in custody and we've got his books. Two of the animals are at the practice."},
     {"when": ["light_vote"], "text": "The council suspended Coyle's contract. County police are looking into Sam, the mayor and Pike."},

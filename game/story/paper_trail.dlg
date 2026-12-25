@@ -1,12 +1,6 @@
 === paper_start
-@if chapter_two_done -> paper_after
-@if fund_request -> paper_underway
 @card Chapter 2   /   The Paper Trail
 @goto paper_latch
-
-=== paper_underway
-> Rook has a copy of the entry. The ledger can stay where it is.
-@end
 
 === paper_latch
 @set paper_walkable
@@ -1405,10 +1399,6 @@ wick(uneasy): Can we wait till she puts the light on?
 @set chapter_two_done
 @pose paper checkpoint
 @card End of Chapter 2   /   The Paper Trail
-@end
-
-=== paper_after
-> Rook's notebook is open at tomorrow. The practice, opening time.
 @end
 
 === kennel_books

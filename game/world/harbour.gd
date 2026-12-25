@@ -196,7 +196,6 @@ func _add_screens() -> void:
 	add_child(cues)
 	dialogue_requested.connect(play_scene)
 	dialogue.request_pose.connect(dialogue_pose)
-	dialogue.request_icon.connect(dialogue_icon)
 	if stage:
 		battle = BattleSceneRes.instantiate()
 		add_child(battle)
@@ -533,12 +532,6 @@ func dialogue_pose(actor: String, pose: String) -> void:
 		acting.cue(a, pose)
 	elif a:
 		a.set_pose(pose)
-
-
-func dialogue_icon(actor: String, icon: String) -> void:
-	var a := actor_named(actor)
-	if a:
-		a.show_icon(icon)
 
 
 ## Plays a conversation, then lets the world catch up with it and saves.

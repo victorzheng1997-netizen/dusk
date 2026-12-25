@@ -109,7 +109,6 @@ kit(neutral): I've got the pages copied. The treasurer's envelope has to go back
 @end
 
 === trust_worker_ticket
-@if trust_bill_done -> trust_worker_done
 > The dock worker waves Kit over to the works ledge. A blue slip lies under their hand.
 @if ticket_request -> trust_worker_requested
 rook(neutral): Did you ever get your night rate?
@@ -224,12 +223,10 @@ kit(neutral): The ferry clerk on the quay has the vehicle log for those April ru
 @end
 
 === trust_cards_kennels_kitchen
-@if trust_cards_done -> trust_kit_waiting
 kit(neutral): Meet me at Ada's kitchen table. Bring that timetable.
 @end
 
 === trust_ferry_office
-@if trust_cards_reports -> trust_ferry_done
 > Rook unclips the run sheets. The ferry clerk slides the vehicle log across.
 @goto trust_ferry_dates
 
@@ -286,12 +283,7 @@ rook(thinking): She's done her sums on the back.
 rook(shocked): Those are phone numbers. I think one's on Kit's list from Barney's.
 @end
 
-=== trust_ferry_done
-ferry_clerk(neutral): First boat leaves at six-fifteen if you ever need it.
-@end
-
 === trust_kitchen_table
-@if trust_cards_done -> trust_kitchen_done
 > Kit lays her copy of the list from Barney's beside the timetable. Two numbers match.
 * Open Ada's order book to the next day. -> trust_kitchen_orders
 
@@ -316,10 +308,6 @@ kit(delighted): They both said to ring back after tea to hear how those two sett
 === trust_kitchen_circled
 @set trust_cards_done
 kit(neutral): We'll ring from the kennels after tea, once everything else is done.
-@end
-
-=== trust_kitchen_done
-kit(neutral): We'll ring them from the kennels once everything else is done.
 @end
 
 # === Lead C: Nell's night (Cannery steps + Works counter -> Practice) =======
@@ -536,7 +524,6 @@ vet(neutral): I'll leave that old daybook on the top shelf if you ever need it a
 # === Close: The swap and the bedding (Kennels) ==============================
 
 === trust_close
-@if chapter_five_done -> trust_close_done
 @card Back at the kennels
 > Kit tries to hang the returned lead on the hook behind the door. It slips off twice.
 kit(sad): Someone offered to do that shift for me.

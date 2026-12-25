@@ -784,16 +784,6 @@ wick(neutral): Down to the ferry slip. Come on.
 @end
 
 === cost_kit
-@if chapter_seven_done -> cost_home
 @if cost_decided -> cost_hint_ramp
 kit(neutral): I'll keep trying the families.
-@end
-
-=== cost_home
-@if cost_caught -> cost_home_slip
-wick(neutral): Think that woman's got her shoes back yet?
-@end
-
-=== cost_home_slip
-wick(neutral): You set the second alarm, didn't you?
 @end

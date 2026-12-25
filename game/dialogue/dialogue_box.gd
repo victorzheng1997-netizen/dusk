@@ -9,7 +9,6 @@ signal request_befriend(species: String, level: int)
 signal beat_finished
 signal request_pose(actor: String, pose: String)
 signal request_sound(cue: String)
-signal request_icon(actor: String, icon: String)
 ## Asks for the case file, to answer `question` with a clue. `only` narrows it.
 signal request_evidence(question: String, only: Array)
 
@@ -363,8 +362,6 @@ func _next() -> void:
 				request_pose.emit(e.actor, e.pose)
 			"sound":
 				request_sound.emit(e.id)
-			"icon":
-				request_icon.emit(e.actor, e.icon)
 			"listen":
 				show_listener(e.actor, e.mood)
 			"end":

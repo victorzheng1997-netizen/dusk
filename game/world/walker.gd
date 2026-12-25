@@ -243,19 +243,6 @@ func use_frames(dir: String) -> void:
 	_animate(0.0, 0.0)
 
 
-## A small emote above the head (res://art/world/icons/<icon>.png) for a
-## moment. Without the icon art nothing shows.
-func show_icon(icon: String) -> void:
-	var path := "res://art/world/icons/%s.png" % icon
-	if not ResourceLoader.exists(path):
-		return
-	var s := WorldScale.sprite(load(path))
-	s.position.y = WorldScale.px(_sprite.texture.get_height()) + 0.1
-	s.layers = 1 | CHAR_LAYER
-	add_child(s)
-	get_tree().create_timer(1.5).timeout.connect(s.queue_free)
-
-
 func _has_frame(name: String) -> bool:
 	return frames_dir != "" and ResourceLoader.exists("%s/%s.png" % [frames_dir, name])
 

@@ -6,9 +6,6 @@ extends RefCounted
 
 const MAX_SILENT_STEPS := 1000
 const PARTY_MAX := 4
-## Built-in condition for @if and @ifnot: true while the party has no room.
-## Read live from the party, never stored as a flag.
-const PARTY_FULL := "party_full"
 
 var _nodes: Dictionary
 var _state: GameStateData
@@ -112,8 +109,6 @@ func next() -> Dictionary:
 				return {"t": "beat", "ms": c.ms}
 			"pose":
 				return {"t": "pose", "actor": c.arg, "pose": c.value}
-			"icon":
-				return {"t": "icon", "actor": c.arg, "icon": c.value}
 			"listen":
 				return {"t": "listen", "actor": c.arg, "mood": c.value}
 			"end":
@@ -190,7 +185,7 @@ const MATCHES := {"tide": "missing_started", "hedge": "fire_started", "steam": "
 
 ## True for a flag, "clue_<id>" for a clue, "seen_<species>" for a creature in
 ## the Field Guide, "match_open_<id>" for a stall match nobody has won yet, or
-## "party_full".
+## "lesson_available_<species>" for a friend who has not had their lesson.
 static func holds(state: GameStateData, condition: String) -> bool:
 	if condition.begins_with("!"):
 		return not holds(state, condition.substr(1))
@@ -204,8 +199,6 @@ static func holds(state: GameStateData, condition: String) -> bool:
 		return state.has_flag(MATCHES[id]) and not state.has_flag("quay_match_%s_won" % id)
 	if condition.begins_with("seen_"):
 		return state.guide.pages(state).any(func(e): return e.id == condition.trim_prefix("seen_"))
-	if condition == PARTY_FULL:
-		return state.party.size() >= PARTY_MAX
 	return state.has_flag(condition)
 
 
