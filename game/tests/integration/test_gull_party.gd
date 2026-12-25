@@ -96,22 +96,14 @@ func test_gull_takes_the_last_place():
 	_done(h)
 
 
-func test_full_party_leaves_gull_until_there_is_room():
+## The quay can't be left without Gull, so this never comes up. If it ever does,
+## Gull goes home to Ada's like any other friend.
+func test_gull_rests_when_four_already_travel():
 	var h := _spawn(3)
-	var said := await _befriend(h)
+	await _befriend(h)
 	T.eq(Game.state.party.size(), 4, "still four")
-	T.eq(_gulls().size(), 0, "Gull did not join")
-	T.ok(not Game.state.has_flag("gull_befriended"), "not befriended")
-	T.ok(not said.contains(JOIN_TEXT), "no join narration")
-	T.ok(said.contains("when there's room"), "Rook says why")
-	var gull := h.find_npc("gull")
-	T.ok(gull.visible and gull.is_present(Game.state), "Gull stays on the boat")
-	var saved := SaveSystem.load_state(SAVE)
-	T.ok(saved != null and not saved.has_flag("gull_befriended"), "autosave can retry too")
-
-	Game.state.party.pop_back()
-	said = await _befriend(h)
-	_check_joined(h, said, 4)
+	T.eq(Game.state.resting.map(func(c): return c.species_id), ["gull"])
+	T.ok(Game.state.has_flag("gull_befriended"))
 	_done(h)
 
 
