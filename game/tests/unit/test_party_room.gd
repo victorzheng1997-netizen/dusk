@@ -136,7 +136,9 @@ func test_trading_waits_for_somewhere_to_rest():
 	p._on_chosen("Party")
 	await tree.process_frame
 	await _press("move_down")
-	T.ok(not "Trade" in p._keys.text and "rest" in p._resting_note.text)
+	T.ok(not "Trade" in p._keys.text)
+	var hint: Label = p._card.get_node("Resting")
+	T.ok(hint.is_visible_in_tree() and "Drownbell" in hint.text and "Rest to swap" in hint.text, hint.text)
 	await _press("case_file")
 	T.eq(p._resting.selected, -1)
 	_done(p)

@@ -88,16 +88,17 @@ func use(kind: int) -> void:
 	if kind == device:
 		return
 	device = kind
-	_refresh()
+	refresh()
 
 
 ## The player changed what a button does.
 func use_buttons() -> void:
 	Buttons.apply()
-	_refresh()
+	refresh()
 
 
-func _refresh() -> void:
+## Writes every prompt on screen again, at the size it should be now.
+func refresh() -> void:
 	for label: Label in get_tree().get_nodes_in_group(PROMPTS):
 		_write(label)
 	# The caps have other words on them now. Larger ones may have to shrink.

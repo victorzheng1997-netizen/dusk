@@ -77,7 +77,7 @@ func test_notes_wait_for_the_scene_that_earns_them():
 	T.ok("bryony/port" not in _notes("bryony", s))
 	s.case_file.add_clue("inn_drink")
 	T.ok("bryony/port" in _notes("bryony", s))
-	s.set_flag("home_done")
+	s.set_flag("home_finished")
 	T.ok("ada/tin_joke" not in _notes("ada", s), "both flags are needed")
 	s.set_flag("miss_ada")
 	T.ok("ada/tin_joke" in _notes("ada", s))

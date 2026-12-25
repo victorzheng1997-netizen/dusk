@@ -26,6 +26,7 @@ var _framed := false
 var _paired := false
 ## Lamp posts faded out of a close-up (see _ghost_posts).
 var _ghosts: Array[Node3D] = []
+var _fades: Array[Tween] = []
 ## People and props taken out of a close-up they would stand in front of.
 var _aside: Array[Node3D] = []
 var _low := false
@@ -390,13 +391,19 @@ func _ghost_posts(x0: float, x1: float, z: float) -> void:
 		var p := post.global_position
 		if p.z > z + 0.2 and p.z - z < 3.5 and p.x > x0 - Follower.POST_CLEAR and p.x < x1 + Follower.POST_CLEAR:
 			post.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-			create_tween().tween_property(post, "modulate:a", POST_GHOST, 0.25)
+			_fade_out(post, "modulate:a", POST_GHOST)
 			_ghosts.append(post)
 			for air in get_parent().find_children("LightAir", "", true, false):
 				var at: Vector3 = air.lamp.global_position
 				if Vector2(at.x - p.x, at.z - p.z).length() < 0.4:
-					create_tween().tween_property(air, "dim", SHAFT_GHOST, 0.25)
+					_fade_out(air, "dim", SHAFT_GHOST)
 					_ghosts.append(air)
+
+
+func _fade_out(thing: Node, what: String, to: float) -> void:
+	var t := create_tween()
+	t.tween_property(thing, what, to, 0.25)
+	_fades.append(t)
 
 
 ## Leaves the picture until the scene ends.
@@ -411,6 +418,10 @@ func _unghost_posts() -> void:
 		if is_instance_valid(thing):
 			thing.show()
 	_aside.clear()
+	# A quick talk can end before they finish, and they'd carry on without it.
+	for t in _fades:
+		t.kill()
+	_fades.clear()
 	for n in _ghosts:
 		if not is_instance_valid(n):
 			continue

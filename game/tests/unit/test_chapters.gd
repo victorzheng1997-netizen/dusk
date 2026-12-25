@@ -86,6 +86,8 @@ func test_every_chapter_has_a_ready_made_start():
 		T.eq(Chapters.reached(s), n, "it starts at the beginning of chapter %d" % n)
 		T.ok(Game.has_map(s.map), s.map)
 		T.ok(s.party.any(func(c): return c.species_id == "wick"))
+		for c in s.party + s.resting:
+			T.eq(c.hp, c.max_hp(), "chapter %d starts rested: %s" % [n, c.species_id])
 		T.ok(s.log.is_empty(), "nobody has said anything yet")
 		T.ok(not NextStep.of(s).is_empty(), "chapter %d says where to go" % n)
 		T.ok(not RecapNote.words(s).is_empty(), "chapter %d has a note on loading" % n)
@@ -222,4 +224,38 @@ func test_replacing_a_game_with_a_chapter():
 	T.eq(Chapters.reached(Game.state), 3)
 	T.eq(Chapters.reached(SaveSystem.load_state(SLOTS[0])), 9)
 	t.free()
+	_finish()
+
+
+func test_your_own_copy_keeps_its_wounds():
+	_start()
+	var mine := _state(["chapter1_complete"])
+	mine.party[0].hp = 3
+	Chapters.keep(2, mine)
+	T.eq(Chapters.start(2).party[0].hp, 3)
+	_finish()
+
+
+func test_title_prompts_grow_with_tv_mode():
+	_start()
+	var tv: bool = Game.options.tv_mode
+	Game.options.tv_mode = false
+	var t := _title()
+	await tree.process_frame
+	var menu := PauseMenu.new()
+	tree.root.add_child(menu)
+	var other := Label.new()
+	other.size = Vector2(600, 30)
+	tree.root.add_child(other)
+	Controls.prompt(other, "{confirm}   Select        {cancel}   Back")
+	var size := func(): return other.get_node("Keys").get_child(0).get_theme_font_size("font_size")
+	var small: int = size.call()
+	menu._opt_index = menu.SETTINGS.find("tv_mode")
+	menu._change_option(1)
+	T.ok(Game.options.tv_mode)
+	T.ok(size.call() > small, "every prompt on screen, not only the menu's own")
+	other.free()
+	menu.free()
+	t.free()
+	Game.options.tv_mode = tv
 	_finish()

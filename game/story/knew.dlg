@@ -243,6 +243,8 @@ bakery_woman(neutral): Asleep by the ovens. Same as the day she came.
 @end
 
 === knew_phone_papers
+@if knew_latch -> knew_hint
+@if knew_staff -> knew_hint
 @sound paper
 > Rook lays the shift sheet over the search map.
 wick(curious): You've got your thumb on Lane.

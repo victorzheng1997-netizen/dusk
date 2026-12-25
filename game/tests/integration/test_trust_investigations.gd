@@ -353,3 +353,22 @@ func test_close_plays_the_swap_and_the_call():
 		T.ok(_said("The green blanket. Of all things."))
 		T.ok(Game.state.has_flag("chapter_five_done"))
 		rig._done()
+
+
+func test_kit_asks_for_the_timetable_once_rook_has_it():
+	var old := Game.state
+	Game.state = GameStateData.new()
+	for flag in ["trust_signed", "trust_cards_family", "trust_cards_ear"]:
+		Game.state.set_flag(flag)
+	var room := Harbour.new()
+	Game.take_notice()
+	Five.after_dialogue(room, "trust_cards_kennels")
+	T.ok("ferry clerk" in Game.take_notice())
+	Game.state.set_flag("trust_cards_reports")
+	Five.after_dialogue(room, "trust_cards_kennels")
+	T.eq(Game.take_notice(), "Take the timetable to Kit at Ada's cottage.")
+	Game.state.set_flag("trust_cards_done")
+	Five.after_dialogue(room, "trust_cards_kennels")
+	T.ok("ferry clerk" not in Game.take_notice())
+	room.free()
+	Game.state = old

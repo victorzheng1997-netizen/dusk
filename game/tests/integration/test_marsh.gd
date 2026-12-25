@@ -287,3 +287,13 @@ func test_time_cards_and_chain_land_on_skip_and_clear_after_either_reply():
 		T.ok(Game.state.has_flag("gate_open") and Game.state.case_file.has_clue("punch_cards"))
 		T.ok(Game.state.has_flag("knows_ferris"), "either reply learns his name")
 		_clean()
+
+
+func test_the_gate_chain_can_be_seen():
+	var marsh: Node = load("res://maps/marsh.tscn").instantiate()
+	var links := marsh.get_node("World/Chain").find_children("*", "MeshInstance3D", true, false)
+	T.eq(links.size(), 18)
+	for link: MeshInstance3D in links:
+		T.ok(link.mesh != null and link.transform.basis.get_scale().x > 0.5, link.name)
+	T.ok(links[0].position.distance_to(links[-1].position) > 1.5, "it hangs between the posts")
+	marsh.free()

@@ -1414,7 +1414,8 @@ wick(uneasy): Can we wait till she puts the light on?
 === kennel_books
 @if marsh_lead -> paper_books_after
 @if kennels_next -> paper_kennel
-@goto paper_books_after
+> Ada's exercise books, stacked by year.
+@end
 
 === feed_phone
 @if vet_called -> paper_phone_idle

@@ -51,7 +51,12 @@ static func kept(n: int) -> String:
 
 static func start(n: int) -> GameStateData:
 	var own := SaveSystem.load_state(path_for(n))
-	return own if own else SaveSystem.load_state(READY % n)
+	if own:
+		return own
+	# Whoever played it to here may have just come out of a fight.
+	var ready := SaveSystem.load_state(READY % n)
+	ready.heal_everyone()
+	return ready
 
 
 ## Whether the story has been finished in any game on this Mac.

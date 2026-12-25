@@ -387,6 +387,7 @@ rook(thinking): Now, who's coming to pick up Ada's things?
 @end
 
 === missing_sent
+@if trust_signed -> missing_quiet
 > The county treasurer has the request. No reply yet.
 @end
 

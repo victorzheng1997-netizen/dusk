@@ -16,7 +16,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func show_friend(c: Creature, resting: Array = []) -> void:
+func show_friend(c: Creature, resting: Array = [], can_trade := true) -> void:
 	for child in get_children():
 		child.free()
 	var page := Journal.new(self)
@@ -57,7 +57,8 @@ func show_friend(c: Creature, resting: Array = []) -> void:
 		number.set_meta(GrowText.WITH, "stats")
 		y += row
 	var names := ", ".join(resting.map(func(r: Creature): return r.own_name()))
-	var at_adas := page.words("At Ada's: " + names if names != "" else "", X, 272, W, 17, 12, Journal.WINE, "hand")
+	var foot := ("At Ada's: " if can_trade else "Rest to swap with ") + names if names != "" else ""
+	var at_adas := page.words(foot, X, 272, W, 17, 12, Journal.WINE, "hand")
 	at_adas.name = "Resting"
 	at_adas.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	at_adas.autowrap_mode = TextServer.AUTOWRAP_OFF

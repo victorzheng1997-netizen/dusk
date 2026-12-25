@@ -296,3 +296,18 @@ func test_close_up_fades_the_lamp_post_in_front():
 	T.eq(post.alpha_cut, SpriteBase3D.ALPHA_CUT_DISCARD)
 	T.eq(air.dim, 1.0)
 	_done()
+
+
+## Two quick taps can end a talk before the lamp post has finished fading.
+func test_a_very_short_talk_leaves_the_lamp_post_alone():
+	var h := await _enter("harbour", Vector3(HarbourLayout.EAST_LAMP_X + 0.6, 0, 1.0), Vector2.RIGHT, ["intro_done"])
+	var post := h.get_node("Props/LampEast") as Sprite3D
+	var air = h.get_node("Lights/LampEastLight/LightAir")
+	h.wick.global_position = Vector3(HarbourLayout.EAST_LAMP_X - 0.3, 0, 1.0)
+	h.acting._pair()
+	await _ticks(4)
+	h.acting.finish()
+	await _ticks(30)
+	T.eq(post.modulate.a, 1.0)
+	T.eq(air.dim, 1.0)
+	_done()

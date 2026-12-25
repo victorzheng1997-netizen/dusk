@@ -64,3 +64,16 @@ func test_usage_lines():
 	T.eq(PerformanceStats.parse_usage("12 -1", last), Vector2i(12, -1))
 	T.eq(PerformanceStats.parse_usage("12 ", last), last)
 	T.eq(PerformanceStats.parse_usage("", last), last)
+
+
+## Only macOS tells the game how busy the whole computer is.
+func test_no_empty_readings_away_from_a_mac():
+	var stats := PerformanceStats.new()
+	stats.reads_usage = false
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.root.add_child(stats)
+	stats._refresh(1_600_000)
+	T.eq(stats._values.size(), 3)
+	T.ok(stats.find_children("*", "Label", true, false).all(func(l): return l.text not in ["CPU", "GPU", "n/a"]))
+	T.ok(not PauseMenu.HELP.any(func(words): return "CPU" in words), "one help line for every computer")
+	stats.free()

@@ -260,3 +260,15 @@ func test_knew_ward_acoustics_and_walk_silence():
 	T.ok(not music.bed.playing, "cannery stays silent after Chapter 6 ends until leaving the map")
 	rig._done()
 	T.eq(AudioServer.get_bus_effect_count(amb_bus), base_effects, "no leaked bus effects after exit")
+
+
+func test_the_desk_phone_never_sends_rook_back_for_found_records():
+	for found in [["knew_latch"], ["knew_staff"], ["knew_latch", "knew_staff"], ["knew_latch", "knew_staff", "knew_account"]]:
+		var s := GameStateData.new()
+		for flag in ["knew_started", "knew_letter", "knew_called"]:
+			s.set_flag(flag)
+		T.ok("County Records, then the weigh office" in DlgRunner.preview(Game.story, s, "knew_phone_papers"))
+		for flag in found:
+			s.set_flag(flag)
+		var said := DlgRunner.preview(Game.story, s, "knew_phone_papers")
+		T.ok(said != "" and "County Records, then the weigh office" not in said, str(found))

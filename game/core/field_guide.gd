@@ -3,6 +3,8 @@ extends RefCounted
 ## story whenever the notebook opens, including for pre-guide saves.
 
 const HABITAT := {
+	"briarhound": "Sleeps in the bottom of farm hedges. If a bush full of rose hips yawns, leave it be.",
+	"fenlure": "Lies along the bottom of marsh pools. If you see one small light above the water, keep to the path.",
 	"rivetusk": "Quarry crews used to follow its nose to find iron. The lumps above its eyes are iron ore.",
 	"breakwater": "The Friday fish barrow brings him up onto the quay below the kennels.",
 	"cairnram": "Stands on the bank by the marsh gate. Watch for a patch of moss moving against the wind.",
@@ -21,6 +23,8 @@ const HABITAT := {
 	"drownbell": "Hauls out on low steps by the water. Watch the rim of the shell rise and fall with each breath.",
 }
 const TRAITS := {
+	"briarhound": "Its thorns leave a friend exposed. Its growl takes the strength out of the whole party's hits.",
+	"fenlure": "Its snare leaves a friend exposed. Brace them before the next hit lands.",
 	"rivetusk": "Pry leaves a friend exposed. Two stamps mean a charge is coming. Brace or break its guard.",
 	"breakwater": "Frost on his shoulders means Breaker Wall is coming. Brace or break his guard.",
 	"cairnram": "Stamps twice before Slate Charge. Brace for the hit or break its guard.",

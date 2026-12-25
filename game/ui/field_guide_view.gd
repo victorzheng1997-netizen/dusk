@@ -145,14 +145,17 @@ func _body(panel: Control, words: String, y: int, points := 14, ink := Journal.I
 
 func _art(book: Journal, e: Dictionary) -> void:
 	var bust := Journal.bust(e.id, e.friend)
-	_portrait = book.image(bust if bust else PartyRoster.portrait_of(e.creature), 377, 92, 168)
-	_portrait.texture_filter = TEXTURE_FILTER_LINEAR
-	_portrait.flip_h = e.id == "tinclaw"
+	if not bust:
+		bust = PartyRoster.portrait_of(e.creature)
 	_frames.clear()
 	for pose in ["idle", "breathe"]:
 		var path: String = BattleFighter.ART + e.id + "/" + pose + ".png"
 		if ResourceLoader.exists(path):
 			_frames.append(load(path))
+	# Nobody has painted some creatures yet. Their fight picture stands in.
+	_portrait = book.image(bust if bust else _frames[0], 377, 92, 168)
+	_portrait.texture_filter = TEXTURE_FILTER_LINEAR if bust else TEXTURE_FILTER_NEAREST
+	_portrait.flip_h = e.id == "tinclaw" or not bust
 	_sprite = book.image(_frames[0] if _frames else _portrait.texture, 242, 56, 88)
 	_sprite.flip_h = true
 

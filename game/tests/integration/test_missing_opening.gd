@@ -486,3 +486,11 @@ func test_missing_height_marks_before_search():
 	T.ok(room.wick.input_override == null)
 	T.ok(not Game.busy)
 	rig._done()
+
+
+func test_the_practice_phone_knows_the_treasurer_replied():
+	var s := GameStateData.new()
+	s.set_flag("missing_transfers")
+	T.ok("No reply yet" in DlgRunner.preview(Game.story, s, "missing_phone"))
+	s.set_flag("trust_signed")
+	T.ok("No reply yet" not in DlgRunner.preview(Game.story, s, "missing_phone"))

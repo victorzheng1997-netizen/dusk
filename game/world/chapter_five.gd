@@ -100,10 +100,10 @@ static func after_dialogue(room: Harbour, label: String) -> Array:
 		Game.post_notice("Head back to County Records.")
 	elif label == "trust_cards_kennels" and s.has_flag("trust_cards_family") and not s.has_flag("trust_cards_ear"):
 		Game.post_notice("Go back to Kit when she's off the phone.")
-	elif label == "trust_cards_kennels" and s.has_flag("trust_cards_ear"):
-		Game.post_notice("Check the April run sheets with the ferry clerk on the quay.")
-	elif label == "trust_ferry_office" and s.has_flag("trust_cards_reports"):
+	elif label in ["trust_cards_kennels", "trust_ferry_office"] and s.has_flag("trust_cards_reports") and not s.has_flag("trust_cards_done"):
 		Game.post_notice("Take the timetable to Kit at Ada's cottage.")
+	elif label == "trust_cards_kennels" and s.has_flag("trust_cards_ear") and not s.has_flag("trust_cards_reports"):
+		Game.post_notice("Check the April run sheets with the ferry clerk on the quay.")
 	elif label in ["trust_nell_steps", "trust_nell_counter"] \
 			and s.has_flag("trust_nell_steps_done") and s.has_flag("trust_nell_counter_done") \
 			and not s.has_flag("trust_nell_done"):

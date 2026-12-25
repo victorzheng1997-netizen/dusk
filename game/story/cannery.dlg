@@ -476,7 +476,7 @@ wick(alert): Rook. Other side of the door.
 @end
 
 === office_done
-@if chapter_two_done -> paper_done
+@if chapter_two_done -> paper_copied
 @if fund_request -> paper_copied
 > The ledger lies open at the last payment.
 * Chapter 2 · The Paper Trail -> open_paper
@@ -489,11 +489,6 @@ wick(alert): Rook. Other side of the door.
 
 === paper_copied
 > The ledger lies open at the last payment. Rook has a copy of the entry.
-* Leave it open. -> works_end
-* Read the last entry again. -> last_page
-
-=== paper_done
-> The ledger lies open at the last payment. Rook's notebook is open at tomorrow. The practice, opening time.
 * Leave it open. -> works_end
 * Read the last entry again. -> last_page
 

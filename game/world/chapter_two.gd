@@ -495,7 +495,8 @@ func presence(npc: Npc) -> int:
 		return 1 if room.map_id == "kennels" and (at_desk or s.has_flag("missing_practice_done")) else 0
 	if room.map_id == "harbour" and npc.dlg_label == "kit":
 		# Kit spends the chapter at records, the kennels and the pen.
-		return 0 if f.call("paper_morning") and not f.call("chapter_two_done") else -1
+		# After it she has work, and nothing left to say about Chapter 1.
+		return 0 if f.call("paper_morning") else -1
 	var here := true
 	match [room.map_id, npc.dlg_label]:
 		["records", "paper_kit"]:

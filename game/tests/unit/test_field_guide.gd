@@ -162,3 +162,36 @@ func test_all_pages_fit_and_no_future_types():
 	p.close()
 	p.free()
 	Game.state = previous
+
+
+## Anyone the player can fight gets a page, so all of them need words and a picture.
+func test_every_opponent_has_a_finished_page():
+	var previous := Game.state
+	Game.new_game()
+	var s := Game.state
+	var fights: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/battles.json"))
+	for id in fights:
+		for foe: Dictionary in fights[id].get("enemies", []):
+			s.guide.study(foe.species)
+			T.ok(s.guide.HABITAT.has(foe.species), foe.species + " needs a habitat")
+			T.ok(s.guide.TRAITS.has(foe.species), foe.species + " needs habits")
+	var p := PauseMenu.new()
+	tree.root.add_child(p)
+	Game.busy = false
+	p.open()
+	p._on_chosen("Field Guide")
+	var v := p._guide
+	for i in v.pages.size():
+		v.index = i
+		for tab in [0, 2]:
+			v.tab = tab
+			v._draw_page()
+			await tree.process_frame
+			T.ok(v._portrait.texture != null, v.pages[i].id + " needs a picture")
+			for panel in v.get_children():
+				for child in panel.get_children():
+					if child is Label:
+						T.ok(Rect2(Vector2.ZERO, panel.size).encloses(child.get_rect()), v.pages[i].id + ": " + child.text)
+	p.close()
+	p.free()
+	Game.state = previous

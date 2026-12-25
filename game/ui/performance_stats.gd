@@ -23,6 +23,8 @@ gpu=$(/usr/sbin/ioreg -r -d 1 -w 0 -c IOAccelerator | /usr/bin/grep -o '"Device 
 echo "${cpu:--1} ${gpu:--1}"
 done"""
 
+## Only macOS has the probe. Elsewhere the strip leaves out CPU and GPU.
+var reads_usage := OS.get_name() == "macOS"
 var _values: Array[Label] = []
 ## [finished at, length] of each recent frame, in microseconds.
 var _frames: Array[Vector2i] = []
@@ -39,7 +41,7 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", Style.box(Color(Style.INK, 0.8)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var x := GAP
-	for cell in CELLS:
+	for cell in CELLS if reads_usage else CELLS.slice(0, 3):
 		if cell[0]:
 			x += _cell(panel, cell[0], cell[0], x, Style.MUTED).size.x + 3
 		var value := _cell(panel, "", cell[1], x, Style.PAPER)
@@ -92,7 +94,7 @@ func _start() -> void:
 	_usage = Vector2i(-1, -1)
 	for value in _values:
 		value.text = "..."
-	if OS.get_name() == "macOS" and DisplayServer.get_name() != "headless":
+	if reads_usage and DisplayServer.get_name() != "headless":
 		_probe = OS.execute_with_pipe("/bin/sh", ["-c", PROBE, str(OS.get_process_id())], false)
 
 
@@ -151,5 +153,6 @@ func _refresh(now: int) -> void:
 		_values[0].text = "%d fps" % roundi(1000.0 / frame.x)
 		_values[1].text = _ms(frame.x) + " ms"
 		_values[2].text = _ms(frame.y)
-	_values[3].text = _percent(_usage.x)
-	_values[4].text = _percent(_usage.y)
+	if reads_usage:
+		_values[3].text = _percent(_usage.x)
+		_values[4].text = _percent(_usage.y)

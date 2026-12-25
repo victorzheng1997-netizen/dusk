@@ -662,7 +662,7 @@ func test_people_come_and_go():
 	var cases := [
 		["harbour", "kit", ["chapter1_complete"], true],
 		["harbour", "kit", ROAD, false],
-		["harbour", "kit", ROAD + ["chapter_two_done"], true],
+		["harbour", "kit", ROAD + ["chapter_two_done"], false],
 		["records", "paper_kit", AT_RECORDS, true],
 		["records", "paper_kit", AT_KENNELS, false],
 		["records", "paper_worker", AT_RECORDS, false],
@@ -823,3 +823,13 @@ func test_kettle_requires_entering_the_office():
 	room.rook.facing_vec = Vector2.UP
 	T.eq(room._interaction_target().get("label", ""), "kennel_kettle")
 	_done()
+
+
+## Things in the room keep up with the story.
+func test_books_and_ledger_fit_the_day():
+	var books := func(flags): return DlgRunner.preview(Game.story, _state(flags), "kennel_books")
+	T.ok("Kit has left a pencil" not in books.call(["chapter1_complete", "paper_morning"]), "Kit hasn't opened them yet")
+	T.ok("stacked by year" in books.call(["chapter1_complete", "paper_morning"]))
+	T.ok("Kit has left a pencil" in books.call(["chapter1_complete", "paper_morning", "kennels_next", "marsh_lead"]))
+	var ledger := DlgRunner.preview(Game.story, _state(["chapter1_complete", "fund_request", "chapter_two_done", "missing_practice_done"]), "office_done")
+	T.ok("tomorrow" not in ledger and "copy of the entry" in ledger, ledger)

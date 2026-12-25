@@ -374,9 +374,8 @@ func _details() -> void:
 	for side in [-1,1]:
 		_box("Gatepost", Vector3(18.95,1.42,2+side*1.19), Vector3(0.25,3.65,0.25), tar)
 	_box("Lintel", Vector3(18.95,3.06,2), Vector3(0.34,0.23,2.98), timber)
-	# One shared mesh for the sagging chain carried between the two posts.
-	var links := MultiMesh.new()
-	links.transform_format = MultiMesh.TRANSFORM_3D
+	# The sagging chain carried between the two posts. Separate links, because a
+	# MultiMesh loses its places when a map is built without a screen.
 	var link := TorusMesh.new()
 	link.inner_radius = 0.032
 	link.outer_radius = 0.061
@@ -387,13 +386,13 @@ func _details() -> void:
 	iron.metallic = 0.58
 	iron.roughness = 0.62
 	link.material = iron
-	links.mesh = link
-	links.instance_count = 18
-	for i in links.instance_count:
+	var chain := Node3D.new()
+	b._add(world, chain, "Chain")
+	for i in 18:
 		var z := (i - 8.5) * 0.12
 		var basis := Basis(Vector3.BACK, i % 2 * PI / 2).scaled(Vector3(1,1,1.6))
-		basis = basis.rotated(Vector3.RIGHT, -atan(0.48 * z))
-		links.set_instance_transform(i, Transform3D(basis, Vector3(18.95,0.72+0.24*z*z,2+z)))
-	var chain := MultiMeshInstance3D.new()
-	chain.multimesh = links
-	b._add(world, chain, "Chain")
+		var ring := MeshInstance3D.new()
+		ring.mesh = link
+		ring.basis = basis.rotated(Vector3.RIGHT, -atan(0.48 * z))
+		ring.position = Vector3(18.95,0.72+0.24*z*z,2+z)
+		b._add(chain, ring, "Link%d" % (i + 1))

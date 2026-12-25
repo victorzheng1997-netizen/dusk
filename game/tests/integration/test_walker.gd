@@ -232,3 +232,19 @@ func test_still_eases_to_a_stop_when_the_key_is_let_go():
 	await _ticks(30)
 	T.ok(r.global_position.x - x0 > 0.05, "eased %.2f m" % (r.global_position.x - x0))
 	_done()
+
+
+## Holding Run as a scene opens used to carry Rook past the mark and back.
+func test_a_staged_step_walks_even_while_run_is_held():
+	var r := _rook(Vector3(0, 0.05, 2.0))
+	r.running = true
+	var from := r.position
+	var t := r.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	r.step_to(t, from + Vector3(1.5, 0, 0))
+	var furthest := 0.0
+	while t.is_running():
+		await _tree().physics_frame
+		furthest = maxf(furthest, r.position.x - from.x)
+	T.ok(furthest < 1.55, "went %.2f of 1.5" % furthest)
+	T.ok(absf(r.position.x - from.x - 1.5) < 0.01)
+	_done()

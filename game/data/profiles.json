@@ -42,7 +42,7 @@
         {"id": "plates", "title": "Eleven plates", "when": ["fire_heard"], "prop": "enamel_bowl", "text": "That's how many I broke in my first week at the café. The owner kept count in chalk on the kitchen door. When I left to join the police he gave me the twelfth one to keep."},
         {"id": "plates_wick", "when": ["fire_heard"], "who": "wick", "text": "That's my dinner plate."},
         {"id": "barrow", "title": "The wheelbarrow", "when": ["chapter_five_done"], "text": "The first statement I ever took was from a man who'd lost a wheelbarrow. Four people had told him not to waste our time. It took two hours and was mostly about his brother. We did find the wheelbarrow. His brother had it."},
-        {"id": "toffee", "title": "Toffee", "when": ["home_done"], "text": "When I left for the city, Ada told me to ask at the laundry how you get toffee out of wool. I did ask. They said you don't. I've just found my old school coat in Kit's cupboard, and they were right."}
+        {"id": "toffee", "title": "Toffee", "when": ["home_finished"], "text": "When I left for the city, Ada told me to ask at the laundry how you get toffee out of wool. I did ask. They said you don't. I've just found my old school coat in Kit's cupboard, and they were right."}
       ]},
       {"title": "Lately", "notes": [
         {"id": "leave", "text": "I've been on leave for three weeks. Wick still asks if we're going to work every time I put my coat on."},
@@ -52,7 +52,7 @@
         {"id": "coat", "when": ["fire_heard"], "text": "A witness told me she recognised a coat. I wrote down that she'd recognised the man, and he spent the night in a cell for it."},
         {"id": "sorry", "when": ["fire_heard"], "text": "I went to tell him I was sorry. He asked me to go away, so I did."},
         {"id": "tuesdays", "when": ["home_open"], "text": "I do Tuesday nights at the kennels now. The station can have the rest of the week, if it wants me."},
-        {"id": "walk", "when": ["home_done"], "text": "Went for a walk with Wick and didn't look for anything."}
+        {"id": "walk", "when": ["home_finished"], "text": "Went for a walk with Wick and didn't look for anything."}
       ]}
     ]
   },
@@ -108,7 +108,7 @@
         {"id": "hinge", "when": ["heard_door_marks"], "text": "Ada marked her height on the kitchen door too. It's right down by the bottom hinge."},
         {"id": "hinge_wick", "when": ["heard_door_marks"], "who": "wick", "text": "I was sitting down for that one."},
         {"id": "hearing", "when": ["fire_heard"], "text": "She lay on my feet all through the hearing. I'd told the reviewer she only does it so she knows when I'm getting up."},
-        {"id": "home", "when": ["home_done"], "text": "Fast asleep by the kitchen table, nowhere near the door."}
+        {"id": "home", "when": ["home_finished"], "text": "Fast asleep by the kitchen table, nowhere near the door."}
       ]}
     ]
   },
@@ -167,9 +167,9 @@
         {"id": "blankets", "when": ["chapter_five_done"], "text": "When she'd found somebody a home, she'd turn up on the doorstep with an armful of blankets."},
         {"id": "sorry", "when": ["knew_letter"], "text": "She wrote to Kit to say sorry about the driver. “I've written it down in case I start explaining myself again.”"},
         {"id": "sam", "when": ["cost_testimony"], "text": "Somebody heard Sam Harrow tell Coyle he wanted her dead. She used to give him his dinner on Wednesdays."},
-        {"id": "tin_kettle", "when": ["home_done miss_kettle"], "text": "There was a note in the biscuit tin from the day I left. “Take the paper out before they ring.” She wanted me to hear the kettle."},
-        {"id": "tin_paws", "when": ["home_done miss_pups"], "text": "There was a note in the biscuit tin from the day I left. She was going to take the phone out to the hall so I could hear the paws on the stairs."},
-        {"id": "tin_joke", "when": ["home_done miss_ada"], "text": "There was a note in the biscuit tin from the day I left. “Think of something funny before they ring.”"}
+        {"id": "tin_kettle", "when": ["home_finished miss_kettle"], "text": "There was a note in the biscuit tin from the day I left. “Take the paper out before they ring.” She wanted me to hear the kettle."},
+        {"id": "tin_paws", "when": ["home_finished miss_pups"], "text": "There was a note in the biscuit tin from the day I left. She was going to take the phone out to the hall so I could hear the paws on the stairs."},
+        {"id": "tin_joke", "when": ["home_finished miss_ada"], "text": "There was a note in the biscuit tin from the day I left. “Think of something funny before they ring.”"}
       ]}
     ]
   },
@@ -214,7 +214,7 @@
         {"id": "boats", "title": "The penny rule", "when": ["chapter_three_done"], "text": "Kit and her mum race paper boats down the gutter when it rains, from the drainpipe to the baker's step. The boat has to carry a penny. Her mum says it still counts if the penny gets there in the same wave. They both want me to settle it and I'm staying out of it."},
         {"id": "hair", "title": "The haircut", "when": ["chapter_four_done"], "text": "She had a long plait till she was seventeen. Then a pup was sick in it, and she took the whole lot off with the kennel clippers. Ada tidied up the back and charged her for a small spaniel."},
         {"id": "knots", "title": "The airing cupboard", "when": ["clue:barney_book"], "prop": "green_blankets", "text": "When she was eight, Ada gave her a penny to tie a knot in one dog's blanket. By teatime she'd knotted the whole airing cupboard."},
-        {"id": "sign", "title": "Ring first", "when": ["home_open home_done"], "text": "Kit put a sign on the kennel gate that said “Ring first”. The first family stood there and rang the bell. The second went all the way home and telephoned. She's painting a new one."}
+        {"id": "sign", "title": "Ring first", "when": ["home_open home_finished"], "text": "Kit put a sign on the kennel gate that said “Ring first”. The first family stood there and rang the bell. The second went all the way home and telephoned. She's painting a new one."}
       ]},
       {"title": "Lately", "notes": [
         {"id": "ward", "when": ["ward_lead", "kit_partial", "kit_private_note", "missing_private_account", "trust_signed"], "text": "Works nights looking after the animals at Coyle's. I'd never thought to ask what she did for work."},
@@ -259,7 +259,7 @@
         {"id": "lump", "title": "The lump in the blanket", "when": ["chapter_two_done"], "text": "Kit had a shivering pup on her lap. Pip tried one knee, then the other, then crawled under the blanket. The pup put its head down on the lump and went to sleep. Pip wriggled out backwards, ever so slowly, and pulled the blanket straight."},
         {"id": "spoon", "title": "The spoon", "when": ["chapter_three_done"], "text": "He pushed a spoon across the table at me, very slowly, with one paw. I knew that spoon. I got up to check the drawer, and when I sat down again he'd had the crust off my plate."},
         {"id": "stone", "title": "The green stone", "when": ["chapter_five_done"], "prop": "pebbles", "text": "Kit was on her back step with nothing left in her pockets. Pip climbed up, put a smooth green stone on her knee and kept his paw on it till she took it. Then he sat down next to her."},
-        {"id": "scales", "title": "In the book", "when": ["home_open home_done"], "text": "Kit was weighing the little ones before breakfast. Pip got on the scales after the last of them and sat there till she wrote it down. He's in the book now, just underneath the smallest puppy."}
+        {"id": "scales", "title": "In the book", "when": ["home_open home_finished"], "text": "Kit was weighing the little ones before breakfast. Pip got on the scales after the last of them and sat there till she wrote it down. He's in the book now, just underneath the smallest puppy."}
       ]},
       {"title": "Lately", "notes": [
         {"id": "beds", "when": ["cost_decided"], "text": "Kit couldn't tell who she'd rung. Pip had a paw over the last two boxes on her envelope."},
@@ -451,8 +451,8 @@
       {"title": "Lately", "notes": [
         {"id": "boat", "text": "Was sitting out on the upturned boat when we got here, and wouldn't come down for me. It took Wick."},
         {"id": "planks", "when": ["clue:sawn_planks"], "text": "Pulled two plank ends out from under the quay steps. Somebody had sawn them. I'd been up and down those steps all day."},
-        {"id": "home", "when": ["home_done"], "text": "Sleeps by the kitchen table now, with one foot on Wick's tail."},
-        {"id": "home_wick", "when": ["home_done"], "who": "wick", "text": "I can't move till morning."}
+        {"id": "home", "when": ["home_finished"], "text": "Sleeps by the kitchen table now, with one foot on Wick's tail."},
+        {"id": "home_wick", "when": ["home_finished"], "who": "wick", "text": "I can't move till morning."}
       ]}
     ]
   },

@@ -45,7 +45,7 @@ const HELP := [
 	"Lower the 3D resolution while keeping text sharp.",
 	"Limit how many frames the game draws each second.",
 	"Sync frames to the display to reduce screen tearing.",
-	"Show frame rate, frame times, CPU and GPU use at the top.",
+	"Show how smoothly the game is running at the top.",
 	"Lower lighting and effects quality for smoother play.",
 ]
 
@@ -308,7 +308,7 @@ func _show_party(member: int, rested := -1) -> void:
 	var trading := _newcomer or rested >= 0
 	_resting.get_parent().visible = trading
 	_card.visible = not trading
-	_card.show_friend(s.party[member], s.resting)
+	_card.show_friend(s.party[member], s.resting, _trading())
 	_resting.refresh(s.resting, rested)
 	if _newcomer:
 		var friend: String = s.resting[-1].own_name()
@@ -318,7 +318,6 @@ func _show_party(member: int, rested := -1) -> void:
 		_resting_note.text = "Who takes %s's place?" % s.party[member].own_name()
 		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Swap        {cancel}   Back")
 	else:
-		_resting_note.text = "Wick always comes along." if _trading() else "Trade places there, or anywhere Rook can rest."
 		var trade := "{case_file}   Trade places        " if _trading() and s.can_rest(member) else ""
 		Controls.prompt(_keys, "{up_down}   Choose        {confirm}   Moves        " + trade + "{cancel}   Back")
 
@@ -673,7 +672,7 @@ func _change_option(d: int) -> void:
 					o.apply_graphics(get_parent())
 	o.save()
 	if key == "tv_mode":
-		Controls.prompt(_keys, _keys.get_meta(Controls.PROMPTS))
+		Controls.refresh()
 	_draw_options()
 
 
