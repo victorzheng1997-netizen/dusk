@@ -1,6 +1,6 @@
 """Puts an older version of the game beside this one, and plays either.
 
-Shared by bench_ab.py and compare_shots.py. The old copy starts from this
+Shared by compare.py, bench_ab.py and compare_shots.py. The old copy starts from this
 version's import cache, so only art that changed imports again. Every run gets
 a throwaway home folder and never touches the player's saves.
 """

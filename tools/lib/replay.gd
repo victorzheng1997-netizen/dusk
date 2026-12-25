@@ -10,7 +10,7 @@ extends SceneTree
 class Watch extends Node:
 	const FRAME_LIMIT := 60000
 	const SCENES := ["GullScene", "InnLife", "Prologue", "Homecoming", "Acting"]
-	const SOUND := ["indoors", "works", "tavern", "marsh", "hilltop", "has_clock"]
+	const SOUND := ["indoors", "works", "tavern", "marsh", "hilltop", "has_clock", "city_street"]
 	var log_file: FileAccess
 	var frame := 0
 	var seen := {}
