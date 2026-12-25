@@ -1,15 +1,12 @@
 extends RefCounted
-## Save format v2 (3D position and facing) and reading v1 saves. Version 1
-## is what both the 2D build and the first 2.5D builds wrote, so its text is
-## kept here as fixtures rather than made with today's code.
+## Save positions, damaged records and party rules.
 
-const PATH := "user://test_save_v2.json"
-const V1 := '{"version":1,"flags":["intro_done","met_keeper","lad_quay_won","lad_gone"],"party":[{"species_id":"wick","level":13,"xp":2300,"hp":21,"moves":["ember","lunge"],"status":"","status_turns":0}],"case_file":{"clues":["keepers_lamp","working_late"],"deductions":[]},"map":"harbour","cell":[%s],"facing":[0,-1]}'
+const PATH := "user://test_save_records.json"
 const GameScript := preload("res://autoload/game.gd")
 
 
 func _cleanup() -> void:
-	for tail in ["", ".tmp", ".v1", ".v3", ".unreadable", SaveSystem.PREV]:
+	for tail in ["", ".tmp", ".v3", ".unreadable", SaveSystem.PREV]:
 		if FileAccess.file_exists(PATH + tail):
 			DirAccess.remove_absolute(PATH + tail)
 
@@ -73,47 +70,6 @@ func test_damaged_records_never_raise():
 	_cleanup()
 
 
-func test_v1_saves_keep_everything_but_the_grid_cell():
-	for cell in ["-1,-1", "43,7"]:
-		_write(V1 % cell)
-		var s := SaveSystem.load_state(PATH)
-		T.ok(s != null, "v1 loads")
-		if s == null:
-			continue
-		T.ok(s.has_flag("lad_gone") and s.has_flag("met_keeper"))
-		T.eq(s.case_file.clues, ["keepers_lamp", "working_late"])
-		T.eq(s.party.size(), 1)
-		T.eq(s.party[0].level, 13)
-		T.eq(s.party[0].hp, 21)
-		T.eq(s.party[0].xp, 2300)
-		T.ok(not s.has_position(), "a 2D cell is not a place on the quay")
-	_cleanup()
-
-
-func test_reading_v1_leaves_the_file_alone():
-	_write(V1 % "43,7")
-	var before := FileAccess.get_file_as_string(PATH)
-	SaveSystem.load_state(PATH)
-	T.eq(FileAccess.get_file_as_string(PATH), before)
-	T.ok(not FileAccess.file_exists(PATH + ".v1"))
-	_cleanup()
-
-
-## The old builds can't read v2, and overwriting is the only moment the v1
-## file would be lost.
-func test_first_save_over_v1_keeps_a_copy():
-	_write(V1 % "43,7")
-	var before := FileAccess.get_file_as_string(PATH)
-	var s := SaveSystem.load_state(PATH)
-	T.eq(SaveSystem.save(s, PATH), OK)
-	T.eq(FileAccess.get_file_as_string(PATH + ".v1"), before)
-	T.eq(int(JSON.parse_string(FileAccess.get_file_as_string(PATH)).version), 2)
-	T.eq(SaveSystem.save(s, PATH), OK)
-	T.eq(FileAccess.get_file_as_string(PATH + ".v1"), before, "later saves leave the copy")
-	T.ok(not FileAccess.file_exists(PATH + ".v2"), "no copies of current saves")
-	_cleanup()
-
-
 func test_unreadable_saves_are_kept_too():
 	for row in [['{"version":3,"future":true}', ".v3"], ["{broken", ".unreadable"], ['{"version":"x"}', ".unreadable"]]:
 		_write(row[0])
@@ -123,17 +79,6 @@ func test_unreadable_saves_are_kept_too():
 		T.eq(SaveSystem.save(s, PATH), OK)
 		T.eq(FileAccess.get_file_as_string(PATH + row[1]), row[0])
 		_cleanup()
-
-
-func test_game_offers_continue_for_v1():
-	_write(V1 % "43,7")
-	var g = GameScript.new()
-	g.save_path = PATH
-	T.ok(g.has_save())
-	T.ok(g.continue_game())
-	T.ok(g.state.has_flag("lad_gone"))
-	g.free()
-	_cleanup()
 
 
 func test_saving_signal_lets_the_map_record_rook():

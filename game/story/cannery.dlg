@@ -447,19 +447,9 @@ rook(wary): When I asked Kit about midnight, she looked straight up here.
 > Wick noses the spine of the book. A curl of sweet pipe tobacco sticks to the glue.
 @sound warning
 @pose wick growl
-@ifnot service_done -> ledger_before_service
-@if read_ada_note -> ledger_drawer
-wick(uneasy): Same as his sleeve. At the chapel.
-@goto ledger_listen
-
-=== ledger_drawer
 wick(uneasy): His sleeve. Ada's drawer. Here too.
 @ifnot pike_lock_checked -> ledger_listen
 rook(wary): What was it Pike said? A representative of the town council.
-@goto ledger_listen
-
-=== ledger_before_service
-rook(neutral): The mayor's blend. He used to leave it in the good saucer at Ada's.
 @goto ledger_listen
 
 === ledger_listen

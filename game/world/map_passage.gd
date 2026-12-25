@@ -54,10 +54,8 @@ static func available(label: String) -> bool:
 	if label == "morning_bus":
 		return Game.state.has_flag("prologue_pending") and Game.state.has_flag("packed_ticket")
 	if label == "marsh_path":
-		# Existing saves beyond the marsh keep their route back.
-		return Game.state.has_flag("quay_steps_searched") and (
-			Game.state.has_flag("marsh_arrived") or Game.state.has_flag("gate_open")
-			or (Game.state.has_flag("homecoming") and Game.state.case_file.has_clue("ada_note")))
+		return Game.state.has_flag("quay_steps_searched") and Game.state.has_flag("homecoming") \
+			and Game.state.case_file.has_clue("ada_note")
 	if label == "pen_path":
 		return Game.state.has_flag("pen_open")
 	if label == "works_path":

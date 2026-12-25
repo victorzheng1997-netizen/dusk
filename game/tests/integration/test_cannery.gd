@@ -149,7 +149,6 @@ func test_payoff_away_from_the_book_then_replay():
 	_start()
 	for f in ["pike_won","ring_won","read_ledger"]:
 		Game.state.set_flag(f)
-	Game.state.set_flag("service_done",false)
 	for id in ["early_report","ledger"]:
 		Game.state.case_file.add_clue(id)
 	var h := await _enter("cannery",Vector3(6,0,-1.97),Vector2.UP)

@@ -4,7 +4,6 @@ extends RefCounted
 
 const HARBOUR := "res://maps/harbour.tscn"
 const SAVE := "user://test_continue.json"
-const V1 := '{"version":1,"flags":["intro_done","lad_gone"],"party":[{"species_id":"wick","level":12}],"case_file":{"clues":["keepers_lamp"],"deductions":[]},"map":"harbour","cell":[43,7],"facing":[0,-1]}'
 
 var _old_save := Game.save_path
 var _old_state := Game.state
@@ -48,7 +47,7 @@ func _done(h: Harbour) -> void:
 	Game.busy = false
 	Game.state = _old_state
 	Game.save_path = _old_save
-	for tail in ["", ".tmp", ".v1", SaveSystem.PREV]:
+	for tail in ["", ".tmp", SaveSystem.PREV]:
 		if FileAccess.file_exists(SAVE + tail):
 			DirAccess.remove_absolute(SAVE + tail)
 
@@ -145,20 +144,6 @@ func test_wick_never_lands_in_a_wall_or_the_water():
 		T.ok(w.x > -24.0 and w.x < 16.4, "this side of the wall: %s" % w)
 		h.free()
 	_done(null)
-
-
-func test_v1_save_continues_from_the_spawn():
-	Game.save_path = SAVE
-	Game.busy = false
-	var f := FileAccess.open(SAVE, FileAccess.WRITE)
-	f.store_string(V1)
-	f.close()
-	T.ok(Game.continue_game())
-	var h := _load_map()
-	_near(h.rook.global_position, HarbourLayout.SPAWN, "v1", 0.01)
-	T.ok(not h.dialogue.is_open() and not h.find_npc("lad").visible, "story kept")
-	T.eq(FileAccess.get_file_as_string(SAVE + ".v1"), V1, "the entry autosave kept the v1 file")
-	_done(h)
 
 
 func test_save_from_the_pause_menu_records_rook():

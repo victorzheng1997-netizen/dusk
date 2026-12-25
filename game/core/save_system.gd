@@ -1,7 +1,7 @@
 class_name SaveSystem
 extends RefCounted
 ## One save slot as JSON. Loading never crashes: any missing, corrupt or
-## newer-version file gives null. Version 1 still loads (see _upgrade).
+## unsupported file gives null.
 ## Each save keeps the previous good one beside it (save.json.prev), and a
 ## damaged save opens that instead.
 
@@ -47,11 +47,8 @@ static func recovered(path: String) -> bool:
 
 static func _load_one(path: String) -> GameStateData:
 	var data := _read(path)
-	var version := _version(data)
-	if version < 1 or version > GameStateData.SAVE_VERSION:
+	if _version(data) != GameStateData.SAVE_VERSION:
 		return null
-	if version < GameStateData.SAVE_VERSION:
-		_upgrade(data)
 	if not data.get("flags") is Array or not data.get("party") is Array or not data.get("case_file") is Dictionary:
 		return null
 	var s := GameStateData.from_dict(data)
@@ -104,13 +101,6 @@ static func _read(path: String) -> Dictionary:
 static func _version(data: Dictionary) -> int:
 	var v = data.get("version")
 	return int(v) if (v is float or v is int) and float(v) == floorf(v) else 0
-
-
-## Version 1 kept a cell on the 2D map. The 2.5D quay is laid out
-## differently, so the story carries over and Rook starts at the spawn.
-static func _upgrade(data: Dictionary) -> void:
-	for key in ["cell", "position", "facing"]:
-		data.erase(key)
 
 
 ## A save this build didn't write is about to be replaced: keep it beside

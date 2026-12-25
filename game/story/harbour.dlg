@@ -9,7 +9,6 @@ rook(neutral): Ada said you'd grow out of that.
 @pose rook stroke
 rook(warm): Glad you didn't.
 wick(sad): You're leaning too.
-@ifnot service_done -> phone_memory
 rook(neutral): Can you still smell that smoke from the mayor's coat?
 @pose wick sniff
 wick(uneasy): A little. Mostly fish now.

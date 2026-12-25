@@ -9,7 +9,6 @@
 @end
 
 === paper_latch
-@set paper_walkable
 @pose paper office
 @pose wick listen
 > Rook covers the slip with one hand. Mayor Harrow comes in sideways, holding the door for Wick.

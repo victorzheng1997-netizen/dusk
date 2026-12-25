@@ -116,8 +116,6 @@ func _encounter(h: Harbour, leave := false) -> void:
 func test_ferris_uses_reserve_on_loss_and_allows_retry():
 	_start()
 	Game.state.set_flag("marsh_arrived")
-	# A finished harbour save can predate the lad's notebook entry.
-	Game.state.case_file = CaseFile.new()
 	Game.state.party.append(Creature.create("gull", 10))
 	Game.state.party.append(Creature.create("tinclaw", 10))
 	for c in Game.state.party:
@@ -203,11 +201,6 @@ func test_cottage_and_quay_required_in_either_order():
 	T.ok(MapPassage.available("marsh_path"))
 	Game.state.set_flag("quay_steps_searched", false)
 	T.ok(not MapPassage.available("marsh_path"))
-	Game.state.set_flag("quay_steps_searched")
-	Game.state.set_flag("homecoming", false)
-	Game.state.case_file = CaseFile.new()
-	Game.state.set_flag("marsh_arrived")
-	T.ok(MapPassage.available("marsh_path"), "legacy return crossing")
 	_clean()
 
 

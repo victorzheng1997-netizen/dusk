@@ -22,7 +22,7 @@ func _open(level: int) -> PauseMenu:
 	if level >= 14:
 		# Past Pike's scene, where Wick learns Behind Me.
 		Game.state.set_flag("pike_tried")
-		Game.state.catch_up_story_moves()
+		Game.state.party[0].teach("behind_me")
 	var p: PauseMenu = load("res://ui/pause_menu.tscn").instantiate()
 	tree.root.add_child(p)
 	p.open()

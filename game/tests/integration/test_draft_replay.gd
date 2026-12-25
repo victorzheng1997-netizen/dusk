@@ -71,7 +71,7 @@ func _finish(draft: Node = null) -> void:
 			node.free()
 	if tree.current_scene:
 		tree.current_scene.free()
-	for path in [SAVE, SAVE + SaveSystem.PREV, DONE, DONE + SaveSystem.PREV, DONE + ".v1", DONE + ".unreadable"]:
+	for path in [SAVE, SAVE + SaveSystem.PREV, DONE, DONE + SaveSystem.PREV, DONE + ".unreadable"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 	Game.state = old_state
@@ -296,7 +296,7 @@ func test_old_saves_are_read_and_never_written():
 		[["prologue_done", "funeral_pending"], {}, {"goodbye": -1}],
 		# From before there was a prologue at all.
 		[["intro_done", "wick_bus_ride"], {}, {}],
-		[["prologue_done", "miss_kettle"], {"version": 1, "cell": [3, 4]}, {"goodbye": 0}],
+		[["prologue_done", "miss_kettle"], {}, {"goodbye": 0}],
 		# An early rehearsal, which kept its own flags.
 		[["prologue_done", "miss_pups", "d_auto_low", "d_auto_d5_tell"], {}, {"goodbye": 1}],
 		[["prologue_done", "miss_ada"], {"version": 99}, {}],
@@ -307,7 +307,6 @@ func test_old_saves_are_read_and_never_written():
 		var before := FileAccess.get_file_as_bytes(DONE)
 		T.eq(Replay.recall(["", "user://no_such_save.json", DONE]), c[2], str(c))
 		T.eq(FileAccess.get_file_as_bytes(DONE), before, "untouched")
-		T.ok(not FileAccess.file_exists(DONE + ".v1"))
 	var f := FileAccess.open(DONE, FileAccess.WRITE)
 	f.store_string("{not a save")
 	f.close()

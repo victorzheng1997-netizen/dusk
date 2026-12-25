@@ -15,9 +15,6 @@ const DOORS := {
 const FLAGS := ["intro_done", "lad_gone", "quay_steps_searched", "ded_sabotage",
 	"marsh_arrived", "marsh_gate_won", "gate_open", "ded_shift"]
 const CLUES := ["new_boards", "sawn_planks", "working_late", "punch_cards"]
-## A save from past the marsh gate, written before the cannery existed. Kept
-## as text so today's code can't quietly change the fixture.
-const OLD_MARSH := '{"version":2,"flags":["intro_done","lad_gone","quay_steps_searched","ded_sabotage","marsh_arrived","marsh_gate_won","gate_open","ded_shift"],"party":[{"species_id":"wick","level":13,"xp":2300,"hp":9,"moves":["ember","lunge"],"status":"","status_turns":0},{"species_id":"gull","level":10}],"case_file":{"clues":["new_boards","sawn_planks","working_late","punch_cards"],"deductions":["d_sabotage","d_shift"]},"map":"marsh","position":[24.5,0,2],"facing":[1,0]}'
 
 var tree := Engine.get_main_loop() as SceneTree
 var old_state := Game.state
@@ -259,22 +256,6 @@ func test_saves_stay_version_2_and_keep_everything():
 		T.ok(Game.state.has_flag("pike_won") and Game.state.has_flag("ring_won"), id)
 		T.ok(MapPassage.available("office_door"), "%s: the office stays open" % id)
 		_clean()
-
-
-func test_marsh_save_from_before_the_cannery_can_go_on():
-	_start()
-	var f := FileAccess.open(SAVE, FileAccess.WRITE)
-	f.store_string(OLD_MARSH)
-	f.close()
-	Game.new_game()
-	T.ok(Game.continue_game())
-	T.eq(Game.state.map, "marsh")
-	T.eq(Game.state.position, Vector3(24.5, 0, 2))
-	T.eq(Game.state.party[0].xp, 2300)
-	_check_progress(Game.state, "old marsh save")
-	T.ok(MapPassage.available("works_path"), "nothing to replay")
-	T.ok(not MapPassage.available("office_door"))
-	_clean()
 
 
 ## The title's real Continue, for someone who quit after making the last

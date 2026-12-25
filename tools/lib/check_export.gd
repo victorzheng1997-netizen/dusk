@@ -75,7 +75,7 @@ func _run() -> void:
 		game.new_game()
 		game.state.map = "harbour"
 		game.state.position = Vector3(8.5, 0, -3.38)
-		for flag in ["intro_done", "fund_request", "paper_walkable", "paper_morning", "chapter_two_done",
+		for flag in ["intro_done", "fund_request", "paper_morning", "chapter_two_done",
 				"chapter_three_done", "fire_started", "trust_signed", "chapter_five_done", "chapter_six_done",
 				"cost_started", "cost_caught", "chapter_seven_done", "light_started", "light_vote",
 				"chapter_eight_done", "home_kit", "home_memorial", "home_walk", "home_path"]:

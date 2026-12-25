@@ -141,8 +141,6 @@ func continue_game() -> bool:
 		# The scene rebuilds its actors and props at their starting marks.
 		s.position = Vector3.INF
 		s.facing = Vector2.DOWN
-	# Chapter 2 used to play out at the office ledger.
-	ChapterTwo.migrate(s)
 	preload("res://world/chapter_eight.gd").recover_walk(s)
 	if not has_map(s.map):
 		# A place on a map this build doesn't have means nothing in the

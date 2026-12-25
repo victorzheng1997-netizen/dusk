@@ -21,17 +21,6 @@ const CINEMA := {
 	"follow": "road", "van": "van", "departure": "van", "ward_light": "works_gate",
 	"run": "pen", "wait_back": "pen", "wick_down": "pen", "carrier": "pen", "safe": "pen",
 }
-## The one-room chapter saved at the ledger. Each checkpoint, newest first,
-## and the map it now plays on, with the flags that put a save there.
-const OLD_CHECKPOINTS := [
-	["chapter_two_done", "cottage", []],
-	["paper_will", "cottage", ["paper_walk_home", "paper_slept", "records_next", "at_records", "counter_ready", "kennels_next", "pen_open", "at_pen", "home_next"]],
-	["paper_cottage", "cottage", ["paper_walk_home", "paper_slept", "records_next", "at_records", "counter_ready", "kennels_next", "pen_open", "at_pen", "home_next"]],
-	["paper_road", "marsh_road", ["paper_walk_home", "paper_slept", "records_next", "at_records", "counter_ready", "kennels_next"]],
-	["paper_kennel", "kennels", ["paper_walk_home", "paper_slept", "records_next", "at_records", "counter_ready", "kennels_next"]],
-	["paper_records", "records", ["paper_walk_home", "paper_slept", "records_next", "at_records", "counter_ready"]],
-	["paper_morning", "cottage", ["paper_walk_home", "paper_slept"]],
-]
 ## Ways in and out that Chapter 2 adds to Chapter 1's maps:
 ## map -> [label, position of the box's foot, size, flag that opens it].
 const DOORS := {
@@ -126,26 +115,6 @@ static func step(s: GameStateData) -> Dictionary:
 	if f.call("works_next"):
 		return {"map": "cannery", "scene": "paper_shift_gate", "goal": "Meet Kit at the staff gate of Coyle's works."}
 	return {}
-
-
-## A save from the one-room chapter (everything played at the office
-## ledger) opens where its checkpoint now happens. True when it changed.
-static func migrate(s: GameStateData) -> bool:
-	if s.has_flag("paper_walkable") or not s.has_flag("fund_request"):
-		return false
-	s.set_flag("paper_walkable")
-	for c in OLD_CHECKPOINTS:
-		if s.has_flag(c[0]):
-			for f in c[2]:
-				s.set_flag(f)
-			if s.map == "office":
-				s.map = c[1]
-				s.position = Vector3.INF
-				s.facing = Vector2.DOWN
-			return true
-	# Before the morning: the walk home.
-	s.set_flag("paper_walk_home")
-	return true
 
 
 # --- Building --------------------------------------------------------------

@@ -51,16 +51,6 @@ func test_a_resting_wick_learns_it_too():
 	T.ok(_knows(s.resting[0]))
 
 
-func test_old_saves_catch_up():
-	var w := Creature.create("wick", 14).to_dict()
-	var d := {"flags": ["pike_tried"], "party": [w]}
-	var s := GameStateData.from_dict(d)
-	T.ok(_knows(s.party[0]))
-	s = GameStateData.from_dict(s.to_dict())
-	T.eq(s.party[0].known.count("behind_me"), 1, "once")
-	T.ok(not _knows(GameStateData.from_dict({"flags": [], "party": [w]}).party[0]), "not before the scene")
-
-
 func test_teach_says_whether_it_was_new():
 	var w := Creature.create("wick", 12)
 	T.ok(w.teach("behind_me"))

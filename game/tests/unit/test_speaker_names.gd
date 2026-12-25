@@ -49,13 +49,6 @@ func test_every_stranger_can_learn_their_name():
 			T.ok(flags.any(func(f): return story.contains("@set " + f)), "%s is named by @set %s" % [id, flags])
 
 
-func test_older_saves_past_the_gate_know_ferris():
-	var s := GameStateData.from_dict({"version": GameStateData.SAVE_VERSION, "flags": ["gate_open"]})
-	T.eq(GameData.speaker_name("ferris", s), "Ferris")
-	s = GameStateData.from_dict({"version": GameStateData.SAVE_VERSION, "flags": ["gate_tried"]})
-	T.eq(GameData.speaker_name("ferris", s), "Night watchman")
-
-
 ## Every jump a command can make: menus, branches, gotos and a fight's outcomes.
 static func _jumps(cmd: Dictionary) -> Array:
 	match cmd.op:

@@ -71,7 +71,7 @@ func test_wrong_version_returns_null():
 
 
 func test_garbage_fields_do_not_crash():
-	_write(JSON.stringify({"version": 1, "flags": "x", "party": [{"species_id": 3}, "y"], "case_file": 7, "position": "z", "facing": [1]}))
+	_write(JSON.stringify({"version": 2, "flags": "x", "party": [{"species_id": 3}, "y"], "case_file": 7, "position": "z", "facing": [1]}))
 	T.eq(SaveSystem.load_state(PATH), null, "garbage is rejected, not half-loaded")
 	_cleanup()
 

@@ -162,34 +162,6 @@ func test_quitting_during_search_restarts_at_door_then_never_repeats():
 	_clean()
 
 
-func test_completed_quay_save_keeps_party_and_opens_kit():
-	_start()
-	var old := FileAccess.open(SAVE, FileAccess.WRITE)
-	old.store_string(preload("res://tests/integration/test_map_travel.gd").OLD_V2 % '"map":"harbour",')
-	old.close()
-	T.ok(Game.continue_game())
-	T.eq(tree.change_scene_to_file(Game.map_path(Game.state.map)), OK)
-	await tree.scene_changed
-	var h := tree.current_scene as Harbour
-	h.dialogue_requested.emit("kit")
-	for i in 100:
-		if not h.dialogue.is_open():
-			break
-		if h.dialogue.choice_pending():
-			h.dialogue.choose(0)
-		else:
-			h.dialogue.advance()
-	T.ok(not h.dialogue.is_open(), "Kit finishes before the autosave is read")
-	var saved := SaveSystem.load_state(SAVE)
-	T.ok(saved.has_flag("ada_key") and saved.has_flag("slice_complete"))
-	T.eq(saved.case_file.deductions, ["d_sabotage"])
-	T.eq(saved.party.size(), 2)
-	T.eq(saved.party[0].hp, 21)
-	T.eq(saved.party[1].species_id, "gull")
-	T.ok(not Game.busy)
-	_clean()
-
-
 func _read_scene(s: GameStateData, label: String) -> String:
 	var runner := DlgRunner.new(Game.story, s)
 	T.ok(runner.start(label))
