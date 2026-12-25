@@ -190,25 +190,6 @@ static func _ensure_croft(room: Harbour) -> Npc:
 	return croft
 
 
-static func _person_shadow() -> MeshInstance3D:
-	var tex: Texture2D = load("res://art/world/fx/shadow_person.png")
-	var shadow := MeshInstance3D.new()
-	shadow.name = "Shadow"
-	var quad := QuadMesh.new()
-	quad.orientation = PlaneMesh.FACE_Y
-	quad.size = WorldScale.facade_size(tex)
-	shadow.mesh = quad
-	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = tex
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	shadow.material_override = mat
-	shadow.position.y = 0.02
-	return shadow
-
-
 static func _prop(parent: Node3D, node_name: String, key: String, at: Vector3) -> Sprite3D:
 	var path := "res://art/world/props/%s.png" % key
 	var sprite := WorldScale.sprite(load(path))
@@ -267,7 +248,7 @@ static func _person_prop(parent: Node3D, node_name: String, id: String, at: Vect
 	sprite.material_override = Walker.actor_material(tex, false)
 	sprite.flip_h = flip_h
 	holder.add_child(sprite)
-	holder.add_child(_person_shadow())
+	holder.add_child(WorldScale.contact_shadow())
 	parent.add_child(holder)
 	return holder
 

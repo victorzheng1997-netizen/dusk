@@ -300,22 +300,7 @@ func _add_person(node: String, label: String, frames: String, at: Vector3, facin
 	shape.shape = cap
 	shape.position.y = 0.8
 	n.add_child(shape)
-	var tex: Texture2D = load("res://art/world/fx/shadow_person.png")
-	var shadow := MeshInstance3D.new()
-	shadow.name = "Shadow"
-	var quad := QuadMesh.new()
-	quad.orientation = PlaneMesh.FACE_Y
-	quad.size = WorldScale.facade_size(tex)
-	shadow.mesh = quad
-	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = tex
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	shadow.material_override = m
-	shadow.position.y = 0.02
-	n.add_child(shadow)
+	n.add_child(WorldScale.contact_shadow())
 	room.get_node("Npcs").add_child(n)
 	return n
 

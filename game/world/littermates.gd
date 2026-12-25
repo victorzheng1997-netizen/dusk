@@ -455,8 +455,7 @@ func _make_pup(index: int, dir: String, at: Vector3) -> Sprite3D:
 	s.material_override.set_shader_parameter("candle_energy", 0.45)
 	s.set_meta("sibling", index)
 	s.set_meta("frame", "idle_down_0")
-	var shadow := _make_shadow()
-	s.add_child(shadow)
+	s.add_child(WorldScale.contact_shadow(SHADOW_TEX))
 	if enable_lights:
 		var flame := OmniLight3D.new()
 		flame.name = "Flame"
@@ -469,24 +468,6 @@ func _make_pup(index: int, dir: String, at: Vector3) -> Sprite3D:
 	_set_frame(s, "idle_down_0", false)
 	_place(s, at, 0.0)
 	return s
-
-
-func _make_shadow() -> MeshInstance3D:
-	var q := QuadMesh.new()
-	q.orientation = PlaneMesh.FACE_Y
-	q.size = WorldScale.facade_size(SHADOW_TEX)
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = SHADOW_TEX
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	var mi := MeshInstance3D.new()
-	mi.name = "Shadow"
-	mi.mesh = q
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = Vector3(0.0, 0.02, 0.0)
-	return mi
 
 
 func _default_track(index: int) -> Dictionary:

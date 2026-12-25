@@ -396,8 +396,8 @@ func _spawn_actor(id: String, at: Vector3, flip_h: bool) -> void:
 	sp.material_override = mat
 	sp.flip_h = flip_h
 	holder.add_child(sp)
-	var shadow := _shadow("shadow_creature" if id == "wick" else "shadow_person")
-	holder.add_child(shadow)
+	var shadow := _tex("fx/shadow_creature" if id == "wick" else "fx/shadow_person")
+	holder.add_child(WorldScale.contact_shadow(shadow))
 	actors[id] = holder
 	_sprites[id] = sp
 	_materials[id] = mat
@@ -441,25 +441,6 @@ func _update_wick_flame(frame: String, flip_h: bool) -> void:
 			texel = row[clampi(idx, 0, row.size() - 1)]
 	_materials.wick.set_shader_parameter("flame_texel", texel + Vector2(0.5, 0.5))
 	_wick_light.position = Vector3(0.53 if flip_h else -0.53, 0.4, 0.05)
-
-
-func _shadow(key: String) -> MeshInstance3D:
-	var tex := _tex("fx/" + key)
-	var mesh := MeshInstance3D.new()
-	mesh.name = "Shadow"
-	var quad := QuadMesh.new()
-	quad.orientation = PlaneMesh.FACE_Y
-	quad.size = WorldScale.facade_size(tex)
-	mesh.mesh = quad
-	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = tex
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mesh.material_override = mat
-	mesh.position.y = 0.02
-	return mesh
 
 
 func _prop(node_name: String, key: String, at: Vector3) -> Sprite3D:
