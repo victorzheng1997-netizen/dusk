@@ -274,7 +274,6 @@ for who in ("vet", "carer", "sam", "driver", "worker", "deckhand", "lane", "mrs_
     CONTRACT["chars/" + who] = {"idle_right_0": (128, 128)}
 CONTRACT["chars/barney"] = dict.fromkeys(
     ["idle_right_0", "pose_lower", "pose_passing", "pose_reach", "pose_rest", "pose_stride"], (128, 128))
-CONTRACT["chars/worker"]["pose_carbon"] = (128, 128)
 for who in ("dispatch_clerk", "handler", "crew_member", "foreman", "coyle"):
     CONTRACT["chars/" + who] = {"idle_right_0": (128, 128)}
 CONTRACT["chars/crew_member"]["pose_kneel"] = (128, 128)
