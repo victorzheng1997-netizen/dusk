@@ -10,7 +10,19 @@ from pathlib import Path
 
 from PIL import Image
 
-from review_kit import FOLDER, SPRITES, TEXTURES, WORLD
+FOLDER = Path(__file__).resolve().parent
+ROOT = FOLDER.parents[2]
+WORLD = ROOT / "game/art/world"
+TEXTURES = ("grass_v2", "step_tread", "step_riser", "terrace_wall")
+SPRITES = {
+    "tuft_a": (32, 22),
+    "tuft_b": (34, 20),
+    "tuft_c": (26, 28),
+    "flowers_a": (30, 24),
+    "flowers_b": (36, 20),
+    "weeds_wall": (128, 28),
+    "pebbles": (32, 16),
+}
 
 
 INDICES = "0123456789abcdef"

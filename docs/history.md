@@ -1021,7 +1021,6 @@ The current Chapter 1 preview ends in the cannery office.
   saving disabled. The title water shader shares wave math with gameplay.
   Its beacon and flame reflections compile only into the title.
   Wick's three seated poses share the same flame anchor at (14, 71).
-  See [the reference and prompt](../art/reference/title/wick/prompt.md).
 - **World art.** Vic selected the 64 texels per metre version. See the
   [style guide](art/hd2d-style-guide.md) for the current canvas sizes.
   Earlier reference notes describe the source reductions at half size.

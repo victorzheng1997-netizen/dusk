@@ -1,22 +1,15 @@
 """Turns Sol's hand-painted greyscale height maps into tiling normal maps.
 
-python -I tools/art/height_to_normal.py [--heights game/art/world/heights] \
+tools/.venv/bin/python -I tools/art/height_to_normal.py [--heights game/art/world/heights] \
     [--out game/art/world/normals] [--strength 2.0]
 
 Sobel slopes with wrap-around, so the normals tile like their textures.
 OpenGL convention (green up), as Godot expects. Normals are data, not art,
 so they are exempt from the palette.
 """
-import argparse, math, os, sys
+import argparse, math, os
 
-try:
-    from PIL import Image
-except ImportError:
-    _venv_py = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".venv", "bin", "python"))
-    if os.path.isfile(_venv_py) and os.path.realpath(sys.executable) != os.path.realpath(_venv_py):
-        os.execv(_venv_py, [_venv_py, "-I", os.path.abspath(__file__), *sys.argv[1:]])
-    sys.stderr.write("height_to_normal.py: Pillow not found (run tools/setup.sh)\n")
-    sys.exit(1)
+from PIL import Image
 
 
 def normal_map(im, strength):

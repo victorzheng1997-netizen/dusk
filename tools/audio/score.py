@@ -49,8 +49,7 @@ class Score:
             following = {}
             for a, b, key, v in sorted(notes, reverse=True):
                 b = min(b, following.get(key, b))
-                if a == b:
-                    continue
+                assert a < b, (name, program, key, a)
                 following[key] = a
                 events.extend([(a, v, key), (b, 0, key)])
             last = 0

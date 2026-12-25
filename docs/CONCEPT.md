@@ -78,7 +78,7 @@ A burned-out city detective comes home to a fog-bound fishing town to bury someo
 
 ## Engine and art
 
-**Settled (2026-12-10):** Dusk is a fully custom game in **Godot 4**, not an Emerald total conversion. This replaces the earlier Meridian toolchain plan. The throwaway test is in spike/godot-demo.
+**Settled (2026-12-10):** Dusk is a fully custom game in **Godot 4**, not an Emerald total conversion. This replaces the earlier Meridian toolchain plan.
 
 **Settled (2026-12-10): the art direction is "A plus lighting".** Assets are drawn at the detail level of target screenshot A (art/target/style_a_16bit.png), which is rich 16-bit-era pixel art. Godot adds the atmosphere of target B (art/target/style_b_hd_pixel.png) in real time: glowing windows, lamp pools, drifting fog, reflections on the water, and Wick's flickering flame. These targets are the bar every asset is judged against.
 

@@ -68,20 +68,12 @@ class _Writer:
         pitch: int,
         velocity: int,
         jitter: float = 0.012,
-        vel_jitter: int = 3,
     ) -> None:
-        if duration <= 0.0 or start >= self.total_beats:
-            return
         t = float(start)
         if jitter > 0.0 and t > 0.0:
             t += self._rng.uniform(-jitter, jitter)
-        t = max(0.0, min(t, self.total_beats - 0.05))
         dur = min(float(duration), self.total_beats - 0.02 - t)
-        if dur <= 0.005:
-            return
-        v = int(round(velocity))
-        if vel_jitter > 0:
-            v += self._rng.randint(-vel_jitter, vel_jitter)
+        v = int(round(velocity)) + self._rng.randint(-3, 3)
         v = max(1, min(127, v))
         self._score.note(int(program), round(t, 5), round(dur, 5), int(pitch), v)
 
@@ -107,26 +99,24 @@ class _Writer:
             )
 
 
-def _phrase_vel(base: int, bar_in_phrase: int, phrase_len: int = 8, swell: int = 10) -> int:
+def _phrase_vel(base: int, bar_in_phrase: int) -> int:
     """Gentle sinusoidal phrasing arch over a multi-bar phrase."""
-    phase = (bar_in_phrase + 0.5) / float(phrase_len)
-    return int(round(base + swell * math.sin(math.pi * phase)))
+    phase = (bar_in_phrase + 0.5) / 8.0
+    return int(round(base + 10 * math.sin(math.pi * phase)))
 
 
 def _emit_melody(
     w: _Writer,
     program: int,
     bar_start: float,
-    events: list[tuple[float, float, int | None, float]],
+    events: list[tuple[float, float, int, float]],
     base_vel: int,
     gate: float = 0.90,
     jitter: float = 0.014,
     octave_shift: int = 0,
 ) -> None:
-    """Emit (offset_beats, duration_beats, midi_pitch_or_None, accent_scale) tuples."""
+    """Emit (offset_beats, duration_beats, midi_pitch, accent_scale) tuples."""
     for offset, dur, pitch, accent in events:
-        if pitch is None:
-            continue
         vel = int(round(base_vel * accent))
         w.note(program, bar_start + offset, dur * gate, pitch + octave_shift, vel, jitter=jitter)
 
@@ -207,7 +197,7 @@ def wick(score: object) -> None:
         root, triad = chords[bar]
         section = bar // 8
         in_sec = bar % 8
-        dyn = _phrase_vel(74 if section != 2 else 60, in_sec, 8, 10)
+        dyn = _phrase_vel(74 if section != 2 else 60, in_sec)
 
         # 1) Pizzicato strings: lilting waltz pulse (oom-pah-pah) with playful skips.
         if section == 2:
@@ -306,7 +296,7 @@ def wick(score: object) -> None:
 
     # --- Original Hummable Melodies ---
     # A1 Theme (Bars 0..7): Clarinet sings the skipping puppy-feeding theme, Flute echoes.
-    mel_a1: list[tuple[float, float, int | None, float]] = [
+    mel_a1: list[tuple[float, float, int, float]] = [
         # Bar 0 (D): A4 F#4 G4 A4 B4
         (0.0, 1.0, 69, 1.05), (1.0, 0.5, 66, 0.92), (1.5, 0.5, 67, 0.95),
         (2.0, 0.5, 69, 1.00), (2.5, 0.5, 71, 1.04),
@@ -331,14 +321,14 @@ def wick(score: object) -> None:
     _emit_melody(w, CLARINET, 0.0, mel_a1, base_vel=86, gate=0.88)
 
     # Playful Flute answer sparkles in bars 3 and 7.
-    flute_ans_a1: list[tuple[float, float, int | None, float]] = [
+    flute_ans_a1: list[tuple[float, float, int, float]] = [
         (10.0, 0.5, 76, 0.86), (10.5, 0.5, 79, 0.94), (11.0, 1.0, 81, 0.98),
         (22.5, 0.5, 73, 0.90), (23.0, 0.5, 76, 0.96), (23.5, 0.5, 79, 1.02),
     ]
     _emit_melody(w, FLUTE, 0.0, flute_ans_a1, base_vel=80, gate=0.84)
 
     # A2 Theme (Bars 8..15): Flute takes the joyful lead an octave higher, Clarinet harmonizes.
-    mel_a2: list[tuple[float, float, int | None, float]] = [
+    mel_a2: list[tuple[float, float, int, float]] = [
         # Bar 8 (D)
         (0.0, 1.0, 81, 1.08), (1.0, 0.5, 78, 0.96), (1.5, 0.5, 79, 0.98),
         (2.0, 0.5, 81, 1.02), (2.5, 0.5, 83, 1.06),
@@ -362,7 +352,7 @@ def wick(score: object) -> None:
     ]
     _emit_melody(w, FLUTE, 8 * beats_per_bar, mel_a2, base_vel=90, gate=0.90)
 
-    harm_a2: list[tuple[float, float, int | None, float]] = [
+    harm_a2: list[tuple[float, float, int, float]] = [
         (0.0, 1.5, 74, 0.90), (1.5, 1.5, 73, 0.88),
         (3.0, 1.5, 73, 0.92), (4.5, 1.5, 69, 0.86),
         (6.0, 2.0, 71, 0.90), (8.0, 1.0, 74, 0.92),
@@ -375,7 +365,7 @@ def wick(score: object) -> None:
     _emit_melody(w, CLARINET, 8 * beats_per_bar, harm_a2, base_vel=72, gate=0.92)
 
     # B Section (Bars 16..23): Warm lyrical B minor -> THE ONE FAMILY MOTIF (bars 20..21).
-    mel_b_open: list[tuple[float, float, int | None, float]] = [
+    mel_b_open: list[tuple[float, float, int, float]] = [
         # Bar 16 (Bm): B4.. C#5 D5
         (0.0, 1.5, 71, 1.00), (1.5, 0.5, 73, 0.96), (2.0, 1.0, 74, 1.04),
         # Bar 17 (D/A): A4.. B4 A4
@@ -405,14 +395,14 @@ def wick(score: object) -> None:
     _emit_melody(w, FLUTE, motif_t0, flute_halo, base_vel=68, gate=0.96)
 
     # Bars 22..23 (Em7 -> A7): Playful lifting run back into the chase!
-    mel_b_lift: list[tuple[float, float, int | None, float]] = [
+    mel_b_lift: list[tuple[float, float, int, float]] = [
         (0.0, 1.0, 67, 0.96), (1.0, 0.5, 71, 1.00), (1.5, 0.5, 74, 1.04), (2.0, 1.0, 76, 1.08),
         (3.0, 1.0, 73, 1.02), (4.0, 0.5, 76, 1.04), (4.5, 0.5, 79, 1.08), (5.0, 0.5, 81, 1.12), (5.5, 0.5, 83, 1.14),
     ]
     _emit_melody(w, FLUTE, 22 * beats_per_bar, mel_b_lift, base_vel=82, gate=0.88)
 
     # C Section (Bars 24..31): Playful chase dialogue between Flute & Clarinet!
-    mel_c_flute: list[tuple[float, float, int | None, float]] = [
+    mel_c_flute: list[tuple[float, float, int, float]] = [
         # Bars 24..25 (G -> A)
         (0.0, 0.5, 86, 1.08), (0.5, 0.5, 83, 0.98), (1.0, 0.5, 79, 0.96), (1.5, 0.5, 83, 1.02), (2.0, 1.0, 86, 1.10),
         (3.0, 1.0, 85, 1.06), (4.0, 0.5, 81, 0.96), (4.5, 0.5, 85, 1.02), (5.0, 1.0, 88, 1.12),
@@ -424,7 +414,7 @@ def wick(score: object) -> None:
     ]
     _emit_melody(w, FLUTE, 24 * beats_per_bar, mel_c_flute, base_vel=86, gate=0.80)
 
-    mel_c_clar: list[tuple[float, float, int | None, float]] = [
+    mel_c_clar: list[tuple[float, float, int, float]] = [
         # Bars 26..27 (F#m -> Bm): Clarinet cheeky answer
         (6.0, 0.5, 73, 1.04), (6.5, 0.5, 76, 1.00), (7.0, 0.5, 78, 1.08), (7.5, 0.5, 76, 0.98), (8.0, 1.0, 73, 0.96),
         (9.0, 1.0, 74, 1.06), (10.0, 0.5, 71, 0.96), (10.5, 0.5, 74, 1.02), (11.0, 1.0, 78, 1.10),
@@ -435,7 +425,7 @@ def wick(score: object) -> None:
     _emit_melody(w, CLARINET, 24 * beats_per_bar, mel_c_clar, base_vel=84, gate=0.82)
 
     # A3 Tutti Return (Bars 32..39): Soaring joyful variation of A in Flute + Clarinet duet!
-    mel_a3: list[tuple[float, float, int | None, float]] = [
+    mel_a3: list[tuple[float, float, int, float]] = [
         # Bar 32 (D)
         (0.0, 1.0, 81, 1.10), (1.0, 0.5, 78, 0.98), (1.5, 0.5, 79, 1.00),
         (2.0, 0.5, 81, 1.04), (2.5, 0.5, 83, 1.08),
@@ -460,7 +450,7 @@ def wick(score: object) -> None:
     _emit_melody(w, CLARINET, 32 * beats_per_bar, mel_a1, base_vel=78, gate=0.88)
 
     # Codetta & Seamless Turnaround (Bars 40..47): Warm playful wind-down -> A7 -> Bar 0 D!
-    mel_coda: list[tuple[float, float, int | None, float]] = [
+    mel_coda: list[tuple[float, float, int, float]] = [
         # Bar 40 (G)
         (0.0, 1.5, 83, 1.04), (1.5, 0.5, 79, 0.96), (2.0, 1.0, 74, 0.94),
         # Bar 41 (D/F#)
@@ -565,7 +555,7 @@ def battle(score: object) -> None:
         root, triad = chords[bar]
         section = bar // 8
         in_sec = bar % 8
-        dyn = _phrase_vel(96 if section != 3 else 82, in_sec, 8, 10)
+        dyn = _phrase_vel(96 if section != 3 else 82, in_sec)
         if section == 5:
             dyn = min(116, dyn + 8)
 
@@ -665,7 +655,7 @@ def battle(score: object) -> None:
                 w.note(PERCUSSION, t0 + 3.5, 0.20, SNARE, dyn - 4, jitter=0.007)
 
     # --- Heroic Intro Call (Bars 0..7): Horn & Trumpet fanfare over the kinetic ostinato ---
-    intro_horn: list[tuple[float, float, int | None, float]] = [
+    intro_horn: list[tuple[float, float, int, float]] = [
         (0.0, 1.5, 59, 1.06), (1.5, 0.5, 62, 1.00), (2.0, 1.0, 66, 1.10), (3.0, 1.0, 64, 1.02),
         (4.0, 2.0, 62, 1.04), (6.0, 1.0, 61, 0.98), (7.0, 1.0, 59, 1.00),
         (8.0, 1.5, 67, 1.08), (9.5, 0.5, 66, 1.02), (10.0, 2.0, 62, 1.00),
@@ -677,7 +667,7 @@ def battle(score: object) -> None:
     ]
     _emit_melody(w, FRENCH_HORN, 0.0, intro_horn, base_vel=96, gate=0.88)
 
-    intro_tpt: list[tuple[float, float, int | None, float]] = [
+    intro_tpt: list[tuple[float, float, int, float]] = [
         (16.0, 1.5, 71, 1.06), (17.5, 0.5, 74, 1.04), (18.0, 2.0, 78, 1.14),
         (24.0, 1.5, 79, 1.12), (25.5, 0.5, 78, 1.06), (26.0, 2.0, 74, 1.08),
         (28.0, 2.5, 73, 1.14), (30.5, 0.5, 76, 1.10), (31.0, 1.0, 78, 1.18),
@@ -685,7 +675,7 @@ def battle(score: object) -> None:
     _emit_melody(w, TRUMPET, 0.0, intro_tpt, base_vel=94, gate=0.86)
 
     # --- Battle A1 (Bars 8..15): Fiery Solo Violin + Flute transformation of Wick's Theme ---
-    mel_battle_a1: list[tuple[float, float, int | None, float]] = [
+    mel_battle_a1: list[tuple[float, float, int, float]] = [
         # Bar 8 (Bm): F#5 D5 E5 F#5 G5 F#5 D5 B4
         (0.0, 0.75, 78, 1.12), (0.75, 0.25, 74, 0.98), (1.0, 0.5, 76, 1.02), (1.5, 0.5, 78, 1.06),
         (2.0, 0.5, 79, 1.08), (2.5, 0.5, 78, 1.04), (3.0, 0.5, 74, 1.00), (3.5, 0.5, 71, 0.96),
@@ -709,7 +699,7 @@ def battle(score: object) -> None:
     _emit_melody(w, FLUTE, 8 * beats_per_bar, mel_battle_a1, base_vel=86, gate=0.84, octave_shift=0)
 
     # --- Battle A2 (Bars 16..23): Exhilarating D-major Chorus directly echoing Wick's Theme! ---
-    mel_battle_a2: list[tuple[float, float, int | None, float]] = [
+    mel_battle_a2: list[tuple[float, float, int, float]] = [
         # Bar 16 (D): A5 F#5 G5 A5 B5
         (0.0, 1.0, 81, 1.14), (1.0, 0.5, 78, 1.02), (1.5, 0.5, 79, 1.04),
         (2.0, 1.0, 81, 1.10), (3.0, 1.0, 83, 1.12),
@@ -823,7 +813,7 @@ def battle(score: object) -> None:
     _emit_melody(w, TRUMPET, 32 * beats_per_bar, duel_tpt, base_vel=96, gate=0.80)
 
     # --- Climax Recap & Seamless Turnaround (Bars 40..47): Full Tutti -> F#7 -> Bar 0 Bm ---
-    mel_climax: list[tuple[float, float, int | None, float]] = [
+    mel_climax: list[tuple[float, float, int, float]] = [
         # Bar 40 (Bm): triumphant high octave callback of A1
         (0.0, 0.75, 90, 1.16), (0.75, 0.25, 86, 1.04), (1.0, 0.5, 88, 1.08), (1.5, 0.5, 90, 1.12),
         (2.0, 0.5, 91, 1.14), (2.5, 0.5, 90, 1.10), (3.0, 0.5, 86, 1.06), (3.5, 0.5, 83, 1.04),

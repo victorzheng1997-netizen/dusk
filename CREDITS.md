@@ -248,8 +248,6 @@ All twenty-nine sources are [CC0 1.0](https://creativecommons.org/publicdomain/z
 - **PhotoCraft** for cropping, editing, compositing and pixel cleanup.
 - **Pillow** and **imageio-ffmpeg** (Python) for the art tools and clip capture.
 - **T3 Code**, where the project was built and the models were run.
-- The throwaway demo in `spike/godot-demo/` uses town tiles by Luis Zuno
-  (@ansimuz, ansimuz.com), CC0; see `spike/godot-demo/assets/TOWN_TILES_LICENSE.txt`.
 
 ## How credit is recorded
 
