@@ -36,8 +36,7 @@ func test_chapter_one_steps_in_order():
 	T.eq(NextStep.of(s).map, "cottage", "and Chapter 2 takes over")
 
 
-func test_a_different_order_and_older_saves_are_never_sent_back():
-	T.eq(NextStep.of(_state([])).map, "harbour", "a save from before the funeral")
+func test_a_different_order_never_sends_rook_back():
 	var s := _state(["intro_done", "ada_key", "homecoming", "quay_steps_searched", "gull_befriended", "lad_gone"], ["ada_note"])
 	T.eq(NextStep.of(s).map, "marsh", "the pier can wait")
 	T.eq(NextStep.of(_state(["intro_done", "gate_open"])).map, "cannery")

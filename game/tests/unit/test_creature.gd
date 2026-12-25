@@ -77,9 +77,7 @@ func test_roundtrip():
 
 
 func test_old_saves_catch_up_with_the_new_moves():
-	var old := {"species_id": "wick", "level": 13, "moves": ["ember_flick", "lunge", "low_growl", "hold_fast"]}
-	T.eq(Creature.from_dict(old).moves, ["ember_flick", "lunge", "low_growl", "black_flame"])
-	old = {"species_id": "gull", "level": 10, "moves": ["peck", "gust", "mourning_cry"]}
+	var old := {"species_id": "gull", "level": 10, "moves": ["peck", "gust", "mourning_cry"]}
 	T.eq(Creature.from_dict(old).moves, ["peck", "gust", "mourning_cry", "squall"])
 	old = {"species_id": "gull", "level": 8, "moves": ["peck", "gust"]}
 	T.eq(Creature.from_dict(old).moves, ["peck", "gust"], "nothing early")
@@ -160,15 +158,6 @@ func test_known_moves_are_saved():
 	w.unseen.erase("kindle")
 	var back := Creature.from_dict(JSON.parse_string(JSON.stringify(w.to_dict())))
 	T.eq([back.moves, back.known, back.unseen], [w.moves, w.known, ["behind_me"]])
-
-
-func test_old_saves_know_what_their_level_has_earned():
-	var old := {"species_id": "wick", "level": 14, "moves": ["ember_flick", "lunge", "low_growl", "hold_fast"]}
-	var w := Creature.from_dict(old)
-	T.eq(w.moves, ["ember_flick", "lunge", "low_growl", "black_flame"], "the same four")
-	T.eq(w.spare(), ["kindle"])
-	T.eq(w.unseen, ["kindle"])
-	T.ok(not "hold_fast" in w.known)
 
 
 func test_bad_move_lists_in_a_save_do_no_harm():

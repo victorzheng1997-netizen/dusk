@@ -1,5 +1,5 @@
 extends RefCounted
-## The funeral is opt-in at New Game. Older saves can visit freely.
+## The funeral plays once. Later visits leave the churchyard quiet.
 
 const SAVE := "user://test_funeral.json"
 var tree := Engine.get_main_loop() as SceneTree
@@ -55,11 +55,13 @@ func test_playable_funeral_shot_and_mourners():
 	_end()
 
 
-func test_legacy_save_can_walk_up_and_back_without_a_second_funeral():
+func test_after_the_service_walk_up_and_back_without_a_second_funeral():
 	_start()
-	var f := FileAccess.open(SAVE, FileAccess.WRITE)
-	f.store_string(preload("res://tests/integration/test_map_travel.gd").OLD_V2 % '"map":"harbour",')
-	f.close()
+	for flag in ["prologue_done", "long_opening", "heard_pike", "service_done", "farewell", "intro_done"]:
+		Game.state.set_flag(flag)
+	Game.state.map = "harbour"
+	Game.state.position = Vector3(-11, 0, 1)
+	T.eq(Game.save_now(), OK)
 	T.ok(Game.continue_game())
 	T.eq(tree.change_scene_to_file(Game.map_path("harbour")),OK)
 	await tree.scene_changed
@@ -78,13 +80,10 @@ func test_legacy_save_can_walk_up_and_back_without_a_second_funeral():
 		{"walk_to":[0,6.19]},{"face":"quay_road"},{"door":"harbour"}]})
 	h = tree.current_scene
 	T.eq(h.map_id,"harbour")
-	T.ok(not Game.busy and not Game.state.has_flag("service_done"))
+	T.ok(not Game.busy and Game.state.has_flag("service_done"))
 	T.ok(h.rook.position.distance_to(Vector3(0,4,-18.5)) < 0.1)
 	var saved := SaveSystem.load_state(SAVE)
-	T.ok(saved.has_flag("slice_complete"))
-	T.eq(saved.case_file.deductions, ["d_sabotage"])
-	T.eq(saved.party[1].species_id, "gull")
-	T.eq(saved.party[0].hp, 21)
+	T.ok(saved.has_flag("service_done") and saved.has_flag("farewell"))
 	_end()
 
 

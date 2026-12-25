@@ -382,6 +382,7 @@ func test_missing_continuous_playthrough():
 	var rig := Rig.new()
 	rig._start(END + ["walked_kit", "mum_visit", "early_feed", "grace_pending",
 			"spoke_grace", "shared_lunch", "kit_limit_kept", "stayed_at_star"])
+	Game.state.case_file.add_clue("ada_note")
 	var room := await rig._enter("cannery", Vector3(3, 0, 1))
 	for action in [
 		["wick_idle", "start"], "go_out", "kit_door", ["kit_pups", "loud"],

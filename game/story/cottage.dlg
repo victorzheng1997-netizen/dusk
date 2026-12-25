@@ -212,7 +212,6 @@ rook(relieved): That's better. It was too quiet in here.
 > Two drawers are hanging open. The bottom one's back in {upside down}.
 @pose rook inspect
 @pose wick sniff
-@ifnot service_done -> drawer_paper
 wick(uneasy): Same smoke as the man at the chapel.
 rook(wary): Where, exactly?
 wick(uneasy): Here. Inside the drawer.
@@ -226,7 +225,6 @@ wick(uneasy): Here. Inside the drawer.
 
 === desk_revisit
 > Ada's note was caught behind the {upside-down drawer}.
-@ifnot service_done -> ada_note_again
 wick(uneasy): I can still smell the smoke in there.
 @goto ada_note_again
 

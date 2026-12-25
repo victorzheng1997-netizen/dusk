@@ -6,11 +6,6 @@ const SAVE := "user://test_map_travel.json"
 const CLUES := ["keepers_lamp", "new_boards", "sawn_planks"]
 const FLAGS := ["intro_done", "met_keeper", "lad_quay_won", "lad_gone", "gull_befriended",
 	"quay_steps_searched", "ded_sabotage", "slice_complete"]
-## A finished slice as the harbour-only build wrote it: version 2, kept as
-## text so today's code can't quietly change the fixture.
-const OLD_V2 := '{"version":2,"flags":["intro_done","met_keeper","lad_quay_won","lad_gone","gull_befriended","quay_steps_searched","ded_sabotage","slice_complete"],"party":[{"species_id":"wick","level":13,"xp":2300,"hp":21,"moves":["ember","lunge"],"status":"","status_turns":0},{"species_id":"gull","level":10}],"case_file":{"clues":["keepers_lamp","new_boards","sawn_planks"],"deductions":["d_sabotage"]},%s"position":[-11,0,1],"facing":[-1,0]}'
-const V1 := '{"version":1,"flags":["intro_done","lad_gone"],"party":[{"species_id":"wick","level":12}],"case_file":{"clues":["keepers_lamp"],"deductions":[]},"map":"harbour","cell":[43,7],"facing":[0,-1]}'
-
 var _old_save := Game.save_path
 var _old_state := Game.state
 var _old_busy := Game.busy
@@ -29,7 +24,7 @@ func _begin() -> void:
 
 
 func _clean() -> void:
-	for tail in ["", ".tmp", ".v1", SaveSystem.PREV]:
+	for tail in ["", ".tmp", SaveSystem.PREV]:
 		if FileAccess.file_exists(SAVE + tail):
 			DirAccess.remove_absolute(SAVE + tail)
 
@@ -44,10 +39,15 @@ func _done() -> void:
 	Game.story = _old_story
 
 
-func _write(text: String) -> void:
-	var f := FileAccess.open(SAVE, FileAccess.WRITE)
-	f.store_string(text)
-	f.close()
+func _write_unknown_map(id: Variant) -> void:
+	_finish_slice()
+	var save := Game.state.to_dict()
+	save.map = id
+	save.position = [-11, 0, 1]
+	save.facing = [-1, 0]
+	var file := FileAccess.open(SAVE, FileAccess.WRITE)
+	file.store_string(JSON.stringify(save))
+	file.close()
 
 
 ## Waits for the scene change, then says which scene is open.
@@ -114,37 +114,12 @@ func test_indoor_saves_stay_version_2_and_keep_everything():
 		_done()
 
 
-func test_old_finished_slice_still_continues_where_it_was():
-	for map in ['"map":"harbour",', ""]:  # no map at all means the harbour too
-		_begin()
-		_write(OLD_V2 % map)
-		T.ok(Game.continue_game())
-		T.eq(Game.state.map, "harbour")
-		T.eq(Game.state.position, Vector3(-11, 0, 1))
-		T.eq(Game.state.facing, Vector2.LEFT)
-		T.eq(Game.state.party[0].hp, 21)
-		T.eq(Game.state.party[0].xp, 2300)
-		_check_progress(Game.state, "old v2")
-		_done()
-
-
-func test_v1_save_goes_to_the_harbour_spawn():
-	_begin()
-	_write(V1)
-	T.ok(Game.continue_game())
-	T.eq(Game.state.map, "harbour")
-	T.ok(not Game.state.has_position())
-	T.ok(Game.state.has_flag("lad_gone"))
-	T.eq(Game.state.case_file.clues, ["keepers_lamp"])
-	_done()
-
-
 ## The saved position is a fine spot on the quay, but it was never meant as
 ## one: it must be dropped along with the map.
 func test_unknown_maps_go_to_the_harbour_spawn_with_the_story():
 	for map in ['"lighthouse"', '""', "null", "7", '["cottage"]', '{"id":"cottage"}']:
 		_begin()
-		_write(OLD_V2 % ('"map":%s,' % map))
+		_write_unknown_map(JSON.parse_string(map))
 		T.ok(Game.continue_game(), map)
 		T.eq(Game.state.map, "harbour", map)
 		T.ok(not Game.state.has_position(), "%s: no position" % map)
@@ -168,7 +143,7 @@ func test_title_continue_opens_the_saved_room():
 
 func test_title_continue_from_an_unknown_map_opens_the_harbour_spawn():
 	_begin()
-	_write(OLD_V2 % '"map":"lighthouse",')
+	_write_unknown_map("lighthouse")
 	T.eq(await _choose(["Continue"], Game.map_path("harbour")), Game.map_path("harbour"))
 	var h := _tree().current_scene as Harbour
 	if h:

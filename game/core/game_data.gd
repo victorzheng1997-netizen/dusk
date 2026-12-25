@@ -37,7 +37,7 @@ static func speaker(id: String) -> Dictionary:
 
 ## What Rook calls someone right now. A speaker with a "stranger" description
 ## goes by it until Rook learns their name: the flag knows_<id>, or any of the
-## speaker's own "known_flags" (older saves set those before knows_ existed).
+## speaker's own "known_flags".
 ## Roles such as "Clerk" are just names.
 static func speaker_name(id: String, state: GameStateData) -> String:
 	var info := speaker(id)

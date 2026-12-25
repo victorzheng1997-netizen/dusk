@@ -2,7 +2,7 @@ extends Node
 ## Mr Dunmore gets Rook's coat, his own shoes and a lift up, then
 ## walks home with Jean. He stops on the way to wave at the first bus.
 ##
-## Each beat is one of the draft's gestures, built in the order it plays, so
+## Each beat is one of the director's gestures, built in the order it plays, so
 ## a quick Confirm lands it.
 
 const SHIRT := "res://art/world/chars/rook_shirt"
@@ -39,14 +39,6 @@ func wear(frame: String, left := false) -> void:
 	old.set_meta("wearing", frame)
 
 
-func _rook(t: Tween, pose: String) -> void:
-	t.tween_callback(draft._pose.bind(draft.room.rook, pose, "left"))
-
-
-func _noise(t: Tween, cue: String) -> void:
-	t.tween_callback(draft._gesture_sound.bind(cue))
-
-
 ## Move some of the cast together. Each entry is [who, to, face left].
 func _go(t: Tween, marks: Array, time: float, ease_out := false) -> void:
 	var from := []
@@ -81,7 +73,7 @@ func _step(who: Node3D, left: bool, moved: float) -> void:
 		who._animate(draft._dt(), 2.4 if moved > 0.0 else 0.0)
 
 
-## The draft only settles the actors it knows about.
+## The director only settles the actors it knows about.
 func _settle(t: Tween) -> void:
 	t.tween_callback(func():
 		for who: Node3D in [old, jean, draft.room.rook, draft.room.wick]:
@@ -99,27 +91,27 @@ func coat() -> void:
 	r.face_toward(SEAT)
 	draft._close_up(Vector3(5.8, 0.62, 10.4), 19, 14.5)
 	var t: Tween = draft._begin_gesture()
-	_rook(t, "")
+	draft._rook(t, "")
 	t.tween_interval(0.25)
-	_rook(t, "unbutton")
-	_noise(t, "bedding")
+	draft._rook(t, "unbutton")
+	draft._noise(t, "bedding")
 	t.tween_interval(0.5)
 	t.tween_callback(r.use_frames.bind(SHIRT))
-	_rook(t, "coat")
+	draft._rook(t, "coat")
 	t.tween_interval(0.5)
 	# In close enough to reach round him, without covering his face first.
 	t.tween_property(r, "position", Vector3(5.98, 0, 10.35), 0.24).set_trans(Tween.TRANS_SINE)
-	_rook(t, "drape")
+	draft._rook(t, "drape")
 	t.tween_callback(func():
 		given = true
 		wear("coat"))
-	_noise(t, "bedding")
+	draft._noise(t, "bedding")
 	# Let go at his collar, then clear his face before holding the pose.
 	t.tween_property(r, "position:x", 6.13, 0.18).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(0.32)
 	# Backwards, still looking at him.
 	_go(t, [[r, Vector3(6.45, 0, 10.45), true]], 0.28)
-	_rook(t, "")
+	draft._rook(t, "")
 	_settle(t)
 
 
@@ -154,7 +146,7 @@ func up() -> void:
 	t.tween_property(jean, "position", SEAT + HANDS, 0.2).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(0.35)
 	t.tween_callback(wear.bind("rise"))
-	_noise(t, "bedding")
+	draft._noise(t, "bedding")
 	t.tween_interval(0.5)
 	# Their leaning frames have off-centre feet. Keep the shoes planted
 	# as they straighten, then let the first steps close the gap.

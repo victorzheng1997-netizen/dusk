@@ -1,6 +1,6 @@
 extends RefCounted
 ## The save holds observations only. Rebuild the pages from them and the
-## story whenever the notebook opens, including for pre-guide saves.
+## story whenever the notebook opens.
 
 const HABITAT := {
 	"briarhound": "Sleeps in the bottom of farm hedges. If a bush full of rose hips yawns, leave it be.",
@@ -70,18 +70,9 @@ const SIGHTINGS := {
 	"saw_reedveil": ["reedveil", "marsh_road"],
 	"saw_roseshore": ["roseshore", "marsh_road"],
 	"recognised_gull": ["gull", "harbour"],
-	"gull_befriended": ["gull", "harbour"],
-	"lad_quay_won": ["tinclaw", "harbour"],
-	"lad_gone": ["tinclaw", "harbour"],
 	"saw_tinclaw": ["tinclaw", "marsh"],
-	"wild_tinclaw_won": ["tinclaw", "marsh"],
-	"tinclaw_befriended": ["tinclaw", "marsh"],
 	"saw_haarmoth": ["haarmoth", "marsh"],
-	"wild_haarmoth_won": ["haarmoth", "marsh"],
-	"haarmoth_befriended": ["haarmoth", "marsh"],
-	"marsh_gate_won": ["haarmoth", "marsh"],
 	"saw_drownbell": ["drownbell", "cannery"],
-	"ring_won": ["drownbell", "cannery"],
 }
 
 var observations := {}
@@ -150,9 +141,6 @@ func pages(s: GameStateData) -> Array[Dictionary]:
 	for flag in SIGHTINGS:
 		if s.has_flag(flag):
 			_add(known, SIGHTINGS[flag][0], SIGHTINGS[flag][1])
-	if s.has_flag("pike_tried") or s.has_flag("pike_won"):
-		_add(known, "bellfry", "cannery")
-		_add(known, "tinclaw", "cannery")
 	if s.case_file.has_clue("sawn_planks"):
 		_add(known, "gull", "harbour")
 	var out: Array[Dictionary] = []

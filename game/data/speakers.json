@@ -1,5 +1,5 @@
 {
-  "croft": {"name": "Croft", "stranger": "Ward worker", "known_flags": ["knows_croft"], "voice": 0.81, "portrait_dir": "res://art/portraits/croft"},
+  "croft": {"name": "Croft", "stranger": "Ward worker", "voice": 0.81, "portrait_dir": "res://art/portraits/croft"},
   "carer": {"name": "Carer", "voice": 0.89},
   "mum": {"name": "Mum", "voice": 0.94},
   "clerk": {"name": "Clerk", "voice": 0.86},
@@ -13,6 +13,7 @@
   "foreman": {"name": "Foreman", "voice": 0.72},
   "crew_member": {"name": "Crew member", "voice": 0.9},
   "coyle": {"portrait_dir": "res://art/busts", "name": "Coyle", "voice": 0.77},
+  "dunmore": {"name": "Mr Dunmore", "voice": 0.66},
   "jean": {"portrait_dir": "res://art/busts", "name": "Jean", "voice": 1.08},
   "worker": {"portrait_dir": "res://art/busts", "name": "Joss", "stranger": "Dock worker", "voice": 0.95},
   "driver": {"name": "Driver", "voice": 0.9},
@@ -42,7 +43,7 @@
   "bakery_woman": {"name": "Woman above the bakery", "voice": 1.01},
   "cairnram": {"name": "Moss", "portrait_dir": "res://art/portraits/cairnram"},
   "thistlehop": {"name": "Clover", "portrait_dir": "res://art/portraits/thistlehop"},
-  "ferris": {"name": "Ferris", "stranger": "Night watchman", "known_flags": ["gate_open"], "voice": 0.86, "portrait_dir": "res://art/portraits/ferris"},
+  "ferris": {"name": "Ferris", "stranger": "Night watchman", "voice": 0.86, "portrait_dir": "res://art/portraits/ferris"},
   "bryony": {"name": "Bryony Hale", "voice": 0.8, "portrait_dir": "res://art/portraits/bryony"},
   "lettie": {"name": "Lettie Morrow", "voice": 1.04, "portrait_dir": "res://art/portraits/lettie"},
   "rook": {"name": "Rook", "voice": 1.0, "portrait_dir": "res://art/portraits/rook"},

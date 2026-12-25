@@ -215,12 +215,6 @@ rook(neutral): And the others?
 ferris(weary): {I clocked them all out myself.}
 rook(wary): When did you last see them together?
 ferris(weary): We had supper at half past nine. Didn't see half of them again till the next shift.
-# Early quay saves can have lad_gone without his statement in the book.
-@ifnot lad_gone -> cards_found
-@clue working_late
-@goto cards_found
-
-=== cards_found
 rook(neutral): Why keep the cards?
 ferris(weary): Coyle told me to burn them. Told me to say my brother was running the clock.
 ferris(weary): If they go after him, I want my name on record.

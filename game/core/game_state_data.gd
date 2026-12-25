@@ -2,7 +2,6 @@ class_name GameStateData
 extends RefCounted
 ## Everything that goes in a save: flags, party, case file and position.
 
-## Version 2 stores where Rook stands in metres. Version 1 had a 2D grid cell.
 const SAVE_VERSION := 2
 const LOG_MAX := 200
 const LOG_KINDS := ["line", "narr", "choice", "break"]
@@ -139,14 +138,6 @@ func teach(species: String, move: String) -> PackedStringArray:
 	return lines
 
 
-## Saves made after a scene that teaches a move, from before it did.
-func catch_up_story_moves() -> void:
-	for c: Creature in party + resting:
-		for row in GameData.species(c.species_id).get("taught", []):
-			if has_flag(str(row[0])):
-				c.teach(str(row[1]))
-
-
 func heal_everyone() -> void:
 	for c: Creature in party + resting:
 		c.heal_full()
@@ -239,15 +230,6 @@ static func from_dict(d: Dictionary) -> GameStateData:
 	for e in (said if said is Array else []):
 		if e is Dictionary and e.get("kind") in LOG_KINDS and e.get("text", "") is String and e.get("who", "") is String:
 			s.remember(e.kind, e.get("text", ""), e.get("who", ""))
-	# Old follow routes missed the driver award. Only Wick and Gull are
-	# guaranteed to have been present. Later recruits have no join dates.
-	if s.has_flag("followed_van") and s.has_flag("pen_open") and not s.has_flag("reward_marsh_driver") and not s.has_flag("marsh_driver_won") and not s.has_flag("battle_won"):
-		var amount := BattleRules.reward(GameData.battle("marsh_driver"))
-		for c: Creature in s.party + s.resting:
-			if c.species_id in ["wick", "gull"]:
-				c.gain_xp(amount)
-		s.set_flag("reward_marsh_driver")
-	s.catch_up_story_moves()
 	return s
 
 

@@ -70,18 +70,11 @@ func test_dialogue_end_autosaves():
 
 # Important: malformed saves.
 func test_malformed_saves_rejected():
-	for text in ['{"version":1}', '{"version":1.5,"party":[]}', '{"version":1,"flags":null,"party":[{"species_id":"wick","level":12}]}',
-			'{"version":1,"party":[]}', '{"version":1,"party":"x","flags":[],"case_file":{}}']:
+	for text in ['{"version":2}', '{"version":2.5,"flags":[],"party":[{"species_id":"wick"}],"case_file":{}}',
+			'{"version":2,"flags":null,"party":[{"species_id":"wick","level":12}],"case_file":{}}',
+			'{"version":2,"flags":[],"party":[],"case_file":{}}', '{"version":2,"party":"x","flags":[],"case_file":{}}']:
 		_write(text)
 		T.eq(SaveSystem.load_state(SAVE), null, text)
-	_rm(SAVE)
-
-
-func test_minimal_valid_save_loads():
-	_write('{"version":1,"flags":[],"party":[{"species_id":"wick","level":12}],"case_file":{"clues":[],"deductions":[]},"map":"harbour","cell":[3,7],"facing":[0,1]}')
-	var s := SaveSystem.load_state(SAVE)
-	T.ok(s != null)
-	T.eq(s.party.size(), 1)
 	_rm(SAVE)
 
 

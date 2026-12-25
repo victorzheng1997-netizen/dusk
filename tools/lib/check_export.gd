@@ -75,22 +75,13 @@ func _run() -> void:
 		game.new_game()
 		game.state.map = "harbour"
 		game.state.position = Vector3(8.5, 0, -3.38)
-		for flag in ["intro_done", "fund_request", "paper_walkable", "paper_morning", "chapter_two_done",
+		for flag in ["intro_done", "fund_request", "paper_morning", "chapter_two_done",
 				"chapter_three_done", "fire_started", "trust_signed", "chapter_five_done", "chapter_six_done",
 				"cost_started", "cost_caught", "chapter_seven_done", "light_started", "light_vote",
 				"chapter_eight_done", "home_kit", "home_memorial", "home_walk", "home_path"]:
 			game.state.set_flag(flag)
 		if game.save_now() != OK:
 			_failed("final walk fixture")
-			return
-	# Resume a pre-switch ticket hunt in a separate, empty test home.
-	if item == "Legacy":
-		game.new_game()
-		game.state.map = "cottage"
-		for flag in ["prologue_pending", "funeral_pending", "morning_began"]:
-			game.state.set_flag(flag)
-		if game.save_now() != OK:
-			_failed("legacy fixture")
 			return
 	change_scene_to_file("res://ui/title_screen.tscn")
 	await _ticks(10)
@@ -123,34 +114,7 @@ func _run() -> void:
 		if not game.state.has_flag("home_done") or game.busy or absf(h.rook.position.x + 2.93) > 0.3:
 			_failed("finish the walk")
 			return
-	elif item == "Legacy":
-		if h.has_node("Feed") or game.state.has_flag("long_opening"):
-			_failed("legacy save changed openings")
-			return
-		await _finish_lines()
-		if h.map_id != "cottage" or not game.state.has_flag("morning_began"):
-			_failed("morning in the kitchen")
-			return
-		await _use(Vector3(-4.24,0,2.35), Vector3.FORWARD)
-		await _finish_lines()
-		if not game.state.has_flag("packed_ticket"):
-			_failed("bus ticket")
-			return
-		await _use(Vector3(0,0,2.79), Vector3.BACK)
-		await _finish_lines()
-		await _ticks(300)
-		h = current_scene
-		await _finish_lines()
-		if not game.state.has_flag("prologue_done") or not game.state.has_flag("miss_kettle"):
-			_failed("morning departure")
-			return
-		if h.map_id != "churchyard" or not game.state.has_flag("bus_arrived"):
-			_failed("bus arrival")
-			return
-		if game.state.has_flag("heard_pike") or game.story.has("d5_start"):
-			_failed("legacy save saw the city")
-			return
-	if item in ["New Game", "Legacy"]:
+	if item == "New Game":
 		await _use(Vector3(0,0,-4.4), Vector3.FORWARD)
 		await _finish_lines()
 		if current_scene.map_id != "chapel" or not game.state.has_flag("service_done"):
@@ -392,8 +356,7 @@ func _run() -> void:
 	quit(0)
 
 
-## New Game plays straight through in the ordinary slot. The old preview
-## slot also exercises quitting after the bakery and replaying the opening.
+## Opening through Replay share a second temporary home.
 const ROUTES := {
 	"New Game": ["cottage", "cottage", "churchyard", "laundry_row", "city_walk", "city_flat", "last_bus", "churchyard"],
 	"Opening": ["cottage", "cottage", "churchyard", "laundry_row", "city_walk"],
@@ -404,12 +367,9 @@ const ROUTES := {
 
 
 func _opening(game: Node, item: String) -> bool:
-	var preview := item != "New Game"
-	var normal := FileAccess.get_sha256("user://save.json") if preview else ""
 	var route: Array = ROUTES[item]
-	var expected_slot := "user://long_opening.json" if preview else "user://save.json"
 	var starting := item in ["New Game", "Opening"]
-	if (preview and normal.is_empty()) or game.save_path != expected_slot \
+	if game.save_path != "user://save.json" \
 			or current_scene.selected_item() != ("New Game" if starting else "Continue"):
 		_failed("opening slot or title selection")
 		return false
@@ -472,9 +432,8 @@ func _opening(game: Node, item: String) -> bool:
 		valid = valid and flags.has("prologue_pending") and not flags.has("prologue_done")
 	else:
 		valid = valid and not game.busy and flags.has_all(["heard_pike", "prologue_done", "bus_arrived"]) \
-				and not flags.has("prologue_pending") and not flags.keys().any(func(key): return key.begins_with("d_")) \
-				and not game.story.has("d5_start")
-	if not finished or not valid or seen != route or (preview and FileAccess.get_sha256("user://save.json") != normal) \
+				and not flags.has("prologue_pending") and not flags.keys().any(func(key): return key.begins_with("d_"))
+	if not finished or not valid or seen != route \
 			or answers != (["miss_pups"] if item == "Replay" else ["miss_kettle"]):
 		_failed("opening handoff %s %s" % [seen, flags])
 		return false

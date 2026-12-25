@@ -42,21 +42,19 @@ export_preset() {
 check_game() {
 	"$py" -I "$repo/tools/lib/check_pack.py" "$repo/game" "$1" || die "the pack is incomplete"
 	pck="$1"
-	home="$stage/check-home"
-	mkdir -p "$home/Library/Application Support"
-	for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening City Resume Replay Home Legacy; do
-		set -- "$item"
+	for item in "New Game" Continue Bedroom Inn Marsh Cannery Office Opening City Resume Replay Home; do
+		home="$stage/check-home"
 		frames=4200
 		case "$item" in
 			"New Game") frames=24000 ;;
 			Office) frames=16000 ;;
-			Legacy) home="$stage/legacy-home"; mkdir -p "$home/Library/Application Support" ;;
-			Opening|City|Resume|Replay) set -- "$item" --long-opening; frames=24000 ;;
+			Opening|City|Resume|Replay) home="$stage/opening-home"; frames=24000 ;;
 		esac
+		mkdir -p "$home/Library/Application Support"
 		log="$stage/smoke.log"
 		if ! (cd "$stage" && HOME="$home" DUSK_CHECK_HOME="$home" godot --headless \
 				--fixed-fps 60 --quit-after "$frames" --main-pack "$pck" \
-				--script "$repo/tools/lib/check_export.gd" -- "$@") >"$log" 2>&1 \
+				--script "$repo/tools/lib/check_export.gd" -- "$item") >"$log" 2>&1 \
 				|| ! grep -q "^Pack check passed: $item" "$log" || grep -q "SCRIPT ERROR:" "$log"; then
 			tail -30 "$log" >&2
 			die "pack failed at $item"

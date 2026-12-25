@@ -1,13 +1,12 @@
 extends RefCounted
 ## Chapter 2, The Paper Trail, on its walkable maps: every route through the
 ## story, the whole chapter played map by map, Marsh Road's fights, the
-## people and hotspots on each map, the doors between them, old saves from
-## the one-room chapter, and the case file pointing the way.
+## people and hotspots on each map, the doors and the case file.
 
 const SAVE := "user://test_paper_trail.json"
 const CasePages := preload("res://case/case_pages.gd")
 ## The first half's flags, as if the office scene had been played.
-const OFFICE := ["chapter1_complete", "ded_payoff", "ring_won", "report_first", "fund_request", "paper_walkable"]
+const OFFICE := ["chapter1_complete", "ded_payoff", "ring_won", "report_first", "fund_request"]
 ## Waiting at the counter, as if the morning had been played.
 const AT_RECORDS := OFFICE + ["paper_walk_home", "paper_slept", "paper_morning", "records_next", "at_records", "counter_ready"]
 ## Kit gone ahead to the kennels.
@@ -149,21 +148,6 @@ func _state(flags: Array) -> GameStateData:
 	for f in flags:
 		s.set_flag(f)
 	return s
-
-
-func test_old_van_saves_catch_up_once():
-	for excluded in ["", "reward_marsh_driver", "battle_won", "marsh_driver_won"]:
-		var s := _state(ROAD + ["followed_van", "pen_open"])
-		if excluded != "":
-			s.set_flag(excluded)
-		s.resting.append(Creature.create("gull", 14))
-		s.party.append(Creature.create("breakwater", 14))
-		var expected := 2744 + (552 if excluded == "" else 0)
-		for reload in 2:
-			s = GameStateData.from_dict(s.to_dict())
-			T.eq(s.party[0].xp, expected)
-			T.eq(s.resting[0].xp, expected)
-			T.eq(s.party[1].xp, 2744)
 
 
 func test_driver_reward_on_every_peaceful_path():
@@ -450,7 +434,7 @@ func test_the_whole_chapter_on_its_maps():
 	await tree.process_frame
 	T.ok(h.dialogue.is_open(), "the chapter opens at the desk")
 	await _play(h, ["report", "writing", "compare"])
-	T.ok(Game.state.has_flag("paper_walk_home") and Game.state.has_flag("paper_walkable"))
+	T.ok(Game.state.has_flag("paper_walk_home"))
 	T.eq(ChapterTwo.time_of_day(Game.state), "night")
 	T.ok(h.chapter_two.harrow == null and not h.has_node("PaperCutAway"))
 	# Drownbell, on the way out.
@@ -709,56 +693,6 @@ func test_scenery_only_while_the_chapter_runs():
 	h = await _enter("harbour")
 	T.eq(h.get_meta("paper_time", ""), "day")
 	_done()
-
-
-## A save from the one-room chapter, made at the office ledger, opens
-## where its checkpoint now happens and plays on from there.
-func test_old_saves_open_where_their_checkpoint_now_is():
-	var cases := {
-		"paper_morning": ["cottage", "paper_morning"],
-		"paper_records": ["records", ""],
-		"paper_kennel": ["kennels", ""],
-		"paper_road": ["marsh_road", "paper_road"],
-		"paper_cottage": ["cottage", "paper_cottage_return"],
-		"paper_will": ["cottage", "paper_will"],
-		"chapter_two_done": ["cottage", ""],
-	}
-	for flag in cases:
-		_start(OFFICE.slice(0, 5) + ["kit_tomorrow"])
-		Game.state.set_flag("paper_walkable", false)
-		var order := ["paper_morning", "paper_records", "paper_kennel", "paper_road", "paper_cottage", "paper_will", "chapter_two_done"]
-		for f in order.slice(0, order.find(flag) + 1):
-			Game.state.set_flag(f)
-		if order.find(flag) >= order.find("paper_road"):
-			Game.state.set_flag("marsh_lead")
-		Game.state.map = "office"
-		Game.state.position = Vector3(0, 0, 0.35)
-		T.eq(SaveSystem.save(Game.state, SAVE), OK)
-		T.ok(Game.continue_game(), flag)
-		T.eq(Game.state.map, cases[flag][0], flag)
-		T.ok(Game.state.has_flag("paper_walkable"), flag)
-		T.ok(not Game.state.has_position(), flag)
-		var h := await _enter(Game.state.map, Vector3.INF)
-		if cases[flag][1] != "":
-			T.ok(h.dialogue.is_open(), "%s plays on arrival" % flag)
-		var next := ChapterTwo.step(Game.state)
-		if flag == "chapter_two_done":
-			T.ok(next.is_empty())
-		else:
-			T.ok(not next.is_empty(), flag)
-		await _play(h, [])
-		_done()
-	# A save that never reached the morning walks home.
-	var s := GameStateData.new()
-	s.set_flag("fund_request")
-	s.map = "office"
-	T.ok(ChapterTwo.migrate(s))
-	T.ok(s.has_flag("paper_walk_home") and s.map == "office")
-	T.ok(not ChapterTwo.migrate(s), "only once")
-	# Chapter 1 saves are left alone.
-	s = GameStateData.new()
-	s.set_flag("chapter1_complete")
-	T.ok(not ChapterTwo.migrate(s))
 
 
 ## The case file always says where the chapter goes next.

@@ -11,7 +11,7 @@ func _press(action: String) -> void:
 	await tree.process_frame
 
 
-func test_legacy_sightings_are_earned_without_requirements_to_fight():
+func test_sightings_are_earned_without_requirements_to_fight():
 	var s := GameStateData.new()
 	s.party.append(Creature.create("wick", 12))
 	s.resting.append(Creature.create("gull", 10))
@@ -25,8 +25,9 @@ func test_legacy_sightings_are_earned_without_requirements_to_fight():
 	T.ok(pages[2].friend and not pages[3].friend)
 	T.eq(pages[3].places, ["marsh"])
 	T.ok(pages.all(func(e): return not e.studied and e.moves.is_empty()))
-	s.set_flag("pike_tried")
-	s.set_flag("lad_quay_won")
+	s.guide.encounter("bellfry", "cannery")
+	s.guide.encounter("tinclaw", "cannery")
+	s.guide.encounter("tinclaw", "harbour")
 	pages = s.guide.pages(s)
 	T.eq(pages[-1].places, ["cannery", "harbour", "marsh"])
 	T.eq(pages[1].id, "bellfry")
@@ -120,7 +121,10 @@ func test_all_pages_fit_and_no_future_types():
 	var previous := Game.state
 	Game.new_game()
 	var s := Game.state
-	for flag in ["pike_tried", "saw_haarmoth", "saw_drownbell", "saw_tinclaw", "lad_quay_won", "photo_seen", "sat_with_wick", "wick_bus_ride", "bell_tied", "wick_helped_seal"]:
+	s.guide.encounter("bellfry", "cannery")
+	s.guide.encounter("tinclaw", "cannery")
+	s.guide.encounter("tinclaw", "harbour")
+	for flag in ["saw_haarmoth", "saw_drownbell", "saw_tinclaw", "photo_seen", "sat_with_wick", "wick_bus_ride", "bell_tied", "wick_helped_seal"]:
 		s.set_flag(flag)
 	for id in ["gull", "tinclaw", "haarmoth"]:
 		s.welcome(Creature.create(id, 12))

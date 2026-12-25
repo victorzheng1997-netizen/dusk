@@ -239,10 +239,6 @@ func start(quiet := false) -> void:
 	T.eq(h.map_id, "cottage")
 	await play_part("Feed", "cottage")
 	var memory: Array = ShotDirector.load_shot_file("tools/shots/prologue.json").shots[0].steps
-	# The old shot waits for the funeral after the bus. The new route
-	# gets off at Laundry Row, where the next director takes over.
-	while not memory.back().has("talk"):
-		memory.pop_back()
 	for step in memory:
 		step.beat = 0.01
 	if mash:

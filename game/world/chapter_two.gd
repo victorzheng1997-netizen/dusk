@@ -21,17 +21,6 @@ const CINEMA := {
 	"follow": "road", "van": "van", "departure": "van", "ward_light": "works_gate",
 	"run": "pen", "wait_back": "pen", "wick_down": "pen", "carrier": "pen", "safe": "pen",
 }
-## The one-room chapter saved at the ledger. Each checkpoint, newest first,
-## and the map it now plays on, with the flags that put a save there.
-const OLD_CHECKPOINTS := [
-	["chapter_two_done", "cottage", []],
-	["paper_will", "cottage", ["paper_walk_home", "paper_slept", "records_next", "at_records", "counter_ready", "kennels_next", "pen_open", "at_pen", "home_next"]],
-	["paper_cottage", "cottage", ["paper_walk_home", "paper_slept", "records_next", "at_records", "counter_ready", "kennels_next", "pen_open", "at_pen", "home_next"]],
-	["paper_road", "marsh_road", ["paper_walk_home", "paper_slept", "records_next", "at_records", "counter_ready", "kennels_next"]],
-	["paper_kennel", "kennels", ["paper_walk_home", "paper_slept", "records_next", "at_records", "counter_ready", "kennels_next"]],
-	["paper_records", "records", ["paper_walk_home", "paper_slept", "records_next", "at_records", "counter_ready"]],
-	["paper_morning", "cottage", ["paper_walk_home", "paper_slept"]],
-]
 ## Ways in and out that Chapter 2 adds to Chapter 1's maps:
 ## map -> [label, position of the box's foot, size, flag that opens it].
 const DOORS := {
@@ -128,26 +117,6 @@ static func step(s: GameStateData) -> Dictionary:
 	return {}
 
 
-## A save from the one-room chapter (everything played at the office
-## ledger) opens where its checkpoint now happens. True when it changed.
-static func migrate(s: GameStateData) -> bool:
-	if s.has_flag("paper_walkable") or not s.has_flag("fund_request"):
-		return false
-	s.set_flag("paper_walkable")
-	for c in OLD_CHECKPOINTS:
-		if s.has_flag(c[0]):
-			for f in c[2]:
-				s.set_flag(f)
-			if s.map == "office":
-				s.map = c[1]
-				s.position = Vector3.INF
-				s.facing = Vector2.DOWN
-			return true
-	# Before the morning: the walk home.
-	s.set_flag("paper_walk_home")
-	return true
-
-
 # --- Building --------------------------------------------------------------
 
 
@@ -234,8 +203,7 @@ func furnish() -> void:
 
 
 func _add_spot(label: String, at: Vector3, size: Vector3, requires := "") -> Trigger:
-	var t := Trigger.new()
-	t.name = label.to_pascal_case()
+	var t := Trigger.make(label, at, size)
 	t.prompt_point = {
 		"quay_key": Vector3(-7.4, 0.49, 3.61),
 		"quay_towels": Vector3(-1.89, 0.48, -2.24),
@@ -243,19 +211,7 @@ func _add_spot(label: String, at: Vector3, size: Vector3, requires := "") -> Tri
 		"quay_board": Vector3(-22.36, 1.46, -3.71),
 		"quay_stall": Vector3(-18.7, 2.71, -3.58),
 	}.get(label, Vector3.INF)
-	t.trigger_id = label
-	t.dlg_label = label
 	t.requires_flag = requires
-	t.size = size
-	t.position = at + Vector3(0, size.y / 2.0, 0)
-	t.collision_layer = 0
-	t.collision_mask = 2
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = size
-	shape.shape = box
-	shape.name = "Shape"
-	t.add_child(shape)
 	room.get_node("Triggers").add_child(t)
 	return t
 

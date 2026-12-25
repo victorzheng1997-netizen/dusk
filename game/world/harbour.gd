@@ -100,7 +100,6 @@ func _ready() -> void:
 	RenderingServer.frame_pre_draw.connect(_turn_shadows)
 	preload("res://world/greyhallow_art.gd").dress(self)
 	Game.options.apply_graphics(self)
-	LongOpening.tell()
 	place = PLACES[map_id].new(self)
 	chapter_two = ChapterTwo.new(self)
 	encounters = Encounters.new(self)
@@ -146,8 +145,8 @@ func _ready() -> void:
 	Game.autosave()
 	if crossing:
 		return # MapPassage calls arrive once the curtain has lifted.
-	if not dev.play(self) and (not dev.active or map_id == "churchyard" or has_node("Prologue")):
-		place.start()
+	if not dev.play(self) and (not dev.active or map_id == "churchyard" or Game.state.has_flag("prologue_pending")):
+		arrive()
 	_recap()
 	dev.record(self)
 

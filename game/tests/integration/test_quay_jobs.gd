@@ -104,7 +104,7 @@ func _open(id: String) -> Harbour:
 	Game.new_game()
 	Game.save_path = SAVE
 	Game.busy = false
-	for flag in ["intro_done","lad_gone","chapter1_complete","fund_request","paper_walkable","paper_morning","counter_ready"]:
+	for flag in ["intro_done","lad_gone","chapter1_complete","fund_request","paper_morning","counter_ready"]:
 		Game.state.set_flag(flag)
 	Game.state.map = id
 	var h: Harbour = load(Game.map_path(id)).instantiate()

@@ -1,14 +1,13 @@
 extends RefCounted
 ## People in the prologue walk to their marks. Nobody glides on still feet.
 
-const Bus := preload("res://tests/integration/test_draft_bus.gd")
+const Bus := preload("res://tests/integration/test_prologue.gd")
 
 
 func test_ada_steps_back_for_the_photo_and_in_again():
 	var rig := Bus.new()
-	var draft: Node = await rig._start()
-	await rig._until_open(draft)
-	var memory: Node = draft.room.get_node("Memory")
+	var room := await rig._at_stop()
+	var memory := room.get_node("Prologue")
 	for beat in ["camera", "ask"]:
 		var from: float = memory.ada.position.x
 		memory.play(beat)
@@ -26,4 +25,4 @@ func test_ada_steps_back_for_the_photo_and_in_again():
 		memory.land()
 		T.ok(walked > 0.4, "%s is walked, not slid: %.2f" % [beat, walked])
 	T.eq(memory.ada.get_meta("frame"), "idle_right_0")
-	rig._finish(draft)
+	rig._finish()

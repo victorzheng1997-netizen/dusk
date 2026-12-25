@@ -1,9 +1,9 @@
 # Ada calls down from halfway up the stairs. Rook has yet to name the puppy.
 === before_we_left
-> Greyhallow, nine years ago. The morning Rook left for the city.
-ada: Want me to walk you to the bus?
-young_rook: Ada, it's one street. I think I'll manage.
-ada: All right, all right. Got your ticket?
+> Eight o'clock. Rook's bus to the city leaves in half an hour.
+ada: Go on ahead. I'll be right behind you.
+young_rook: What are you doing up there?
+ada: Never mind. Got your ticket?
 @pose memory receipt
 young_rook: Right here.
 > A receipt for butter.
@@ -36,17 +36,17 @@ ada: Oh, I moved the teapot. Try the kitchen table.
 
 === morning_ada_cups
 @sound glass
-> Six tiny bottles, upside down to dry. One has teeth marks.
+> This morning's bottles, upside down to dry. One has teeth marks.
 @if packed_ticket -> morning_packed
 young_rook: It's not here.
 ada: Did you check under the teapot?
 
 === morning_ada_coat
-> Rook's old school coat. A thumb still fits through the hole in the cuff.
+> The toffee's gone. The lining's still damp.
 @if packed_ticket -> morning_packed
 ada: So, are we still doing Sunday dinners?
-young_rook(nervous): I thought you were going to ask me to stay and run the kennels.
-ada(warm): I've got help. I just want to know how many potatoes to peel.
+young_rook(happy): Is that you asking me to come home?
+ada(warm): I just want to know how many potatoes to peel.
 
 === morning_ada_chair
 > A sock under the chair, chewed through at the toe.
@@ -82,8 +82,13 @@ ada: You're forgetting your ticket! Did you look under the teapot?
 @pose memory ears
 @beat 1650
 @pose memory boot
+@pose draft show_tickets
 young_rook(surprised): You bought her a bus ticket?
 ada(warm): The driver made me.
+@pose draft reach_in
+young_rook(surprised): You said somebody was taking her.
+@pose draft paw_up
+ada(soft): You are.
 @pose memory smooth
 @beat 900
 @pose memory lift
@@ -154,7 +159,4 @@ young_rook: Want up?
 @sound two_taps
 @beat 1150
 @pose memory sleep
-@beat 1700
-@pose memory years
-@beat 950
-> Nine years later. The last bus back to Greyhallow.
+@beat 2600

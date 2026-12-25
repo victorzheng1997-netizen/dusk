@@ -142,14 +142,7 @@ static func load_from(path := PATH) -> Options:
 		var v = c.get_value("audio", key, o.get(key))
 		if (v is float or v is int) and is_finite(float(v)):
 			o.set(key, clampf(float(v), 0.0, 1.0))
-	# Original builds combined window mode and resolution in a single key.
-	match c.get_value("display", "window", ""):
-		"x4": o.resolution = "720p"
-		"x6": o.resolution = "1080p"
-		"fullscreen":
-			o.window = "fullscreen"
-			o.resolution = "Native"
-	for key in ["resolution", "graphics", "render_percent", "fps_limit", "vsync", "performance"]:
+	for key in ["window", "resolution", "graphics", "render_percent", "fps_limit", "vsync", "performance"]:
 		var value = c.get_value("display", key, o.get(key))
 		if typeof(value) == typeof(o.get(key)) and choices(key).has(value):
 			o.set(key, value)

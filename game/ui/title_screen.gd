@@ -115,18 +115,16 @@ func _ready() -> void:
 	if OS.is_debug_build() and Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--dev-")):
 		Game.save_path = Game.DEV_SAVE  # never touch the player's save
 		Game.new_game()
-		if "--dev-prologue" in OS.get_cmdline_user_args():
-			Game.state.set_flag("prologue_pending")
-			Game.state.set_flag("funeral_pending")
-			Game.state.map = "cottage"
-			get_tree().change_scene_to_file.call_deferred(Game.map_path("cottage"))
+		var opening := DevStart.opening_map(OS.get_cmdline_user_args())
+		if opening != "":
+			Game.state.map = opening
+			get_tree().change_scene_to_file.call_deferred(Game.map_path(opening))
 		elif "--dev-funeral" in OS.get_cmdline_user_args():
 			Game.state.set_flag("funeral_pending")
 			get_tree().change_scene_to_file.call_deferred(Game.map_path("churchyard"))
 		else:
 			get_tree().change_scene_to_file.call_deferred(HARBOUR)
 		return
-	LongOpening.select_slot(OS.get_cmdline_user_args())
 	# capture.sh places this rehearsal's save beside the temporary movie.
 	if OS.is_debug_build() and "--title-tour" in OS.get_cmdline_user_args() and OS.has_environment("DUSK_TITLE_DIR"):
 		Game.save_path = OS.get_environment("DUSK_TITLE_DIR").path_join("title_tour.json")
@@ -413,8 +411,7 @@ func _start_new() -> void:
 	Game.new_game()
 	Game.state.set_flag("funeral_pending")
 	Game.state.set_flag("prologue_pending")
-	if LongOpening.installed:
-		Game.state.set_flag(LongOpening.FLAG)
+	Game.state.set_flag(LongOpening.FLAG)
 	Game.state.map = "cottage"
 	_depart(Game.map_path(Game.state.map), true)
 

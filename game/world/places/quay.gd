@@ -33,13 +33,6 @@ func begin() -> void:
 	room.add_child(gull)
 
 
-func start() -> void:
-	if not Game.state.has_flag("funeral_pending") and not Game.state.has_flag("intro_done") and Game.story.has("intro"):
-		room.play_scene("intro")
-	else:
-		room.arrive()
-
-
 func arrive() -> void:
 	if Game.state.has_flag("funeral_pending"):
 		Game.state.set_flag("funeral_pending", false)

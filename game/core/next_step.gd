@@ -47,9 +47,6 @@ static func of(s: GameStateData) -> Dictionary:
 	if s.has_flag("fund_request"):
 		return ChapterTwo.step(s)
 	for row in FIRST:
-		# Saves from before the funeral was added start on the quay.
-		if row[1] in ["chapel", "churchyard"] and not s.has_flag("funeral_pending"):
-			continue
 		if not Notes.known(row[0], s):
 			return {"map": row[1], "goal": row[2]}
 	return {}

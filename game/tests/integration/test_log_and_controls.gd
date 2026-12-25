@@ -152,6 +152,7 @@ func test_town_map_shortcut_and_pause_return():
 	await _press("town_map")
 	T.ok(not menu.is_open() and not Game.busy)
 	Game.state.set_flag("prologue_pending", false)
+	Game.state.set_flag("intro_done")
 	Game.state.visited["inn"] = true
 	await _press("town_map")
 	T.ok(menu._map.is_visible_in_tree() and Game.busy)

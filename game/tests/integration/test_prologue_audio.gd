@@ -12,9 +12,6 @@ func _night() -> Array:
 	Game.save_path = SAVE
 	Game.busy = false
 	Game.new_game()
-	LongOpening.tell()
-	Game.story = Game.story.duplicate()
-	Game.story.merge(DlgParser.parse(FileAccess.get_file_as_string(LongOpening.WORDS)).nodes, true)
 	tree.change_scene_to_file(LongOpening.ROOM)
 	await tree.scene_changed
 	var h := tree.current_scene as Harbour

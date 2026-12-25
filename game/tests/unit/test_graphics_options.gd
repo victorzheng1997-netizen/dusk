@@ -17,7 +17,6 @@ func test_graphics_persistence_and_fallback():
 		T.eq(o.save(OPTS), OK)
 		T.eq(Options.load_from(OPTS).graphics, preset)
 	var cfg := ConfigFile.new()
-	cfg.set_value("display", "window", "x6")
 	for bad in ["ultra", 1, null]:
 		cfg.set_value("display", "graphics", bad)  # null removes the key (legacy file)
 		T.eq(cfg.save(OPTS), OK)
@@ -193,14 +192,8 @@ func test_pause_graphics_keyboard_layout_and_reload():
 	Game.busy = busy
 
 
-func test_legacy_resolution_and_malformed_display_options():
+func test_malformed_display_options():
 	var cfg := ConfigFile.new()
-	for pair in [["x4", "720p"], ["x6", "1080p"], ["fullscreen", "Native"]]:
-		cfg.set_value("display", "window", pair[0])
-		T.eq(cfg.save(OPTS), OK)
-		var o := Options.load_from(OPTS)
-		T.eq(o.resolution, pair[1])
-		T.eq(o.window, "fullscreen" if pair[0] == "fullscreen" else "windowed")
 	cfg.set_value("display", "window", 4)
 	cfg.set_value("display", "resolution", "8K")
 	cfg.set_value("display", "render_percent", 0)

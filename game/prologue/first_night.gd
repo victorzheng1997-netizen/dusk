@@ -2,7 +2,7 @@ extends Node3D
 ## The first night at Laundry Row: the lean, the basket, the
 ## blanket, the telephone on a long cord and the fall that names her.
 ##
-## Every movement goes on the draft's own gesture tween, in the order it
+## Every movement goes on the director's gesture tween, in the order it
 ## plays, so a quick Confirm lands it. `landed` lists what has finished.
 
 const BED := Vector3(-2.5, 0.56, -1.0)
@@ -102,20 +102,6 @@ func _px(n: float) -> float:
 	return WorldScale.px(n)
 
 
-func _painted(at: Vector2, left: bool, z := 0.1) -> Vector3:
-	return Vector3(_px(-at.x if left else at.x), _px(at.y), z)
-
-
-# ---------------------------------------------------------------- pieces
-
-func _noise(t: Tween, cue: String) -> void:
-	t.tween_callback(draft._gesture_sound.bind(cue))
-
-
-func _rook(t: Tween, pose: String, look: String) -> void:
-	t.tween_callback(draft._pose.bind(draft.room.rook, pose, look))
-
-
 func _done(t: Tween, what: String) -> void:
 	t.tween_callback(func():
 		landed.append(what)
@@ -126,24 +112,6 @@ func _done(t: Tween, what: String) -> void:
 				push_error("Blanket did not settle into the %s after %s" % [frame, what])
 			if draft.pup.visible != peeking or tail.visible != (what != "ears"):
 				push_error("Wrong parts of Wick visible after " + what))
-
-
-func _walk(t: Tween, to: Vector3, time: float, look: Vector3, carrying := Callable()) -> void:
-	var r: Walker = draft.room.rook
-	var from := [r.position]
-	t.tween_callback(func():
-		from[0] = r.position
-		r.velocity = Vector3.ZERO
-		draft._pose(r, "", "")
-		if r.position.distance_to(to) > 0.05:
-			r.face_toward(to))
-	t.tween_method(func(w: float):
-		r.position = (from[0] as Vector3).lerp(to, w)
-		r._animate(draft._dt(), 3.0)
-		if carrying.is_valid():
-			carrying.call()
-	, 0.0, 1.0, time)
-	t.tween_callback(func(): r.face_toward(to + look))
 
 
 ## All of her, standing on her own feet.
@@ -207,7 +175,7 @@ func lean() -> void:
 	t.tween_callback(_whole.bind("peek"))
 	t.tween_property(pup, "position", against, 0.12)
 	t.parallel().tween_property(pup, "rotation:z", deg_to_rad(11), 0.12)
-	_noise(t, "bedding")
+	draft._noise(t, "bedding")
 	t.tween_property(r, "position", seat + Vector3(-_px(4), 0, 0), 0.09)
 	t.tween_interval(0.12)
 	t.tween_property(r, "position", seat + Vector3(-_px(2), 0, 0), 0.2)
@@ -226,23 +194,23 @@ func into_basket() -> void:
 	var carry := func():
 		var left := r.facing == "left" or (r.facing in ["up", "down"] and r.position.x < -1.9)
 		pup.flip_h = left
-		pup.position = r.position + _painted(Vector2(17, 46), left)
-	_walk(t, BY_BED, clampf(r.position.distance_to(BY_BED) / 3.4, 0.05, 0.3), Vector3.LEFT)
-	_rook(t, "lift", "left")
+		pup.position = r.position + draft._painted(Vector2(17, 46), left, 0.1)
+	draft._walk(t, r, BY_BED, clampf(r.position.distance_to(BY_BED) / 3.4, 0.05, 0.3), Vector3.LEFT)
+	draft._rook(t, "lift", "left")
 	t.tween_callback(_whole.bind("held", true))
-	t.tween_property(pup, "position", BY_BED + _painted(LIFT - Vector2(0, 12), true), 0.16)
+	t.tween_property(pup, "position", BY_BED + draft._painted(LIFT - Vector2(0, 12), true, 0.1), 0.16)
 	t.tween_interval(0.12)
-	_rook(t, "hold", "left")
+	draft._rook(t, "hold", "left")
 	t.tween_callback(carry)
 	t.tween_interval(0.14)
-	_walk(t, BY_BASKET, 0.74, Vector3.RIGHT, carry)
-	_rook(t, "lift", "right")
+	draft._walk(t, r, BY_BASKET, 0.74, Vector3.RIGHT, carry)
+	draft._rook(t, "lift", "right")
 	t.tween_property(pup, "position", BASKET + Vector3(0, _px(6), 0), 0.16)
 	t.tween_property(pup, "position", BASKET, 0.1)
-	_noise(t, "bedding")
+	draft._noise(t, "bedding")
 	t.tween_callback(_whole.bind("idle_down_0"))
 	t.tween_interval(0.16)
-	_rook(t, "", "")
+	draft._rook(t, "", "")
 	_done(t, "basket")
 
 
@@ -260,7 +228,7 @@ func bed_run(t: Tween) -> void:
 	t.tween_method(func(w: float):
 		pup.position = edge.lerp(BED, w) + Vector3.UP * sin(w * PI) * 0.2
 	, 0.0, 1.0, 0.28)
-	_noise(t, "bedding")
+	draft._noise(t, "bedding")
 	t.tween_callback(_whole.bind("idle_down_0"))
 	_done(t, "bed")
 
@@ -270,7 +238,7 @@ func bed_run(t: Tween) -> void:
 ## She pulls it over herself from the foot of the bed and turns round twice.
 func burrow() -> void:
 	var t: Tween = draft._begin_gesture()
-	_noise(t, "bedding")
+	draft._noise(t, "bedding")
 	t.tween_callback(func():
 		_whole("sleep")
 		blanket.position = FOLDED)
@@ -306,7 +274,7 @@ func ears() -> void:
 	t.tween_callback(func(): wagging = false)
 	t.tween_property(tail, "position:y", HEAP.y, 0.12)
 	t.tween_callback(tail.hide)
-	_noise(t, "bedding")
+	draft._noise(t, "bedding")
 	_stir(t, 2)
 	t.tween_callback(func():
 		pup.position = HEAP + Vector3(0.12, 0.24, -0.02)
@@ -349,12 +317,12 @@ func falls() -> void:
 		_follow()
 		for s: Node3D in [pup, blanket, tail]:
 			s.reset_physics_interpolation())
-	_noise(t, "paw")
+	draft._noise(t, "paw")
 	t.tween_method(func(w: float):
 		pup.position = BED.lerp(edge, w) + Vector3.UP * absf(sin(w * PI * 3.0)) * _px(4)
 	, 0.0, 1.0, 0.5)
 	t.tween_callback(draft._frame.bind(pup, "paw"))
-	_rook(t, "offer", "left")
+	draft._rook(t, "offer", "left")
 	_to(t, REACHING, true, 37.0, 0.1)
 	t.tween_interval(0.2)
 	# The blanket slips off first. She tips over into it while reaching.
@@ -372,8 +340,8 @@ func falls() -> void:
 	t.tween_callback(func():
 		pup.hide()
 		draft._shake = 1.4)
-	_noise(t, "timber")
-	_noise(t, "bedding")
+	draft._noise(t, "timber")
+	draft._noise(t, "bedding")
 	_stir(t, 1)
 	t.tween_callback(func(): draft._shake = 0.0)
 	t.tween_interval(0.25)
@@ -386,13 +354,13 @@ func falls() -> void:
 func found() -> void:
 	var t: Tween = draft._begin_gesture()
 	var pup: Sprite3D = draft.pup
-	_noise(t, "bedding")
+	draft._noise(t, "bedding")
 	_stir(t, 1)
 	t.tween_callback(func():
 		pup.position = LANDING + Vector3(0.14, 0.2, -0.02)
 		pup.reset_physics_interpolation())
 	t.tween_method(_peep, 0.0, float(FACE), 0.14)
-	_rook(t, "phone_sit", "left")
+	draft._rook(t, "phone_sit", "left")
 	_to(t, SEATED, true, 62.0, 0.1)
 	t.tween_interval(0.2)
 	_done(t, "found")
@@ -402,7 +370,7 @@ func found() -> void:
 
 func _to(t: Tween, hold: Vector2, left: bool, tilt: float, time: float) -> void:
 	# The raised hand is on the far side. Let the fingers cover the grip.
-	t.tween_property(self, "grip", _painted(hold, left, -0.07), time).set_trans(Tween.TRANS_SINE)
+	t.tween_property(self, "grip", draft._painted(hold, left, -0.07), time).set_trans(Tween.TRANS_SINE)
 	t.parallel().tween_property(receiver, "rotation:z", deg_to_rad(tilt if left else 180.0 - tilt), time)
 	t.tween_callback(_settle_phone)
 
@@ -414,7 +382,7 @@ func _settle_phone() -> void:
 	if draft.auto and draft.room.rook.pose in ["phone", "phone_sit"]:
 		var rook: Walker = draft.room.rook
 		var seated := rook.pose == "phone_sit"
-		var expected := _painted(SEATED if seated else STANDING, seated, -0.07)
+		var expected: Vector3 = draft._painted(SEATED if seated else STANDING, seated, -0.07)
 		if (rook._sprite.texture.resource_path != draft.YOUNG + "/pose_" + rook.pose + ".png"
 				or rook._sprite.flip_h != seated or not off_hook
 				or not receiver.position.is_equal_approx(rook.position + expected)):
@@ -425,27 +393,27 @@ func _settle_phone() -> void:
 func phone() -> void:
 	var r: Walker = draft.room.rook
 	var t: Tween = draft._begin_gesture()
-	_walk(t, AT_PHONE, clampf(r.position.distance_to(AT_PHONE) / 3.2, 0.06, 0.4), Vector3.RIGHT)
-	_rook(t, "hold", "right")
+	draft._walk(t, r, AT_PHONE, clampf(r.position.distance_to(AT_PHONE) / 3.2, 0.06, 0.4), Vector3.RIGHT)
+	draft._rook(t, "hold", "right")
 	t.tween_interval(0.16)
 	t.tween_callback(func():
 		grip = HOOK - r.position
 		off_hook = true)
-	_noise(t, "timber")
+	draft._noise(t, "timber")
 	_to(t, HAND, false, 30.0, 0.14)
-	_rook(t, "phone", "right")
+	draft._rook(t, "phone", "right")
 	_to(t, STANDING, false, 66.0, 0.18)
 	# It rings at Ada's end once it's at Rook's ear.
-	_noise(t, "ring")
+	draft._noise(t, "ring")
 	t.tween_interval(0.36)
 	t.tween_callback(draft._close_up.bind(Vector3(-1.45, 0.05, -0.45), 24, 14.5))
 	t.tween_callback(func():
 		draft._pose(r, "", "")
-		grip = _painted(WALKING, true, -0.07)
+		grip = draft._painted(WALKING, true, -0.07)
 		receiver.rotation.z = deg_to_rad(66.0)
 		receiver.reset_physics_interpolation())
-	_walk(t, CALL, 1.3, Vector3.LEFT)
-	_rook(t, "phone_sit", "left")
+	draft._walk(t, r, CALL, 1.3, Vector3.LEFT)
+	draft._rook(t, "phone_sit", "left")
 	_to(t, SEATED, true, 62.0, 0.1)
 	_done(t, "phone")
 
@@ -466,7 +434,7 @@ func night() -> void:
 	# Her curled tail is lower than in the standing frame. Let the warm
 	# spill reach the pillow once the table lamp goes out.
 	var flame := pup.get_node("TailLight") as OmniLight3D
-	flame.position = Vector3(-_px(17), _px(10), 0.26)
+	flame.position.z = 0.26
 	flame.omni_range = 1.45
 	flame.light_energy = 0.65
 	var sleeper: Sprite3D = draft._doll("Sleeper", draft.YOUNG, Vector3(-3.02, 0.65, -1.23), "pose_sleep")

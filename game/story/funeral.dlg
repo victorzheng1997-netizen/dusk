@@ -122,20 +122,19 @@ keeper(fond): My window box. Ada dug them up for me years ago.
 > ADA MORROW. A curl of pale wood still clings to the last letter.
 @pose rook kneel
 @pose wick sit
-rook(neutral): That last time on the phone, you asked if Wick still sleeps on the bed.
-rook(wry): I said she lets me have the bit by the wall.
+rook(neutral): I never told you what Wick did last Sunday.
+rook(wry): I said I wanted to see your face.
 * Tell Ada what Wick did -> tell_ada
 * Sit with Wick a little longer -> sit_quiet
 
 === tell_ada
 @sound bus_memory
-rook(warm): You made me hold the phone up to her ear. Remember? You did the dinner whistle.
-rook(grieving): Ada, she went straight to the front door.
+rook(warm): You did the dinner whistle, and she went straight to the front door.
 @pose wick listen
 rook(wry): I had to sit down on the mat, I was laughing so hard.
 @pose rook falter
 @pose wick comfort
-rook(grieving): I thought, I'll tell Ada when I get home. You were still on the phone.
+rook(grieving): You were still on the phone. I could've just told you.
 @set told_ada
 @goto leave_grave
 

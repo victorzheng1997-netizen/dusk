@@ -185,16 +185,12 @@ static func from_dict(d: Dictionary) -> Creature:
 	return c
 
 
-## Saves from before the battle rework: Wick swaps Hold Fast for Black Flame,
-## and anyone with room learns what their level now gives them. Anything their
-## level has earned since is theirs, and new to the player.
+## Keep chosen moves and add anything the saved level now earns.
 func _catch_up(saved: Array[String], knew: Array[String], fresh: Array[String]) -> void:
-	if species_id == "wick" and "hold_fast" in saved and not "hold_fast" in knew:
-		saved.erase("black_flame")
-		saved[saved.find("hold_fast")] = "black_flame"
 	for id in known:
 		if saved.size() < MAX_MOVES and not id in saved:
 			saved.append(id)
+	# Even a damaged move list must leave a way to build effort.
 	if not saved.any(builds) and known.any(builds):
 		saved[-1] = known.filter(builds)[0]
 	# In the order the save knew them, so moves the story taught keep their place.

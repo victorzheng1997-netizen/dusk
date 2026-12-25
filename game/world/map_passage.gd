@@ -54,10 +54,8 @@ static func available(label: String) -> bool:
 	if label == "morning_bus":
 		return Game.state.has_flag("prologue_pending") and Game.state.has_flag("packed_ticket")
 	if label == "marsh_path":
-		# Existing saves beyond the marsh keep their route back.
-		return Game.state.has_flag("quay_steps_searched") and (
-			Game.state.has_flag("marsh_arrived") or Game.state.has_flag("gate_open")
-			or (Game.state.has_flag("homecoming") and Game.state.case_file.has_clue("ada_note")))
+		return Game.state.has_flag("quay_steps_searched") and Game.state.has_flag("homecoming") \
+			and Game.state.case_file.has_clue("ada_note")
 	if label == "pen_path":
 		return Game.state.has_flag("pen_open")
 	if label == "works_path":
@@ -137,10 +135,10 @@ func _change(origin: Node, door: Array) -> void:
 
 ## The map a door opens on, and whether it's the bus home to the present.
 func _leads_to(door: Array) -> Array:
-	# The return bus opens a fresh copy of the same stop nine years later.
 	var to: String = door[0]
-	var returning: bool = Game.state.has_flag("prologue_pending") and Game.state.map in ["churchyard", LongOpening.BUS] and to == "churchyard"
-	# The longer opening has a first night in the city before those years.
-	if returning and Game.state.map == "churchyard" and LongOpening.under_way():
-		return [LongOpening.LAUNDRY, false]
-	return [to, returning]
+	if Game.state.has_flag("prologue_pending") and to == "churchyard":
+		if Game.state.map == "churchyard":
+			return [LongOpening.LAUNDRY, false]
+		if Game.state.map == LongOpening.BUS:
+			return [to, true]
+	return [to, false]
