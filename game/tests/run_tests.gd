@@ -55,9 +55,6 @@ func _run() -> void:
 				continue
 			for m in mine[file]:
 				var name := "%s.%s" % [file.get_basename(), m]
-				# A key pressed at the end of the last test still counts as just
-				# pressed until the frame is over.
-				await process_frame
 				_start_fresh()
 				var inst = script.new()
 				if inst is Node:
@@ -66,11 +63,18 @@ func _run() -> void:
 				var before := T.failures.size()
 				catcher.take()
 				T.errors_allowed = false
+				T.checks = 0
+				print("START ", name)
 				var began := Time.get_ticks_msec()
 				await inst.call(m)
 				print("TIME %d %s" % [Time.get_ticks_msec() - began, name])
+				if T.checks == 0:
+					T.failures.append("%s: checks nothing" % name)
 				if inst is Node:
 					inst.queue_free()
+				# Scenes close on the next frame, and can fail as they do. A key
+				# pressed now also counts as just pressed until the frame is over.
+				await process_frame
 				for e in catcher.take():
 					if not T.errors_allowed:
 						T.failures.append("%s: engine error: %s" % [name, e])
@@ -88,7 +92,7 @@ func _run() -> void:
 	for f in T.failures:
 		print("FAIL ", f)
 	print("PASS %d / FAIL %d" % [passed, failed])
-	quit(0 if failed == 0 else 1)
+	quit(0 if T.failures.is_empty() else 1)
 
 
 ## Each run deals the tests out differently, so what one leaves behind would

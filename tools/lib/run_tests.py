@@ -14,11 +14,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 TIMES = REPO / "game/.godot/test_times.json"
 THREADS = 2
+# The whole suite takes about 30 seconds and the longest bot about four minutes.
+LIMIT, PLAYTHROUGH_LIMIT = 300, 1500
 DEFAULT_JOBS = min(8, max(1, (os.cpu_count() or 2) // 2))
 
 
@@ -73,8 +76,15 @@ def main() -> int:
                                           env={**os.environ, "HOME": str(home)}), log))
         passed = failed = 0
         planned, times, broken = set(), {}, False
+        until = time.monotonic() + (PLAYTHROUGH_LIMIT if extra else LIMIT)
         for i, (process, log) in enumerate(runs):
-            code = process.wait()
+            stuck = False
+            try:
+                code = process.wait(max(1, until - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                stuck = True
+                process.kill()
+                code = process.wait()
             log.seek(0)
             text = log.read()
             log.close()
@@ -84,6 +94,11 @@ def main() -> int:
                 elif line.startswith("TIME "):
                     _, ms, name = line.split(" ", 2)
                     times[name] = int(ms)
+            if stuck:
+                broken = True
+                last = re.findall(r"^START (.+)$", text, re.M)
+                print(f"FAIL {last[-1] if last else f'copy {i + 1} of {jobs}'} never finished")
+                continue
             total = re.search(r"^PASS (\d+) / FAIL (\d+)$", text, re.M)
             found = re.search(r"^FOUND (\d+)$", text, re.M)
             if not total or not found or (code != 0 and total[2] == "0"):

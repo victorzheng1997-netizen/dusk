@@ -5,9 +5,12 @@ extends RefCounted
 static var current := ""
 static var failures: Array[String] = []
 static var errors_allowed := false
+## How many checks this test has made. The runner fails a test that makes none.
+static var checks := 0
 
 
 static func eq(a, b, msg := "") -> void:
+	checks += 1
 	if typeof(a) != typeof(b) and not (_is_num(a) and _is_num(b)):
 		_fail("expected %s (%s), got %s (%s) %s" % [var_to_str(b), type_string(typeof(b)), var_to_str(a), type_string(typeof(a)), msg])
 	elif a != b:
@@ -15,6 +18,7 @@ static func eq(a, b, msg := "") -> void:
 
 
 static func ok(cond: bool, msg := "") -> void:
+	checks += 1
 	if not cond:
 		_fail("not ok %s" % msg)
 
