@@ -4,7 +4,7 @@ Updated 24 December 2026, for any agent picking up the work. Read `AGENTS.md` fi
 
 ## Now
 
-The whole campaign is playable on `main` and in the Desktop app: the seven-part prologue, Chapters 1 to 8 and *Home*, by either rescue route. The latest shipped build is `beta-2`. The [history](history.md) lists what has landed since, newest first.
+The whole campaign is playable on `main` and in the Desktop app: the seven-part prologue, Chapters 1 to 8 and *Home*, by either rescue route. The latest shipped build is `beta-3`. The [history](history.md) lists what has landed since, newest first.
 
 Each finished chapter from 2 on sets a flag, such as `chapter_five_done`. To start one by hand from a save that has finished the chapter before:
 

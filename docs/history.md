@@ -2,6 +2,10 @@
 
 What each stretch of work added, newest first, moved out of the [handoff](HANDOFF.md) on 15 December 2026. Sections keep their dates and describe things as they were then, so trust the code and `git log` where they disagree. Add a dated section here when a piece of work lands, and keep the handoff to the current state.
 
+## Beta 3 | 24 December 2026
+
+Mac and Windows builds with the tidy and its 23 fixes, on the [releases page](https://github.com/victorzheng1997-netizen/dusk/releases) and in Vic's shared Google Drive folder. The Drive files were replaced in place, so old links fetch the new build. The Mac build check now picks a save slot, because New Game lists them first.
+
 ## A big tidy, and 23 bugs | 24 December 2026
 
 Opus read the whole project looking for code, tests, art and docs nobody needs, and found 23 bugs a player could meet. Vic asked for the lot to be fixed. Astra did five cleaning jobs. Opus fixed most of the bugs, then checked and merged everything.
