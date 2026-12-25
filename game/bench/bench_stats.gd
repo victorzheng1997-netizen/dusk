@@ -7,17 +7,12 @@ const BUDGET_MS := 1000.0 / 60.0
 
 static func summarize(values: Array) -> Dictionary:
 	if values.is_empty():
-		return {"p50": 0.0, "p95": 0.0, "p99": 0.0, "mean": 0.0, "max": 0.0}
+		return {"p50": 0.0, "p95": 0.0, "max": 0.0}
 	var s := values.duplicate()
 	s.sort()
-	var total := 0.0
-	for v in s:
-		total += float(v)
 	return {
 		"p50": _pct(s, 0.5),
 		"p95": _pct(s, 0.95),
-		"p99": _pct(s, 0.99),
-		"mean": total / float(s.size()),
 		"max": float(s[-1]),
 	}
 
