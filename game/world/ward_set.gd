@@ -130,6 +130,9 @@ func _floor() -> void:
 
 
 func _walls() -> void:
+	# The front wall cuts lantern spill on the floor without hiding the cast.
+	var shade := _box(Vector3(2.4, 4.3, 3.7), Vector3(11.0, 8.6, 0.3), "rock", "000000")
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	# Ward back wall: damp plaster over a stone plinth.
 	_box(Vector3(2.3, 3.2, BACK_Z - 0.25), Vector3(10.6, 6.4, 0.5), "plaster_wall", "a3aba6")
 	_box(Vector3(2.3, 0.45, BACK_Z - 0.02), Vector3(10.6, 0.9, 0.08), "stone_wall", "8e8a8f")
