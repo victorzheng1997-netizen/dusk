@@ -376,6 +376,12 @@ func _opening(game: Node, item: String) -> bool:
 	if item == "Replay":
 		await _press("move_up")
 		await _press("confirm")
+		# The slots open on the first empty one. Go up to the game just played.
+		await _press("move_up")
+		if current_scene.selected_item() != "Slot 1":
+			_failed("slot list, on " + current_scene.selected_item())
+			return false
+		await _press("confirm")
 		if not current_scene.confirming() or current_scene.selected_item() != "No":
 			_failed("replace save prompt")
 			return false
